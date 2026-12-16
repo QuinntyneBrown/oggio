@@ -23,6 +23,9 @@
       />
       <og-announcement [message]="found()" />
     }
+    @if (open()) {
+      <og-saved-searches [search]="search" />
+    }
   </div>
   @if (search.mode() === 'Query') {
     <div class="query">

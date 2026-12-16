@@ -18,6 +18,9 @@ export class EventPickerPage extends AdminPage {
     await this.query.fill(query);
     await this.act('Apply query');
   }
+  nameSearch(name: string) {
+    return this.dialog.getByRole('textbox', { name: 'Search name' }).fill(name);
+  }
   start() {
     return this.button('Choose event').click();
   }

@@ -1,3 +1,4 @@
+import { SavedSearches } from './saved-searches';
 import { EventSearch } from './event-search';
 import {
   Component,
@@ -20,7 +21,17 @@ import { LoadState } from './load-state';
 import { eventsFound } from './catalogue';
 
 @Component({
-  imports: [RouterLink, Alert, Announcement, Button, CarouselEvent, Dialog, LoadState, TextField],
+  imports: [
+    SavedSearches,
+    RouterLink,
+    Alert,
+    Announcement,
+    Button,
+    CarouselEvent,
+    Dialog,
+    LoadState,
+    TextField,
+  ],
   selector: 'og-event-picker',
   styleUrl: './event-picker.scss',
   templateUrl: './event-picker.html',

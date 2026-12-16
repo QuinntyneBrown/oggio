@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-117, L2-145, L2-248, L2-249, L2-250
+// Traces to: L2-117, L2-145, L2-248, L2-249, L2-250, L2-251
 // Description: Stage ordered carousel choices or one ready Welcome preview without publishing.
 import { test, expect } from '../fixtures/admin';
 
@@ -101,4 +101,46 @@ test('visual criteria and a validated query share results and preserve selection
   await expect(picker.query).toHaveValue(example);
   await picker.act('Clear filters');
   await expect(carousels.event('Lantern parade')).toBeChecked();
+});
+
+test('one personal saved search across destinations keeps the cover rule', async ({
+  api,
+  shell,
+  home,
+  picker,
+  carousels,
+}) => {
+  await shell.open('/carousels/new');
+  await carousels.openPicker();
+  await picker.act('Query');
+  await picker.run('title ~ "Lantern" ORDER BY score DESC');
+  await expect(picker.action('Saved searches')).toBeVisible();
+  await picker.act('Saved searches');
+  await picker.nameSearch('Lights');
+  await picker.act('Save search');
+  await picker.act('Rename Lights');
+  await picker.nameSearch('Parades');
+  await picker.act('Save name');
+  await carousels.tick('Lantern parade');
+  await expect(picker.tray).toContainText('1 of 30');
+  await picker.act('Cancel');
+  await home.open();
+  await picker.start();
+  await picker.act('Saved searches');
+  await picker.act('Use Parades');
+  await expect(picker.results).toHaveCount(1);
+  await expect(picker.option('Lantern parade')).toBeDisabled();
+  await picker.act('Cancel');
+  const previous = api.session.me!;
+  api.session.me = { ...previous, id: 'another-owner' };
+  await home.open();
+  await picker.start();
+  await picker.act('Saved searches');
+  await expect(picker.dialog).toContainText('No saved searches');
+  api.session.me = previous;
+  await home.open();
+  await picker.start();
+  await picker.act('Saved searches');
+  await picker.act('Delete Parades');
+  await expect(picker.dialog).toContainText('No saved searches');
 });
