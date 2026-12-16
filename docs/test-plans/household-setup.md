@@ -97,8 +97,19 @@ The [screen checks](../../frontend/e2e/specs/setup-people.spec.ts) use both them
 |---|---|---|
 | L2-017, L2-018, L2-046 | Select Catholic twice, then select it again and continue. After finishing, open **Household → Faith** and skip. | The second activation clears the chip. Skipping removes the stored preference. [Ranking tests](../../backend/tests/Oggio.Tests/FaithTests.cs) cover keyword matches, local worship times, actual plan conflicts and privacy. |
 | L2-019–L2-021 | Try Springfield, Montréal and M5V 3L9. Preview device coordinates near Toronto, reload, then continue. Repeat with access denied, an unanswered prompt and a stalled city preview. Go back during a lookup. | Unsupported text leaves an editable answer. The preview sends only rounded coordinates and a zone. The nearby city appears before saving. Manual entry works after denial or ten seconds without a result. A late reply cannot replace typed text or affect the next question. Revisiting shows **Saved location**. |
-| L2-022–L2-024 | Choose None and then try a household with a car. Move the slider by keyboard and check the bounds. | Both modes default to 25 minutes. Arrow keys change the limit by five between 5 and 60. Walking shows a time limit. Driving shows a straight-line distance. |
+| L2-022–L2-024, L2-228 | [Set a travel limit](#cars-time-and-reach), switch modes and save both values. | The limit stays put. The helper and figure update together. |
 | L2-030, L2-038 | [Finish with or without weekly plans](weekly-plans.md). | Today welcomes the household once. Reloading clears the notice. |
+
+### Cars, time and reach
+
+Try [a 320 px phone](setup-driving/drive-320.png), [the first width with a figure](setup-driving/drive-768.png) and [walking in dark mode](setup-driving/walk-992.png). [The desktop example](setup-driving/drive-1280.png) shows the default. Run `TRAVEL_REVIEW=1 npm run e2e -- setup-driving` in `frontend` to capture them.
+
+| Criteria | Check | Evidence |
+|---|---|---|
+| L2-022.1–2 | Compare the heading, lead, legend, three names, icons, hints and ink selection. Below 576 px there are three 56 px rows without hints. From 576 px the cards form one row. Start with one car and 25 minutes. | [Browser checks](../../frontend/e2e/specs/setup-driving.spec.ts) cover seven widths in both themes with axe. [Live setup](../../frontend/e2e/live/household.spec.ts) saves 30 minutes, reloads Weekly plans and goes back to the saved pair. |
+| L2-022.3, L2-023.5 | Submit an invalid count or time including 0, 3, 17 and 65 minutes, missing fields, strings and fractions. | [SQLite checks](../../backend/tests/Oggio.Tests/SetupDrivingTests.cs) compare both answers and the rest of the stored family before and after each 400 response. Only the bad field reports “Choose an option.” |
+| L2-023.1–4,6–7 | Press Home, then move by five with the arrows from 5 through 60. Check both bounds, the current value and announcement, five tick positions, weight, clear space and the helper. Change to None at 55, then Two or more. | [Keyboard checks](../../frontend/e2e/specs/setup-driving.spec.ts) verify the exact labels, helper and unchanged time. [Household edits](../../frontend/e2e/specs/change-an-answer.spec.ts) use the same fields. An old walker keeps 20 minutes and a 90+ band keeps 120 until the slider moves. |
+| L2-228.1–5, L2-024 | At 767 px the figure is absent. From 768 px compare the dashed one-hour ring, central dot, caption and filled radius at every increment. Verify 200 ms motion, immediate changes with reduced motion, the accessible name and hidden drawing. | The [24 reference distances](../../backend/tests/Oggio.Tests/Fixtures/travel-reach.json) cover both modes. The [server test](../../backend/tests/Oggio.Tests/SetupDrivingTests.cs) finds the furthest reachable latitude with `StraightLine.Minutes`. The browser checks each caption against that table and each driving helper against the same number. Both round to whole kilometres with a minimum of 1. |
 
 ## Review privacy and delete everything
 
