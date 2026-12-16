@@ -26,11 +26,12 @@ function user(name, path = []) {
 }
 
 const find = (name) => execFileSync(windows ? 'where.exe' : 'which', [name], { encoding: 'utf8' }).split(/\r?\n/)[0];
-const shell = windows ? find('pwsh') : '/bin/bash';
+const shell = windows ? find('pwsh') : join(root, 'install-og.sh');
 
 function install(env) {
-  const args = windows ? ['-NoProfile', '-File', join(root, 'install-og.ps1')] : [join(root, 'install-og.sh')];
+  const args = windows ? ['-NoProfile', '-File', join(root, 'install-og.ps1')] : [];
   const result = spawnSync(shell, args, { cwd: root, env, encoding: 'utf8' });
+  if (result.error) throw result.error;
   return { status: result.status, output: result.stdout + result.stderr };
 }
 const version = (who) => execFileSync(who.og, ['--version'], { encoding: 'utf8', env: who.env }).trim();
