@@ -44,6 +44,15 @@ class SendLog {
   +AccountId: Guid
   +Kind: string
   +LocalDate: DateOnly
+  +State: string
+}
+class MailAllowance {
+  +TryTake(): Task<bool>
+  +TryTakeForExport(): Task<bool>
+}
+class MailSlotRow {
+  +Id: int
+  +UsedAtTicks: long
 }
 class UnsubscribeToken {
   +Create(accountId, kind): string
@@ -54,6 +63,8 @@ PreferencesApi ..> PreferencesController : PATCH
 PreferencesController --> EmailPreference
 MorningEmailJob --> EmailPreference : due
 MorningEmailJob --> MorningEmailBuilder
+MorningEmailJob --> MailAllowance
+MailAllowance --> MailSlotRow : reserve if free
 MorningEmailJob --> SendLog : one per local date
 MorningEmailBuilder --> UnsubscribeToken
 PreferencesApi ..> Preferences

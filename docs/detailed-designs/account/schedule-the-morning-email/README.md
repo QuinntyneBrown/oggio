@@ -20,7 +20,11 @@ The saved choices (`EmailController`, `EmailPreferences`), the unsubscribe link 
 
 `EmailController` takes the account from the session, never from the request, validates `emailPick`, `emailTime` (06:30, 07:00, 07:30, 08:00 or 09:00) and `weeklyLookAhead`, applies them in one transaction and answers 204. A body with an unknown field, a wrong type or more than 1 KB is refused. Turning a switch on stores `ConsentAt` (L2-188, L2-193). `OriginCheck` refuses cross-site writes. A new account has every switch off.
 
-`MorningEmailJob` runs every minute. Each send requires an enabled choice and a consent timestamp strictly before the due instant in the household’s time zone. An identical save keeps that timestamp. The job asks `GetToday` for fresh picks, records a quiet day without sending, or claims the account, kind and local date before sending. A final read checks the consent and destination again. `MorningEmail` builds the subject, preheader, text, HTML and unsubscribe headers from the same picks. See the [delivery checks](../../../test-plans/morning-email/README.md).
+`MorningEmailJob` runs every minute. Each send requires an enabled choice and a consent timestamp strictly before the due instant in the household’s time zone. An identical save keeps that timestamp. The job asks `GetToday` for fresh picks. It records a quiet day without spending a slot. Otherwise it builds the subject, preheader, text, HTML and headers, then queues one send per account, kind and local date. Only this key and the state persist. A later attempt rebuilds from current picks. Opting out cancels queued work and retries in the preference transaction.
+
+`MailAllowance` shares 100 timestamped slots across workers. An export can take one of the first 20. Other sends prefer the last 80. A conditional update reserves a slot only when its previous use was at least a minute ago. The worker then claims the waiting row with a conditional state change, checks consent and destination again, and hands off the message. A lost acknowledgement never authorizes a second handoff. A definite temporary refusal can retry for 30 minutes. See [delivery](../../../test-plans/morning-email/README.md) and [capacity checks](../../../test-plans/morning-email/safeguards.md).
+
+The loading and ready states share a heading. The page combines availability and preferences after both reads finish. Labels, copy, interaction order and visible geometry still match the existing mocks and preference row. The new keyboard check measures the rendered outline in both themes.
 
 The page at `GET /unsubscribe?t=…` reads the address from `GET /api/unsubscribe?t=…` without changing either choice. `EmailController` also accepts `POST /unsubscribe?t=…`, which a mail app sends for one-click and the confirm button sends too. `UnsubscribeToken` is an HMAC-SHA-256 value naming the account, the kind and a 90-day expiry; it holds no email. An invalid or expired token shows "This link has expired" and says nothing about whether an account exists (L2-192).
 
@@ -53,7 +57,7 @@ The page at `GET /unsubscribe?t=…` reads the address from `GET /api/unsubscrib
 | [`L2-193`](../../../specs/L2.md#l2-193-consent-and-privacy-of-emails-and-push) | `L1-028`, `L1-015` | Nothing shall be sent until a switch is turned on, and what is sent shall go only to the family, the mail provider and the push service. |
 | [`L2-194`](../../../specs/L2.md#l2-194-sending-safeguards) | `L1-028`, `L1-021` | Writes and sends shall be rate limited, idempotent per day or week, authenticated at the domain and stopped on bounces. |
 | [`L2-195`](../../../specs/L2.md#l2-195-your-morning-pick-layout-and-accessibility) | `L1-028`, `L1-020` | The section shall lay out from XS to XL and be accessible by keyboard and screen reader with 44 px targets. |
-| [`L2-196`](../../../specs/L2.md#l2-196-your-morning-pick-performance) | `L1-028`, `L1-022` | The section shall add at most 3 KB, make one preferences call and the jobs shall send on time. |
+| [`L2-196`](../../../specs/L2.md#l2-196-your-morning-pick-performance) | `L1-028`, `L1-022` | The section shall add at most 3 KB, make one preferences call and prepare 10,000 messages within the queueing budget. L2-184 separately governs handoff. |
 
 ## Diagrams
 
