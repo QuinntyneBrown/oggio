@@ -17,6 +17,16 @@ public class FamilyHost(IListings? listings = null) : WebApplicationFactory<Prog
             services.AddSingleton<TimeProvider>(new Clock(now));
             services.AddSingleton<IListings>(listings ?? new FakeListings(swim, nextWeek));
             services.AddSingleton<IHouseholds>(Store);
+            // No score database: every event is New unless a test says otherwise.
+            services.AddSingleton<IScores>(new NoScores());
         });
     public HttpClient Browser() => CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+}
+
+internal sealed class NoScores : IScores
+{
+    public Task<IReadOnlyDictionary<string, PublicScore>> Read(IEnumerable<string> eventIds, CancellationToken token) =>
+        Task.FromResult<IReadOnlyDictionary<string, PublicScore>>(new Dictionary<string, PublicScore>());
+    public Task<ScoreBreakdown> Breakdown(string eventId, CancellationToken token) =>
+        Task.FromResult(new ScoreBreakdown(null, 0, null, null, []));
 }

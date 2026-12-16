@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Oggio.Application;
 using Oggio.Infrastructure;
 using Oggio.Infrastructure.Scores;
 
@@ -26,6 +27,7 @@ internal static class AdminServices
         services.AddScoped<AdminCarousels>();
         services.AddSingleton<Invitations>();
         services.AddScoped<ScoreStore>();
+        services.AddScoped<IScores, ScoreStore>();
         services.AddScoped<AdminScores>();
         services.AddSingleton<RescoreLimits>();
         // A separate client keeps the model credential off publisher requests.

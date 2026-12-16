@@ -142,7 +142,7 @@ public class AdminApiTests
         Assert.Equal("Swimming", pick.GetProperty("title").GetString());
         Assert.Equal("Colourful pool", pick.GetProperty("alt").GetString());
         Assert.Equal("Free", pick.GetProperty("cost").GetString());
-        Assert.Equal(["title", "date", "when", "location", "cost", "image", "alt"],
+        Assert.Equal(["title", "date", "when", "location", "cost", "image", "alt", "id", "score"],
             pick.EnumerateObject().Select(property => property.Name));
         var publicPhoto = "https://oggio.ca" + pick.GetProperty("image").GetString();
         Assert.Equal(uploaded, await visitor.GetByteArrayAsync(publicPhoto));
