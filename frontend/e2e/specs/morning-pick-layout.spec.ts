@@ -1,6 +1,8 @@
 // Acceptance Test
 // Traces to: L2-195, L2-196
 // Description: Your morning pick keeps its place and order on every screen, passes axe in both themes, and costs nothing until My Account is opened.
+import { pushBrowser } from '../fixtures/push-browser';
+import { measureFocusRing } from '../fixtures/focus-ring';
 import type { Page } from '@playwright/test';
 import { maya, signedIn } from '../fixtures/account';
 import { expect, test } from '../fixtures/app';
@@ -101,3 +103,29 @@ test('preferences are read once, and nobody elsewhere pays for them', async ({ p
   await expect(email(page)).toBeVisible();
   expect(asked.filter((path) => path.endsWith('preferences'))).toHaveLength(1);
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test.describe(`morning keyboard in ${colorScheme}`, () => {
+    test.use({ colorScheme, reducedMotion: 'reduce', deviceScaleFactor: 2 });
+    test('each control has a visible 3:1 ring on all four sides', async ({ page, account }) => {
+      await pushBrowser(page);
+      await page.route('**/api/account/delivery', (route) =>
+        route.fulfill({ json: { email: true, pushKey: 'B'.repeat(87) } }),
+      );
+      await account.open();
+      await expect(email(page)).toBeChecked();
+      await time(page).focus();
+      await page.keyboard.press('Shift+Tab');
+      for (const control of [time(page), email(page), account.notifications, week(page)]) {
+        await page.keyboard.press('Tab');
+        await expect(control).toBeFocused();
+        const ring = await measureFocusRing(page);
+        expect(ring).not.toBeNull();
+        expect(Object.keys(ring!.sides)).toHaveLength(4);
+        for (const coverage of Object.values(ring!.sides)) {
+          expect(coverage, JSON.stringify(ring)).toBeGreaterThanOrEqual(90);
+        }
+      }
+    });
+  });
+}
