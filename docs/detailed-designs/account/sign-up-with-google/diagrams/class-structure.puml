@@ -12,16 +12,18 @@ skinparam class {
 title Class structure — Sign up with Google
 class AuthPage {
   #mode: "sign-up" | "sign-in"
-  +signIn(another): Promise<void>
+  -pendingVersion: string?
+  #signIn(another): Promise<void>
 }
 class AccountsClient {
-  +start(mode, returnTo, another): Promise<string>
-  +accept(): Promise<string>
+  +start(mode, returnTo, pendingVersion?): Promise<string>
+  +accept(pendingVersion): Promise<string>
 }
 class AuthController {
   +Begin(start, token): Task<IActionResult>
   +Return(state, code, error, token): Task<IActionResult>
-  +Accept(token): Task<IActionResult>
+  +Accept(choice, token): Task<IActionResult>
+  -PendingBrowser(version): string?
   -Open(account, created, returnTo, token): Task<OpenedAccount>
   -SetCookies(opened): void
 }
@@ -58,7 +60,7 @@ class AccountStore {
   +Match(person, signUp, open, token, pending): Task<AccountMatch>
   +HasOwner(household, token): Task<bool>
   +Attach(account, household, token): Task
-  +Issue(account, device, replaces, token): Task<string>
+  +Issue(account, device, city, replaces, token): Task<string>
 }
 class Household {
   +Id: string

@@ -14,7 +14,7 @@ def register(screen, add, icon, wordmark, P, featured, esc, note):
     def google(label, *, busy=False, href="", disabled=False, extra=""):
         go = f' data-mock-href="{href}"' if href else ""
         if busy:
-            return (f'<button class="btn btn--google btn--lg" type="button" aria-busy="true" disabled>'
+            return (f'<button class="btn btn--google btn--lg" type="button" aria-busy="true" aria-disabled="true">'
                     f'{icon("loader", "icon spin")}{label}</button>')
         return f'<button class="btn btn--google btn--lg" type="button"{go}{" disabled" if disabled else ""}{extra}>{GOOGLE}{label}</button>'
 

@@ -14,23 +14,39 @@ class AuthPage {
   #mode: SignInMode
   #email: string?
   #problem: Problem?
+  -pendingVersion: string?
   #signIn(another): Promise<void>
   #accept(): Promise<void>
 }
 class AccountsClient {
   +signInState(): Promise<SignInState>
-  +start(mode, returnTo, another): Promise<string>
-  +accept(): Promise<string>
-  +discard(): void
+  +start(mode, returnTo, pendingVersion?): Promise<string>
+  +accept(pendingVersion): Promise<string>
+  +discard(pendingVersion): void
+}
+interface SignInState {
+  +configured: boolean
+  +pendingEmail: string?
+  +pendingExpiresInMs: number?
+  +pendingVersion: string?
 }
 class AuthController {
   +Begin(start, token): Task<IActionResult>
   +Return(state, code, error, token): Task<IActionResult>
   +State(token): Task<IActionResult>
-  +Accept(token): Task<IActionResult>
+  +Accept(choice, token): Task<IActionResult>
+  -PendingBrowser(version): string?
   -Open(account, created, returnTo, token): Task<OpenedAccount>
   -SetCookies(opened): void
-  +Discard(token): Task<IActionResult>
+  +Discard(choice, token): Task<IActionResult>
+}
+class DeviceCity {
+  +From(address): string?
+}
+class ReturnAddress <<static>> {
+  +Sanitize(address): string?
+  +NeedsSetup(address): bool
+  +Carry(page, target): string
 }
 class GoogleSignIn {
   +Redeem(code, verifier, redirect, nonce, token): Task<GoogleIdentity?>
@@ -39,7 +55,9 @@ class AccountStore {
   +Take(state, browser, token): Task<AuthAttemptRow?>
   +Match(person, signUp, open, token, pending): Task<AccountMatch>
   +Hold(browser, person, returnTo, token): Task
-  +Issue(account, device, replaces, token): Task<string>
+  +Held(browser, token): Task<(PendingIdentityRow, long)?>
+  +Drop(browser, token, requireLive): Task<int>
+  +Issue(account, device, city, replaces, token): Task<string>
 }
 class AccountMatch <<record>> {
   +Opened: OpenedAccount?
@@ -53,29 +71,35 @@ class OpenedAccount <<record>> {
 class AuthAttemptRow {
   +Id: string
   +Browser: string
+  +ReturnTo: string?
   +SignUp: bool
   +Expires: long
-  +Used: bool
 }
 class PendingIdentityRow {
   +Subject: string
   +Email: string
   +Name: string
   +PictureUrl: string?
+  +ReturnTo: string?
   +Expires: long
 }
 class AccountSessionRow {
   +Id: string
   +AccountId: Guid
+  +Device: string
+  +City: string?
   +SignedInAt: DateTimeOffset
   +LastActiveAt: DateTimeOffset
   +EndedAt: DateTimeOffset?
 }
 AuthPage --> AccountsClient
+AccountsClient --> SignInState : reads
 AccountsClient ..> AuthController : HTTP
+AuthController ..> ReturnAddress
+AuthController ..> DeviceCity
 AuthController ..> GoogleSignIn : verifies identity
 AuthController ..> AccountStore
-AccountStore --> AuthAttemptRow : consumes
+AccountStore --> AuthAttemptRow : deletes once
 AccountStore --> AccountMatch : returns
 AccountMatch --> "0..1" OpenedAccount : Opened
 AccountStore --> PendingIdentityRow : holds

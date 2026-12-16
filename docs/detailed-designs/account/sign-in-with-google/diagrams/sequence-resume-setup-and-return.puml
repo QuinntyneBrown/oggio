@@ -1,0 +1,52 @@
+@startuml
+title UML sequence behaviour — Resume setup and return
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 230
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family member" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "AuthPage" as p
+  participant "Setup and household edits" as setup
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AuthController" as c
+  participant "ReturnAddress" as r
+  participant "AccountStore" as a
+end box
+u -> p : Open /sign-in?return=%2Fplans
+p -> p : Validate the destination (L2-163)
+p -> c : POST /api/auth/google/start
+c -> r : Sanitize(returnTo)
+r --> c : Known app path with optional query and fragment, or null
+c -> a : Store the validated destination on the attempt
+... Google returns the browser to Oggio (L2-161) ...
+c -> a : Take the browser-bound attempt once
+a --> c : Verified attempt and stored destination
+alt cancelled, pending or failed after a valid attempt
+  c --> p : Append the encoded destination to the page state (L2-156, L2-157)
+  p --> u : Retry or choose how to continue
+else successful sign-in
+  c -> r : Check if the destination needs setup
+  alt destination available before setup
+    c --> p : Redirect immediately, including /account (L2-174)
+    p --> u : Show the requested page
+  else incomplete household
+    c --> setup : ReturnAddress.Carry attaches the destination to the saved question or edit (L2-154)
+    loop remaining setup groups
+      u -> setup : Save an answer
+      setup -> setup : setupDestination keeps the validated return address (L2-163)
+    end
+    setup --> u : Open the requested page, or Today if the destination was dropped
+  else complete household
+    c --> p : Redirect to the requested page or Today
+    p --> u : Show the account’s household
+  end
+end
+@enduml

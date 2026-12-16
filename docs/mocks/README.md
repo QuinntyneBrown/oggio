@@ -164,6 +164,8 @@ The Sign In screen of the Magic Patterns design “Landing” defines two modes 
 | [Sign in](pages/sign-in/default.html) | The same states, plus [no account for that email](pages/sign-in/no-account.html). |
 | [Welcome](pages/welcome/default.html) | The quiet “Sign in” button (from SM) and “I have an account · Sign in” (phone), and the [signed-out message](pages/welcome/signed-out.html). |
 
+In the [waiting](pages/sign-in/signing-in.html) and [finishing](pages/sign-in/loading.html) examples, the busy button keeps keyboard focus. It uses `aria-disabled="true"` and `aria-busy="true"` with a spinner and a polite status. Only the [switched-off](pages/sign-in/unconfigured.html) example uses native `disabled`. The no-account choice lasts up to ten minutes in the app. Expiry returns to the existing [sign-in](pages/sign-in/default.html) layout. The [browser checks](../test-plans/google-sign-in.md#verify-the-no-account-choice) cover timing and navigation.
+
 Only sign-up shows the lock note about the name, email, Google ID and photo link. The [terms](../../TERMS.md) and [privacy policy](../../PRIVACY.md) links open separate tabs and announce that behaviour. The offline mocks link to the local documents. The family site serves them at `/terms` and `/privacy`.
 
 The design draws default, signing-in, cancelled and no-account. The finishing, failed and switched-off states were added because the manifest and the security specs need them; their copy is new and open to change. Sign out belongs to [My Account](#my-account-and-the-avatar-entry). The offer to delete a browser’s older household is not mocked here.
