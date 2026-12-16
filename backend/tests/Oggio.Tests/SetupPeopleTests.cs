@@ -29,7 +29,7 @@ public class SetupPeopleTests
     {
         using var response = await browser.PutAsJsonAsync("/api/steps/" + key, body);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return (await response.Content.ReadFromJsonAsync<Journey>())!;
+        return await response.ReadSaved(browser);
     }
 
     private static async Task Reject(HttpClient browser, string key, object body, string message, string? field = null)
@@ -71,9 +71,9 @@ public class SetupPeopleTests
         await using var site = new AccountSite(false);
         using var browser = await Open(site);
         foreach (var name in new[] { "Maya Rose", "1234", new string('x', 41) })
-            await Reject(browser, "about", new { name, home = "family" }, "Enter just a first name.");
+            await Reject(browser, "about", new { name, home = "family" }, "Enter just a first name.", "name");
         foreach (var home in new string?[] { null, "", "other", "Just me", "family " })
-            await Reject(browser, "about", new { name = "Maya", home }, "Choose an option.");
+            await Reject(browser, "about", new { name = "Maya", home }, "Choose an option.", "home");
         Assert.Empty((await Stored(site)).Answers);
     }
 

@@ -37,26 +37,11 @@ export function household(solo = false): Household {
   return { steps, next: null, placeName: solo ? 'Toronto' : 'Ottawa' };
 }
 
-export async function editHousehold(page: Page, state = household(), afterSave?: () => void) {
-  const saved: [string, string[]][] = [];
-  await page.route('**/api/household', (route) => route.fulfill({ json: state }));
-  await page.route('**/api/steps/*', (route) => {
-    const request = route.request();
-    const url = new URL(request.url());
-    const key = url.pathname.split('/').at(-1)!;
-    expect(request.method()).toBe('PUT');
-    expect(url.search).toBe('?returnToHousehold=true');
-    const values: string[] = request.postDataJSON();
-    saved.push([key, values]);
-    state.steps.find((s) => s.key === key)!.values = values;
-    afterSave?.();
-    return route.fulfill({ json: state });
-  });
-  await page.goto('/household');
-  return saved;
+export async function editHousehold(page: Page, state = household()) {
+  return editGroups(page, state);
 }
 
-/** Each successful group write returns a whole household. Reloads see the last saved version. */
+/** Each write acknowledges the next group. A read returns the saved household. */
 export async function editGroups(page: Page, state = household(), ...responses: Household[]) {
   const writes: [string, unknown][] = [];
   await page.route('**/api/household', (route) => route.fulfill({ json: state }));
@@ -67,7 +52,7 @@ export async function editGroups(page: Page, state = household(), ...responses: 
     expect(url.search).toBe('?returnToHousehold=true');
     writes.push([url.pathname.split('/').at(-1)!, request.postDataJSON()]);
     state = responses.shift() ?? state;
-    return route.fulfill({ json: state });
+    return route.fulfill({ json: { next: state.next } });
   });
   await page.goto('/household');
   return writes;
@@ -76,8 +61,32 @@ export async function editGroups(page: Page, state = household(), ...responses: 
 /** A household partway through first-time setup, at `key`. Solo means one person at home. */
 export async function resumeSetup(page: Page, key: string, partner = 'Luca', solo = false) {
   const state = namePartner(household(solo), partner);
-  const at = state.steps.findIndex((step) => step.key === key);
-  state.steps.slice(at).forEach((step) => (step.values = null));
+  const fields: Record<string, string[]> = {
+    about: ['name', 'home'],
+    partner: ['partner-name', 'partner-age', 'partner-interests'],
+    children: ['child1-name', 'child1-age', 'child1-interests', 'child1-more'],
+    faith: ['faith'],
+    location: ['location'],
+    driving: ['cars', 'travel'],
+    commitments: ['commitments'],
+  };
+  const group = fields[key];
+  if (!group) throw new Error('Unknown setup group ' + key);
+  state.steps = state.steps.slice(
+    0,
+    state.steps.findIndex((step) => step.key === group.at(-1)) + 1,
+  );
+  for (const step of state.steps) {
+    if (!group.includes(step.key)) continue;
+    step.values =
+      step.key === 'partner-name'
+        ? [partner]
+        : step.key === 'child1-name'
+          ? ['Leo']
+          : step.key === 'cars' && solo
+            ? ['None']
+            : null;
+  }
   state.next = key;
   await page.route('**/api/household', (route) => route.fulfill({ json: state }));
   await page.goto('/setup/' + key);

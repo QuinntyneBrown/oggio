@@ -21,14 +21,16 @@ export async function peopleSetup(
     }
   }
   const writes: { key: string; body: unknown }[] = [];
-  await page.route('**/api/household', (route) => route.fulfill({ json: { next, steps } }));
+  const state = { next: String(next), steps };
+  await page.route('**/api/household', (route) => route.fulfill({ json: state }));
   await page.route('**/api/steps/*', (route) => {
     const request = route.request();
     writes.push({
       key: request.method() + ' ' + new URL(request.url()).pathname,
       body: request.postDataJSON(),
     });
-    return route.fulfill({ json: { next: 'faith', steps } });
+    state.next = 'faith';
+    return route.fulfill({ json: { next: state.next } });
   });
   return writes;
 }

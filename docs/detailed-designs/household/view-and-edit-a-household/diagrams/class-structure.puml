@@ -31,7 +31,7 @@ class HouseholdFields {
 }
 class "HouseholdController" as nhe <<ApiController>> {
   +Get(token): Task<ActionResult<Journey>>
-  +SaveStep(key, answer, token, returnToHousehold): Task<ActionResult<Journey>>
+  +SaveGroup(key: string, answer: JsonElement, token: CancellationToken, returnToHousehold: bool): Task<IActionResult>
   +Delete(token): Task<IActionResult>
 }
 class "EditGroupHandler" as nsh {
@@ -39,7 +39,7 @@ class "EditGroupHandler" as nsh {
 }
 class "Onboarding" as non {
   +{static} Edit(current: Household, group: HouseholdEdit, data: Catalog): Household
-  +{static} View(family: Household, data: Catalog): Journey
+  +{static} SetupView(family: Household, data: Catalog): Journey
 }
 class Journey {
   +Next: string?

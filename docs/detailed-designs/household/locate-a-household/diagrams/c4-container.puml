@@ -5,7 +5,7 @@ title Container — Locate a household
 Person(person, "Visitor")
 System_Boundary(og, "Oggio") {
   Container(cF, "Oggio web app", "Angular", "Wizard, FamilyClient")
-  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdController,\nSaveStepHandler, Onboarding,\nPlace, Households")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdController,\nEditGroupHandler, Onboarding,\nPlace, Households")
   Container(cB, "Browser runtime", "Web APIs", "Geolocation")
   ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "Families")
 }

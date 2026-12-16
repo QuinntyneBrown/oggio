@@ -120,9 +120,8 @@ export async function openToday(page: Page, state: TodayState) {
     next: 'commitments',
     steps: [...household.steps, { key: 'commitments', values: null }],
   };
-  await page.route('**/api/household', (route) =>
-    route.fulfill({ json: state === 'success' ? setup : household }),
-  );
+  let current = state === 'success' ? setup : household;
+  await page.route('**/api/household', (route) => route.fulfill({ json: current }));
   await page.route('**/api/forecast?days=7', (route) => route.fulfill({ json: week }));
   await page.route('**/api/forecast?days=30', (route) =>
     route.fulfill({
@@ -151,7 +150,10 @@ export async function openToday(page: Page, state: TodayState) {
         : route.fulfill({ json: { ...route.request().postDataJSON(), id: 'ballet' }, status: 201 }),
     );
     if (state === 'success') {
-      await page.route('**/api/steps/commitments', (route) => route.fulfill({ json: household }));
+      await page.route('**/api/steps/commitments', (route) => {
+        current = household;
+        return route.fulfill({ json: { next: null } });
+      });
       await page.goto('/setup/commitments');
       await page.getByRole('button', { name: 'No regular plans — finish' }).click();
     } else {

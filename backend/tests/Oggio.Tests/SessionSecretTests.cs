@@ -131,8 +131,8 @@ public sealed class SessionSecretTests : IAsyncLifetime
             services.AddScoped<IHouseholds, ConflictOnSave>();
         }));
         using var created = await Browser().PostAsync("/api/household", null);
-        using var request = new HttpRequestMessage(HttpMethod.Put, "/api/steps/name")
-        { Content = JsonContent.Create(new[] { "Maya" }) };
+        using var request = new HttpRequestMessage(HttpMethod.Put, "/api/steps/about")
+        { Content = JsonContent.Create(new { name = "Maya", home = "solo" }) };
         request.Headers.Add("Cookie", Cookie(created).Split(';')[0]);
         using var client = conflicting.CreateClient(new() { BaseAddress = new Uri("https://localhost"), HandleCookies = false });
         using var response = await client.SendAsync(request);

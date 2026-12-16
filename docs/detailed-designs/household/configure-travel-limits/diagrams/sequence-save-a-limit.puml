@@ -40,7 +40,9 @@ non --> nsh : Household
 nsh -> ndb : Save travel answer
 ndb --> nsh : Committed
 nsh --> nhe : Weekly plans or Household
-nhe --> nf : 200
+nhe --> nf : 200 with next only
+nf -> nhe : GET /api/household
+nhe --> nf : Committed fields and next
 else invalid
 non --> nsh : Choose an option
 nsh --> nhe : Rejection
