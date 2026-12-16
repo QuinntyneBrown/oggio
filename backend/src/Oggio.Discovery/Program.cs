@@ -11,6 +11,12 @@ using Oggio.Application.Outings;
 using Oggio.Domain;
 using MediatR;
 
+if (args.Contains("--score-events"))
+{
+    Environment.ExitCode = args is ["--score-events"] ? await ScoreCommand.Run() : 2;
+    return;
+}
+
 if (args.Contains("--recheck-plan") && args[0] != "--families")
 {
     Console.Error.WriteLine("Use --recheck-plan with --families.");

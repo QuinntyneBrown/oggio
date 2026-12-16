@@ -1,0 +1,57 @@
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Oggio.Infrastructure;
+using Oggio.Infrastructure.Discovery;
+using Oggio.Infrastructure.Scores;
+
+internal static class ScoreCommand
+{
+    public static async Task<int> Run()
+    {
+        var builder = Host.CreateApplicationBuilder();
+        var settings = builder.Configuration.GetSection("Scoring");
+        var sql = builder.Configuration.GetConnectionString("Sql");
+        try
+        {
+            var feeds = settings.GetSection("Feeds").Get<ScoreFeed[]>() ?? [];
+            if (!feeds.Any(f => f.Permitted) || !Facts.PublicLink(settings["Endpoint"]) ||
+                new Uri(settings["Endpoint"]!) is not { Fragment.Length: 0, Query.Length: 0 } endpoint ||
+                string.IsNullOrWhiteSpace(settings["Model"]) || string.IsNullOrWhiteSpace(settings["Key"]))
+            {
+                Console.Error.WriteLine("Scoring needs licensed feeds, an HTTPS endpoint, a model and credentials.");
+                return 2;
+            }
+
+            builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning);
+            builder.Services.AddOggioData(sql, builder.Configuration["LocalDatabase"]);
+            builder.Services.AddScoped<ScoreEvidence>();
+            builder.Services.AddScoped<ScoreStore>();
+            builder.Services.AddScoped<ScoreRun>();
+            builder.Services.AddScoped<ScoreDiscovery>();
+            // A separate client keeps the model credential off publisher requests.
+            using var http = DataServices.CalendarClient();
+            http.MaxResponseContentBufferSize = 64 * 1024;
+            builder.Services.AddSingleton(new FactorRater(http, endpoint, settings["Model"]!, settings["Key"]!));
+            using var host = builder.Build();
+            await host.StartAsync();
+            var token = host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;
+            await using var scope = host.Services.CreateAsyncScope();
+            var services = scope.ServiceProvider;
+            if (string.IsNullOrWhiteSpace(sql))
+                await services.GetRequiredService<FamilyDb>().Database.MigrateAsync(token);
+            var result = await services.GetRequiredService<ScoreDiscovery>().Refresh(feeds, token);
+            Console.WriteLine(JsonSerializer.Serialize(result));
+            return result.Failed == 0 ? 0 : 1;
+        }
+        catch (Exception error) when (error is HttpRequestException or InvalidDataException or JsonException
+            or OperationCanceledException or InvalidOperationException or FormatException)
+        {
+            Console.Error.WriteLine("Scoring stopped. Check configuration and publisher availability.");
+            return 1;
+        }
+    }
+}

@@ -1,7 +1,12 @@
 // Acceptance Test
-// Traces to: L2-121, L2-055
+// Traces to: L2-121, L2-123, L2-055
 // Description: Discovery reads only licensed origins and retains distinct, non-personal facts per event.
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
+using Oggio.Api;
+using Oggio.Domain;
+using Oggio.Infrastructure;
 using Oggio.Infrastructure.Discovery;
 using Oggio.Infrastructure.Scores;
 
@@ -46,7 +51,39 @@ public class EventScoreEvidenceTests
         Assert.DoesNotContain("9999", stored);
     }
 
-    private sealed class Publisher : HttpMessageHandler
+    [Fact]
+    public async Task DiscoveryUsesTheAdminEventIdentityAndOnlyExplicitlyApprovedFeeds()
+    {
+        var now = EventScoreRatingTests.Now;
+        var listing = new Listing("Toy theatre", now.AddDays(2), now.AddDays(2).AddHours(1), "Arts hall",
+            43, -79, "https://venue.example.org/show", 12, 3, 99, [], now);
+        var id = BrowserSession.Hash($"TOY THEATRE\n{listing.Start.UtcTicks}\nARTS HALL").ToLowerInvariant();
+        await using var db = new FamilyDb(new DbContextOptionsBuilder<FamilyDb>().UseSqlite("Data Source=:memory:").Options);
+        await db.Database.OpenConnectionAsync();
+        await db.Database.MigrateAsync();
+        using var publisher = new Publisher(id);
+        using var client = new HttpClient(publisher);
+        using var model = new EventScoreRatingTests.Model(_ => EventScoreRatingTests.Ratings());
+        using var service = new HttpClient(model);
+        var clock = new Clock(now);
+        var reader = new ScoreEvidence(new PoliteFetcher(client, (_, _) => Task.CompletedTask), clock);
+        var store = new ScoreStore(db);
+        var run = new ScoreRun(store, EventScoreRatingTests.Rater(service), clock, NullLogger<ScoreRun>.Instance);
+        var job = new ScoreDiscovery(new FakeListings(listing, listing with { Title = "  toy  THEATRE " },
+            listing with { Title = "Over", End = now }), reader, run, clock);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => job.Refresh([Allowed with { Reuse = false }], default));
+        Assert.Empty(publisher.Requests);
+        Assert.Empty(model.Messages);
+        Assert.Equal(new ScoreSummary(1, 0, 0, 1), await job.Refresh([Allowed], default));
+        var row = await db.EventScores.AsNoTracking().SingleAsync();
+        Assert.Equal(id, row.Id);
+        Assert.Equal(91, (await store.Read(id, default))!.Live);
+        Assert.DoesNotContain("secret", row.Data);
+        Assert.DoesNotContain("profile", row.Data);
+        Assert.DoesNotContain("Toy theatre", Assert.Single(model.Messages));
+    }
+
+    private sealed class Publisher(string eventId = "show") : HttpMessageHandler
     {
         public List<string> Requests { get; } = [];
 
@@ -71,7 +108,7 @@ public class EventScoreEvidenceTests
                   {"event":"other","kind":"venue","facility":"parking"}
                 ]
                 """;
-            return Task.FromResult(new HttpResponseMessage { Content = new StringContent(data) });
+            return Task.FromResult(new HttpResponseMessage { Content = new StringContent(data.Replace("show", eventId)) });
         }
     }
 }
