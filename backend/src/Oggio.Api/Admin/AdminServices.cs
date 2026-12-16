@@ -22,6 +22,7 @@ internal static class AdminServices
     {
         services.AddScoped<AdminDirectory>();
         services.AddScoped<AdminCatalogue>();
+        services.AddScoped<AdminCarousels>();
         services.AddSingleton<Invitations>();
         var authentication = services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
