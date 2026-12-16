@@ -29,10 +29,14 @@ jobs:
           echo "// edited" >> frontend/projects/today/src/lib/reasons.ts
           echo "// edited" >> backend/src/Oggio.Domain/Ranking.cs
           ./ci fast HEAD
-          # An unknown file in the checkout would force the full suite.
+          # An unknown file in the checkout would run every local check.
           ./ci fast HEAD | tee "$RUNNER_TEMP/again.txt"
           test "$(grep -c unchanged "$RUNNER_TEMP/again.txt")" = 5
       - name: Use the Windows command
         if: runner.os == 'Windows'
         shell: cmd
         run: ci.cmd fast HEAD
+      - name: Run the essential checks
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: ci.cmd HEAD

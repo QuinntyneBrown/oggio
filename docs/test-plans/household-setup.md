@@ -177,7 +177,7 @@ For retention, write 51 distinct occurrences and 21 distinct dates, including du
 
 ## Automated checks
 
-Run `./ci` at the repository root. The [browser fixtures](../../frontend/e2e/fixtures/app.ts) isolate failure and retry paths. The [HTTP tests](../../backend/tests/Oggio.Tests/HouseholdTests.cs) exercise validation, cookie replay and deletion. [Location tests](../../backend/tests/Oggio.Tests/LocationTests.cs) check rounding, resolution and storage.
+Run `./ci full` at the repository root. The [browser fixtures](../../frontend/e2e/fixtures/app.ts) isolate failure and retry paths. The [HTTP tests](../../backend/tests/Oggio.Tests/HouseholdTests.cs) exercise validation, cookie replay and deletion. [Location tests](../../backend/tests/Oggio.Tests/LocationTests.cs) check rounding, resolution and storage.
 
 After the Release build and Angular build, run the following from `frontend` to test the [complete journeys](../../frontend/e2e/live/household.spec.ts) against the local API and a fresh SQLite database.
 

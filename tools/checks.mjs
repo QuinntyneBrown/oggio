@@ -25,6 +25,13 @@ const bundle = [
 // reads specs and tests from every suite, so it runs on spec-only and test-only changes too (L2-106).
 // Both are cheap, run on every revision and never reuse a saved result.
 export const alwaysRun = ['audit', 'trace'];
+// The main journeys through both apps. ./ci runs these, and ./ci full and GitHub run every spec.
+export const core = ['setup', 'navigation', 'today', 'home', 'plans-flow', 'sign-in-return', 'admin-events']
+  .map((name) => `frontend/e2e/specs/${name}.spec.ts`);
+
+// How many heavy checks may run together. Each can use several processors and gigabytes.
+export const slots = (processors, bytes) =>
+  Math.max(1, Math.min(Math.floor(processors / 4), Math.floor(bytes / 2 ** 33)));
 export const inputs = {
   backend: ['backend/', 'global.json', '.editorconfig'],
   audit: [

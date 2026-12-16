@@ -1,9 +1,10 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { availableParallelism, totalmem } from 'node:os';
 import { join, resolve } from 'node:path';
 import { npmAuditPassed, nugetFindings } from './audit.mjs';
-import { affected, alwaysRun, fingerprint, inputs } from './checks.mjs';
+import { affected, alwaysRun, core, fingerprint, inputs, matches, slots } from './checks.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const web = join(root, 'frontend');
@@ -15,7 +16,7 @@ const env = {
   NG_CLI_ANALYTICS: 'false',
   DOTNET_CLI_TELEMETRY_OPTOUT: '1',
   // Each worker starts its own jsdom. More workers cost more than they save.
-  VITEST_MAX_WORKERS: process.env.VITEST_MAX_WORKERS ?? '4',
+  VITEST_MAX_WORKERS: process.env.VITEST_MAX_WORKERS ?? String(Math.max(1, Math.min(4, availableParallelism() >> 1))),
 };
 const seconds = (from) => ((Date.now() - from) / 1000).toFixed(1) + ' s';
 
@@ -131,6 +132,7 @@ const fastChecks = {
   audit: () => audit(),
   trace: (log) => stages.trace(log),
   async backend(log) {
+    await run('dotnet', ['restore', '--locked-mode'], api, log);
     await run('dotnet', ['build', '-c', 'Release', '--no-restore', '--nologo'], api, log);
     await run('dotnet', ['test', '-c', 'Release', '--no-build', '--nologo'], api, log);
   },
@@ -219,15 +221,42 @@ function plan(base, exact = false) {
   return files ? { ...affected(files), files } : { names: Object.keys(inputs), full: 'an unknown base commit', files: [] };
 }
 
-async function fast(base) {
+// Runs at most this many heavy checks at once, in the order given.
+function limiter(limit) {
+  const waiting = [];
+  let running = 0;
+  const next = () => {
+    if (running >= limit || !waiting.length) return;
+    running++;
+    waiting.shift()();
+  };
+  return async (work) => {
+    await new Promise((ready) => (waiting.push(ready), next()));
+    try {
+      return await work();
+    } finally {
+      running--;
+      next();
+    }
+  };
+}
+
+// The default run is for any computer, so it leaves the complete browser suite, the dependency
+// audit, the calendar build and coverage to GitHub and ./ci full.
+async function local(base, { journeys }) {
   const work = plan(base);
-  if (work.full) {
-    console.log(`Running the full suite because of ${work.full}.`);
-    return full();
+  if (work.full) console.log(`Running every local check because of ${work.full}.`);
+  const edited = work.files.filter((file) => /^frontend\/e2e\/specs\/.+\.spec\.ts$/.test(file) && existsSync(join(root, file)));
+  const specs = [...new Set([...(journeys && work.names.includes('e2e') ? core : []), ...edited])].sort();
+  const wanted = new Set(work.names.filter((name) => fastChecks[name]));
+  if (journeys) {
+    wanted.delete('calendars');
+    if (!work.files.some((file) => matches(file, inputs.audit))) wanted.delete('audit');
   }
-  const specs = work.files.filter((file) => /^frontend\/e2e\/specs\/.+\.spec\.ts$/.test(file) && existsSync(join(root, file)));
-  const names = work.names.filter((name) => fastChecks[name] || (name === 'e2e' && specs.length));
-  if (!names.length) return console.log('No affected checks.');
+  // Browser specs need a build that matches these files. An edited spec can also open the calendars.
+  if (specs.length) wanted.add('build').add('e2e');
+  if (edited.length) wanted.add('calendars');
+  const names = [...wanted];
   if (names.some((name) => ['lint', 'unit', 'build', 'calendars', 'e2e'].includes(name))) await stages.install();
   mkdirSync(cache, { recursive: true });
   const files = paths('ls-files', '--cached', '--others', '--exclude-standard');
@@ -236,7 +265,8 @@ async function fast(base) {
   async function verify(name) {
     const at = Date.now();
     const stamp = join(cache, name);
-    const key = fingerprint(root, files, name, context);
+    const settings = name === 'e2e' ? [...context, ...specs] : context;
+    const key = fingerprint(root, files, name, settings);
     // The browser tests also need the matching build output.
     const outputs = { build: ['oggio', 'admin'], calendars: ['calendars'] }[name] ?? [];
     const markers = outputs.map((output) => join(web, 'dist', output, '.ci-hash'));
@@ -244,43 +274,48 @@ async function fast(base) {
     if (!alwaysRun.includes(name) && saved(stamp) && markers.every(saved)) return console.log(`✓ ${name} unchanged`);
     const log = [];
     try {
-      await fastChecks[name](log);
+      await (name === 'e2e' ? browse(log) : fastChecks[name](log));
     } catch (error) {
       console.error(`✗ ${name} failed after ${seconds(at)}\n${Buffer.concat(log)}`);
       throw error;
     }
     // Do not save a result if an input changed during the check.
     const now = paths('ls-files', '--cached', '--others', '--exclude-standard');
-    if (fingerprint(root, now, name, context) === key) {
+    if (fingerprint(root, now, name, settings) === key) {
       for (const marker of markers) writeFileSync(marker, key);
       writeFileSync(stamp, key);
     }
     console.log(`✓ ${name} in ${seconds(at)}`);
   }
+  async function browse(log) {
+    await playwright(['install', 'chromium', '--only-shell'], log);
+    await playwright(['test', ...specs.map((file) => file.slice('frontend/e2e/'.length))], log);
+  }
+  const limited = limiter(slots(availableParallelism(), totalmem()));
+  const check = (name) => limited(() => verify(name));
   // Audit always restores the locked solution. A second, concurrent restore can
   // collide with it when both populate a cold NuGet cache on Windows.
   async function dependenciesAndBackend() {
-    await verify('audit');
-    if (names.includes('backend')) await verify('backend');
+    if (names.includes('audit')) await check('audit');
+    if (names.includes('backend')) await check('backend');
   }
   const independent = names.filter((name) => !['audit', 'backend', 'e2e'].includes(name));
-  await all([dependenciesAndBackend(), ...independent.map(verify)]);
-  if (specs.length) {
-    await stages.browsers();
-    await stages.e2e(null, specs.map((file) => file.slice('frontend/e2e/specs/'.length)));
-  }
-  if (work.names.includes('e2e')) console.log('The full browser suite was not run. Use ./ci before merging.');
-  console.log('Fast checks finished in ' + seconds(started));
+  await all([...independent.map(check), dependenciesAndBackend()]);
+  // Browsers time out when they compete with other checks for memory.
+  if (specs.length) await verify('e2e');
+  console.log(`${journeys ? 'Essential' : 'Fast'} checks finished in ${seconds(started)}`);
+  if (work.names.includes('e2e')) console.log('GitHub runs the complete browser suite on your pull request. To run it here, use ./ci full.');
 }
 
-const [command = 'all', ...args] = process.argv.slice(2);
+const [command = 'essential', ...args] = process.argv.slice(2);
 const base = args[0] ?? 'origin/main';
 try {
-  if (command === 'all') await full();
+  if (command === 'essential') await local(base, { journeys: true });
+  else if (command === 'full' || command === 'all') await full();
   else if (command === '--clean') {
     clean();
-    await full();
-  } else if (command === 'fast') await fast(base);
+    await local('origin/main', { journeys: true });
+  } else if (command === 'fast') await local(base, { journeys: false });
   else if (command === 'affected') {
     const work = plan(base, true);
     const lines = Object.keys(inputs).map((name) => `${name}=${work.names.includes(name)}`).join('\n') + '\n';
@@ -288,7 +323,7 @@ try {
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, lines);
   } else if (Object.hasOwn(stages, command)) await stages[command](undefined, args);
   else {
-    console.error('Use ./ci [fast|all|--clean|affected|' + Object.keys(stages).join('|') + ']');
+    console.error('Use ./ci [fast|full|--clean|affected|' + Object.keys(stages).join('|') + ']');
     process.exitCode = 2;
   }
 } catch (error) {

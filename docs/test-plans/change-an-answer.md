@@ -40,7 +40,7 @@ The [grouped Playwright cases](../../frontend/e2e/specs/change-an-answer.spec.ts
 
 The [live browser journey](../../frontend/e2e/live/change-an-answer.spec.ts) uses the ASP.NET API and a temporary SQLite database. [HTTP tests](../../backend/tests/Oggio.Tests/HouseholdGroupTests.cs) hold the clock and listings fixed across edits and local midnight. [Form tests](../../frontend/projects/oggio/src/app/household/fields/household-fields.spec.ts) cover late device replies, child validation and preserving saved answers.
 
-Run `./ci` at the repository root. To repeat focused browser checks with dependencies and Chromium installed, use the commands below. Real zoom needs a desktop display.
+Run `./ci full` at the repository root. To repeat focused browser checks with dependencies and Chromium installed, use the commands below. Real zoom needs a desktop display.
 
 ~~~sh
 dotnet build backend/src/Oggio.Api -c Release
