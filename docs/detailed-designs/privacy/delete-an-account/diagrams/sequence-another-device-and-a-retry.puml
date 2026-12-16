@@ -17,7 +17,7 @@ box "Frontend — Family web app" #E0F2FE
 end box
 box "Backend — Oggio API" #D1FADF
   participant "SessionAuthentication" as g
-  participant "AccountEraser" as e
+  participant "AccountStore" as e
 end box
 database "Oggio database" as db
 u -> d : Retries after a timeout

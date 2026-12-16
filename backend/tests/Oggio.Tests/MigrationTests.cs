@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-104, L2-171, L2-188, L2-194
+// Traces to: L2-104, L2-171, L2-188, L2-194, L2-218
 // Description: Verify migration coverage, additive push storage and repeatable SQL Server migrations.
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -52,6 +52,14 @@ public class MigrationTests
         Assert.False(scope.ServiceProvider.GetRequiredService<FamilyDb>().Database.HasPendingModelChanges());
     }
 
+    [Fact]
+    public async Task TheOfflineRecoveryDatabaseCannotServeFamiliesOrBecomeItsOwnSource()
+    {
+        const string restored = "Server=localhost;Database=oggio-restored;Integrated Security=True";
+        Assert.Throws<InvalidOperationException>(() => Services(restored));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => DeletionRecovery.RestoreCopy(restored, default));
+    }
+
     // GitHub Actions supplies a disposable SQL Server.
     [Fact]
     public async Task SqlServerAcceptsTheMigrationsTwice()
@@ -96,6 +104,31 @@ public class MigrationTests
             var store = scope.ServiceProvider.GetRequiredService<Application.Discovery.IFeedStore>();
             Assert.Null(await store.Find("large", default));
             Assert.InRange(System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalSeconds, 0, 2);
+        }
+        // Exercise the same two-database replay on the disposable SQL Server in CI.
+        var copy = new SqlConnectionStringBuilder(target.ConnectionString) { InitialCatalog = target.InitialCatalog + "_copy" };
+        await using (var migration = Services(copy.ConnectionString))
+        await using (var scope = migration.CreateAsyncScope())
+            await scope.ServiceProvider.GetRequiredService<FamilyDb>().Database.MigrateAsync();
+        await using (var scope = services.CreateAsyncScope())
+        await using (var restored = new FamilyDb(new DbContextOptionsBuilder<FamilyDb>().UseSqlServer(copy.ConnectionString).Options))
+        {
+            var source = scope.ServiceProvider.GetRequiredService<FamilyDb>();
+            var at = DateTimeOffset.UtcNow;
+            var id = Guid.NewGuid();
+            restored.Accounts.Add(new AccountRow
+            {
+                Id = id, Email = "restored@example.test", Subject = "restored", Name = "Maya",
+                CreatedAt = at.AddDays(-1), LastSignInAt = at.AddDays(-1),
+            });
+            await restored.SaveChangesAsync();
+            restored.ChangeTracker.Clear();
+            source.DeletionKeys.Add(DeletionKeyRow.ForAccount(id, at));
+            await source.SaveChangesAsync();
+            Assert.Equal(1, await DeletionRecovery.Replay(source, restored, at.AddHours(1), default));
+            Assert.False(await restored.Accounts.AnyAsync());
+            Assert.Equal(at, (await restored.DeletionKeys.SingleAsync()).DeletedAt);
+            await restored.Database.EnsureDeletedAsync();
         }
         await using var last = services.CreateAsyncScope();
         await last.ServiceProvider.GetRequiredService<FamilyDb>().Database.EnsureDeletedAsync();

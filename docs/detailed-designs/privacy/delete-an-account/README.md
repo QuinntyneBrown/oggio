@@ -12,15 +12,17 @@ Deleting the account differs from [deleting a household](../delete-a-household/R
 
 ## Description
 
-`DataPanel` places "Delete account" after a rule and the sentence "Closing your account deletes it all. Only want to start your household again? Do that from Household." `DeleteAccountDialog` opens as an alert dialog titled "Delete your Oggio account?" with the design's line, and focuses "Keep my account". Esc, the close button, the backdrop and "Keep my account" close it without a request and return focus to "Delete account" (L2-216). It asks for nothing more: no password exists, and the design draws no typed confirmation.
+`YourData` places "Delete account" after a rule and the sentence "Closing your account deletes it all. Only want to start your household again? Do that from Household." `DeleteAccountDialog` opens as an alert dialog titled "Delete your Oggio account?" with the design's line, and focuses "Keep my account". Esc, the close button, the backdrop and "Keep my account" close it without a request and return focus to "Delete account" (L2-216). It asks for nothing more: no password exists, and the design draws no typed confirmation.
 
 Confirming calls `AccountApi.deleteAccount(key)`, which sends `DELETE /api/account` with an `Idempotency-Key`. The dialog goes busy within 100 ms: both buttons and the close button are disabled, the confirm button reads "Deleting…" and Esc does nothing. On 204 `BrowserCleaner.clear` drops account values, the `draft.*` keys, the theme choice and account cache entries, and the router goes to Welcome, which shows its deleted state. On a failure, a timeout after 10 seconds, a 5xx or a 429 the dialog stays open with "Couldn’t delete your account. Please try again." and "Nothing was deleted.", and focus moves to "Delete account" (L2-217).
 
-`AccountEraser.Erase` runs one transaction that deletes the account, sessions, push subscriptions, email preferences and unsubscribe tokens, exports with their files and tokens, and the attached household with its members, answers, location, plans, saved events, sitter dates and stored picks; it writes the ledger row, a hash of the key and an audit entry with counts and no personal data. It clears `__Host-oggio-session`, and `__Host-oggio` when that cookie points at the deleted household. A retry with the same key within 24 hours answers 204 even though the session is gone. Another browser receives 401 on its next request and is shown Welcome as a first visit, with no message (L2-218, L2-205). A pending export is cancelled and its link answers as expired.
+`AccountStore.Erase` runs one transaction that deletes the account, sessions, push subscriptions, email preferences and unsubscribe tokens, exports with their files and tokens, and the attached household with its members, answers, location, plans, saved events, sitter dates and stored picks. The same transaction writes the ledger row and the optional retry digest. The controller reports counts and a salted session hash after commit. It clears `__Host-oggio-session`, and `__Host-oggio` when that cookie points at the deleted household. A retry with the same key within 24 hours answers 204 even though the session is gone. Another browser receives 401 on its next request and is shown Welcome as a first visit, with no message (L2-218, L2-205). A pending export is cancelled and its link answers as expired.
 
 Backups lose the data within 35 days. No email is sent on deletion and the dialog asks for no new sign-in; a stolen session could delete an account, which is recorded as a risk with two unadopted mitigations (L2-220).
 
-**Acceptance tests** — `<TO SUPPLY>`. Each test shall name the L2s it covers. A test shall count the rows of every table that holds account data before and after, and fail on any row left.
+The [offline recovery command](../../../deployment.md#recovery) reads the original database and writes only to `oggio-restored`. It reuses `AccountDeletion.Remove` inside one transaction. It carries the original marker times forward and refuses to proceed if the copy still contains an account absent from the source.
+
+[Acceptance coverage](../../../test-plans/account-recovery.md) includes interrupted replay, deletion during export, retry retention, isolation, rollback and latency.
 
 **Mocks** — [Your data](../../../mocks/pages/account/default.html) · [Default](../../../mocks/dialogs/account-delete/default.html) · [Deleting](../../../mocks/dialogs/account-delete/busy.html) · [Failed](../../../mocks/dialogs/account-delete/failed.html) · [Welcome after deleting](../../../mocks/pages/welcome/deleted.html) · [Household, signed in](../../../mocks/pages/household/signed-in.html). The failed dialog is derived, not drawn in Magic Patterns.
 
@@ -63,7 +65,7 @@ The dialog owns the wording and the idempotency key; the eraser owns the transac
 
 ### Class structure
 
-The ledger and the key record hold no personal data.
+The 35-day ledger holds the internal account ID and time. The 24-hour retry record holds a digest and time. Neither holds contact details.
 
 ![Class structure](diagrams/class-structure.png)
 

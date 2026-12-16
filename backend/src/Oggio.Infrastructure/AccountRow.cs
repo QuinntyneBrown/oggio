@@ -100,9 +100,20 @@ public sealed class ExportRow
     public int Size { get; set; }
 }
 
-// L2-218 criterion 6: that a deletion happened, so its retry can be answered. Nothing names the account.
+// L2-218.6–7. Two disjoint key spaces share the existing deletion table and grants.
+// A retry key is always a 64-character SHA-256 hex digest. A recovery marker contains
+// only an internal ID and time, and can never be looked up using an HTTP retry key.
 public sealed class DeletionKeyRow
 {
+    public const string AccountPrefix = "account:";
+    public static readonly TimeSpan Retention = TimeSpan.FromDays(35);
+
+    public static DeletionKeyRow ForAccount(Guid id, DateTimeOffset at) =>
+        new() { KeyHash = $"{AccountPrefix}{id:N}", DeletedAt = at };
+
+    public bool IsRecovery() => KeyHash.StartsWith(AccountPrefix, StringComparison.Ordinal);
+
+
     public required string KeyHash { get; set; }
     public DateTimeOffset DeletedAt { get; set; }
 }

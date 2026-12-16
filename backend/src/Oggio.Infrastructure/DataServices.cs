@@ -25,6 +25,10 @@ public static class DataServices
 
     public static void AddOggioData(this IServiceCollection services, string? sql, string? file, Registry? registry = null, bool refreshingLocally = false)
     {
+        if (!string.IsNullOrWhiteSpace(sql) && new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(sql)
+                .InitialCatalog.Equals(DeletionRecovery.Destination, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Keep the recovery copy offline until deletion replay is complete.");
+
         services.AddSingleton(LocalData.Load());
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<ITravel, StraightLine>();

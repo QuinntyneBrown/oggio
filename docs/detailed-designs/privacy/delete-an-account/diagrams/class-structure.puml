@@ -26,22 +26,24 @@ class BrowserCleaner {
 class AccountController {
   +Delete(key): IActionResult
 }
-class AccountEraser {
-  +Erase(accountId, key): EraseResult
+class AccountStore {
+  +Erase(accountId, key): Erased
 }
-class EraseResult {
+class Erased {
   +Sessions: int
   +PushSubscriptions: int
   +Plans: int
   +HouseholdRemoved: bool
 }
-class DeletionLedger {
-  +AccountId: Guid
+class DeletionKeyRow {
+  +KeyHash: string
   +DeletedAt: DateTimeOffset
 }
-class IdempotencyRecord {
-  +KeyHash: byte[32]
-  +At: DateTimeOffset
+class DeletionRecovery {
+  +Replay(source, target, now): Task<int>
+}
+class AccountDeletion {
+  +Remove(db, id): Task<Erased>
 }
 class AuditEntry {
   +At: DateTimeOffset
@@ -52,9 +54,11 @@ class AuditEntry {
 DeleteAccountDialog --> AccountApi
 DeleteAccountDialog --> BrowserCleaner
 AccountApi ..> AccountController : DELETE
-AccountController --> AccountEraser
-AccountEraser --> EraseResult
-AccountEraser --> DeletionLedger
-AccountEraser --> IdempotencyRecord
-AccountEraser --> AuditEntry
+AccountController --> AccountStore
+AccountStore --> Erased
+AccountStore --> AccountDeletion
+AccountStore --> DeletionKeyRow
+DeletionRecovery --> DeletionKeyRow
+DeletionRecovery --> AccountDeletion
+AccountController --> AuditEntry
 @enduml

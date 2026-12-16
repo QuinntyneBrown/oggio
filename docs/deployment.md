@@ -179,11 +179,19 @@ Subscription owners are emailed at 60% of a $40 monthly budget, when the forecas
 
 ## Recovery
 
-SQL keeps 14 days of point-in-time backups in the same region. Restore to a new database, check it, then swap the names:
+SQL keeps 14 days of point-in-time backups. Keep the original `oggio` database as an independent, readable source for [deletion replay](test-plans/account-recovery.md). Pause writes and scheduled jobs for the final restore and reconciliation. Do not replace the source in place. Restore to the reserved offline name on the same server.
 
 ```sh
 az sql db restore -g rg-oggio-prod -s <server> -n oggio --dest-name oggio-restored --time <UTC time>
 ```
+
+Before swapping names, build the current recovery command. Supply `ConnectionStrings__Sql` securely for the **original** database with an operator identity that can read the source and write the copy. Keep credentials out of arguments and logs. The command derives the destination from the source and never accepts a destination argument.
+
+```sh
+dotnet run --project backend/src/Oggio.Discovery -c Release --no-launch-profile -- --replay-deletions
+```
+
+Require exit code zero and the line `Removed N accounts from oggio-restored.` with the observed count. A second pass must report zero. The normal API and workers refuse the reserved database name. A missing source, unsupported schema, unexplained account or failed replay means the copy must stay offline. Confirm the copy contains no erased households or expired data before promotion. Keep writes paused through the swap. Resume jobs and traffic only after verification.
 
 Run the setup script afterwards to confirm permissions. Public calendars need no backup. Start the discovery job to load them again.
 
