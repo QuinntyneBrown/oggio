@@ -47,9 +47,11 @@ Toronto, prices are in CAD and travel starts in central Toronto.
   parentheses, `NOT`, `AND`, `OR` and one `ORDER BY`. Try the example below.
   Use `price = null` for an unknown price or `score = null` for an unrated
   event. No minimum score is required.
-- **Ask** uses Chrome on this device. Chrome may need to download a model.
-  Review the suggested query and choose **Apply query**. You can always
-  switch back to Filters or Query.
+- **Ask** uses Chrome on this device. Enter a request in English and choose
+  **Suggest query**. Chrome may download a model on first use. You can cancel
+  while it downloads. Check that the proposal includes each filter you asked
+  for, edit it if needed, then choose **Apply query**. You can always switch
+  back to Filters or Query.
 - **Saved searches** keeps an applied query and its sort for your admin
   account in this browser. You can rename, reuse or delete it. Clearing
   browser storage removes those searches.
