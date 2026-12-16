@@ -44,3 +44,20 @@ OGGIO_TEST_CITY_MAPS="$dir/maps" dotnet test backend/tests/Oggio.Tests -c Releas
 ```
 
 Both sign-ins failed the city assertion when the supplied directory was missing. With the image files all 13 cases passed, including IPv4 and IPv6 lookups returning the stored city through the sessions endpoint. Leaving the variable unset selects the small checked-in fixtures. The [Dockerfile](../../../Dockerfile) verifies the DB-IP archive before extracting either file.
+
+## Keyboard and screen reader
+
+On 16 December 2026 the [device checks](../../../frontend/e2e/specs/signed-in-devices-quality.spec.ts) exercised loading, retry, two devices, the modal, busy, refusal and completion in light and dark. A controlled run with transparent focus outlines scored zero on all four sides. With the actual outlines the retry, sign-out, close, cancel and confirm buttons were at least 44 × 44 px. Each side passed the 3:1 pixel check over at least 90% of its sampled edge. Axe also ran on the failed list and failed confirmation.
+
+We used headed Chromium, Orca 46.1 and eSpeak NG on Ubuntu 24.04 with fictional sessions at widths 360, 600, 800, 1280 and 1440 px. To reproduce with the [sign-out fixture](../../../frontend/e2e/specs/sign-out-others.spec.ts), use one other device, return 503 on confirmation and succeed on retry.
+
+1. In browse mode move down from the action. Orca read Chrome on Mac, Ottawa, Active now, This device, then Safari on iPhone, Gatineau and 2 hours ago. The decorative tiles were silent.
+2. Enter opened the alert dialog with the question and the named device. Tab moved from Cancel to Sign them out. Escape returned focus to the action.
+3. Reopen and confirm. Originally Orca repeated the refusal heading. With one alert text node it read “Couldn’t sign them out. Please try again. They may still be signed in.” once. Focus stayed on Sign them out.
+4. Retry with Enter. The original status appeared before focus returned in three of three attempts. The fixed page focused Signed in on before announcing “Signed out of your other devices.” once. Orca can say “Signing out” twice on retry when both the focused button and the required status line change. The outcome is announced once.
+
+[Session list](../../../backend/tests/Oggio.Tests/SessionListTests.cs), [revocation](../../../backend/tests/Oggio.Tests/RevokeSessionsTests.cs), [session lifecycle](../../../backend/tests/Oggio.Tests/AccountSessionTests.cs) and [account deletion](../../../backend/tests/Oggio.Tests/DeleteAccountTests.cs) passed 53 checks with OGGIO_PERF=1, including the 50 ms read and 100 ms revoke p95 gates. Deletion removes the entire session row, including its name and place.
+
+## Section size
+
+Build the production family app with and without the Devices import, component registration and element in My Account. Gzip the account entry chunk from each build with Node's gzipSync defaults. The section and dialog added 12,407 − 10,512 = 1,895 bytes. The shared messages remain in the control because morning preferences use them too.

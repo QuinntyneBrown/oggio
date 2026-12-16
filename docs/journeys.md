@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 234 of 251 requirements implemented (93%).** The [L2 register](specs/L2.md) lists **0 gaps** and **17 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 235 of 251 requirements implemented (94%).** The [L2 register](specs/L2.md) lists **0 gaps** and **16 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -12,7 +12,7 @@
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 17/17 | 0 | 0 | 0 |
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 11/13 | 2 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 10/15 | 5 | 0 | 0 |
-| [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 12/13 | 1 | 0 | 0 |
+| [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 13/13 | 0 | 0 | 0 |
 | [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 6/14 | 8 | 0 | 0 |
 | [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 8/8 | 0 | 0 | 0 |
 | [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 4/4 | 0 | 0 | 0 |
@@ -280,7 +280,7 @@ The six journeys total **17 estimated days** for code, tests and browser checks.
 
 ## Devices and remote sign-out
 
-**12 of 13 implemented (92%).** Review [Signed in on](mocks/README.md#signed-in-on) and [confirm remote sign-out](mocks/dialogs/account-sign-out-others/default.html). Other browsers lose account access and push notifications but keep local household access. The current session stays active.
+**13 of 13 implemented (100%).** Review [Signed in on](mocks/README.md#signed-in-on) and [confirm remote sign-out](mocks/dialogs/account-sign-out-others/default.html). Other browsers lose account access and push notifications but keep local household access. The current session stays active.
 
 The six journeys total **14.5 estimated days** for code, tests and browser checks.
 
@@ -291,7 +291,7 @@ The six journeys total **14.5 estimated days** for code, tests and browser check
 | [Sign out your other devices](detailed-designs/account/sign-out-other-devices/README.md) | Choose **Sign out of other devices**, read which devices will need to sign in again, and choose **Sign them out**. See **Signing out…**, then only this device and “Signed out of your other devices.” If it fails, read why and try again. | `L2-202`, `L2-203`, `L2-204` | 100% | 4 |
 | [Stop a lost device](detailed-designs/account/sign-out-other-devices/README.md#description) | After you sign a device out, its next request is refused. It goes to sign-in or loses its account entry, receives no push, and keeps its household. | `L2-205` | 100% | 1.5 |
 | [See the list while it loads or fails](detailed-designs/account/list-signed-in-devices/README.md#requirements) | See a skeleton row while the devices load, or “Couldn’t load your devices.” with **Try again** while the rest of My Account works. | `L2-206` | 100% | 1 |
-| [Trust the devices list](detailed-designs/account/sign-out-other-devices/README.md#requirements) | Know that only your own sessions are shown or ended, that no address is kept, that the action is limited and logged without personal data, and that the section works from a phone to a desktop by keyboard and screen reader. | `L2-207`, `L2-208`, `L2-209` | 67% | 2.5 |
+| [Trust the devices list](detailed-designs/account/sign-out-other-devices/README.md#requirements) | Know that only your own sessions are shown or ended, that no address is kept, that the action is limited and logged without personal data, and that the section works from a phone to a desktop by keyboard and screen reader. | `L2-207`, `L2-208`, `L2-209` | 100% | 2.5 |
 
 ### What supports devices
 

@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-218, L2-219
+// Traces to: L2-207, L2-218, L2-219
 // Description: Closing an account removes it, its household and everything recorded about it, in one go, and a retry is safe.
 using System.Net;
 using System.Net.Http.Json;
