@@ -103,6 +103,33 @@ public class TodayPlanHouseholdTests
     }
 
     [Fact]
+    public async Task DeletingTheAccountTakesItsTodayPlansAndNoOneElses()
+    {
+        await using var site = new AccountSite
+        {
+            Configure = services => services.AddSingleton<IListings>(new FakeListings(Event("Secret swim", 3)))
+        };
+        site.Clock.Set(Now);
+        using var anonymous = await Ready(site.Browser());
+        using var signedIn = site.Browser();
+        await site.SignIn(signedIn, Maya, "sign-up");
+        await Ready(signedIn);
+        foreach (var browser in new[] { anonymous, signedIn })
+        {
+            var pick = (await Picks(browser))[0].GetProperty("id").GetString();
+            (await browser.PostAsJsonAsync(Plans, new { eventId = pick })).EnsureSuccessStatusCode();
+        }
+
+        var delete = new HttpRequestMessage(HttpMethod.Delete, "/api/account");
+        delete.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString());
+        (await signedIn.SendAsync(delete)).EnsureSuccessStatusCode();
+
+        await using var db = site.Database();
+        Assert.Contains("Secret swim", (await db.Families.AsNoTracking().SingleAsync()).Data);
+        Assert.Single((await anonymous.GetFromJsonAsync<JsonElement[]>(Plans))!);
+    }
+
+    [Fact]
     public async Task CarouselsLeaveOutEventsThatOverlapATodayPlan()
     {
         const string admin = "https://admin.oggio.ca/api/admin/carousels";
