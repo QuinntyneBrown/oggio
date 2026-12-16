@@ -4,12 +4,13 @@ using Microsoft.EntityFrameworkCore;
 using Oggio.Api.Accounts;
 using Oggio.Application;
 using Oggio.Application.Outings;
+using Oggio.Domain;
 using Oggio.Infrastructure;
 
 namespace Oggio.Api.Email;
 
 /// <summary>
-/// L2-189: the one place picks are worked out without a request from the family's page. A send log
+/// L2-189 and L2-186: the one place picks are worked out without a request from the family's page. A send log
 /// row is claimed before anything is handed to the provider, so no date is ever sent twice.
 /// </summary>
 public sealed class MorningEmailJob(IServiceScopeFactory scopes, TimeProvider clock, IConfiguration config,
@@ -18,6 +19,7 @@ public sealed class MorningEmailJob(IServiceScopeFactory scopes, TimeProvider cl
     private const string Kind = UnsubscribeTokens.Morning;
     /// <summary>How long a send may be late or retried before the day is skipped.</summary>
     private static readonly TimeSpan Patience = TimeSpan.FromMinutes(30);
+    private static readonly TimeOnly LookAhead = new(18, 0);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -45,43 +47,56 @@ public sealed class MorningEmailJob(IServiceScopeFactory scopes, TimeProvider cl
     {
         await using var scope = scopes.CreateAsyncScope();
         var services = scope.ServiceProvider;
-        var preferences = services.GetRequiredService<EmailPreferences>();
-        if (!preferences.Available) return;
+        if (!services.GetRequiredService<EmailPreferences>().Available) return;
         var db = services.GetRequiredService<FamilyDb>();
-        var wanted = await db.Accounts.AsNoTracking().Where(x => x.EmailPick && x.HouseholdId != null)
-            .Select(x => x.Id).ToListAsync(token);
+        var wanted = await db.Accounts.AsNoTracking()
+            .Where(x => (x.EmailPick || x.WeeklyLookAhead) && x.HouseholdId != null)
+            .Select(x => new { x.Id, x.EmailPick, x.WeeklyLookAhead }).ToListAsync(token);
         foreach (var account in wanted)
         {
-            try
-            {
-                // Each family has a scope of its own, so one failure never affects the next.
-                await using var own = scopes.CreateAsyncScope();
-                await Send(own.ServiceProvider, account, token);
-            }
-            catch (Exception ex) when (!token.IsCancellationRequested)
-            {
-                logger.LogWarning("A morning email could not be sent ({Kind}).", ex.GetType().Name);
-            }
+            if (account.EmailPick) await Each(account.Id, Kind, token);
+            if (account.WeeklyLookAhead) await Each(account.Id, UnsubscribeTokens.Sunday, token);
         }
     }
 
-    private async Task Send(IServiceProvider services, Guid id, CancellationToken token)
+    private async Task Each(Guid account, string kind, CancellationToken token)
+    {
+        try
+        {
+            // Each send has a scope of its own, so one failure never affects the next.
+            await using var own = scopes.CreateAsyncScope();
+            await Send(own.ServiceProvider, account, kind, token);
+        }
+        catch (Exception ex) when (!token.IsCancellationRequested)
+        {
+            logger.LogWarning("An email could not be sent ({Kind}).", ex.GetType().Name);
+        }
+    }
+
+    private static bool Wants(AccountRow? account, string kind) =>
+        account != null && (kind == Kind ? account.EmailPick : account.WeeklyLookAhead);
+
+    private async Task Send(IServiceProvider services, Guid id, string kind, CancellationToken token)
     {
         var db = services.GetRequiredService<FamilyDb>();
         var account = await db.Accounts.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, token);
-        if (account is not { EmailPick: true, HouseholdId: { } householdId }) return;
+        if (!Wants(account, kind) || account!.HouseholdId is not { } householdId) return;
         var household = await services.GetRequiredService<IHouseholds>().Find(householdId, token);
         if (household == null) return;
         var zone = TimeZoneInfo.FindSystemTimeZoneById(household.Home?.Zone ?? "America/Toronto");
         var now = clock.GetUtcNow();
         var date = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
-        var due = SendAt(date, TimeOnly.ParseExact(account.EmailTime, "HH:mm", CultureInfo.InvariantCulture), zone);
-        // Turning it on never sends for a morning that had already begun (L2-183).
-        if (now < due || account.EmailPickConsentAt > due) return;
+        if (kind != Kind && date.DayOfWeek != DayOfWeek.Sunday) return;
+        var time = kind == Kind
+            ? TimeOnly.ParseExact(account.EmailTime, "HH:mm", CultureInfo.InvariantCulture) : LookAhead;
+        var due = SendAt(date, time, zone);
+        // Turning it on never sends for a time that had already passed (L2-183, L2-186).
+        var consented = kind == Kind ? account.EmailPickConsentAt : account.WeeklyLookAheadConsentAt;
+        if (now < due || consented > due) return;
         var late = now > due + Patience;
 
         var day = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        var log = db.EmailSends.Where(x => x.AccountId == id && x.Kind == Kind && x.LocalDate == day);
+        var log = db.EmailSends.Where(x => x.AccountId == id && x.Kind == kind && x.LocalDate == day);
         var state = await log.Select(x => x.State).SingleOrDefaultAsync(token);
         if (state != null && state != EmailSendState.Retry) return;
         if (late)
@@ -90,22 +105,22 @@ public sealed class MorningEmailJob(IServiceScopeFactory scopes, TimeProvider cl
             return;
         }
         if (household.Home == null || household.ResumeKey != null) return;
-        var today = await services.GetRequiredService<IMediator>().Send(new GetToday(householdId), token);
+        var mail = await Compose(services, kind, householdId, household, token);
         if (state == null)
         {
             var row = new EmailSendRow
             {
-                AccountId = id, Kind = Kind, LocalDate = day,
+                AccountId = id, Kind = kind, LocalDate = day,
                 // A quiet day is recorded too: silence is the message (L2-035).
-                State = today.Picks.Length == 0 ? EmailSendState.Skipped : EmailSendState.Sending,
+                State = mail == null ? EmailSendState.Skipped : EmailSendState.Sending,
             };
             db.EmailSends.Add(row);
             try { await db.SaveChangesAsync(token); }
             catch (DbUpdateException) { return; } // Another replica claimed this date.
             db.Entry(row).State = EntityState.Detached;
-            if (today.Picks.Length == 0) return;
+            if (mail == null) return;
         }
-        else if (today.Picks.Length == 0 || await log.Where(x => x.State == EmailSendState.Retry)
+        else if (mail == null || await log.Where(x => x.State == EmailSendState.Retry)
             .ExecuteUpdateAsync(set => set.SetProperty(x => x.State, EmailSendState.Sending), token) == 0)
             return;
 
@@ -114,13 +129,12 @@ public sealed class MorningEmailJob(IServiceScopeFactory scopes, TimeProvider cl
         var outcome = EmailSendState.Skipped;
         try
         {
-            if (account is { EmailPick: true })
+            if (Wants(account, kind))
             {
                 var site = config["Email:SiteUrl"] ?? "https://oggio.ca";
-                var link = $"{site}/unsubscribe?t={services.GetRequiredService<UnsubscribeTokens>().Issue(id, Kind)}";
-                var name = household.Answer("name") ?? account.Name.Split(' ')[0];
-                var mail = MorningEmail.Build(account.Email, name, today.Picks, site, link);
-                await services.GetRequiredService<IMailSender>().Send(mail, token);
+                var link = $"{site}/unsubscribe?t={services.GetRequiredService<UnsubscribeTokens>().Issue(id, kind)}";
+                var name = household.Answer("name") ?? account!.Name.Split(' ')[0];
+                await services.GetRequiredService<IMailSender>().Send(mail(account!.Email, name, site, link), token);
                 outcome = EmailSendState.Sent;
             }
         }
@@ -128,8 +142,25 @@ public sealed class MorningEmailJob(IServiceScopeFactory scopes, TimeProvider cl
         catch (Exception ex) when (!token.IsCancellationRequested)
         {
             outcome = EmailSendState.Failed;
-            logger.LogWarning("The provider refused a morning email ({Kind}).", ex.GetType().Name);
+            logger.LogWarning("The provider refused an email ({Kind}).", ex.GetType().Name);
         }
         await log.ExecuteUpdateAsync(set => set.SetProperty(x => x.State, outcome), CancellationToken.None);
+    }
+
+    /// <summary>What there is to say now, or null when there is nothing worth sending.</summary>
+    private static async Task<Func<string, string, string, string, Mail>?> Compose(IServiceProvider services, string kind,
+        string householdId, Household household, CancellationToken token)
+    {
+        var mediator = services.GetRequiredService<IMediator>();
+        if (kind == Kind)
+        {
+            var today = await mediator.Send(new GetToday(householdId), token);
+            return today.Picks.Length == 0 ? null
+                : (to, name, site, link) => MorningEmail.Build(to, name, today.Picks, site, link);
+        }
+        // Ahead's own thirty days: Monday to Sunday follow the Sunday this is sent on (L2-190).
+        var week = (await mediator.Send(new GetForecast(householdId, 30), token)).Skip(1).Take(7).ToArray();
+        return week.All(day => day.Picks.Length == 0) ? null
+            : (to, _, site, link) => SundayEmail.Build(to, week, site, link);
     }
 }

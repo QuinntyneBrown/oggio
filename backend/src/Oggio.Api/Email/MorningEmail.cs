@@ -29,25 +29,8 @@ internal static class MorningEmail
         text.Append($"{Closing}\nOpen Oggio: {open}\n\n{Reason}\nUnsubscribe: {unsubscribe}\n");
         body.Append($"<p>{E(Closing)}</p><p><a class=\"button\" href=\"{E(open)}\">Open Oggio</a></p>")
             .Append($"<p class=\"foot\">{E(Reason)} <a href=\"{E(unsubscribe)}\">Unsubscribe</a></p>");
-        var html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
-            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
-            "<meta name=\"color-scheme\" content=\"light dark\"><style>" +
-            "body{margin:0;padding:16px;background:#ffffff;color:#1c1b2e;font-family:Arial,sans-serif;font-size:16px;line-height:1.5}" +
-            "main{max-width:600px;margin:0 auto}h1{font-size:24px}h2{font-size:20px}a{color:#00287a}" +
-            ".button{display:inline-block;min-height:44px;line-height:44px;padding:0 20px;border-radius:22px;background:#00287a;color:#ffffff;text-decoration:none}" +
-            ".foot{font-size:16px;color:#4a4860}" +
-            "@media (prefers-color-scheme:dark){body{background:#14131f;color:#f4f3fb}a{color:#b9c6ff}" +
-            ".button{background:#b9c6ff;color:#14131f}.foot{color:#c4c2d6}}" +
-            $"</style></head><body><div style=\"display:none\">{E(preheader)}</div><main>{body}</main></body></html>";
-        return new(to, OneLine($"Today: {picks[0].Title}"), OneLine(preheader), html, text.ToString(),
-            new Dictionary<string, string>
-            {
-                ["List-Unsubscribe"] = $"<{unsubscribe}>",
-                ["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click",
-            });
+        return Frame.Mail(to, $"Today: {picks[0].Title}", preheader, body.ToString(), text.ToString(), unsubscribe);
     }
 
     private static string E(string value) => HtmlEncoder.Default.Encode(value);
-    // A listing's title must never add a header.
-    private static string OneLine(string value) => value.ReplaceLineEndings(" ");
 }

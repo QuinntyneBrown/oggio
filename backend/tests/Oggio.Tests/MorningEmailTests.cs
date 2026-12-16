@@ -85,6 +85,21 @@ public class MorningEmailTests
         public async Task Change(object change) =>
             (await Browser.PatchAsJsonAsync("/api/account/preferences", change)).EnsureSuccessStatusCode();
 
+        /// <summary>The same activity on each of these December days, checked on the morning of the 20th.</summary>
+        public async Task Week(int checkedOn, string title, params int[] days)
+        {
+            await using var scope = Site.Services.CreateAsyncScope();
+            var registry = scope.ServiceProvider.GetRequiredService<Registry>();
+            var source = registry.Sources.First(s => s.Approved && s.Format == "toronto-drop-in");
+            using var index = new PublicCalendarIndex(Site.Clock, registry);
+            var checkedAt = At(checkedOn, 5, checks++);
+            var events = days.Select(day => new Listing(title, At(day, 19, 0), At(day, 20, 0), "Regent Park Aquatic Centre",
+                43.66, -79.36, $"https://www.toronto.ca/community-people/{Uri.EscapeDataString(title)}-{day}", 0, 0, 12,
+                ["Swimming"], checkedAt, Audience: "All ages", Category: "Sports", Provider: "Toronto recreation")).ToArray();
+            await new FeedStore(scope.ServiceProvider.GetRequiredService<FamilyDb>(), index)
+                .Put(new(source.Url.AbsoluteUri, checkedAt, null, null, events), default);
+        }
+
         /// <summary>Public activities on the next two days, as the calendar check of one morning found them.</summary>
         public Task Listings(params string[] titles) => Checked(18, titles);
 
