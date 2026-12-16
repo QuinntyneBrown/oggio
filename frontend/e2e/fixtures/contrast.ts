@@ -7,8 +7,8 @@ import type { Screen } from '../pages/screen';
  * Colours are blended through transparency, so faded text counts as it looks. Disabled controls
  * are left out, as WCAG does. `checked` names what was measured, so an empty page cannot pass.
  */
-export function measureContrast(page: Page) {
-  return page.evaluate(async () => {
+export function measureContrast(page: Page, options: { icons?: boolean; largeText?: number } = {}) {
+  return page.evaluate(async ({ icons, largeText }) => {
     await document.fonts.ready;
     const entering = document
       .getAnimations()
@@ -72,6 +72,18 @@ export function measureContrast(page: Page) {
       if (found < needed - 0.005) faint.push(`${kind} "${name}" ${found.toFixed(2)} of ${needed}`);
     };
     for (const element of document.body.querySelectorAll<HTMLElement>('*')) {
+      if (icons && element.matches('og-icon svg, .cars svg') && !skip(element)) {
+        const style = getComputedStyle(element);
+        const under = behind(element);
+        const colour = style.stroke === 'none' ? style.color : style.stroke;
+        const name =
+          element.closest('og-icon')?.getAttribute('name') ||
+          element.parentElement?.className ||
+          'symbol';
+        // An unchecked choice reserves a space for the transparent check mark.
+        const ink = read(colour);
+        if (ink[3] > 0) note('icon', name, ratio(over(ink, under, fadeOf(element)), under), 3);
+      }
       if (element.closest('svg') || skip(element)) continue;
       const style = getComputedStyle(element);
       const field = element as HTMLInputElement;
@@ -95,7 +107,12 @@ export function measureContrast(page: Page) {
           under,
           fadeOf(element) * (empty ? Number(text.opacity) : 1),
         );
-        note(empty ? 'placeholder' : 'text', tidy(own), ratio(shown, under), large ? 3 : 4.5);
+        note(
+          empty ? 'placeholder' : 'text',
+          tidy(own),
+          ratio(shown, under),
+          large ? (largeText ?? 3) : 4.5,
+        );
       }
       // A control is found by its edge: the border, or the fill where there is none.
       const control = element.matches(
@@ -125,7 +142,7 @@ export function measureContrast(page: Page) {
       }
     }
     return { faint: [...new Set(faint)], checked };
-  });
+  }, options);
 }
 
 /** Text passes in both themes, and the named text or controls were among what was measured. */

@@ -84,3 +84,32 @@ test('the next panel follows a change of household in either direction', async (
   await setup.chooseRadio('Me and my kids');
   await expectProgress(setup, 'children', ['children']);
 });
+
+test('Skip clears a saved choice and returns at the top after a phone reload', async ({
+  welcome,
+  setup,
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 520 });
+  await welcome.open();
+  await welcome.start();
+  await setup.firstName.fill('Maya');
+  await setup.chooseRadio('Just me');
+  await setup.chooseRadio('Catholic');
+  await expect(setup.place).toBeVisible();
+  await setup.previous.press('Enter');
+  await expect(setup.radio('Catholic')).toBeChecked();
+  await setup.scrollTo('bottom');
+  expect(await setup.scrollOffset()).toBeGreaterThan(0);
+  const request = page.waitForRequest('**/api/steps/faith');
+  await setup.skip.press('Enter');
+  expect((await request).postDataJSON()).toEqual({ faith: null });
+  await expect(setup.question('Where do you live?')).toBeFocused();
+  expect(await setup.scrollOffset()).toBe(0);
+  await page.reload();
+  await expect(setup.place).toBeVisible();
+  await setup.previous.press('Enter');
+  await expect(setup.question('Does your family follow a faith?')).toBeFocused();
+  expect(await setup.scrollOffset()).toBe(0);
+  for (const option of await setup.radios.all()) await expect(option).not.toBeChecked();
+});

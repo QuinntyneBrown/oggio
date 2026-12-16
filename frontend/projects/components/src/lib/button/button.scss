@@ -31,6 +31,7 @@
   --btn-fg: var(--color-fg-muted);
 }
 .btn--ghost:hover {
+  --btn-border: var(--color-border-control);
   color: var(--color-fg-default);
 }
 .btn--link {
