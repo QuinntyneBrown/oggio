@@ -108,11 +108,11 @@ def register(g):
            reqs="L2-005 L2-014 L2-015 L2-016 L2-224 L2-227 " + R_SETUP)
     KIDS = [{"name": "Leo", "age": 8, "interests": LEO}, {"name": "Ada", "age": 5, "interests": ADA}]
 
-    def remove_link(k, many):
+    def remove_link(k, many, disabled):
         if not many:
             return ""
         who = esc(k["name"]) if k["name"] else "this child"
-        return f'<button class="child-card__remove" type="button">{icon("trash")}Remove {who}</button>'
+        return f'<button class="child-card__remove" type="button"{" disabled" if disabled else ""}>{icon("trash")}Remove {who}</button>'
 
     def child_card(i, k, is_open, many, disabled, errs):
         name = k["name"]
@@ -121,7 +121,7 @@ def register(g):
         sub = ", ".join(k["interests"]) or "No interests yet"
         form = (f'<div class="child-card__form" id="{fid}-form"{"" if is_open else " hidden"}>'
                 f'{person_fields(fid, name, k["age"], k["interests"], kind="child", ph="e.g. Leo", disabled=disabled, name_error=errs.get("name", ""), age_error=errs.get("age", ""))}'
-                f'{remove_link(k, many)}</div>')
+                f'{remove_link(k, many, disabled)}</div>')
         return (f'<li class="child-card"{" data-open" if is_open else ""}><button class="child-card__summary" type="button" aria-expanded="{"true" if is_open else "false"}" aria-controls="{fid}-form"{" disabled" if disabled else ""}>'
                 f'<span class="child-card__initial" aria-hidden="true">{esc((name or "?")[0])}</span>'
                 f'<span class="child-card__text"><span class="child-card__name">{esc(name) if name else "New child"}{age}</span><span class="child-card__sub">{esc(sub)}</span></span>'
@@ -139,7 +139,7 @@ def register(g):
             k = kids[open_i]
             e = errors.get(open_i, {})
             pane = (f'<div class="children-pane__card">{person_fields(f"child{open_i + 1}-xl", k["name"], k["age"], k["interests"], kind="child", ph="e.g. Leo", disabled=disabled, name_error=e.get("name", ""), age_error=e.get("age", ""))}'
-                    f'{remove_link(k, many)}</div>')
+                    f'{remove_link(k, many, disabled)}</div>')
         else:
             pane = '<p class="well">Pick a child to change their answers.</p>'
         return f'''        <div class="children-layout">
