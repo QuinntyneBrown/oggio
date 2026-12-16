@@ -4,6 +4,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Oggio.Api.Email;
 using Oggio.Infrastructure;
 
 namespace Oggio.Tests;
@@ -34,6 +36,32 @@ public sealed class DeleteAccountTests
         await db.EmailSends.CountAsync(), await db.PushSends.CountAsync(), await db.Exports.CountAsync(),
         await db.PendingIdentities.CountAsync(), await db.HouseholdKeys.CountAsync(), await db.Families.CountAsync(),
     ];
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RecoveryKeepsOnlyTheDeletedIdAndTimeForThirtyFiveDays(bool retry)
+    {
+        await using var site = new AccountSite();
+        using var maya = await Family(site, Maya);
+        await using var db = site.Database();
+        var id = (await db.Accounts.SingleAsync()).Id;
+        var deleted = site.Clock.GetUtcNow();
+        using var result = await Delete(maya, retry ? Guid.NewGuid().ToString() : null);
+        Assert.Equal(HttpStatusCode.NoContent, result.StatusCode);
+        var job = site.Services.GetRequiredService<ExportJob>();
+        site.Clock.Set(deleted.AddDays(1));
+        await job.Run(default);
+        var marker = await db.DeletionKeys.AsNoTracking().SingleAsync();
+        Assert.Equal($"account:{id:N}", marker.KeyHash);
+        Assert.Equal(deleted, marker.DeletedAt);
+        site.Clock.Set(deleted.AddDays(35).AddSeconds(-1));
+        await job.Run(default);
+        Assert.True(await db.DeletionKeys.AnyAsync());
+        site.Clock.Set(deleted.AddDays(35));
+        await job.Run(default);
+        Assert.False(await db.DeletionKeys.AnyAsync());
+    }
 
     [Fact]
     public async Task EverythingOfOneAccountGoesAndAnotherKeepsItsOwn()

@@ -34,11 +34,10 @@ public sealed partial class AccountStore
                 await db.HouseholdKeys.Where(x => x.HouseholdId == household).ExecuteDeleteAsync(ct);
                 await db.Families.Where(x => x.Id == household).ExecuteDeleteAsync(ct);
             }
-            if (key != null)
-            {
-                db.DeletionKeys.Add(new DeletionKeyRow { KeyHash = key, DeletedAt = clock.GetUtcNow() });
-                await db.SaveChangesAsync(ct);
-            }
+            var deleted = clock.GetUtcNow();
+            db.DeletionKeys.Add(DeletionKeyRow.ForAccount(id, deleted));
+            if (key != null) db.DeletionKeys.Add(new DeletionKeyRow { KeyHash = key, DeletedAt = deleted });
+            await db.SaveChangesAsync(ct);
             var plans = family == null ? 0
                 : System.Text.Json.JsonSerializer.Deserialize<Oggio.Domain.Household>(family.Data)?.Plans.Length ?? 0;
             return new Erased(ended, subscriptions, plans, family != null, household);
