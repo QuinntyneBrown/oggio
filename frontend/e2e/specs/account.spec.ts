@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-159, L2-169, L2-170, L2-171, L2-172, L2-175, L2-177, L2-181, L2-219
+// Traces to: L2-159, L2-169, L2-170, L2-171, L2-172, L2-175, L2-177, L2-178, L2-179, L2-181, L2-219
 // Description: My Account opens only for a signed-in browser, shows who is signed in with Google, signs out to Welcome with one message, and explains a failed read or sign-out.
 import { maya, signedIn } from '../fixtures/account';
 import { expect, test } from '../fixtures/app';
@@ -163,6 +163,79 @@ test('on a phone the signed-out message sits above the footer and goes after six
   await expect(welcome.signedOut).toBeVisible();
   await page.clock.fastForward(200);
   await expect(welcome.signedOut).toHaveCount(0);
+});
+
+test('the sections stack on small screens and sit side by side from 992 px', async ({
+  account,
+  page,
+}) => {
+  await signedIn(page);
+  const boxes = async () => ({
+    signIn: (await account.section('Sign-in').boundingBox())!,
+    signOut: (await account.section('Sign out').boundingBox())!,
+    avatar: (await account.main.locator('.account-avatar').boundingBox())!,
+    name: await account.title.evaluate((heading) => getComputedStyle(heading).fontSize),
+  });
+  // XS: one column with 20 px at each side, the sections 32 px apart, and a 72 px avatar.
+  await page.setViewportSize({ width: 360, height: 780 });
+  await account.open();
+  let at = await boxes();
+  expect([at.signIn.x, at.signIn.width]).toEqual([20, 320]);
+  expect([at.signOut.x, at.signOut.width]).toEqual([20, 320]);
+  expect(Math.round(at.signOut.y - (at.signIn.y + at.signIn.height))).toBe(32);
+  expect([at.avatar.width, at.avatar.height, at.name]).toEqual([72, 72, '32px']);
+  // The last section clears the bottom bar by at least 48 px when the page is scrolled to its end.
+  await account.scrollToEnd();
+  const end = await account.contentEnd();
+  expect((await account.tabBar()).top - end).toBeGreaterThanOrEqual(48);
+  // MD: still one column, with a larger name.
+  await page.setViewportSize({ width: 800, height: 900 });
+  at = await boxes();
+  expect(at.signOut.y).toBeGreaterThan(at.signIn.y + at.signIn.height);
+  expect([at.avatar.width, at.name]).toEqual([72, '40px']);
+  // LG and XL: Sign out sits beside the first section, which takes two thirds of the width.
+  for (const [width, name] of [
+    [1000, '40px'],
+    [1280, '46px'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    at = await boxes();
+    expect([width, Math.round(at.signOut.y), at.name]).toEqual([
+      width,
+      Math.round(at.signIn.y),
+      name,
+    ]);
+    expect(at.signOut.x).toBeGreaterThan(at.signIn.x + at.signIn.width);
+    expect(at.signIn.width / at.signOut.width).toBeGreaterThan(1.9);
+    expect(at.avatar.width).toBe(72);
+  }
+});
+
+test('every control is a 44 px target, reached in page order', async ({ account, page }) => {
+  await signedIn(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await account.open();
+  const controls = {
+    'My account': account.accountEntry,
+    'Manage on Google (opens in a new tab)': account.manage,
+    'Sign out': account.signOut,
+  };
+  for (const [name, control] of Object.entries(controls)) {
+    const target = (await control.boundingBox())!;
+    expect(Math.min(target.width, target.height), name).toBeGreaterThanOrEqual(44);
+  }
+  // The shell first, then the page in reading order, then the bottom bar.
+  for (const name of ['Skip to content', 'Oggio', ...Object.keys(controls), 'Today']) {
+    await page.keyboard.press('Tab');
+    await expect(page.locator(':focus')).toHaveAccessibleName(name);
+  }
+  // The avatar beside the name is decoration: only the shell's link is named.
+  await expect(account.main.locator('.account-avatar')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.getByRole('link', { name: 'My account' })).toHaveCount(1);
+  // One main region, one h1, and each section named by its h2.
+  await expect(page.getByRole('main')).toHaveCount(1);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Sign-in', 'Sign out']);
 });
 
 test('Household says where the household is kept, with an account and without', async ({
