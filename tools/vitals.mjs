@@ -111,6 +111,9 @@ async function populatedHousehold(base) {
   const today = await fetch(base + 'api/today', { headers });
   const day = today.ok ? await today.json() : null;
   if (!day?.picks?.length) throw new Error(`Today has no picks (status ${today.status}). It cannot be measured as a populated page.`);
+  // Today is measured with its fifteen carousels (L2-151).
+  const rows = await (await fetch(base + 'api/today/carousels', { headers })).json();
+  if (rows.carousels?.length !== 15) throw new Error(`Today has ${rows.carousels?.length} carousels, not 15.`);
   return { cookie, picks: day.picks.map((p) => p.title) };
 }
 
@@ -143,7 +146,9 @@ async function measure() {
       cwd: join(work, 'api'),
       env: { ...process.env, ASPNETCORE_URLS: `http://127.0.0.1:${port}`, ASPNETCORE_ENVIRONMENT: 'Production', LocalDatabase: database,
         // Fictional, so the account pages show their normal state. Nothing calls Google on a first load.
-        Accounts__Google__ClientId: 'vitals.apps.googleusercontent.com', Accounts__Google__ClientSecret: 'fictional' },
+        Accounts__Google__ClientId: 'vitals.apps.googleusercontent.com', Accounts__Google__ClientSecret: 'fictional',
+        // Carousels reach families only where Admin is configured. Fictional too.
+        Admin__Owner: 'owner@example.org', Admin__Google__ClientId: 'vitals', Admin__Google__ClientSecret: 'fictional' },
       stdio: 'ignore',
     });
     const base = `http://127.0.0.1:${port}/`;

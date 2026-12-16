@@ -58,3 +58,14 @@ A preload of the featured image helped Welcome, but it also made `/today` downlo
 - Single Lighthouse runs vary by about ±130 ms, which is why the median decides.
 - Re-run the command after changes to the main bundle, fonts or the route guard. A regression of 100 ms is enough to fail Today.
 - The command is not in the pull request workflow. Lighthouse needs a browser and about four minutes, so it runs on request.
+
+## Today with 15 carousels, 16 December 2026
+
+`node tools/vitals.mjs` now seeds 15 live carousels and stops if Today does not show them. Median of three runs on a Windows development machine:
+
+| Today | LCP | CLS | TBT |
+|---|---:|---:|---:|
+| With 15 carousels | 3.46 s | 0 | 883 ms |
+| With none, same machine | 3.19 s | 0.13 | 643 ms |
+
+The LCP budget of 2.5 s is **not met**. Welcome, Sign in and Sign up also missed the LCP or blocking-time budget in these runs, so the machine cannot settle the question. A run on the reference host is still needed (L2-151 criterion 2).

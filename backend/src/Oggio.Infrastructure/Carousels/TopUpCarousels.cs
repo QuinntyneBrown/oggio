@@ -32,8 +32,19 @@ public sealed record TopUpRun(int Proposed, int Added, int Calls);
 public sealed class TopUpCarousels(FamilyDb db, SuggestionStore store, SuggestCarousels suggest,
     CarouselAdvisor advisor, TimeProvider clock, ILogger<TopUpCarousels> logger)
 {
-    public const int Most = 30, Nightly = 5;
+    public const int Most = 30, PerNight = 5;
     public const string Actor = "AI top-up";
+
+    // As with the suggestions, a failure here is logged and fails neither discovery nor scoring.
+    public async Task<TopUpRun?> Nightly(CancellationToken token)
+    {
+        try { return await Run(token); }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            logger.LogWarning("Carousel top-ups failed: {Kind}.", error.GetType().Name);
+            return null;
+        }
+    }
 
     public async Task<TopUpRun> Run(CancellationToken token)
     {
@@ -46,7 +57,7 @@ public sealed class TopUpCarousels(FamilyDb db, SuggestionStore store, SuggestCa
         {
             var kept = (await store.Read(token)).TopUps.GetValueOrDefault(carousel.Id) ?? new();
             var room = Most - carousel.EventIds.Length;
-            if (carousel.Mode == "automatic") room = kept.AddedOn == today ? 0 : Math.Min(room, Nightly);
+            if (carousel.Mode == "automatic") room = kept.AddedOn == today ? 0 : Math.Min(room, PerNight);
             else room -= kept.Waiting.Count;
             var fresh = upcoming.Where(fact => !carousel.EventIds.Contains(fact.Id) &&
                 !kept.Refused.Contains(fact.Id) && kept.Waiting.All(e => e.Id != fact.Id)).ToArray();
