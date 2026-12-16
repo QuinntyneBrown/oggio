@@ -24,7 +24,11 @@ test('lists today above the weekly plans and leaves them out of the week and its
   expect(weekly.y).toBeGreaterThan(today.y + today.height - 1);
   await expect(plans.weekBlocks).toHaveText(['Leo']);
   await expect(plans.add).toBeEnabled();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await expect(plans.heading('Animal tales storytime Today only')).toBeVisible();
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  }
 });
 
 test('keeps Add open with 29 weekly plans and a plan for today', async ({ page, plans }) => {

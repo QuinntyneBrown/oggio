@@ -59,7 +59,6 @@
   width: calc(var(--span) * 1%);
   display: flex;
   align-items: center;
-  padding-inline: var(--space-1-5);
   overflow: hidden;
   background: var(--color-brand-accent);
   color: var(--color-fg-on-brand-accent);
@@ -67,6 +66,8 @@
   text-transform: none;
 }
 .week-glance__block > span {
+  // The space sits inside the block, so a short plan keeps its true width.
+  padding-inline: var(--space-1-5);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

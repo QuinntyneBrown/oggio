@@ -11,7 +11,7 @@ test('opens the plan editor again straight after Escape', async ({ plans }) => {
   for (let i = 0; i < 3; i++) {
     await plans.add.press('Enter');
     await expect(plans.editor.activity).toBeVisible();
-    await plans.editor.closeAndReopenAtOnce('Add');
+    await plans.editor.closeAndReopenAtOnce('Add a plan');
     await expect(plans.editor.activity).toBeVisible();
     await plans.editor.activity.fill('Swim team');
     await plans.page.keyboard.press('Escape');
