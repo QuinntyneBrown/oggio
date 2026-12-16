@@ -66,8 +66,10 @@
   [(open)]="asking"
 >
   @if (refused()) {
-    <og-alert tone="danger" heading="Couldn’t sign them out. Please try again.">
-      They may still be signed in.
+    <og-alert tone="danger">
+      <span class="devices__failure">{{
+        'Couldn’t sign them out. Please try again.\nThey may still be signed in.'
+      }}</span>
     </og-alert>
   }
   <p id="account-devices-question">

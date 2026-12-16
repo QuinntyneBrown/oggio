@@ -105,6 +105,7 @@ test('confirming waits, then leaves only this device and says so', async ({ page
   await open(page).click();
   await confirm(page).click();
   await expect(confirm(page)).toHaveText(/Signing out…/);
+  await expect(confirm(page)).toHaveAccessibleName('Signing out…');
   await expect(confirm(page)).toHaveAttribute('aria-busy', 'true');
   await expect(confirm(page)).toBeFocused();
   await expect(dialog(page).getByRole('button', { name: 'Cancel' })).toBeDisabled();
@@ -112,8 +113,22 @@ test('confirming waits, then leaves only this device and says so', async ({ page
   await expect(dialog(page).getByRole('status')).toHaveText('Signing out');
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeVisible();
+  // A live region behind an open dialog can be silent or interrupted by focus restoration.
+  const announcement = page.evaluate(
+    () =>
+      new Promise<string>((resolve) => {
+        const observer = new MutationObserver(() => {
+          const result = document.querySelector('og-devices og-account-messages [role="status"]');
+          if (!result?.textContent?.includes('Signed out of your other devices.')) return;
+          observer.disconnect();
+          resolve(document.activeElement?.id ?? '');
+        });
+        observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+      }),
+  );
   release();
   await expect(dialog(page)).toBeHidden();
+  await expect(announcement).resolves.toBe('account-devices');
   await expect(
     page.getByRole('region', { name: 'Signed in on' }).getByRole('listitem'),
   ).toHaveCount(1);
@@ -149,6 +164,7 @@ test.describe('refused or ended', () => {
       await open(page).click();
       await confirm(page).click();
       const alert = dialog(page).getByRole('alert');
+      await expect(alert).toHaveCount(1);
       await expect(alert).toContainText('Couldn’t sign them out. Please try again.');
       await expect(alert).toContainText('They may still be signed in.');
       await expect(confirm(page)).toBeFocused();

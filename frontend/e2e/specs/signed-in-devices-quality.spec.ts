@@ -1,8 +1,9 @@
 // Acceptance Test
 // Traces to: L2-207, L2-208, L2-209
 // Description: The device list and its question fit every screen, read well by keyboard and screen reader, keep nothing in the browser and load beside the account.
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { maya, signedIn } from '../fixtures/account';
+import { measureFocusRing } from '../fixtures/focus-ring';
 import { expect, test } from '../fixtures/app';
 
 test.use({ complete: true });
@@ -155,3 +156,51 @@ test('nothing asks for devices until My Account is opened, and then beside the a
     .poll(() => asked.filter((path) => path !== '/api/account').sort())
     .toEqual(['/api/account/delivery', '/api/account/preferences', '/api/account/sessions']);
 });
+
+async function checkRing(page: Page, control: Locator) {
+  await expect(control).toBeFocused();
+  const { width, height } = await box(control);
+  expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
+  const ring = await measureFocusRing(page);
+  expect(ring).not.toBeNull();
+  expect(Object.keys(ring!.sides)).toHaveLength(4);
+  for (const coverage of Object.values(ring!.sides)) {
+    expect.soft(coverage, JSON.stringify(ring)).toBeGreaterThanOrEqual(90);
+  }
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test.describe(`device keyboard in ${colorScheme}`, () => {
+    test.use({ mocked: false, colorScheme, reducedMotion: 'reduce', deviceScaleFactor: 2 });
+    test('each device action has a 3:1 ring on all four sides', async ({ page, account }) => {
+      await page.route('**/api/account/sessions', (r) => r.fulfill({ status: 503 }), { times: 1 });
+      await page.route('**/api/account/sessions/revoke-others', (r) => r.fulfill({ status: 503 }));
+      await page.goto('/account');
+      const retry = section(page).getByRole('button', { name: 'Try again' });
+      await expect(retry).toBeVisible();
+      expect(await account.accessibilityIssues()).toEqual([]);
+      await heading(page).focus();
+      await page.keyboard.press('Tab');
+      await checkRing(page, retry);
+      await page.keyboard.press('Enter');
+      await expect(open(page)).toBeVisible();
+      await page.keyboard.press('Tab');
+      await checkRing(page, open(page));
+      await page.keyboard.press('Enter');
+      const cancel = dialog(page).getByRole('button', { name: 'Cancel' });
+      const confirm = dialog(page).getByRole('button', { name: 'Sign them out' });
+      await checkRing(page, cancel);
+      await page.keyboard.press('Shift+Tab');
+      await checkRing(page, dialog(page).getByRole('button', { name: 'Close' }));
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');
+      await checkRing(page, confirm);
+      await page.keyboard.press('Enter');
+      await expect(dialog(page).getByRole('alert')).toContainText('Couldn’t sign them out.');
+      await checkRing(page, confirm);
+      expect(await account.accessibilityIssues()).toEqual([]);
+      await page.keyboard.press('Escape');
+      await checkRing(page, open(page));
+    });
+  });
+}

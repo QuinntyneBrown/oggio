@@ -3,6 +3,8 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   signal,
@@ -47,6 +49,7 @@ export class Devices {
   protected readonly ending = signal(false);
   protected readonly refused = signal(false);
   private readonly messages = viewChild.required(AccountMessages);
+  private readonly injector = inject(Injector);
 
   constructor() {
     void this.read();
@@ -75,9 +78,14 @@ export class Devices {
       this.ending.set(false);
       this.asking.set(false);
       this.show(left);
-      this.messages().say('success', 'Signed out of your other devices.');
-      // Once the dialog has closed, or the page behind it could not take focus.
-      setTimeout(() => this.heading().nativeElement.focus());
+      // Close the modal and restore focus before the live region announces the result.
+      afterNextRender(
+        () => {
+          this.heading().nativeElement.focus();
+          this.messages().say('success', 'Signed out of your other devices.');
+        },
+        { injector: this.injector },
+      );
     } catch (e) {
       if (this.lifetime.destroyed) return;
       this.ending.set(false);
