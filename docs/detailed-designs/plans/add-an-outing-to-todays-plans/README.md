@@ -4,13 +4,15 @@
 
 A weekly plan repeats every week (`L1-007`). The Today design adds a button, "Add to today's plans", to each pick. This design treats what it adds as a **today plan**: a one-off plan dated today. It blocks the household's time for that outing like a weekly plan, can be removed from its pick card and ends at local midnight.
 
-The Today page supports adding, undoing and removing a plan. The separate group of one-off outings in the Plans tab remains to be built.
+The Today page supports adding, undoing and removing a plan. The Plans tab lists them in a **Today** group above the weekly plans.
 
 ## Description
 
 Each pick has its own button for adding or removing the outing. The button shows progress and reports clashes or failed requests. A successful change can be undone from the notification.
 
 `OutingsClient` calls `POST /api/today/plans` with `{ eventId }`. `TodayPlansController` dispatches `AddTodayPlanHandler`, which checks that the event is one of the household's picks today, computes the window as start minus travel to end plus travel including the plan buffer, and compares it with weekly plans and other today plans. An overlap returns 409 with the plan it clashes with. A success stores a `TodayPlan` for the household (title, venue, date, start, end, event id and source link) and returns 201. A repeat for the same event returns 200. `DELETE /api/today/plans/{id}` removes a plan and is idempotent. At most five today plans exist at once, and a job removes yesterday's.
+
+The Plans tab reads `GET /api/today/plans`, removes a plan at once and offers **Undo** for eight seconds, which posts the same event again. A started outing answers **That one has started. Try another.**
 
 On reload, the planned outing stays first and the ranking excludes other outings that overlap it. Ahead and search ignore one-off plans. The existing household record holds each plan. Deleting the household erases those plans too. Expired plans stop counting at local midnight. The API removes expired records at startup and every four hours.
 

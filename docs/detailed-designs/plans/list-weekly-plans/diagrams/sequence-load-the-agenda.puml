@@ -38,6 +38,10 @@ ndb --> ngp : Plans
 ngp --> npe : Commitments
 npe --> npc : 200
 npc --> npl : Rows
+npl -> npc : OutingsClient lists today plans
+npc -> npe : GET /api/today/plans
+npe --> npc : 200 plans dated today
+npc --> npl : Today group (L2-242)
 npl -> npl : L2-027 Order Monday to Sunday by start
 alt no rows
 npl --> n0 : First-plan invitation
