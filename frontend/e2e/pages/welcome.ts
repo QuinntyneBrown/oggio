@@ -75,6 +75,12 @@ export class WelcomePage extends Screen {
       hasText: "Everything's deleted. Your household is gone from Oggio.",
     });
   }
+  /** Shown once after signing out of an account. */
+  get signedOut() {
+    return this.status.filter({
+      hasText: 'You’re signed out. Your household is saved for next time.',
+    });
+  }
   welcomeBack(name?: string) {
     return this.heading(name ? `Welcome back, ${name}.` : 'Welcome back.');
   }

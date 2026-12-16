@@ -13,7 +13,7 @@ Sign out is in [Sign out](../sign-out/README.md). The avatar entry and the guard
 
 ## Description
 
-No account page code exists yet. This section describes the components that the design introduces. Names are proposals.
+`AccountPage` exists at `/account` with its header, the Sign-in section and Sign out ([checks](../../../../frontend/e2e/specs/account.spec.ts)). The other names in this section are proposals. Where a name below differs from the code, the code is right.
 
 `AccountPage` (family web app, lazy-loaded so Today does not carry it, L2-180) renders `/account` inside the app shell. It composes the `AccountHeader`, then the sections in the order of L2-169: "Sign-in", then the three sections of later features, with "Sign out" and "Your data" in a side column from LG (L2-178). Until the later features exist the product renders only "Sign-in" and "Sign out" (L2-169 criterion 4).
 

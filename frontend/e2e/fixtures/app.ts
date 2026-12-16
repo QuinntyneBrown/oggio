@@ -45,6 +45,10 @@ export const test = pages.extend<MockOptions & { mocked: boolean; api: void }>({
     void api;
     await use(unavailable);
   },
+  account: async ({ api, account }, use) => {
+    void api;
+    await use(account);
+  },
 });
 
 export { expect } from '@playwright/test';

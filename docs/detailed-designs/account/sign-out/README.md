@@ -12,7 +12,7 @@ The page that carries the button is in [View My Account](../view-my-account/READ
 
 ## Description
 
-`POST /api/auth/sign-out` exists ([checks](../../../../backend/tests/Oggio.Tests/AccountSessionTests.cs)). The page does not exist yet, and its names are proposals. Where a name below differs from the code, the code is right.
+`POST /api/auth/sign-out` exists ([checks](../../../../backend/tests/Oggio.Tests/AccountSessionTests.cs)). The Sign out section exists on `AccountPage` at `/account`, and Welcome shows the message once ([checks](../../../../frontend/e2e/specs/account.spec.ts)). Where a name below differs from the code, the code is right.
 
 `AccountPage` shows the "Sign out" section: the line "Your household stays saved. Sign back in with Google any time." and a secondary button (L2-171). Activating it sets the button to "Signing out…", disabled and `aria-busy="true"`, keeps focus on it and announces "Signing out" once.
 
