@@ -82,8 +82,9 @@ public class EventScoreStorageTests
         using var client = new HttpClient(retry);
         var next = new ScoreRun(store, Rater(client), clock, NullLogger<ScoreRun>.Instance);
         var batch = await next.Run(new() { ["show"] = Inputs, ["other"] = Inputs }, default);
+        // The never-scored event goes first. Its failure does not block the one after it.
         Assert.Equal(1, batch.Failed);
-        Assert.Equal(91, (await store.Read("other", default))!.Live);
-        Assert.Equal(Now, (await store.Read("show", default))!.Engine.At);
+        Assert.Null(await store.Read("other", default));
+        Assert.Equal(clock.GetUtcNow(), (await store.Read("show", default))!.Engine.At);
     }
 }

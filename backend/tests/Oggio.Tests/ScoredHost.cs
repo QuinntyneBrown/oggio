@@ -9,7 +9,7 @@ using Oggio.Infrastructure.Scores;
 namespace Oggio.Tests;
 
 // A family host whose scores are stored in a throwaway SQLite database.
-internal sealed class ScoredHost(IListings listings) : FamilyHost(listings)
+internal sealed class ScoredHost(IListings listings, Action<IServiceCollection>? extend = null) : FamilyHost(listings)
 {
     private readonly string path = Path.Combine(Path.GetTempPath(), $"oggio-scores-{Guid.NewGuid():N}.db");
 
@@ -17,7 +17,11 @@ internal sealed class ScoredHost(IListings listings) : FamilyHost(listings)
     {
         base.ConfigureWebHost(builder);
         builder.UseSetting("ConnectionStrings:Sql", "").UseSetting("LocalDatabase", path)
-            .ConfigureServices(services => services.AddScoped<IScores, ScoreStore>());
+            .ConfigureServices(services =>
+            {
+                services.AddScoped<IScores, ScoreStore>();
+                extend?.Invoke(services);
+            });
     }
 
     public async Task Migrate()
