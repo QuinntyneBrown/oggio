@@ -21,6 +21,7 @@ box "Frontend — Oggio Angular" #E0F2FE
 end box
 box "Backend — Oggio.Api" #D1FADF
   participant "HouseholdController" as nhe
+  participant "AccountStore" as acct
 end box
 box "Backend — Oggio Application and Domain" #ECFDF3
   participant "DeleteHouseholdHandler" as ndh
@@ -29,20 +30,38 @@ box "Backend — Oggio Infrastructure" #FFF4E5
   participant "Households" as ndb
 end box
 box "Backend — Oggio storage" #FFF4E5
-  database "Families" as nfam
+  database "Family database" as nfam
 end box
 box "Frontend — Browser services" #E0F2FE
   participant "sessionStorage" as nss
 end box
 n0 -> nf : Confirm removal
 nf -> nhe : L2-071 DELETE /api/household
+opt Accounts enabled
+nhe -> acct : Forget with deletion callback
+acct -> nfam : Begin transaction
+end
 nhe -> ndh : Dispatch
 ndh -> ndb : Delete by digest
-ndb -> nfam : Remove aggregate
+ndb -> nfam : Delete row with answers, plans, saves and dates
 nfam --> ndb : Deleted
 ndb --> ndh : Completed
 ndh --> nhe : Done
+opt Accounts enabled
+acct -> nfam : Detach account, delete lent keys
+alt Any step fails
+acct -> nfam : Roll back
+acct --> nhe : Failed
+nhe --> nf : Error, keep drafts and cookie
+else Success
+acct -> nfam : Commit
+end
+end
+group After successful deletion
 nhe --> nf : 204 and expired cookie
 nf -> nss : Clear draft keys
 nf --> n0 : Deleted state
+end
+nf -> nhe : Any replay with old cookie
+nhe --> nf : 401
 @enduml

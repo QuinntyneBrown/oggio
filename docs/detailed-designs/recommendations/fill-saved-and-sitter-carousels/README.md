@@ -26,11 +26,11 @@ Both rows are left out with no message when fewer than 3 events qualify. `Carous
 
 **Privacy.** Only `SavedEvents` and `SitterDates` read the records, only for the household of the cookie. No API returns a list of them. The response carries the filled title and note, never the record. A booking date shows when the children are with someone else, so it is treated like the household's plans: not in logs, traces, telemetry or Admin (L2-142 criteria 6 and 7, L2-094); `LoggingTests` gains a case with a saved event and a sitter booking. Both are in the export as `saved` and `sitterBookings` (L2-212), are deleted with the household (L2-071) and with the account (L2-218), and are in the PRIVACY.md statements (L2-223).
 
-**Proposed design elements** — `SavedEvent`, `SitterBooking`, `SavedEvents`, `SitterDates`, `HouseholdRecords`, `CarouselSignal.SomethingYouSaved`, `CarouselSignal.ANightOut`.
+**Delivery.** The household inputs use the existing ghost button, date picker and labelled field. The date picker imports only the shared control styles. No token or schema change. The two personal signals remain pending along with export and account lifecycle checks.
 
-**Implementation references** — [Household.cs](../../../../backend/src/Oggio.Domain/Household.cs) · [InterestMatcher.cs](../../../../backend/src/Oggio.Domain/InterestMatcher.cs) · [RankedOuting.cs](../../../../backend/src/Oggio.Domain/RankedOuting.cs) · [LoggingTests.cs](../../../../backend/tests/Oggio.Tests/LoggingTests.cs)
+**Implementation references** — [RecordChoiceHandler](../../../../backend/src/Oggio.Application/Households/RecordChoice/RecordChoiceHandler.cs) · [TodayPick](../../../../frontend/projects/today/src/lib/today-pick/today-pick.ts) · [SitterDate](../../../../frontend/projects/commitments/src/lib/sitter-date/sitter-date.ts) · [Household.cs](../../../../backend/src/Oggio.Domain/Household.cs) · [InterestMatcher.cs](../../../../backend/src/Oggio.Domain/InterestMatcher.cs) · [RankedOuting.cs](../../../../backend/src/Oggio.Domain/RankedOuting.cs) · [LoggingTests.cs](../../../../backend/tests/Oggio.Tests/LoggingTests.cs)
 
-**Acceptance tests** — `<TO SUPPLY>`. Each test shall name the L2s it covers.
+**Acceptance tests** — [Write, retention and erasure](../../../../backend/tests/Oggio.Tests/HouseholdRecordsTests.cs) · [Browser states](../../../../frontend/e2e/specs/household-records.spec.ts) · [Local API journey](../../../../frontend/e2e/live/household.spec.ts)
 
 **Mocks** — [Saving](../../../mocks/pages/today/saving.html) · [Saved](../../../mocks/pages/today/saved.html) · [Retry](../../../mocks/pages/today/save-failed.html) · [Invalid date](../../../mocks/pages/plans/sitter-invalid.html) · [Recording](../../../mocks/pages/plans/sitter-recording.html) · [Recorded](../../../mocks/pages/plans/sitter-recorded.html) · [Retry date](../../../mocks/pages/plans/sitter-failed.html) · [Today](../../../mocks/pages/today/default.html) · [nothing saved or booked](../../../mocks/pages/today/no-saved.html) · [See all: saved](../../../mocks/pages/today-carousel/saved.html) · [See all: the two of you](../../../mocks/pages/today-carousel/two-of-you.html)
 
@@ -110,7 +110,7 @@ The write handler stores only validated fields. The carousel helpers use records
 
 ### Class structure
 
-Two small records and two pure helpers.
+A household owns both arrays. Two selection helpers will use them to fill the rows.
 
 ![Class structure — Fill the saved-event and sitter carousels](diagrams/class-structure.png)
 
