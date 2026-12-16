@@ -15,7 +15,7 @@
   } @else {
     <div class="data__action">
       <og-button
-        class="busy-label"
+        class="busy-label data__download"
         variant="ghost"
         [loading]="requesting()"
         [keepFocus]="true"
@@ -24,7 +24,8 @@
         (activated)="request()"
       >
         @if (requesting()) {
-          <span class="data__spinner" aria-hidden="true"><og-icon name="loader" /></span>Requesting…
+          <span class="data__spinner" aria-hidden="true"><og-icon name="loader" /></span
+          ><span class="data__dots" aria-hidden="true">…</span>Requesting…
         } @else {
           <og-icon name="download" />Download my data
         }

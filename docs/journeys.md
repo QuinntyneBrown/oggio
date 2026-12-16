@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 220 of 251 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **3 gaps** and **28 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 220 of 251 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **31 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -13,7 +13,7 @@
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 11/13 | 2 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 3/15 | 12 | 0 | 0 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 10/13 | 3 | 0 | 0 |
-| [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 3/14 | 8 | 3 | 0 |
+| [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 3/14 | 11 | 0 | 0 |
 | [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 8/8 | 0 | 0 | 0 |
 | [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 4/4 | 0 | 0 | 0 |
 | [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 7/8 | 1 | 0 | 0 |

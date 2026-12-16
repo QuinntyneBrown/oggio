@@ -43,6 +43,22 @@ og-alert {
   display: inline-flex;
   animation: spin var(--duration-spin) linear infinite;
 }
+.data__dots {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .data__spinner {
+    display: none;
+  }
+  .data__dots {
+    display: inline;
+  }
+}
+// The ghost button's text starts where the section's text does (L2-221).
+.data__download {
+  display: inline-block;
+  margin-left: calc(-1 * (var(--space-6) + var(--border-width-hairline)));
+}
 .data__messages {
   position: fixed;
   z-index: var(--z-toast);

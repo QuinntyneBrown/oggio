@@ -15,13 +15,13 @@ public static class ExportStatus
 public sealed record ExportRequest(string Status, DateTimeOffset RequestedAt, bool Already = false, TimeSpan? Wait = null);
 
 /// <summary>L2-213: one export at a time and three a day, counted in the database so every replica agrees.</summary>
-public sealed class ExportStore(FamilyDb db, TimeProvider clock, IConfiguration config, EmailPreferences email)
+public sealed class ExportStore(FamilyDb db, TimeProvider clock, IConfiguration config, EmailPreferences email, ExportSeal seal)
 {
     public static readonly TimeSpan Valid = TimeSpan.FromDays(7);
     private const int Daily = 3;
 
     /// <summary>False until the owner turns it on and mail can leave: nothing is offered that cannot arrive.</summary>
-    public bool Available => config.GetValue<bool>("Export:Enabled") && email.Available;
+    public bool Available => config.GetValue<bool>("Export:Enabled") && email.Available && seal.Ready;
 
     public Task<ExportRequest> Request(Guid account, CancellationToken token) =>
         db.Database.CreateExecutionStrategy().ExecuteAsync(async ct =>

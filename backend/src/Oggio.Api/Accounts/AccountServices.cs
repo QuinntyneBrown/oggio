@@ -25,6 +25,7 @@ internal static class AccountServices
         services.AddSingleton<Email.MailAllowance>();
         services.AddSingleton<Email.IMailSender, Email.SmtpMailSender>();
         services.AddSingleton<Push.PushJob>();
+        services.AddSingleton<ExportSeal>();
         services.AddScoped<ExportStore>();
         services.AddScoped<ExportBuilder>();
         services.AddSingleton<Email.ExportJob>();

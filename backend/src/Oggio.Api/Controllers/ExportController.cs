@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Oggio.Api.Accounts;
 
@@ -7,7 +6,7 @@ namespace Oggio.Api.Controllers;
 
 /// <summary>L2-213: asks for the account's data. The account comes from the cookie alone.</summary>
 [ApiController]
-public sealed class ExportController(ExportStore exports, IDataProtectionProvider protection,
+public sealed class ExportController(ExportStore exports, ExportSeal seal,
     ILogger<ExportController> logger) : ControllerBase
 {
     public sealed record Link(string? Token);
@@ -38,7 +37,7 @@ public sealed class ExportController(ExportStore exports, IDataProtectionProvide
         var sent = false;
         try
         {
-            var content = protection.CreateProtector(Email.ExportJob.Purpose).Unprotect(found.File!);
+            var content = seal.Open(found.File!);
             Response.ContentType = "application/json";
             Response.ContentLength = content.Length;
             Response.Headers.ContentDisposition = $"attachment; filename=\"{found.FileName}\"";

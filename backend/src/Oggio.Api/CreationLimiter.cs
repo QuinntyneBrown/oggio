@@ -82,8 +82,11 @@ public sealed class WriteLimiter(TimeProvider clock, int allowed = WriteLimiter.
 public sealed class DeliveryLimits(TimeProvider clock)
 {
     private sealed class Window(TimeProvider clock, int allowed) : SlidingWindow(clock, allowed, TimeSpan.FromSeconds(60));
+    private sealed class Hourly(TimeProvider clock, int allowed) : SlidingWindow(clock, allowed, TimeSpan.FromHours(1));
     private readonly Window choices = new(clock, 30), subscriptions = new(clock, 10), links = new(clock, 20);
-    private readonly Window exports = new(clock, 10), closings = new(clock, 10);
+    private readonly Window exports = new(clock, 10), downloadAddresses = new(clock, 30), closingAddresses = new(clock, 30);
+    // L2-220: an account is closed once, so a sixth attempt in an hour is not a family retrying.
+    private readonly Hourly closings = new(clock, 5);
     // L2-207: listing and ending devices.
     private readonly Window lists = new(clock, 60), endings = new(clock, 10), endingAddresses = new(clock, 30);
 
@@ -93,7 +96,7 @@ public sealed class DeliveryLimits(TimeProvider clock)
             var request = context.Request;
             var limits = context.RequestServices.GetRequiredService<DeliveryLimits>();
             var account = Accounts.AccountSession.Current(context)?.Account.ToString();
-            var (window, key) =
+            (SlidingWindow? Window, string? Key) spent =
                 request.Path.StartsWithSegments("/unsubscribe") && HttpMethods.IsPost(request.Method) ||
                 request.Path.StartsWithSegments("/api/unsubscribe")
                     ? (limits.links, CreationLimiter.Address(context))
@@ -104,14 +107,21 @@ public sealed class DeliveryLimits(TimeProvider clock)
                 : request.Path == "/api/account" && HttpMethods.IsDelete(request.Method) ? (limits.closings, account)
                 : request.Path.StartsWithSegments("/api/account/sessions")
                     ? (HttpMethods.IsGet(request.Method) ? limits.lists : limits.endings, account)
-                : ((Window?)null, null);
+                : (null, null);
             if (request.Path.StartsWithSegments("/api/account/sessions/revoke-others") &&
                 limits.endingAddresses.TrySpend(CreationLimiter.Address(context)) is { } pause)
             {
                 await WriteLimiter.Refuse(context, pause, "Too many requests. Try again in a moment.");
                 return;
             }
-            if (window != null && key != null && window.TrySpend(key) is { } wait)
+            var busy = request.Path == "/api/account/export/download" ? limits.downloadAddresses
+                : request.Path == "/api/account" && HttpMethods.IsDelete(request.Method) ? limits.closingAddresses : null;
+            if (busy?.TrySpend(CreationLimiter.Address(context)) is { } hold)
+            {
+                await WriteLimiter.Refuse(context, hold, "Too many requests. Try again in a moment.");
+                return;
+            }
+            if (spent is ({ } window, { } key) && window.TrySpend(key) is { } wait)
             {
                 await WriteLimiter.Refuse(context, wait, "Too many requests. Try again in a moment.");
                 return;

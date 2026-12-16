@@ -1,7 +1,6 @@
 using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Oggio.Api.Accounts;
 using Oggio.Infrastructure;
@@ -15,7 +14,6 @@ namespace Oggio.Api.Email;
 public sealed class ExportJob(IServiceScopeFactory scopes, TimeProvider clock, IConfiguration config,
     ILogger<ExportJob> logger) : BackgroundService
 {
-    public const string Purpose = "Oggio.Export";
     private const int Attempts = 3;
     /// <summary>The wait after the first and the second attempt: all three are within 45 minutes.</summary>
     private static readonly TimeSpan[] Waits = [TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(15), TimeSpan.FromMinutes(15)];
@@ -101,7 +99,7 @@ public sealed class ExportJob(IServiceScopeFactory scopes, TimeProvider clock, I
         try
         {
             var (name, content) = await services.GetRequiredService<ExportBuilder>().Build(account, requestedAt, token);
-            var sealedFile = services.GetRequiredService<IDataProtectionProvider>().CreateProtector(Purpose).Protect(content);
+            var sealedFile = services.GetRequiredService<ExportSeal>().Seal(content);
             var link = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
             var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(link)));
             // Stored before the email leaves, so the link it carries always has a file behind it.
