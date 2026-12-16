@@ -12,7 +12,12 @@ export async function accessibilityIssues(page: Page) {
     });
     await Promise.allSettled(entering.map((animation) => animation.finished));
   });
-  const results = await new AxeBuilder({ page }).analyze();
+  // The apps have no frames, so run axe in the page. The default mode opens a second page
+  // and loads axe there again to finish each report. Only violations are read below.
+  const results = await new AxeBuilder({ page })
+    .setLegacyMode()
+    .options({ resultTypes: ['violations'] })
+    .analyze();
   return results.violations.map((rule) => [
     rule.id,
     rule.nodes.map((node) => [node.target, node.failureSummary]),

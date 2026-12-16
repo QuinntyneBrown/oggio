@@ -116,11 +116,7 @@ const stages = {
     await npm(['ci', '--prefer-offline', '--no-audit', '--no-fund']);
     writeFileSync(stamp, hash + '\n');
   },
-  async build() {
-    await npm(['run', 'build']);
-    await npm(['run', 'build:admin']);
-    await npm(['run', 'build:calendars']);
-  },
+  build: () => all(['build', 'build:admin', 'build:calendars'].map((name) => npm(['run', name]))),
   check: () => all([npm(['run', 'lint']), unitTests(undefined, ['--', '--coverage'])]),
   browsers: () => playwright(['install', 'chromium', '--only-shell']),
   e2e: (_, args = []) => playwright(['test', ...args]),
@@ -153,22 +149,47 @@ const fastChecks = {
 };
 
 async function full() {
-  const timed = (name, task) => task.then(() => console.log(`${name} finished in ${seconds(started)}`));
-  const backend = timed('Backend', stages.backend());
-  backend.catch(() => {}); // Reported by all() below.
-  await stages.trace();
-  await stages.families();
-  await stages.install();
-  const browsers = stages.browsers();
-  browsers.catch(() => {});
-  await stages.build();
-  // Browsers time out when they compete with the unit tests for memory, so run them last.
-  const check = timed('Frontend', stages.check());
-  await Promise.allSettled([check, browsers, backend]);
-  await browsers;
-  await all([timed('Chromium', stages.e2e()), check, backend]);
-  await timed('Family journeys', stages.e2e(null, ['-c', 'e2e/live.config.ts']));
-  await timed('Admin journeys', stages.e2e(null, ['-c', 'e2e/admin-local.config.ts']));
+  const timed = async (name, work) => {
+    const at = Date.now();
+    const log = [];
+    let passed = false;
+    try {
+      await work(log);
+      passed = true;
+    } finally {
+      if (log.length) process.stdout.write(Buffer.concat(log));
+      console.log(`${passed ? '✓' : '✗'} ${name} in ${seconds(at)}, ${seconds(started)} after the start`);
+    }
+  };
+  // Observe every check now, so that a failure waits for the rest to report.
+  const checks = [];
+  const start = (name, work) => {
+    const check = timed(name, work);
+    check.catch(() => {});
+    checks.push(check);
+    return check;
+  };
+  const backend = start('Backend', stages.backend);
+  start('Traceability', stages.trace);
+  start('Families', stages.families);
+  try {
+    await start('Install', stages.install);
+    const browsers = start('Chromium download', stages.browsers);
+    const build = start('Build', stages.build);
+    const frontend = start('Frontend', stages.check);
+    await all([browsers, build]);
+    // Browsers time out when they compete with the unit tests for memory.
+    await Promise.allSettled([frontend]);
+    start('Chromium', () => stages.e2e());
+    // The live hosts use the backend's Release output, which coverage rewrites during its tests.
+    // The two suites share a results folder and the test host's build, so run them in turn.
+    await backend;
+    await Promise.allSettled([start('Family journeys', (log) => playwright(['test', '-c', 'e2e/live.config.ts'], log))]);
+    await Promise.allSettled([start('Admin journeys', (log) => playwright(['test', '-c', 'e2e/admin-local.config.ts'], log))]);
+  } catch {
+    // A failed prerequisite is already in the list and stops only the checks that need it.
+  }
+  await all(checks);
   console.log('Total finished in ' + seconds(started));
 }
 

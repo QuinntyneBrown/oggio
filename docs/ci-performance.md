@@ -1,6 +1,6 @@
 # CI performance log
 
-Each entry records one change to the local `./ci` run or the GitHub workflow, with wall-clock times measured on a 12-core Windows workstation and on `ubuntu-latest`. The goal is a combined local plus GitHub time of two minutes or less.
+Each entry records one change to the local `./ci` run or the GitHub workflow, with wall-clock times measured on a 12-core Windows workstation and on `ubuntu-latest`. Section 5 uses an 18-core Mac. The goal is a combined local plus GitHub time of two minutes or less.
 
 | Iteration | Change | Local `./ci` | GitHub CI |
 | --- | --- | --- | --- |
@@ -41,3 +41,25 @@ Measured on 14 and 15 December 2026. Wall time runs from the trigger to the last
 Pull requests meet the three-minute target, because even the full suite does. They wait slightly longer than before but use about half the job minutes. The affected files differ between runs, so this is not a like-for-like comparison. `main` takes longer because it now also tests migrations on SQL Server and builds, tests and publishes the Azure image. One full run without npm, NuGet or Chromium caches took 120 s, so the caches make little difference to the total.
 
 Clean local runs failed three times on a busy 16 GB workstation. Browser tests, and once a unit test, timed out while the browsers and unit tests ran together. The browser tests now start after the other checks, and the time limits are longer. The next clean run took 289 s and two warm runs took 150 s and 226 s. All three passed. The earlier order took 135 s when it passed.
+
+## 5. Overlap the stages of the full run
+
+The browser suite had grown from 67 tests to 1,245, and the full run still did most of its work in turn. Measured on 16 December 2026 on an 18-core, 24 GB Mac with packages, Chromium and .NET output already in place.
+
+| Full `./ci` | Time |
+| --- | --- |
+| Before | about 215 s: 176 s up to the end of the Chromium suite, then 25 s of family journeys and 14 s of Admin journeys, timed separately |
+| After | 89 s |
+
+Before this change merged, `main` gained about 90 Chromium tests and 6 family journeys. Two more runs with those took 109 s and 108 s. The earlier script was not timed against the larger suite.
+
+- **Stages overlap.** The trace check, family tests, three builds, lint and unit tests start together. The Chromium suite still waits for the unit tests, for the reason in section 4.
+- **The live journeys run beside the Chromium suite.** The Admin journeys use ports 4787 and 4788 in place of 4782 and 4783. Both live suites wait for `dotnet test`, because coverage rewrites assemblies that their hosts load.
+- **Playwright workers follow the machine.** Local runs use two thirds of the logical processors, with at least 2 GB of memory for each worker. That gives 12 workers on this Mac and 8 on a 12-core, 16 GB workstation. On this Mac 18 workers saved 4 s over 14, and one run with 14 failed a focus check that passed at 10, 12 and 18. GitHub still uses four.
+- **Each axe scan stays in its page.** The default mode opens a second page and loads axe again to finish each report. The apps have no frames, so the scan can finish in place and build only the violations. On a page that breaks 12 rules, both modes reported the same violations. A sample of 108 tests took 13% less test time.
+
+No check was removed, and a failed check no longer hides the live journeys' results. Each line of the summary gives the stage's own time and the time since the start.
+
+Eight Chromium tests fail on macOS with or without this change, in `choices`, `field-errors` and `plan-editor`. They press Home, End or arrow keys in form fields and pass on GitHub's Linux runners. A full run on a Mac therefore still ends in a failure. A ninth, the faith choice in `setup-accessibility`, presses Space before the app has drawn the last choice. It failed 20 of 20 runs on this Mac without this change and now and then on GitHub. Pull request #388 makes the test wait.
+
+The 20-minute runs reported on another computer have not been measured with this change.

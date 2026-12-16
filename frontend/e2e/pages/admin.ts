@@ -2,6 +2,8 @@ import { expect } from '@playwright/test';
 import { setView, type Appearance } from '../fixtures/reflow';
 import { Screen } from './screen';
 
+const adminSite = 'http://127.0.0.1:' + (process.env['ADMIN_PORT'] ?? 4783);
+
 export class AdminPage extends Screen {
   readonly confirmation = this.page.getByRole('alertdialog');
 
@@ -11,7 +13,7 @@ export class AdminPage extends Screen {
   }
 
   async open(path: string) {
-    await this.page.goto('http://127.0.0.1:4783' + path);
+    await this.page.goto(adminSite + path);
   }
 
   async fit(width: number) {
@@ -35,6 +37,6 @@ export class AdminPage extends Screen {
   }
 
   expectPath(path: string) {
-    return expect(this.page).toHaveURL('http://127.0.0.1:4783' + path);
+    return expect(this.page).toHaveURL(adminSite + path);
   }
 }
