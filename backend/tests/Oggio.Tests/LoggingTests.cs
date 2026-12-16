@@ -93,13 +93,17 @@ public class LoggingTests
     public sealed class Capture : IDisposable
     {
         private readonly ActivityListener _listener;
-        public Capture()
+        public Capture(Action<Activity>? onStopped = null)
         {
             _listener = new ActivityListener
             {
                 ShouldListenTo = source => source.Name == "Microsoft.AspNetCore",
                 Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
-                ActivityStopped = span => Spans.Enqueue(span),
+                ActivityStopped = span =>
+                {
+                    Spans.Enqueue(span);
+                    onStopped?.Invoke(span);
+                },
             };
             ActivitySource.AddActivityListener(_listener);
         }
