@@ -298,7 +298,22 @@ do
             await ReportHealth(host.Services, sources, true, token);
             return;
         }
-        await RefreshCalendars(host.Services, sources, output != null, watch, traffic, token);
+        var run = await host.Services.GetRequiredService<DiscoveryWorker>().Execute(sources,
+            output == null && region == null && sourceId == null && familyFile == null,
+            builder.Configuration["DiscoveryRunId"], watch || sql != null ? "Scheduled" : "CLI", token);
+        if (run == null)
+        {
+            Console.Error.WriteLine("Discovery already running or request no longer eligible.");
+            Environment.ExitCode = 1;
+            return;
+        }
+        if (!watch && (run.Status is "Timed out" or "Cancelled" || run.Results.Any(r =>
+            r.Status == "Failed" && (output != null || r.Reason != "Publisher unavailable")))) Environment.ExitCode = 1;
+        if (host.Services.GetRequiredService<IFetcher>() is PoliteFetcher publisher)
+        {
+            Console.WriteLine("Calendar traffic {0}", System.Text.Json.JsonSerializer.Serialize(publisher.Totals));
+            if (traffic) Console.WriteLine("Calendar publishers {0}", System.Text.Json.JsonSerializer.Serialize(publisher.ByHost));
+        }
         try { await ReportHealth(host.Services, sources, false, token); }
         catch (Exception error) when (watch && !token.IsCancellationRequested)
         {
@@ -346,56 +361,6 @@ do
         await host.StopAsync();
     }
 } while (watch);
-
-static async Task RefreshCalendars(IServiceProvider services, Source[] sources, bool exporting, bool watch, bool traffic, CancellationToken token)
-{
-    var directories = new LocationDirectories();
-    var completed = await CalendarPass.Run(sources, services.GetRequiredService<TimeProvider>(), async (source, cancellation) =>
-    {
-        await using var scope = services.CreateAsyncScope();
-        string? failure = null;
-        try
-        {
-            var outcome = await scope.ServiceProvider.GetRequiredService<IMediator>()
-                .Send(new Refresh(source) { Directories = directories }, cancellation);
-            Console.WriteLine("{0} {1} {2} {3}", source.Region, source.Format, source.Url.Host, outcome);
-            if (exporting && outcome == Refresh.Unavailable) Environment.ExitCode = 1;
-            if (outcome == Refresh.Unavailable) failure = "unavailable";
-        }
-        catch (Exception error) when (!cancellation.IsCancellationRequested)
-        {
-            Console.Error.WriteLine("{0} {1} failed with {2}", source.Format, source.Url.Host, error.GetType().Name);
-            failure = error.GetType().Name;
-            if (!watch) Environment.ExitCode = 1;
-        }
-        if (failure != null)
-        {
-            // Never retry a pending snapshot write on the failed context.
-            await using var audit = services.CreateAsyncScope();
-            try
-            {
-                await audit.ServiceProvider.GetRequiredService<CalendarMonitor>().Failure(source, failure, cancellation);
-            }
-            catch (Exception error) when (!cancellation.IsCancellationRequested)
-            {
-                Console.Error.WriteLine("Could not record source health for {0}: {1}", source.Url.Host, error.GetType().Name);
-                if (!watch) Environment.ExitCode = 1;
-            }
-        }
-    }, token);
-    if (services.GetRequiredService<IFetcher>() is PoliteFetcher publisher)
-    {
-        Console.WriteLine("Calendar traffic {0}", System.Text.Json.JsonSerializer.Serialize(publisher.Totals));
-        if (traffic)
-            Console.WriteLine("Calendar publishers {0}", System.Text.Json.JsonSerializer.Serialize(publisher.ByHost));
-    }
-    if (!completed)
-    {
-        Console.Error.WriteLine("Calendar refresh exceeded its {0}s budget. Unfinished feeds keep their previous data.",
-            CalendarPass.Budget.TotalSeconds);
-        if (!watch) Environment.ExitCode = 1;
-    }
-}
 
 static async Task ReportHealth(IServiceProvider services, Source[] sources, bool all, CancellationToken token)
 {

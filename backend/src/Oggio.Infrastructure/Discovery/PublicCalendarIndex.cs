@@ -34,19 +34,23 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
 
     public async Task<CalendarInventory> ReadInventory(
         Func<CancellationToken, Task<Dictionary<string, DateTimeOffset?>>> revisions,
-        Func<string[], CancellationToken, Task<FeedSnapshot[]>> load, CancellationToken token)
+        Func<string[], CancellationToken, Task<FeedSnapshot[]>> load, CancellationToken token,
+        Func<CancellationToken, Task<Source[]>>? managed = null)
     {
         await gate.WaitAsync(token);
         try
         {
             if (clock.GetUtcNow() < expires) return calendar;
             var versions = await revisions(token);
+            var allowed = managed == null ? approved : approved.Concat((await managed(token))
+                .Select(s => new KeyValuePair<string, string>(FeedStore.Id(s.Url.AbsoluteUri), s.Url.AbsoluteUri)))
+                .DistinctBy(p => p.Key).ToDictionary();
             var now = clock.GetUtcNow();
             var current = new Dictionary<string, FeedSnapshot>();
             var changed = new HashSet<string>();
             foreach (var (key, time) in versions)
             {
-                if (!approved.ContainsKey(key) || time is { } at && !Verification.Fresh(at, now)) continue;
+                if (!allowed.ContainsKey(key) || time is { } at && !Verification.Fresh(at, now)) continue;
                 if (snapshots.TryGetValue(key, out var saved) && saved.CheckedAt == time) current.Add(key, saved);
                 else changed.Add(key);
             }
@@ -57,7 +61,7 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
                     foreach (var snapshot in await load(changed.ToArray(), token))
                     {
                         var key = FeedStore.Id(snapshot.Source);
-                        if (changed.Contains(key) && approved[key] == snapshot.Source && Verification.Fresh(snapshot.CheckedAt, now))
+                        if (changed.Contains(key) && allowed[key] == snapshot.Source && Verification.Fresh(snapshot.CheckedAt, now))
                             current[key] = snapshot;
                     }
                 }
@@ -80,7 +84,7 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
                     .Where(expiry => expiry > now).DefaultIfEmpty(DateTimeOffset.MaxValue).Min();
                 snapshots = current;
             }
-            missing = current.Count < approved.Count;
+            missing = current.Count < allowed.Count;
             var refresh = AwaitingCalendars ? now.AddSeconds(10) : now.AddMinutes(2);
             expires = refresh < nextExpiry ? refresh : nextExpiry;
             return calendar;

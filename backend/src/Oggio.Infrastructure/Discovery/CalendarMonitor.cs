@@ -7,7 +7,7 @@ namespace Oggio.Infrastructure.Discovery;
 
 public sealed class CalendarMonitor(FamilyDb db, TimeProvider clock)
 {
-    internal static FeedHealth? Decode(string? data)
+    public static FeedHealth? Decode(string? data)
     {
         if (string.IsNullOrWhiteSpace(data)) return null;
         try

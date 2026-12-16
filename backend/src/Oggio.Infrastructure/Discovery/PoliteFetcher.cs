@@ -94,6 +94,9 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
 
     private readonly ConcurrentDictionary<string, HostAccess> hosts = new(StringComparer.OrdinalIgnoreCase);
 
+    public (int Requests, long Bytes) Count(string host) =>
+        hosts.TryGetValue(host, out var access) ? (access.Requests, access.Bytes) : default;
+
     // These hosts answer /robots.txt with a redirect to the vendor's marketing
     // site, so there is no policy for the host itself. Never follow the redirect.
     private static readonly HashSet<string> RedirectedPolicy = new(StringComparer.OrdinalIgnoreCase)
