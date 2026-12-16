@@ -4,9 +4,17 @@
 
 Two rows of Today read what a household has done, not only what it answered. "Because you saved Meet the lambs" lists today's events like the household's most recent saved event. "Just the two of you", with the note "Because you booked a sitter last Friday", lists evening events for two adults after a recent sitter booking. Both are personal carousels (L2-141) with new signals, `SomethingYouSaved` and `ANightOut`.
 
-The [Today design](https://www.magicpatterns.com/os/anzSCvfTRBBvq1AtPXcDBE?file=uABYbmPabm1ZtdqukQPDxL) draws the two rows and **no control that makes a saved event or a sitter booking**: no heart on a card or a pick, no "Book a sitter" button, no list of either. This design therefore specifies the records, the two signals and the privacy rules, and nothing about how a family makes a record. That is an open question (L2-247 criterion 7). Until it is answered no household holds either record and neither row ever shows; the weekend row is unaffected.
+[Save event](../../../mocks/pages/today/default.html) is separate from adding a one-off plan or visiting the publisher. It requires a real pick with an occurrence ID. The optional [Sitter date](../../../mocks/pages/plans/default.html) field on Plans records a date the household used a sitter. Oggio never books anyone. Suggestions may use these inputs only for this household. Omit a personal row when evidence is absent. The weekend row is independent.
 
 ## Description
+
+### Write and erase
+
+The browser sends exactly one of `{"listingId":"…"}` and `{"date":"2026-06-05"}` to `POST /api/household/records`. A single route keeps the kind and content out of access logs. The handler derives identity from the cookie, requires completed setup and checks an unexpired catalogue occurrence or an ISO date from today back through day 59 at home. Reject unknown, duplicate or mixed fields. Missing household returns 401, invalid data 400 and unavailable listing 404. On a conflict or network error the user can retry. A successful write or duplicate returns 204 with no content. During a request keep focus and prevent double entry. The save acknowledgement lasts on the current pick only. Clear a date only after success. Show the validation error by the input. No browser storage, GET list or change to setup, plan state or ranking.
+
+The existing versioned household JSON contains newest-first arrays `Saved` and `SitterBookings` with empty defaults. Use `TodayPlan.EventIdOf` for the occurrence and UTC for both timestamps. Equal IDs or dates keep their original timestamps. Beyond each cap discard the earliest write. `Household.ActiveBookings(today)` excludes day 60 immediately, including on export. The four-hour housekeeping sweep removes expired dates with a version guard even when the household never returns. A single delete of the family row erases both arrays along with answers and plans. Export joins by ID to retrieve public facts. Account deletion and restored-backup replay use the same row boundary. No new table, grants or tokens are needed.
+
+### Selection
 
 **Records.** `SavedEvent` holds the household, the listing key and the time saved. `SitterBooking` holds the household, a local date and the time it was recorded. A household holds at most 50 saved events (a 51st replaces the oldest) and 20 sitter bookings (removed 60 days after their date). Neither holds text of the event, a sitter's name, a price or a child. Both belong to the household, so an anonymous household and a household attached to an account hold them the same way, and signing in or out never moves one (L2-247 criterion 3).
 
@@ -18,13 +26,13 @@ Both rows are left out with no message when fewer than 3 events qualify. `Carous
 
 **Privacy.** Only `SavedEvents` and `SitterDates` read the records, only for the household of the cookie. No API returns a list of them. The response carries the filled title and note, never the record. A booking date shows when the children are with someone else, so it is treated like the household's plans: not in logs, traces, telemetry or Admin (L2-142 criteria 6 and 7, L2-094); `LoggingTests` gains a case with a saved event and a sitter booking. Both are in the export as `saved` and `sitterBookings` (L2-212), are deleted with the household (L2-071) and with the account (L2-218), and are in the PRIVACY.md statements (L2-223).
 
-**Proposed design elements** — `SavedEvent`, `SitterBooking`, `SavedEvents`, `SitterDates`, `HouseholdRecords`, `CarouselSignal.SomethingYouSaved`, `CarouselSignal.ANightOut`.
+**Delivery.** The household inputs use the existing ghost button, date picker and labelled field. The date picker imports only the shared control styles. No token or schema change. The two personal signals remain pending along with export and account lifecycle checks.
 
-**Implementation references** — [Household.cs](../../../../backend/src/Oggio.Domain/Household.cs) · [InterestMatcher.cs](../../../../backend/src/Oggio.Domain/InterestMatcher.cs) · [RankedOuting.cs](../../../../backend/src/Oggio.Domain/RankedOuting.cs) · [LoggingTests.cs](../../../../backend/tests/Oggio.Tests/LoggingTests.cs)
+**Implementation references** — [RecordChoiceHandler](../../../../backend/src/Oggio.Application/Households/RecordChoice/RecordChoiceHandler.cs) · [TodayPick](../../../../frontend/projects/today/src/lib/today-pick/today-pick.ts) · [SitterDate](../../../../frontend/projects/commitments/src/lib/sitter-date/sitter-date.ts) · [Household.cs](../../../../backend/src/Oggio.Domain/Household.cs) · [InterestMatcher.cs](../../../../backend/src/Oggio.Domain/InterestMatcher.cs) · [RankedOuting.cs](../../../../backend/src/Oggio.Domain/RankedOuting.cs) · [LoggingTests.cs](../../../../backend/tests/Oggio.Tests/LoggingTests.cs)
 
-**Acceptance tests** — `<TO SUPPLY>`. Each test shall name the L2s it covers.
+**Acceptance tests** — [Write, retention and erasure](../../../../backend/tests/Oggio.Tests/HouseholdRecordsTests.cs) · [Browser states](../../../../frontend/e2e/specs/household-records.spec.ts) · [Local API journey](../../../../frontend/e2e/live/household.spec.ts)
 
-**Mocks** — [Today](../../../mocks/pages/today/default.html) · [nothing saved or booked](../../../mocks/pages/today/no-saved.html) · [See all: saved](../../../mocks/pages/today-carousel/saved.html) · [See all: the two of you](../../../mocks/pages/today-carousel/two-of-you.html)
+**Mocks** — [Saving](../../../mocks/pages/today/saving.html) · [Saved](../../../mocks/pages/today/saved.html) · [Retry](../../../mocks/pages/today/save-failed.html) · [Invalid date](../../../mocks/pages/plans/sitter-invalid.html) · [Recording](../../../mocks/pages/plans/sitter-recording.html) · [Recorded](../../../mocks/pages/plans/sitter-recorded.html) · [Retry date](../../../mocks/pages/plans/sitter-failed.html) · [Today](../../../mocks/pages/today/default.html) · [nothing saved or booked](../../../mocks/pages/today/no-saved.html) · [See all: saved](../../../mocks/pages/today-carousel/saved.html) · [See all: the two of you](../../../mocks/pages/today-carousel/two-of-you.html)
 
 ## Requirements
 
@@ -32,7 +40,7 @@ Both rows are left out with no message when fewer than 3 events qualify. `Carous
 |---|---|---|
 | [`L2-244`](../../../specs/L2.md#l2-244-saved-event-carousel) | ``L1-027`` | Where a household has saved an event, one personal carousel shall list today's events like the most recent usable save, titled with it. |
 | [`L2-245`](../../../specs/L2.md#l2-245-sitter-carousel) | ``L1-027`` | Where a household with a partner and a child booked a sitter in the last 14 days, one carousel of evening events for adults shall be offered, with a note that says why. |
-| [`L2-247`](../../../specs/L2.md#l2-247-saved-events-and-sitter-dates) | ``L1-027`, `L1-015`, `L1-021`` | Saved events and sitter dates shall belong to the household, be read only by carousel code, be exported and be erased with the household; how a family makes one is open. |
+| [`L2-247`](../../../specs/L2.md#l2-247-saved-events-and-sitter-dates) | ``L1-027`, `L1-015`, `L1-021`` | Saved events and sitter dates shall belong to the household, be read only by carousel code, be exported and be erased with the household; creation requires a deliberate action on Today or Plans. |
 
 <details>
 <summary>L2-244: Saved-event carousel · Gap in the spec baseline</summary>
@@ -75,7 +83,7 @@ Both rows are left out with no message when fewer than 3 events qualify. `Carous
 4. Given the two records, when they are read, then only the server's carousel code reads them, only for the household of the cookie, and no API returns a list of them to the browser. The export (L2-212) is the one place they are listed. Admin, logs, traces and telemetry never hold them (L2-142 criteria 6 and 7, L2-094).
 5. Given the household's export, when it is built, then `saved` and `sitterBookings` hold them (L2-212 criterion 4), and both are empty lists for a household that has none.
 6. Given "Delete everything" (L2-071), or "Delete account" (L2-218), when it succeeds, then every saved event and sitter booking of the household is gone in the same transaction. A restored backup runs the deletion again (L2-218 criterion 7).
-7. Given no screen yet creates them, when Today is built for any household, then the carousels of L2-244 and L2-245 are left out, which is the honest result, and the carousel of L2-246 is unaffected. Specifying how a family saves an event (a control on a card or on a pick, and its states) and how it records a sitter date is the next piece of work; it is not invented here.
+7. Given a real pick on Today, when a family chooses "Save event", then it shows "Saving…" and "Event saved" or "Couldn’t save this event." and "Retry save". A listing visit or adding a plan never saves an event. In Plans, "Sitter date" accepts today or one of the preceding 59 household-local dates. "Record date" shows "Recording…", clears the field on "Date recorded." and keeps it for "Try again" on failure. Only an explicit action sends `POST /api/household/records` with exactly one `listingId` or `date`. A duplicate succeeds without changing the original time. Without qualifying data, omit the corresponding personal row (L2-244 or L2-245) without a placeholder. L2-246 is independent.
 8. Given the PRIVACY.md statements (L2-223), when they are written for these records, then they say that Oggio keeps the events a family saved and the dates it recorded a sitter, uses them only to suggest events on Today, includes them in "Download my data" and erases them with the household. (Assumption.)
 
 </details>
@@ -84,7 +92,7 @@ Both rows are left out with no message when fewer than 3 events qualify. `Carous
 
 ### System context
 
-The household sees its own rows. The team sees only the templates.
+A family can record a date or save a pick and sees its own rows. The team sees only the templates.
 
 ![System context — Fill the saved-event and sitter carousels](diagrams/c4-context.png)
 
@@ -96,15 +104,21 @@ The records stay between the API and the database.
 
 ### Components
 
-`SavedEvents` and `SitterDates` are the only readers of the records.
+The write handler stores only validated fields. The carousel helpers use records from the current household.
 
 ![Components — Fill the saved-event and sitter carousels](diagrams/c4-component.png)
 
 ### Class structure
 
-Two small records and two pure helpers.
+A household owns both arrays. Two selection helpers will use them to fill the rows.
 
 ![Class structure — Fill the saved-event and sitter carousels](diagrams/class-structure.png)
+
+### Behaviour — Record or erase a choice
+
+A repeated write keeps the original timestamp and a stale version cannot recreate an erased family.
+
+![Write a choice and delete a household](diagrams/sequence-record-a-choice.png)
 
 ### Behaviour — Fill the saved-event and sitter rows
 

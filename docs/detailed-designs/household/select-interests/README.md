@@ -6,9 +6,9 @@ An interest is a shared catalog label that links a person to activities. A house
 
 ## Description
 
-The proposed catalog replaces the existing 17 entries with the 15 specified labels in source order. `PersonFields` shows all 15 chips at once, with “n picked” or “Pick any” as a polite count, for the partner and for each child. Nothing is hidden behind “More…”.
+The catalog supplies 15 labels in source order. `PersonFields` shows all 15 chips at once, with “n picked” or “Pick any” as a polite count, for the partner and for each child. Nothing is hidden behind “More…”.
 
-`Onboarding.Save` validates every entry against `Catalog.Interests`. A draft retains pressed states on failure. Retired labels are dropped on edit. An empty choice is allowed: interests are optional, so Continue never waits on them. Discovery and setup use the same catalog version.
+`Onboarding.SaveGroup` accepts a current label or a retired label already saved for that person. A retired selection appears as another pressed chip until removed. A sibling cannot acquire it. Failure keeps the current selection for retry. Continue accepts an empty list. Discovery and setup use the same catalog version.
 
 | Mock | States |
 |---|---|

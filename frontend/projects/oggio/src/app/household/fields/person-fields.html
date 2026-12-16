@@ -46,7 +46,7 @@
         placeholder="–"
         [attr.aria-invalid]="ageError() ? true : null"
         [attr.aria-describedby]="ageField.description()"
-        [value]="age === '0' ? '' : age"
+        [value]="!partner() && age === '0' ? '' : age"
         (input)="typeAge(years.value)"
         (blur)="ageBlurred.set(true)"
       />

@@ -216,6 +216,8 @@ test('shows the home choices in two columns from 576px and answers by keyboard',
   await expect(setup.submit).toBeFocused();
   await setup.key('Enter');
   await setup.waitFor('partner-name');
+  // The address changes before the next question is drawn. Go back from the new question.
+  await expect(setup.question('What’s your partner’s first name?')).toBeVisible();
   await setup.previous.press('Enter');
   await setup.waitFor('about');
   await expect(setup.answer).toHaveValue('Ada');

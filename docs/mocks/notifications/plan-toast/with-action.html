@@ -32,10 +32,10 @@
           </div>
           <button class="btn btn--primary" type="button" data-mock-href="../../dialogs/plan-editor/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add<span class="from-sm"> a plan</span></span></button>
         </div>
-        
+
         <div class="plans-layout">
           <div class="plans-main">
-        
+
         <ul class="rows"><li class="plan-row">
           <span class="plan-row__when" aria-hidden="true"><span class="plan-row__day">Sat</span><span class="plan-row__time">09:00</span></span>
           <div class="plan-row__body">
@@ -51,6 +51,13 @@
           </div>
           <button class="btn btn--ghost btn--icon" type="button" aria-label="Change Mass" data-mock-href="../../dialogs/plan-editor/edit.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
         </li></ul>
+        <section aria-labelledby="evenings" style="margin-top:var(--space-6)">
+        <h2 id="evenings">Evenings for two</h2>
+        <p class="page-sub">Tell us when you used a sitter to get evening suggestions on Today. This is optional.</p>
+        <div class="field"><label class="field__label" for="sitter-date">Sitter date</label><input class="input" id="sitter-date" name="sitter-date" type="date" aria-describedby="sitter-date-help" autocomplete="off" required><span class="field__help" id="sitter-date-help">Choose today or one of the previous 59 days.</span></div>
+        <button class="btn" type="button" data-mock-href="../../pages/plans/sitter-recording.html">Record date</button>
+
+      </section>
           </div>
           <section class="week-glance" aria-labelledby="wg-title">
           <h2 class="week-glance__title" id="wg-title">Your week at a glance</h2>

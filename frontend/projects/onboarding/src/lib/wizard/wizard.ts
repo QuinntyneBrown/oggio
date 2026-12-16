@@ -232,7 +232,16 @@ export class Wizard {
     }
     const previous = this.steps()[this.index() - 1];
     this.error.set('');
-    void this.router.navigate(previous ? ['/setup', previous.key] : ['/']);
+    const key = previous?.key;
+    const target =
+      this.step().key !== 'faith'
+        ? key
+        : key?.startsWith('child')
+          ? 'children'
+          : key?.startsWith('partner-')
+            ? 'partner'
+            : key;
+    void this.router.navigate(target ? ['/setup', target] : ['/']);
   }
   protected locate() {
     if (this.busy()) return;

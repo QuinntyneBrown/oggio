@@ -1,0 +1,33 @@
+@startuml
+title Save a pick or record a sitter date
+actor Family
+participant "Today or Plans" as view
+participant HouseholdController as api
+participant RecordChoiceHandler as handler
+database "Family row" as row
+Family -> view : Choose Save event or Record date
+view -> api : POST /api/household/records with cookie
+api -> handler : Exactly one listing ID or date
+handler -> row : Read household and version
+row --> handler : Household
+handler -> handler : Check catalogue or local date range
+alt Invalid
+  handler --> api : Reject without writing
+  api --> view : 400 or 404
+else New choice
+  handler -> row : Trim, prepend, update with original version
+  alt Concurrent write or delete
+    row --> api : Version changed
+    api --> view : 409, allow retry
+  else Committed
+    api --> view : 204
+  end
+else Duplicate
+  api --> view : 204
+end
+Family -> view : Confirm Delete everything
+view -> api : DELETE /api/household
+api -> row : Delete household including both arrays
+api --> view : 204, expire cookie
+view -> view : Clear draft.* and return to Welcome
+@enduml
