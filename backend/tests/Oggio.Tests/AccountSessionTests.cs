@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-160, L2-162, L2-171, L2-172, L2-176, L2-198, L2-200
+// Traces to: L2-154, L2-160, L2-162, L2-171, L2-172, L2-176, L2-198, L2-200
 // Description: A signed-in browser's session cookie and its expiry, how a household and an account meet, the account endpoint, and signing out on the server.
 using System.Net;
 using System.Net.Http.Json;

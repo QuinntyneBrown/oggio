@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-152, L2-153, L2-154, L2-155, L2-156, L2-157, L2-158, L2-163, L2-164, L2-166, L2-167
+// Traces to: L2-152, L2-153, L2-154, L2-155, L2-156, L2-157, L2-158, L2-161, L2-163, L2-164, L2-166, L2-167
 // Description: The sign-up and sign-in pages: their words, the wait for Google, each way an attempt can end, the no-account choice and the return address.
 import { expect, test } from '../fixtures/pages';
 import { SignInPage } from '../pages/sign-in';

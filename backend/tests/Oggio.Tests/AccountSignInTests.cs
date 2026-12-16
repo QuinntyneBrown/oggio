@@ -270,6 +270,25 @@ public sealed class AccountSignInTests
     }
 
     [Fact]
+    public async Task TheReturnFromGoogleAnswersOnlyToGet()
+    {
+        await using var site = new AccountSite();
+        using var browser = site.Browser();
+        var sent = await AccountSite.Start(browser, "sign-up");
+        site.Google.Answer(Maya, sent["nonce"]);
+        var address = "/auth/google/callback?code=one-time-code&state=" + sent["state"];
+        // L2-161: Google returns by redirect, so no other request may deliver a code.
+        foreach (var method in new[] { HttpMethod.Post, HttpMethod.Put, HttpMethod.Delete })
+        {
+            using var response = await browser.SendAsync(new HttpRequestMessage(method, address));
+            Assert.Equal(HttpStatusCode.MethodNotAllowed, response.StatusCode);
+        }
+        Assert.Equal(0, site.Google.Calls);
+        // The attempt is untouched, so the redirect that follows still signs up.
+        Assert.Equal("/setup/name", (await browser.GetAsync(address)).Headers.Location?.OriginalString);
+    }
+
+    [Fact]
     public async Task AnAttemptLastsTenMinutes()
     {
         await using var site = new AccountSite();
