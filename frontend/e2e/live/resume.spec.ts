@@ -76,3 +76,96 @@ test('a new tab in the same browser resumes at the saved group without the unsen
   await form.waitFor('faith');
   await expect(form.radio('Catholic')).toBeChecked();
 });
+
+test('a saved Household edit supersedes a setup draft without losing an unrelated draft', async ({
+  page,
+  setup,
+  household,
+}) => {
+  const api = page.request;
+  expect((await api.post('/api/household')).ok()).toBe(true);
+  for (const [key, data] of Object.entries({
+    about: { name: 'Maya', home: 'family' },
+    partner: { name: 'Luca', age: 38, interests: ['Books'] },
+    children: {
+      children: [
+        { name: 'Leo', age: 8, interests: ['Swimming'] },
+        { name: 'Ada', age: 5, interests: ['Science'] },
+      ],
+    },
+    faith: { faith: null },
+    location: { place: 'Ottawa' },
+    driving: { cars: 1, minutes: 25 },
+    commitments: {},
+  })) {
+    expect((await api.put('/api/steps/' + key, { data })).ok(), key).toBe(true);
+  }
+  const drafts = () =>
+    page.evaluate(() =>
+      Object.keys(sessionStorage)
+        .filter((key) => key.startsWith('draft.'))
+        .sort(),
+    );
+  await setup.open('driving');
+  await setup.radio('None').check();
+  await setup.open('partner');
+  await setup.personName.fill('Unsaved');
+  await setup.open('children');
+  await setup.childCards.first().press('Enter');
+  await setup.personName.fill('LeoDraft');
+  expect(await drafts()).toEqual(['draft.children', 'draft.driving', 'draft.partner']);
+
+  await page.goto('/household/edit/partner');
+  await expect(household.edit.name).toHaveValue('Luca');
+  await household.edit.name.fill('Sam');
+  await household.edit.save.press('Enter');
+  await expect(page).toHaveURL('/household');
+  expect(await drafts()).toEqual(['draft.children', 'draft.driving']);
+  await setup.open('partner');
+  await expect(setup.personName).toHaveValue('Sam');
+  await setup.personName.fill('Draft');
+  await setup.open('about');
+  await setup.chooseRadio('Me and my kids');
+  await setup.waitFor('children');
+  await expect(setup.personName).toHaveValue('LeoDraft');
+  expect(await drafts()).toEqual(['draft.children', 'draft.driving']);
+  await setup.removeChild('LeoDraft').click();
+  await expect(setup.personName).toHaveValue('Ada');
+  await setup.personName.fill('Eva');
+  await page.reload();
+  await expect(setup.childCards).toHaveCount(1);
+  await expect(setup.personName).toHaveValue('Eva');
+  await expect(setup.years).toHaveValue('5');
+  await expect(setup.pressed).toHaveText(['Science']);
+  const request = page.waitForRequest(
+    (r) => r.method() === 'PUT' && r.url().endsWith('/api/steps/children'),
+  );
+  await setup.next();
+  await setup.waitFor('faith');
+  expect((await request).postDataJSON()).toEqual({
+    children: [{ name: 'Eva', age: 5, interests: ['Science'], previousIndex: 2 }],
+  });
+  expect(await drafts()).toEqual(['draft.driving']);
+  await setup.previous.press('Enter');
+  await expect(setup.personName).toHaveValue('Eva');
+  await setup.addChild.click();
+  await setup.personName.fill('New');
+  await setup.previous.press('Enter');
+  await setup.waitFor('about');
+  await setup.chooseRadio('Just me');
+  await setup.waitFor('faith');
+  expect(await drafts()).toEqual(['draft.driving']);
+  await setup.skipQuestion();
+  await setup.waitFor('location');
+  await setup.next();
+  await setup.waitFor('driving');
+  await expect(setup.radio('None')).toBeChecked();
+  await setup.next();
+  await setup.waitFor('commitments');
+  expect(await drafts()).toEqual([]);
+  await setup.noPlans.click();
+  await expect(page).toHaveURL('/today');
+  await page.goto('/household');
+  await expect(household.row('You Maya')).toBeVisible();
+  await expect(household.answers).not.toContainText(/Sam|Unsaved|Leo|Eva|Ada|Partner|Children/);
+});

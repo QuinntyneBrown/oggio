@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { FAMILY, type Household } from '@oggio/api';
+import { FAMILY, setupGroupKey, type Household } from '@oggio/api';
 import { Alert, Button, Icon, List, PageHeading, RowLink } from '@oggio/components';
 import { childShortcuts, householdAnswers, sections, type Section } from './answers';
 import { HouseholdFields, type EditGroup } from './fields/household-fields';
@@ -131,20 +131,12 @@ export class Edit {
     }
   }
 
-  /** A saved group supersedes drafts from the older individual setup links. */
+  /** A successful edit replaces both grouped drafts and drafts from older setup links. */
   private clearSavedDrafts(key: Section, state: Household) {
-    const group = {
-      about: /^(about|name|home)$/,
-      partner: /^partner-/,
-      children: /^child\d+-/,
-      location: /^location$/,
-      faith: /^faith$/,
-      driving: /^(cars|travel)$/,
-    }[key];
-    const relevant = new Set(state.steps.map((step) => step.key));
+    const visible = new Set(state.steps.map((step) => setupGroupKey(step.key)));
     for (const item of Object.keys(sessionStorage)) {
-      const step = /^draft\.(?:edit\.)?(.+)$/.exec(item)?.[1];
-      if (step && (group.test(step) || (/^(partner-|child\d+-)/.test(step) && !relevant.has(step))))
+      const group = setupGroupKey(/^draft\.(?:edit\.)?(.+)$/.exec(item)?.[1]);
+      if (group === key || ((group === 'partner' || group === 'children') && !visible.has(group)))
         sessionStorage.removeItem(item);
     }
   }
