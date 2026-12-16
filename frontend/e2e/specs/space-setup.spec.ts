@@ -54,6 +54,8 @@ async function reach(welcome: WelcomePage, setup: SetupPage, key: string) {
   await welcome.start();
   for (const [step, answer] of path) {
     if (step === key) return;
+    // Successive questions reuse a textbox. Wait for the saved answer to advance the route.
+    await setup.waitFor(step);
     await answer(setup);
   }
 }

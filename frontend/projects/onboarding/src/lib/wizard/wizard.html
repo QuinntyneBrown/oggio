@@ -136,21 +136,6 @@
               (valueChange)="remember($event)"
             />
           </og-form-field>
-          @if (about()) {
-            <og-radio-group
-              label="Who's at home?"
-              [cards]="true"
-              [options]="homes"
-              [value]="home()"
-              [disabled]="busy()"
-              [invalid]="!!homeError()"
-              [describedBy]="homeError() ? 'home-error' : null"
-              (valueChange)="chooseHome($event)"
-            />
-            @if (homeError()) {
-              <og-inline-message id="home-error" tone="danger">{{ homeError() }}</og-inline-message>
-            }
-          }
         }
         @if (current.key === 'faith') {
           <og-inline-message icon="shield">
@@ -165,6 +150,21 @@
         }
         @if (error() && (!fieldError() || current.options || current.kind === 'travel')) {
           <og-inline-message id="choice-error" tone="danger">{{ error() }}</og-inline-message>
+        }
+        @if (about()) {
+          <og-radio-group
+            label="Who's at home?"
+            [cards]="true"
+            [options]="homes"
+            [value]="home()"
+            [disabled]="busy()"
+            [invalid]="!!homeError()"
+            [describedBy]="homeError() ? 'home-error' : null"
+            (valueChange)="chooseHome($event)"
+          />
+          @if (homeError()) {
+            <og-inline-message id="home-error" tone="danger">{{ homeError() }}</og-inline-message>
+          }
         }
       </div>
       @if (related().length) {
