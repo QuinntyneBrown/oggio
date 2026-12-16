@@ -1,0 +1,86 @@
+:host {
+  display: block;
+  margin-top: var(--space-8);
+}
+.devices__title {
+  font: var(--text-h4);
+  font-size: var(--font-size-xl);
+}
+.devices__list {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  border-block: var(--border-width-hairline) solid var(--color-border-default);
+}
+.devices__failure {
+  margin-top: var(--space-3);
+}
+// Where the row is too narrow for all three, the tag goes under the text rather than cutting it.
+.device {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0;
+}
+.device + .device {
+  border-top: var(--border-width-hairline) solid var(--color-border-default);
+}
+.device--quiet {
+  visibility: hidden;
+}
+.device__tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--space-10);
+  height: var(--space-10);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  box-shadow: 0 0 0 var(--border-width-hairline) var(--color-border-default);
+}
+.device__text {
+  display: flex;
+  flex: 1 1 10rem;
+  flex-direction: column;
+  min-width: 0;
+}
+// One line each, so a long name never hides the place (L2-197).
+.device__name,
+.device__line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.device__name {
+  font-weight: var(--font-weight-semibold);
+}
+.device__line {
+  margin-top: var(--space-0-5);
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+}
+.device__tag {
+  display: inline-flex;
+  flex: none;
+  margin-inline-start: auto;
+  align-items: center;
+  gap: var(--space-1);
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+}
+.device__tag og-icon {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+// The waiting row is exactly as tall as the row that replaces it (L2-206).
+.device__name,
+.device__line {
+  height: 1lh;
+}
+.device__name og-skeleton,
+.device__line og-skeleton {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}

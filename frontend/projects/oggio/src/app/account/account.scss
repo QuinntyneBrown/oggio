@@ -58,6 +58,10 @@ main {
   gap: var(--space-8);
   margin-top: var(--space-8);
 }
+// A one-line device name is cut, so it must not widen its column (L2-197).
+.account__sections {
+  min-width: 0;
+}
 .settings__title {
   font: var(--text-h4);
   font-size: var(--font-size-xl);

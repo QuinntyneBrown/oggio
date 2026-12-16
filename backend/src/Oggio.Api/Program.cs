@@ -83,6 +83,8 @@ app.Use(async (context, next) =>
     // L2-192: an unsubscribe link signs the change, so it stays out of telemetry and caches.
     var unsubscribe = context.Request.Path.StartsWithSegments("/unsubscribe") ||
         context.Request.Path.StartsWithSegments("/api/unsubscribe");
+    // L2-198: a device is named from its user agent, which is never recorded itself.
+    System.Diagnostics.Activity.Current?.SetTag("user_agent.original", null);
     if (account || unsubscribe || context.Request.Path.StartsWithSegments("/auth/google/callback"))
         System.Diagnostics.Activity.Current?.SetTag("url.query", null);
     context.Response.OnStarting(() =>

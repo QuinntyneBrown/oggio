@@ -1,7 +1,15 @@
 import { DOCUMENT, DestroyRef, Service, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { EMPTY, firstValueFrom, fromEvent, timeout } from 'rxjs';
-import type { Account, Accounts, Delivery, Preferences, SignInMode, SignInState } from './accounts';
+import type {
+  Account,
+  Accounts,
+  Delivery,
+  DeviceSession,
+  Preferences,
+  SignInMode,
+  SignInState,
+} from './accounts';
 import { dropPushSubscription } from './push-device';
 import { clearAccountData } from './account-storage';
 
@@ -111,6 +119,13 @@ export class AccountsClient implements Accounts {
 
   delivery() {
     return firstValueFrom(this.http.get<Delivery>('/api/account/delivery').pipe(timeout(10_000)));
+  }
+
+  async sessions() {
+    const list = await firstValueFrom(
+      this.http.get<{ sessions: DeviceSession[] }>('/api/account/sessions').pipe(timeout(10_000)),
+    );
+    return list.sessions;
   }
 
   async savePush(subscription: PushSubscriptionJSON) {

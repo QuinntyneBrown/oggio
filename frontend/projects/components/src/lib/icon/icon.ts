@@ -45,7 +45,9 @@ export type IconName =
   | 'loader'
   | 'sun'
   | 'moon'
-  | 'monitor';
+  | 'monitor'
+  | 'laptop'
+  | 'smartphone';
 @Component({
   styleUrl: './icon.scss',
   selector: 'og-icon',
