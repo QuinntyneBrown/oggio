@@ -9,6 +9,19 @@ export class LegalDocument extends Screen {
     return this.main.getByRole('table');
   }
 
+  get sections() {
+    return this.main.getByRole('heading', { level: 2 });
+  }
+
+  /** Items of a list written with dashes, which carry no number. */
+  get bullets() {
+    return this.main.locator('ul > li');
+  }
+
+  get steps() {
+    return this.main.locator('ol > li');
+  }
+
   async hasOverflow() {
     return this.page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   }
