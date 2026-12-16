@@ -331,6 +331,23 @@ test.describe('setup beside the list', () => {
     await expectDefaults(editor);
   });
 
+  test('keeps focus on Where when selected before the next paint', async ({ page, setup }) => {
+    await mockPlans(page, [dancing, swimming], true);
+    await setup.open('commitments');
+    const editor = setup.plans;
+    const where = await editor.where.elementHandle();
+    await editor.plan('Swimming').evaluate((opener, input) => {
+      (opener as HTMLButtonElement).click();
+      input.focus();
+    }, where);
+    await expect(editor.pane('Change Swimming')).toBeVisible();
+    await expect(editor.where).toBeFocused();
+    await page.keyboard.press('End');
+    await page.keyboard.type('Second pool');
+    await expect(editor.where).toHaveValue(/Second pool$/);
+    await expect(editor.activity).toHaveValue('Swimming');
+  });
+
   test('an immediate edit belongs to the selected row before the next paint', async ({
     page,
     setup,

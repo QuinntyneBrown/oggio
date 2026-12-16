@@ -263,7 +263,7 @@ export class HouseholdFields implements OnInit {
     this.expanded.set(children.length);
     this.update({ children: [...children, newChild()] });
     this.clear('children');
-    this.focusField('children[' + children.length + '].name');
+    this.focusField('children[' + children.length + '].name', this.setup());
   }
 
   protected removeChild(index: number) {
@@ -281,9 +281,14 @@ export class HouseholdFields implements OnInit {
     this.focusField('children[0].name');
   }
 
-  focusField(key: string) {
+  focusField(key: string, respectNewFocus = false) {
+    const document = this.host.nativeElement.ownerDocument;
+    const before = document.activeElement;
     afterNextRender(
       () => {
+        // A removed control can leave focus on the body. Respect a newer choice of control.
+        const active = document.activeElement;
+        if (respectNewFocus && active !== before && active !== document.body) return;
         const containers = Array.from(
           this.host.nativeElement.querySelectorAll<HTMLElement>('[data-key]'),
         );
