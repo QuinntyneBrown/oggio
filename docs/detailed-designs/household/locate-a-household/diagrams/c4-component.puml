@@ -8,7 +8,7 @@ Container_Boundary(cF, "Oggio web app") {
 }
 Container_Boundary(cA, "Oggio API") {
   Component(nhe, "HouseholdController", "ASP.NET Core MVC", "household and step actions")
-  Component(nsh, "SaveStepHandler", ".NET", "answer transaction")
+  Component(nsh, "EditGroupHandler", ".NET", "answer transaction")
   Component(non, "Onboarding", ".NET", "question order and validation")
   Component(nplace, "Place", ".NET", "approximate position")
   Component(ndb, "Households", ".NET", "household JSON persistence")
@@ -22,7 +22,7 @@ Container_Boundary(cS, "Oggio database") {
 Rel(nz, nf, "Save location")
 Rel(nf, nhe, "PUT location")
 Rel(nhe, nsh, "Dispatch")
-Rel(nsh, non, "Save step")
+Rel(nsh, non, "Save group")
 Rel(non, nplace, "Resolve longest match")
 Rel(nsh, ndb, "Save rounded coordinates")
 Rel(nz, ngeo, "Request with 10 s timeout")

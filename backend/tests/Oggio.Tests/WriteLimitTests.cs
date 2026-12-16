@@ -10,7 +10,7 @@ namespace Oggio.Tests;
 public class WriteLimitTests
 {
     private static async Task<HttpResponseMessage> Save(HttpClient browser, string name) =>
-        await browser.PutAsJsonAsync("/api/steps/name", new[] { name });
+        await browser.PutAsJsonAsync("/api/steps/about", new { name, home = "solo" });
 
     private static async Task<string> Name(HttpClient browser) =>
         (await browser.GetFromJsonAsync<Journey>("/api/household"))!.Steps.First(step => step.Key == "name").Values!.Single();

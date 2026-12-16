@@ -4,7 +4,7 @@ LAYOUT_WITH_LEGEND()
 title Container — Limit traffic and input size
 Person(person, "Household member")
 System_Boundary(og, "Oggio") {
-  Container(cA, "Oggio API", "ASP.NET Core", "Program, RequestLimits,\nRequestPipeline, SaveStep")
+  Container(cA, "Oggio API", "ASP.NET Core", "Program, RequestLimits,\nRequestPipeline, GroupBody")
 }
 Rel(person, cA, "Request an operation")
 @enduml

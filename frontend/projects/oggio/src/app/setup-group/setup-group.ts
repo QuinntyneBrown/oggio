@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FAMILY, setupProgress } from '@oggio/api';
+import { FAMILY, setupProgress, setupRoute } from '@oggio/api';
 import { Footer, OnboardingShell } from '@oggio/components';
 import { HouseholdFields } from '../household/fields/household-fields';
 import { groups } from './groups';
@@ -43,14 +43,7 @@ export class SetupGroup {
 
   protected back() {
     if (this.saving()) return;
-    const hasPartner = this.household.steps.some((step) => step.key === 'partner-name');
-    const previous =
-      this.group === 'driving'
-        ? 'location'
-        : this.group === 'children' && hasPartner
-          ? 'partner'
-          : 'about';
-    void this.router.navigate(['/setup', previous]);
+    void this.router.navigate(['/setup', this.progress.previous]);
   }
 
   protected async save() {
@@ -61,7 +54,7 @@ export class SetupGroup {
     try {
       const state = await this.api.save(this.group, fields.answer());
       if (this.lifetime.destroyed) return;
-      await this.router.navigate(state.next ? ['/setup', state.next] : ['/today']);
+      await this.router.navigate(setupRoute(state));
     } catch (error) {
       if (this.lifetime.destroyed) return;
       const problem = error instanceof HttpErrorResponse ? error.error : null;

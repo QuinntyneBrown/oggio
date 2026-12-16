@@ -29,7 +29,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       });
 
       test('setup answers and an error', async ({ setup, page }) => {
-        await resumeSetup(page, 'name');
+        await resumeSetup(page, 'about');
         await expect(setup.answer).toBeVisible();
         await expectContrast(setup, 'Empty name', ['e.g. Maya', 'Your first name input']);
         await setup.enter('  ');
@@ -37,18 +37,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expectContrast(setup, 'Name error', ['Add your first name so we know what to c']);
         for (const [key, named] of [
           // The edges of choices are asked for in the dark theme only.
-          ['home', [colorScheme === 'dark' ? 'Just me option-card' : 'Just me']],
-          ['partner-interests', ['Painting', 'More…']],
+          ['about', [colorScheme === 'dark' ? 'Just me option-card' : 'Just me']],
+          ['partner', ['Painting', 'Science']],
           ['faith', ['Catholic']],
           ['location', ['Use my location']],
-          ['travel', ['Round the corner']],
+          ['driving', ['Cars in the household']],
         ] as const) {
           await page.unroute('**/api/household');
           await resumeSetup(page, key);
           await expect(setup.current).toBeVisible();
           await expect(setup.continue).toBeVisible();
-          if (key === 'home') await setup.radio('Just me').check();
-          if (key === 'partner-interests') await setup.toggle('Painting');
+          if (key === 'about') await setup.radio('Just me').check();
+          if (key === 'partner') await setup.toggle('Painting');
           await expectContrast(setup, key, [...named]);
         }
       });

@@ -27,9 +27,10 @@ async function expectUsable(setup: SetupPage, place: string, error?: string) {
   };
   await expectReflow(setup, place, actions);
   if (error) {
+    const field = (await setup.years.count()) ? setup.years : setup.answer;
     await expect(setup.alert, place).toHaveText(error);
-    await setup.answer.focus();
-    await expect(setup.answer, place).toBeInViewport({ ratio: 1 });
+    await field.focus();
+    await expect(field, place).toBeInViewport({ ratio: 1 });
     await expect(setup.alert, `${place}: the error is in view with its field`).toBeInViewport({
       ratio: 1,
     });
@@ -44,7 +45,7 @@ for (const size of reflowSizes) {
       const theme = appearance.name === 'Light' ? 'light' : 'dark';
 
       test('name', async ({ setup, page }) => {
-        await resumeSetup(page, 'name');
+        await resumeSetup(page, 'about');
         await expect(setup.answer).toBeVisible();
         expect(await setup.colourScheme()).toBe(theme);
         await expectUsable(setup, 'Empty name');
@@ -68,19 +69,18 @@ for (const size of reflowSizes) {
       });
 
       for (const [key, value, detail] of [
-        ['partner-age', '12', 'Enter an age from 18 to 120.'],
-        ['child1-age', '40', 'Enter an age from 0 to 17.'],
+        ['partner', '12', 'Enter an age from 18 to 120.'],
+        ['children', '40', 'Enter an age from 0 to 17.'],
       ]) {
         test(key, async ({ setup, page }) => {
           await resumeSetup(page, key, 'Bartholomew-Alexander');
-          await expect(setup.answer).toBeVisible();
+          await expect(setup.years).toBeVisible();
           await expectUsable(setup, 'Empty age');
-          await setup.answer.fill(value);
-          await refuse(page, detail);
-          await setup.answer.press('Enter');
+          await setup.years.fill(value);
+          await setup.years.press('Tab');
           await expect(setup.alert).toBeVisible();
           await expectUsable(setup, 'Refused age', detail);
-          await setup.answer.fill('9');
+          await setup.years.fill(key === 'partner' ? '39' : '9');
           await expect(setup.alert).toHaveCount(0);
           await expectUsable(setup, 'Corrected age');
         });
@@ -141,12 +141,23 @@ for (const size of reflowSizes) {
         await expectUsable(setup, 'Found');
       });
 
-      test('changing a saved name, age and location', async ({ setup, page }) => {
+      test('changing a saved name, age and location', async ({ household, page }) => {
         await editHousehold(page);
-        for (const key of ['name', 'child1-age', 'location']) {
-          await setup.edit(key);
-          await expect(setup.back).toBeVisible();
-          await expectUsable(setup, 'Change ' + key);
+        const edit = household.edit;
+        for (const [key, field] of [
+          ['about', edit.yourName],
+          ['children', edit.age],
+          ['location', edit.city],
+        ] as const) {
+          await page.goto('/household/edit/' + key);
+          if (key === 'children') await edit.child('Leo').click();
+          await expect(field).toBeVisible();
+          await expectReflow(edit, 'Change ' + key, {
+            Back: edit.up,
+            Field: field,
+            Save: edit.save,
+          });
+          expect(await edit.accessibilityIssues()).toEqual([]);
         }
       });
     });

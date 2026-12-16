@@ -10,6 +10,8 @@ Each row opens a prefilled form within Household. The other saved sections stay 
 
 `PUT /api/steps/{key}?returnToHousehold=true` saves the group, the household stores the return destination while another group is still missing, and Household shows “Saved. Tomorrow’s picks will follow your new answer.” Today and Ahead keep today’s picks and use the new answer from tomorrow (L2-065). The [edit answer](../../../design-system/components/edit-answer.html) page of the design system describes the layout: back link and one-word heading on phones, the crumb heading and Cancel from MD, the other-answers list beside the form from LG (L2-229).
 
+A bookmark such as `/setup/faith?from=household` on a completed household opens `/household/edit/faith`. The same rule applies to all six editable groups. Retired individual keys return to the current setup group or Today. A successful PUT returns only `next`. The subsequent household read restores the saved answers before navigation.
+
 Each saved child’s expanded card links to `/household/edit/children/{n}/name`. The number starts at one. Age and Interests reopen the right card and focus that control. A family with one child can open a new card directly from Add another child.
 
 When a save combines a child removal with a rename or addition, each submitted child carries a `previousIndex`. It identifies the original one-based position, or zero for a new child. This keeps existing interests and weekly plans with their owners. A new child cannot inherit a removed sibling’s plans by taking their place in the list.

@@ -40,7 +40,7 @@ public sealed class AccountSessionTests
     }
 
     private static async Task Answer(HttpClient browser, string name) =>
-        (await browser.PutAsJsonAsync("/api/steps/name", new[] { name })).EnsureSuccessStatusCode();
+        (await browser.PutAsJsonAsync("/api/steps/about", new { name, home = "solo" })).EnsureSuccessStatusCode();
 
     [Fact]
     public async Task TheSessionCookieIsHostOnlyHttpOnlySecureAndOnlyItsHashIsStored()
@@ -211,7 +211,7 @@ public sealed class AccountSessionTests
         await Answer(browser, "Ada");
         using var response = await Return(site, browser, Maya, "sign-up");
         // Setup resumes where it stopped, and no new household cookie is issued.
-        Assert.Equal("/setup/home", response.Headers.Location?.OriginalString);
+        Assert.Equal("/setup/faith", response.Headers.Location?.OriginalString);
         Assert.Null(Cookie(response, "__Host-oggio"));
         Assert.Equal("Ada", await Name(browser));
         await using var db = site.Database();

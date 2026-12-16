@@ -18,7 +18,7 @@ export type GroupAnswer =
   | { faith: string | null }
   | { place: string }
   | { point: string[] }
-  | Record<string, never> // Keep the existing location without sending it back.
+  | Record<string, never> // Finish weekly plans or keep a saved location during a Household edit.
   | { cars: number; minutes: number };
 
 export interface Family {
@@ -26,10 +26,6 @@ export interface Family {
   restore(): Promise<Household | undefined>;
   open(): Promise<Household>;
   previewLocation(values: string[]): Promise<string>;
-  save(
-    key: string,
-    values: string[] | GroupAnswer,
-    returnToHousehold?: boolean,
-  ): Promise<Household>;
+  save(key: string, values: GroupAnswer, returnToHousehold?: boolean): Promise<Household>;
   erase(): Promise<void>;
 }

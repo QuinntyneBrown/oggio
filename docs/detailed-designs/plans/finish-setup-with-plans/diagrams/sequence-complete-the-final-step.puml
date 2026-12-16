@@ -26,14 +26,14 @@ box "Backend — Oggio.Api" #D1FADF
   participant "HouseholdController" as nhe
 end box
 box "Backend — Oggio Application and Domain" #ECFDF3
-  participant "SaveStepHandler" as nsh
+  participant "EditGroupHandler" as nsh
   participant "Onboarding" as non
 end box
 box "Backend — Oggio Infrastructure" #FFF4E5
   participant "Households" as ndb
 end box
 n0 -> npl : Finish setup
-npl -> nf : L2-030 Save commitments with empty array
+npl -> nf : L2-030 Save commitments with empty object
 nf -> nhe : PUT /api/steps/commitments
 nhe -> nsh : Dispatch
 nsh -> non : Finish journey
@@ -41,7 +41,9 @@ non --> nsh : Household with plans
 nsh -> ndb : Save answers
 ndb --> nsh : Committed
 nsh --> nhe : Next is null
-nhe --> nf : 200
+nhe --> nf : 200 with next only
+nf -> nhe : GET /api/household
+nhe --> nf : Committed fields and next
 nf --> npl : Completed
 npl -> nnt : Queue welcome
 npl -> nr : Navigate to Today
