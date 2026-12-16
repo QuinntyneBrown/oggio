@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Container>
+title Oggio score — stored results
+System_Ext(provider, "Approved origins")
+System_Ext(model, "Rating service")
+System_Boundary(oggio, "Oggio") {
+  Container(site, "Family site", "Angular", "Verdict and breakdown")
+  Container(admin, "Oggio Admin", "Angular", "Review and decisions")
+  Container(api, "Oggio.Api", "ASP.NET Core", "Public projection and restricted commands")
+  Container(job, "Oggio.Discovery", ".NET", "Evidence and scoring")
+  ContainerDb(db, "Event scores", "SQL Server or SQLite", "Evidence, engine, live decision and history")
+}
+Rel(site, api, "Reads live scores", "HTTPS")
+Rel(admin, api, "Reviews a score", "HTTPS")
+Rel(api, db, "Reads scores and records decisions")
+Rel(job, provider, "Reads allowed facts")
+Rel(job, model, "Requests ratings")
+Rel(job, db, "Commits complete results")
+@enduml

@@ -1,0 +1,46 @@
+@startuml
+title Oggio score — event and evidence
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+class ScoreRun {
+  +Run(events, token)
+}
+class ScoreStore {
+  +Read(id, token)
+  +Save(row, token)
+}
+class ScoreRow {
+  +string Id
+  +string Data
+  +Guid Version
+}
+class ScoreState {
+  +int? Live
+  +int? Override
+}
+class EngineResult {
+  +int? Number
+  +string Model
+  +string Prompt
+  +DateTimeOffset At
+}
+class Evidence {
+  +string Fact
+  +string Origin
+  +DateTimeOffset ReadAt
+}
+class Factor {
+  +int Rating
+  +string Reason
+}
+class EventScore {
+  {static} +Compute(sources, ratings): int?
+}
+ScoreRun ..> EventScore : computes
+ScoreRun --> ScoreStore : saves
+ScoreStore --> ScoreRow : maps
+ScoreRow "1" *-- "1" ScoreState : encodes
+ScoreState "1" *-- "1" EngineResult : latest
+EngineResult "1" *-- "0..*" Evidence
+EngineResult "1" *-- "0 or 5" Factor
+@enduml

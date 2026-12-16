@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Context>
+title Oggio score — people and evidence
+Person(family, "Family", "Compares outings")
+Person(admin, "Editor or owner", "Reviews changes")
+System(oggio, "Oggio", "One public score per event")
+System_Ext(feed, "Licensed publishers", "Approved public event facts")
+System_Ext(model, "Language model", "Five ratings and reasons")
+Rel(family, oggio, "Opens a verdict")
+Rel(admin, oggio, "Reviews and decides")
+Rel(oggio, feed, "Checks terms and reads facts", "HTTPS")
+Rel(oggio, model, "Sends event evidence", "HTTPS")
+@enduml

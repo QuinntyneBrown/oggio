@@ -1,0 +1,51 @@
+@startuml
+title Discovery — calculate a score
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+box "Backend — Oggio.Discovery" #D1FADF
+  participant ScoreRun as job
+end box
+box "Backend — Application and Domain" #ECFDF3
+  participant ScoreEvidence as reader
+  participant EventScore as engine
+end box
+box "Backend — Infrastructure" #FFF4E5
+  participant PoliteFetcher as fetch
+  participant FactorRater as rater
+  database ScoreStore as db
+end box
+job -> reader : Load approved sources (L2-121)
+loop Licensed endpoints only
+  reader -> fetch : Enforce robots and delays
+  fetch --> reader : Structured facts
+end
+reader --> job : Distinct event facts with origin and read time
+job -> db : Read current version
+db --> job : Last good score and override
+alt Under five facts
+  job -> db : Save New beneath any override (L2-123)
+else Five or more
+  job -> rater : Rate only the facts (L2-122)
+  alt Invalid after three attempts or unavailable
+    rater --> job : Failure category only
+    job -> job : Retain prior state and continue
+  else Valid
+    rater --> job : Five ratings, reasons and provenance
+    job -> engine : Weight and round once (L2-123)
+    engine --> job : Whole number
+    job -> db : Record latest engine and evaluate hold (L2-124)
+  end
+end
+@enduml

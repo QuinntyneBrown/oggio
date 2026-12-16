@@ -1,0 +1,43 @@
+@startuml
+title Oggio Admin — inspect and decide
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Editor or owner" as human
+box "Frontend — Oggio Admin" #E0F2FE
+  participant Events as page
+end box
+box "Backend — Oggio.Api" #D1FADF
+  participant "Admin score endpoint" as api
+end box
+box "Backend — Infrastructure" #FFF4E5
+  database ScoreStore as db
+end box
+human -> page : Choose Score review (L2-128)
+page -> api : Open event score
+api -> db : Authorize and read latest version
+db --> api : Live, proposal and history
+api --> page : Private breakdown (L2-129)
+human -> page : Override, revert or accept
+page -> api : Submit with version
+api -> api : Check session, origin, reason and number (L2-130)
+api -> db : Compare version and commit decision with audit
+alt Stale decision
+  db --> api : Conflict
+  api --> page : Refresh before deciding (L2-132)
+else Committed
+  db --> api : Live override or engine (L2-131)
+  api --> page : Announce result and refresh history
+end
+@enduml
