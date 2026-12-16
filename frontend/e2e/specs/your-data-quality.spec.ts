@@ -9,7 +9,7 @@ test.use({ complete: true, mocked: false });
 
 const pendingAt = '2026-06-13T13:42:00Z';
 
-async function account(page: Page, status = 'none') {
+async function account(page: Page, status: 'none' | 'pending' | 'failed' = 'none') {
   const account = {
     ...maya,
     export: { status, requestedAt: status === 'none' ? null : pendingAt },
