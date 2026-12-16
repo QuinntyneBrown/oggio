@@ -49,6 +49,18 @@ and discovery job share `oggio.db` in the operating system’s local application
 data directory. To use a different SQLite file, set the `LocalDatabase`
 environment variable to the same absolute path in both terminals.
 
+## Updating og on macOS
+
+After pulling CLI changes, run [`./install-og.sh`](install-og.sh) from the
+repository root. It rebuilds the current checkout even when the package version
+hasn't changed. Check the installed command with `og --version` and `og --help`.
+
+If the shell can't find `og`, or `og` can't find .NET even though
+`dotnet --version` works, run the `export` commands the installer prints.
+`PATH` locates the command and `DOTNET_ROOT` locates the runtime for a Homebrew
+or per-user SDK. Add those lines to the indicated shell profile to keep them
+for future terminals. The installer leaves your profile unchanged.
+
 ## Finding more events
 
 - **I'm only seeing swims.** Ahead highlights up to two options per day.
