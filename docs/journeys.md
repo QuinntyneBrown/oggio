@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 231 of 251 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **20 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 232 of 251 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **19 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -12,7 +12,7 @@
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 17/17 | 0 | 0 | 0 |
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 11/13 | 2 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 8/15 | 7 | 0 | 0 |
-| [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 11/13 | 2 | 0 | 0 |
+| [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 12/13 | 1 | 0 | 0 |
 | [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 6/14 | 8 | 0 | 0 |
 | [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 8/8 | 0 | 0 | 0 |
 | [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 4/4 | 0 | 0 | 0 |
@@ -216,7 +216,7 @@ The seven journeys total **23 estimated days** for code, tests and browser check
 
 - [Cold sign-in and sign-up](test-plans/web-vitals.md) meet the phone budget in the latest local run. On 16 December 2026 production completed 321 sign-ins with Google. Warm p95 was 26 ms for a start and 217 ms for a return, of which 81 ms was Oggio’s own work ([measurement](test-plans/google-sign-in.md#release-measurement), `L2-168`).
 - The sign-in is an OpenID Connect authorization code flow with PKCE, `state` and `nonce`. It asks for no scope beyond `openid email profile`, stores no Google token, and sets a `__Host-oggio-session` cookie (`L2-161`, `L2-162`).
-- The [sign-in and return checks](test-plans/google-sign-in.md#verify-sign-in-and-return) cover the page you came from, including after setup. A [session](../PRIVACY.md#optional-family-accounts) records the browser and system, and the approximate city at sign-in if known. The device list is [planned separately](detailed-designs/account/list-signed-in-devices/README.md) (`L2-162`, `L2-163`).
+- The [sign-in and return checks](test-plans/google-sign-in.md#verify-sign-in-and-return) cover the page you came from, including after setup. A [session](../PRIVACY.md#optional-family-accounts) records the browser and system, and the approximate city at sign-in if known. Review the [signed-in devices](detailed-designs/account/list-signed-in-devices/README.md) (`L2-162`, `L2-163`).
 - The [callback and retry checks](test-plans/google-sign-in.md) cover one use per attempt and a fresh attempt on retry. Google has 10 seconds for the exchange and signing keys together. The page has a separate 15-second wait (`L2-158`).
 - After 10 starts or 30 callbacks in a minute from the same IP, the next request of that kind [returns 429](../backend/tests/Oggio.Tests/AccountCallbackResponseTests.cs). The page says “Too many tries. Wait a minute, then try again.” (`L2-164`).
 - The [terms](../TERMS.md) name the operator of `oggio.ca` and say who Oggio is for, what a family must not do, what Oggio does not promise, how the terms change, which law applies and where to ask. The [document checks](../frontend/e2e/specs/legal-documents.spec.ts) read every section at `/terms` (`L2-165`).
@@ -280,14 +280,14 @@ The six journeys total **17 estimated days** for code, tests and browser checks.
 
 ## Devices and remote sign-out
 
-**11 of 13 implemented (85%).** Review [Signed in on](mocks/README.md#signed-in-on) and [confirm remote sign-out](mocks/dialogs/account-sign-out-others/default.html). Other browsers lose account access and push notifications but keep local household access. The current session stays active.
+**12 of 13 implemented (92%).** Review [Signed in on](mocks/README.md#signed-in-on) and [confirm remote sign-out](mocks/dialogs/account-sign-out-others/default.html). Other browsers lose account access and push notifications but keep local household access. The current session stays active.
 
 The six journeys total **14.5 estimated days** for code, tests and browser checks.
 
 | Journey | What you will be able to do | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
 | [See where you’re signed in](detailed-designs/account/list-signed-in-devices/README.md) | Open **Signed in on** and see this device first, marked **This device**, then your other devices, most recently used first. Each session lapses after 30 idle days and an account keeps ten devices. | `L2-197`, `L2-200`, `L2-201` | 100% | 3 |
-| [Recognise a device](detailed-designs/account/list-signed-in-devices/README.md#description) | Read each device as a browser and system, such as “Safari on iPhone”, with a city and when it was last used: “Active now”, “25 minutes ago”, “3 days ago”. | `L2-198`, `L2-199` | 50% | 2.5 |
+| [Recognise a device](detailed-designs/account/list-signed-in-devices/README.md#description) | Read each device as a browser and system, such as “Safari on iPhone”, with a city and when it was last used: “Active now”, “25 minutes ago”, “3 days ago”. | `L2-198`, `L2-199` | 100% | 2.5 |
 | [Sign out your other devices](detailed-designs/account/sign-out-other-devices/README.md) | Choose **Sign out of other devices**, read which devices will need to sign in again, and choose **Sign them out**. See **Signing out…**, then only this device and “Signed out of your other devices.” If it fails, read why and try again. | `L2-202`, `L2-203`, `L2-204` | 100% | 4 |
 | [Stop a lost device](detailed-designs/account/sign-out-other-devices/README.md#description) | After you sign a device out, its next request is refused. It goes to sign-in or loses its account entry, receives no push, and keeps its household. | `L2-205` | 100% | 1.5 |
 | [See the list while it loads or fails](detailed-designs/account/list-signed-in-devices/README.md#requirements) | See a skeleton row while the devices load, or “Couldn’t load your devices.” with **Try again** while the rest of My Account works. | `L2-206` | 100% | 1 |
@@ -295,7 +295,7 @@ The six journeys total **14.5 estimated days** for code, tests and browser check
 
 ### What supports devices
 
-- [Sign-in](test-plans/google-sign-in.md#verify-the-session) records a device name and, when known, the approximate city. The planned list will use the device kind and last-active time (`L2-198`, `L2-200`).
+- [Sign-in](test-plans/google-sign-in.md#verify-the-session) records a device name and, when known, the approximate city. The [device list checks](test-plans/signed-in-devices/README.md) cover offline maps, equal names, unknown cities and activity times (`L2-198`, `L2-200`).
 - Two endpoints: `GET /api/account/sessions` and `POST /api/account/sessions/revoke-others`; the second ends sessions and deletes their push subscriptions in one transaction (`L2-201`, `L2-204`). A push subscription is stored with its session (`L2-188`).
 - The design system documents the [device row](design-system/components/device-row.html) and reuses the [dialog](design-system/components/dialog.html) and [settings section](design-system/components/settings-section.html).
 

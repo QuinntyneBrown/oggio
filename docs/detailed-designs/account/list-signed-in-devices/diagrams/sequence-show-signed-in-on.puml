@@ -32,5 +32,5 @@ st --> c : This browser first, then last active descending
 c --> a : 200 name, kind, place, lastActiveAt, current
 a --> s : Devices
 s -> t : phrase(lastActiveAt, now, current) per row (L2-199)
-s --> u : Rows with This device tag; the action only when others exist (L2-197)
+s --> u : Full row labels with This device last, action only for others (L2-197, L2-198)
 @enduml

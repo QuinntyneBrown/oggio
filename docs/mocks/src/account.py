@@ -15,6 +15,7 @@ is whole and, with the delete dialog, is specified by L2-210 to L2-223.
 download-failed, the dialog account-delete (default, busy, failed), and two derived artefacts the design does not draw: the export email and the page it opens (export-download).
 """
 import re
+from html import escape
 
 GOOGLE_G = None  # taken from auth.py so the G is one image
 
@@ -124,7 +125,8 @@ def register(g):
 
     def dev(name, where, when, phone, current=False):
         tag = f'<span class="setting-row__tag">{icon("check")}This device</span>' if current else ""
-        return (f'<li class="setting-row device-row"><span class="setting-row__icon">{icon("smartphone" if phone else "laptop")}</span>'
+        label = ", ".join(filter(None, (name, where, when, "This device" if current else "")))
+        return (f'<li class="setting-row device-row" aria-label="{escape(label)}"><span class="setting-row__icon" aria-hidden="true">{icon("smartphone" if phone else "laptop")}</span>'
                 f'<span class="setting-row__text"><span class="setting-row__label">{name}</span><span class="setting-row__hint">{where} · <time>{when}</time></span></span>{tag}</li>')
 
     def devices(variant="default", others=None):

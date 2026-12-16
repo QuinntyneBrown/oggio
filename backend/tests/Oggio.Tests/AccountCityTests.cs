@@ -1,7 +1,9 @@
 // Acceptance Test
-// Traces to: L2-162, L2-198, L2-094
+// Traces to: L2-162, L2-198, L2-201, L2-094
 // Description: Resolve the city once at sign-in without keeping an address, coordinates or a raw browser signature.
+using System.Net.Http.Json;
 using System.Text;
+using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -27,6 +29,32 @@ public sealed class AccountCityTests
         var settings = new ConfigurationManager { ["Accounts:CityDatabase"] = DirectoryPath };
         using var cities = new DeviceCity(settings);
         Assert.Equal(city, cities.From(address));
+    }
+
+    // The optional directory comes from an immutable release image. Reference
+    // addresses are inputs to the local reader only. No DNS request is made.
+    [Theory]
+    [InlineData("192.0.2.17", "8.8.8.8")]
+    [InlineData("2001:db8:1::7", "2001:4860:4860::8888")]
+    public async Task TheDeviceListShowsTheOfflineCityForBothAddressFamilies(string fixture, string reference)
+    {
+        var maps = Environment.GetEnvironmentVariable("OGGIO_TEST_CITY_MAPS");
+        var address = maps == null ? fixture : reference;
+        await using var site = new AccountSite();
+        await using var host = site.WithWebHostBuilder(builder =>
+            builder.UseSetting("Accounts:CityDatabase", maps ?? DirectoryPath));
+        using var browser = host.CreateClient(new() { BaseAddress = new(AccountSite.Origin), AllowAutoRedirect = false });
+        browser.DefaultRequestHeaders.Add("X-Forwarded-For", address);
+        await site.SignIn(browser, new GooglePerson("fictional-reader", "reader@example.test"), "sign-up");
+
+        await using var db = site.Database();
+        var city = (await db.AccountSessions.AsNoTracking().SingleAsync()).City;
+        Assert.False(string.IsNullOrWhiteSpace(city), "No city was resolved from the supplied map.");
+        var list = await browser.GetFromJsonAsync<JsonElement>("/api/account/sessions");
+        var row = Assert.Single(list.GetProperty("sessions").EnumerateArray());
+        Assert.Equal(city, row.GetProperty("place").GetString());
+        Assert.DoesNotContain(address, row.GetRawText());
+        Assert.DoesNotContain(address, Encoding.UTF8.GetString(await site.StoredBytes()));
     }
 
     [Fact]

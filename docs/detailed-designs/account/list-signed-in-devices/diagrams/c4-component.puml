@@ -4,14 +4,15 @@ LAYOUT_WITH_LEGEND()
 title Components — List signed-in devices
 Container_Boundary(web, "Family web app") {
   Component(sec, "DevicesSection", "Angular component", "Heading, list, loading, error, only this device")
-  Component(row, "DeviceRow", "Angular component", "Icon, name, city and time, This device tag")
+  Component(row, "DeviceRow", "Angular component", "Full accessible name, optional city, time and tag")
   Component(when, "RelativeTime", "TypeScript", "Active now, minutes, hours, days")
   Component(sapi, "SessionsApi", "Angular service", "list()")
 }
 Container_Boundary(api, "Oggio API") {
   Component(ctrl, "SessionsController", "ASP.NET Core controller", "GET, current flag from the cookie")
   Component(sess, "SessionStore", "C#", "Create at sign-in, touch every 5 minutes, expire, cap of 10")
-  Component(label, "DeviceLabeler", "C#", "User-agent to browser and system; address to city")
+  Component(label, "DeviceName", "C#", "Browser and system")
+  Component(city, "DeviceCity", "C#", "In-process DB-IP IPv4 and IPv6 reader")
 }
 ComponentDb(db, "Oggio database", "SQL")
 Rel(sec, sapi, "list()")
@@ -20,5 +21,6 @@ Rel(row, when, "Phrase")
 Rel(sapi, ctrl, "GET", "HTTPS")
 Rel(ctrl, sess, "Live sessions of the account")
 Rel(sess, label, "At sign-in")
+Rel(sess, city, "City at sign-in")
 Rel(sess, db, "Read, write")
 @enduml
