@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-153, L2-154, L2-156, L2-157, L2-158, L2-161, L2-163, L2-164, L2-165, L2-181
+// Traces to: L2-153, L2-154, L2-156, L2-157, L2-158, L2-160, L2-161, L2-163, L2-164, L2-165, L2-181
 // Description: Sign up and sign in with Google through the real code flow: the request sent to Google, the checks on its answer, the no-account choice, the return address, the rate limits and what is stored.
 using System.Net;
 using System.Net.Http.Json;
