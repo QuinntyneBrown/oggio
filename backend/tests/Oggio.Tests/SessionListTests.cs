@@ -27,6 +27,42 @@ public class SessionListTests
         [.. (await browser.GetFromJsonAsync<JsonElement>(Path)).GetProperty("sessions").EnumerateArray()];
 
     [Fact]
+    public async Task TenDevicesBreakActivityTiesBySignInAndIgnoreACallerSuppliedCurrentDevice()
+    {
+        await using var site = new AccountSite();
+        using var current = await Device(site, Maya, Mac, "sign-up");
+        using var first = await Device(site, Maya, Phone);
+        site.Clock.Advance(TimeSpan.FromSeconds(30));
+        using var second = await Device(site, Maya, "Mozilla/5.0 (Linux) Chrome/100 Brave/1.8");
+        for (var i = 0; i < 7; i++)
+        {
+            site.Clock.Advance(TimeSpan.FromSeconds(10));
+            using var other = await Device(site, Maya, "Mozilla/5.0 (iPad) AppleWebKit/605.1.15");
+        }
+
+        site.Clock.Advance(TimeSpan.FromMinutes(6));
+        (await first.GetAsync("/api/account")).EnsureSuccessStatusCode();
+        (await second.GetAsync("/api/account")).EnsureSuccessStatusCode();
+        var expected = await List(current);
+        Assert.Equal(10, expected.Length);
+        Assert.Equal("Chrome on Mac", expected[0].GetProperty("name").GetString());
+        Assert.Equal("Brave on Linux", expected[1].GetProperty("name").GetString());
+        Assert.Equal("Safari on iPhone", expected[2].GetProperty("name").GetString());
+        Assert.Equal(expected[1].GetProperty("lastActiveAt").GetString(), expected[2].GetProperty("lastActiveAt").GetString());
+        Assert.All(expected[3..], row => Assert.Equal("phone", row.GetProperty("kind").GetString()));
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, Path + "?current=false&account=another")
+        {
+            Content = JsonContent.Create(new { account = "another", current = false })
+        };
+        using var response = await current.SendAsync(request);
+        response.EnsureSuccessStatusCode();
+        var data = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(expected.Select(row => row.GetRawText()),
+            data.GetProperty("sessions").EnumerateArray().Select(row => row.GetRawText()));
+    }
+
+    [Fact]
     public async Task OwnDevicesAreListedThisOneFirstThenByActivityWithNothingElse()
     {
         await using var site = new AccountSite();
