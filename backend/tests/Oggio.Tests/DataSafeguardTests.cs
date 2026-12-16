@@ -10,7 +10,7 @@ using Oggio.Api.Email;
 
 namespace Oggio.Tests;
 
-public sealed class DataSafeguardTests
+public sealed class DataSafeguardTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     private const string Export = "/api/account/export";
 
@@ -153,6 +153,7 @@ public sealed class DataSafeguardTests
         if (Environment.GetEnvironmentVariable("OGGIO_PERF") != "1") return;
         // The first five warm the server.
         double P95(List<double> all) => all.Skip(5).Order().ElementAt(18);
+        output.WriteLine($"20 samples, capped deletion p95 {P95(closes):F1} ms, export request p95 {P95(asks):F1} ms");
         Assert.True(P95(asks) <= 300, $"export request p95 {P95(asks):F1} ms exceeds 300 ms.");
         Assert.True(P95(closes) <= 2000, $"deletion p95 {P95(closes):F1} ms exceeds 2000 ms.");
     }

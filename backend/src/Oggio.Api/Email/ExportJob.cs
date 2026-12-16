@@ -54,9 +54,10 @@ public sealed class ExportJob(IServiceScopeFactory scopes, TimeProvider clock, I
     private async Task Clean(FamilyDb db, CancellationToken token)
     {
         var now = clock.GetUtcNow();
-        // L2-218 criterion 6: the record of a deletion's key lasts a day.
+        // L2-218.6–7. Retry digests expire after one day. Recovery markers outlive backups.
         var keys = await db.DeletionKeys.AsNoTracking().ToListAsync(token);
-        foreach (var old in keys.Where(x => now - x.DeletedAt >= AccountStore.Retry))
+        foreach (var old in keys.Where(x => now - x.DeletedAt >=
+                     (x.IsRecovery() ? DeletionKeyRow.Retention : AccountStore.Retry)))
             await db.DeletionKeys.Where(x => x.KeyHash == old.KeyHash).ExecuteDeleteAsync(token);
         var rows = await db.Exports.AsNoTracking().Where(x => x.Status != ExportStatus.Pending)
             .Select(x => new { x.Id, x.Status, x.RequestedAt, x.ReadyAt, x.EndedAt }).ToListAsync(token);
