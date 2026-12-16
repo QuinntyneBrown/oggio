@@ -8,7 +8,7 @@
     }
   </div>
   @if (rows(); as list) {
-    <ul class="devices__list">
+    <ul class="devices__list" aria-labelledby="account-devices">
       @for (device of list; track $index) {
         <li class="device">
           <span class="device__tile" aria-hidden="true">

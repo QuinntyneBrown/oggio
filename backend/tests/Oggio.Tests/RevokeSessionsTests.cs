@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-204, L2-205, L2-207
+// Traces to: L2-204, L2-205, L2-207, L2-209
 // Description: One device signs the account's other devices out, all or nothing, and leaves an audit entry that names nobody.
 using System.Net;
 using System.Net.Http.Json;
@@ -132,6 +132,69 @@ public class RevokeSessionsTests
     }
 
     [Trait("Category", "Scale")]
+    [Fact]
+    public async Task OneAddressGetsThirtyEndingsAMinuteWhateverTheAccount()
+    {
+        await using var site = new AccountSite();
+        using var maya = await Device(site, Maya, "sign-up");
+        using var omar = await Device(site, Omar, "sign-up");
+        using var third = await Device(site, new("revoke-third", "third@example.test"), "sign-up");
+        using var fourth = await Device(site, new("revoke-fourth", "fourth@example.test"), "sign-up");
+
+        foreach (var browser in new[] { maya, omar, third })
+            for (var i = 0; i < 10; i++) await Revoke(browser);
+        using var refused = await fourth.PostAsync(Path, null);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
+        Assert.NotNull(refused.Headers.RetryAfter);
+    }
+
+    [Fact]
+    public async Task ARevokedCookieStaysRefusedHoweverOftenItIsReplayed()
+    {
+        await using var site = new AccountSite();
+        using var phone = site.Browser();
+        using var arrived = await site.Return(phone, Maya, "sign-up");
+        var session = arrived.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("__Host-oggio-session="))
+            .Split(';')[0];
+        Assert.Matches("=[0-9A-F]{64}$", session);
+        using var mac = await Device(site, Maya);
+        await Revoke(mac);
+
+        for (var i = 0; i < 3; i++)
+        {
+            using var thief = site.Browser();
+            thief.DefaultRequestHeaders.Add("Cookie", session);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await thief.GetAsync("/api/account")).StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task AThousandRequestsInAMinuteWriteTheLastUseAtMostOnce()
+    {
+        await using var site = new AccountSite();
+        using var mac = await Device(site, Maya, "sign-up");
+        async Task<DateTimeOffset> Written()
+        {
+            await using var db = site.Database();
+            return db.AccountSessions.Single().LastActiveAt;
+        }
+        var writes = new HashSet<DateTimeOffset> { await Written() };
+        site.Clock.Advance(TimeSpan.FromMinutes(5));
+
+        for (var i = 0; i < 1000; i++)
+        {
+            // Past the read limit a request is refused, but only after its session was resumed.
+            site.Clock.Advance(TimeSpan.FromMilliseconds(60));
+            using var answer = await mac.GetAsync("/api/account");
+            Assert.Contains(answer.StatusCode, new[] { HttpStatusCode.OK, HttpStatusCode.TooManyRequests });
+            if (i % 50 == 0) writes.Add(await Written());
+        }
+        writes.Add(await Written());
+
+        Assert.Equal(2, writes.Count);
+    }
+
     [Fact]
     public async Task AHundredCallsMeetTheServerBudget()
     {

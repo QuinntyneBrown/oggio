@@ -61,6 +61,8 @@ export interface Accounts {
    * asks nothing. `again` repeats the read after a failure.
    */
   identify(again?: boolean): Promise<Account | null>;
+  /** Starts My Account's reads beside the account read. */
+  prefetch(): void;
   /** Allow the next page to try again after a temporary failure. */
   clearFailedRead(): void;
   /** Retire the profile and any outstanding read before a browser page can be restored. */
