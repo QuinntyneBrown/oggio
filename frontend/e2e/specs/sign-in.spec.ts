@@ -5,6 +5,8 @@ import { expect, test } from '../fixtures/pages';
 import { SignInPage } from '../pages/sign-in';
 
 const cancelled = 'The Google window closed before you finished. Try again when you’re ready.';
+const failing = 'Couldn’t sign you in right now. Please try again in a moment.';
+const limited = 'Too many tries. Wait a minute, then try again.';
 
 test('sign-up says what it takes from Google and links to sign-in', async ({ page }) => {
   const screen = new SignInPage(page);
@@ -119,6 +121,7 @@ test('Back from Google returns to a ready page that says the window closed', asy
   await screen.open('sign-in', '?return=%2Faccount');
   await screen.google.click();
   await expect(page.getByRole('heading', { name: 'Choose an account' })).toBeVisible();
+  expect(page.context().pages()).toHaveLength(1);
   await page.goBack();
   await expect(page).toHaveURL(/\/sign-in\?return=%2Faccount$/);
   await expect(screen.alert).toHaveText(cancelled);
@@ -159,6 +162,8 @@ test('a page the browser kept while Google was open stops waiting when it return
 for (const [state, words] of [
   ['cancelled', cancelled],
   ['error', 'Google sign-in didn’t finish. Please try again.'],
+  ['failing', failing],
+  ['limited', limited],
 ] as const) {
   test(`an attempt that ends as ${state} says so once and can be tried again`, async ({ page }) => {
     const screen = new SignInPage(page);
@@ -172,7 +177,7 @@ for (const [state, words] of [
     expect(await screen.accessibilityIssues()).toEqual([]);
     // Trying again replaces the message. This time the limit answers.
     await screen.google.click();
-    await expect(screen.alert).toHaveText('Too many tries. Wait a minute, then try again.');
+    await expect(screen.alert).toHaveText(limited);
     await expect(screen.google).toBeEnabled();
     await expect(screen.google).toBeFocused();
     // Switching mode clears it.
@@ -181,15 +186,68 @@ for (const [state, words] of [
   });
 }
 
-test('a failing server says so without naming a cause', async ({ page }) => {
+for (const status of [500, 503]) {
+  test(`a temporary ${status} shows only Oggio’s message and allows a retry`, async ({ page }) => {
+    const screen = new SignInPage(page);
+    await screen.serve({
+      start: (route) =>
+        screen.starts.length === 1
+          ? route.fulfill({ status, json: { detail: 'Private diagnostic' } })
+          : route.fulfill({ json: { url: '/sign-in?state=cancelled' } }),
+    });
+    await screen.open('sign-in');
+    await screen.google.press('Enter');
+    await expect(screen.alert).toHaveText(failing);
+    await expect(screen.google).toBeEnabled();
+    await expect(screen.google).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(screen.alert).toHaveText(cancelled);
+    expect(screen.starts).toHaveLength(2);
+  });
+}
+
+for (const [status, words] of [
+  [429, limited],
+  [503, failing],
+] as const) {
+  test(`choosing another Google account after a ${status} is keyboard accessible`, async ({
+    page,
+  }) => {
+    const screen = new SignInPage(page);
+    await screen.serve({
+      pendingEmail: 'maya@example.com',
+      start: (route) => route.fulfill({ status, json: {} }),
+    });
+    await screen.open('sign-in', '?state=no-account');
+    await expect(screen.accept).toBeVisible();
+    await screen.google.press('Enter');
+    await expect(screen.alert).toHaveText(words);
+    await expect(screen.google).toHaveAccessibleName('Use another Google account');
+    await expect(screen.google).toBeEnabled();
+    await expect(screen.google).toBeFocused();
+    await expect(screen.accept).toBeEnabled();
+    expect(screen.starts).toEqual([{ mode: 'sign-in', returnTo: null, another: true }]);
+  });
+}
+
+test('a 503 disables sign-in only if the configuration changed', async ({ page }) => {
   const screen = new SignInPage(page);
-  await screen.serve({ start: (route) => route.fulfill({ status: 500, json: {} }) });
-  await screen.open('sign-in');
-  await screen.google.click();
+  await screen.serve({
+    start: async (route) => {
+      await page.route('**/api/auth/state', (state) =>
+        state.fulfill({ json: { configured: false, pendingEmail: null } }),
+      );
+      await route.fulfill({ status: 503, json: {} });
+    },
+  });
+  await screen.open('sign-up');
+  await screen.google.press('Enter');
   await expect(screen.alert).toHaveText(
-    'Couldn’t sign you in right now. Please try again in a moment.',
+    'Google sign-in isn’t available yet. You can keep using Oggio without an account.',
   );
-  await expect(screen.google).toBeEnabled();
+  await expect(screen.google).toBeDisabled();
+  await screen.back.focus();
+  await expect(screen.back).toBeFocused();
 });
 
 test('with sign-in switched off the button is disabled and Back still works', async ({ page }) => {

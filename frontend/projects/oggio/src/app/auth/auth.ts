@@ -77,7 +77,9 @@ export class AuthPage {
   protected readonly busy = signal<'google' | 'finishing' | null>(null);
   protected readonly problem = linkedSignal<Problem | null>(() => {
     const state = this.query().get('state');
-    return state === 'cancelled' || state === 'error' ? state : null;
+    return state === 'cancelled' || state === 'error' || state === 'failing' || state === 'limited'
+      ? state
+      : null;
   });
   protected readonly message = computed(() => {
     const problem = this.configured() ? this.problem() : 'unconfigured';
@@ -178,7 +180,8 @@ export class AuthPage {
 
   private fail(error: unknown) {
     const status = error instanceof HttpErrorResponse ? error.status : 0;
-    if (status === 503) this.configured.set(false);
+    // A 503 can also be temporary. Only the configuration can switch off the button.
+    if (status === 503) void this.read();
     this.problem.set(status === 429 ? 'limited' : 'failing');
     this.busy.set(null);
     this.refocus();

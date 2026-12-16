@@ -71,13 +71,17 @@ Do this in order, because each step depends on the one before:
 
 Verify that `https://oggio.ca/api/auth/state` answers `"configured":true`, that `/sign-in` leaves for Google and returns signed in, and that `https://admin.oggio.ca/api/auth/state` returns 404. Later runs of `setup.ps1` keep these settings.
 
-When a sign-in stops, the visitor reads one message and the log names the check that stopped it:
+Keep the family callback separate from `/api/admin/google/callback`. Preserve HTTP 429 and `Retry-After` at the proxy. A rate-limited browser callback uses `Refresh` to return to `/sign-in?state=limited`. API clients get ProblemDetails. Use the [local sign-in checks](test-plans/google-sign-in.md) for rate limits, replay and timeouts.
+
+When a sign-in stops, the log identifies the check that stopped it.
 
 | Check | What happened |
 | --- | --- |
 | `attempt` | The browser has no open attempt: its ten minutes passed, it was used already, or it started in another browser. |
 | `answer` | Google answered with an error. Closing the Google window is not logged. |
-| `exchange` | The code exchange or the check of Google's token failed, or Google took over 15 seconds. |
+| `exchange` | The code exchange or token check failed, or the exchange and key retrieval reached their shared 10-second deadline. The page has a separate 15-second wait. |
+| `limit` | The browser exceeded the permitted attempts for its IP address. |
+| `server` | Oggio could not process the callback. |
 | `held` | A sign-up from a sign-in with no account came after its ten minutes. |
 
 A sign-out logs `ended` or `none` with a hash of the session that is salted when the container starts, so it cannot be matched to the database. No record holds an email, a name, a code or a cookie.

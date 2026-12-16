@@ -24,6 +24,8 @@ enum AuthState {
   cancelled
   no-account
   error
+  failing
+  limited
   unconfigured
 }
 class AuthController {
@@ -36,9 +38,10 @@ class ReturnAddress <<static>> {
   +Sanitize(value): string
 }
 class AuthAttempt {
-  +State: string
+  +StateHash: string
+  +BrowserHash: string
   +Nonce: string
-  +CodeVerifierHash: string
+  +Verifier: string
   +Mode: string
   +ReturnTo: string
   +ExpiresAt: DateTimeOffset
@@ -48,6 +51,7 @@ class PendingIdentity {
   +Subject: string
   +Email: string
   +Name: string
+  +PictureUrl: string?
   +ExpiresAt: DateTimeOffset
 }
 class AccountSession {

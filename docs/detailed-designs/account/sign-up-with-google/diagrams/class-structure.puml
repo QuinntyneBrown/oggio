@@ -32,12 +32,14 @@ class GoogleIdentity <<record>> {
   +Subject: string
   +Email: string
   +Name: string
+  +Picture: string?
 }
 class Account {
   +Id: Guid
   +GoogleSubject: string
   +Email: string
   +Name: string
+  +PictureUrl: string?
   +CreatedAt: DateTimeOffset
   +LastSignInAt: DateTimeOffset
 }

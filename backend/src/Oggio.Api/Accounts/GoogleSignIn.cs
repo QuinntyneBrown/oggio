@@ -22,10 +22,9 @@ public sealed class GoogleSignIn(IHttpClientFactory clients, IConfiguration conf
     private static readonly string[] Issuers = ["https://accounts.google.com", "accounts.google.com"];
     private static readonly TimeSpan Skew = TimeSpan.FromMinutes(2);
     /// <summary>
-    /// L2-158: how long Google has to answer, for the exchange and its keys together. Past it the
-    /// sign-in fails like any other, so the visitor is never left waiting on a slow Google.
+    /// L2-168: one deadline for the exchange, signing keys and any key refresh.
     /// </summary>
-    public TimeSpan Patience { get; set; } = TimeSpan.FromSeconds(15);
+    public TimeSpan Patience { get; set; } = TimeSpan.FromSeconds(10);
     private readonly SemaphoreSlim gate = new(1, 1);
     private IList<SecurityKey>? keys;
     private DateTimeOffset keysUntil;
@@ -73,7 +72,8 @@ public sealed class GoogleSignIn(IHttpClientFactory clients, IConfiguration conf
             }), limit);
             if (!answer.IsSuccessStatusCode) return null;
             using var body = JsonDocument.Parse(await answer.Content.ReadAsStringAsync(limit));
-            if (!body.RootElement.TryGetProperty("id_token", out var value) || value.GetString() is not { } identity) return null;
+            if (body.RootElement.ValueKind != JsonValueKind.Object || !body.RootElement.TryGetProperty("id_token", out var value) ||
+                value.ValueKind != JsonValueKind.String || value.GetString() is not { Length: > 0 } identity) return null;
             var claims = await Check(http, identity, refresh: false, limit) ?? await Check(http, identity, refresh: true, limit);
             if (claims == null || Text(claims, "nonce") != nonce) return null;
             if (!(claims.TryGetValue("email_verified", out var verified) && verified is true or "true")) return null;
@@ -120,7 +120,10 @@ public sealed class GoogleSignIn(IHttpClientFactory clients, IConfiguration conf
         {
             if (keys == null || refresh || clock.GetUtcNow() >= keysUntil)
             {
-                keys = new JsonWebKeySet(await http.GetStringAsync(Certificates, token)).GetSigningKeys();
+                var json = await http.GetStringAsync(Certificates, token);
+                // An invalid key set must not replace the previous keys or escape as an Oggio error.
+                try { keys = new JsonWebKeySet(json).GetSigningKeys(); }
+                catch (ArgumentException) { return []; }
                 keysUntil = clock.GetUtcNow().AddHours(1);
             }
             return keys;
