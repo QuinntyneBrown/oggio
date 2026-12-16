@@ -15,13 +15,13 @@ public static class Schedule
     }
 
     internal static TodaySelection Selection(Household family, Listing[] events, ITravel travel,
-        DateTimeOffset now, Catalog catalog, bool merged)
+        DateTimeOffset now, Catalog catalog, bool merged, IReadOnlySet<string>? mixed = null)
     {
         var home = family.ReadyHome();
         var walk = family.Answer("cars") == "None";
         var buffers = Buffers(family, travel);
         var day = Options(family, events, travel, now, 1, catalog, merged, buffers).Single();
-        var picks = Ranking.Choose(day.Eligible, []);
+        var picks = Ranking.Choose(day.Eligible, [], mixed);
         return new(day.Date, home.Zone, walk ? "walk" : "drive",
             family.TravelLimit(), day.CheckedCount, day.Eligible.Length,
             [.. picks.Select(p => new SelectedOccurrence(p.Event.Start, OccurrenceKey(p.Event), p.Minutes))], buffers);
@@ -66,7 +66,7 @@ public static class Schedule
     }
 
     public static OutingDay[] Build(Household family, Listing[] events, ITravel travel, DateTimeOffset now, int days, Catalog? catalog = null,
-        bool awaitingCalendars = false, bool merged = false)
+        bool awaitingCalendars = false, bool merged = false, IReadOnlySet<string>? mixed = null)
     {
         var recent = new Queue<string>();
         var mode = family.Answer("cars") == "None" ? "walk" : "drive";
@@ -75,7 +75,7 @@ public static class Schedule
         {
             var retained = index == 0 && ActiveSelection(family, day.Date, now) is { } saved
                 ? Retain(family, saved, events, travel, now, awaitingCalendars) : null;
-            var picks = retained?.Picks ?? Ranking.Recommend(family, day.Eligible, recent);
+            var picks = retained?.Picks ?? Ranking.Recommend(family, day.Eligible, recent, mixed);
             // Across a rolling week, lead with a qualifying activity not already featured.
             recent.Enqueue(picks.FirstOrDefault()?.Title ?? "");
             if (recent.Count > 6) recent.Dequeue();

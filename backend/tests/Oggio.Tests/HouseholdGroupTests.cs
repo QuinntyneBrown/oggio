@@ -464,14 +464,14 @@ public class HouseholdGroupTests
         };
         var events = new FakeListings(eventToday, eventTomorrow);
         var clock = new Clock(now);
-        var edit = new EditGroupHandler(store, catalog, events, travel, clock);
+        var edit = new EditGroupHandler(store, catalog, events, travel, clock, new NoScores());
         await store.Save("test", new(new()
         {
             ["name"] = ["Maya"], ["home"] = ["Me and a partner"], ["partner-name"] = ["Luca"],
             ["partner-age"] = ["38"], ["partner-interests"] = ["Cooking"], ["location"] = ottawa.Coordinates(),
             ["faith"] = [], ["cars"] = ["One"], ["travel"] = ["25"], ["commitments"] = []
         }, ottawa), default);
-        var forecast = new GetForecastHandler(store, events, travel, clock, catalog);
+        var forecast = new GetForecastHandler(store, events, travel, clock, catalog, new NoScores());
         var before = await forecast.Handle(new("test", 7), default);
         Assert.Contains("Luca", Assert.Single(before[0].Picks).Reason);
         Assert.Empty(before[1].Picks);
