@@ -66,12 +66,7 @@ internal static class ScoreCommand
             Console.WriteLine(JsonSerializer.Serialize(result));
             using var remaining = CancellationTokenSource.CreateLinkedTokenSource(token, window.Token);
             await services.GetRequiredService<SuggestCarousels>().Nightly(remaining.Token);
-            // A failed top-up fails neither discovery nor scoring (L2-151).
-            try { await services.GetRequiredService<TopUpCarousels>().Run(remaining.Token); }
-            catch (Exception error) when (error is not OutOfMemoryException)
-            {
-                Console.Error.WriteLine("Carousel top-ups failed: " + error.GetType().Name + ".");
-            }
+            await services.GetRequiredService<TopUpCarousels>().Nightly(remaining.Token);
             return result.Failed == 0 ? 0 : 1;
         }
         catch (Exception error) when (error is HttpRequestException or InvalidDataException or JsonException

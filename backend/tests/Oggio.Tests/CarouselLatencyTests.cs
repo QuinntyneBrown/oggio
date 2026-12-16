@@ -13,10 +13,12 @@ using Xunit.Abstractions;
 
 namespace Oggio.Tests;
 
-// Runs only with OGGIO_PERF=1: at this size the reads are still far over budget and take many minutes (#341).
+// Run once in CI for correctness. Use OGGIO_PERF=1 on a quiet Release test host for the latency gate.
 public class CarouselLatencyTests(ITestOutputHelper output)
 {
-    private const int Measured = 200, WarmUp = 20;
+    // A correctness run takes a few samples. The latency gate takes the full 200.
+    private static readonly bool Gate = Environment.GetEnvironmentVariable("OGGIO_PERF") == "1";
+    private static readonly int Measured = Gate ? 200 : 3, WarmUp = Gate ? 20 : 1;
     private static readonly DateTimeOffset Now = new(2027, 7, 9, 11, 0, 0, TimeSpan.Zero);
     private const string Admin = "https://admin.oggio.ca/api/admin/carousels";
 
@@ -24,7 +26,6 @@ public class CarouselLatencyTests(ITestOutputHelper output)
     [Fact]
     public async Task WarmCarouselReadsAreCompleteAndFastEnough()
     {
-        if (Environment.GetEnvironmentVariable("OGGIO_PERF") != "1") return;
         const string zone = "America/Toronto";
         var sources = Enumerable.Range(0, 50).Select(n => new Source("Toronto", "ical",
             new($"https://library-{n}.example.org/calendar"), zone, true, "https://example.org/terms", [])).ToArray();
@@ -103,7 +104,7 @@ public class CarouselLatencyTests(ITestOutputHelper output)
         Array.Sort(elapsed);
         var p95 = elapsed[(int)Math.Ceiling(Measured * 0.95) - 1];
         output.WriteLine($"{name}, {Measured} reads after {WarmUp} warm-up, p95 {p95:F1} ms, max {elapsed[^1]:F1} ms");
-        if (Environment.GetEnvironmentVariable("OGGIO_PERF") == "1")
+        if (Gate)
             Assert.True(p95 <= budget, $"{name} p95 {p95:F1} ms exceeds {budget} ms.");
     }
 }
