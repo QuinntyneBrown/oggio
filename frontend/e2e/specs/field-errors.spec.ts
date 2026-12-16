@@ -22,6 +22,7 @@ test('a blank first name is announced, described and cleared by typing', async (
   page,
 }) => {
   await resumeSetup(page, 'about');
+  await setup.radio('Just me').check();
   const field = setup.answer;
   await expect(field).toHaveAccessibleName('Your first name');
   await expect(field).toHaveAccessibleDescription('');

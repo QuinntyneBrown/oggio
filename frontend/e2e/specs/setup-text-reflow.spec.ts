@@ -49,6 +49,7 @@ for (const size of reflowSizes) {
         await expect(setup.answer).toBeVisible();
         expect(await setup.colourScheme()).toBe(theme);
         await expectUsable(setup, 'Empty name');
+        await setup.radio('Just me').check();
         await setup.answer.fill('  ');
         await setup.answer.press('Enter');
         await expect(setup.alert).toBeVisible();

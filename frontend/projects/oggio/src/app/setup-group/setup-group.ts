@@ -37,8 +37,11 @@ export class SetupGroup {
   protected readonly saving = signal(false);
   protected readonly errors = signal<Record<string, string[]>>({});
   private readonly failure = signal('');
+  private readonly rejected = signal(false);
   protected readonly message = computed(() =>
-    Object.keys(this.errors()).length ? 'Some answers need another look.' : this.failure(),
+    this.rejected() && Object.keys(this.errors()).length
+      ? 'Some answers need another look.'
+      : this.failure(),
   );
 
   protected back() {
@@ -48,9 +51,11 @@ export class SetupGroup {
 
   protected async save() {
     const fields = this.fields();
-    if (this.saving() || !fields?.valid() || !fields.checkAges()) return;
-    this.saving.set(true);
+    if (this.saving() || !fields?.valid()) return;
+    this.rejected.set(false);
     this.failure.set('');
+    if (!fields.checkAges()) return;
+    this.saving.set(true);
     try {
       const state = await this.api.save(this.group, fields.answer());
       sessionStorage.removeItem('draft.' + this.group);
@@ -59,8 +64,10 @@ export class SetupGroup {
     } catch (error) {
       if (this.lifetime.destroyed) return;
       const problem = error instanceof HttpErrorResponse ? error.error : null;
-      if (problem?.errors && Object.keys(problem.errors).length) this.errors.set(problem.errors);
-      else this.failure.set(problem?.detail || 'Couldn’t save. Please try again.');
+      if (problem?.errors && Object.keys(problem.errors).length) {
+        this.rejected.set(true);
+        this.errors.set(problem.errors);
+      } else this.failure.set(problem?.detail || 'Couldn’t save. Please try again.');
       afterNextRender(() => this.alert()?.nativeElement.focus(), { injector: this.injector });
     } finally {
       this.saving.set(false);

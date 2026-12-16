@@ -34,7 +34,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
       test('setup fields, errors and chosen answers', async ({ setup, page }) => {
         await resumeSetup(page, 'about');
         await setup.enter('  ');
-        await expect(setup.alert).toBeVisible();
+        await expect(setup.alert).toHaveText([
+          'Add your first name so we know what to call you.',
+          "Choose who's at home.",
+        ]);
         await expectClearFocus(page, 'Name with an error', ['Continue']);
         await page.unroute('**/api/household');
         await resumeSetup(page, 'about');
@@ -77,7 +80,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
           await signedIn(page);
           await account.open();
           await expect(account.title).toHaveText('Maya Rossi');
-          await expectClearFocus(page, 'My Account', ['My account', 'Manage on Google', 'Sign out']);
+          await expectClearFocus(page, 'My Account', [
+            'My account',
+            'Manage on Google',
+            'Sign out',
+          ]);
         });
 
         test('week, month and Household', async ({ ahead, household, page }) => {

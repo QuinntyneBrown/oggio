@@ -234,16 +234,16 @@ export class Wizard {
     if (this.busy() || (!skip && this.incomplete())) return;
     const step = this.step();
     if (!step) return;
-    if (step.key === 'name' && !this.data().text.trim()) {
-      this.error.set('Add your first name so we know what to call you.');
-      this.returnFocus();
-      return;
-    }
     const home = this.about() ? this.selectedHome() : undefined;
-    if (this.about() && !home) {
-      this.homeError.set("Choose who's at home.");
-      this.returnFocus();
-      return;
+    if (this.about()) {
+      this.error.set(
+        this.data().text.trim() ? '' : 'Add your first name so we know what to call you.',
+      );
+      this.homeError.set(home ? '' : "Choose who's at home.");
+      if (this.error() || this.homeError()) {
+        this.returnFocus();
+        return;
+      }
     }
     this.pending.set('save');
     this.error.set('');
