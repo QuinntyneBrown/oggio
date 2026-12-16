@@ -16,6 +16,8 @@ The discovery process matches evidence to the catalogue identity used by Admin. 
 
 `EventScore.Compute` multiplies the five ratings in display order by 35, 25, 15, 15 and 10. Integer division of the sum plus 50 by 100 rounds halves up once. For 94, 96, 88, 90 and 70, the sum is 9,060 and the result is 91. `ScoreStore` commits the evidence, ratings, model, prompt version and timestamp together. Its version check protects concurrent decisions.
 
+The [discovery command](../../../../backend/src/Oggio.Discovery/ScoreCommand.cs) runs the [evidence reader](../../../../backend/src/Oggio.Infrastructure/Scores/ScoreEvidence.cs), [rating adapter](../../../../backend/src/Oggio.Infrastructure/Scores/FactorRater.cs), [engine](../../../../backend/src/Oggio.Domain/EventScore.cs) and [versioned store](../../../../backend/src/Oggio.Infrastructure/Scores/ScoreStore.cs). The [score test plan](../../../test-plans/oggio-score.md) maps each implemented criterion to its assertions.
+
 ### Publish and review
 
 The target nightly job compares each new number with the live number. A difference of 15 or more holds the proposal. The first number goes live immediately. A later result within 14 clears the hold. An override remains live while the engine continues computing. The review list includes held overrides. An editor or owner accepts the proposal, sets a public reason and override, or reverts to the latest engine. Each write checks the current version and appends a history record in the same transaction.

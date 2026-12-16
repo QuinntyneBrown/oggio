@@ -1,13 +1,13 @@
 # Oggio User Journeys
 
-**15 December 2026 · 99 of 247 requirements implemented (40%).** The [L2 register](specs/L2.md) lists **92 gaps** and **55 partial requirements**. Two more entries describe features to retire. The table counts those separately so the implementation list includes only work the current design calls for. Each requirement counts once, even when several journeys use it.
+**15 December 2026 · 101 of 247 requirements implemented (41%).** The [L2 register](specs/L2.md) lists **90 gaps** and **55 partial requirements**. Two more entries describe features to retire. The table counts those separately so the implementation list includes only work the current design calls for. Each requirement counts once, even when several journeys use it.
 
 | Area | Requirements | Implemented | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
 | [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 61/81 | 19 | 0 | 1 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119` | 7/7 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 27/31 | 4 | 0 | 0 |
-| [Oggio score](#oggio-score) | `L2-120–L2-134` | 0/15 | 0 | 15 | 0 |
+| [Oggio score](#oggio-score) | `L2-120–L2-134` | 2/15 | 0 | 13 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 1/17 | 5 | 11 | 0 |
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 0/17 | 11 | 6 | 0 |
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 0/13 | 4 | 9 | 0 |
@@ -25,7 +25,7 @@ The counts and percentages come from the register. `./ci` fails when they differ
 
 - **Setup and plans.** Move existing answers and drafts to [five to seven groups](#grouped-onboarding). Use the [inline editor](#inline-plan-editor) during setup on wide screens. Keep the sheet on the Plans tab.
 - **Today.** [Replace the compact second pick and remove Coming up](#swipeable-picks-top-navigation-and-todays-plans). Add one-off plans, then account for their time when choosing picks and filling [carousels](#today-carousels).
-- **Scores and personalisation.** The [Oggio score](#oggio-score) needs a detailed design. The [saved-event and sitter rows](#saved-event-sitter-and-weekend-carousels) need a way for families to create the records they use. The weekend row can work independently.
+- **Scores and personalisation.** The [Oggio score](#oggio-score) needs scheduled runs, review tools and family displays. The [saved-event and sitter rows](#saved-event-sitter-and-weekend-carousels) need a way for families to create the records they use. The weekend row can work independently.
 - **Accounts.** Keep setup available without signing in. [Optional Google sign-in](#family-accounts-with-google) gives access to [My Account](#my-account-and-the-avatar), [messages](#email-and-notifications), [devices](#devices-and-remote-sign-out) and [data controls](#data-export-and-account-deletion).
 
 Completion counts only fully implemented requirements. A journey at 0% can already have working parts. The [Admin review](#oggio-admin) also tracks individual acceptance criteria. Estimates cover only the journeys with an effort column.
@@ -120,9 +120,9 @@ The following 29 journeys match the [video series](videos/README.md) in episode 
 
 ## Oggio score
 
-**Planned · 0 of 15 requirements implemented.** The [Oggio score](specs/L1.md#l1-026-oggio-score) rates an event for families on a scale of 0 to 100. Every household sees the same verdict. The existing [household ranking](detailed-designs/recommendations/score-and-rank-candidates/README.md) measures how well an outing fits one family.
+**2 of 15 implemented (13%).** The [Oggio score](specs/L1.md#l1-026-oggio-score) rates an event for families on a scale of 0 to 100. Every household sees the same verdict. The existing [household ranking](detailed-designs/recommendations/score-and-rank-candidates/README.md) measures how well an outing fits one family.
 
-The [requirements](specs/L2.md#l2-120-score-scale-verdicts-and-mark), [mocks](mocks/README.md#oggio-score), [score mark](design-system/components/oggio-score.html) and [breakdown](design-system/components/score-breakdown.html) define the experience. The [design directory](detailed-designs/README.md) lists the detailed design as outstanding. No effort estimate is recorded.
+The [requirements](specs/L2.md#l2-120-score-scale-verdicts-and-mark), [mocks](mocks/README.md#oggio-score), [score mark](design-system/components/oggio-score.html) and [breakdown](design-system/components/score-breakdown.html) define the experience. The [detailed design](detailed-designs/recommendations/compute-the-oggio-score/README.md) covers all 15 requirements. The opt-in [discovery command](test-plans/oggio-score.md) collects licensed facts and computes a score. The nightly schedule and screens remain planned.
 
 ### Check a score as a family
 
