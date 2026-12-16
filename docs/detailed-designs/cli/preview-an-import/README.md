@@ -67,7 +67,7 @@ For equivalent input winners the earliest file position represents the group. A 
 </details>
 
 <details>
-<summary>L2-260: Preview and results · Partial</summary>
+<summary>L2-260: Preview and results · Implemented</summary>
 
 1. Given either target, when `--dry-run` is added to import, then validate the file, check eligibility and compare against the destination without writing or requiring confirmation. Reject combining `--dry-run` and `--confirm`.
 2. Given unchanged inputs and destination, when preview and import run, then they report the same proposed counts for additions, updates, unchanged duplicates, older copies, conflicts and rejected listings. Identify reasons by source and input position and report actual committed counts separately.
@@ -75,7 +75,7 @@ For equivalent input winners the earliest file position represents the group. A 
 </details>
 
 <details>
-<summary>L2-261: Production access and publication rules · Partial</summary>
+<summary>L2-261: Production access and publication rules · Implemented</summary>
 
 1. Given production access, when connecting, then use the operator's Microsoft Entra identity over encrypted Azure SQL access. Require read access for export and preview and separate write authorization for import. Never require household access or accept credentials in command arguments.
 2. Given missing authorization or a production write without `--confirm`, when attempted, then fail without writing. Show the selected target and database name before applying changes.

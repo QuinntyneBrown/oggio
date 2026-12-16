@@ -10,6 +10,9 @@ IF OBJECT_ID('dbo.TransferFeeds') IS NOT NULL
   GRANT SELECT ON dbo.TransferFeeds TO oggio_transfer_reader
 IF OBJECT_ID('dbo.TransferSourceDirectory') IS NOT NULL
   GRANT SELECT ON dbo.TransferSourceDirectory TO oggio_transfer_reader
+-- Writers change production through this procedure alone.
+IF OBJECT_ID('dbo.ApplyEventImport') IS NOT NULL
+  GRANT EXECUTE ON dbo.ApplyEventImport TO oggio_transfer_writer
 -- An export reads one consistent view of the feeds. Azure SQL enables this by default.
 IF EXISTS (SELECT 1 FROM sys.databases WHERE database_id = DB_ID() AND snapshot_isolation_state = 0)
   ALTER DATABASE CURRENT SET ALLOW_SNAPSHOT_ISOLATION ON

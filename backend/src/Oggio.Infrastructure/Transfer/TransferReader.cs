@@ -53,11 +53,28 @@ public static class TransferReader
         Revision = reader.GetGuid(4)
     };
 
-    public static DirectorySource[] Directory(DbConnection connection, DbTransaction transaction, bool production)
+    // A commit keeps what it rechecks, including a missing key, locked until it ends.
+    private static string Lock(bool production, bool locked) => production && locked ? " WITH (UPDLOCK, HOLDLOCK)" : "";
+
+    public static Guid? Revision(DbConnection connection, DbTransaction transaction, bool production, string id)
     {
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
-        command.CommandText = $"SELECT Id, Url, FormerUrl, Format, Active, Approved, Published, Revision FROM {Sources(production)}";
+        command.CommandText = $"SELECT Revision FROM {Feeds(production)}{Lock(production, true)} WHERE Id = @id";
+        command.CommandTimeout = 120;
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = "@id";
+        parameter.Value = id;
+        command.Parameters.Add(parameter);
+        using var reader = command.ExecuteReader();
+        return reader.Read() ? reader.GetGuid(0) : null;
+    }
+
+    public static DirectorySource[] Directory(DbConnection connection, DbTransaction transaction, bool production, bool locked = false)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = $"SELECT Id, Url, FormerUrl, Format, Active, Approved, Published, Revision FROM {Sources(production)}{Lock(production, locked)}";
         using var reader = command.ExecuteReader();
         var sources = new List<DirectorySource>();
         while (reader.Read())
