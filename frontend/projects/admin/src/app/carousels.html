@@ -8,8 +8,23 @@
       </p>
     }
   </div>
-  <a class="create inline" routerLink="/carousels/new"><og-icon name="plus" />New carousel</a>
+  <div class="tools">
+    <og-button
+      variant="secondary"
+      [loading]="asking.busy()"
+      [disabled]="off() || resting()"
+      (activated)="suggest()"
+      >{{ asking.busy() ? reading() : 'Suggest carousels' }}</og-button
+    >
+    <a class="create inline" routerLink="/carousels/new"><og-icon name="plus" />New carousel</a>
+  </div>
 </div>
+@if (asking.busy()) {
+  <p class="sr-only" role="status">{{ reading() }}</p>
+}
+@if (off() || failed()) {
+  <p class="banner" role="status">Suggestions aren’t available right now. Everything else works.</p>
+}
 <og-tabs [items]="filters()" [(selected)]="filter" label="Filter carousels">
   <og-load-state
     label="carousels"
@@ -18,7 +33,67 @@
     (retry)="source.reload()"
   >
     @let selection = filters()[filter()];
-    @if (selection.count) {
+    @if (selection.label === 'All' && waiting().length) {
+      <p class="banner waiting">
+        <span
+          ><strong
+            >{{ waiting().length }}
+            {{ waiting().length === 1 ? 'suggestion' : 'suggestions' }}</strong
+          >
+          from AI {{ waiting().length === 1 ? 'is' : 'are' }} waiting.</span
+        >
+        <button type="button" class="text-action" (click)="filter.set(3)">Review</button>
+      </p>
+    }
+    @if (selection.label === 'Suggested' && selection.count) {
+      <ul class="suggestions" aria-label="Suggestions">
+        @for (item of waiting(); track item.id) {
+          <li>
+            <div class="about">
+              <span class="chip">Suggested by AI</span>
+              <h2>{{ item.title }}</h2>
+              <p class="muted">
+                {{ item.events.length }} events · {{ item.size === 'wide' ? 'Wide' : 'Standard' }}
+                @if (item.note) {
+                  · “{{ item.note }}”
+                }
+              </p>
+              <p>{{ item.reason }}</p>
+            </div>
+            <div class="thumbs" aria-hidden="true">
+              @for (event of item.events.slice(0, 4); track event.id) {
+                <span class="thumbnail">
+                  @if (event.photo) {
+                    <img [src]="event.photo" alt="" loading="lazy" />
+                  } @else {
+                    <og-icon name="image-off" />
+                  }
+                </span>
+              }
+            </div>
+            <div class="choices">
+              <a
+                class="create inline"
+                routerLink="/carousels/new"
+                [queryParams]="{ suggestion: item.id }"
+                [attr.aria-label]="'Review ' + item.title"
+                >Review</a
+              >
+              <og-button
+                variant="ghost"
+                [label]="'Dismiss ' + item.title"
+                (activated)="dismiss(item.id)"
+                >Dismiss</og-button
+              >
+            </div>
+          </li>
+        }
+      </ul>
+      <p class="small muted footnote">
+        AI reads public event details only. A suggestion is a draft: it reaches families when you
+        publish it. Unused suggestions are cleared after 7 days.
+      </p>
+    } @else if (selection.count) {
       <div class="columns" aria-hidden="true">
         <span>Carousel</span><span>Kind</span><span>Filled by</span><span>Status</span>
       </div>
@@ -79,8 +154,15 @@
             <h2>No drafts</h2>
           }
           @case ('Suggested') {
-            <h2>No suggestions</h2>
-            <p>Carousel suggestions are unavailable.</p>
+            <h2>No suggestions right now</h2>
+            <p>AI looks again tonight, after the day’s events are scored. You can also ask now.</p>
+            <og-button
+              variant="secondary"
+              [loading]="asking.busy()"
+              [disabled]="off() || resting()"
+              (activated)="suggest()"
+              >{{ asking.busy() ? reading() : 'Suggest carousels' }}</og-button
+            >
           }
           @default {
             <h2>No carousels yet</h2>

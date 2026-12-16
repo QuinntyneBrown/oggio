@@ -19,6 +19,71 @@ export class AdminCarouselsPage extends AdminPage {
   readonly stage = this.main.locator('.page-heading .chip');
   readonly titles = this.main.getByRole('listitem').locator('strong');
 
+  readonly suggestOffers = this.button('Suggest carousels');
+  readonly suggest = this.suggestOffers.first();
+  readonly statuses = this.main.getByRole('status');
+  readonly alerts = this.main.getByRole('alert');
+  readonly firstRow = this.rows.first();
+  readonly reading = this.button('Reading 9 upcoming events…');
+  readonly suggestions = this.main.getByRole('list', { name: 'Suggestions' }).getByRole('listitem');
+  readonly firstSuggestion = this.suggestions.first();
+  readonly waiting = this.main.locator('.waiting');
+  readonly unavailable = this.main
+    .getByRole('status')
+    .filter({ hasText: 'Suggestions aren’t available right now. Everything else works.' });
+  readonly why = this.main.locator('.why');
+  readonly history = this.main.getByRole('region', { name: 'History' }).getByRole('listitem');
+
+  tab(name: string) {
+    return this.page.getByRole('tab', { name: new RegExp('^' + name) });
+  }
+  /** A radio whose name starts with these words. A hint may follow them. */
+  option(name: string) {
+    return this.page.getByRole('radio', { name: new RegExp('^' + name) });
+  }
+  reviewWaiting() {
+    return this.waiting.getByRole('button', { name: 'Review' }).click();
+  }
+  back() {
+    return this.main.getByRole('link', { name: 'Carousels', exact: true }).click();
+  }
+  /** Take over the page's timers, so a minute can pass without waiting for it. */
+  holdClock() {
+    return this.page.clock.install();
+  }
+  pass(milliseconds: number) {
+    return this.page.clock.fastForward(milliseconds);
+  }
+  async focusReview(title: string) {
+    await this.link('Review ' + title).focus();
+  }
+  ask() {
+    return this.suggest.click();
+  }
+  tabOn() {
+    return this.page.keyboard.press('Tab');
+  }
+  enter() {
+    return this.page.keyboard.press('Enter');
+  }
+  /** How far the page itself scrolls sideways. */
+  sidewaysScroll() {
+    return this.page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+  }
+  suggestionCard(title: string) {
+    return this.suggestions.filter({ has: this.page.getByRole('heading', { name: title }) });
+  }
+  review(title: string) {
+    return this.link('Review ' + title).click();
+  }
+  dismiss(title: string) {
+    return this.button('Dismiss ' + title).click();
+  }
+  reason(event: string) {
+    return this.picks.filter({ hasText: event }).locator('.reason');
+  }
   menu(title: string) {
     return this.button('Actions for ' + title);
   }
