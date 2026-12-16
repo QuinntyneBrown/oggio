@@ -4,7 +4,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSyn
 import { availableParallelism, totalmem } from 'node:os';
 import { join, resolve } from 'node:path';
 import { npmAuditPassed, nugetFindings } from './audit.mjs';
-import { affected, alwaysRun, core, fingerprint, inputs, matches, slots } from './checks.mjs';
+import { affected, alwaysRun, browserInputs, fingerprint, inputs, journeys, matches, slots } from './checks.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const web = join(root, 'frontend');
@@ -124,8 +124,8 @@ const stages = {
 };
 
 async function unitTests(log, args = []) {
-  await npm(['test', ...args], log);
-  await npm(['run', 'test:admin', ...args], log);
+  await fastChecks.unit(log, args);
+  await fastChecks['unit-admin'](log, args);
 }
 
 const fastChecks = {
@@ -142,11 +142,10 @@ const fastChecks = {
       node(['node_modules/eslint/bin/eslint.js', '--cache', '--cache-location', join(cache, 'eslint'), 'projects', 'e2e'], web, log),
       node(['node_modules/typescript/bin/tsc', '-p', 'e2e'], web, log),
     ]),
-  unit: unitTests,
-  async build(log) {
-    await npm(['run', 'build'], log);
-    await npm(['run', 'build:admin'], log);
-  },
+  unit: (log, args = []) => npm(['test', ...args], log),
+  'unit-admin': (log, args = []) => npm(['run', 'test:admin', ...args], log),
+  build: (log) => npm(['run', 'build'], log),
+  'build-admin': (log) => npm(['run', 'build:admin'], log),
   calendars: (log) => npm(['run', 'build:calendars'], log),
 };
 
@@ -243,21 +242,22 @@ function limiter(limit) {
 
 // The default run is for any computer, so it leaves the complete browser suite, the dependency
 // audit, the calendar build and coverage to GitHub and ./ci full.
-async function local(base, { journeys }) {
+async function local(base, { essential }) {
   const work = plan(base);
   if (work.full) console.log(`Running every local check because of ${work.full}.`);
   const edited = work.files.filter((file) => /^frontend\/e2e\/specs\/.+\.spec\.ts$/.test(file) && existsSync(join(root, file)));
-  const specs = [...new Set([...(journeys && work.names.includes('e2e') ? core : []), ...edited])].sort();
+  const specs = [...new Set([...(essential ? journeys(work.names, work.files) : []), ...edited])].sort();
   const wanted = new Set(work.names.filter((name) => fastChecks[name]));
-  if (journeys) {
+  if (essential) {
     wanted.delete('calendars');
     if (!work.files.some((file) => matches(file, inputs.audit))) wanted.delete('audit');
   }
   // Browser specs need a build that matches these files. An edited spec can also open the calendars.
   if (specs.length) wanted.add('build').add('e2e');
+  if (specs.some((file) => file.includes('/admin-'))) wanted.add('build-admin');
   if (edited.length) wanted.add('calendars');
   const names = [...wanted];
-  if (names.some((name) => ['lint', 'unit', 'build', 'calendars', 'e2e'].includes(name))) await stages.install();
+  if (names.some((name) => ['lint', 'unit', 'unit-admin', 'build', 'build-admin', 'calendars', 'e2e'].includes(name))) await stages.install();
   mkdirSync(cache, { recursive: true });
   const files = paths('ls-files', '--cached', '--others', '--exclude-standard');
   const context = [process.version, process.platform, process.arch, execFileSync('dotnet', ['--version'], { cwd: api, encoding: 'utf8' }).trim()];
@@ -266,9 +266,10 @@ async function local(base, { journeys }) {
     const at = Date.now();
     const stamp = join(cache, name);
     const settings = name === 'e2e' ? [...context, ...specs] : context;
-    const key = fingerprint(root, files, name, settings);
+    const patterns = name === 'e2e' ? browserInputs : inputs[name];
+    const key = fingerprint(root, files, name, settings, patterns);
     // The browser tests also need the matching build output.
-    const outputs = { build: ['oggio', 'admin'], calendars: ['calendars'] }[name] ?? [];
+    const outputs = { build: ['oggio'], 'build-admin': ['admin'], calendars: ['calendars'] }[name] ?? [];
     const markers = outputs.map((output) => join(web, 'dist', output, '.ci-hash'));
     const saved = (file) => existsSync(file) && readFileSync(file, 'utf8') === key;
     if (!alwaysRun.includes(name) && saved(stamp) && markers.every(saved)) return console.log(`✓ ${name} unchanged`);
@@ -281,7 +282,7 @@ async function local(base, { journeys }) {
     }
     // Do not save a result if an input changed during the check.
     const now = paths('ls-files', '--cached', '--others', '--exclude-standard');
-    if (fingerprint(root, now, name, settings) === key) {
+    if (fingerprint(root, now, name, settings, patterns) === key) {
       for (const marker of markers) writeFileSync(marker, key);
       writeFileSync(stamp, key);
     }
@@ -303,19 +304,19 @@ async function local(base, { journeys }) {
   await all([...independent.map(check), dependenciesAndBackend()]);
   // Browsers time out when they compete with other checks for memory.
   if (specs.length) await verify('e2e');
-  console.log(`${journeys ? 'Essential' : 'Fast'} checks finished in ${seconds(started)}`);
+  console.log(`${essential ? 'Essential' : 'Fast'} checks finished in ${seconds(started)}`);
   if (work.names.includes('e2e')) console.log('GitHub runs the complete browser suite on your pull request. To run it here, use ./ci full.');
 }
 
 const [command = 'essential', ...args] = process.argv.slice(2);
 const base = args[0] ?? 'origin/main';
 try {
-  if (command === 'essential') await local(base, { journeys: true });
+  if (command === 'essential') await local(base, { essential: true });
   else if (command === 'full' || command === 'all') await full();
   else if (command === '--clean') {
     clean();
-    await local('origin/main', { journeys: true });
-  } else if (command === 'fast') await local(base, { journeys: false });
+    await local('origin/main', { essential: true });
+  } else if (command === 'fast') await local(base, { essential: false });
   else if (command === 'affected') {
     const work = plan(base, true);
     const lines = Object.keys(inputs).map((name) => `${name}=${work.names.includes(name)}`).join('\n') + '\n';

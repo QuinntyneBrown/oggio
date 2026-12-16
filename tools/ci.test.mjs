@@ -2,20 +2,24 @@
 // Traces to: L2-095, L2-107
 // Description: Select the affected checks, always run the dependency audit and fail on advisories or unusable reports.
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { npmAuditPassed, nugetFindings } from './audit.mjs';
-import { affected, alwaysRun, core, fingerprint, inputs, slots } from './checks.mjs';
+import { affected, alwaysRun, core, fingerprint, inputs, journeys, slots } from './checks.mjs';
 
 // The audit and the trace check run on every revision, so most cases leave them out of the comparison.
 const names = (...files) => affected(files).names.filter((name) => !alwaysRun.includes(name));
-const browser = ['build', 'calendars', 'e2e'];
+const browser = ['build', 'build-admin', 'calendars', 'e2e'];
+const units = ['unit', 'unit-admin'];
 
 test('selects only the checks that read a changed file', () => {
   assert.deepEqual(names('backend/src/Oggio.Domain/Ranking.cs'), ['backend']);
-  assert.deepEqual(names('frontend/projects/today/src/lib/reasons.ts'), ['lint', 'unit', ...browser]);
+  assert.deepEqual(names('frontend/projects/today/src/lib/reasons.ts'), ['lint', 'unit', 'build', 'calendars', 'e2e']);
+  assert.deepEqual(names('frontend/projects/admin/src/main.ts'), ['lint', 'unit-admin', 'build-admin', 'e2e']);
+  for (const file of ['projects/components/src/lib/chip/chip.ts', 'projects/api/src/public-api.ts', 'projects/oggio/public/favicon.svg', 'angular.json'])
+    assert.deepEqual(names('frontend/' + file), ['lint', ...units, ...browser], file);
   assert.deepEqual(names('frontend/e2e/specs/today.spec.ts'), ['lint', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Api/Admin/AdminCatalogue.cs'), ['backend', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Api/Controllers/HomePickController.cs'), ['backend', 'e2e']);
@@ -29,7 +33,7 @@ test('selects only the checks that read a changed file', () => {
 });
 
 test('includes files outside the app that are built into it', () => {
-  assert.deepEqual(names('docs/design-system/tokens/tokens.css'), ['unit', ...browser]);
+  assert.deepEqual(names('docs/design-system/tokens/tokens.css'), [...units, ...browser]);
   assert.deepEqual(names('docs/design-system/tokens/contrast-pairs.json'), ['e2e']);
   for (const file of ['PRIVACY.md', 'TERMS.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/licenses/lucide.txt', 'tools/browser-notices.mjs'])
     assert.deepEqual(names(file), browser, file);
@@ -62,7 +66,34 @@ test('runs one heavy check at a time on a small computer, and more on a large on
 });
 
 test('the core journeys name real specs', () => {
-  for (const file of core) assert.ok(existsSync(join(import.meta.dirname, '..', file)), file);
+  for (const file of [...core.family, ...core.admin]) assert.ok(existsSync(join(import.meta.dirname, '..', file)), file);
+});
+
+test('runs the core journeys only for the app that changed', () => {
+  const picked = (...files) => journeys(affected(files).names, files);
+  const both = [...core.family, ...core.admin];
+  assert.deepEqual(picked('frontend/projects/today/src/lib/reasons.ts'), core.family);
+  assert.deepEqual(picked('frontend/projects/admin/src/main.ts'), core.admin);
+  assert.deepEqual(picked('frontend/projects/components/src/lib/chip/chip.ts'), both);
+  assert.deepEqual(picked('frontend/e2e/fixtures/mock-api.ts'), both);
+  assert.deepEqual(picked('tools/ci.mjs'), both);
+  // The core specs answer API calls themselves, and an edited spec runs on its own.
+  assert.deepEqual(picked('backend/src/Oggio.Api/Program.cs'), []);
+  assert.deepEqual(picked('frontend/e2e/specs/choices.spec.ts'), []);
+});
+
+// The split is safe only while each app imports nothing from the other side.
+test('Admin imports only the libraries its checks watch', () => {
+  const sources = readdirSync(join(import.meta.dirname, '../frontend/projects/admin'), { recursive: true })
+    .filter((file) => /\.(ts|scss|html)$/.test(file));
+  assert.ok(sources.length > 10);
+  for (const file of sources) {
+    const text = readFileSync(join(import.meta.dirname, '../frontend/projects/admin', file), 'utf8');
+    assert.doesNotMatch(text, /@oggio\/(?!api\b|components\b)|\.\.\/(commitments|forecast|oggio|onboarding|today)\//, file);
+  }
+  for (const library of ['api', 'components'])
+    for (const file of readdirSync(join(import.meta.dirname, '../frontend/projects', library), { recursive: true }).filter((name) => name.endsWith('.ts')))
+      assert.doesNotMatch(readFileSync(join(import.meta.dirname, '../frontend/projects', library, file), 'utf8'), /@oggio\/(?!api\b|components\b)/, file);
 });
 
 test('runs the trace check for spec-only and test-only changes', () => {
@@ -75,8 +106,8 @@ test('still selects the audit with the build checks for either package lockfile'
   const plan = (file) => affected([file]).names.filter((name) => name !== 'trace');
   assert.deepEqual(plan('backend/Directory.Packages.props'), ['backend', 'audit', 'e2e']);
   assert.deepEqual(plan('backend/src/Oggio.Api/packages.lock.json'), ['backend', 'audit']);
-  assert.deepEqual(plan('frontend/package.json'), ['audit', 'lint', 'unit', ...browser]);
-  assert.deepEqual(plan('frontend/package-lock.json'), ['audit', 'lint', 'unit', ...browser]);
+  assert.deepEqual(plan('frontend/package.json'), ['audit', 'lint', ...units, ...browser]);
+  assert.deepEqual(plan('frontend/package-lock.json'), ['audit', 'lint', ...units, ...browser]);
 });
 
 // L2-095: only high and critical NuGet advisories fail verification.
