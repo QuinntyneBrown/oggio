@@ -84,6 +84,8 @@ export interface Accounts {
   delivery(): Promise<Delivery>;
   /** Where the account is signed in, this browser first. */
   sessions(): Promise<DeviceSession[]>;
+  /** Ends every other session of the account and answers with what is left. */
+  revokeOthers(): Promise<DeviceSession[]>;
   /** Stores or refreshes this browser's subscription for the account (L2-188). */
   savePush(subscription: PushSubscriptionJSON): Promise<void>;
   deletePush(endpoint: string): Promise<void>;

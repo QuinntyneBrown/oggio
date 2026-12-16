@@ -2,6 +2,7 @@
   #dialog
   class="dialog"
   [attr.aria-labelledby]="id"
+  [attr.aria-describedby]="describedby() || null"
   aria-modal="true"
   [attr.role]="confirmation() ? 'alertdialog' : 'dialog'"
   [attr.closedby]="busy() ? 'none' : null"
@@ -33,7 +34,7 @@
       <ng-content />
     </div>
     <!-- Inside the dialog, because the page behind it cannot be heard while it is open. -->
-    <p class="sr-only" role="status">{{ busy() ? 'Please wait…' : '' }}</p>
+    <p class="sr-only" role="status">{{ busy() ? busyStatus() : '' }}</p>
     <footer class="dialog__footer" [class.dialog__footer--stack]="stacked()">
       <ng-content select="[actions]" />
     </footer>

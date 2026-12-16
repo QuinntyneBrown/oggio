@@ -1,5 +1,12 @@
 <section aria-labelledby="account-devices">
-  <h2 #heading class="devices__title" id="account-devices" tabindex="-1">Signed in on</h2>
+  <div class="devices__head">
+    <h2 #heading class="devices__title" id="account-devices" tabindex="-1">Signed in on</h2>
+    @if (others().length) {
+      <button type="button" class="devices__action" (click)="ask()">
+        Sign out of other devices
+      </button>
+    }
+  </div>
   @if (rows(); as list) {
     <ul class="devices__list">
       @for (device of list; track $index) {
@@ -47,3 +54,48 @@
     </div>
   }
 </section>
+
+<og-dialog
+  heading="Sign out of your other devices?"
+  size="sm"
+  describedby="account-devices-question"
+  busyStatus="Signing out"
+  [confirmation]="true"
+  [backdropCloses]="true"
+  [busy]="ending()"
+  [(open)]="asking"
+>
+  @if (refused()) {
+    <og-alert tone="danger" heading="Couldn’t sign them out. Please try again.">
+      They may still be signed in.
+    </og-alert>
+  }
+  <p id="account-devices-question">
+    {{ names() }} will need to sign in with Google again. You stay signed in here.
+  </p>
+  <og-button
+    actions
+    data-autofocus
+    variant="secondary"
+    [disabled]="ending()"
+    (activated)="asking.set(false)"
+    >Cancel</og-button
+  >
+  <og-button actions [loading]="ending()" [keepFocus]="true" (activated)="signOutOthers()">
+    {{ ending() ? 'Signing out…' : 'Sign them out' }}
+  </og-button>
+</og-dialog>
+
+<div class="devices__messages">
+  @for (message of messages(); track message) {
+    <og-toast
+      [inline]="true"
+      tone="success"
+      [duration]="4500"
+      [dismissible]="false"
+      action="OK"
+      (openChange)="dismiss(message)"
+      >Signed out of your other devices.</og-toast
+    >
+  }
+</div>
