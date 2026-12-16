@@ -65,12 +65,16 @@ internal static class AccountSession
 
     public static SignedIn? Current(HttpContext context) => context.Items[Item] as SignedIn;
 
+    // L2-177: signing out needs the session hash alone, even when the profile or household cannot be read.
+    public static bool SigningOut(HttpRequest request) => HttpMethods.IsPost(request.Method) &&
+        (request.Path == "/api/auth/sign-out" || request.Path == "/api/auth/sign-out/");
+
     public static void UseAccountSession(this WebApplication app) =>
         app.Use(async (context, next) =>
         {
             var path = context.Request.Path;
             // With accounts switched off no cookie of theirs is honoured and their tables are never read.
-            if (path.StartsWithSegments("/api") && !path.StartsWithSegments("/api/admin") &&
+            if (path.StartsWithSegments("/api") && !path.StartsWithSegments("/api/admin") && !SigningOut(context.Request) &&
                 context.RequestServices.GetRequiredService<GoogleSignIn>().Configured)
             {
                 var signedIn = await Resume(context);

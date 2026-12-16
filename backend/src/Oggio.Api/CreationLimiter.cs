@@ -60,6 +60,7 @@ public sealed class WriteLimiter(TimeProvider clock, int allowed = WriteLimiter.
                 HttpMethods.IsPatch(request.Method) || HttpMethods.IsDelete(request.Method);
             // Creating a household has its own limit, and Admin writes are by signed-in people, not households.
             if (write && request.Path.StartsWithSegments("/api") && !request.Path.StartsWithSegments("/api/admin") &&
+                !Accounts.AccountSession.SigningOut(request) &&
                 !(HttpMethods.IsPost(request.Method) && request.Path == "/api/household") &&
                 BrowserSession.Current(context) is { } household &&
                 context.RequestServices.GetRequiredService<WriteLimiter>().TrySpend(household) is { } wait)

@@ -2,6 +2,7 @@ import { DOCUMENT, DestroyRef, Service, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { EMPTY, firstValueFrom, fromEvent, timeout } from 'rxjs';
 import type { Account, Accounts, SignInMode, SignInState } from './accounts';
+import { clearAccountData } from './account-storage';
 
 /** Set with the session. It holds no secret: it only says that asking who is signed in is worthwhile. */
 const hint = '__Host-oggio-account';
@@ -23,6 +24,10 @@ export class AccountsClient implements Accounts {
   readonly account = this.current.asReadonly();
 
   constructor() {
+    // sessionStorage is private to a tab, so each open window clears its own old profile.
+    this.channel?.addEventListener('message', () => {
+      void clearAccountData(this.document.defaultView, this.current()?.pictureUrl);
+    });
     inject(DestroyRef).onDestroy(() => this.channel?.close());
   }
 
@@ -91,9 +96,10 @@ export class AccountsClient implements Accounts {
       // A session that had already ended is signed out all the same (L2-171).
       if (!(e instanceof HttpErrorResponse && e.status === 401)) throw e;
     }
-    this.forget();
+    const cleanup = this.forget();
     // No account details leave this window. Another session may already own the cookie.
     this.channel?.postMessage(null);
+    await cleanup;
   }
 
   private async read(generation: number) {
@@ -115,16 +121,18 @@ export class AccountsClient implements Accounts {
         throw e;
       }
       // L2-174: a session that ended is an anonymous browser, with no error.
-      this.forget();
+      await this.forget();
       return null;
     }
   }
 
   /** L2-172: nothing of the account stays in the page once it is signed out. */
   private forget() {
+    const photo = this.current()?.pictureUrl;
     this.invalidate();
     this.current.set(null);
     this.reading = Promise.resolve(null);
     this.document.cookie = hint + '=; Max-Age=0; Path=/; Secure; SameSite=Lax';
+    return clearAccountData(this.document.defaultView, photo);
   }
 }

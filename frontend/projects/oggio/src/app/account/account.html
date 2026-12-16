@@ -118,7 +118,19 @@
 </main>
 
 <ng-template #leave let-size="size">
-  <og-button variant="secondary" [size]="size" [loading]="signingOut()" (activated)="signOut()"
-    ><og-icon name="sign-out" />{{ signingOut() ? 'Signing out…' : 'Sign out' }}</og-button
+  <og-button
+    class="busy-label"
+    variant="secondary"
+    [size]="size"
+    [loading]="signingOut()"
+    [keepFocus]="true"
+    (activated)="signOut()"
   >
+    @if (signingOut()) {
+      <span class="account__spinner" aria-hidden="true"><og-icon name="loader" /></span
+      ><span class="account__dots" aria-hidden="true">…</span>Signing out…
+    } @else {
+      <og-icon name="sign-out" />Sign out
+    }
+  </og-button>
 </ng-template>

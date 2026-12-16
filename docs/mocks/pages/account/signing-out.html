@@ -8,7 +8,7 @@
 <meta name="mock:screen" content="account">
 <meta name="mock:state" content="signing-out">
 <meta name="mock:requirements" content="L2-169 L2-170 L2-171 L2-172 L2-173 L2-174 L2-175 L2-176 L2-177 L2-178 L2-179 L2-180 L2-181 L2-182 L2-183 L2-184 L2-185 L2-186 L2-187 L2-188 L2-193 L2-194 L2-195 L2-196 L2-197 L2-198 L2-199 L2-200 L2-201 L2-206 L2-208 L2-209 L2-210 L2-211 L2-213 L2-215 L2-219 L2-221 L2-222 L2-076 L2-078 L2-079 L2-080 L2-082 L2-083 L2-085 L2-086 L2-089 L2-109">
-<meta name="description" content="Sign out was activated: the button is busy and disabled and reads Signing out….">
+<meta name="description" content="The focused button shows a spinner and “Signing out…” and ignores repeated activation.">
 <link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
 <link rel="stylesheet" href="../../../design-system/assets/components.css">
 <link rel="stylesheet" href="../../assets/mock.css">
@@ -56,7 +56,7 @@
           <section class="account__signout" aria-labelledby="acc-signout">
             <h2 class="settings__title" id="acc-signout">Sign out</h2>
             <p class="settings__text">Your household stays saved. Sign back in with Google any time.</p>
-            <button class="btn btn--secondary btn--lg" type="button" aria-busy="true" disabled><svg class="icon spin" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>Signing out…</button><p class="visually-hidden" role="status">Signing out</p>
+            <button class="btn btn--secondary btn--lg" type="button" aria-busy="true" aria-disabled="true"><svg class="icon spin" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg><span class="account__dots" aria-hidden="true">…</span>Signing out…</button><p class="visually-hidden" role="status">Signing out</p>
           </section>
           <section class="account__panel" aria-labelledby="acc-data">
             <h2 class="settings__title" id="acc-data">Your data</h2>

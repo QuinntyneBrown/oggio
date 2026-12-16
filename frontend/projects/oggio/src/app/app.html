@@ -26,5 +26,11 @@
   [accountCurrent]="path() === '/account'"
 >
   <span household>{{ householdLabel() }}</span>
+  <!-- The initial guard must reveal no part of My Account until it verifies the session. -->
+  @if (openingAccount && !path()) {
+    @defer (on timer(200ms)) {
+      <main class="checking-session"><og-spinner [large]="true" label="Loading…" /></main>
+    }
+  }
   <router-outlet />
 </og-app-shell>

@@ -54,12 +54,21 @@ else Account hint still present
   c --> s : Failure
   s --> p : error
   p --> u : "Couldn’t load your account." with Try again and Sign out (L2-177)
-  u -> p : Try again
-  p -> s : identify(true)
-  s -> c : GET /api/account
-  c --> s : 200
-  s --> p : Current profile
-  p --> u : My Account
+  alt Retry
+    u -> p : Try again
+    p -> s : identify(true)
+    s -> c : GET /api/account
+    p --> u : Reserve header and row. Announce Loading your account…
+    opt Still pending after 200 ms
+      p --> u : Show the circle and four placeholder lines
+    end
+    c --> s : 200
+    s --> p : Current profile
+    p --> u : My Account without layout shift
+  else Sign out from the error view
+    u -> p : Sign out
+    ref over p,c : Same empty POST and cleanup as the profile (L2-171, L2-172)
+  end
  else 401, the session ended
   c --> s : 401
   s -> s : Forget the account and hint

@@ -38,6 +38,8 @@ IF OBJECT_ID('dbo.Accounts') IS NOT NULL
   GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.Accounts TO [oggio-api]
 IF OBJECT_ID('dbo.AccountSessions') IS NOT NULL
   GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.AccountSessions TO [oggio-api]
+IF OBJECT_ID('dbo.PushSubscriptions') IS NOT NULL
+  GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.PushSubscriptions TO [oggio-api]
 IF OBJECT_ID('dbo.AuthAttempts') IS NOT NULL
   GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.AuthAttempts TO [oggio-api]
 IF OBJECT_ID('dbo.PendingIdentities') IS NOT NULL

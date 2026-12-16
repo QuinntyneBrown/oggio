@@ -110,7 +110,9 @@ The My Account screen and the shared AppShell of the Magic Patterns design “La
 
 The [profile checks](../test-plans/my-account.md) cover the header, “Sign-in” and the working “Sign out” action. The full mock also shows the planned message, device and data controls. The [sign-in redirect](pages/sign-in/default.html) covers a signed-out visit. No account content is visible on that page.
 
-The [default](pages/account/default.html) initial also covers a missing or failed photo and one that takes more than three seconds to load. The [photo](pages/account/with-photo.html) uses a local illustration in the same space. The creation date reads “since June 2” or “since June 2, 2025” for a previous year. “Manage on Google” opens a new tab and stacks below the row text under 576 px. The loading, couldn’t-load, signing-out and sign-out-failed states come from the requirements. Devices read Ottawa and Gatineau.
+The [default](pages/account/default.html) initial also covers a missing or failed photo and one that takes more than three seconds to load. The [photo](pages/account/with-photo.html) uses a local illustration in the same space. The creation date reads “since June 2” or “since June 2, 2025” for a previous year. “Manage on Google” opens a new tab and stacks below the row text under 576 px. Devices read Ottawa and Gatineau.
+
+The [loading state](pages/account/loading.html) shows the reserved circle and lines after 200 ms on an open page. The [error state](pages/account/error.html) offers both Try again and Sign out. [Signing out](pages/account/signing-out.html) keeps focus on the button and shows a spinner beside “Signing out…”. A [failure](pages/account/sign-out-failed.html) puts one alert by the ready button. Success opens [Welcome](pages/welcome/signed-out.html) with a message that appears once. The [sign-out checks](../test-plans/my-account.md#signing-out-of-this-browser) cover timing, navigation and cleanup.
 
 ## Your morning pick
 

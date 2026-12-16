@@ -13,6 +13,7 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
     public DbSet<AccountRow> Accounts => Set<AccountRow>();
     public DbSet<AccountSessionRow> AccountSessions => Set<AccountSessionRow>();
+    public DbSet<PushSubscriptionRow> PushSubscriptions => Set<PushSubscriptionRow>();
     public DbSet<AuthAttemptRow> AuthAttempts => Set<AuthAttemptRow>();
     public DbSet<PendingIdentityRow> PendingIdentities => Set<PendingIdentityRow>();
     public DbSet<HouseholdKeyRow> HouseholdKeys => Set<HouseholdKeyRow>();
@@ -32,6 +33,13 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
         session.Property(x => x.City).HasMaxLength(100);
         session.Property(x => x.EndReason).HasMaxLength(32);
         session.HasIndex(x => x.AccountId);
+        var push = model.Entity<PushSubscriptionRow>();
+        push.Property(x => x.Id).HasMaxLength(64);
+        push.Property(x => x.SessionId).HasMaxLength(64);
+        push.Property(x => x.Endpoint).HasMaxLength(512);
+        push.Property(x => x.P256Dh).HasMaxLength(87);
+        push.Property(x => x.Auth).HasMaxLength(22);
+        push.HasOne<AccountSessionRow>().WithMany().HasForeignKey(x => x.SessionId).OnDelete(DeleteBehavior.Cascade);
         var attempt = model.Entity<AuthAttemptRow>();
         attempt.Property(x => x.Id).HasMaxLength(64);
         attempt.Property(x => x.Browser).HasMaxLength(64);
