@@ -10,6 +10,7 @@ import {
   linkedSignal,
   model,
   type OnInit,
+  untracked,
 } from '@angular/core';
 import { disabled, form, FormField } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
@@ -109,25 +110,17 @@ export class HouseholdFields implements OnInit {
 
   constructor() {
     effect(() => {
-      if (!this.setup()) return;
-      const initial = this.initial();
-      if (this.values() === initial && this.expanded() === initial.children.length - 1) {
-        sessionStorage.removeItem('draft.' + this.group());
-        return;
-      }
-      rememberSetup(this.group(), this.values(), this.expanded());
-    });
-    effect(() => {
       // A new server response opens the first affected card. Correcting one
       // field must not move focus to a different child mid-keystroke.
       if (this.errors() === this.editedErrors) return;
       const key = Object.keys(this.errors()).find((key) => key.startsWith('children['));
       const index = key?.match(/^children\[(\d+)\]/)?.[1];
-      if (index !== undefined) this.expanded.set(+index);
+      if (index !== undefined) untracked(() => this.openCard(+index));
     });
   }
 
   ngOnInit() {
+    if (this.setup() && !this.draft()) sessionStorage.removeItem('draft.' + this.group());
     if (this.group() !== 'children') return;
     const shortcut = this.shortcut();
     if (shortcut === 'add') {
@@ -189,7 +182,7 @@ export class HouseholdFields implements OnInit {
     if (index < 0) return true;
     const key = 'children[' + index + '].age';
     this.errors.set({ [key]: ['Enter an age from 0 to 17.'] });
-    this.expanded.set(index);
+    this.openCard(index);
     this.focusField(key);
     return false;
   }
@@ -238,6 +231,17 @@ export class HouseholdFields implements OnInit {
 
   protected update(patch: Partial<ReturnType<typeof savedAnswers>>) {
     this.values.update((data) => ({ ...data, ...patch }));
+    this.rememberDraft();
+  }
+
+  protected openCard(index: number) {
+    this.expanded.set(index);
+    this.rememberDraft();
+  }
+
+  // A reload can start before the next render. Persist in the input handler itself.
+  private rememberDraft() {
+    if (this.setup()) rememberSetup(this.group(), this.values(), this.expanded());
   }
 
   protected editChild(index: number, child: Person) {
@@ -255,15 +259,15 @@ export class HouseholdFields implements OnInit {
   protected addChild() {
     const children = this.values().children;
     if (children.length >= 10) return;
-    this.update({ children: [...children, newChild()] });
     this.expanded.set(children.length);
+    this.update({ children: [...children, newChild()] });
     this.clear('children');
     this.focusField('children[' + children.length + '].name');
   }
 
   protected removeChild(index: number) {
-    this.update({ children: this.values().children.filter((_, i) => i !== index) });
     this.expanded.set(0);
+    this.update({ children: this.values().children.filter((_, i) => i !== index) });
     // Server field keys follow the original positions of siblings.
     const remaining: Record<string, string[]> = {};
     for (const [key, messages] of Object.entries(this.errors())) {

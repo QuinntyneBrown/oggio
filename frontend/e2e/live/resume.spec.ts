@@ -112,7 +112,14 @@ test('a saved Household edit supersedes a setup draft without losing an unrelate
   await setup.personName.fill('Unsaved');
   await setup.open('children');
   await setup.childCards.first().press('Enter');
+  await expect(setup.personName).toHaveValue('Leo');
   await setup.personName.fill('LeoDraft');
+  expect(
+    await page.evaluate(() => JSON.parse(sessionStorage.getItem('draft.children') ?? 'null')),
+  ).toMatchObject({
+    expanded: 0,
+    children: [{ name: 'LeoDraft' }, { name: 'Ada' }],
+  });
   expect(await drafts()).toEqual(['draft.children', 'draft.driving', 'draft.partner']);
 
   await page.goto('/household/edit/partner');

@@ -79,7 +79,7 @@
             class="summary"
             [attr.aria-expanded]="open"
             [attr.aria-controls]="'child-' + i"
-            (click)="expanded.set(open ? -1 : i)"
+            (click)="openCard(open ? -1 : i)"
           >
             <og-avatar [name]="name || '?'" aria-hidden="true" />
             <span class="details">

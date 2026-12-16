@@ -156,3 +156,70 @@ test('a damaged draft cannot replace saved answers or interrupt setup', async ({
   }
   expect(writes).toEqual([]);
 });
+
+test('the draft is present even if navigation starts in the car change handler', async ({
+  page,
+  setup,
+}) => {
+  const writes = await drivingSetup(page, 'One', 25);
+  await setup.open('driving');
+  const draftAtClick = await setup.radio('None').evaluate((radio) => {
+    (radio as HTMLInputElement).click();
+    return sessionStorage.getItem('draft.driving');
+  });
+  expect(JSON.parse(draftAtClick ?? 'null')).toEqual({ cars: 0, minutes: 25 });
+  await page.reload();
+  await expect(setup.radio('None')).toBeChecked();
+  expect(writes).toEqual([]);
+});
+
+test('adding and collapsing a child both take effect before the next paint', async ({
+  page,
+  setup,
+}) => {
+  const writes = await peopleSetup(page, 'children');
+  await setup.open('children');
+  await setup.personName.fill('Leo');
+  const added = await setup.addChild.evaluate((button) => {
+    (button as HTMLButtonElement).click();
+    return sessionStorage.getItem('draft.children');
+  });
+  expect(JSON.parse(added ?? 'null')).toMatchObject({
+    expanded: 1,
+    children: [{ name: 'Leo' }, { name: '' }],
+  });
+  await setup.personName.fill('Ada');
+  const collapsed = await setup.childCards.last().evaluate((button) => {
+    (button as HTMLButtonElement).click();
+    return sessionStorage.getItem('draft.children');
+  });
+  expect(JSON.parse(collapsed ?? 'null')).toMatchObject({
+    expanded: -1,
+    children: [{ name: 'Leo' }, { name: 'Ada' }],
+  });
+  await page.reload();
+  await expect(setup.childCards).toHaveCount(2);
+  await expect(setup.personName).toHaveCount(0);
+  expect(writes).toEqual([]);
+});
+
+for (const group of ['partner', 'children'] as const) {
+  test(group + ' name reaches the draft in the same input event', async ({ page, setup }) => {
+    const writes = await peopleSetup(page, group, {
+      [group === 'partner' ? 'partner-name' : 'child1-name']: ['Lee'],
+    });
+    await setup.open(group);
+    const draftAtInput = await setup.personName.evaluate((control, groupKey) => {
+      const field = control as HTMLInputElement;
+      field.value = 'Leena';
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      return sessionStorage.getItem('draft.' + groupKey);
+    }, group);
+    expect(JSON.parse(draftAtInput ?? 'null')).toMatchObject(
+      group === 'partner' ? { name: 'Leena' } : { children: [{ name: 'Leena' }] },
+    );
+    await page.reload();
+    await expect(setup.personName).toHaveValue('Leena');
+    expect(writes).toEqual([]);
+  });
+}
