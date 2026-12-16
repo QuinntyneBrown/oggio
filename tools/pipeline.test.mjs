@@ -95,6 +95,9 @@ test('a nightly job apart from the web application scores events, and releases m
   const job = platform.slice(platform.indexOf("resource score 'Microsoft.App/jobs"), platform.indexOf("resource migrate '"));
   assert.match(job, /triggerType: 'Schedule'/);
   assert.match(job, /cronExpression: '0 8 \* \* \*'/);
+  // The discovery window of L2-100. The command stops itself at 440 seconds to shut down cleanly.
+  assert.match(job, /replicaTimeout: 480\n/);
+  assert.match(read('backend/src/Oggio.Discovery/ScoreCommand.cs'), /TimeSpan\.FromSeconds\(440\)/);
   assert.match(job, /args: \['\/job\/Oggio\.Discovery\.dll', '--score-events'\]/);
   const deploy = read('tools/deploy.mjs');
   assert.ok(deploy.includes('score: `${group}/jobs/score-${suffix}`'));

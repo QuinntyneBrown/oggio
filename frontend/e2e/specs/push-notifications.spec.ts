@@ -121,12 +121,13 @@ test('turning it on asks, subscribes and saves this browser; turning it off remo
     { method: 'PUT', body: { endpoint, keys: { p256dh: 'P'.repeat(87), auth: 'A'.repeat(22) } } },
   ]);
   await toggle(page).uncheck();
+  // The switch reads off at once; the browser and server follow.
+  await expect.poll(async () => (await log(page)).at(-1)).toBe('unsubscribed');
   await expect(toggle(page)).toBeEnabled();
   await expect(toggle(page)).not.toBeChecked();
   // Permission was given, so the browser will not ask again.
   await expect(toggle(page)).toHaveAccessibleDescription(ready);
   expect(calls[1]).toEqual({ method: 'DELETE', body: { endpoint } });
-  expect((await log(page)).at(-1)).toBe('unsubscribed');
 });
 
 test('while the browser asks, the switch waits', async ({ page }) => {

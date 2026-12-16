@@ -10,7 +10,9 @@ public sealed record EngineResult(int? Number, Evidence[] Evidence, Factor[] Fac
     string? Model, string? Prompt, DateTimeOffset At);
 
 public sealed record ScoreNote(string Name, DateTimeOffset At, string Reason);
-public sealed record ScoreEntry(string Kind, int? Number, int? From, string? Actor, DateTimeOffset At);
+// One line of the audit: the numbers either side of a change, the engine's number then, and who and why.
+public sealed record ScoreEntry(string Kind, int? Number, int? From, string? Actor, DateTimeOffset At,
+    int? Engine = null, string? Reason = null);
 
 // Engine is the result behind the live engine score. Held is a newer result waiting for an admin.
 public sealed record ScoreState(EngineResult Engine, int? Override = null)
@@ -30,7 +32,7 @@ public sealed record ScoreState(EngineResult Engine, int? Override = null)
     public static ScoreState First(EngineResult engine) => new(engine)
     {
         ScoredAt = engine.At,
-        History = [new(engine.Number == null ? "scored" : "first", engine.Number, null, null, engine.At)]
+        History = [new(engine.Number == null ? "scored" : "first", engine.Number, null, null, engine.At, engine.Number)]
     };
 
     public ScoreState Rescored(EngineResult next)
@@ -38,11 +40,11 @@ public sealed record ScoreState(EngineResult Engine, int? Override = null)
         // A first number, and anything beneath an override, needs no decision before it is stored.
         var hold = Override == null && Engine.Number is int live && next.Number is int number && Moved(live, number);
         List<ScoreEntry> history = [.. History];
-        if (hold) history.Add(new("held", next.Number, Engine.Number, null, next.At));
+        if (hold) history.Add(new("held", next.Number, Engine.Number, null, next.At, next.Number));
         else
         {
-            if (Held != null) history.Add(new("cleared", next.Number, Held.Number, null, next.At));
-            history.Add(new("scored", next.Number, null, null, next.At));
+            if (Held != null) history.Add(new("cleared", next.Number, Held.Number, null, next.At, next.Number));
+            history.Add(new("scored", next.Number, null, null, next.At, next.Number));
         }
         return this with
         {
@@ -62,7 +64,7 @@ public sealed record ScoreState(EngineResult Engine, int? Override = null)
         Engine = Held ?? Engine,
         Held = null,
         Flagged = false,
-        History = [.. History, new("override", number, Live, admin, at)]
+        History = [.. History, new("override", number, Live, admin, at, (Held ?? Engine).Number, reason)]
     };
 
     public ScoreState Reverted(string admin, DateTimeOffset at) => Override == null
@@ -73,7 +75,7 @@ public sealed record ScoreState(EngineResult Engine, int? Override = null)
             Note = null,
             Held = null,
             Flagged = false,
-            History = [.. History, new("revert", Engine.Number, Override, admin, at)]
+            History = [.. History, new("revert", Engine.Number, Override, admin, at, Engine.Number)]
         };
 
     public ScoreState Accepted(string admin, DateTimeOffset at)
@@ -86,7 +88,7 @@ public sealed record ScoreState(EngineResult Engine, int? Override = null)
             Note = null,
             Held = null,
             Flagged = false,
-            History = [.. History, new("accepted", Proposed, Live, admin, at)]
+            History = [.. History, new("accepted", Proposed, Live, admin, at, (Held ?? Engine).Number)]
         };
     }
 
@@ -131,6 +133,30 @@ public sealed class ScoreStore(FamilyDb db) : IScores
     public async Task<Dictionary<string, ScoreState>> ReadAll(CancellationToken token) =>
         (await db.EventScores.AsNoTracking().ToListAsync(token))
             .ToDictionary(r => r.Id, r => JsonSerializer.Deserialize<ScoreState>(r.Data)! with { Version = r.Version });
+
+    private const string CallsId = "score-calls";
+    private sealed record ModelCalls(string Month, int Count);
+
+    public async Task<int> Calls(string month, CancellationToken token)
+    {
+        var row = await db.AdminDocuments.AsNoTracking().SingleOrDefaultAsync(d => d.Id == CallsId, token);
+        return row != null && JsonSerializer.Deserialize<ModelCalls>(row.Data) is { } used && used.Month == month
+            ? used.Count : 0;
+    }
+
+    // A rare race between a run and a re-score may drop a few calls from the month's count.
+    public async Task AddCalls(string month, int count, CancellationToken token)
+    {
+        if (count <= 0) return;
+        var total = await Calls(month, token) + count;
+        var row = await db.AdminDocuments.SingleOrDefaultAsync(d => d.Id == CallsId, token)
+            ?? db.AdminDocuments.Add(new() { Id = CallsId, Data = "" }).Entity;
+        row.Data = JsonSerializer.Serialize(new ModelCalls(month, total));
+        row.Version = Guid.NewGuid();
+        try { await db.SaveChangesAsync(token); }
+        catch (DbUpdateException) { }
+        finally { db.Entry(row).State = EntityState.Detached; }
+    }
 
     public async Task Save(string id, ScoreState state, CancellationToken token)
     {

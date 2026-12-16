@@ -163,6 +163,26 @@ for (const [number, verdict, shape] of [
   });
 }
 
+test('shows markup in a reason as words', async ({ page }) => {
+  await openToday(page, 'default');
+  const today = JSON.parse(
+    await page.evaluate(() => fetch('/api/today').then((r) => r.text())),
+  ) as Day;
+  const unsafe = '<img src=x onerror=alert(1)> seen in June.';
+  today.picks[0].score = { number: 91, reason: unsafe };
+  const detail = { ...reviewed, reason: unsafe, factors: [{ ...factors[0], reason: unsafe }] };
+  await page.route('**/api/today', (route) => route.fulfill({ json: today }));
+  await page.route('**/api/scores/story', (route) => route.fulfill({ json: detail }));
+  await page.reload();
+  const scores = new EventScorePage(page);
+  const story = new TodayPage(page).pick('Animal tales storytime');
+  await expect(story).toContainText(unsafe);
+  await scores.open(scores.score(story, 'Oggio score 91, Family favourite'));
+  await expect(scores.text(unsafe)).toHaveCount(2);
+  // Only the factor's bar is an image. The reason added none.
+  await expect(scores.images).toHaveCount(1);
+});
+
 test('shows no score on Plans', async ({ page }) => {
   await openToday(page, 'default');
   await page.route('**/api/commitments', (route) => route.fulfill({ json: [] }));

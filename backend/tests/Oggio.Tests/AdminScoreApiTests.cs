@@ -101,6 +101,51 @@ public class AdminScoreApiTests
             (await browser.PostAsync($"{Events}/{id}/score/rescore", null)).StatusCode);
     }
 
+    [Fact]
+    public async Task EndsAReScoreThatTakesLongerThanThirtySecondsAndKeepsTheLiveScore()
+    {
+        var hang = false;
+        string? eventId = null;
+        using var model = new Stalling(() => hang);
+        using var rater = new HttpClient(model);
+        var feed = new Feed(() => eventId!);
+        await using var site = new AdminApiTests.Site(extend: builder => builder
+            .UseSetting("Scoring:Feeds:0:Url", "https://facts.example.org/feed.json")
+            .UseSetting("Scoring:Feeds:0:Terms", "https://facts.example.org/terms")
+            .UseSetting("Scoring:Feeds:0:Approved", "true")
+            .UseSetting("Scoring:Feeds:0:AutomaticReading", "true")
+            .UseSetting("Scoring:Feeds:0:Reuse", "true")
+            .ConfigureServices(services =>
+            {
+                services.AddSingleton<IFetcher>(feed);
+                services.AddScoped(_ => EventScoreRatingTests.Rater(rater));
+            }));
+        using var browser = site.Browser();
+        await site.SignIn(browser, "owner@example.org");
+        eventId = (await browser.GetFromJsonAsync<JsonElement>(Events)).GetProperty("events")[0]
+            .GetProperty("id").GetString();
+        var url = $"{Events}/{eventId}/score";
+        await Rescore(browser, url);
+
+        hang = true;
+        site.Clock.Hasten = TimeSpan.FromMilliseconds(200);
+        Assert.Equal(HttpStatusCode.BadGateway, (await browser.PostAsync(url + "/rescore", null)).StatusCode);
+        Assert.Equal(80, (await browser.GetFromJsonAsync<JsonElement>(url)).GetProperty("number").GetInt32());
+    }
+
+    private sealed class Stalling(Func<bool> hang) : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            if (hang()) await Task.Delay(Timeout.Infinite, token);
+            var content = JsonSerializer.Serialize(new
+            {
+                choices = new[] { new { message = new { content = EventScoreReviewTests.All(80) } } }
+            });
+            return new(HttpStatusCode.OK) { Content = new StringContent(content) };
+        }
+    }
+
     private static async Task<JsonElement> Rescore(HttpClient browser, string url)
     {
         var response = await browser.PostAsync(url + "/rescore", null);

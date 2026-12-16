@@ -17,6 +17,9 @@ export class EventScorePage {
   get breakdown() {
     return this.page.getByRole('dialog', { name: 'Oggio score' });
   }
+  get images() {
+    return this.breakdown.locator('img, [role="img"]');
+  }
   get factors() {
     return this.breakdown.getByRole('listitem');
   }

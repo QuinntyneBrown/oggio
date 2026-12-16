@@ -265,3 +265,9 @@ A version conflict leaves the first reviewer’s decision intact.
 The family site receives the live verdict and its public explanation.
 
 ![The family site receives the live verdict and its public explanation.](diagrams/sequence-family.png)
+
+## Operations
+
+A nightly run rates four events at once, longest unread first. It stops asking the model after 440 seconds, inside the 480-second job window, and keeps every score it did not reach. `Scoring__MonthlyCalls` sets the month's model-call budget; past it, a run rates only events whose facts changed. Each run logs how many were scored, held, unchanged and failed, and the calls made, with no source text. The count of calls is one record beside the admin documents.
+
+Recommendations read the live number only: under 60, an event needs a household member's matching interest. Search is unaffected.

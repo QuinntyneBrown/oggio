@@ -116,7 +116,7 @@ public class SetupTests
     {
         var store = new FakeHouseholds();
         store.Families["id"] = Answer();
-        var handler = new EditGroupHandler(store, Data, new FakeListings(), new Infrastructure.StraightLine(Data), TimeProvider.System);
+        var handler = new EditGroupHandler(store, Data, new FakeListings(), new Infrastructure.StraightLine(Data), TimeProvider.System, new NoScores());
         var result = await handler.Handle(new("id", Solo, Setup: true), default);
         Assert.Equal("faith", result.Next);
         Assert.Equal("Ada", store.Families["id"].Answer("name"));

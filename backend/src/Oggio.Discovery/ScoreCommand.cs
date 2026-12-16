@@ -12,6 +12,8 @@ internal static class ScoreCommand
 {
     public static async Task<int> Run()
     {
+        // Inside the 480-second discovery window of L2-100, leaving time to shut down.
+        using var window = new CancellationTokenSource(TimeSpan.FromSeconds(440));
         var builder = Host.CreateApplicationBuilder();
         var settings = builder.Configuration.GetSection("Scoring");
         var sql = builder.Configuration.GetConnectionString("Sql");
@@ -30,6 +32,8 @@ internal static class ScoreCommand
             builder.Services.AddOggioData(sql, builder.Configuration["LocalDatabase"]);
             builder.Services.AddScoped<ScoreEvidence>();
             builder.Services.AddScoped<ScoreStore>();
+            if (settings.GetValue<int?>("MonthlyCalls") is { } monthly)
+                builder.Services.AddSingleton(new ScoreBudget(monthly));
             builder.Services.AddScoped<ScoreRun>();
             builder.Services.AddScoped<ScoreDiscovery>();
             // A separate client keeps the model credential off publisher requests.
@@ -43,7 +47,7 @@ internal static class ScoreCommand
             var services = scope.ServiceProvider;
             if (string.IsNullOrWhiteSpace(sql))
                 await services.GetRequiredService<FamilyDb>().Database.MigrateAsync(token);
-            var result = await services.GetRequiredService<ScoreDiscovery>().Refresh(feeds, token);
+            var result = await services.GetRequiredService<ScoreDiscovery>().Refresh(feeds, token, window.Token);
             Console.WriteLine(JsonSerializer.Serialize(result));
             return result.Failed == 0 ? 0 : 1;
         }

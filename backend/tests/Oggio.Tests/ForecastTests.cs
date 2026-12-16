@@ -74,7 +74,7 @@ public class ForecastTests
         var fake = new FakeListings();
         var homes = new FakeHouseholds();
         homes.Families["id"] = new(new(), new Place(43, -79, "America/Toronto"));
-        var handler = new GetForecastHandler(homes, fake, fake, new Clock(DateTimeOffset.Parse("2026-07-11T09:00:00Z")), new([], []));
+        var handler = new GetForecastHandler(homes, fake, fake, new Clock(DateTimeOffset.Parse("2026-07-11T09:00:00Z")), new([], []), new NoScores());
         foreach (var count in new[] { 7, 30 })
         {
             var days = await handler.Handle(new("id", count), default);
