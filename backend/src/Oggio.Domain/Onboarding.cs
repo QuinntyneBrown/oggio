@@ -1,12 +1,22 @@
 using System.Globalization;
 namespace Oggio.Domain;
 
-public static class Onboarding
+public static partial class Onboarding
 {
     private const string Alone = "Just me";
     private const string Couple = "Me and a partner";
     private const string Parent = "Me and my kids";
     private const string Family = "Me, a partner and kids";
+    private static string[] FaithChoices =>
+        ["Christian", "Catholic", "Jewish", "Muslim", "Hindu", "Sikh", "Buddhist", "Something else", "No faith"];
+
+    private static string? HomeLabel(string? value) => value switch
+    {
+        "solo" => Alone, "partner" => Couple, "kids" => Parent, "family" => Family, _ => null
+    };
+
+    private static bool ValidName(string name) =>
+        name.Length <= 40 && name.Any(char.IsLetter) && !name.Any(char.IsWhiteSpace);
 
     // Read both generations of stored answers. Only a successful save rewrites the row.
     private static Household WithHomeAnswer(Household family)
@@ -30,6 +40,8 @@ public static class Onboarding
         family = WithHomeAnswer(family);
         var path = Path(family, data).ToArray();
         var placeName = family.Home?.NearestCity(data);
+        // An edit must retain access to all the other saved sections while new people are being added.
+        var editing = family.ReturnToHousehold && family.ResumeKey is "partner" or "children";
         var steps = new List<Step>();
         foreach (var step in path)
         {
@@ -42,10 +54,10 @@ public static class Onboarding
             }
             var percent = Math.Max(6, 100d * (steps.Count + 1) / (path.Length + 1));
             steps.Add(step with { Values = values, Percent = percent });
-            if (values is null || step.Key == family.ResumeKey)
+            if (!editing && (values is null || step.Key == family.ResumeKey))
                 return new(step.Key, steps, path.Length, placeName, ReturnToHousehold: family.ReturnToHousehold);
         }
-        return new(null, steps, path.Length, placeName, family.TravelLimit());
+        return new(editing ? family.ResumeKey : null, steps, path.Length, placeName, family.TravelLimit(), editing);
     }
 
     private static IEnumerable<Step> Path(Household family, Catalog data)
@@ -66,8 +78,7 @@ public static class Onboarding
                 if (family.Answer(id + "-more") != "Yes") break;
             }
         }
-        yield return new("faith", "Does your family follow a faith?", "choice",
-            ["Christian", "Catholic", "Jewish", "Muslim", "Hindu", "Sikh", "Buddhist", "Something else", "No faith"], Optional: true);
+        yield return new("faith", "Does your family follow a faith?", "choice", FaithChoices, Optional: true);
         yield return new("location", "Where do you live?", "location");
         yield return new("cars", "How do you get about?", "choice", ["None", "One", "Two or more"]);
         yield return new("travel", family.Answer("cars") == "None" ? "Furthest you'll travel" : "Furthest you'll drive", "travel");
@@ -87,14 +98,7 @@ public static class Onboarding
         // Apply both answers in memory. The handler persists only the final, validated household.
         if (key == "about" && values is [var firstName, var household])
         {
-            var selection = household switch
-            {
-                "solo" => Alone,
-                "partner" => Couple,
-                "kids" => Parent,
-                "family" => Family,
-                _ => throw new ArgumentException("Choose an option.")
-            };
+            var selection = HomeLabel(household) ?? throw new ArgumentException("Choose an option.");
             var named = Save(family, "name", [firstName], data);
             return Save(named, "home", [selection], data);
         }
@@ -112,7 +116,7 @@ public static class Onboarding
         }
         var valid = step.Kind switch
         {
-            "name" => values is [{ Length: <= 40 } name] && name.Any(char.IsLetter) && !name.Any(char.IsWhiteSpace),
+            "name" => values is [var name] && ValidName(name),
             "age" => values.Length == 1 && int.TryParse(values[0], out var age) && (key == "partner-age" ? age is >= 18 and <= 120 : age is >= 0 and <= 17),
             "choice" => step.Optional && values.Length == 0 || values.Length == 1 && step.Options!.Contains(values[0]),
             "travel" => values is [var value] && int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var minutes) &&
