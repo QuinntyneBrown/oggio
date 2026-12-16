@@ -105,6 +105,7 @@
   --font-size-landing-event-md: 1.75rem; /* 28px featured event title from MD */
   --font-size-landing-title-md: 2.75rem; /* 44px resume welcome title from MD */
   --font-size-question-sm: 1.875rem; /* 30px questions on phones */
+  --font-size-auth-title: 2.125rem; /* 34px sign-in heading on phones (L2-166) */
   --font-size-wordmark: 1.625rem;
   --font-size-wordmark-lg: 1.875rem;
   --font-size-wordmark-xl: 2.125rem;

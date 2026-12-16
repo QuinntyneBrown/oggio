@@ -1166,7 +1166,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .auth__icon { display: flex; align-items: center; justify-content: center; width: var(--space-12); height: var(--space-12); border-radius: var(--radius-xl); background: var(--color-accent-subtle); color: var(--color-fg-accent); }
 .auth__icon .icon { width: var(--space-6); height: var(--space-6); }
 .auth__icon + .auth__title { margin-top: var(--space-6); }
-.auth__title { font: var(--font-weight-semibold) var(--font-size-3xl) / 1.08 var(--font-family-brand); letter-spacing: var(--letter-spacing-display); overflow-wrap: anywhere; }
+.auth__title { font: var(--font-weight-semibold) var(--font-size-auth-title) / 1.08 var(--font-family-brand); letter-spacing: var(--letter-spacing-display); overflow-wrap: anywhere; }
 .auth__title:focus { outline: none; }
 .auth__lead { margin-top: var(--space-3); font: var(--text-body-compact); color: var(--color-fg-muted); overflow-wrap: anywhere; }
 .auth__lead strong { color: var(--color-fg-default); font-weight: var(--font-weight-semibold); }
@@ -1185,7 +1185,6 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
   .auth__lead { font: var(--text-body-lg); }
 }
 @media (min-width: 62rem) {
-  .auth__header { padding-inline: var(--space-14); }
   .auth__aside { position: relative; display: block; flex: none; width: 46%; max-width: var(--layout-auth-aside); padding: var(--space-4); }
   .auth__photo { position: relative; height: 100%; overflow: hidden; border-radius: var(--radius-2xl); background: var(--color-bg-surface-sunken); }
   .auth__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -1193,6 +1192,9 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
   .auth__pick-label { font: var(--text-overline); color: var(--color-fg-accent); }
   .auth__pick-title { margin-top: var(--space-1); font: var(--text-h4); }
   .auth__pick-meta { margin-top: var(--space-0-5); font: var(--text-body-sm); color: var(--color-fg-muted); }
+}
+@media (min-width: 75rem) {
+  .auth__header { padding-inline: var(--space-14); }
 }
 
 /* == component: account-avatar ============================================= */

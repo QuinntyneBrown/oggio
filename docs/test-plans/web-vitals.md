@@ -19,6 +19,19 @@ A missing metric, a Lighthouse runtime error, an over-budget median or a measure
 - **Today:** route `/today` with a synthetic household. `tools/vitals-seed.cs` stores one verified public listing for today, "Family swim at the community pool". The command then completes setup over HTTP (Ada, Mia aged 6 who likes swimming, Toronto, one car, 30 minutes) and checks that `GET /api/today` returns that pick before measuring. It sends the household cookie with every request. The report must end on `/today`, so a redirect to setup, an error or a quiet day cannot be measured by accident. No real family data is used.
 - `VITALS_RUNS` changes the run count. `--save <file>` keeps the raw reports. `--report <file>` checks saved reports.
 
+## Account entry pages, 16 December 2026
+
+`node tools/vitals.mjs` now also measures `/sign-in` and `/sign-up` in a clean browser, with fictional Google credentials so the pages show their normal state. This run used a different machine from the result below. Commit `33f5ed4d` measured Welcome at 2 377 ms on it, close to the 2 386 ms recorded then, so LCP is comparable. Total blocking time on this machine ran about twice the recorded figure and is not compared.
+
+| Page | LCP median | Budget | Verdict |
+|---|---|---|---|
+| Welcome | 2 716 ms | 2 500 ms | Over |
+| Today | 2 873 ms | 2 500 ms | Over |
+| Sign in | 2 970 ms | 2 500 ms | Over |
+| Sign up | 3 231 ms | 2 500 ms | Over |
+
+The initial bundle has grown from 471 kB to 500 kB raw since the result below. These figures keep [L2-168](../specs/L2.md#l2-168-sign-in-performance) criterion 1 open and show that [L2-099](../specs/L2.md#l2-099-web-vitals) has regressed.
+
 ## Result, 15 December 2026
 
 | Page | LCP runs | LCP median | CLS | TBT | Verdict |
