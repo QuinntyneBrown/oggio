@@ -27,7 +27,7 @@ Run `npm run e2e -- pick-strip` to check the 320 px layout, the 576 px and 992 p
 From the repository root, run the following companion checks once per pass. They exercise the backend with independent fixed clocks and listings. The browser fixtures alone cannot establish ranking or freshness.
 
 ```sh
-dotnet test backend/tests/Oggio.Tests -c Release --filter "FullyQualifiedName~RankingTests|FullyQualifiedName~TodayTests|FullyQualifiedName~DiscoveryTests|FullyQualifiedName~ForecastTests|FullyQualifiedName~TodayPlanTests|FullyQualifiedName~CarouselPreviewTests|FullyQualifiedName~HouseholdGroupTests"
+dotnet test backend/tests/Oggio.Tests -c Release --filter "FullyQualifiedName~RankingTests|FullyQualifiedName~TodayTests|FullyQualifiedName~DiscoveryTests|FullyQualifiedName~ForecastTests|FullyQualifiedName~TodayPlanTests|FullyQualifiedName~CarouselPreviewTests|FullyQualifiedName~HouseholdGroupTests|FullyQualifiedName~TodayPlanRuleTests|FullyQualifiedName~TodayPlansTests"
 ```
 
 - **L2-044** — Check the Toronto date when UTC has rolled over. Reject a 31-minute trip with a 30-minute limit, incompatible child ages, missed departures, stale listings and clashes during either travel leg or a plan buffer. Add a pick and confirm it survives its own reservation while a conflicting outing drops out. Check weekend candidates on their own dates and skip the two child restrictions only for sitter outings.
@@ -41,12 +41,12 @@ Log the run number, revision, browser, viewport, theme and results for all five 
 
 ## Results from 15 December 2026
 
-Chromium 160.0.8195.19 on Windows ran the production build at revision `dfebc471` with fictional listings and fixed clocks. Each run also used the Release backend checks above. The phone and desktop sizes were simulated.
+Chromium 160.0.8195.19 on Windows ran the production build at revision `ad9bbe1c` with fictional listings and fixed clocks. Each run also used the Release backend checks above. The phone and desktop sizes were simulated.
 
 | Run | Viewport and theme | Heading and card | Second pick | One and edge | Loading | Retry | Backend |
 |---|---|---|---|---|---|---|---|
-| 1 | 360 × 780, light | Pass | Pass | Pass | Pass | Pass | 90/90 |
-| 2 | 1280 × 900, dark | Pass | Pass | Pass | Pass | Pass | 90/90 |
+| 1 | 360 × 780, light | Pass | Pass | Pass | Pass | Pass | 103/103 |
+| 2 | 1280 × 900, dark | Pass | Pass | Pass | Pass | Pass | 103/103 |
 
 ## Earlier layout tested on 13 December 2026
 
