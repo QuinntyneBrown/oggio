@@ -50,6 +50,23 @@ public class SessionListTests
     }
 
     [Fact]
+    public async Task ABusyBrowserWritesItsLastUseAtMostEveryFiveMinutes()
+    {
+        await using var site = new AccountSite();
+        using var mac = await Device(site, Maya, Mac, "sign-up");
+        var signedIn = (await List(mac))[0].GetProperty("lastActiveAt").GetDateTimeOffset();
+        async Task<TimeSpan> After(int seconds)
+        {
+            site.Clock.Advance(TimeSpan.FromSeconds(seconds));
+            return (await List(mac))[0].GetProperty("lastActiveAt").GetDateTimeOffset() - signedIn;
+        }
+
+        Assert.Equal(TimeSpan.Zero, await After(299));
+        Assert.Equal(TimeSpan.FromMinutes(5), await After(1));
+        Assert.Equal(TimeSpan.FromMinutes(5), await After(299));
+    }
+
+    [Fact]
     public async Task SignedOutAndExpiredSessionsAreNotListed()
     {
         await using var site = new AccountSite();
