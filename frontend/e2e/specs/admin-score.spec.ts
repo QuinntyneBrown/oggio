@@ -3,6 +3,7 @@
 // Description: See each event's live score, find the ones waiting for review, and re-score one without losing the live number.
 import { expect, test } from '../fixtures/admin';
 import { score, unscored } from '../fixtures/admin-scores';
+import { appearances } from '../fixtures/reflow';
 
 test('lists each live score, marks overrides and held changes, and filters to review', async ({
   events,
@@ -185,8 +186,8 @@ test('has loading, failed and unavailable states', async ({ scorePage, api }) =>
   await scorePage.expectPath('/events');
 });
 
-for (const appearance of ['light', 'dark'] as const)
-  test(`places the card beside the breakdown from LG and reflows in ${appearance}`, async ({
+for (const appearance of appearances)
+  test(`places the card beside the breakdown from LG and reflows in ${appearance.name}`, async ({
     scorePage,
     api,
   }) => {
