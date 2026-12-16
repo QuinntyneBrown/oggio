@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-054, L2-252
+// Description: Calendar suggestions keep publisher content out of local prompts, validate output and discard cancelled results before registry review.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { availability, evidence, suggest, validateSuggestion } from './calendar-ai';
 import type { Preview } from './jobs-api';

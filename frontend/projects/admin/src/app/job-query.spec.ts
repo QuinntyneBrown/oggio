@@ -1,3 +1,6 @@
+// Acceptance Test
+// Traces to: L2-114, L2-058
+// Description: Read-only Sources queries filter calendar health and run history while preserving the rows behind each summary.
 import { describe, it, expect } from 'vitest';
 import { compileJobs, examples } from './job-query';
 
