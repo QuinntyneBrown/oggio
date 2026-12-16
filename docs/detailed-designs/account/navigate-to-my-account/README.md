@@ -25,14 +25,17 @@ The shell, guard and page share one read during normal navigation. A failed read
 
 When the account page becomes hidden or receives `pagehide`, it clears both the profile and household in memory. Earlier responses, including a late 401, cannot overwrite the next read. On visibility or `pageshow`, it checks once and restores the household after a successful read. A missing hint skips the request. If the visitor opened Google settings, the link takes focus again on return. A 401 clears the account and sends the browser to sign-in once, without revealing why. An independent household cookie remains available after the session ends. A successful [sign-out](../sign-out/README.md) clears in-memory account and household state and opens Welcome.
 
-Where `BroadcastChannel` is available, signing out sends `null` on the same-origin `oggio-account` channel. The message carries no identity or session data. A visible My Account window clears the old details at once and checks the current session. A hidden page checks when shown. Other app pages stay on their route, drop the old avatar and refresh any loaded household. This also covers a replacement sign-in before a hidden page returns.
+Two windows can open sign-in before either finishes. The second window can replace the first session without signing out. The account hint can stay set throughout. Where `BroadcastChannel` is available, a Google return with a session hint, acceptance of a pending sign-up and sign-out each send `null` on the same-origin `oggio-account` channel. The message carries no identity or session data. A visible My Account window clears the previous details and checks the current session immediately. A hidden page checks when shown. An already open sign-in page can still finish its own choice.
+
+The [household client](../../../../frontend/projects/api/src/lib/family-client.ts) and account client each mark requests with the current generation. Invalidating a session advances both generations, even when the first household read is still pending. A late profile or household response from an earlier session cannot overwrite the new state. This includes an old 401 and the household returned after opening or saving. The shell stays on the current route, drops the old avatar and refreshes the household when needed.
 
 | Visitor | Shell | `/account` |
 |---|---|---|
 | Household with no account | Four tabs, household line, no avatar | Sign-in, then back to `/account` |
 | Signed in, setup complete | Four tabs and the account entry | My Account |
 | Signed in, setup incomplete | No tabs, no entry | My Account, for sign-out |
-| Session ended while using the app | The entry disappears; nothing else moves | Sign-in once, then back |
+| Session replaced in another window | The new member’s avatar and household | The current member’s details only |
+| Session ended while using the app | The entry disappears without moving the tabs | Sign-in once, then back |
 
 The [My Account test plan](../../../test-plans/my-account.md#opening-and-restoring-my-account) maps the guard to L2-175. [Shell checks](../../../../frontend/e2e/specs/account-entry.spec.ts) exercise the avatar before and after setup.
 

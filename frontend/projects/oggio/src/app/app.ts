@@ -6,6 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { product, ACCOUNTS, FAMILY, OutingsClient } from '@oggio/api';
 import { keepTypingInView } from './keep-typing-in-view';
+import { googleArrival } from './auth/google-trip';
 
 @Component({
   imports: [RouterOutlet, AppShell, Header, Privacy],
@@ -50,7 +51,7 @@ export class App {
   private readonly document = inject(DOCUMENT);
   private refreshHousehold = false;
 
-  /** Check the hint on return. A sibling sign-out also retires the previous household. */
+  /** Check the hint on return. A sibling session change also retires the previous household. */
   protected resumeShell() {
     if (this.document.visibilityState !== 'visible' || this.path() === '/account') return;
     void this.accounts.identify().catch(() => this.unknown.set(true));
@@ -87,6 +88,11 @@ export class App {
   constructor() {
     inject(Title).setTitle(product);
     keepTypingInView();
+    if (
+      inject(googleArrival) &&
+      !['/sign-in', '/sign-up'].includes(this.document.location.pathname)
+    )
+      this.accounts.announceSignIn();
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof NavigationStart) this.accounts.clearFailedRead();
     });
@@ -94,10 +100,10 @@ export class App {
       // My Account handles its own redirect. Elsewhere the shell can stay on the current page.
       if (this.path() === '/account') return;
       this.accounts.invalidate();
-      if (this.api.state()) {
-        this.api.invalidate();
-        this.refreshHousehold = true;
-      }
+      this.refreshHousehold ||= !!this.api.state() || this.api.restoring;
+      this.api.invalidate();
+      // A different window cannot decide a pending Google choice for this tab.
+      if (this.path() === '/sign-in' || this.path() === '/sign-up') return;
       this.resumeShell();
     });
     // L2-180: one read per page load, and none for a browser that never signed in. Asking again

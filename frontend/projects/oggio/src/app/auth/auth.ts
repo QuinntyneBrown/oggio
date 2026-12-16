@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ACCOUNTS, homePick, returnAddress, type SignInMode } from '@oggio/api';
+import { ACCOUNTS, FAMILY, homePick, returnAddress, type SignInMode } from '@oggio/api';
 import { Alert, BrandMark, Button, Icon, PageHeading, SkipLink } from '@oggio/components';
 import { attempt, backFromGoogle, leaveForGoogle } from './google-trip';
 
@@ -51,6 +51,7 @@ const messages: Record<Problem, string> = {
 })
 export class AuthPage {
   private readonly accounts = inject(ACCOUNTS);
+  private readonly family = inject(FAMILY);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly injector = inject(Injector);
@@ -105,8 +106,6 @@ export class AuthPage {
       this.forget();
     });
     void this.read();
-    // Whatever Google answered, a return to this page ends the trip.
-    backFromGoogle();
     // L2-155: Back from Google with no answer loads this page again. That is a cancelled try.
     if (this.leftForGoogle() && !this.problem()) this.problem.set('cancelled');
     // L2-156: back from Google with a message, the button has the focus it had on leaving.
@@ -144,6 +143,7 @@ export class AuthPage {
     this.problem.set(null);
     try {
       const next = await this.accounts.accept(this.pendingVersion);
+      this.family.invalidate();
       if (!this.lifetime.destroyed) await this.router.navigateByUrl(next, { replaceUrl: true });
     } catch {
       if (this.lifetime.destroyed) return;
@@ -167,6 +167,7 @@ export class AuthPage {
   /** L2-155: a page the browser kept while Google was open comes back still waiting. */
   protected returned(event: PageTransitionEvent) {
     if (!event.persisted || this.busy() !== 'google') return;
+    backFromGoogle();
     this.leftForGoogle();
     this.busy.set(null);
     this.problem.set('cancelled');

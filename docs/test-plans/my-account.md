@@ -6,9 +6,13 @@ The [account page](../detailed-designs/account/view-my-account/README.md) and [r
 
 Run the API cases from the repository root with `dotnet test backend/tests/Oggio.Tests -c Release --filter "FullyQualifiedName~AccountDetailsTests|FullyQualifiedName~AccountSignInTests|FullyQualifiedName~AccountSessionTests|FullyQualifiedName~StaticTests"`. Run `node --test tools/csp.test.mjs` to check the image policy.
 
-From `frontend`, run `npm test` for the [account client](../../frontend/projects/api/src/lib/accounts-client.spec.ts), including late 200 and 401 responses after a session change. Against the family build run `npm run e2e -- account.spec.ts account-entry.spec.ts account-session.spec.ts account-reflow.spec.ts welcome-sign-in.spec.ts navigation.spec.ts rephrase.spec.ts`. The browser checks intercept Google image and account links locally.
+From `frontend`, run `npm test` for the [account client](../../frontend/projects/api/src/lib/accounts-client.spec.ts) and [household client](../../frontend/projects/api/src/lib/family-client.spec.ts). Cover late 200 and 401 responses after a session change, including a household read that finishes after a new household has loaded. Against the family build run `npm run e2e -- account.spec.ts account-entry.spec.ts account-session.spec.ts account-reflow.spec.ts welcome-sign-in.spec.ts navigation.spec.ts rephrase.spec.ts`. The browser checks intercept Google image and account links locally.
 
-With the Release API and family app built, run `npx playwright test -c e2e/live.config.ts family-profile` from `frontend`. The [live cases](../../frontend/e2e/live/family-profile.spec.ts) use the [family test host](../../frontend/e2e/live/FamilyBrowser.cs) on port 4786 and the [fictional Google provider](../../frontend/e2e/fixtures/family-sign-in.ts). The first case checks the real redirect, callback, session and profile with two isolated browsers. A separate client revokes one session without clearing the browser’s cookies. The test dispatches persisted page events to exercise the browser’s restoration path. In the second case, open My Account in two windows that share a session. Sign out in the second. It should go to Welcome. The first must clear the name and photo and return to sign-in without user navigation or a second trip to Google. The account request now returns 401 while the household remains accessible. The [session checks](../../frontend/e2e/specs/account-session.spec.ts) also open Plans after the browser signs out and back in. Only the new member’s avatar and account can open.
+With the Release API and family app built, run `npx playwright test -c e2e/live.config.ts family-profile` from `frontend`. The [live cases](../../frontend/e2e/live/family-profile.spec.ts) use the [family test host](../../frontend/e2e/live/FamilyBrowser.cs) on port 4786 and the [fictional Google provider](../../frontend/e2e/fixtures/family-sign-in.ts). Exercise three session changes.
+
+1. Follow a protected link in a separate browser. Revoke its session with another client, leaving the cookies in place. Dispatch persisted page events to exercise the browser’s restoration path. Check the redirect, callback, returned profile, 401 and surviving household.
+2. Open My Account in two windows that share a session. Sign out in the second. It goes to Welcome. The first clears the name and photo and returns to sign-in without user navigation or a second trip to Google. The account request returns 401 while the household remains accessible.
+3. Leave a sign-up page open in a second window. Complete Google sign-up in the first, then sign up as a different person in the second without signing out first. Both windows must show the second email. The original page must drop the previous member’s name and email.
 
 ## Google sign-in details
 
@@ -36,9 +40,15 @@ Use the [page](../../frontend/e2e/specs/account.spec.ts), [shell](../../frontend
 | L2-175.1 | Open an account link without a hint. Repeat with an ended session. | Without a hint there is no profile request. A stale hint allows one 401. Both go to `/sign-in?return=%2Faccount` without a profile or an explanation. |
 | L2-175.2 | Open My Account and both sign-in routes before and after setup. | My Account opens in either case. The sign-in routes go to the unfinished question or Today. |
 | L2-175.3 | Follow a protected link through Google. | The browser lands on `/account` with focus on the name heading, including before setup is complete. |
-| L2-175.4 | Restore a hidden or cached page after a session change. Also sign out in a second window while the first stays open. | Old details disappear. A replacement shows only the new profile. A missing hint skips the read. Late responses from an earlier session cannot replace or clear the current account. A 401 redirects once with no loop, leaving the household available and the other session intact. |
+| L2-175.4 | Restore a hidden or cached page. In a second window, sign out or replace the session through Google or a pending sign-up choice. | Old details disappear. A replacement shows only the new profile. A missing hint skips the read. Late responses cannot replace or clear the current profile or household. A 401 redirects once with no loop, leaving the household available and the other session intact. |
 | L2-175.5 | Open `/account/` and `/account/anything`. | Both resolve to `/account`. |
 | L2-175.6 | Open `/unknown` in the [navigation cases](../../frontend/e2e/specs/navigation.spec.ts). | The existing route fallback opens Today for a finished household. |
+
+The [session checks](../../frontend/e2e/specs/account-session.spec.ts) also cover overlapping requests.
+
+- Complete a Google return or accept the pending choice in another window. Verify the open account refreshes once, drops the old email and leaves the pending choice undisturbed until acceptance.
+- Delay a household read, restore a different household, then allow the earlier reply through. Confirm the new household name remains in the shell and on Household. Repeat with sign-out elsewhere during the first Plans read. The [household client checks](../../frontend/projects/api/src/lib/family-client.spec.ts) also cover late replies to open and save.
+- Switch tabs while a sign-out is pending and return a 503. Only the current profile should reappear with a retry message. If a concurrent profile read returned 401, check that the browser goes to sign-in once.
 
 ## Private account response
 

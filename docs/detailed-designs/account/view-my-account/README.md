@@ -87,6 +87,6 @@ The guard and page share the read. The photo can arrive after the header without
 
 ### Behaviour — A failed load and its recovery
 
-Restoring a hidden page or receiving a sign-out message from another window checks the session before showing details. A failed read offers Try again and Sign out. A 401 leaves the page once.
+A restored page checks the session again. Another window can also trigger this check by signing in with Google, accepting a pending choice or signing out. Only responses for the current session can update the name, photo and household. If a sign-out fails after a tab switch, the page rechecks the current account. A concurrent 401 takes the visitor to sign-in once. Other read failures offer Try again and Sign out.
 
 ![Behaviour — A failed load and its recovery — View My Account](diagrams/sequence-a-failed-load-and-its-recovery.png)

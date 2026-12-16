@@ -28,8 +28,10 @@ export type SignInMode = 'sign-up' | 'sign-in';
 export interface Accounts {
   /** `undefined` until it is known, `null` for a browser that is not signed in. */
   readonly account: Signal<Account | null | undefined>;
-  /** A sibling window signed out. Recheck the current session before showing a profile. */
+  /** A sibling window signed in or out. Check the current session before showing a profile. */
   readonly sessionChanges: Observable<unknown>;
+  /** A successful Google return or acceptance can change the session in other windows. */
+  announceSignIn(): void;
   /**
    * Who is signed in, read at most once per page load (L2-180). A browser that never signed in
    * asks nothing. `again` repeats the read after a failure.

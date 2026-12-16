@@ -16,7 +16,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { ACCOUNTS, FAMILY } from '@oggio/api';
 import { AccountAvatar, Alert, Button, Icon, PageHeading, Skeleton } from '@oggio/components';
-import { backFromGoogle } from '../auth/google-trip';
+import { googleArrival } from '../auth/google-trip';
 
 /** L2-169: the one place a signed-in family sees its account and signs out of it. */
 @Component({
@@ -81,7 +81,7 @@ export class AccountPage {
     });
     // L2-175: signing in from this page's redirect loads it anew. The heading then takes the
     // focus that arriving from another page of the app gives it.
-    if (backFromGoogle()) {
+    if (inject(googleArrival) && !this.router.currentNavigation()?.previousNavigation) {
       const arrival = effect(() => {
         const heading = this.heading()?.nativeElement;
         if (!heading) return;
@@ -93,7 +93,7 @@ export class AccountPage {
 
   /** An inactive tab or cached page may be restored after the browser changed accounts. */
   protected pause() {
-    if (this.paused || this.signingOut()) return;
+    if (this.paused) return;
     this.paused = true;
     this.request++;
     this.restoreManage = this.document.activeElement === this.manage()?.nativeElement;
@@ -103,7 +103,7 @@ export class AccountPage {
 
   protected visibility() {
     if (this.document.visibilityState === 'hidden') return this.pause();
-    if (!this.paused) return;
+    if (!this.paused || this.signingOut()) return;
     this.paused = false;
     void this.read(false, true);
   }
@@ -143,8 +143,12 @@ export class AccountPage {
       // Welcome says so once. Back from there meets the guard, never a kept copy of this page.
       await this.router.navigate(['/'], { info: 'signed-out' });
     } catch {
+      if (this.lifetime.destroyed) return;
       this.signOutFailed.set(true);
       this.signingOut.set(false);
+      // A sibling change or an in-flight 401 can retire the account while sign-out waits.
+      if (this.paused) this.visibility();
+      else if (!this.account() && !this.failed()) await this.read(false, true);
     }
   }
 

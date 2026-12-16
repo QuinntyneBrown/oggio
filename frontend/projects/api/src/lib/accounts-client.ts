@@ -52,6 +52,10 @@ export class AccountsClient implements Accounts {
     return this.document.cookie.split('; ').includes(hint + '=1');
   }
 
+  announceSignIn() {
+    if (this.hinted()) this.channel?.postMessage(null);
+  }
+
   signInState() {
     return firstValueFrom(this.http.get<SignInState>('/api/auth/state'));
   }
@@ -70,6 +74,7 @@ export class AccountsClient implements Accounts {
     );
     // The server has just signed this browser in.
     this.invalidate();
+    this.announceSignIn();
     return next;
   }
 

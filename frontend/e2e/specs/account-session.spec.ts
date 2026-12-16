@@ -1,14 +1,22 @@
 // Acceptance Test
-// Traces to: L2-170, L2-175, L2-176, L2-181
+// Traces to: L2-157, L2-170, L2-171, L2-175, L2-176, L2-180, L2-181
 // Description: On return to a shared browser, verify the session before showing a profile or photo again.
-import type { BrowserContext } from '@playwright/test';
+import type { BrowserContext, Route } from '@playwright/test';
 import { maya, signedIn } from '../fixtures/account';
 import { household } from '../fixtures/household';
 import { expect, test } from '../fixtures/pages';
 import { AccountPage } from '../pages/account';
+import { SignInPage } from '../pages/sign-in';
 
 const photo = 'https://lh3.googleusercontent.com/a/maya';
 const first = { ...maya, pictureUrl: photo };
+const robin = { ...maya, name: 'Robin Chen', email: 'robin@example.com' };
+
+function holdResponse() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((finish) => (resolve = finish));
+  return { promise, resolve };
+}
 
 async function signOutElsewhere(context: BrowserContext) {
   const other = await context.newPage();
@@ -243,4 +251,187 @@ test('the guard, account page and shell share a failed read until an explicit re
   await account.tryAgain.press('Enter');
   await expect(account.email).toHaveText(maya.email);
   expect(reads).toBe(2);
+});
+
+for (const method of ['Google return', 'pending acceptance']) {
+  test(
+    'a second sign-in by ' + method + ' refreshes an already open profile',
+    async ({ page, context, account }) => {
+      const other = await context.newPage();
+      const a = new SignInPage(page);
+      const b = new SignInPage(other);
+      const pending = method === 'pending acceptance';
+      let member = maya;
+      let reads = 0;
+      const change = async (route: Route) => {
+        member = robin;
+        await route.fulfill({ json: pending ? { next: '/plans' } : { url: '/plans' } });
+      };
+      await page.route('**/api/account', (route) => {
+        reads++;
+        return route.fulfill({ json: member });
+      });
+      await other.route('**/api/account', (route) => route.fulfill({ json: member }));
+      await other.route('**/api/household', (route) => route.fulfill({ json: household(true) }));
+      await other.route('**/api/commitments', (route) => route.fulfill({ json: [] }));
+      await other.route('**/api/auth/pending/accept', change);
+      await a.serve({
+        start: async (route) => {
+          await page.evaluate(() => {
+            document.cookie = '__Host-oggio-account=1; Path=/; Secure; SameSite=Lax';
+          });
+          await route.fulfill({ json: { url: '/account' } });
+        },
+      });
+      await b.serve({ pendingEmail: pending ? robin.email : null, start: change });
+      await a.open();
+      await b.open('sign-in', pending ? '?state=no-account' : '');
+      const finish = pending ? b.accept : b.google;
+      await expect(finish).toBeVisible();
+      await a.google.press('Enter');
+      await expect(account.title).toHaveText(maya.name);
+      await expect(finish).toBeVisible();
+      await finish.press('Enter');
+      await expect(other).toHaveURL('/plans');
+      await expect(account.email).toHaveText(robin.email);
+      await expect(account.main).not.toContainText(maya.email);
+      expect(b.discards).toBe(0);
+      expect(reads).toBe(2);
+      await other.close();
+    },
+  );
+}
+
+test('a late household on restored My Account never replaces the newer household', async ({
+  page,
+  account,
+}) => {
+  await signedIn(page);
+  const blocked = holdResponse();
+  let reads = 0;
+  await page.route('**/api/household', async (route) => {
+    const read = ++reads;
+    if (read === 2) await blocked.promise;
+    await route.fulfill({ json: household(read === 3) });
+  });
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await account.open();
+  await expect(account.nav.rail).toContainText('Maya’s household');
+  await account.visibility('hidden');
+  await account.visibility('visible');
+  await expect.poll(() => reads).toBe(2);
+  await account.visibility('hidden');
+  await account.visibility('visible');
+  await expect(account.nav.rail).toContainText('Anastasia-Marguerite’s household');
+  const late = page.waitForResponse('**/api/household');
+  blocked.resolve();
+  await (await late).finished();
+  await account.nav.tab('Household').click();
+  await expect(page).toHaveURL('/household');
+  await expect(account.nav.rail).toContainText('Anastasia-Marguerite’s household');
+  await expect(account.main).not.toContainText('Maya');
+});
+
+test('sign-out elsewhere retires a household still loading on the first visit to Plans', async ({
+  page,
+  context,
+  plans,
+}) => {
+  await signedIn(page);
+  const blocked = holdResponse();
+  let reads = 0;
+  await page.route('**/api/commitments', (route) => route.fulfill({ json: [] }));
+  await page.route('**/api/household', async (route) => {
+    const read = ++reads;
+    if (read === 1) await blocked.promise;
+    await route.fulfill({ json: household(read > 1) });
+  });
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await page.goto('/plans', { waitUntil: 'domcontentloaded' });
+  await expect.poll(() => reads).toBe(1);
+  await signOutElsewhere(context);
+  blocked.resolve();
+  await expect(plans.nav.rail).toContainText('Anastasia-Marguerite’s household');
+  await expect(plans.accountEntry).toHaveCount(0);
+  expect(reads).toBe(2);
+});
+
+test('a failed sign-out after switching tabs restores only the current profile', async ({
+  page,
+  account,
+}) => {
+  let reads = 0;
+  await signedIn(page, maya, (route) => route.fulfill({ json: ++reads === 1 ? maya : robin }));
+  const blocked = holdResponse();
+  await page.route('**/api/auth/sign-out', async (route) => {
+    await blocked.promise;
+    await route.fulfill({ status: 503, json: {} });
+  });
+  await account.open();
+  await expect(account.title).toHaveText(maya.name);
+  await account.signOut.click();
+  await expect(account.signOut).toBeDisabled();
+  await account.visibility('hidden');
+  await account.visibility('visible');
+  blocked.resolve();
+  await expect(account.alert).toHaveText('Couldn’t sign you out. Please try again.');
+  await expect(account.title).toHaveText(robin.name);
+  await expect(account.signOut).toBeEnabled();
+  expect(reads).toBe(2);
+});
+
+test('a 401 during a failed sign-out leaves My Account for sign-in once', async ({
+  page,
+  account,
+}) => {
+  let reads = 0;
+  const reading = holdResponse();
+  const leaving = holdResponse();
+  await signedIn(page, maya, async (route) => {
+    if (++reads === 1) return route.fulfill({ json: maya });
+    await reading.promise;
+    await route.fulfill({ status: 401, json: {} });
+  });
+  await page.route('**/api/auth/sign-out', async (route) => {
+    await leaving.promise;
+    await route.fulfill({ status: 503, json: {} });
+  });
+  await account.open();
+  await expect(account.title).toHaveText(maya.name);
+  await account.visibility('hidden');
+  await account.visibility('visible');
+  await expect.poll(() => reads).toBe(2);
+  await account.signOut.click();
+  await expect(account.signOut).toBeDisabled();
+  reading.resolve();
+  await expect
+    .poll(() => page.evaluate(() => document.cookie))
+    .not.toContain('__Host-oggio-account');
+  leaving.resolve();
+  await expect(page).toHaveURL('/sign-in?return=%2Faccount');
+  await expect(account.title).toHaveText('Welcome back');
+  expect(reads).toBe(2);
+});
+
+test('an anonymous browser denying session storage can still use the app and start Google', async ({
+  page,
+  plans,
+}) => {
+  const signIn = new SignInPage(page);
+  await signIn.serve();
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'sessionStorage', {
+      get() {
+        throw new DOMException('Storage disabled', 'SecurityError');
+      },
+    });
+  });
+  await page.route('**/api/commitments', (route) => route.fulfill({ json: [] }));
+  await plans.open();
+  await expect(plans.headline).toBeVisible();
+  await expect(plans.accountEntry).toHaveCount(0);
+  await page.goto('/account');
+  await expect(page).toHaveURL('/sign-in?return=%2Faccount');
+  await signIn.google.press('Enter');
+  await expect(page).toHaveURL('/sign-in?state=cancelled');
 });

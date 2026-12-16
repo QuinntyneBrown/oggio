@@ -231,7 +231,7 @@ The seven journeys total **23 estimated days** for code, tests and browser check
 
 [My Account](../frontend/e2e/specs/account.spec.ts) shows the Google name, email and account creation date. If Google supplies no name, the heading uses the part of the email before “@”. **Manage on Google** opens a new tab. The [avatar](../frontend/e2e/specs/account-entry.spec.ts) and header keep the uppercase initial if a photo is missing, fails or takes more than three seconds. The photo loads without a referrer.
 
-The [protected link](../frontend/e2e/live/family-profile.spec.ts) works even before setup is complete. Sign in and return to the name heading. A [restored tab](../frontend/e2e/specs/account-session.spec.ts) clears the old profile before checking the session again. If the session has ended, the browser goes to sign-in once. Signing out opens Welcome and tells other open windows to clear the old profile. The [test plan](test-plans/my-account.md) maps these checks to the requirements.
+The [protected link](../frontend/e2e/live/family-profile.spec.ts) works even before setup is complete. Sign in and return to the name heading. A [restored tab](../frontend/e2e/specs/account-session.spec.ts) clears the old profile before checking the session again. If the session has ended, the browser goes to sign-in once. If another window signs in as a different person, the open account switches to that person. Late replies cannot bring back the earlier photo or household. Signing out opens Welcome and tells other open windows to clear the old profile. The [test plan](test-plans/my-account.md) maps these checks to the requirements.
 
 The six journeys total **12.5 estimated days** for code, tests and browser checks.
 

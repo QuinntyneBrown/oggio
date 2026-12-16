@@ -97,3 +97,23 @@ test('signing out in another window clears an open account without waiting for n
   expect((await context.request.get('/api/account')).status()).toBe(401);
   expect((await context.request.get('/api/household')).status()).toBe(200);
 });
+
+test('a second Google return replaces the account in every visible window', async ({
+  page,
+  account,
+  context,
+}) => {
+  // Both windows open the sign-up page while signed out. The second can finish after the first.
+  const sibling = await context.newPage();
+  const form = new SignInPage(sibling);
+  const trips = await answerGoogle(sibling, 'forest');
+  await form.open('sign-up', '?return=%2Faccount');
+  await expect(form.google).toBeEnabled();
+  await signInFamily(page, 'meadow', 'sign-up', '/account');
+  await expect(account.email).toHaveText('meadow@example.org');
+  await form.google.click();
+  await expect(new AccountPage(sibling).email).toHaveText('forest@example.org');
+  await expect(account.email).toHaveText('forest@example.org');
+  await expect(account.main).not.toContainText('meadow');
+  expect(trips()).toBe(1);
+});
