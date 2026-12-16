@@ -1,9 +1,10 @@
 // Acceptance Test
-// Traces to: L2-104
-// Description: Verify every model change has a migration and SQL Server accepts the migrations twice.
-// Traces to: L2-104
+// Traces to: L2-104, L2-171, L2-188
+// Description: Verify migration coverage, additive push storage and repeatable SQL Server migrations.
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Oggio.Infrastructure;
 
@@ -11,6 +12,22 @@ namespace Oggio.Tests;
 
 public class MigrationTests
 {
+    [Fact]
+    public void PushSubscriptionsAreAnAdditiveSqlServerMigration()
+    {
+        // Script generation checks the SQL Server branch without connecting to a database.
+        using var services = Services("Server=localhost;Database=OggioScript;Integrated Security=True");
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
+        var script = db.GetService<IMigrator>().GenerateScript("EventScores", "PushSubscriptions",
+            MigrationsSqlGenerationOptions.Idempotent);
+        Assert.Contains("CREATE TABLE [PushSubscriptions]", script);
+        Assert.Contains("FOREIGN KEY ([SessionId]) REFERENCES [AccountSessions] ([Id]) ON DELETE CASCADE", script);
+        Assert.Contains("[Endpoint] nvarchar(512)", script);
+        Assert.DoesNotContain("DROP TABLE", script);
+        Assert.DoesNotContain("ALTER TABLE", script);
+    }
+
     [Fact]
     public void EveryModelChangeHasAMigration()
     {

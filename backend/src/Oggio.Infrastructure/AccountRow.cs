@@ -28,6 +28,18 @@ public sealed class AccountSessionRow
     public string? EndReason { get; set; }
 }
 
+// L2-171, L2-188: the session owns the subscription. The endpoint is case-sensitive even
+// on a database whose default collation is not, so use its SHA-256 as the unique key.
+public sealed class PushSubscriptionRow
+{
+    public required string Id { get; set; }
+    public required string SessionId { get; set; }
+    public required string Endpoint { get; set; }
+    public required string P256Dh { get; set; }
+    public required string Auth { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
 // L2-161: one sign-in attempt, used once. The id is the SHA-256 of its state.
 public sealed class AuthAttemptRow
 {

@@ -10,32 +10,50 @@ skinparam class {
   BackgroundColor #F9FAFB
 }
 title Class structure — Sign out
-class AccountPage {
-  #signOut: "ready" | "busy" | "failed"
-  +signOut(): Promise<void>
+package "Family web app" {
+  class AccountPage {
+    #signingOut: WritableSignal<boolean>
+    #signOutFailed: WritableSignal<boolean>
+    #signOut(): Promise<void>
+    +canLeave(): boolean
+  }
+  class AccountsClient {
+    +signOut(): Promise<void>
+    -forget(): Promise<void>
+  }
+  class "account-storage" as storage <<module>> {
+    +clearAccountData(view, photo): Promise<void>
+  }
 }
-class AuthApi {
-  +signOut(): Promise<void>
+package "Oggio API" {
+  class AuthController {
+    +SignOut(token): Task<IActionResult>
+  }
+  class AccountStore {
+    +End(session, reason, token): Task<bool>
+    +SavePush(session, endpoint, p256Dh, auth, token): Task<bool>
+    +ActivePush(account, token): Task<IReadOnlyList<PushSubscriptionRow>>
+  }
+  class AccountSessionRow {
+    +Id: string
+    +AccountId: Guid
+    +EndedAt: DateTimeOffset?
+    +EndReason: string?
+  }
+  class PushSubscriptionRow {
+    +Id: string
+    +SessionId: string
+    +Endpoint: string
+    +P256Dh: string
+    +Auth: string
+    +CreatedAt: DateTimeOffset
+  }
 }
-class ClientAccountCleaner {
-  +clear(): Promise<void>
-}
-class AuthController {
-  +SignOut(): IActionResult
-}
-class SessionService {
-  +Revoke(sessionHash): Task<void>
-  +ClearCookie(response): void
-}
-class Session {
-  +TokenHash: byte[]
-  +AccountId: Guid
-  +ExpiresAt: DateTimeOffset
-  +EndedAt: DateTimeOffset?
-}
-AccountPage --> AuthApi
-AccountPage --> ClientAccountCleaner
-AuthApi ..> AuthController : POST
-AuthController --> SessionService
-SessionService --> Session : sets EndedAt
+AccountPage --> AccountsClient
+AccountsClient --> storage : clears browser data
+AccountsClient ..> AuthController : POST /api/auth/sign-out
+AuthController --> AccountStore : presents session hash
+AccountStore --> AccountSessionRow : marks ended
+AccountStore --> PushSubscriptionRow : removes by SessionId
+AccountSessionRow "1" -- "0..*" PushSubscriptionRow : owns
 @enduml

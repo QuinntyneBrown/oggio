@@ -13,20 +13,40 @@ skinparam rectangle {
 actor "Family member" as u
 box "Frontend — Family web app" #E0F2FE
   participant "AccountPage" as p
+  participant "AccountsClient" as k
 end box
 box "Backend — Oggio API" #D1FADF
   participant "AuthController" as c
+  participant "AccountStore" as s
 end box
 u -> p : Sign out
-p -> c : POST /api/auth/sign-out
-alt No answer in 10 seconds or a network failure
-  p --> u : Stay on My Account; alert "Couldn’t sign you out. Please try again."; button ready (L2-171)
-  u -> p : Sign out again
-  p -> c : POST /api/auth/sign-out
-else Session already ended
-  c --> p : 204 and the cookie is cleared again (L2-172)
-  p --> u : Go to / as for any sign-out
-else Cross-site request
-  c --> p : 403 and nothing changes
+p -> k : signOut()
+k -> c : POST /api/auth/sign-out
+alt Missing, unknown, expired or revoked session
+  c --> k : 204 and expired cookies
+  k --> p : Clear account data
+  p --> u : Welcome once
+else Subscription cleanup fails
+  c -> s : End the current session
+  s -> s : Revoke despite cleanup failure
+  s --> c : No remaining access
+  c --> k : 204 and expired cookies
+  k --> p : Clear account data
+  p --> u : Welcome once
+  note over c,s : A repeated request can retry cleanup.\nAn ended session cannot receive pushes.
+else Session update fails
+  c -> s : End the current session
+  s -> s : Roll back subscription cleanup
+  s --> c : Failure
+  c --> k : 500, no cookie change
+  k --> p : Failure
+  p --> u : Alert and ready button
+else No response within ten seconds or network error
+  k --> p : Failure
+  p --> u : Couldn’t sign you out. Please try again.
+else Rate limit exceeded
+  c --> k : 429 with Retry-After
+  k --> p : Failure
+  p --> u : Alert and ready button
 end
 @enduml

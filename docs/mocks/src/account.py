@@ -21,7 +21,7 @@ GOOGLE_G = None  # taken from auth.py so the G is one image
 
 def register(g):
     screen, add, icon, P, note = g["screen"], g["add"], g["icon"], g["P"], g["note"]
-    app, ACCOUNT, status, page_error = g["app"], g["ACCOUNT"], g["status"], g["page_error"]
+    app, ACCOUNT, page_error = g["app"], g["ACCOUNT"], g["page_error"]
     account_avatar, account_entry, account_link = g["account_avatar"], g["account_entry"], g["account_link"]
     mark, wordmark, welcome, N = g["mark"], g["wordmark"], g["welcome"], g["N"]
     PICK, DINO, WEEK, CONF, confidence = g["PICK_STORY"], g["PICK_DINO"], g["WEEK"], g["CONF_LABEL"], g["confidence"]
@@ -151,9 +151,12 @@ def register(g):
 
     def signout(state="ready"):
         if state == "busy":
-            btn = f'<button class="btn btn--secondary btn--lg" type="button" aria-busy="true" disabled>{icon("loader", "icon spin")}Signing out…</button><p class="visually-hidden" role="status">Signing out</p>'
+            btn = f'<button class="btn btn--secondary btn--lg" type="button" aria-busy="true" aria-disabled="true">{icon("loader", "icon spin")}<span class="account__dots" aria-hidden="true">…</span>Signing out…</button><p class="visually-hidden" role="status">Signing out</p>'
         else:
             btn = f'<button class="btn btn--secondary btn--lg" type="button" data-mock-href="{P("welcome", "signed-out")}">{icon("log-out")}Sign out</button>'
+        if state == "failed":
+            btn = (f'<div class="alert alert--danger" role="alert">{icon("alert-circle")}'
+                   '<div class="alert__body"><p>Couldn’t sign you out. Please try again.</p></div></div>\n            ' + btn)
         return f'''<section class="account__signout" aria-labelledby="acc-signout">
             <h2 class="settings__title" id="acc-signout">Sign out</h2>
             <p class="settings__text">Your household stays saved. Sign back in with Google any time.</p>
@@ -208,8 +211,8 @@ def register(g):
         app("account", body()), NOTE)
     add("account", "with-photo", "The same page when Google gave a photo: the photo replaces the initial in the header and in the shell's avatar.",
         app("account", body(photo=True), photo=True))
-    add("account", "loading", "Skeleton header and rows while the account loads; Sign out stays ready.",
-        app("account", body(loading=True, extra=status("Loading your account…"))))
+    add("account", "loading", "After 200 ms the header and rows show placeholders. Sign out stays ready.",
+        app("account", body(loading=True, extra='<p class="visually-hidden" role="status">Loading your account…</p>')))
     add("account", "error", "The account could not be loaded: one alert with Try again, and Sign out so a family is never stuck.",
         app("account", f'''      <div class="page">
         <h1 class="page-title" tabindex="-1">My account</h1>
@@ -217,10 +220,10 @@ def register(g):
                     f'<button class="btn btn--primary" type="button" data-mock-href="{P("account", "loading")}">{icon("refresh")}Try again</button>'
                     f'<button class="btn btn--secondary" type="button" data-mock-href="{P("welcome", "signed-out")}">{icon("log-out")}Sign out</button>')}
       </div>'''))
-    add("account", "signing-out", "Sign out was activated: the button is busy and disabled and reads Signing out….",
+    add("account", "signing-out", "The focused button shows a spinner and “Signing out…” and ignores repeated activation.",
         app("account", body(so="busy")))
     add("account", "sign-out-failed", "Sign out did not finish: the page stays, the button is ready and a message says so.",
-        app("account", body()) + toast_region(toast("danger", "Couldn’t sign you out. Please try again."), alert=True))
+        app("account", body(so="failed")))
 
     # ---- Your morning pick (L2-182 to L2-196) -------------------------------------------------------------------
     add("account", "email-off", "The morning email is off: the hint says what happens instead and the time select goes away.",

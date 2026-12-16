@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 149 of 246 requirements implemented (61%).** The [L2 register](specs/L2.md) lists **65 gaps** and **32 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 150 of 246 requirements implemented (61%).** The [L2 register](specs/L2.md) lists **65 gaps** and **31 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -10,7 +10,7 @@
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 2/15 | 0 | 13 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 1/17 | 5 | 11 | 0 |
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 14/17 | 3 | 0 | 0 |
-| [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 7/13 | 6 | 0 | 0 |
+| [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 8/13 | 5 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 0/15 | 0 | 15 | 0 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 0/13 | 2 | 11 | 0 |
 | [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 0/14 | 2 | 12 | 0 |
@@ -227,7 +227,7 @@ The seven journeys total **23 estimated days** for code, tests and browser check
 
 ## My Account and the avatar
 
-**7 of 13 implemented (54%).** Open [My Account](mocks/pages/account/default.html) to check the connected Google account or sign out. [Notifications](#email-and-notifications), [devices](#devices-and-remote-sign-out) and [your data](#data-export-and-account-deletion) are planned.
+**8 of 13 implemented (62%).** Open [My Account](mocks/pages/account/default.html) to check the connected Google account or sign out. [Notifications](#email-and-notifications), [devices](#devices-and-remote-sign-out) and [your data](#data-export-and-account-deletion) are planned.
 
 [My Account](../frontend/e2e/specs/account.spec.ts) shows the Google name, email and account creation date. If Google supplies no name, the heading uses the part of the email before “@”. **Manage on Google** opens a new tab. The [avatar](../frontend/e2e/specs/account-entry.spec.ts) and header keep the uppercase initial if a photo is missing, fails or takes more than three seconds. The photo loads without a referrer.
 
@@ -241,7 +241,7 @@ The six journeys total **12.5 estimated days** for code, tests and browser check
 | [See your Google photo](detailed-designs/account/view-my-account/README.md#description) | Find your Google photo on the avatar. If there is none or it doesn’t load within three seconds, see the first letter of your name. | `L2-181` | 100% | 1.5 |
 | [Reach My Account from any screen](detailed-designs/account/navigate-to-my-account/README.md) | After setup, use the avatar at the right of the [header](mocks/pages/today/signed-in.html) at every width, after the date on Today. The four tabs stay the same. Anonymous households see no avatar. During setup signed-in visitors can still open `/account` directly. | `L2-173`, `L2-174` | 50% | 2.5 |
 | [Open My Account from a link](detailed-designs/account/navigate-to-my-account/README.md#description) | Open `/account` while signed out, sign in, and land back on My Account. | `L2-175` | 100% | 1 |
-| [Sign out](detailed-designs/account/sign-out/README.md) | Choose **Sign out**, see **Signing out…**, and land on Welcome with “You’re signed out. Your household is saved for next time.” If it fails, read “Couldn’t sign you out. Please try again.” The old session stops working at once. | `L2-171`, `L2-172` | 50% | 2 |
+| [Sign out](detailed-designs/account/sign-out/README.md) | Choose **Sign out** from the profile or error page, see **Signing out…**, and land on Welcome with “You’re signed out. Your household is saved for next time.” On success, the old session stops working at once. On failure, read “Couldn’t sign you out. Please try again.” | `L2-171`, `L2-172` | 100% | 2 |
 | [Use My Account on any device](detailed-designs/account/view-my-account/README.md#requirements) | Read the page from a 320 px phone to a wide desktop, by keyboard and screen reader, and meet the speed budgets on a phone. | `L2-178`, `L2-179`, `L2-180` | 0% | 2.5 |
 
 ### What supports My Account
@@ -250,7 +250,9 @@ The six journeys total **12.5 estimated days** for code, tests and browser check
 - Registering an account removes pending choices for the same Google identity. The photo address lives on the account row and disappears with it. The [storage test](test-plans/my-account.md#photo-privacy-and-fallback) deletes rows in SQLite. The account deletion flow is still planned.
 - My Account is measured at each breakpoint, by keyboard and for 44 px targets ([checks](../frontend/e2e/specs/account.spec.ts)).
 - The design system documents the [account avatar](design-system/components/account-avatar.html), [top navigation](detailed-designs/experience/navigate-with-the-top-bar/README.md), [account header](design-system/components/account-header.html) and [settings section](design-system/components/settings-section.html), and updates the [app shell](design-system/components/app-shell.html).
-- Signing out keeps the browser’s household cookie, so the household opens again on this browser (`L2-171`).
+- [Sign out](test-plans/my-account.md#signing-out-of-this-browser) ends this session, clears account data and leaves the household cookie and plan drafts in place. Other signed-in browsers keep working. The [live check](../frontend/e2e/live/family-sign-out.spec.ts) also covers Back after sign-out and returning to setup.
+- A [profile retry](test-plans/my-account.md#loading-and-retrying-a-profile) shows placeholders only after 200 ms. If the profile cannot load, Try again and Sign out remain available.
+- The API retires [push subscriptions for this session](test-plans/my-account.md#shared-device-subscriptions). Browser registration, delivery and a real two-device notification check still belong to [notifications](#email-and-notifications).
 
 ## Email and notifications
 

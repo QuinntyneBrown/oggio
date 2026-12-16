@@ -69,6 +69,8 @@ Do this in order, because each step depends on the one before:
 2. Apply the grants with `./infra/setup.ps1 -PermissionsOnly`.
 3. Set the two settings, then move traffic to the new revision, as for the admin settings.
 
+For an existing installation, apply the [API grants](../infra/permissions.sql) again with `./infra/setup.ps1 -PermissionsOnly` after the [push subscription migration](../backend/src/Oggio.Infrastructure/Migrations/20261216102932_PushSubscriptions.cs). The API identity needs SELECT, INSERT, UPDATE and DELETE on `dbo.PushSubscriptions` for session cleanup and subscription storage. This migration enables storage only. Browser registration and delivery remain planned.
+
 Verify that `https://oggio.ca/api/auth/state` answers `"configured":true`, that `/sign-in` leaves for Google and returns signed in, and that `https://admin.oggio.ca/api/auth/state` returns 404. Later runs of `setup.ps1` keep these settings.
 
 The API image sets `Accounts__CityDatabase=/app/cities`. The [Docker build](../Dockerfile)

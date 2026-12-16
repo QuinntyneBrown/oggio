@@ -26,6 +26,10 @@ participant "Google image host" as host
 u -> g : Open /account with a session
 g -> s : identify()
 s -> m : GET /api/account
+opt Direct identity check still pending after 200 ms
+  g --> u : Loading… with generic spinner
+  note over g,p : No profile, sign-out button or household read before authorization.
+end
 m -> db : Resume the hashed session
 db --> m : SignedIn
 m -> c : Get()
