@@ -55,6 +55,11 @@ public sealed class AccountSessionTests
         Assert.DoesNotContain(attributes, attribute => attribute.StartsWith("domain", StringComparison.Ordinal));
         // The attempt's cookie has done its work.
         Assert.Contains("max-age=0", Cookie(response, "__Host-oggio-auth")!, StringComparison.OrdinalIgnoreCase);
+        // L2-180: a second cookie only tells the app's scripts to ask who is signed in. It holds no secret.
+        var hint = Cookie(response, "__Host-oggio-account")!.ToLowerInvariant().Split(';').Select(part => part.Trim()).ToArray();
+        Assert.Equal("__host-oggio-account=1", hint[0]);
+        foreach (var attribute in new[] { "secure", "samesite=lax", "path=/", "max-age=2592000" }) Assert.Contains(attribute, hint);
+        Assert.DoesNotContain("httponly", hint);
         await using var db = site.Database();
         var session = await db.AccountSessions.SingleAsync();
         Assert.Equal(Hash(Value(cookie)), session.Id);
@@ -159,6 +164,7 @@ public sealed class AccountSessionTests
             using var used = await browser.GetAsync("/api/account");
             Assert.Equal(HttpStatusCode.OK, used.StatusCode);
             Assert.Contains("max-age=2592000", Cookie(used, "__Host-oggio-session")!, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("max-age=2592000", Cookie(used, "__Host-oggio-account")!, StringComparison.OrdinalIgnoreCase);
         }
         // 90 days after sign-in the visitor signs in again, however recently the session was used.
         site.Clock.Advance(TimeSpan.FromDays(3));
@@ -332,6 +338,8 @@ public sealed class AccountSessionTests
         var cleared = Cookie(response, "__Host-oggio-session")!.ToLowerInvariant().Split(';').Select(part => part.Trim()).ToArray();
         Assert.Equal("__host-oggio-session=", cleared[0]);
         foreach (var attribute in CookieAttributes.Append("max-age=0")) Assert.Contains(attribute, cleared);
+        Assert.StartsWith("__Host-oggio-account=; ", Cookie(response, "__Host-oggio-account"), StringComparison.Ordinal);
+        Assert.Contains("max-age=0", Cookie(response, "__Host-oggio-account")!, StringComparison.OrdinalIgnoreCase);
         // A copy of the cookie stops working at once.
         using var copy = site.CreateClient(new() { BaseAddress = new Uri(AccountSite.Origin), HandleCookies = false });
         copy.DefaultRequestHeaders.Add("Cookie", "__Host-oggio-session=" + session);
