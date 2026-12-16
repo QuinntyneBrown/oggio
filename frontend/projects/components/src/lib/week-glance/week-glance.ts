@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { weekdays } from '../plan-form/plan-form';
+import { weekdays } from '../plan-form/weekdays';
 
 export interface WeekPlan {
   day: string;

@@ -41,7 +41,7 @@ export class OutingsClient {
   }
 
   addTodayPlan(eventId: string) {
-    return firstValueFrom(this.http.post<{ id: string }>('/api/today/plans', { eventId }));
+    return firstValueFrom(this.http.post<TodayPlan>('/api/today/plans', { eventId }));
   }
 
   removeTodayPlan(id: string) {
