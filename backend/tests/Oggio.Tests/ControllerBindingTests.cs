@@ -11,7 +11,7 @@ namespace Oggio.Tests;
 public class ControllerBindingTests
 {
     [Theory]
-    [InlineData("PUT", "/api/steps/interests", "{\"not\":\"an array\"}")]
+    [InlineData("PUT", "/api/steps/about", "[\"not an object\"]")]
     [InlineData("POST", "/api/location", "{\"lat\":43.65}")]
     [InlineData("POST", "/api/commitments", "[1,2,3]")]
     [InlineData("POST", "/api/commitments", "{\"name\":")]

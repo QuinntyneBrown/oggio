@@ -40,7 +40,9 @@ nhe --> nf : 400
 else accepted
 non --> nsh : New path
 nsh --> nhe : Journey after save
-nhe --> nf : 200
+nhe --> nf : 200 with next only
+nf -> nhe : GET /api/household
+nhe --> nf : Committed fields and next
 end
 nf --> nz : Result
 nz --> n0 : Error or next person

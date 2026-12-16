@@ -144,7 +144,7 @@ The environment flag enables 200 requests per path and the L2-097 latency
 limits for Today and Forecast. It also reports the time to serve a compressed
 30-day discovery response with 25,000 matching events. No publisher is involved.
 
-`WriteLatencyTests` uses the same data (50 feeds of 500 listings, in memory) for step writes. It warms the database with 30 writes that are not timed, then times 200 `PUT /api/steps/name` writes, each of which must return 200 and the name it saved. It then reads the stored answer from the database and from `GET /api/household`. With `OGGIO_PERF=1` it requires a p95 of at most 200 ms (a 3.3 ms p95 was measured on 15 December 2026). The household write limit would stop 230 writes in a minute, so this test, and only this test, registers a larger allowance. A separate test fails if the production allowance moves from 60.
+`WriteLatencyTests` uses the same data (50 feeds of 500 listings, in memory) for step writes. It warms the database with 30 writes that are not timed, then times 200 `PUT /api/steps/about` writes. Each returns 200 with only `next`. Outside the timed interval the test reads the saved name from `GET /api/household` and verifies the last answer in the database. With `OGGIO_PERF=1` it requires a p95 of at most 200 ms (a 3.3 ms p95 was measured on 15 December 2026). The household write limit would stop 230 writes in a minute, so this test, and only this test, registers a larger allowance. A separate test fails if the production allowance moves from 60.
 
 The same file times 200 `PUT /api/commitments/{id}` updates of one plan after 30 untimed updates, with the plan created beforehand and untimed. Each must return 200 with the saved name and place, no second plan may appear, and the stored plan is read back. A rejection, a duplicate insert or a retry fails the test instead of entering the sample. Step and plan percentiles are printed on separate lines (5.2 ms and 2.4 ms on 15 December 2026).
 
@@ -160,9 +160,18 @@ The SQLite test cannot establish hosted SQL latency or a cloud bill.
 
 ## API latency on an isolated host
 
-`node tools/latency.mjs` publishes the API as the Dockerfile does and gives it a temporary SQLite file with 50 synthetic feeds of 500 listings (`tools/latency-seed.cs`, with a registry naming those feeds). It starts the host on a local port with production settings, creates ten synthetic households (the creation limit) and completes their setup. It warms each path with two untimed requests per household, then takes 200 timed samples per path, 20 from each household. The production rate limits stay on: each household stays under its 60 writes and 120 reads a minute. Any status other than the expected 200 stops the run, so a rejection, a retry or a 429 is never sampled. Each response is checked (Today has picks, the forecast has 30 days, each write returns what it saved) and every household must still hold exactly one plan. The p95 is the nearest rank (the 190th of 200 sorted samples). `tools/latency.test.mjs` shows the report fails on a short, missing or invalid sample set and on an over-budget p95, including a failing sample, before any run is recorded.
+`node tools/latency.mjs` publishes the API as the Dockerfile does and gives it a temporary SQLite file with 50 synthetic feeds of 500 listings (`tools/latency-seed.cs`, with a registry naming those feeds). It starts the host on a local port with production settings, creates ten synthetic households (the creation limit) and completes their setup. It warms each path with two untimed requests per household, then takes 200 timed samples per path, 20 from each household. The production rate limits stay on: each household stays under its 60 writes and 120 reads a minute. Any status other than the expected 200 stops the run, so a rejection, a retry or a 429 is never sampled. Each response is checked (Today has picks, the forecast has 30 days, each plan update returns its saved values and each setup acknowledgement leads to a separate read of the saved name) and every household must still hold exactly one plan. The p95 is the nearest rank (the 190th of 200 sorted samples). `tools/latency.test.mjs` shows the report fails on a short, missing or invalid sample set and on an over-budget p95, including a failing sample, before any run is recorded.
 
-Result, 15 December 2026, revision `a7e373be`. Environment: isolated local host, published Release build, SQLite file on disk, Windows x64, 11th Gen Intel Core i7-1185G7. Times are measured by the client over loopback HTTP, so they include the server and the local network stack.
+The grouped setup run on 16 December 2026 used the API and benchmark committed in `f1d82f4a` in [#305](https://github.com/QuinntyneBrown/oggio/issues/305). The client timed loopback requests to an isolated published Release build with file-backed SQLite on Windows ARM64, Snapdragon X X1E80100. The run seeded 50 synthetic feeds of 500 listings. It checked the saved name after each timed PUT.
+
+| Path | Samples | p95 | Max | Budget | Result |
+|---|---|---|---|---|---|
+| `GET /api/today` | 200 | 38.2 ms | 76.4 ms | 300 ms | Within budget |
+| `GET /api/forecast?days=30` | 200 | 172.5 ms | 220.9 ms | 800 ms | Within budget |
+| `PUT /api/steps/about` | 200 | 29.5 ms | 99.3 ms | 200 ms | Within budget |
+| `PUT /api/commitments/{id}` | 200 | 25.9 ms | 94.1 ms | 200 ms | Within budget |
+
+Earlier individual-question result, 15 December 2026, revision `a7e373be`. Environment: isolated local host, published Release build, SQLite file on disk, Windows x64, 11th Gen Intel Core i7-1185G7. Times are measured by the client over loopback HTTP, so they include the server and the local network stack.
 
 | Path | Samples | p95 | Max | Budget | Result |
 |---|---|---|---|---|---|

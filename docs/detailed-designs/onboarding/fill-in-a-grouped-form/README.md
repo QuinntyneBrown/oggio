@@ -118,7 +118,7 @@ One request saves one group; the database row changes only when the whole group 
 
 ### Components
 
-`GroupValidator` is shared by every group; `StepLayout` owns the shell.
+`Wizard`, `SetupGroup` and `Plans` send grouped objects through `FamilyClient`. `OnboardingShell` shows progress and Back.
 
 ![Components — Fill in a grouped form](diagrams/c4-component.png)
 

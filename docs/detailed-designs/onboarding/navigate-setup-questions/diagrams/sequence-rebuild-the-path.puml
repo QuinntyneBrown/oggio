@@ -24,7 +24,7 @@ box "Backend — Oggio.Api" #D1FADF
   participant "HouseholdController" as nhe
 end box
 box "Backend — Oggio Application and Domain" #ECFDF3
-  participant "SaveStepHandler" as nsh
+  participant "EditGroupHandler" as nsh
   participant "Onboarding" as non
 end box
 box "Backend — Oggio Infrastructure" #FFF4E5
@@ -33,14 +33,16 @@ end box
 n0 -> nz : Change household composition
 nz -> nf : Save about
 nf -> nhe : PUT /api/steps/about
-nhe -> nsh : Dispatch SaveStep
+nhe -> nsh : Dispatch EditGroup
 nsh -> non : L2-005 Expand applicable groups
 non -> non : L2-007 Prune obsolete answers
 non --> nsh : Revised household
 nsh -> ndb : Save revised row
 ndb --> nsh : Committed
 nsh --> nhe : Journey
-nhe --> nf : 200
+nhe --> nf : 200 with next only
+nf -> nhe : GET /api/household
+nhe --> nf : Committed fields and next
 nf --> nz : Next reachable group
 nz --> n0 : Updated path
 @enduml

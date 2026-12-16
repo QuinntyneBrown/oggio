@@ -6,11 +6,11 @@ Person(person, "Visitor")
 System_Boundary(og, "Oggio") {
   Container(cF, "Oggio web app", "Angular", "Wizard, FamilyClient")
   Container(cB, "Browser runtime", "Web APIs", "sessionStorage")
-  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdController,\nSaveStepHandler, Onboarding,\nHouseholds")
+  Container(cA, "Oggio API", "ASP.NET Core", "HouseholdController,\nEditGroupHandler, Onboarding,\nHouseholds")
   ContainerDb(cS, "Oggio database", "SQL Server or SQLite", "Families")
 }
 Rel(person, cF, "Type or toggle")
 Rel(cF, cB, "Store draft values")
-Rel(cF, cA, "PUT step")
+Rel(cF, cA, "PUT group")
 Rel(cA, cS, "Access household JSON")
 @enduml

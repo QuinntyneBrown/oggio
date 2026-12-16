@@ -24,7 +24,7 @@ box "Backend — Oggio.Api" #D1FADF
   participant "HouseholdController" as nhe
 end box
 box "Backend — Oggio Application and Domain" #ECFDF3
-  participant "SaveStepHandler" as nsh
+  participant "EditGroupHandler" as nsh
   participant "Onboarding" as non
   participant "Place" as nplace
 end box
@@ -35,7 +35,7 @@ n0 -> nz : Enter city or prefix
 nz -> nf : Save location
 nf -> nhe : PUT location
 nhe -> nsh : Dispatch
-nsh -> non : Save step
+nsh -> non : Save group
 non -> nplace : L2-019 Resolve longest match
 alt supported
 nplace --> non : L2-021 Coarse point and zone
@@ -43,7 +43,9 @@ non --> nsh : Household
 nsh -> ndb : Save rounded coordinates
 ndb --> nsh : Committed
 nsh --> nhe : Journey
-nhe --> nf : 200
+nhe --> nf : 200 with next only
+nf -> nhe : GET /api/household
+nhe --> nf : Committed fields and next
 else unsupported
 nplace --> non : Invalid location
 non --> nsh : Rejected
