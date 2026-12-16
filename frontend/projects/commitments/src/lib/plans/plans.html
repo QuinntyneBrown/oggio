@@ -18,9 +18,7 @@
       [primary]="items().length ? 'Finish' : 'No regular plans — finish'"
       [disabled]="busy() || !loaded()"
       (continued)="finish()"
-    >
-      <og-inline-message hint icon="lock">Private to your family. No sign-in.</og-inline-message>
-    </og-footer>
+    />
   </og-onboarding-shell>
 } @else {
   <main>

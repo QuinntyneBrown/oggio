@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-009, L2-082, L2-083, L2-084, L2-085
+// Traces to: L2-009, L2-082, L2-083, L2-084, L2-085, L2-225
 // Description: Every setup question uses the space rules of #23 at phone, tablet and desktop sizes.
 import { expect } from '@playwright/test';
 import { test } from '../fixtures/app';
@@ -61,9 +61,9 @@ for (const key of checked) {
       await reach(welcome, setup, key);
       await setup.waitFor(key);
       await setup.current.waitFor();
-      const lock = setup.footer.getByText('Private to your family. No sign-in.');
-      if (['about', 'faith', 'location'].includes(key)) await expect(lock).toBeVisible();
-      else await expect(lock).toHaveCount(0);
+      // L2-225: an account is optional, so the footer never promises "No sign-in".
+      await expect(setup.footer).toBeVisible();
+      await expect(setup.footer).not.toContainText(/sign-in/i);
       const skip = setup.skip;
       await expectSpaceRules(page, {
         content: setup.content,
@@ -105,7 +105,9 @@ for (const count of [0, 3]) {
       if (width >= 992) await expect(page.getByText('7 of 7')).toBeVisible();
       // Adding a plan is secondary: only Finish is a filled button.
       await expect(page.locator('.onboard__bar og-button')).toHaveCount(1);
-      await expect(setup.footer.getByText('Private to your family. No sign-in.')).toBeVisible();
+      // L2-225: an account is optional, so the footer never promises "No sign-in".
+      await expect(setup.footer).toBeVisible();
+      await expect(setup.footer).not.toContainText(/sign-in/i);
       if (width === 390) await expectNoSidewaysScroll(page);
     });
   }
