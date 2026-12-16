@@ -1,0 +1,40 @@
+import { InjectionToken, type Signal } from '@angular/core';
+
+/** L2-176: who is signed in on this browser. Everything here comes from Google. */
+export interface Account {
+  name: string;
+  email: string;
+  pictureUrl: string | null;
+  /** ISO-8601 time of the first sign-up. */
+  createdAt: string;
+}
+
+/** What the sign-in page needs before Google is involved. */
+export interface SignInState {
+  /** False while no Google client is set, so sign-in is switched off (L2-158). */
+  configured: boolean;
+  /** The email Google verified for a sign-in that found no account (L2-157). */
+  pendingEmail: string | null;
+}
+
+export type SignInMode = 'sign-up' | 'sign-in';
+
+/** Optional family accounts (L1-028). A household never needs one. */
+export interface Accounts {
+  /** `undefined` until it is known, `null` for a browser that is not signed in. */
+  readonly account: Signal<Account | null | undefined>;
+  /**
+   * Who is signed in, read at most once per page load (L2-180). A browser that never signed in
+   * asks nothing. `again` repeats the read after a failure.
+   */
+  identify(again?: boolean): Promise<Account | null>;
+  signInState(): Promise<SignInState>;
+  /** Starts one attempt and returns Google's address for it (L2-161). */
+  start(mode: SignInMode, returnTo?: string | null, another?: boolean): Promise<string>;
+  /** L2-157: makes the account from the identity Google already gave. Returns where to go next. */
+  accept(): Promise<string>;
+  /** L2-171: ends this browser's session. It fails after ten seconds without an answer. */
+  signOut(): Promise<void>;
+}
+
+export const ACCOUNTS = new InjectionToken<Accounts>('Accounts');

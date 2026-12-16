@@ -9,13 +9,28 @@ internal static class AccountCookies
     /// <summary>Binds a browser to its sign-in attempt for ten minutes.</summary>
     public const string Attempt = "__Host-oggio-auth";
 
+    /// <summary>
+    /// Tells the app's scripts that this browser may be signed in, so an anonymous household never
+    /// asks who is signed in (L2-180). It is no secret: the session cookie alone signs a browser in.
+    /// </summary>
+    public const string SignedIn = "__Host-oggio-account";
+
     public static CookieOptions SessionOptions => Options(AccountStore.Idle);
+    public static CookieOptions SignedInOptions => Options(AccountStore.Idle, script: true);
     public static CookieOptions AttemptOptions => Options(TimeSpan.FromMinutes(10));
     /// <summary>Clears a cookie with the attributes it was set with.</summary>
     public static CookieOptions Expired => Options(TimeSpan.Zero);
+    public static CookieOptions SignedInExpired => Options(TimeSpan.Zero, script: true);
 
-    private static CookieOptions Options(TimeSpan age) =>
-        new() { HttpOnly = true, Secure = true, SameSite = SameSiteMode.Lax, Path = "/", MaxAge = age };
+    private static CookieOptions Options(TimeSpan age, bool script = false) =>
+        new() { HttpOnly = !script, Secure = true, SameSite = SameSiteMode.Lax, Path = "/", MaxAge = age };
+
+    /// <summary>Signs this browser in for 30 days from now.</summary>
+    public static void Append(HttpResponse response, string session)
+    {
+        response.Cookies.Append(Session, session, SessionOptions);
+        response.Cookies.Append(SignedIn, "1", SignedInOptions);
+    }
 
     public static string New() => Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
 
@@ -71,9 +86,7 @@ internal static class AccountSession
         var store = context.RequestServices.GetRequiredService<AccountStore>();
         var signedIn = await store.Resume(session, context.RequestAborted);
         // L2-200: using a session renews its 30 days.
-        if (signedIn?.Renewed == true)
-            context.Response.Cookies.Append(AccountCookies.Session, context.Request.Cookies[AccountCookies.Session]!,
-                AccountCookies.SessionOptions);
+        if (signedIn?.Renewed == true) AccountCookies.Append(context.Response, context.Request.Cookies[AccountCookies.Session]!);
         return signedIn;
     }
 
