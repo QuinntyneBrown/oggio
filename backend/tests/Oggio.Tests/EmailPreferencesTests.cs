@@ -170,10 +170,11 @@ public class EmailPreferencesTests
         }
         Assert.True((await Read(maya)).Email);
 
-        site.Clock.Advance(TimeSpan.FromDays(89));
+        site.Clock.Advance(TimeSpan.FromDays(90) - TimeSpan.FromSeconds(1));
         Assert.Equal(HttpStatusCode.OK, (await visitor.GetAsync("/api/unsubscribe?t=" + token)).StatusCode);
-        site.Clock.Advance(TimeSpan.FromDays(2));
+        site.Clock.Advance(TimeSpan.FromSeconds(1));
         Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync("/api/unsubscribe?t=" + token)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await visitor.PostAsync("/unsubscribe?t=" + token, null)).StatusCode);
     }
 
     [Fact]

@@ -258,7 +258,7 @@ The six journeys total **12.5 estimated days** for code, tests and browser check
 
 ## Email and notifications
 
-**3 of 15 implemented (20%).** [Your morning pick](mocks/README.md#your-morning-pick) lets signed-in families choose daily email, notifications on this device and a Sunday preview independently. All start off. The message and [unsubscribe](mocks/pages/unsubscribe/default.html) layouts are proposals based on Today and Ahead.
+**3 of 15 implemented (20%).** [Your morning pick](mocks/README.md#your-morning-pick) lets signed-in families choose daily email, notifications on this device and a Sunday preview independently. All start off. The [preference and unsubscribe checks](test-plans/email-preferences/README.md) cover saving, confirmation and one-click cancellation for each email. Email choices stay hidden unless delivery is enabled with a configured relay, sender and usable signing key.
 
 The six journeys total **17 estimated days** for code, tests and browser checks.
 
