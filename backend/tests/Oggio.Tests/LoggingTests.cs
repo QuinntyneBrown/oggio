@@ -144,7 +144,9 @@ public class LoggingTests
                     services.TryAddEnumerable(ServiceDescriptor.Singleton<ILoggerProvider>(new CaptureProvider(capture)));
                     services.AddSingleton<TimeProvider>(new Clock(new DateTimeOffset(2026, 7, 11, 12, 0, 0, TimeSpan.Zero)));
                     services.AddSingleton<IListings>(new FakeListings());
-                    services.AddSingleton<IHouseholds>(new FakeHouseholds());
+                    var homes = new FakeHouseholds();
+                    homes.Families[BrowserSession.Hash(Token)] = new Household([]);
+                    services.AddSingleton<IHouseholds>(homes);
                 });
         public HttpClient Browser() => CreateClient(new() { BaseAddress = new Uri("https://localhost") });
     }

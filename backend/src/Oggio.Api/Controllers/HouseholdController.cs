@@ -15,8 +15,16 @@ public sealed class HouseholdController(IMediator bus, CreationLimiter limiter) 
     public async Task<ActionResult<Journey>> Open(CancellationToken token)
     {
         var raw = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-        var session = await bus.Send(new OpenHousehold(BrowserSession.Current(HttpContext), BrowserSession.Hash(raw),
-            () => limiter.TrySpend(CreationLimiter.Address(HttpContext))), token);
+        var existing = BrowserSession.Current(HttpContext);
+        // A revoked key lent to another browser no longer resolves to a household.
+        if (existing is null && Request.Cookies[BrowserSession.Cookie] is { Length: 64 }) return Expired();
+        Session session;
+        try
+        {
+            session = await bus.Send(new OpenHousehold(existing, BrowserSession.Hash(raw),
+                () => limiter.TrySpend(CreationLimiter.Address(HttpContext))), token);
+        }
+        catch (UnauthorizedAccessException) { return Expired(); }
         if (session.Created)
         {
             Response.Cookies.Append(BrowserSession.Cookie, raw, BrowserSession.Options);
@@ -28,8 +36,21 @@ public sealed class HouseholdController(IMediator bus, CreationLimiter limiter) 
     }
 
     [HttpGet("household")]
-    public async Task<ActionResult<Journey>> Get(CancellationToken token) =>
-        Ok(await bus.Send(new GetHousehold(HttpContext.Require()), token));
+    public async Task<ActionResult<Journey>> Get(CancellationToken token)
+    {
+        try { return Ok(await bus.Send(new GetHousehold(HttpContext.Require()), token)); }
+        catch (UnauthorizedAccessException) { return Expired(); }
+    }
+
+    private ActionResult Expired()
+    {
+        // Drop a stale cookie on restore so a later deliberate start can create a new family.
+        if (Request.Cookies.ContainsKey(BrowserSession.Cookie)) ExpireCookie();
+        return Problem(statusCode: 401);
+    }
+
+    private void ExpireCookie() =>
+        Response.Cookies.Delete(BrowserSession.Cookie, new CookieOptions { Secure = true, Path = "/" });
 
     [HttpPost("location")]
     public async Task<IActionResult> Preview([FromBody] string[] values, CancellationToken token) =>
@@ -86,11 +107,12 @@ public sealed class HouseholdController(IMediator bus, CreationLimiter limiter) 
     public async Task<IActionResult> Delete(CancellationToken token)
     {
         var id = HttpContext.Require();
-        await bus.Send(new DeleteHousehold(id), token);
+        Task Erase(CancellationToken ct) => bus.Send(new DeleteHousehold(id), ct);
         // The account tables are read only once accounts are switched on.
         if (HttpContext.RequestServices.GetRequiredService<GoogleSignIn>().Configured)
-            await HttpContext.RequestServices.GetRequiredService<AccountStore>().Forget(id, token);
-        Response.Cookies.Delete(BrowserSession.Cookie, new CookieOptions { Secure = true, Path = "/" });
+            await HttpContext.RequestServices.GetRequiredService<AccountStore>().Forget(id, Erase, token);
+        else await Erase(token);
+        ExpireCookie();
         return NoContent();
     }
 }

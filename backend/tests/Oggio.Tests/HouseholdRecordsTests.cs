@@ -248,4 +248,121 @@ public class HouseholdRecordsTests
         foreach (var secret in new[] { "sitter", "booking", "2026-12-14", "2026-10-02", Id(4), "Paper festival" })
             Assert.DoesNotContain(secret, text, StringComparison.OrdinalIgnoreCase);
     }
+
+    private static readonly object Weekly = new
+    {
+        name = "Hockey", day = "Monday", start = "17:00", end = "18:00", who = "Everyone", where = "Arena"
+    };
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task EraseEverythingExpiresTheCookieAndRefusesReplayOnEveryFamilyRoute(bool accounts)
+    {
+        await using var site = new AccountSite(configured: accounts);
+        await using var host = Host(site);
+        using var browser = Browser(host);
+        var (cookie, key) = await Ready(site, browser);
+        var pick = (await browser.GetFromJsonAsync<JsonElement>("/api/today")).GetProperty("picks")[0];
+        var eventId = pick.GetProperty("id").GetString();
+        (await browser.PostAsJsonAsync("/api/commitments", Weekly)).EnsureSuccessStatusCode();
+        (await browser.PostAsJsonAsync("/api/today/plans", new { eventId })).EnsureSuccessStatusCode();
+        await Write(browser, new { listingId = eventId });
+        await Write(browser, new { date = Today.AddDays(-1) });
+        using var admin = Browser(host);
+        admin.DefaultRequestHeaders.Host = "admin.oggio.ca";
+        admin.DefaultRequestHeaders.Add("Cookie", cookie);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync("/api/household")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.PostAsJsonAsync(Endpoint, new { date = Today })).StatusCode);
+
+        await using var concurrent = site.Database();
+        IHouseholds stale = new Households(concurrent);
+        var family = await stale.Require(key, default);
+        Assert.NotEmpty(family.Answers);
+        Assert.NotNull(family.Home);
+        var plan = Assert.Single(family.Plans);
+        var outing = Assert.Single(family.TodayPlans);
+        Assert.Single(family.Saved);
+        Assert.Single(family.SitterBookings);
+        using var other = Browser(host);
+        var (_, otherKey) = await Ready(site, other);
+        await Write(other, new { date = Today });
+        var untouched = await Stored(site, otherKey);
+
+        using var erased = await browser.DeleteAsync("/api/household");
+        Assert.Equal(HttpStatusCode.NoContent, erased.StatusCode);
+        var expired = erased.Headers.GetValues("Set-Cookie").Single(x => x.StartsWith(BrowserSession.Cookie + "="));
+        Assert.StartsWith(BrowserSession.Cookie + "=;", expired);
+        Assert.Contains("expires=Thu, 01 Jan 1970", expired, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync("/api/household")).StatusCode);
+        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => stale.Save(key, family, default));
+
+        using var replay = Browser(host);
+        replay.DefaultRequestHeaders.Add("Cookie", cookie);
+        static async Task Refused(Task<HttpResponseMessage> request)
+        {
+            using var answer = await request;
+            Assert.Equal(HttpStatusCode.Unauthorized, answer.StatusCode);
+        }
+        foreach (var path in new[] { "household", "commitments", "today", "forecast?days=7", "discovery?days=7" })
+            await Refused(replay.GetAsync("/api/" + path));
+        await Refused(replay.PostAsJsonAsync("/api/location", new[] { "43.65", "-79.38", "America/Toronto" }));
+        await Refused(replay.PutAsJsonAsync("/api/steps/name", new[] { "Eva" }));
+        await Refused(replay.PostAsJsonAsync("/api/commitments", Weekly));
+        await Refused(replay.PutAsJsonAsync($"/api/commitments/{plan.Id}", Weekly));
+        await Refused(replay.DeleteAsync($"/api/commitments/{plan.Id}"));
+        await Refused(replay.PostAsJsonAsync("/api/today/plans", new { eventId }));
+        await Refused(replay.DeleteAsync($"/api/today/plans/{outing.Id}"));
+        await Refused(replay.PostAsJsonAsync(Endpoint, new { listingId = eventId }));
+        await Refused(replay.PostAsJsonAsync(Endpoint, new { date = Today }));
+        await Refused(replay.DeleteAsync("/api/household"));
+        await Refused(replay.PostAsync("/api/household", null));
+        using var returning = Browser(host);
+        using var restore = new HttpRequestMessage(HttpMethod.Get, "/api/household");
+        restore.Headers.Add("Cookie", cookie);
+        using var rejected = await returning.SendAsync(restore);
+        Assert.Equal(HttpStatusCode.Unauthorized, rejected.StatusCode);
+        Assert.Contains(rejected.Headers.GetValues("Set-Cookie"), x => x.StartsWith(BrowserSession.Cookie + "=;"));
+        await using var db = site.Database();
+        Assert.Equal(otherKey, (await db.Families.SingleAsync()).Id);
+        Assert.Equal(untouched.GetRawText(), (await Stored(site, otherKey)).GetRawText());
+        (await returning.PostAsync("/api/household", null)).EnsureSuccessStatusCode();
+        Assert.False(await db.Families.AnyAsync(x => x.Id == key));
+        Assert.Equal(2, await db.Families.CountAsync());
+    }
+
+    [Fact]
+    public async Task FailureDetachingAnAccountRollsEverythingBackAndTheSameBrowserCanRetry()
+    {
+        await using var site = new AccountSite();
+        await using var host = Host(site);
+        using var browser = Browser(host);
+        var (_, key) = await Ready(site, browser);
+        var maya = new GooglePerson("family-retry", "maya@example.org");
+        await site.SignIn(browser, maya, "sign-up");
+        using var second = Browser(host);
+        await site.SignIn(second, maya);
+        await Write(browser, new { listingId = Id(0) });
+        await Write(browser, new { date = Today });
+        (await browser.PostAsJsonAsync("/api/commitments", Weekly)).EnsureSuccessStatusCode();
+        var original = await Stored(site, key);
+        await using var db = site.Database();
+        Assert.True(await db.HouseholdKeys.AnyAsync(x => x.HouseholdId == key));
+        await db.Database.ExecuteSqlRawAsync("""
+            CREATE TRIGGER refuse_detach BEFORE UPDATE OF HouseholdId ON Accounts
+            BEGIN SELECT RAISE(ABORT, 'simulated write failure'); END;
+            """);
+        using var failed = await browser.DeleteAsync("/api/household");
+        Assert.Equal(HttpStatusCode.InternalServerError, failed.StatusCode);
+        Assert.False(failed.Headers.Contains("Set-Cookie"));
+        Assert.Equal(original.GetRawText(), (await Stored(site, key)).GetRawText());
+        Assert.Equal(HttpStatusCode.OK, (await second.GetAsync("/api/household")).StatusCode);
+        await db.Database.ExecuteSqlRawAsync("DROP TRIGGER refuse_detach");
+        Assert.Equal(HttpStatusCode.NoContent, (await browser.DeleteAsync("/api/household")).StatusCode);
+        Assert.Empty(await db.Families.ToListAsync());
+        Assert.Empty(await db.HouseholdKeys.ToListAsync());
+        Assert.Null((await db.Accounts.SingleAsync()).HouseholdId);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await second.GetAsync("/api/household")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await second.GetAsync("/api/account")).StatusCode);
+    }
 }

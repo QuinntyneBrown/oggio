@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-001, L2-002, L2-004, L2-005, L2-006, L2-007, L2-008, L2-009, L2-010, L2-012, L2-013, L2-014, L2-015, L2-016, L2-017, L2-018, L2-019, L2-020, L2-021, L2-022, L2-023, L2-025, L2-030, L2-038, L2-064, L2-065, L2-070, L2-071, L2-072, L2-229, L2-230
+// Traces to: L2-001, L2-002, L2-004, L2-005, L2-006, L2-007, L2-008, L2-009, L2-010, L2-012, L2-013, L2-014, L2-015, L2-016, L2-017, L2-018, L2-019, L2-020, L2-021, L2-022, L2-023, L2-025, L2-030, L2-038, L2-064, L2-065, L2-070, L2-071, L2-072, L2-229, L2-230, L2-247
 // Description: Collect, change and remove a household through the browser, API and SQLite.
 import { expect, test } from '../fixtures/pages';
 
@@ -99,12 +99,37 @@ test('saves a family, edits its answers and plans, then erases the cookie and al
   await expect(page.getByText('Luca', { exact: false })).toHaveCount(0);
   await household.nav.tab('Plans').click();
   await expect(plans.editor.plan('Swimming')).toBeVisible();
+  const date = await plans.sitterDate.getAttribute('max');
+  expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  await plans.sitterDate.fill(date!);
+  const recorded = page.waitForResponse('**/api/household/records');
+  await plans.recordDate.click();
+  expect((await recorded).status()).toBe(204);
+  await expect(plans.status).toHaveText('Date recorded.');
+  await expect(plans.sitterDate).toHaveValue('');
   await plans.nav.tab('Household').click();
+  const drafts = () =>
+    page.evaluate(() => Object.keys(sessionStorage).filter((key) => key.startsWith('draft.')));
+  await page.evaluate(() => {
+    sessionStorage.setItem('draft.about', '["Maya"]');
+    sessionStorage.setItem('draft.plan', '{"name":"Swim"}');
+    sessionStorage.setItem('draft.future', 'unsaved');
+  });
+  expect(await drafts()).toHaveLength(3);
   await household.privacy.deleteEverything.click();
   await expect(household.privacy.dialog).toContainText('Maya, Leo and Ada');
+  const erased = page.waitForResponse(
+    (response) =>
+      response.url().endsWith('/api/household') && response.request().method() === 'DELETE',
+  );
   await household.privacy.confirm.click();
+  expect((await erased).status()).toBe(204);
   await expect(welcome.deleted).toBeVisible();
+  expect(await drafts()).toEqual([]);
   expect(await context.cookies()).toEqual([]);
+  await page.reload();
+  await expect(welcome.findEvents).toBeVisible();
+  await expect(welcome.deleted).toHaveCount(0);
   expect([...origins]).toEqual([baseURL]);
 });
 
