@@ -24,12 +24,17 @@ export interface SignInState {
 
 /** L2-187: the emails a signed-in family chose. */
 export interface Preferences {
-  /** False while no email is delivered, so no choice is offered. */
-  available: boolean;
   emailPick: boolean;
   /** The local time of the morning email, as HH:mm. */
   emailTime: string;
   weeklyLookAhead: boolean;
+}
+
+/** What this deployment can deliver. Nothing it cannot is offered. */
+export interface Delivery {
+  email: boolean;
+  /** The server's public key for Web Push, or null while push is not delivered. */
+  pushKey: string | null;
 }
 
 export type SignInMode = 'sign-up' | 'sign-in';
@@ -67,6 +72,10 @@ export interface Accounts {
   /** L2-171: ends this browser's session. It fails after ten seconds without an answer. */
   signOut(): Promise<void>;
   preferences(): Promise<Preferences>;
+  delivery(): Promise<Delivery>;
+  /** Stores or refreshes this browser's subscription for the account (L2-188). */
+  savePush(subscription: PushSubscriptionJSON): Promise<void>;
+  deletePush(endpoint: string): Promise<void>;
   /** Saves only what it names. It fails after ten seconds without an answer (L2-187). */
   savePreferences(change: Partial<Preferences>): Promise<void>;
   /** The kind of email a signed link names, and where it goes (L2-192). */

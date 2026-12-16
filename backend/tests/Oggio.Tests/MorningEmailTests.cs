@@ -17,7 +17,7 @@ public class MorningEmailTests
     private static readonly GooglePerson Maya = new("morning-maya", "maya.rossi@example.test", "Maya Rossi");
     private static readonly TimeZoneInfo Toronto = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
 
-    private sealed class Outbox : IMailSender
+    internal sealed class Outbox : IMailSender
     {
         public List<Mail> Sent { get; } = [];
         public int Failures;
@@ -29,16 +29,17 @@ public class MorningEmailTests
         }
     }
 
-    private static DateTimeOffset At(int day, int hour, int minute) =>
+    internal static DateTimeOffset At(int day, int hour, int minute) =>
         new(new DateTime(2026, 12, day, hour, minute, 0), TimeSpan.FromHours(-5));
 
-    private sealed class Morning : IAsyncDisposable
+    internal sealed class Morning : IAsyncDisposable
     {
         public Outbox Outbox { get; } = new();
+        private int checks;
         public AccountSite Site { get; }
         public HttpClient Browser { get; private set; } = null!;
 
-        public Morning()
+        public Morning(Dictionary<string, string>? extra = null, Action<IServiceCollection>? services = null)
         {
             Site = new()
             {
@@ -47,8 +48,13 @@ public class MorningEmailTests
                     ["Email:Delivery"] = "true",
                     ["Email:UnsubscribeKey"] = Convert.ToBase64String(Enumerable.Repeat((byte)9, 32).ToArray()),
                 },
-                Configure = services => services.AddSingleton<IMailSender>(Outbox),
+                Configure = all =>
+                {
+                    all.AddSingleton<IMailSender>(Outbox);
+                    services?.Invoke(all);
+                },
             };
+            foreach (var (key, value) in extra ?? []) Site.Settings[key] = value;
         }
 
         /// <summary>Signs up the afternoon before, finishes setup and turns the email on.</summary>
@@ -88,10 +94,11 @@ public class MorningEmailTests
             var registry = scope.ServiceProvider.GetRequiredService<Registry>();
             var source = registry.Sources.First(s => s.Approved && s.Format == "toronto-drop-in");
             using var index = new PublicCalendarIndex(Site.Clock, registry);
-            var checkedAt = At(morningOf, 5, 0);
+            // Each check is later than the last, as the real job's are.
+            var checkedAt = At(morningOf, 5, checks++);
             var events = titles.SelectMany((title, i) => new[] { 18, 19 }.Select(day => new Listing(title,
                 At(day, 14 + i * 2, 0), At(day, 15 + i * 2, 0), "Regent Park Aquatic Centre", 43.66, -79.36,
-                $"https://www.toronto.ca/community-people/{i}-{day}", 0, 0, 12, ["Swimming"], checkedAt,
+                $"https://www.toronto.ca/community-people/{Uri.EscapeDataString(title)}-{day}", 0, 0, 12, ["Swimming"], checkedAt,
                 Audience: "All ages", Category: "Sports", Provider: "Toronto recreation"))).ToArray();
             await new FeedStore(scope.ServiceProvider.GetRequiredService<FamilyDb>(), index)
                 .Put(new(source.Url.AbsoluteUri, checkedAt, null, null, events), default);

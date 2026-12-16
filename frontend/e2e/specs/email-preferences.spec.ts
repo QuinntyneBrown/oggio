@@ -8,7 +8,7 @@ import { expect, test } from '../fixtures/app';
 test.use({ complete: true });
 
 interface Preferences {
-  available: boolean;
+  email: boolean;
   emailPick: boolean;
   emailTime: string;
   weeklyLookAhead: boolean;
@@ -21,15 +21,19 @@ async function preferences(
   answer?: (route: Route) => Promise<void> | void,
 ) {
   const saved: Preferences = {
-    available: true,
+    email: true,
     emailPick: false,
     emailTime: '07:00',
     weeklyLookAhead: false,
     ...start,
   };
   const changes: unknown[] = [];
+  await page.route('**/api/account/delivery', (route) =>
+    route.fulfill({ json: { email: saved.email, pushKey: null } }),
+  );
   await page.route('**/api/account/preferences', async (route) => {
-    if (route.request().method() === 'GET') return route.fulfill({ json: saved });
+    const { email: _, ...choices } = saved;
+    if (route.request().method() === 'GET') return route.fulfill({ json: choices });
     changes.push(route.request().postDataJSON());
     if (answer) return answer(route);
     Object.assign(saved, route.request().postDataJSON());
@@ -164,7 +168,7 @@ test('coming back reads the server’s answer, not what was on screen', async ({
 });
 
 test('the section is not shown while email is not delivered', async ({ page }) => {
-  const server = await preferences(page, { available: false });
+  const server = await preferences(page, { email: false });
   const read = page.waitForResponse('**/api/account/preferences');
   await page.goto('/account');
   await read;

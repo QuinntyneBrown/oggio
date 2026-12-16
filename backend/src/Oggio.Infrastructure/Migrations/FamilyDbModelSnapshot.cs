@@ -351,6 +351,28 @@ namespace Oggio.Infrastructure.Migrations
                     b.ToTable("PendingIdentities");
                 });
 
+            modelBuilder.Entity("Oggio.Infrastructure.PushSendRow", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LocalDate")
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("PickKey")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("AccountId", "LocalDate");
+
+                    b.ToTable("PushSends");
+                });
+
             modelBuilder.Entity("Oggio.Infrastructure.PushSubscriptionRow", b =>
                 {
                     b.Property<string>("Id")
@@ -407,6 +429,15 @@ namespace Oggio.Infrastructure.Migrations
                 });
 
             modelBuilder.Entity("Oggio.Infrastructure.EmailSendRow", b =>
+                {
+                    b.HasOne("Oggio.Infrastructure.AccountRow", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Oggio.Infrastructure.PushSendRow", b =>
                 {
                     b.HasOne("Oggio.Infrastructure.AccountRow", null)
                         .WithMany()

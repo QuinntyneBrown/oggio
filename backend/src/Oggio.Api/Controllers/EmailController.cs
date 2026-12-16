@@ -1,12 +1,13 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Oggio.Api.Accounts;
+using Oggio.Api.Push;
 
 namespace Oggio.Api.Controllers;
 
 [ApiController]
-public sealed class EmailController(AccountStore accounts, EmailPreferences preferences, UnsubscribeTokens tokens)
-    : ControllerBase
+public sealed class EmailController(AccountStore accounts, EmailPreferences preferences, UnsubscribeTokens tokens,
+    IConfiguration config) : ControllerBase
 {
     private Guid SignedIn => AccountSession.Current(HttpContext)?.Account ?? throw new UnauthorizedAccessException();
 
@@ -16,10 +17,15 @@ public sealed class EmailController(AccountStore accounts, EmailPreferences pref
         if (await accounts.Find(SignedIn, token) is not { } account) throw new UnauthorizedAccessException();
         return Ok(new
         {
-            available = preferences.Available, emailPick = account.EmailPick, emailTime = account.EmailTime,
+            emailPick = account.EmailPick, emailTime = account.EmailTime,
             weeklyLookAhead = account.WeeklyLookAhead,
         });
     }
+
+    /// <summary>What this deployment can deliver, so the page offers only what would arrive.</summary>
+    [HttpGet("api/account/delivery")]
+    public IActionResult Delivery() => SignedIn == Guid.Empty ? Problem(statusCode: 401) :
+        Ok(new { email = preferences.Available, pushKey = VapidKeys.From(config)?.PublicKey });
 
     /// <summary>The account comes from the session alone. A body with anything unexpected saves nothing.</summary>
     [HttpPatch("api/account/preferences")]
@@ -27,7 +33,6 @@ public sealed class EmailController(AccountStore accounts, EmailPreferences pref
     public async Task<IActionResult> Change([FromBody] JsonElement body, CancellationToken token)
     {
         var account = SignedIn;
-        if (!preferences.Available) return Problem(statusCode: 404);
         bool? emailPick = null, weekly = null;
         string? time = null;
         var seen = new HashSet<string>();

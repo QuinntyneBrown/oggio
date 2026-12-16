@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 168 of 246 requirements implemented (68%).** The [L2 register](specs/L2.md) lists **52 gaps** and **26 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 169 of 246 requirements implemented (69%).** The [L2 register](specs/L2.md) lists **49 gaps** and **28 partial requirements**. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -11,7 +11,7 @@
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 1/17 | 5 | 11 | 0 |
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 16/17 | 1 | 0 | 0 |
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 9/13 | 4 | 0 | 0 |
-| [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 0/15 | 5 | 10 | 0 |
+| [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 1/15 | 7 | 7 | 0 |
 | [Devices and remote sign-out](#devices-and-remote-sign-out) | `L2-197–L2-209` | 0/13 | 2 | 11 | 0 |
 | [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 0/14 | 2 | 12 | 0 |
 | [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 8/8 | 0 | 0 | 0 |
@@ -256,14 +256,14 @@ The six journeys total **12.5 estimated days** for code, tests and browser check
 
 ## Email and notifications
 
-**0 of 15 implemented (0%).** [Your morning pick](mocks/README.md#your-morning-pick) lets signed-in families choose daily email, notifications on this device and a Sunday preview independently. All start off. The message and [unsubscribe](mocks/pages/unsubscribe/default.html) layouts are proposals based on Today and Ahead.
+**1 of 15 implemented (7%).** [Your morning pick](mocks/README.md#your-morning-pick) lets signed-in families choose daily email, notifications on this device and a Sunday preview independently. All start off. The message and [unsubscribe](mocks/pages/unsubscribe/default.html) layouts are proposals based on Today and Ahead.
 
 The six journeys total **17 estimated days** for code, tests and browser checks.
 
 | Journey | What you will be able to do | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
 | [Get today’s pick by email](detailed-designs/account/schedule-the-morning-email/README.md) | Turn on **Email me today’s pick**, choose 06:30, 07:00, 07:30, 08:00 or 09:00, and receive one email at that time in your own time zone, only on a day with a pick, sent to your Google address. | `L2-183`, `L2-184`, `L2-189` | 0% | 5 |
-| [Change a setting and see it saved](detailed-designs/account/schedule-the-morning-email/README.md#description) | Flip any switch or time and read “Saved.” once the server has it. If it fails, the setting goes back and you read “Couldn’t save that. It’s back the way it was.” | `L2-182`, `L2-187`, `L2-188` | 0% | 3 |
+| [Change a setting and see it saved](detailed-designs/account/schedule-the-morning-email/README.md#description) | Flip any switch or time and read “Saved.” once the server has it. If it fails, the setting goes back and you read “Couldn’t save that. It’s back the way it was.” | `L2-182`, `L2-187`, `L2-188` | 33% | 3 |
 | [Get a nudge on this device](detailed-designs/account/enable-push-notifications/README.md) | Turn on **Notifications on this device**, answer the browser’s question, and get “Today’s pick is ready” and, if it changes, “Today’s pick changed”. If the browser blocks or can’t do it, read why. | `L2-185`, `L2-191` | 0% | 3.5 |
 | [Get the week on Sunday](detailed-designs/account/send-the-sunday-look-ahead/README.md) | Turn on **Sunday look-ahead** and receive Ahead’s seven days with the best bet of each, Sunday at 18:00. | `L2-186`, `L2-190` | 0% | 2 |
 | [Stop an email](detailed-designs/account/schedule-the-morning-email/README.md#description) | Use **Unsubscribe** in the mail app or the link in the footer, confirm, and read “You’re unsubscribed”. An expired link sends you to sign in. | `L2-192` | 0% | 1.5 |

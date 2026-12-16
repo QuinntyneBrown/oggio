@@ -22,6 +22,9 @@ internal static class AccountServices
         services.AddScoped<EmailPreferences>();
         services.AddSingleton<UnsubscribeTokens>();
         services.AddSingleton<Email.MorningEmailJob>();
+        services.AddSingleton<Push.PushJob>();
+        services.AddHttpClient(Push.PushJob.Client, client => client.Timeout = TimeSpan.FromSeconds(10))
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         services.AddSingleton<DeviceCity>();
         services.AddSingleton<GoogleSignIn>();
         services.AddHostedService<ExpirePendingIdentities>();

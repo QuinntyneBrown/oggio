@@ -1,7 +1,8 @@
 import { DOCUMENT, DestroyRef, Service, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { EMPTY, firstValueFrom, fromEvent, timeout } from 'rxjs';
-import type { Account, Accounts, Preferences, SignInMode, SignInState } from './accounts';
+import type { Account, Accounts, Delivery, Preferences, SignInMode, SignInState } from './accounts';
+import { dropPushSubscription } from './push-device';
 import { clearAccountData } from './account-storage';
 
 /** Set with the session. It holds no secret: it only says that asking who is signed in is worthwhile. */
@@ -108,6 +109,30 @@ export class AccountsClient implements Accounts {
     );
   }
 
+  delivery() {
+    return firstValueFrom(this.http.get<Delivery>('/api/account/delivery').pipe(timeout(10_000)));
+  }
+
+  async savePush(subscription: PushSubscriptionJSON) {
+    const { endpoint, keys } = subscription;
+    await firstValueFrom(
+      this.http
+        .put<void>('/api/account/push-subscription', {
+          endpoint,
+          keys: { p256dh: keys?.['p256dh'], auth: keys?.['auth'] },
+        })
+        .pipe(timeout(10_000)),
+    );
+  }
+
+  async deletePush(endpoint: string) {
+    await firstValueFrom(
+      this.http
+        .delete<void>('/api/account/push-subscription', { body: { endpoint } })
+        .pipe(timeout(10_000)),
+    );
+  }
+
   async savePreferences(change: Partial<Preferences>) {
     await firstValueFrom(
       this.http.patch<void>('/api/account/preferences', change).pipe(timeout(10_000)),
@@ -161,6 +186,7 @@ export class AccountsClient implements Accounts {
     this.current.set(null);
     this.reading = Promise.resolve(null);
     this.document.cookie = hint + '=; Max-Age=0; Path=/; Secure; SameSite=Lax';
+    void dropPushSubscription(this.document.defaultView);
     return clearAccountData(this.document.defaultView, photo);
   }
 }

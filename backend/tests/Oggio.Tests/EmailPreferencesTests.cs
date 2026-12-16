@@ -44,7 +44,9 @@ public class EmailPreferencesTests
     private static async Task<(bool Available, bool Email, string Time, bool Week)> Read(HttpClient browser)
     {
         var p = await browser.GetFromJsonAsync<JsonElement>(Path);
-        return (p.GetProperty("available").GetBoolean(), p.GetProperty("emailPick").GetBoolean(),
+        var delivery = await browser.GetFromJsonAsync<JsonElement>("/api/account/delivery");
+        Assert.Equal(["emailPick", "emailTime", "weeklyLookAhead"], p.EnumerateObject().Select(x => x.Name));
+        return (delivery.GetProperty("email").GetBoolean(), p.GetProperty("emailPick").GetBoolean(),
             p.GetProperty("emailTime").GetString()!, p.GetProperty("weeklyLookAhead").GetBoolean());
     }
 
@@ -98,13 +100,12 @@ public class EmailPreferencesTests
     }
 
     [Fact]
-    public async Task NothingCanBeTurnedOnUntilEmailIsDelivered()
+    public async Task NothingIsOfferedUntilEmailIsDelivered()
     {
         await using var site = Site(delivery: false);
         using var maya = await SignedUp(site, Maya);
 
         Assert.Equal((false, false, "07:00", false), await Read(maya));
-        Assert.Equal(HttpStatusCode.NotFound, (await Change(maya, """{"emailPick":true}""")).StatusCode);
     }
 
     [Theory]
