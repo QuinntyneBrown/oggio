@@ -107,7 +107,7 @@ export const routes: Routes = [
   },
   {
     path: 'explore',
-    title: 'Explore public events · Oggio',
+    title: 'Find local events · Oggio',
     loadComponent: () => import('./explore/explore').then((m) => m.Explore),
   },
   {

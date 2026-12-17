@@ -9,6 +9,9 @@
       @if (strip) {
         <span>{{ item.ages || 'All ages' }}</span>
       }
+      @if (checked(); as date) {
+        <p class="checked">Last checked {{ date }}</p>
+      } @else {
       <p class="verified" [class.unverified]="!item.verifiedToday">
         @if (item.verifiedToday) {
           <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
@@ -24,6 +27,7 @@
           >Check source
         }
       </p>
+      }
     </div>
     <div class="foot">
       <ng-content select="[plan]" />

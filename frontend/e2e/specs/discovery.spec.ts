@@ -91,7 +91,7 @@ for (const width of [320, 390, 768, 1280]) {
       await expect(page.getByRole('article')).toContainText('6:00 pm · end unlisted');
       await expect(page.getByRole('article')).toContainText('Check price');
       if (width < 768) await ahead.button('Filters').click();
-      await expect(page.getByRole('combobox', { name: 'Day' })).toHaveValue('2026-07-12');
+      await expect(ahead.search.day).toHaveValue('2026-07-12');
       expect(await ahead.unlabelledFields()).toEqual([]);
       await ahead.button('Free only').click();
       await expect(page.getByRole('status')).toContainText('Nothing matches');
@@ -383,11 +383,13 @@ test('orders outings by price or occasion on this device', async ({ ahead, page 
   );
   await ahead.button('Browse 10 outings').click();
   await ahead.button('Filters').click();
+  // Only the cards near the screen are in the page.
+  await toBottom(page);
   const sort = page.getByRole('combobox', { name: 'Sort by' });
   const titles = page.getByRole('article').getByRole('heading');
-  await sort.selectOption({ label: 'Highest Price' });
+  await sort.selectOption({ label: 'Highest price' });
   await expect(titles).toHaveText(['Afternoon concert', 'Leisure swim', 'Garden workshop']);
-  await sort.selectOption({ label: 'Lowest Price' });
+  await sort.selectOption({ label: 'Lowest price' });
   await expect(titles).toHaveText(['Garden workshop', 'Leisure swim', 'Afternoon concert']);
   await sort.selectOption({ label: 'Memorable' });
   await expect(titles).toHaveText(['Afternoon concert', 'Garden workshop', 'Leisure swim']);

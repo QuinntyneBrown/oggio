@@ -1,7 +1,7 @@
 <ol
   #list
   class="choices"
-  aria-label="Outing results"
+  [attr.aria-label]="label()"
   [style.--columns]="columns()"
   (focusin)="focusIn($event)"
   (focusout)="focusOut($event)"
@@ -27,12 +27,12 @@
           <p><og-icon name="clock" />{{ block.when }}</p>
           <p>
             <og-icon name="map-pin" />{{ item.venue }}
-            @if (item.minutes !== null) {
+            @if (travel()) {
               · {{ item.minutes }} min {{ travel() }}
             }
           </p>
           <div class="listing">
-            <og-listing-source [pick]="item" [compact]="true" />
+            <og-listing-source [pick]="item" [checked]="block.checked" [compact]="true" />
           </div>
         </article>
       </li>

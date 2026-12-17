@@ -2,6 +2,7 @@
 // Traces to: L2-085, L2-089, L2-235, L2-247
 // Description: Every family control has a 44 by 44 px area of its own, clear of its neighbours.
 import { expect, test } from '../fixtures/app';
+import { openResults } from '../fixtures/events';
 import { editHousehold, resumeSetup } from '../fixtures/household';
 import { test as pages } from '../fixtures/pages';
 import { expectFullTargets } from '../fixtures/targets';
@@ -11,7 +12,7 @@ for (const width of [320, 390, 768, 1280]) {
   test.describe(`at ${width}px`, () => {
     test.use({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
 
-    test('Welcome, privacy and public events', async ({ welcome, setup, page }) => {
+    test('Welcome, privacy and public events', async ({ welcome, setup, explore }) => {
       await welcome.open();
       await expect(welcome.findEvents).toBeVisible();
       await expectFullTargets(welcome, 'Welcome', ['Find events', 'Browse public events']);
@@ -20,10 +21,8 @@ for (const width of [320, 390, 768, 1280]) {
       await setup.privacy.privacy.filter({ visible: true }).click();
       await expect(setup.privacy.dialog).toBeVisible();
       await expectFullTargets(welcome, 'Privacy', ['Close', 'Cancel']);
-      await page.goto('/explore');
-      await expect(welcome.button('Check calendars')).toBeVisible();
-      await page.getByText('Open a calendar file').click();
-      await expectFullTargets(welcome, 'Explore', ['Area', 'Open a calendar file']);
+      await openResults(explore);
+      await expectFullTargets(explore, 'Explore', ['Area', 'Find events', 'Day', 'Free only']);
     });
 
     test('setup answers', async ({ setup, page }) => {

@@ -20,12 +20,12 @@ export function emptyFilters(day = ''): SearchFilters {
   return { query: '', day, period: '', topic: '', free: false, near: false, sort: 'variety' };
 }
 
-/** Every order offered by "Sort by". Travel time exists only for the household schedule. */
-export const sortOrders: { value: string; label: string; household?: boolean }[] = [
+/** Every order offered by "Sort by". The closest needs a home to measure from. */
+export const sortOrders: { value: string; label: string; fromHome?: boolean }[] = [
   { value: 'variety', label: 'Variety' },
   { value: 'daily', label: 'One per day' },
   { value: 'time', label: 'Soonest' },
-  { value: 'near', label: 'Closest', household: true },
+  { value: 'near', label: 'Closest', fromHome: true },
   { value: 'price-high', label: 'Highest price' },
   { value: 'price-low', label: 'Lowest price' },
   { value: 'memorable', label: 'Memorable' },
@@ -57,7 +57,7 @@ export function timeOfDay(hour: number): Period {
   return hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
 }
 
-export function parseIntent(text: string, first: string, days: 7 | 30 = 30) {
+export function parseIntent(text: string, first: string, days = 30) {
   const alternatives: string[][] = [[]];
   const excluded: string[] = [];
   const dates = new Set<string>();
