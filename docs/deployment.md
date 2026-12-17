@@ -177,7 +177,7 @@ Verify that `https://oggio.ca/sitemap.xml` lists events, that one of its address
 [`og`](detailed-designs/cli/README.md) reads and writes production with the operator's own Microsoft Entra identity. Set it up once:
 
 1. Apply the grants with `./infra/setup.ps1 -PermissionsOnly`. This gives the web app and discovery job access to the source directory, and creates the roles in [transfer-roles.sql](../infra/transfer-roles.sql).
-2. As the SQL server's Entra administrator, create a database user for the operator with `CREATE USER [name@example.com] FROM EXTERNAL PROVIDER`. Add it to `oggio_transfer_reader` for export and preview, or to `oggio_transfer_writer` for import as well.
+2. As the SQL server's Entra administrator, create a database user for the operator with `CREATE USER [name@example.com] FROM EXTERNAL PROVIDER`. Add it to `oggio_transfer_reader` for export and preview, or to `oggio_transfer_writer` for import as well. Add it to `oggio_image_writer` to add or remove event pictures with `og events images` (L2-350).
 3. Allow the operator's address through the SQL firewall for the length of the transfer, then remove the rule.
 4. Install with `./install-og.ps1` or `./install-og.sh`. Set `ConnectionStrings__Sql` to `Server=tcp:<server>.database.windows.net,1433;Database=oggio` and sign in with `az login`.
 5. Run `og events import --production --input events.json --dry-run` before any run with `--confirm`.

@@ -56,7 +56,7 @@ Optional facts follow the serialized [Listing](../../../../backend/src/Oggio.Dom
 | `VerifiedAt`, `FirstSeen`, `PublisherUpdatedAt`, `RegisterBy` | Verification, first discovery, publisher revision and registration cutoff. Omitted verification remains unknown. Registration closes no later than the start. |
 | `UnknownEnd`, `ChildRequired`, `HoursUncertain`, `DonationRequested` | Boolean facts about the schedule, attendance and cost. An estimated end still has an `End` value. |
 | `Sources`, `BirthToMonths` | Source count and age limit in months. Catalogue merging recomputes independent host counts. |
-| `ImagePath`, `Category`, `Audience`, `Provider`, `PublisherVenue` | Display strings. An image reference never triggers a file read or upload. |
+| `ImagePath`, `Category`, `Audience`, `Provider`, `PublisherVenue` | Display strings. An image reference never triggers a file read or upload. To give an event a picture, use [og events images](../attach-event-images/README.md). |
 | `VenueCalendarUrl`, `OrganizerUrl`, `Corroboration` | Public links and optional supporting evidence with `Page` and `PublisherTitle`. |
 | `ProgrammeWindow`, `StartConflict` | Outer `Start` and `End`, or evidence `Page` and `OtherStart`. |
 | `TicketQuote`, `Facility` | Positive `Minimum`, optional `Maximum` and `Extras`, or `Page`, `ConfirmedIndoor`, `Status` and optional `CheckedAt`. |
