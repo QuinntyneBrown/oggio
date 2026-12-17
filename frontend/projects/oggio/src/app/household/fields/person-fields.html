@@ -2,23 +2,18 @@
 @let nameKey = prefix() + '.name';
 @let interestKey = prefix() + '.interests';
 <span class="sr-only" aria-live="polite">{{ spoken() }}</span>
-<div class="details">
+<div class="details" [class.wrong]="errors()[nameKey] || ageError()">
   <og-form-field
-    #first
     label="First name"
     [attr.data-key]="nameKey"
     [error]="errors()[nameKey]?.[0] || ''"
   >
-    <input
-      class="name"
-      type="text"
-      [id]="first.controlId"
-      enterkeyhint="next"
+    <og-text-field
       [formField]="fields.name"
-      (input)="edited.emit(nameKey)"
       [placeholder]="partner() ? 'e.g. Luca' : 'e.g. Leo'"
-      [attr.aria-invalid]="first.error() ? true : null"
-      [attr.aria-describedby]="first.description()"
+      enterKeyHint="next"
+      autocomplete="off"
+      (valueChange)="edited.emit(nameKey)"
     />
   </og-form-field>
   <og-form-field
@@ -27,7 +22,7 @@
     [attr.data-key]="prefix() + '.age'"
     [error]="ageError()"
   >
-    <div class="stepper">
+    <div class="stepper" [class.wrong]="ageError()">
       <button
         type="button"
         aria-label="One year younger"
@@ -35,7 +30,7 @@
         (mousedown)="hold($event, years)"
         (click)="step(-1)"
       >
-        −
+        <og-icon name="minus" />
       </button>
       <input
         #years
@@ -58,7 +53,7 @@
         (mousedown)="hold($event, years)"
         (click)="step(1)"
       >
-        +
+        <og-icon name="plus" />
       </button>
     </div>
   </og-form-field>
@@ -77,6 +72,8 @@
     (valueChange)="choose($event)"
   />
   @if (errors()[interestKey]?.[0]; as error) {
-    <og-inline-message id="interests-error" tone="danger">{{ error }}</og-inline-message>
+    <p class="field__error" id="interests-error" role="alert">
+      <og-icon name="alert-circle" />{{ error }}
+    </p>
   }
 </div>

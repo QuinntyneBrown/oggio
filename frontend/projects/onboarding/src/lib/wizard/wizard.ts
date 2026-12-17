@@ -14,15 +14,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FAMILY, setupDestination, setupFailure, setupProgress, setupRoute } from '@oggio/api';
 import {
   Alert,
-  Button,
   ChipGroup,
-  Divider,
   FormField as Field,
   Icon,
+  LocationField,
   RadioGroup,
   OnboardingShell,
   TextField,
-  InlineMessage,
   Footer,
 } from '@oggio/components';
 import { removal } from './household-edit';
@@ -68,15 +66,13 @@ function draftValues(key: string): string[] | undefined {
   imports: [
     FormField,
     Alert,
-    Button,
     ChipGroup,
-    Divider,
     Field,
     Icon,
+    LocationField,
     RadioGroup,
     OnboardingShell,
     TextField,
-    InlineMessage,
     Footer,
   ],
   styleUrl: './wizard.scss',
@@ -114,6 +110,8 @@ export class Wizard {
   protected readonly busy = computed(() => !!this.pending());
   protected readonly error = linkedSignal({ source: this.route, computation: () => '' });
   protected readonly homeError = linkedSignal({ source: this.route, computation: () => '' });
+  /** What to do instead when the device did not say where it is. */
+  protected readonly advice = linkedSignal({ source: this.route, computation: () => '' });
   private readonly failure = linkedSignal({
     source: this.route,
     computation: (): ReturnType<typeof setupFailure> | undefined => undefined,
@@ -123,6 +121,8 @@ export class Wizard {
   );
   protected readonly refusal = computed(() => (this.failure()?.keyed ? undefined : this.failure()));
   protected readonly canLocate = !!navigator.geolocation;
+  /** The device request whose answer still counts. */
+  private request?: AbortSignal;
   private readonly draftKey = computed(() => 'draft.' + this.route().get('key'));
   private readonly initial = computed(() => {
     const step = this.step();
@@ -174,11 +174,18 @@ export class Wizard {
   }
   protected remember(text: string) {
     this.error.set('');
-    if (this.found()) this.data.set({ text, values: [] });
     sessionStorage.setItem(
       this.draftKey(),
       JSON.stringify(this.about() ? [text, this.home()] : [text]),
     );
+  }
+  /** Typing answers the question too, so it ends a request to the device. */
+  protected typePlace(text: string) {
+    this.request = undefined;
+    if (this.pending() === 'location') this.pending.set(undefined);
+    this.advice.set('');
+    this.data.set({ text, values: [] });
+    this.remember(text);
   }
   protected chooseHome(value: string) {
     this.homeError.set('');
@@ -201,30 +208,23 @@ export class Wizard {
     if (this.busy()) return;
     // The device lookup replaces any previous save attempt and reports its own result.
     this.failure.set(undefined);
-    if (!navigator.geolocation) {
-      this.error.set('Enter a city or postal code instead.');
-      return;
-    }
     const requestRoute = this.route();
-    const used = document.activeElement as HTMLElement | null;
     this.error.set('');
+    this.advice.set('');
     this.pending.set('location');
     // Browser permission prompts and the city preview can outlast the native position timeout.
-    const deadline = AbortSignal.timeout(10000);
+    const deadline = (this.request = AbortSignal.timeout(10000));
     const current = () =>
-      !deadline.aborted && !this.lifetime.destroyed && requestRoute === this.route();
-    const finish = (error = '') => {
-      deadline.removeEventListener('abort', denied);
-      if (this.lifetime.destroyed || requestRoute !== this.route()) return;
+      this.request === deadline && !this.lifetime.destroyed && requestRoute === this.route();
+    const finish = (advice = '') => {
+      if (!current()) return;
+      this.request = undefined;
       this.pending.set(undefined);
-      this.error.set(error);
-      // Someone who has moved on, such as to Back, stays there.
-      if ([document.body, used].includes(document.activeElement as HTMLElement | null))
-        this.returnFocus(used);
+      this.advice.set(advice);
     };
     const denied = () =>
       finish(
-        "Your browser didn't share a location. Type your city above instead — it works just as well.",
+        "Your browser didn't share a location. Type your city instead — it works just as well.",
       );
     deadline.addEventListener('abort', denied, { once: true });
     navigator.geolocation.getCurrentPosition(
@@ -243,13 +243,10 @@ export class Wizard {
           sessionStorage.setItem(this.draftKey(), JSON.stringify(values));
           finish();
         } catch {
-          if (current())
-            finish('Couldn’t find your location. Try again or enter a city or postal code.');
+          finish('Couldn’t find your location. Try again or enter a city or postal code.');
         }
       },
-      () => {
-        if (current()) denied();
-      },
+      denied,
       { timeout: 10000 },
     );
   }
@@ -265,7 +262,7 @@ export class Wizard {
       );
       this.homeError.set(home ? '' : "Choose who's at home.");
       if (this.error() || this.homeError()) {
-        this.returnFocus();
+        this.focusProblem();
         return;
       }
     }
@@ -304,16 +301,17 @@ export class Wizard {
       if (route === this.route()) this.pending.set(undefined);
     }
   }
-  /** Focus the first local error or return to the device button after a lookup. */
-  private returnFocus(used?: HTMLElement | null) {
+  /** Focus the first answer with a problem. */
+  private focusProblem() {
     afterNextRender(
       () => {
-        const field = this.host.nativeElement.querySelector<HTMLElement>(
-          this.homeError() && !this.error()
-            ? 'fieldset[aria-invalid="true"] input[type=radio]'
-            : 'input[aria-invalid="true"]',
-        );
-        (field ?? used)?.focus();
+        this.host.nativeElement
+          .querySelector<HTMLElement>(
+            this.homeError() && !this.error()
+              ? 'fieldset[aria-invalid="true"] input[type=radio]'
+              : 'input[aria-invalid="true"]',
+          )
+          ?.focus();
         // A long question can put its message a screen away from the control that was used.
         this.host.nativeElement
           .querySelector('[role="alert"]')

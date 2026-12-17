@@ -141,7 +141,6 @@ test('Faith can be skipped, location waits for the device, driving and an empty 
   await expect(setup.continue).toBeEnabled();
   await setup.useMyLocation.click();
   await expect(setup.submit).toBeDisabled();
-  await expect(setup.place).toBeDisabled();
   await expect(setup.continue).toBeEnabled();
   await resumeSetup(page, 'driving');
   await expect(setup.continue).toBeEnabled();
@@ -347,11 +346,60 @@ test('a device retry announces only its own refusal after a rejected typed city'
   await expect(setup.alert).toHaveCount(0);
   await setup.useMyLocation.press('Enter');
   const denied =
-    "Your browser didn't share a location. Type your city above instead — it works just as well.";
+    "Your browser didn't share a location. Type your city instead — it works just as well.";
   await expect(setup.alert).toHaveText([denied]);
   await expect(setup.place).toBeFocused();
   await expect(setup.place).toHaveValue('Ottawa');
-  await linked(setup.place, denied);
+  // Advice about the device says nothing against the typed city.
+  await expect(setup.place).toHaveAccessibleDescription(denied);
+  await expect(setup.place).not.toHaveAttribute('aria-invalid');
+});
+
+test('typing ends the wait for the device, and its late answer changes nothing', async ({
+  page,
+  setup,
+}) => {
+  await answerLocation(page, 'found');
+  await page.route('**/api/location', (route) => route.fulfill({ json: { placeName: 'Ottawa' } }));
+  await resumeSetup(page, 'location');
+  const release = await hold(page, '**/api/location', 'POST');
+  const asked = page.waitForRequest('**/api/location');
+  await setup.useMyLocation.click();
+  await asked;
+  await expect(setup.button('Finding you…')).toBeDisabled();
+  await expect(setup.continue).toBeDisabled();
+  await setup.place.fill('Toronto');
+  await expect(setup.useMyLocation).toBeEnabled();
+  await expect(setup.continue).toBeEnabled();
+  const answered = page.waitForResponse('**/api/location');
+  release();
+  await answered;
+  await setup.rendered();
+  await expect(setup.place).toHaveValue('Toronto');
+  await expect(setup.place).toBeFocused();
+  await expect(setup.text('Found you near Ottawa')).toHaveCount(0);
+  await expect(setup.alert).toHaveCount(0);
+});
+
+test('someone already in the field stays there and hears where the device is', async ({
+  page,
+  setup,
+}) => {
+  await answerLocation(page, 'found');
+  await page.route('**/api/location', (route) => route.fulfill({ json: { placeName: 'Ottawa' } }));
+  await resumeSetup(page, 'location');
+  const release = await hold(page, '**/api/location', 'POST');
+  await setup.useMyLocation.click();
+  await setup.place.focus();
+  release();
+  await expect(setup.useMyLocation).toHaveCount(0);
+  await expect(setup.place).toBeFocused();
+  await expect(setup.found).toBeVisible();
+  await expect(setup.content.getByRole('status')).toHaveText('Found you near Ottawa');
+  // Typing after all brings the button back.
+  await setup.place.fill('Toronto');
+  await expect(setup.found).toHaveCount(0);
+  await expect(setup.useMyLocation).toBeEnabled();
 });
 
 test('finding the device after a failed save replaces the outage alert with the preview', async ({

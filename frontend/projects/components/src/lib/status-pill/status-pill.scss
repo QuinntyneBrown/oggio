@@ -2,8 +2,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-lg);
+  min-height: var(--control-height-lg);
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-md);
   background: var(--color-success-bg);
   color: var(--color-success-fg);
   font: var(--font-weight-medium) var(--font-size-compact) / var(--line-height-snug)

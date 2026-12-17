@@ -180,7 +180,7 @@ export class SetupPage extends Screen {
     return this.childCards.locator('og-icon svg').filter({ visible: true });
   }
   get initials() {
-    return this.childCards.locator('og-avatar');
+    return this.childCards.locator('.initial');
   }
   async childLayout() {
     const summary = (await this.childCards.first().boundingBox())!;
@@ -188,7 +188,6 @@ export class SetupPage extends Screen {
     return {
       listWidth: summary.width,
       beside: panel.x > summary.x + summary.width,
-      raised: await this.childPanel.evaluate((el) => getComputedStyle(el).boxShadow !== 'none'),
       below: panel.y >= summary.y + summary.height,
     };
   }
@@ -210,7 +209,7 @@ export class SetupPage extends Screen {
   async personBox() {
     return this.content.locator('og-person-fields').evaluate((form) => {
       const rect = (selector: string) => form.querySelector(selector)!.getBoundingClientRect();
-      const name = rect('input.name');
+      const name = rect('og-text-field input');
       const age = rect('.stepper');
       const details = rect('.details');
       return {
@@ -312,8 +311,7 @@ export class SetupPage extends Screen {
           description: hint.textContent?.trim(),
           visible: hint.getBoundingClientRect().height > 0,
           ink: ink === paint.fillStyle,
-          wheels: card.querySelectorAll('.icons > svg circle').length,
-          cars: card.querySelectorAll('og-icon[name="car"] svg').length,
+          icon: card.querySelector('.option-card__icon svg')!.innerHTML,
         };
       }),
     );
@@ -321,7 +319,7 @@ export class SetupPage extends Screen {
   reachDrawing() {
     return this.reachFigure.evaluate((figure) => {
       const svg = figure.querySelector('svg')!;
-      const [fill, outline, centre] = svg.querySelectorAll('circle');
+      const [outline, fill, centre] = svg.querySelectorAll('circle');
       const range = figure.parentElement!.querySelector('input')!.getBoundingClientRect();
       return {
         toRight: figure.getBoundingClientRect().left >= range.right,
@@ -386,6 +384,10 @@ export class SetupPage extends Screen {
   }
   get useMyLocation() {
     return this.button('Use my location');
+  }
+  /** The box that stands in place of that button once the device is found. */
+  get found() {
+    return this.content.locator('.status-pill');
   }
   /** A link to another saved answer of the person being changed. */
   related(name: string) {

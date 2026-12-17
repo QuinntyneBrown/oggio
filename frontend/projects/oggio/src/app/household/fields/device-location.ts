@@ -7,11 +7,17 @@ export class DeviceLocation {
   private readonly lifetime = inject(DestroyRef);
   readonly supported = !!navigator.geolocation;
   readonly pending = signal(false);
-  readonly error = signal('');
+  /** What to do instead when the device did not help. */
+  readonly advice = signal('');
   readonly found = signal<{ point: string[]; name: string } | undefined>(undefined);
+  /** The request whose answer still counts. */
+  private request?: AbortSignal;
 
+  /** Forget the device's answer. A request that is still open no longer counts. */
   clear() {
-    this.error.set('');
+    this.request = undefined;
+    this.pending.set(false);
+    this.advice.set('');
     this.found.set(undefined);
   }
 
@@ -20,7 +26,8 @@ export class DeviceLocation {
     this.clear();
     this.pending.set(true);
     // Cover permission prompts and preview lookup with the same ten-second deadline.
-    const deadline = AbortSignal.timeout(10000);
+    const deadline = (this.request = AbortSignal.timeout(10000));
+    const current = () => this.request === deadline && !this.lifetime.destroyed;
     let lookingUpCity = false;
     const timeout = new Promise<never>((_, reject) =>
       deadline.addEventListener('abort', reject, { once: true }),
@@ -30,7 +37,7 @@ export class DeviceLocation {
         navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10000 });
       });
       const { coords } = await Promise.race([position, timeout]);
-      if (this.lifetime.destroyed) return;
+      if (!current()) return;
       const point = [
         coords.latitude.toFixed(2),
         coords.longitude.toFixed(2),
@@ -38,16 +45,16 @@ export class DeviceLocation {
       ];
       lookingUpCity = true;
       const name = await Promise.race([this.api.previewLocation(point), timeout]);
-      if (!this.lifetime.destroyed) this.found.set({ point, name });
+      if (current()) this.found.set({ point, name });
     } catch {
-      if (!this.lifetime.destroyed)
-        this.error.set(
+      if (current())
+        this.advice.set(
           lookingUpCity && !deadline.aborted
             ? 'Couldn’t find your location. Try again or enter a city or postal code.'
-            : "Your browser didn't share a location. Type your city above instead — it works just as well.",
+            : "Your browser didn't share a location. Type your city instead — it works just as well.",
         );
     } finally {
-      if (!this.lifetime.destroyed) this.pending.set(false);
+      if (current()) this.pending.set(false);
     }
   }
 }

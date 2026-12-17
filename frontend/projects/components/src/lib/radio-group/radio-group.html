@@ -1,5 +1,6 @@
 <fieldset
   role="radiogroup"
+  [class.cards]="cards()"
   [disabled]="disabled()"
   [attr.aria-describedby]="describedBy() ?? description()"
   [attr.aria-invalid]="hasError() || null"
@@ -16,6 +17,7 @@
           [option]="o.value"
           [icon]="o.icon"
           [hint]="o.hint || ''"
+          [solid]="solid()"
           [required]="required()"
           [disabled]="!!o.disabled"
           [(value)]="value"

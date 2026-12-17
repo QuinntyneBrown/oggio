@@ -1,96 +1,31 @@
 :host {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8);
   min-width: 0;
-}
-fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-legend,
-.limit label {
-  font: var(--text-label);
-}
-legend {
-  margin-bottom: var(--space-3);
 }
 .cars {
   display: grid;
   gap: var(--space-3);
 }
-.cars label {
-  display: flex;
-  position: relative;
-  gap: var(--space-3);
-  align-items: center;
-  min-height: var(--control-height-xl);
-  padding-inline: var(--space-4);
-  font: var(--text-label);
-  border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-surface);
-  cursor: pointer;
-}
-.cars input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  cursor: pointer;
-}
-.cars label:has(:focus-visible) {
-  outline: var(--focus-ring-width) solid var(--color-focus-ring);
-  outline-offset: var(--focus-ring-offset);
-}
-.cars label:has(:checked) {
-  background: var(--color-bg-inverse);
-  color: var(--color-fg-inverse);
-  border-color: transparent;
-}
-.icons {
-  display: flex;
-  font-size: var(--font-size-2xl);
-}
-small {
-  display: none;
-  font: var(--text-body-sm);
-}
-@media (min-width: 36rem) {
-  .cars {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .cars label {
-    align-items: start;
-    flex-direction: column;
-    padding: var(--space-4);
-  }
-  small {
-    display: block;
-    margin-top: var(--space-1);
-  }
-}
-.travel {
-  display: flex;
-  gap: var(--space-5);
-  align-items: center;
-}
 .travel > div {
-  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
   min-width: 0;
 }
 .limit {
   display: flex;
-  gap: var(--space-2);
+  gap: 0 var(--space-4);
   align-items: baseline;
   justify-content: space-between;
   flex-wrap: wrap;
 }
+.limit label {
+  font: var(--text-label);
+}
 output {
-  font: var(--font-weight-semibold) var(--font-size-2xl)/1 var(--font-family-brand);
+  font: var(--font-weight-semibold) var(--font-size-2xl) / var(--space-8) var(--font-family-brand);
 }
 input[type='range'] {
   width: 100%;
@@ -99,47 +34,40 @@ input[type='range'] {
   accent-color: var(--color-brand-accent);
   cursor: pointer;
 }
+// Each word sits at its value, and the first and last end where the track ends.
 .ticks {
-  // The centre of the range thumb stops short of the track's ends.
-  margin-inline: var(--space-2);
   position: relative;
-  height: 1.5rem;
+  height: var(--space-4);
+  margin-top: calc(-1 * var(--space-1));
   font: var(--text-caption);
-  color: var(--color-fg-muted);
+  color: var(--color-fg-subtle);
 }
 .ticks span {
   position: absolute;
+  left: calc(var(--at) * 100%);
+  translate: calc(var(--at) * -100%);
   white-space: nowrap;
-  translate: -50%;
 }
-.ticks span:first-child {
-  translate: calc(-1 * var(--space-2));
-}
-.ticks span:last-child {
-  translate: calc(-100% + var(--space-2));
-}
-.active {
-  font-weight: var(--font-weight-bold);
+.ticks .active {
+  font-weight: var(--font-weight-semibold);
   color: var(--color-fg-default);
 }
 p {
-  padding: var(--space-4);
-  margin-top: var(--space-3);
-  background: var(--color-bg-subtle);
-  border-radius: var(--radius-md);
-  font: var(--text-body-sm);
+  margin-top: var(--space-5);
+  padding: 0.875rem var(--space-4);
+  background: var(--color-bg-surface-sunken);
+  border-radius: var(--radius-lg);
+  font: var(--text-body-compact);
+  color: var(--color-fg-muted);
 }
 figure {
   display: none;
-  margin: 0;
-  flex: none;
   width: 9rem;
   text-align: center;
   font: var(--text-caption);
   color: var(--color-fg-muted);
 }
 figure svg {
-  display: block;
   width: 100%;
 }
 figcaption {
@@ -150,7 +78,13 @@ strong {
   font-weight: var(--font-weight-semibold);
 }
 @media (min-width: 48rem) {
+  :host {
+    gap: var(--space-10);
+  }
   .travel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
     gap: var(--space-8);
   }
   figure {
@@ -167,16 +101,18 @@ strong {
     width: 11rem;
   }
 }
-.dot {
-  fill: var(--color-illo-reach-edge);
-}
 .ring {
-  stroke: var(--color-border-strong);
+  fill: none;
+  stroke: var(--color-border-default);
+  stroke-dasharray: 3 5;
 }
 .reach {
   fill: var(--color-illo-reach);
   stroke: var(--color-illo-reach-edge);
   stroke-width: 1.5;
+}
+.dot {
+  fill: var(--color-illo-reach-edge);
 }
 @media (prefers-reduced-motion: no-preference) {
   .reach {

@@ -17,10 +17,8 @@ export class ChipGroup extends Control implements FormValueControl<string[]> {
   readonly describedBy = input<string | null>(null);
   readonly single = input(false);
   readonly allowClear = input(false);
-  readonly large = input(false);
-  readonly layout = input<'chip-group' | 'chip-grid' | 'chip-grid chip-grid--4' | 'weekday-grid'>(
-    'chip-group',
-  );
+  /** Equal tiles in two columns, three from SM, for a longer set of short answers such as faith. */
+  readonly tiles = input(false);
   toggle(v: string) {
     this.value.update((old) => {
       if (this.single()) return this.allowClear() && old.includes(v) ? [] : [v];

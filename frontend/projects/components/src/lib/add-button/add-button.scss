@@ -3,11 +3,11 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  width: 100%;
-  min-height: var(--control-height-xl);
-  margin-top: var(--space-3);
-  border: var(--border-width-dashed) dashed var(--color-border-strong);
-  border-radius: var(--radius-xl);
+  width: var(--add-width, 100%);
+  min-height: var(--add-height, var(--control-height-lg));
+  padding-inline: var(--space-6);
+  border: var(--border-width-dashed) dashed var(--color-border-control);
+  border-radius: var(--add-radius, var(--radius-lg));
   background: transparent;
   color: var(--color-fg-default);
   font: var(--text-button);

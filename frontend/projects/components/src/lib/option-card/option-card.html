@@ -1,4 +1,4 @@
-<label class="option-card"
+<label class="option-card" [class.option-card--solid]="solid()"
   ><input
     type="radio"
     [name]="name()"
@@ -6,15 +6,21 @@
     [disabled]="disabled()"
     [required]="required()"
     [checked]="value() === option()"
+    [attr.aria-labelledby]="hint() ? id : null"
+    [attr.aria-describedby]="hint() ? id + '-hint' : null"
     (change)="value.set(option())"
-    (blur)="touch.emit()" />
+    (blur)="touch.emit()"
+  />
   @if (icon(); as symbol) {
     <span class="option-card__icon"><og-icon [name]="symbol" /></span>
   }
   <span class="choice__text"
-    ><ng-content />
+    ><span [id]="id"><ng-content /></span>
     @if (hint()) {
-      <small>{{ hint() }}</small>
-    }</span
-  ><span class="option-card__tick"><og-icon name="check" /></span
-></label>
+      <small [id]="id + '-hint'">{{ hint() }}</small>
+    }
+  </span>
+  @if (!solid()) {
+    <span class="option-card__tick"><og-icon name="check" /></span>
+  }
+</label>

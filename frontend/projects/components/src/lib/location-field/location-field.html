@@ -1,0 +1,33 @@
+<div class="place-pick" [class.place-pick--device]="device()" [class.place-pick--error]="!!error()">
+  <og-form-field label="City or postal code" [error]="error()">
+    <og-text-field
+      [(value)]="place"
+      [placeholder]="saved() && !found() ? 'Saved location' : 'e.g. Ottawa or K1M'"
+      [describedBy]="note() ? noteId : ''"
+      [disabled]="disabled()"
+      autocomplete="postal-code"
+    />
+  </og-form-field>
+  @if (device()) {
+    <div class="or"><og-divider label="or" [split]="true" /></div>
+    <div class="other">
+      @if (found()) {
+        <og-status-pill [live]="false">Found you near {{ found() }}</og-status-pill>
+      } @else {
+        <og-button variant="tile" [disabled]="disabled() || locating()" (activated)="locate.emit()">
+          @if (locating()) {
+            <og-icon name="loader" class="spin" />Finding you…
+          } @else {
+            <og-icon name="locate" />Use my location
+          }
+        </og-button>
+      }
+    </div>
+    <span class="sr-only" role="status">{{ locating() ? 'Finding you…' : news() }}</span>
+  }
+</div>
+@if (note()) {
+  <p #advice class="answer-note" role="alert" [id]="noteId">
+    <og-icon name="map-pin" />{{ note() }}
+  </p>
+}

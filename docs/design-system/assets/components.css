@@ -1873,8 +1873,8 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .child-card__chevron { width: var(--icon-size-md); height: var(--icon-size-md); flex: none; color: var(--color-fg-muted); transition: rotate var(--duration-base) var(--ease-standard); }
 .child-card[data-open] .child-card__chevron { rotate: 180deg; }
 .child-card__form { padding: var(--space-5); border-top: var(--border-width-hairline) solid var(--color-border-default); }
-/* 24px above and 20px below the words, inside a 44px target. */
-.child-card__remove { margin-block: var(--space-3) calc(-1 * var(--space-3)); }
+/* 24px above and below the words, inside a 44px target. */
+.child-card__remove { display: flex; margin-block: var(--space-3) calc(-1 * var(--space-2)); }
 .child-add { min-height: var(--control-height-xl); margin-top: var(--space-3); border-radius: var(--radius-xl); }
 .child-add__limit { margin-top: var(--space-2); font: var(--text-body-sm); color: var(--color-fg-muted); }
 .children-pane { display: none; min-width: 0; }

@@ -7,7 +7,8 @@
   align-items: center;
   gap: var(--space-1-5);
   min-height: var(--control-height-md);
-  padding: 0 var(--space-4);
+  // The edge is part of the 16px beside the words.
+  padding: 0 calc(var(--space-4) - var(--border-width-hairline));
   border-radius: var(--radius-full);
   border: var(--border-width-hairline) solid var(--chip-border);
   background: var(--chip-bg);
@@ -47,7 +48,6 @@
   display: none;
   width: var(--icon-size-xs);
   height: var(--icon-size-xs);
-  stroke-width: 3;
 }
 .chip[aria-pressed='true'] .chip__check,
 .chip:has(input:checked) .chip__check {
@@ -85,11 +85,22 @@
   --chip-bg: var(--color-accent-subtle);
   border-color: transparent;
 }
-.chip--lg {
-  min-height: var(--control-height-xl);
-  padding-inline: var(--space-5);
+.chip--tile {
+  justify-content: space-between;
+  min-height: var(--control-height-lg);
+  padding-inline: var(--space-4);
   border-radius: var(--radius-lg);
-  font-size: var(--font-size-compact);
-  font-weight: var(--font-weight-semibold);
-  justify-content: center;
+  font: var(--font-weight-medium) var(--font-size-compact) / var(--line-height-snug)
+    var(--font-family-sans);
+  white-space: normal;
+  .chip__check {
+    order: 1;
+    width: var(--icon-size-sm);
+    height: var(--icon-size-sm);
+  }
+}
+@media (min-width: 36rem) {
+  .chip--tile {
+    min-height: var(--control-height-xl);
+  }
 }

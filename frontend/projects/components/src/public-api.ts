@@ -48,6 +48,7 @@ export * from './lib/landscape/landscape';
 export * from './lib/link/link';
 export * from './lib/list/list';
 export * from './lib/listing-source/listing-source';
+export * from './lib/location-field/location-field';
 export * from './lib/menu/menu';
 export * from './lib/next-card/next-card';
 export * from './lib/onboarding-shell/onboarding-shell';

@@ -1,11 +1,11 @@
 import { Component, computed, input, model, output, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
-import { ChipGroup, FormField as Field, InlineMessage } from '@oggio/components';
+import { ChipGroup, FormField as Field, Icon, TextField } from '@oggio/components';
 import { interests, validAge, type Person } from './answers';
 
 @Component({
   selector: 'og-person-fields',
-  imports: [Field, FormField, ChipGroup, InlineMessage],
+  imports: [Field, FormField, ChipGroup, Icon, TextField],
   host: { class: 'og-ui' },
   styleUrl: './person-fields.scss',
   templateUrl: './person-fields.html',

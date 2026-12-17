@@ -11,6 +11,9 @@
   background: var(--color-fg-on-accent);
 }
 
+.cards > legend {
+  margin-bottom: var(--space-3);
+}
 .option-grid {
   display: grid;
   gap: var(--space-2);

@@ -742,7 +742,7 @@ LOC_T, LOC_L = "Where do you live?", "We only need a rough area to find what’s
 
 def loc_body(value="Ottawa", *, error="", geo="idle", disabled=False, placeholder="e.g. Ottawa or K1M"):
     f = field("place", "City or postal code", value, error=error, placeholder=placeholder, attrs=' autocomplete="postal-code"',
-              readonly=disabled or geo == "locating")
+              readonly=disabled)
     if geo == "located":
         g = f'<p class="status-pill" tabindex="-1">{icon("check-circle")}Found you near Ottawa</p>'
     elif geo == "locating":
@@ -767,7 +767,7 @@ setup_states("setup-location", "location", P("setup-faith"), LOC_T, LOC_L, lambd
                       loc_body("Springfield", error="Try a supported city, postal code or device location."), ""),
              empty=("Field empty: Continue is disabled.", loc_body("")),
              extra={
-                 "locating": ("Waiting for the browser: the button spins and Continue waits.",
+                 "locating": ("Waiting for the browser: the button spins and Continue waits. Typing ends the wait.",
                               onboard("location", P("setup-faith"), LOC_T, LOC_L, loc_body("", geo="locating"), disabled=True),
                               note("Gives up after 10 s. A reply that arrives after leaving the question is ignored (L2-007).", "bottom: 8rem; right: 1rem;")),
                  "located": ("Device location rounded to 2 decimals and matched to the nearest catalog place. The result stands where the button was and has focus.",

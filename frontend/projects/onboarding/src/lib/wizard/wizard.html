@@ -25,6 +25,7 @@
             [invalid]="!!error()"
             [describedBy]="error() ? 'choice-error' : null"
             [single]="true"
+            [tiles]="true"
             [allowClear]="current.optional"
             [label]="current.question"
             [options]="options()"
@@ -32,36 +33,28 @@
             (valueChange)="select($event)"
             [disabled]="busy()"
           />
-        } @else if (current.kind === 'location') {
-          <div class="place-pick">
-            <og-form-field label="City or postal code" [error]="error()">
-              <og-text-field
-                [formField]="fields.text"
-                (focusin)="showRefusal()"
-                [placeholder]="
-                  savedLocation() && !found() ? 'Saved location' : 'e.g. Ottawa or K1M'
-                "
-                autocomplete="postal-code"
-                (valueChange)="remember($event)"
-              />
-            </og-form-field>
-            @if (canLocate) {
-              <og-divider label="or" [split]="true" />
-              <span class="sr-only" role="status">{{
-                pending() === 'location' ? 'Finding you…' : ''
-              }}</span>
-              <og-button variant="tile" (activated)="locate()" [disabled]="busy()">
-                @if (pending() === 'location') {
-                  <og-icon name="loader" class="spin" />Finding you…
-                } @else {
-                  <og-icon name="locate" />Use my location
-                }
-              </og-button>
-            }
-          </div>
-          @if (found(); as location) {
-            <og-alert tone="success">Found you near {{ location.placeName }}</og-alert>
+          @if (error()) {
+            <p class="field__error" id="choice-error" role="alert">
+              <og-icon name="alert-circle" />{{ error() }}
+            </p>
           }
+          <p class="answer-note">
+            We never share this, and you can change or remove it any time from Household.
+          </p>
+        } @else if (current.kind === 'location') {
+          <og-location-field
+            [place]="data().text"
+            [error]="error()"
+            [saved]="!!savedLocation()"
+            [device]="canLocate"
+            [locating]="pending() === 'location'"
+            [found]="found()?.placeName ?? ''"
+            [note]="advice()"
+            [disabled]="pending() === 'save'"
+            (placeChange)="typePlace($event)"
+            (locate)="locate()"
+            (focusin)="showRefusal()"
+          />
         } @else {
           <og-form-field label="Your first name" [narrow]="true" [error]="error()">
             <og-text-field
@@ -72,33 +65,29 @@
               (valueChange)="remember($event)"
             />
           </og-form-field>
-          <og-radio-group
-            label="Who's at home?"
-            [cards]="true"
-            [options]="homes"
-            [value]="home()"
-            [disabled]="busy()"
-            [invalid]="!!homeError()"
-            [describedBy]="homeError() ? 'home-error' : null"
-            (valueChange)="chooseHome($event)"
-          />
-          @if (homeError()) {
-            <og-inline-message id="home-error" tone="danger">{{ homeError() }}</og-inline-message>
-          }
-        }
-        @if (current.key === 'faith') {
-          <og-inline-message icon="shield">
-            We never share this, and you can change or remove it any time from Household.
-          </og-inline-message>
+          <div class="home">
+            <og-radio-group
+              label="Who's at home?"
+              [cards]="true"
+              [options]="homes"
+              [value]="home()"
+              [disabled]="busy()"
+              [invalid]="!!homeError()"
+              [describedBy]="homeError() ? 'home-error' : null"
+              (valueChange)="chooseHome($event)"
+            />
+            @if (homeError()) {
+              <p class="field__error" id="home-error" role="alert">
+                <og-icon name="alert-circle" />{{ homeError() }}
+              </p>
+            }
+          </div>
         }
         @if (removal(); as removed) {
           <og-alert tone="warning">
             Continuing removes the saved answers for {{ removed.who }}. We’ll keep their weekly
             plans under Everyone.
           </og-alert>
-        }
-        @if (error() && current.key === 'faith') {
-          <og-inline-message id="choice-error" tone="danger">{{ error() }}</og-inline-message>
         }
       </div>
       <og-footer

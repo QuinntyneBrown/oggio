@@ -17,7 +17,8 @@ export class Chip {
   readonly name = input('');
   readonly value = input('');
   readonly label = input('');
-  readonly large = input(false);
+  /** One of a set of equal tiles, with its check at the right. */
+  readonly tile = input(false);
   readonly disabled = input(false);
   /** Choosing a chosen radio again clears it. Native radios cannot be cleared. */
   readonly clearable = input(false);

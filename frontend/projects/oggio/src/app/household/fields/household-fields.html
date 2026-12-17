@@ -22,7 +22,7 @@
           (touch)="nameBlurred.set(true)"
         />
       </og-form-field>
-      <div data-key="home">
+      <div class="home" data-key="home">
         <og-radio-group
           label="Who's at home?"
           [cards]="true"
@@ -33,7 +33,9 @@
           (valueChange)="update({ home: $event }); clear('home')"
         />
         @if (issues['home']?.[0]; as error) {
-          <og-inline-message id="home-error" tone="danger">{{ error }}</og-inline-message>
+          <p class="field__error" id="home-error" role="alert">
+            <og-icon name="alert-circle" />{{ error }}
+          </p>
         }
       </div>
       @if (warning()) {
@@ -75,51 +77,59 @@
         @for (child of data.children; track $index; let i = $index) {
           @let open = expanded() === i;
           @let name = child.name.trim();
-          <button
-            type="button"
-            class="summary"
-            [attr.aria-expanded]="open"
-            [attr.aria-controls]="'child-' + i"
-            (click)="openCard(open ? -1 : i)"
-          >
-            <og-avatar [name]="name || '?'" aria-hidden="true" />
-            <span class="details">
-              <strong
-                >{{ name || 'New child' }}{{ name && +child.age ? ', ' + child.age : '' }}</strong
-              >
-              <span>{{ child.interests.join(', ') || 'No interests yet' }}</span>
-              @if (!open && childHasError(i)) {
-                <span class="review">Check this child’s answers</span>
+          @let renames = child.savedIndex && !setup();
+          <div class="child">
+            <button
+              type="button"
+              class="summary"
+              [attr.aria-expanded]="open"
+              [attr.aria-controls]="'child-' + i"
+              (click)="openCard(open ? -1 : i)"
+            >
+              <span class="initial" aria-hidden="true">{{ initial(name) }}</span>
+              <span class="details">
+                <strong
+                  >{{ name || 'New child'
+                  }}<span class="age">{{
+                    name && +child.age ? ', ' + child.age : ''
+                  }}</span></strong
+                >
+                <span class="likes">{{ child.interests.join(', ') || 'No interests yet' }}</span>
+                @if (!open && childHasError(i)) {
+                  <span class="review">Check this child’s answers</span>
+                }
+              </span>
+              <og-icon name="chevron-down" />
+            </button>
+            <div class="card" [hidden]="!open" [id]="'child-' + i">
+              @if (open) {
+                <og-person-fields
+                  [prefix]="'children[' + i + ']'"
+                  [person]="child"
+                  [setup]="setup()"
+                  (personChange)="editChild(i, $event)"
+                  [errors]="issues"
+                  (edited)="clear($event)"
+                />
+                @if (renames || data.children.length > 1) {
+                  <div class="actions">
+                    @if (renames) {
+                      <a
+                        [routerLink]="['/household/edit/children', child.savedIndex, 'name']"
+                        [attr.inert]="loading() ? '' : null"
+                      >
+                        <og-icon name="pencil" />Edit {{ child.savedName }}’s name
+                      </a>
+                    }
+                    @if (data.children.length > 1) {
+                      <og-danger-link (activated)="removeChild(i)"
+                        >Remove {{ name || 'this child' }}</og-danger-link
+                      >
+                    }
+                  </div>
+                }
               }
-            </span>
-            <og-icon name="chevron-down" />
-          </button>
-          <div class="card" [hidden]="!open" [id]="'child-' + i">
-            @if (open) {
-              <og-person-fields
-                [prefix]="'children[' + i + ']'"
-                [person]="child"
-                [setup]="setup()"
-                (personChange)="editChild(i, $event)"
-                [errors]="issues"
-                (edited)="clear($event)"
-              />
-              <div class="actions">
-                @if (child.savedIndex && !setup()) {
-                  <a
-                    [routerLink]="['/household/edit/children', child.savedIndex, 'name']"
-                    [attr.inert]="loading() ? '' : null"
-                  >
-                    <og-icon name="pencil" />Edit {{ child.savedName }}’s name
-                  </a>
-                }
-                @if (data.children.length > 1) {
-                  <button class="remove" type="button" (click)="removeChild(i)">
-                    <og-icon name="trash" />Remove {{ name || 'this child' }}
-                  </button>
-                }
-              </div>
-            }
+            </div>
           </div>
         }
         <div class="add">
@@ -127,10 +137,10 @@
             >Add another child</og-add-button
           >
           @if (data.children.length >= 10) {
-            <p>You can add up to 10 children.</p>
+            <p class="limit">You can add up to 10 children.</p>
           }
           @if (issues['children']?.[0]; as error) {
-            <og-inline-message tone="danger">{{ error }}</og-inline-message>
+            <p class="field__error" role="alert"><og-icon name="alert-circle" />{{ error }}</p>
           }
         </div>
         @if (expanded() === -1) {
@@ -139,10 +149,12 @@
       </div>
     }
     @case ('faith') {
-      <div data-key="faith">
+      <div class="faith" data-key="faith">
         <og-chip-group
           label="Does your family follow a faith?"
+          [hideLabel]="true"
           [single]="true"
+          [tiles]="true"
           [allowClear]="true"
           [options]="faiths"
           [attr.aria-invalid]="issues['faith'] ? true : null"
@@ -151,13 +163,14 @@
           (valueChange)="update({ faith: $event }); clear('faith')"
         />
         @if (issues['faith']?.[0]; as error) {
-          <og-inline-message id="faith-error" tone="danger">{{ error }}</og-inline-message>
+          <p class="field__error" id="faith-error" role="alert">
+            <og-icon name="alert-circle" />{{ error }}
+          </p>
         }
       </div>
-      <og-inline-message icon="shield"
-        >We never share this, and you can change or remove it any time from
-        Household.</og-inline-message
-      >
+      <p class="answer-note">
+        We never share this, and you can change or remove it any time from Household.
+      </p>
     }
     @case ('driving') {
       <og-driving-fields
@@ -169,30 +182,19 @@
       />
     }
     @case ('location') {
-      <og-form-field
-        label="City or postal code"
+      <og-location-field
         data-key="location"
-        [error]="issues['location']?.[0] || device.error()"
-      >
-        <og-text-field
-          [formField]="fields.place"
-          autocomplete="postal-code"
-          [placeholder]="data.savedLocation ? 'Saved location' : 'e.g. Ottawa or K1P'"
-          (valueChange)="clear('location'); device.clear()"
-        />
-      </og-form-field>
-      @if (device.supported) {
-        <og-button variant="tile" [block]="true" [disabled]="locating()" (activated)="locate()">
-          @if (locating()) {
-            <og-icon name="loader" class="spin" />Finding you…
-          } @else {
-            <og-icon name="locate" />Use my location
-          }
-        </og-button>
-      }
-      @if (device.found(); as found) {
-        <og-alert tone="success">Found you near {{ found.name }}</og-alert>
-      }
+        [place]="data.place"
+        [error]="issues['location']?.[0] ?? ''"
+        [saved]="data.savedLocation"
+        [device]="device.supported"
+        [locating]="locating()"
+        [found]="device.found()?.name ?? ''"
+        [note]="device.advice()"
+        [disabled]="loading()"
+        (placeChange)="typePlace($event)"
+        (locate)="locate()"
+      />
     }
   }
 </fieldset>
