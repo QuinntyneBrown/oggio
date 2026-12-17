@@ -120,8 +120,8 @@ public class OperationsChecksTests
         await database.Execute(grants);
 
         await database.Execute("EXECUTE AS USER = 'oggio-api'; SELECT TOP 1 * FROM dbo.ShareContacts; DELETE FROM dbo.Shares;" +
-            "DELETE FROM dbo.ShareStops; REVERT");
-        foreach (var table in new[] { "ShareContacts", "Shares", "ShareStops" })
+            "DELETE FROM dbo.ShareStops; DELETE FROM dbo.CollectionSubscriptions; DELETE FROM dbo.CollectionSends; REVERT");
+        foreach (var table in new[] { "ShareContacts", "Shares", "ShareStops", "CollectionSubscriptions", "CollectionSends" })
         {
             var refused = await Assert.ThrowsAsync<SqlException>(() =>
                 database.Execute($"EXECUTE AS USER = 'oggio-job'; SELECT * FROM dbo.{table}"));
