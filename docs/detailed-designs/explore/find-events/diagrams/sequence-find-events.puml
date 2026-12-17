@@ -1,0 +1,39 @@
+@startuml
+title UML sequence behaviour — Find events in an area
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Visitor" as v
+box "Frontend — Oggio web app" #E0F2FE
+  participant "Explore" as page
+  participant "EventSearch" as search
+  participant "Search worker" as worker
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "EventsController" as ctrl
+  participant "AreaEvents" as files
+end box
+v -> page : Opens /explore
+page -> ctrl : GET /api/events/areas
+ctrl --> page : Areas with upcoming events (L2-281 2)
+v -> page : Chooses an area, presses Find events
+page -> ctrl : GET /api/events?area=greater-toronto
+ctrl -> files : Find(key)
+alt file is current
+  files --> ctrl : Compressed file in memory
+else index changed, or five minutes old
+  files -> files : Filter by area, group sessions,\nadd scores, compress once
+  files --> ctrl : New file
+end
+ctrl --> page : 200 with ETag, max-age 60 (L2-284 2)
+page -> page : Check every field
+page -> search : Every event in the area
+search -> worker : Index the events once
+v -> search : Types "next month free"
+search -> worker : Search
+worker --> search : Matching ids (L2-283 1)
+note over search, worker : No network request
+@enduml

@@ -1163,7 +1163,7 @@ outing_list = {
     "group": "Oggio",
     "lead": "Every outing that matches a search, in one virtually scrolled grid of cards.",
     "native": "<code>&lt;ol&gt;</code> with <code>aria-posinset</code> and <code>aria-setsize</code>",
-    "overview": "<p>Use for the results of Find outings on Ahead (L2-112). All matches are one list that scrolls with the page: "
+    "overview": "<p>Use for the results of Find outings on Ahead and of Find events on Explore (L2-112, L2-283). All matches are one list that scrolls with the page: "
                 "there is no Show more button and no pagination. Only the rows near the screen hold cards. Hidden, full-width spacers "
                 "reserve the height of the other rows, so the scrollbar still covers the whole list.</p>"
                 "<p>Use a plain list instead when there are only ever a few items, such as plans or the seven days ahead.</p>",
@@ -1172,7 +1172,7 @@ outing_list = {
         "callouts": [(4, 20), (4, 31), (4, 62), (4, 84)],
         "parts": [("Date and price", "Date on the left; price on the right, green when free."),
                   ("Title", "The listing's own name, wrapped, never truncated."),
-                  ("Verified and listing", "How fresh the facts are, and the organiser's page."),
+                  ("Verified and listing", "How fresh the facts are, and the organiser's page. Explore says “Last checked Jun 9” instead of “Verified today”."),
                   ("Reserved rows", "Spacers for rows not in the page. Empty in the product; dashed here only to show them.")],
     },
     "variants": [
@@ -1218,7 +1218,7 @@ outing_list = {
             '  <li class="spacer" aria-hidden="true" style="height: 2400px"></li>\n</ol>',
     "classes": [(".outings", "The grid."), (".event / __title / __when / __free / __foot", "One card."),
                 (".outings__reserved", "Mock-only visible stand-in for a spacer. The product uses an empty <code>li.spacer</code>.")],
-    "sources": ["pages/ahead/outings", "pages/ahead/outings-scrolled"],
+    "sources": ["pages/ahead/outings", "pages/ahead/outings-scrolled", "pages/explore/results"],
 }
 
 

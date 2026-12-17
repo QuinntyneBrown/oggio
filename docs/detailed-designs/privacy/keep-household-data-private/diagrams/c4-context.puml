@@ -5,6 +5,6 @@ title Context — Keep household data private
 Person(person, "Household member")
 System(og, "Oggio", "Household information stays within the\napplication boundary.")
 Rel(person, og, "View private recommendations")
-System_Ext(extX, "Calendar publisher")
+System_Ext(extX, "Event publisher")
 Rel(og, extX, "Public request without household\nfields")
 @enduml

@@ -13,7 +13,7 @@ Container_Boundary(cJ, "Discovery job") {
   Component(nrh, "RefreshHandler", ".NET worker", "single source refresh")
   Component(npfetch, "PoliteFetcher", ".NET", "host access rules")
 }
-System_Ext(npub, "Calendar publisher")
+System_Ext(npub, "Event publisher")
 Person(person, "Household member")
 Rel(person, nhp, "Open household")
 System_Ext(trigger, "Job scheduler")

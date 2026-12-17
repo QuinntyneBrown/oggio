@@ -1,0 +1,33 @@
+@startuml
+title UML sequence behaviour — Show an imported event
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Operator" as op
+participant "og" as og
+database "Oggio database" as db
+box "Backend — Oggio API" #D1FADF
+  participant "PublicCalendarIndex" as index
+  participant "Verification" as rules
+  participant "AreaEvents" as files
+end box
+actor "Visitor" as v
+op -> og : Imports an event file
+og -> db : Events and a new source revision
+v -> files : Finds events
+files -> index : Upcoming events
+opt 30 seconds since the last look
+  index -> db : Read source revisions
+  db --> index : One changed
+  index -> db : Read that source
+  index -> rules : Merge, for Today and Ahead
+  index -> rules : Upcoming, for Explore
+end
+index --> files : Events with their last check
+files -> files : Rebuild this area's file
+files --> v : The imported event (L2-282 5)
+note over index, files : An event checked once, long ago,\nstays until it ends (L2-282 1)
+@enduml

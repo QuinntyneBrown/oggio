@@ -14,7 +14,7 @@ Ordering runs on the device in the search worker. It uses the listings already l
 
 `SearchFilters.sort` (`intent.ts`) carries the chosen order as a string. The feature adds four values: `price-high`, `price-low`, `memorable` and `casual`. The existing values `variety`, `daily`, `time` and `near` keep their behaviour.
 
-`sortOrders` (`intent.ts`, proposed) is the single list of orders. Each entry holds the value, the label and a `household` flag. `Discover` renders the "Sort by" options and the collapsed summary line from this list. "Closest" is the one entry with `household` set, so a public calendar omits it.
+`sortOrders` (`intent.ts`, proposed) is the single list of orders. Each entry holds the value, the label and a `household` flag. `Discover` renders the "Sort by" options and the collapsed summary line from this list. "Closest" is the one entry with `household` set, because only Ahead knows where home is. [Explore](../../explore/find-events/README.md) leaves it out.
 
 | Value | Label |
 |---|---|

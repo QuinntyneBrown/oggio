@@ -66,7 +66,7 @@ def downloads():
                 start="2025-06-18T11:00:00+01:00", end="2025-06-18T12:30:00+01:00", ageMin=5, ageMax=12,
                 price=3, category="Nature", url="http://example.org/events/bugs")]
     for name, records in [(TEMPLATE, [EXAMPLE]), (NOTED, bad)]:
-        (folder / name).write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (folder / name).write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     with (folder / REPORT).open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(["row", "title", "field", "note"])

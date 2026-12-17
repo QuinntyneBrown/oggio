@@ -2,7 +2,7 @@
 
 ## Overview
 
-Household information stays within the application boundary. Public calendar discovery runs independently from personal requests.
+Household information stays within the application boundary. The job that reads publishers runs independently from personal requests.
 
 ## Description
 
@@ -23,14 +23,15 @@ The web app uses same-origin API calls and locally bundled fonts. `EventCard` op
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-072`](../../../specs/L2.md#l2-072-no-profile-data-to-third-parties) | `L1-015` | Given any page, when network traffic is recorded, then the browser contacts only the Oggio origin and the font origin. Listing links open only on activation. |
+| [`L2-072`](../../../specs/L2.md#l2-072-no-profile-data-to-third-parties) | `L1-015` | Given any page, when someone browses, chooses an area or searches, then the browser contacts only Oggio, plus Google for a signed-in member's photo (L2-181). |
 
 <details>
-<summary>L2-072: No profile data to third parties · Implemented in the spec baseline</summary>
+<summary>L2-072: No profile data to third parties</summary>
 
-1. Given any page, when network traffic is recorded, then the browser contacts only the Oggio origin and the font origin. Listing links open only on activation.
+1. Given any page, when someone browses, chooses an area or searches, then the browser contacts only Oggio, plus Google for a signed-in member's photo (L2-181). Search text stays on the device. Listing links open only when chosen and omit the referring page.
 2. Given the discovery job, when it fetches, then requests contain no household data.
 3. Given any page, when inspected, then no browser analytics or third-party telemetry script is loaded.
+4. Optional AI search runs on explicit activation with an available local model. Tools can query the loaded index but cannot open URLs or invent result cards. Invalid tool arguments, an unavailable model or timeout leave ordinary search usable.
 
 </details>
 
@@ -38,7 +39,7 @@ The web app uses same-origin API calls and locally bundled fonts. `EventCard` op
 
 ### System context
 
-Families use Oggio without disclosing their answers to public calendar hosts.
+Families use Oggio without disclosing their answers to event publishers.
 
 ![System context — Keep household data private](diagrams/c4-context.png)
 
@@ -50,7 +51,7 @@ The feature spans the Angular application, the HTTP API and the discovery job.
 
 ### Components
 
-`FamilyClient` communicates with household routes. `PoliteFetcher` reads only the public calendar source.
+`FamilyClient` communicates with household routes. `PoliteFetcher` reads only approved public sources.
 
 ![Components — Keep household data private](diagrams/c4-component.png)
 
