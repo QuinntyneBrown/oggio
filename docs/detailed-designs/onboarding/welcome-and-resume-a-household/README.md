@@ -35,7 +35,7 @@ A browser without a household cookie opens on the Welcome landing screen featuri
 3. Given the Welcome screen below SM (< 576 px), when it renders, then the header omits the button, the hero photo uses a 4:3 aspect ratio, and a full-width "Find events" button sits in a sticky footer at the bottom of the viewport.
 4. Given the Welcome screen from SM (≥ 576 px), when it renders, then the top bar shows "Find events" on the right and the hero photo uses a 16:9 aspect ratio (21:9 from LG, ≥ 992 px).
 5. Given the Welcome screen from MD (≥ 768 px), when it renders, then the sticky bottom bar hides and the featured event details and "Find events" button (at least 200 px wide) sit side by side in one row below the photo.
-6. Welcome reads the editor’s [home pick](../../../../frontend/projects/api/src/lib/home-pick.ts) without household credentials. It stays selected across dates and household states until an explicit change (L2-117). A missing or unavailable pick falls back to Charlie Brown Christmas. Welcome makes no calendar request. The setup action and "Browse public events" remain available.
+6. Welcome reads the editor’s [home pick](../../../../frontend/projects/api/src/lib/home-pick.ts) without household credentials. It stays selected across dates and household states until an explicit change (L2-117). A missing or unavailable pick falls back to Charlie Brown Christmas. The setup action and "Browse public events" remain available.
 
 </details>
 

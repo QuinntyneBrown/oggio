@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Find events
+Person(visitor, "Visitor", "Has no household or account")
+System(og, "Oggio", "Shows every stored event in an area\nand searches them on the device.")
+System_Ext(pub, "Publishers", "List public events")
+Rel(visitor, og, "Chooses an area, finds and searches events", "HTTPS")
+Rel(og, pub, "A scheduled job reads approved sources", "HTTPS")
+Rel(visitor, pub, "Opens a chosen listing")
+@enduml

@@ -23,13 +23,15 @@ HTML receives the specified content policy. The design uses locally served scrip
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-090`](../../../specs/L2.md#l2-090-browser-security-policies) | `L1-021` | Given any HTML response, when inspected, then it carries a Content-Security-Policy with `default-src 'self'`, no `unsafe-inline` or `unsafe-eval` for scripts, font and style sources limited to self and the font origin, `img-src 'self' https: data:`, `connect-src 'self'`, `frame-ancestors 'none'`, `base-uri 'none'` and `form-action 'self'`. |
+| [`L2-090`](../../../specs/L2.md#l2-090-browser-security-policies) | `L1-021` | Given any HTML response from the published app, when inspected, then it carries a Content-Security-Policy with `default-src 'self'`, `script-src 'self'` (no `unsafe-inline` or `unsafe-eval`), `worker-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'` and `form-action 'self'`. Fonts are bundled, so they come from `'self'`. `img-src` is `'self' data:`, plus `https://*.googleusercontent.com` on the family site for a signed-in member's Google photo (L2-181) and `blob:` on the Admin host for local photo previews. `connect-src` is `'self'` alone on both hosts. The one script relaxation is none; the one style relaxation is `style-src 'self' 'unsafe-inline'`, because Angular components set inline styles. No directive uses a wildcard. |
 
 <details>
-<summary>L2-090: Browser security policies · Gap in the spec baseline</summary>
+<summary>L2-090: Browser security policies</summary>
 
-1. Given any HTML response, when inspected, then it carries a Content-Security-Policy with `default-src 'self'`, no `unsafe-inline` or `unsafe-eval` for scripts, font and style sources limited to self and the font origin, `img-src 'self' https: data:`, `connect-src 'self'`, `frame-ancestors 'none'`, `base-uri 'none'` and `form-action 'self'`.
-2. Given any response, when inspected, then it carries `Strict-Transport-Security: max-age=31536000; includeSubDomains` (outside Development), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and `Permissions-Policy: geolocation=(self), camera=(), microphone=()`.
+1. Given any HTML response from the published app, when inspected, then it carries a Content-Security-Policy with `default-src 'self'`, `script-src 'self'` (no `unsafe-inline` or `unsafe-eval`), `worker-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'` and `form-action 'self'`. Fonts are bundled, so they come from `'self'`. `img-src` is `'self' data:`, plus `https://*.googleusercontent.com` on the family site for a signed-in member's Google photo (L2-181) and `blob:` on the Admin host for local photo previews. `connect-src` is `'self'` alone on both hosts. The one script relaxation is none; the one style relaxation is `style-src 'self' 'unsafe-inline'`, because Angular components set inline styles. No directive uses a wildcard.
+2. Given any response, when inspected, then it carries `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy` that denies camera and microphone and allows geolocation only to the family site, and (outside Development) `Strict-Transport-Security: max-age=31536000; includeSubDomains`.
+3. Given the search worker, when served, then it carries `default-src 'none'; script-src 'self'; connect-src 'none'`, so it has no network access.
+4. Given the shipped pages, when inspected, then they have no inline script, inline event handler or `javascript:` URL.
 
 </details>
 

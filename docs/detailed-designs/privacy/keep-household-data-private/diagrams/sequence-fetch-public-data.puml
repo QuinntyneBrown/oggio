@@ -22,13 +22,13 @@ end box
 box "Backend — Oggio Infrastructure" #FFF4E5
   participant "PoliteFetcher" as npfetch
 end box
-box "External — Calendar publisher" #F2F4F7
+box "External — Event publisher" #F2F4F7
   participant "Publisher" as npub
 end box
 n0 -> nrh : Scheduled refresh
 nrh -> npfetch : Read approved source
 npfetch -> npub : L2-072 Public request without household fields
-npub --> npfetch : Calendar
+npub --> npfetch : Public events
 npfetch --> nrh : Response
 nrh --> n0 : Source outcome
 @enduml

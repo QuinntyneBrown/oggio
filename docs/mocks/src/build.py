@@ -1459,9 +1459,9 @@ add("ahead", "error", "The forecast failed: the switch stays; retry or go back t
                f'<a class="btn" href="{P("today")}">Back to Today</a>'), legend=False))
 add("ahead", "empty", "No day has a pick yet: seven “A day at home” rows would hide why, so say it once.", ahead(
     f'''<div class="empty-card" style="margin-top: var(--space-8);">
-        <h2 class="empty-card__title">Nothing fits yet</h2>
-        <p>We only read approved public calendars, and none list anything that suits your family in the next 7 days. We check again every morning.</p>
-        <a class="btn" href="{P("household")}">Review your household</a>
+        <h2 class="empty-card__title">Nothing nearby fits yet</h2>
+        <p>No event near you suits your family in the next 7 days. We look for new ones every morning. You can also search everything in your area.</p>
+        <div class="cluster"><a class="btn btn--primary" href="{P("explore")}">Find events</a><a class="btn" href="{P("household")}">Review your household</a></div>
       </div>'''))
 
 # ---- Plans (L2-027 – L2-031) -------------------------------------------------------------------
@@ -1847,6 +1847,8 @@ def main() -> None:
     auth.register(screen, add, icon, wordmark, P, FEATURED, esc, note)
     import onboarding
     onboarding.register(globals())
+    import explore
+    explore.register(globals())
     import account
     account.register(globals())
     for sub in FOLDER.values():

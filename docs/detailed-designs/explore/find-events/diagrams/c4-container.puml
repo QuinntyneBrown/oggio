@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Find events
+Person(visitor, "Visitor")
+System_Boundary(og, "Oggio") {
+  Container(web, "Oggio web app", "Angular", "Explore, EventSearch,\nSearchResults")
+  Container(worker, "Search worker", "Web Worker", "EventIndex: matches\nand orders events")
+  Container(api, "Oggio API", "ASP.NET Core", "One compressed file\nfor each area")
+  ContainerDb(db, "Oggio database", "SQL Server", "Events by source,\nscores")
+}
+Rel(visitor, web, "Chooses an area, searches")
+Rel(web, api, "Areas, then one area's events", "JSON/HTTPS, cached 60 s")
+Rel(web, worker, "Events once, then each search", "postMessage")
+Rel(api, db, "Changed revisions every 30 s", "EF Core")
+@enduml

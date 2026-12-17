@@ -40,7 +40,7 @@ The page must also scroll far enough to show the last action above an open messa
 
 ### Long choices on narrow phones
 
-A select cuts off a chosen name that does not fit, without a sign. Below 360 px the public calendar picker drops its card, so its fields use the whole column and the longest area name fits. Calendar names stay short, because the text below names each site contacted.
+A select cuts off a chosen name that does not fit, without a sign. On [Explore](../../explore/find-events/README.md) the area list takes the whole column below 576 px, so the longest area name fits at 320 px.
 
 ### Desktop columns
 

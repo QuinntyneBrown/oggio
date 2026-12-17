@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Find events
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "EventsController", "ASP.NET Core controller", "Two public addresses,\nETag and 60 s cache")
+  Component(files, "AreaEvents", "Singleton", "Builds, compresses and\nkeeps one file per area")
+  Component(index, "PublicCalendarIndex", "Singleton", "Sources in memory,\nstrict and upcoming views")
+  Component(rules, "Verification", "Domain", "Upcoming: not ended,\none copy, latest check")
+  Component(areas, "Catalog", "Configuration", "Areas and their places")
+  Component(scores, "ScoreStore", "EF Core", "Live score for an event")
+}
+ContainerDb(db, "Oggio database", "SQL Server", "Feeds, TransferSources,\nEventScores")
+Rel(ctrl, files, "Area list or one area's file")
+Rel(files, index, "Upcoming events")
+Rel(files, areas, "Places within 25 km")
+Rel(files, scores, "Numbers for the area")
+Rel(index, rules, "Merge and Upcoming")
+Rel(index, db, "Revisions, then changed sources")
+Rel(scores, db, "Reads")
+@enduml

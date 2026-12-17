@@ -8,7 +8,7 @@ System_Boundary(og, "Oggio") {
   Container(cA, "Oggio API", "ASP.NET Core", "HouseholdController")
   Container(cJ, "Discovery job", ".NET worker", "RefreshHandler, PoliteFetcher")
 }
-System_Ext(cX, "Calendar publisher")
+System_Ext(cX, "Event publisher")
 Rel(person, cF, "Open household")
 System_Ext(trigger, "Job scheduler")
 Rel(trigger, cJ, "Start scheduled refresh")

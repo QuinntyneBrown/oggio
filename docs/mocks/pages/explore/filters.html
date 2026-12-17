@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore · filters — Oggio mocks</title>
+<meta name="mock:kind" content="page">
+<meta name="mock:screen" content="explore">
+<meta name="mock:state" content="filters">
+<meta name="mock:requirements" content="L2-281 L2-282 L2-283 L2-284 L2-057 L2-061 L2-062 L2-072 L2-076 L2-110 L2-111 L2-112 L2-120 L2-078 L2-080 L2-085 L2-086 L2-087 L2-088 L2-089">
+<meta name="description" content="Filters open: a date field, time, activity, order and Free only. They narrow what is already loaded.">
+<link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
+<link rel="stylesheet" href="../../../design-system/assets/components.css">
+<link rel="stylesheet" href="../../assets/mock.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="landing">
+  <header class="landing__header"><span class="wordmark wordmark--lg" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span><a class="back-link" href="../../pages/welcome/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>Back to Oggio</a></header>
+  <main id="main" class="landing__inner">
+    <h1 class="page-title">Find local events</h1>
+    <p style="margin-top: var(--space-2); color: var(--color-fg-muted);">Choose an area to see everything coming up. You don’t need an account.</p>
+    <div class="cluster" style="align-items: flex-end; margin-top: var(--space-6);"><div style="flex: 0 1 22rem; min-width: min(100%, 17.5rem);"><div class="field"><label class="field__label" for="area">Area</label><select class="select" id="area"><option>Choose an area</option><option>Greater Toronto</option><option>Hamilton &amp; Burlington</option><option selected>Ottawa &amp; Gatineau</option><option>Montréal &amp; Laval</option><option>Vancouver &amp; Lower Mainland</option><option>Calgary</option><option>Fredericton</option><option>Halifax &amp; Dartmouth</option><option>Kingston</option><option>Kitchener, Waterloo &amp; Guelph</option><option>London &amp; Middlesex</option><option>Moncton &amp; Dieppe</option><option>Niagara Region</option><option>Québec City</option><option>Saint John</option><option>Saskatoon</option><option>Sherbrooke</option><option>Trois-Rivières &amp; Shawinigan</option><option>Vancouver Island</option></select></div></div><button class="btn btn--primary btn--lg" type="button" data-mock-href="../../pages/explore/loading.html">Find events</button></div>
+    <section aria-labelledby="area-title" style="margin-top: var(--space-10);">
+        <h2 id="area-title" style="font: var(--text-h2);">Ottawa &amp; Gatineau</h2>
+        <p class="text-caption">Times are local to the venue. Check the listing before you go.</p>
+        <search class="panel panel--sm" aria-label="Search events" style="margin-top: var(--space-4);">
+          <div class="field"><label class="field__label" for="q">Search events</label>
+            <input class="input" id="q" type="search" placeholder="Activity, venue or day" autocomplete="off" value="" aria-describedby="q-help"></div>
+          <p class="text-caption" id="q-help" style="margin-top: var(--space-2);">Search stays on this device. Try “tomorrow after 3 pm”.</p>
+          <div class="cluster" style="margin-top: var(--space-3);"><button class="btn btn--sm" type="button" aria-expanded="true" aria-controls="event-filters">Filters<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div>
+          <div id="event-filters"><div style="display: grid; gap: var(--space-3); margin-top: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));"><div class="field"><label class="field__label" for="day">Day</label><input class="input" id="day" type="date" min="2026-06-13" max="2027-11-20" value=2026-06-20></div><div class="field"><label class="field__label" for="time">Time</label><select class="select" id="time"><option>Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div><div class="field"><label class="field__label" for="topic">Activity</label><select class="select" id="topic"><option>All activities</option><option>Books (6)</option><option selected>Music (3)</option><option>Crafts (2)</option></select></div><div class="field"><label class="field__label" for="sort">Sort by</label><select class="select" id="sort"><option>Variety</option><option>One per day</option><option>Soonest</option><option>Highest price</option><option>Lowest price</option><option>Memorable</option><option>Casual</option></select></div></div><div class="cluster" style="margin-top: var(--space-4);"><button class="chip" type="button" aria-pressed="true"><svg class="chip__check" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Free only</button><button class="btn btn--link btn--sm" type="button">Clear filters</button></div></div>
+        </search>
+        <p role="status" style="margin-top: var(--space-5);"><strong>3 events</strong></p>
+        <ol class="outings" aria-label="Event results"><li aria-posinset="1" aria-setsize="3"><article class="event" aria-label="Choir in the park">
+            <p class="event__when"><time>Sat, Jun 20</time><span class="event__free">Free</span></p>
+            <h3 class="event__title">Choir in the park</h3>
+            <p><span class="score-badge score-badge--sm"><svg class="score-mark score-mark--worth score-mark--sm" aria-hidden="true" viewBox="0 0 100 100"><circle class="score-mark__ring" cx="50" cy="50" r="41.5"/><circle class="score-mark__dot" cx="50" cy="50" r="15"/></svg><b><span class="sr-only">Oggio score </span>77<span class="sr-only">, Worth the trip</span></b></span></p>
+            <p class="meta"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>11:00 am – 12:00 pm</span></p>
+            <p class="meta"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Strathcona Park</span></p>
+            <p class="text-caption">All ages</p>
+            <div class="event__foot"><p class="text-caption">Last checked Jun 12</p><a class="btn btn--sm" href="https://booking.biblioottawalibrary.ca/en/rss-events" target="_blank" rel="noopener noreferrer">See the listing<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></svg><span class="visually-hidden"> for Choir in the park (opens in a new tab)</span></a></div>
+            <small class="attribution">Contains information licensed under the <a href="https://ottawa.ca/en/city-hall/open-transparent-and-accountable-government/open-data/open-data-licence-version-20" target="_blank" rel="noopener noreferrer">Open Government Licence – City of Ottawa</a>. Branch locations © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.</small>
+          </article></li><li aria-posinset="2" aria-setsize="3"><article class="event" aria-label="Baby drum circle">
+            <p class="event__when"><time>Sat, Jun 20</time><span class="event__free">Free</span></p>
+            <h3 class="event__title">Baby drum circle</h3>
+            <p><span class="score-badge score-badge--sm"><svg class="score-mark score-mark--new score-mark--sm" aria-hidden="true" viewBox="0 0 100 100"><circle class="score-mark__ring" cx="50" cy="50" r="41.5"/></svg><b>New<span class="sr-only">: not enough to score yet</span></b></span></p>
+            <p class="meta"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>1:00 pm – 1:45 pm</span></p>
+            <p class="meta"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Rideau branch, Ottawa Public Library</span></p>
+            <p class="text-caption">Ages 0–3</p>
+            <div class="event__foot"><p class="text-caption">Last checked Jun 13</p><a class="btn btn--sm" href="https://booking.biblioottawalibrary.ca/en/rss-events" target="_blank" rel="noopener noreferrer">See the listing<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></svg><span class="visually-hidden"> for Baby drum circle (opens in a new tab)</span></a></div>
+            <small class="attribution">Contains information licensed under the <a href="https://ottawa.ca/en/city-hall/open-transparent-and-accountable-government/open-data/open-data-licence-version-20" target="_blank" rel="noopener noreferrer">Open Government Licence – City of Ottawa</a>. Branch locations © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.</small>
+          </article></li><li aria-posinset="3" aria-setsize="3"><article class="event" aria-label="Steel pan on the steps">
+            <p class="event__when"><time>Sat, Jun 20</time><span class="event__free">Free</span></p>
+            <h3 class="event__title">Steel pan on the steps</h3>
+            <p><span class="score-badge score-badge--sm"><svg class="score-mark score-mark--worth score-mark--sm" aria-hidden="true" viewBox="0 0 100 100"><circle class="score-mark__ring" cx="50" cy="50" r="41.5"/><circle class="score-mark__dot" cx="50" cy="50" r="15"/></svg><b><span class="sr-only">Oggio score </span>81<span class="sr-only">, Worth the trip</span></b></span></p>
+            <p class="meta"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>4:00 pm – 5:30 pm</span></p>
+            <p class="meta"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Ottawa City Hall</span></p>
+            <p class="text-caption">All ages</p>
+            <div class="event__foot"><p class="text-caption">Last checked Jun 10</p><a class="btn btn--sm" href="https://booking.biblioottawalibrary.ca/en/rss-events" target="_blank" rel="noopener noreferrer">See the listing<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></svg><span class="visually-hidden"> for Steel pan on the steps (opens in a new tab)</span></a></div>
+            <small class="attribution">Contains information licensed under the <a href="https://ottawa.ca/en/city-hall/open-transparent-and-accountable-government/open-data/open-data-licence-version-20" target="_blank" rel="noopener noreferrer">Open Government Licence – City of Ottawa</a>. Branch locations © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.</small>
+          </article></li></ol>
+      </section>
+  </main>
+</div>
+<p class="mock-note" style="top: 9rem; right: 1rem;">Closest and Within 15 min need a home, so Explore leaves them out (L2-283).</p>
+<nav class="mock-bar" aria-label="Mock navigation">
+  <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">⌂</a>
+  <span class="mock-bar__screen">Explore</span>
+  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="opening.html">opening</a></li><li><a href="chosen.html">chosen</a></li><li><a href="loading.html">loading</a></li><li><a href="results.html">results</a></li><li><a href="filters.html" aria-current="page">filters</a></li><li><a href="no-results.html">no-results</a></li><li><a href="error.html">error</a></li><li><a href="unavailable.html">unavailable</a></li><li><a href="empty.html">empty</a></li><li><a href="edge.html">edge</a></li></ul>
+  <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
+  <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
+</nav>
+<script src="../../assets/mock.js"></script>
+</body>
+</html>

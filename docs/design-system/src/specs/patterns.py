@@ -287,8 +287,8 @@ EMPTY = {
                    + '<span class="next-card__text"><span class="next-card__kicker">Tomorrow looks good</span>'
                    '<span class="next-card__title truncate">Sunday songs and stories</span></span></a></div>')
               + "<h3>Empty range</h3>"
-              + ex(empty_card("Nothing fits yet", "We only read approved public calendars, and none list anything that suits your family "
-                                                  "in the next 7 days. We check again every morning.", "Review your household"))
+              + ex(empty_card("Nothing nearby fits yet", "No event near you suits your family in the next 7 days. We look for new ones "
+                                                         "every morning. You can also search everything in your area.", "Find events"))
               + "<h3>Page error</h3>"
               + ex(page_error("We couldn’t check today’s plans.", "Your household is safe. Usually this is a connection blip.",
                               btn("Try again", "btn--primary") + '<a class="btn" href="#">See the week ahead</a>')),

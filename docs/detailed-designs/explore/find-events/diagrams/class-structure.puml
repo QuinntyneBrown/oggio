@@ -1,0 +1,60 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Find events
+class "Area" as area {
+  +Key: string
+  +Name: string
+  +Zone: string
+  +Places: string[]
+}
+class "Catalog" as cat {
+  +Places: Dictionary<string, Place>
+  +Areas: Area[]
+}
+class "Place" as place {
+  +Latitude: double
+  +Longitude: double
+  +KilometresTo(lat, lon): double
+}
+class "KnownEvent" as known {
+  +Item: Listing
+  +CheckedAt: DateTimeOffset
+}
+class "Verification" as rules {
+  +{static} Merge(feeds, now): Listing[]
+  +{static} Upcoming(feeds, now): KnownEvent[]
+}
+class "AreaEvents" as files {
+  +Areas(token): AreaCount[]
+  +Find(key, token): AreaFile?
+}
+class "AreaFile" as file {
+  +Bytes: byte[]
+  +Gzip: byte[]
+  +Tag: string
+}
+class "EventsController" as ctrl {
+  +Areas(token): IActionResult
+  +Find(area, token): IActionResult
+}
+ctrl ..> files
+files o-- "0..*" file : one per area
+files ..> known
+files ..> cat
+cat *-- "0..*" area
+cat *-- "0..*" place
+rules ..> known : creates
+note right of rules
+  Merge drops checks older than 48 hours.
+  Upcoming keeps every event until it ends.
+end note
+@enduml
