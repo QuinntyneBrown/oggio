@@ -53,7 +53,9 @@ for (const size of reflowSizes) {
           Age: edit.age,
           Interests: edit.button('Science'),
           Remove: edit.button('Remove Ada'),
+          Rename: edit.link('Edit Ada’s name'),
           Add: edit.button('Add another child'),
+          Cancel: edit.cancel,
           Save: edit.save,
         });
         expect(await edit.accessibilityIssues()).toEqual([]);

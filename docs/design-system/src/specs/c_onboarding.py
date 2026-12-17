@@ -23,6 +23,8 @@ CHOICE_CODE = """<div class="choice-grid" role="radiogroup" aria-labelledby="hom
     <span class="choice-card__tick"><svg class="icon" aria-hidden="true">…check…</svg></span></label>
   …
 </div>"""
+C_LESS = part("pages/household-edit/removes", "choice-grid", 0)
+LEAVING = part("pages/household-edit/removes", "alert--warning", 0)
 choice_card = {
     "slug": "choice-card", "name": "Choice card", "group": "Oggio",
     "lead": "One answer from a few, drawn as a card with an icon, a label and a tick.",
@@ -36,6 +38,7 @@ choice_card = {
         {"title": "Solid, with description", "html": box(C_CARS, "40rem"), "caption": "The cars in the household: the chosen card fills with ink. The description shows from SM.",
          "code": CHOICE_CODE.replace('class="choice-card"', 'class="choice-card choice-card--solid"')},
         {"title": "Another choice", "html": box(C_CARS_WALK, "40rem"), "caption": "“None” chosen."},
+        {"title": "Fewer people than saved", "html": box(C_LESS + LEAVING, "34rem"), "caption": "A choice that removes saved answers says so under the cards, before anything is saved. The notice is polite and goes when the people come back."},
     ],
     "sizes": {"na": "56px tall rows below SM. From SM, cards with 20px of padding, or 16px in the solid variant."},
     "states": {"na": "Default, hover, focus and disabled follow the <a href=\"radio-group.html\">radio group</a>; the chosen card shows the tick or the ink fill."},
@@ -47,12 +50,12 @@ choice_card = {
              "focus": RING, "labelling": "Icons and ticks are <code>aria-hidden</code>; the label is the name. The choice never relies on colour alone: the tick or the ink fill and the checked state say it.",
              "contrast": [("Label on card", "--color-fg-default", "--color-bg-surface", 4.5), ("Description on card", "--color-fg-muted", "--color-bg-surface", 4.5), ("Chosen icon", "--color-fg-accent", "--color-accent-subtle", 3)],
              "motion": "Border and fill change over <code>--duration-fast</code>.", "touch": "Rows are 56px tall; cards are larger."},
-    "content": ["Name the answer the way the family would say it: “Me and a partner”, not “Two adults”.", "A description is one short phrase: “Walk, bike or bus”."],
+    "content": ["Name the answer the way the family would say it: “Me and a partner”, not “Two adults”.", "A description is one short phrase: “Walk, bike or bus”.", "“Saving removes the saved answers for your partner and children. We’ll keep their weekly plans under Everyone.” In setup it starts with “Continuing”."],
     "dos": [(box(C_HOME, "34rem"), "Offer four plain answers in one group.", box(C_HOME.replace('type="radio"', 'type="checkbox"'), "34rem"), "Checkboxes would let a household be two things at once."),
             (box(C_CARS, "40rem"), "Describe what each choice means for travel.", box(C_CARS.replace("Walk, bike or bus", ""), "40rem"), "A bare “None” does not say the household can still get about.")],
     "code": CHOICE_CODE,
     "classes": [(".choice-grid / --3", "Rows, then two or three columns from SM."), (".choice-card / --solid", "The card; the ink fill."), (".choice-card__icon / __text / __label / __desc / __tick", "Its parts.")],
-    "sources": ["pages/setup-about/default", "pages/setup-driving/default", "pages/setup-driving/walk"],
+    "sources": ["pages/setup-about/default", "pages/setup-driving/default", "pages/setup-driving/walk", "pages/household-edit/removes"],
     "drift": "none. The cards are drawn as designed; the tick of the solid variant is the fill itself.",
 }
 
@@ -111,7 +114,7 @@ person_fields = {
     "variants": [{"title": "Partner", "html": box(PF, "34rem"), "caption": "Luca, 38, with three interests.",
                   "code": '<div class="person-fields">\n  <div class="person-fields__row">… text field … age stepper …</div>\n  <div class="person-fields__interests" role="group" aria-labelledby="partner-label">…16 chips…</div>\n</div>'}],
     "sizes": {"na": "One size."},
-    "states": {"na": "The block has no state of its own; its parts do. While saving, every part is read-only."},
+    "states": {"na": "The block has no state of its own; its parts do. While saving, every part is disabled."},
     "responsive": ["Below SM the age wraps under the name. The chips wrap across whatever width the block has."],
     "theming": "No colours of its own; the chips and fields follow their own tokens.",
     "a11y": {"role": "The interests are a <code>group</code> named by their label; each chip is a toggle with <code>aria-pressed</code>.",
@@ -131,30 +134,33 @@ person_fields = {
 # ------------------------------------------------------------------ child card ----
 CC = part("pages/setup-children/default", "child-list", 0)
 CC_EMPTY = part("pages/setup-children/empty", "child-list", 0)
+CC_SAVED = part("pages/household-edit/default", "child-list", 0)
 child_card = {
     "slug": "child-card", "name": "Child card", "group": "Oggio",
     "lead": "One child in the list: a summary that opens into their fields.",
     "native": "A <code>&lt;li&gt;</code> with a disclosure <code>&lt;button&gt;</code>",
-    "overview": "<p>Below XL each child is a card: a button with an initial, “Name, age” and the interests, which opens the child’s <a href=\"person-fields.html\">person fields</a> in place. From XL the cards form a list 15rem wide with the open child’s fields beside it. “Add another child” is a dashed <a href=\"add-button.html\">add button</a> under the list, disabled at ten.</p>",
+    "overview": "<p>Below XL each child is a card: a button with an initial, “Name, age” and the interests, which opens the child’s <a href=\"person-fields.html\">person fields</a> in place. From XL the cards form a list 15rem wide with the open child’s fields beside it. “Add another child” is a dashed <a href=\"add-button.html\">add button</a> under the list, disabled at ten.</p><p>In Household a saved child’s name has a page of its own, so the open card also links to it.</p>",
     "anatomy": {"figure": box(CC, "30rem"), "callouts": [(8, 8), (30, 8), (90, 8), (10, 58)],
-                "parts": [("Initial", "The first letter of the name, or “?”, in violet."), ("Name and age", "“Leo, 8”, or “New child”. Only the name is bold."), ("Chevron", "Turns when open; hidden from XL."), ("Form", "The open card’s fields and a “Remove {name}” link.")]},
+                "parts": [("Initial", "The first letter of the name, or “?”, in violet."), ("Name and age", "“Leo, 8”, or “New child”. Only the name is bold."), ("Chevron", "Turns when open; hidden from XL."), ("Form", "The open card’s fields and a “Remove {name}” link. In Household, “Edit {name}’s name” starts the same row.")]},
     "variants": [{"title": "Two children", "html": box(CC, "30rem"), "caption": "Ada’s card is open.", "code": '<ul class="child-list">\n  <li class="child-card" data-open>\n    <button class="child-card__summary" type="button" aria-expanded="true" aria-controls="child2-form">…</button>\n    <div class="child-card__form" id="child2-form">…</div>\n  </li>\n</ul>'},
-                 {"title": "New child", "html": box(CC_EMPTY, "30rem"), "caption": "A blank card: “New child” and “No interests yet”."}],
+                 {"title": "New child", "html": box(CC_EMPTY, "30rem"), "caption": "A blank card: “New child” and “No interests yet”."},
+                 {"title": "Saved child, in Household", "html": box(CC_SAVED, "30rem"), "caption": "“Edit Ada’s name” opens the page for the name alone, and “Remove Ada” ends the row. With one child only the name link is left.",
+                  "code": '<div class="child-card__links">\n  <a class="child-card__rename" href="/household/edit/children/2/name"><svg class="icon" aria-hidden="true">…</svg>Edit Ada’s name</a>\n  <button class="btn btn--link-danger child-card__remove" type="button">…Remove Ada</button>\n</div>'}],
     "sizes": {"na": "One size. From XL the summary is tighter (12px by 16px) and the open card has a 2px ink edge."},
-    "states": {"na": "Open and closed are shown above; the summary has the states of a button."},
+    "states": {"na": "Open and closed are shown above; the summary has the states of a button. While saving, the name link dims like the button beside it."},
     "responsive": ["Below XL the form opens inside the card. From XL the form is shown in a panel beside the list and the cards lose their chevron."],
     "theming": "Surface <code>--color-bg-surface</code>, initial in <code>--color-fg-accent</code> on <code>--color-accent-subtle</code>, remove link in <code>--color-danger-fg</code>.",
     "a11y": {"role": "A disclosure: the summary is a button with <code>aria-expanded</code> and <code>aria-controls</code>; a closed card’s form is <code>hidden</code>.",
              "keys": [("Tab", "Each summary in turn, and the open card’s fields."), ("Enter, Space", "Opens or closes the card.")], "focus": RING + " It sits inside the card’s edge.",
              "labelling": "The initial is decorative; the name, age and interests are the text.",
-             "contrast": [("Initial", "--color-fg-accent", "--color-accent-subtle", 4.5), ("Interests line", "--color-fg-muted", "--color-bg-surface", 4.5), ("Remove link", "--color-danger-fg", "--color-bg-surface", 4.5)],
-             "motion": "The chevron turns over <code>--duration-base</code>; none under reduced motion.", "touch": "The summary is at least 64px tall."},
-    "content": ["“New child” until a name is typed.", "“Remove Leo” names who goes; it removes at once and Continue saves it."],
+             "contrast": [("Initial", "--color-fg-accent", "--color-accent-subtle", 4.5), ("Interests line", "--color-fg-muted", "--color-bg-surface", 4.5), ("Remove link", "--color-danger-fg", "--color-bg-surface", 4.5), ("Name link", "--color-fg-accent", "--color-bg-surface", 4.5)],
+             "motion": "The chevron turns over <code>--duration-base</code>; none under reduced motion.", "touch": "The summary is at least 64px tall, and both links are 44px."},
+    "content": ["“New child” until a name is typed.", "“Remove Leo” names who goes; it removes at once and Continue saves it.", "“Edit Leo’s name” uses the saved name, also while another is being typed."],
     "dos": [(box(CC, "30rem"), "Show the age and interests in the summary so a closed card still reads.", box(CC.replace("Dinosaurs, Lego, Swimming", ""), "30rem"), "A name alone does not tell a parent which card is which."),
             (box(CC_EMPTY, "30rem"), "Open the new card and focus its name.", box(CC_EMPTY.replace("aria-expanded=\"true\"", "aria-expanded=\"false\""), "30rem"), "A closed blank card hides the one field that is needed.")],
     "code": '<ul class="child-list">…</ul>\n<button class="add-dashed child-add" type="button">…Add another child</button>',
-    "classes": [(".children-layout", "Stacks, then list and panel from XL."), (".child-list / .child-card", "The list and its cards."), (".child-card__summary / __initial / __text / __chevron / __form / __remove", "Parts."), (".child-add / __limit", "The add button and why it is disabled."), (".children-pane / __empty", "The open child beside the list from XL, or a hint when none is open.")],
-    "sources": ["pages/setup-children/default", "pages/setup-children/empty", "pages/setup-children/limit"],
+    "classes": [(".children-layout", "Stacks, then list and panel from XL."), (".child-list / .child-card", "The list and its cards."), (".child-card__summary / __initial / __text / __chevron / __form / __remove", "Parts."), (".child-card__links / __rename", "The row of a saved child’s links, and the link to the name."), (".child-add / __limit", "The add button and why it is disabled."), (".children-pane / __empty", "The open child beside the list from XL, or a hint when none is open.")],
+    "sources": ["pages/setup-children/default", "pages/setup-children/empty", "pages/setup-children/limit", "pages/household-edit/default"],
     "drift": "none.",
 }
 
@@ -190,28 +196,34 @@ reach_figure = {
 # ------------------------------------------------------------------ edit answer ----
 EA = part("pages/household-edit/about", "edit-answer__head", 0)
 OTHER = part("pages/household-edit/about", "edit-other", 0)
+NOTE = part("pages/household-edit/about", "edit-note", 0)
+WAITING = part("pages/household-edit/loading", "edit-other", 0)
+BAR = part("pages/household-edit/about", "edit-answer__bar", 0)
 edit_answer = {
     "slug": "edit-answer", "name": "Edit answer", "group": "Oggio",
-    "lead": "One group of answers opened from Household, with Save changes and the other answers beside it.",
+    "lead": "One group of answers opened from Household, with the other answers beside it and Cancel before Save changes.",
     "native": "<code>&lt;main&gt;</code> inside the app shell",
-    "overview": "<p>An answer is changed in the same form as in setup, but inside the app shell with Household selected: a heading “Your household › Children”, the form, and “Your other answers” with a note that changes apply from tomorrow’s picks. The footer has “Save changes” (and from MD “Cancel”) instead of “Continue”. Opening another answer discards the unsaved edit.</p>",
+    "overview": "<p>An answer is changed in the same form as in setup, but inside the app shell with Household selected: a heading “Your household › Children”, the form, and “Your other answers” with a note that changes apply from tomorrow’s picks. The footer has “Cancel” and “Save changes” instead of “Continue”. Opening another answer discards the unsaved edit.</p>",
     "anatomy": {"figure": box(EA + OTHER, "34rem"), "callouts": [(8, 8), (50, 8), (50, 70)],
-                "parts": [("Back", "A round button from MD; a link above the heading on phones."), ("Heading", "“Your household › {Section}”; “Your household” is a link."), ("Other answers", "A raised list from LG; under the form below it.")]},
+                "parts": [("Back", "A round button from MD; a link above the heading on phones."), ("Heading", "“Your household › {Section}”; “Your household” is a link."), ("Other answers", "<a href=\"row-link.html\">Compact row links</a> on a tinted panel, beside the form from LG and under it below.")]},
     "variants": [{"title": "Heading", "html": box(EA, "34rem"), "caption": "From MD.", "code": '<header class="edit-answer__head">…<h1 class="page-title" tabindex="-1"><span class="edit-answer__crumb"><a href="…">Your household</a><span aria-hidden="true">›</span></span>Children</h1></header>'},
-                 {"title": "Other answers", "html": box(OTHER, "22rem"), "caption": "Each row opens that section."}],
-    "sizes": {"na": "One layout; the side list is 5 of 12 columns at LG and 4 from XL."},
-    "states": {"na": "Save changes is disabled while an answer is invalid and busy while saving."},
-    "responsive": ["Phones: back link above a one-word heading; the side list under the form; the footer above the bottom tabs.", "MD: round back button, the crumb heading and Cancel.", "LG and above: the side list beside the form."],
+                 {"title": "Other answers", "html": box(OTHER + NOTE, "22rem"), "caption": "Each row opens that section. The note says when a change counts."},
+                 {"title": "Actions", "html": box(BAR, "34rem"), "caption": "Cancel comes first. On phones Save changes fills the rest of the row; from MD both are at least 13.75rem and end with the page’s content.",
+                  "code": '<footer class="edit-answer__footer">\n  <div class="edit-answer__bar">\n    <a class="btn btn--secondary btn--lg" href="/household">Cancel</a>\n    <button class="btn btn--primary btn--lg" type="submit" form="step">Save changes</button>\n  </div>\n</footer>'},
+                 {"title": "While the answers open", "html": box(WAITING, "22rem"), "caption": "The title of the panel stays and every row is blank."}],
+    "sizes": {"na": "One layout: from LG the form has 8 of 12 columns and the side list 4. The heading is 32px, 36px from MD and 44px from XL; the sentence under it is 15px, 18px from MD."},
+    "states": {"na": "Save changes is disabled while an answer is invalid and busy while saving, when Cancel waits too. A failed save puts an <a href=\"alert.html\">alert</a> above the first field, 20px from it, and focuses it."},
+    "responsive": ["Phones: back link above a one-word heading; the side list under the form; Cancel and Save changes share a row above the bottom tabs.", "MD: round back button and the crumb heading; the sentence starts under the heading’s words.", "LG and above: the side list beside the form."],
     "theming": "The side list is on <code>--color-bg-subtle</code>.",
-    "a11y": {"role": "The form is a section named “Edit {Section}”; the side list is a named list.", "keys": [("Tab", "Back, the form, the side list, then Cancel and Save changes.")], "focus": RING,
-             "labelling": "The heading takes focus on arrival. “Your household” is a real link.", "contrast": [("Crumb", "--color-fg-muted", "--color-bg-canvas", 4.5)],
+    "a11y": {"role": "The form is a section named “Edit {Section}”; the side list is navigation named by its title.", "keys": [("Tab", "Back, the form, the side list, then Cancel and Save changes.")], "focus": RING,
+             "labelling": "The heading takes focus on arrival. “Your household” is a real link. The mark between the two parts is hidden from a screen reader, which gets a dash instead.", "contrast": [("Crumb", "--color-fg-muted", "--color-bg-canvas", 4.5), ("Row label", "--color-fg-muted", "--color-bg-subtle", 4.5)],
              "motion": "None.", "touch": "Back and the buttons are at least 44px."},
     "content": ["Use the section name, not the setup question: “Children”, not “And the children?”.", "“Changes apply from tomorrow’s picks. Today’s stay as they are.”"],
     "dos": [(box(EA, "34rem"), "Keep the heading’s first part a link back.", box(EA.replace("<a ", "<span ").replace("</a>", "</span>"), "34rem"), "A crumb that is not a link is a dead end."),
             (box(OTHER, "22rem"), "List the other answers so the family can move between them.", box(OTHER.replace("<a ", "<span ").replace("</a>", "</span>"), "22rem"), "A list that does nothing when pressed looks broken.")],
     "code": '<div class="edit-answer">…</div>',
-    "classes": [(".edit-answer", "The wrapper."), (".edit-answer__head / __back / __crumb / __link / __lead", "Heading."), (".edit-other", "The side list.")],
-    "sources": ["pages/household-edit/default", "pages/household-edit/about", "pages/household-edit/child-name"],
+    "classes": [(".edit-answer", "The wrapper."), (".edit-answer__head / __back / __crumb / __link / __lead", "Heading."), (".edit-answer__layout", "A <code>.page-grid</code> with the form and the side list."), (".edit-other / __blank", "The side list, and a row that still loads."), (".edit-note", "When a change counts."), (".edit-answer__blanks", "Blank answers while they open."), (".edit-answer__footer / __bar", "Cancel and Save changes, always in view.")],
+    "sources": ["pages/household-edit/default", "pages/household-edit/about", "pages/household-edit/child-name", "pages/household-edit/loading"],
     "drift": "none.",
 }
 

@@ -119,7 +119,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Preference row](components/pref-row.html) | Oggio | Preference row | Default | pages/account/default, pages/account/email-off, pages/account/push-asking |
 | [Push notification preview](components/push-notification.html) | Oggio | — | — | notifications/push-notification/default, notifications/push-notification/changed |
 | [Reach figure](components/reach-figure.html) | Oggio | — | — | pages/setup-driving/default, pages/setup-driving/walk |
-| [Row link](components/row-link.html) | Oggio | Row | Default, Hover, Focus | pages/household/default, pages/household/edge |
+| [Row link](components/row-link.html) | Oggio | Row, Compact | Default, Hover, Focus | pages/household/default, pages/household/edge, pages/household-edit/default |
 | [Score breakdown](components/score-breakdown.html) | Oggio | — | — | pages/score-concept/default, pages/score-concept/overridden, pages/score-concept/new |
 | [Settings section](components/settings-section.html) | Oggio | — | — | pages/account/default, pages/account/loading |
 | [Share sheet](components/share-sheet.html) | Oggio | Tile | Default, Hover, Focus | dialogs/event-share/default, dialogs/event-share/copied, dialogs/event-share/blocked |

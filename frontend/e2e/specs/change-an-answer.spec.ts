@@ -100,21 +100,20 @@ for (const width of [320, 767, 768, 991, 992, 1280]) {
     await household.row(sections[1][2]).click();
     await expect(edit.title).toBeVisible();
     await expect(edit.up).toBeVisible();
-    await expect(edit.save).toBeInViewport({ ratio: 1 });
+    for (const action of [edit.cancel, edit.save])
+      await expect(action).toBeInViewport({ ratio: 1 });
     const title = (await edit.title.boundingBox())!;
     const form = (await edit.name.boundingBox())!;
     const others = (await edit.others.boundingBox())!;
     const save = (await edit.save.boundingBox())!;
+    expect((await edit.cancel.boundingBox())!.x).toBeLessThan(save.x);
     if (width < 768) {
-      await expect(edit.cancel).toBeHidden();
       await expect(edit.back).toBeHidden();
       expect((await edit.up.boundingBox())!.y).toBeLessThan(title.y);
       expect(save.y + save.height).toBeLessThanOrEqual((await household.tabBar()).top);
     } else {
-      await expect(edit.title).toContainText('Your household');
-      await expect(edit.title).toContainText('Partner');
+      await expect(edit.title).toHaveAccessibleName('Your household – Partner');
       expect((await edit.back.boundingBox())!.x).toBeLessThan(title.x);
-      expect((await edit.cancel.boundingBox())!.x).toBeGreaterThan(save.x);
     }
     if (width < 992) expect(others.y).toBeGreaterThan(form.y + form.height);
     else expect(others.x).toBeGreaterThan(form.x + form.width);
@@ -621,7 +620,9 @@ test('a failed write keeps the edited answer available for retry', async ({ page
   await household.row('Faith Catholic').click();
   await edit.radio('Jewish').click();
   await edit.save.click();
-  await expect(edit.alert).toHaveText('Couldn’t save. Please try again.');
+  await expect(edit.alert).toBeFocused();
+  for (const words of ['Couldn’t save. Please try again.', 'Your answer is still here.'])
+    await expect(edit.alert).toContainText(words);
   await expect(edit.radio('Jewish')).toBeChecked();
   await edit.save.click();
   await expect(household.row('Faith Jewish')).toBeVisible();

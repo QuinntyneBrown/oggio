@@ -44,6 +44,9 @@
   gap: var(--space-3);
   margin-top: var(--space-1);
 }
+.alert__actions:empty {
+  display: none;
+}
 .alert .close {
   background: none;
   border: 0;

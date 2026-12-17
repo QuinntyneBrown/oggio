@@ -5,8 +5,7 @@ Children (v8fvTPW9z3BEYfgEpNA5Ae), Driving (nRrLyKbnUvZKnFMLPrrncP), Faith, Loca
 with the shared OnboardingShell and answers. This module replaces the one-question-per-screen pages (setup-name, setup-home, setup-partner-*,
 setup-child-*, setup-cars and setup-travel). Faith, Where you live and Weekly plans stay in build.py with their new links and footer.
 
-Derived, not in the design and flagged in the mock notes: the server-rejected `invalid` states, the "Choose who's at home." message, the
-group alert "Some answers need another look.", the ten-child `limit` state, and the `saving` and `error` states of the edit page.
+The design draws every state on this list as a value of its `state` control: `refused` is `invalid` here, and `failed` is `error`.
 """
 
 
@@ -31,7 +30,7 @@ def register(g):
         return (f'<div class="age-stepper"{" data-invalid" if error else ""}><label class="age-stepper__label" for="{fid}">{label}</label>'
                 f'<div class="age-stepper__control">'
                 f'<button class="age-stepper__btn" type="button" aria-label="One year younger"{minus}>{icon("minus")}</button>'
-                f'<input class="age-stepper__input" id="{fid}" name="{fid}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="{shown}" placeholder="–"{desc}{inv}{" readonly" if disabled else ""}>'
+                f'<input class="age-stepper__input" id="{fid}" name="{fid}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="{shown}" placeholder="–"{desc}{inv}{dis}>'
                 f'<button class="age-stepper__btn" type="button" aria-label="One year older"{plus}>{icon("plus")}</button></div>{err}</div>')
 
     def interests(fid, name, picked, disabled=False):
@@ -46,32 +45,37 @@ def register(g):
         lo, hi = (18, 120) if kind == "partner" else (0, 17)
         who = name or ("your partner" if kind == "partner" else "this child")
         return (f'<div class="person-fields"><span class="visually-hidden" aria-live="polite"></span><div class="person-fields__row">'
-                f'{field(fid + "-name", "First name", name, placeholder=ph, error=name_error, attrs=" enterkeyhint=" + chr(34) + "next" + chr(34) + (" autocomplete=" + chr(34) + "off" + chr(34)), readonly=disabled)}'
+                f'{field(fid + "-name", "First name", name, placeholder=ph, error=name_error, attrs=" enterkeyhint=" + chr(34) + "next" + chr(34) + (" autocomplete=" + chr(34) + "off" + chr(34)), disabled=disabled)}'
                 f'{age_stepper(fid + "-age", f"How old is {who}?", age, lo=lo, hi=hi, disabled=disabled, error=age_error)}</div>'
                 f'{interests(fid, name, picked, disabled)}</div>')
 
     HOME = [("solo", "Just me", "user"), ("partner", "Me and a partner", "users"), ("kids", "Me and my kids", "baby"), ("family", "Me, a partner and kids", "home")]
 
-    def home_cards(selected, disabled=False, error=""):
+    def home_cards(selected, disabled=False, error="", leaving=""):
         cards = "".join(
             f'<label class="choice-card"><input type="radio" name="home" value="{v}"{" checked" if v == selected else ""}{" disabled" if disabled else ""}>'
             f'<span class="choice-card__icon">{icon(ic)}</span><span class="choice-card__text"><span class="choice-card__label">{label}</span></span>'
             f'<span class="choice-card__tick">{icon("check")}</span></label>' for v, label, ic in HOME)
         err = f'<p class="field__error" id="home-error" role="alert" style="margin-top: var(--space-3);">{icon("alert-circle")}{error}</p>' if error else ""
         return (f'<fieldset class="form-group"><legend class="form-group__legend" id="home-legend">Who’s at home?</legend>'
-                f'<div class="form-group__body"><div class="choice-grid" role="radiogroup" aria-labelledby="home-legend"{" aria-describedby=" + chr(34) + "home-error" + chr(34) if error else ""}>{cards}</div>{err}</div></fieldset>')
+                f'<div class="form-group__body"><div class="choice-grid" role="radiogroup" aria-labelledby="home-legend"{" aria-describedby=" + chr(34) + "home-error" + chr(34) if error else ""}>{cards}</div>{err}{leaving}</div></fieldset>')
 
     # ---- About you (L2-012, L2-013) ------------------------------------------------------------------------------
     ABOUT_T, ABOUT_L = "First, who’s this for?", "We’ll use your name and who’s at home to shape every pick."
     screen("setup-about", "page", "Setup · About you",
-           ["default", "empty", "invalid", "solo", "with-partner", "with-kids", "loading", "error", "submitting"],
+           ["default", "empty", "invalid", "solo", "with-partner", "with-kids", "removes", "loading", "error", "submitting"],
            route="/setup/about", opens_from="welcome",
            reqs="L2-005 L2-012 L2-013 L2-224 " + R_SETUP)
 
-    def about_body(name=YOU, home="family", name_error="", home_error="", disabled=False):
+    def leaving(act):
+        """What a smaller household takes with it, said before it is saved (L2-007, L2-229)."""
+        return (f'<div class="alert alert--warning" role="status">{icon("alert-triangle")}<div class="alert__body">{act} removes the saved answers for '
+                'your partner and children. We’ll keep their weekly plans under Everyone.</div></div>')
+
+    def about_body(name=YOU, home="family", name_error="", home_error="", disabled=False, note=""):
         f = field("first-name", "Your first name", name, placeholder="e.g. Maya", error=name_error, extra=" field--narrow",
-                  attrs=' autocomplete="given-name" enterkeyhint="next"', readonly=disabled)
-        return f"        {f}\n        {home_cards(home, disabled, home_error)}"
+                  attrs=' autocomplete="given-name" enterkeyhint="next"', disabled=disabled)
+        return f"        {f}\n        {home_cards(home, disabled, home_error, note)}"
 
     setup_states("setup-about", "about", P("welcome"), ABOUT_T, ABOUT_L, lambda d=False: about_body(disabled=d), next_href=P("setup-partner"),
                  invalid=("Continue with no name and nothing chosen: no request is sent, each message sits under its field and focus moves to the first.",
@@ -84,6 +88,9 @@ def register(g):
             ("with-kids", "kids", ONLY_KIDS, P("setup-children"), "Me and my kids: only the partner group drops out.")):
         add("setup-about", state, desc, onboard("about", P("welcome"), ABOUT_T, ABOUT_L, about_body(home=home), next_href=nxt, groups=groups),
             note("The choice decides which groups follow (L2-005). Changing it later deletes the partner or children answers (L2-007).", "bottom: 8rem; right: 1rem;"))
+
+    add("setup-about", "removes", "Back from a later question, with fewer people chosen: a notice says whose saved answers go, before Continue does it.",
+        onboard("about", P("welcome"), ABOUT_T, ABOUT_L, about_body(home="solo", note=leaving("Continuing")), next_href=P("setup-faith"), groups=SOLO))
 
     # ---- Your partner (L2-014, L2-015, L2-227) --------------------------------------------------------------------
     PARTNER_T, PARTNER_L = "Tell us about your partner", "Picks should be fun for both of you, not just the kids."
@@ -115,24 +122,30 @@ def register(g):
         who = esc(k["name"]) if k["name"] else "this child"
         return f'<button class="link-danger child-card__remove" type="button"{" disabled" if disabled else ""}>{icon("trash")}Remove {who}</button>'
 
-    def child_card(i, k, is_open, many, disabled, errs):
+    def card_links(i, k, many, disabled, saved):
+        if not saved:
+            return remove_link(k, many, disabled)
+        rename = f'<a class="child-card__rename" href="{P("household-edit", "child-name")}"{" aria-disabled=" + chr(34) + "true" + chr(34) if disabled else ""}>{icon("pencil")}Edit {esc(KIDS[i]["name"])}’s name</a>'
+        return f'<div class="child-card__links">{rename}{remove_link(k, many, disabled)}</div>'
+
+    def child_card(i, k, is_open, many, disabled, errs, saved=False):
         name = k["name"]
         fid = f"child{i + 1}"
         age = f'<span class="child-card__age">, {k["age"]}</span>' if k["age"] else ""
         sub = ", ".join(k["interests"]) or "No interests yet"
         form = (f'<div class="child-card__form" id="{fid}-form"{"" if is_open else " hidden"}>'
                 f'{person_fields(fid, name, k["age"], k["interests"], kind="child", ph="e.g. Leo", disabled=disabled, name_error=errs.get("name", ""), age_error=errs.get("age", ""))}'
-                f'{remove_link(k, many, disabled)}</div>')
+                f'{card_links(i, k, many, disabled, saved)}</div>')
         return (f'<li class="child-card"{" data-open" if is_open else ""}><button class="child-card__summary" type="button" aria-expanded="{"true" if is_open else "false"}" aria-controls="{fid}-form"{" disabled" if disabled else ""}>'
                 f'<span class="child-card__initial" aria-hidden="true">{esc((name or "?")[0])}</span>'
                 f'<span class="child-card__text"><span class="child-card__name">{esc(name) if name else "New child"}{age}</span><span class="child-card__sub">{esc(sub)}</span></span>'
                 f'{icon("chevron-down", "icon child-card__chevron")}</button>{form}</li>')
 
-    def children_body(kids=KIDS, open_i=None, disabled=False, errors=None):
+    def children_body(kids=KIDS, open_i=None, disabled=False, errors=None, saved=False):
         errors = errors or {}
         open_i = len(kids) - 1 if open_i is None else open_i
         many = len(kids) > 1
-        cards = "".join(child_card(i, k, i == open_i, many, disabled, errors.get(i, {})) for i, k in enumerate(kids))
+        cards = "".join(child_card(i, k, i == open_i, many, disabled, errors.get(i, {}), saved) for i, k in enumerate(kids))
         full = len(kids) >= 10
         add_btn = (f'<button class="add-dashed child-add" type="button"{" disabled" if disabled or full else ""}>{icon("plus")}Add another child</button>'
                    + ('<p class="child-add__limit">You can add up to 10 children.</p>' if full else ""))
@@ -140,7 +153,7 @@ def register(g):
             k = kids[open_i]
             e = errors.get(open_i, {})
             pane = (f'<div class="children-pane__card">{person_fields(f"child{open_i + 1}-xl", k["name"], k["age"], k["interests"], kind="child", ph="e.g. Leo", disabled=disabled, name_error=e.get("name", ""), age_error=e.get("age", ""))}'
-                    f'{remove_link(k, many, disabled)}</div>')
+                    f'{card_links(open_i, k, many, disabled, saved)}</div>')
         else:
             pane = '<p class="well children-pane__empty">Pick a child to change their answers.</p>'
         return f'''        <div class="children-layout">
@@ -245,65 +258,64 @@ def register(g):
     SUMMARY = {"about": YOU, "partner": "Luca, 38 · Live music, Cooking, Cycling", "children": "Leo, 8 · Ada, 5", "faith": "Catholic",
                "location": "Ottawa", "driving": "One car · up to 25 min"}
     screen("household-edit", "page", "Household · Edit an answer",
-           ["default", "about", "partner", "child-name", "faith", "location", "driving", "invalid", "loading", "error", "saving"],
+           ["default", "about", "partner", "child-name", "faith", "location", "driving", "removes", "invalid", "refused", "loading", "error", "saving"],
            route="/household/edit/{section}", opens_from="household",
-           reqs="L2-012 L2-013 L2-014 L2-015 L2-016 L2-022 L2-023 L2-064 L2-065 L2-224 L2-227 L2-229 L2-231 L2-082 L2-083 L2-084 L2-085 L2-087 L2-088 L2-089",
+           reqs="L2-007 L2-012 L2-013 L2-014 L2-015 L2-016 L2-022 L2-023 L2-064 L2-065 L2-224 L2-227 L2-229 L2-231 L2-082 L2-083 L2-084 L2-085 L2-087 L2-088 L2-089",
            na={"empty": "An edit always opens on saved answers, so there is nothing empty to show."})
     BACK, SAVED = P("household"), P("household", "saved")
 
-    def others(skip, child=False):
+    def others(skip, child=False, blank=False):
         if child:
             rows = [("Age", "8", "default"), ("Interests", ", ".join(LEO), "default"), ("Other children", "Ada, 5", "default"), ("Who’s at home", "Me, a partner and kids", "about")]
             title = "Leo’s other answers"
         else:
             rows = [(label, SUMMARY[key], state) for key, label, _, state in ROWS if key != skip]
             title = "Your other answers"
-        items = "".join(f'<li><a class="row-link" href="{P("household-edit", st)}"><span class="row-link__text"><span class="row-link__label">{lab}</span>'
-                        f'<span class="row-link__value truncate">{val}</span></span>{icon("chevron-right")}</a></li>' for lab, val, st in rows)
-        return (f'<section class="edit-other" aria-labelledby="other-answers"><h2 id="other-answers">{title}</h2><ul class="rows">{items}</ul></section>'
-                f'<p class="hint edit-note">{icon("calendar-clock")}<span><strong>Changes apply from tomorrow’s picks.</strong> Today’s stay as they are.</span></p>')
+        if blank:
+            row = '<li class="edit-other__blank"><span class="skeleton"></span><span class="skeleton"></span></li>'
+            items = f'<ul class="rows rows--inner" aria-hidden="true">{row * len(rows)}</ul>'
+        else:
+            items = '<ul class="rows rows--inner">' + "".join(
+                f'<li><a class="row-link row-link--compact" href="{P("household-edit", st)}"><span class="row-link__text"><span class="row-link__label">{lab}</span>'
+                f'<span class="row-link__value">{val}</span></span>{icon("chevron-right")}</a></li>' for lab, val, st in rows) + "</ul>"
+        return (f'<nav class="page-grid__side" aria-labelledby="other-answers"><div class="edit-other"><h2 id="other-answers">{title}</h2>{items}</div>'
+                f'<p class="edit-note">{icon("calendar-clock")}<span><strong>Changes apply from tomorrow’s picks.</strong> Today’s stay as they are.</span></p></nav>')
 
-    def edit_page(label, lead, body, *, skip, top="", save="Save changes", disabled=False, busy=False, child=False, heading=None):
-        h = heading or label
-        crumb = f'<span class="edit-answer__crumb"><a href="{BACK}">Your household</a><span aria-hidden="true">›</span></span>' if not child else f'<span class="edit-answer__crumb"><a href="{BACK}">Your household</a><span aria-hidden="true">›</span></span>'
+    def edit_page(label, lead, body, *, skip, top="", save="Save changes", disabled=False, busy=False, child=False, loading=False):
         go = f' data-mock-href="{SAVED}"' if not (disabled or busy) else ""
         state = ' aria-busy="true" disabled' if busy else (" disabled" if disabled else "")
-        cancel = f'<a class="btn btn--secondary btn--lg edit-answer__cancel" href="{BACK}"{" aria-disabled=" + chr(34) + "true" + chr(34) if busy else ""}>Cancel</a>'
         return app("household", f'''      <div class="edit-answer">
-        <div class="page page--wide">
+        <div class="page">
           <a class="edit-answer__link" href="{BACK}">{icon("arrow-left")}Your household</a>
           <header class="edit-answer__head">
             <a class="edit-answer__back" href="{BACK}" aria-label="Back to your household">{icon("arrow-left")}</a>
-            <h1 class="page-title" tabindex="-1">{crumb}{h}</h1>
+            <h1 class="page-title" tabindex="-1"><span class="edit-answer__crumb"><a href="{BACK}">Your household</a><span aria-hidden="true">›</span><span class="visually-hidden">–</span></span>{label}</h1>
           </header>
-          <p class="lead edit-answer__lead">{lead}</p>
-          <div class="answers-layout edit-answer__layout">
-            <section class="edit-answer__main" aria-label="Edit {h}">
+          <p class="edit-answer__lead lead">{lead}</p>
+          <div class="page-grid edit-answer__layout">
+            <section class="page-grid__main" aria-label="Edit {label}">
               {top}
               <form id="step" novalidate>
 {body}
               </form>
             </section>
-            <div class="answers-side">{others(skip, child)}</div>
+            {others(skip, child, loading)}
           </div>
         </div>
-        <footer class="onboard__footer">
-          <div class="onboard__bar">
+        <footer class="edit-answer__footer">
+          <div class="edit-answer__bar">
+            <a class="btn btn--secondary btn--lg" href="{BACK}"{" aria-disabled=" + chr(34) + "true" + chr(34) if busy else ""}>Cancel</a>
             <button class="btn btn--primary btn--lg" type="submit" form="step"{go}{state}>{save if not busy else "Saving…"}</button>
-            {cancel}
           </div>
         </footer>
       </div>''')
 
-    def d(key):
-        return next(r for r in ROWS if r[0] == key)
-
     def section_page(key, body, **kw):
-        _, label, lead, _s = d(key)
+        _, label, lead, _s = next(r for r in ROWS if r[0] == key)
         return edit_page(label, lead, body, skip=key, **kw)
 
-    add("household-edit", "default", "Children opened from Household: the cards, a back link, Save changes and Cancel, and “Your other answers” beside them from LG.",
-        section_page("children", children_body()),
+    add("household-edit", "default", "Children opened from Household: the cards, a back link, Cancel and Save changes, and “Your other answers” beside them from LG.",
+        section_page("children", children_body(saved=True)),
         note("Save changes returns to Household with a toast (L2-065.2). Cancel and Back discard the edit without asking.", "top: 5rem; right: 1rem;"))
     add("household-edit", "about", "You: the name and who’s at home, the same form as setup.", section_page("about", about_body()))
     add("household-edit", "partner", "Partner: name, age and interests in one block.", section_page("partner", partner_body()))
@@ -312,24 +324,23 @@ def register(g):
     add("household-edit", "location", "Where you live: the field says “Saved location” and Save changes keeps the saved point (L2-021).",
         section_page("location", loc_body("", placeholder="Saved location")))
     add("household-edit", "driving", "Getting about: the cars and the slider with the reach figure.", section_page("driving", driving_body()))
-    add("household-edit", "child-name", "One child’s name on its own, as the design draws it: the title is Leo’s name and the side list is Leo’s other answers. The design gives no entry point (L2-229.7).",
+    add("household-edit", "child-name", "One child’s name on its own, opened from “Edit Leo’s name” in Leo’s card: the title is Leo’s name and the side list is Leo’s other answers (L2-229.7).",
         edit_page("Leo’s name", "What we call Leo in picks and reminders. Nothing else about Leo changes.",
-                  "        " + field("child-name", "First name", "Leo", attrs=' autocomplete="off"'), skip="children", child=True, save="Save"),
-        note("Reached by `/household/edit/children/{n}/name`. How a family gets here is an open question.", "top: 5rem; right: 1rem;"))
+                  "        " + field("child-name", "First name", "Leo", extra=" field--narrow", attrs=' autocomplete="off"'), skip="children", child=True, save="Save"))
+    add("household-edit", "removes", "You, with fewer people chosen: a notice says whose saved answers go, before Save changes does it (L2-229.8).",
+        section_page("about", about_body(home="solo", note=leaving("Saving"))))
     add("household-edit", "invalid", "A blank name: the message sits under the field and Save changes is disabled.",
         section_page("about", about_body("", "family", "Add your first name so we know what to call you."), disabled=True))
-    add("household-edit", "loading", "The edit frame while the saved answers load.",
-        app("household", f'''      <div class="edit-answer"><div class="page page--wide">
-          <h1 class="page-title" tabindex="-1"><span class="skeleton skeleton--title" aria-hidden="true"></span><span class="visually-hidden">Loading your answers</span></h1>
-          <span class="skeleton skeleton--text" aria-hidden="true" style="margin-top: var(--space-4);"></span>
-          <div class="stack" aria-hidden="true" style="margin-top: var(--space-8);"><span class="skeleton skeleton--row"></span><span class="skeleton skeleton--row"></span></div>
-          {status("Loading your answers…")}
-        </div>
-        <footer class="onboard__footer"><div class="onboard__bar"><button class="btn btn--primary btn--lg" type="submit" disabled>Save changes</button></div></footer></div>'''))
+    add("household-edit", "refused", "The server refused “Ada Rose”: the card with the error is open, its message sits under the field and an alert heads the form. Save changes waits for a correction.",
+        section_page("children", children_body([KIDS[0], {"name": "Ada Rose", "age": 5, "interests": ADA}], 1, errors={1: {"name": "Enter just a first name."}}, saved=True),
+                     top=server_error("Some answers need another look."), disabled=True))
+    add("household-edit", "loading", "While the saved answers open: the words that are known stay, and the answers are blank.",
+        section_page("children", '<div class="edit-answer__blanks" aria-hidden="true">' + '<span class="skeleton"></span>' * 3 + f'</div>{status("Loading your answers…")}',
+                     disabled=True, loading=True))
     add("household-edit", "error", "The network failed while saving: the message is announced, the answers are kept and Save changes can be pressed again.",
-        section_page("children", children_body(), top=save_failed()))
-    add("household-edit", "saving", "Saving: the button is busy, Cancel does not act and the form is read-only.",
-        section_page("children", children_body(disabled=True), busy=True))
+        section_page("children", children_body(saved=True), top=save_failed()))
+    add("household-edit", "saving", "Saving: the button is busy, Cancel waits and every answer is disabled.",
+        section_page("children", children_body(disabled=True, saved=True), busy=True))
 
     # keep the helpers for anything built later in build.py
     g["about_body"], g["driving_body"], g["children_body"], g["partner_body"] = about_body, driving_body, children_body, partner_body
