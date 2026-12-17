@@ -80,6 +80,7 @@ test('saves the draft and opens on what was saved (L2-330 criteria 1 and 2)', as
       rule: '',
       eventIds: ['e0', 'e1', 'e2'],
       sections: sampleSections,
+      emails: { on: true, every: 'weekly', headline: '', intro: '' },
     },
   ]);
   // The next save carries the version the last one made.

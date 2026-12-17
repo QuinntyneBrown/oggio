@@ -55,6 +55,29 @@ export class AdminCollectionPage extends AdminPage {
   readonly search = this.main.getByRole('searchbox', { name: 'Add an event' });
   readonly offers = this.main.getByRole('list', { name: 'Events to add' }).getByRole('button');
 
+  /** The Email updates tab. */
+  readonly signups = this.main.getByRole('switch', { name: 'Let families sign up for updates' });
+  readonly mailFacts = this.main.locator('og-collection-emails dl > div');
+  readonly cadences = this.main.getByRole('radiogroup', { name: 'Send' }).getByRole('radio');
+  readonly nextEmail = this.page.getByRole('region', { name: 'Next email' });
+  readonly mailed = this.nextEmail.getByRole('listitem');
+  readonly headline = this.nextEmail.getByRole('textbox', { name: 'Headline' });
+  readonly mailIntro = this.nextEmail.getByRole('textbox', { name: 'Intro' });
+  readonly banner = this.main.locator('og-collection-emails .banner');
+  readonly mailProblem = this.main.locator('og-collection-emails').getByRole('alert');
+  send(every: string) {
+    return this.cadence(every).check();
+  }
+  cadence(every: string) {
+    return this.cadences.and(this.page.getByRole('radio', { name: new RegExp('^' + every) }));
+  }
+  setSignups(on: boolean) {
+    return this.signups.setChecked(on);
+  }
+  retryEmails() {
+    return this.mailProblem.getByRole('button', { name: 'Try again' }).click();
+  }
+
   readonly sections = this.page.getByRole('region', { name: 'Page sections' });
   readonly blocks = this.sections.getByRole('list', { name: 'Sections' }).getByRole('listitem');
   readonly opened = this.sections.locator('button[aria-expanded="true"]');
@@ -191,7 +214,10 @@ export class AdminCollectionPage extends AdminPage {
   openAt(id = '00000000-0000-4000-8000-000000000001') {
     return this.open('/collections/' + id);
   }
-  write(field: 'name' | 'tagline' | 'intro' | 'slug' | 'alt', words: string) {
+  write(
+    field: 'name' | 'tagline' | 'intro' | 'slug' | 'alt' | 'headline' | 'mailIntro',
+    words: string,
+  ) {
     return this[field].fill(words);
   }
   submit() {
