@@ -39,6 +39,28 @@ export class AdminImport extends AdminPage {
     }));
     return this.zone.drop({ files });
   }
+  readonly history = this.main.getByRole('region', { name: 'Upload history' });
+  readonly uploads = this.history.getByRole('listitem');
+  readonly range = this.history.locator('.range');
+  readonly columns = this.history.locator('.columns');
+  readonly earlier = this.history.getByRole('button', { name: 'Previous page' });
+  readonly later = this.history.getByRole('button', { name: 'Next page' });
+  readonly words = this.history.getByRole('searchbox', { name: 'Search uploads' });
+  upload(name: string) {
+    return this.uploads.filter({ hasText: name });
+  }
+  find(words: string) {
+    return this.words.fill(words);
+  }
+  narrow(status: string) {
+    return this.history.getByRole('combobox', { name: 'Status' }).selectOption(status);
+  }
+  clearFilters() {
+    return this.history.getByRole('button', { name: 'Clear filters' }).click();
+  }
+  turn(way: 'Next' | 'Previous') {
+    return this.history.getByRole('button', { name: way + ' page' }).click();
+  }
   option(radio: Locator) {
     return this.main.locator('label').filter({ has: radio });
   }
@@ -48,6 +70,9 @@ export class AdminImport extends AdminPage {
   }
   cancel() {
     return this.cancelButton.click();
+  }
+  reloadHistory() {
+    return this.history.getByRole('button', { name: 'Try again' }).click();
   }
   retry() {
     return this.retryButton.click();

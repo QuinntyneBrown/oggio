@@ -1,0 +1,99 @@
+<section aria-labelledby="import-history">
+  <div class="top">
+    <h2 id="import-history">Upload history</h2>
+    @if (shown()?.total || shown()?.narrowed) {
+      <div class="filters">
+        <og-select pill label="Status" [options]="statuses" [(value)]="status" />
+        <div #search class="words">
+          <og-text-field
+            type="search"
+            icon="search"
+            label="Search uploads"
+            placeholder="File or uploader"
+            size="sm"
+            [(value)]="words"
+          />
+        </div>
+      </div>
+    }
+  </div>
+  <og-announcement [message]="found()" />
+  @if (source.error() && !source.isLoading()) {
+    <div class="note">
+      <p role="alert">Couldn’t load the upload history. You can still send a file.</p>
+      <og-button variant="secondary" size="sm" (activated)="reload()">Try again</og-button>
+    </div>
+  } @else if (!shown()) {
+    <p class="sr-only" role="status">Loading the upload history</p>
+    <div class="box waiting" aria-hidden="true"><og-skeleton /><og-skeleton /><og-skeleton /></div>
+  } @else if (shown()!.items.length) {
+    <div class="box" [class.stale]="source.isLoading()">
+      <div class="columns" aria-hidden="true">
+        <span>File</span><span>Uploaded by</span><span>Date</span><span>Status</span
+        ><span class="count">Events found</span>
+      </div>
+      <ul>
+        @for (item of shown()!.items; track item.id) {
+          <li>
+            <div class="file">
+              <strong>{{ item.fileName }}</strong>
+              <span class="detail"
+                >{{ size(item.length)
+                }}{{
+                  item.status === 'Checked' && item.rows === null ? ' · No events could be read' : ''
+                }}</span
+              >
+            </div>
+            <div class="made">
+              <span><span class="sr-only">Uploaded by </span>{{ item.by ?? 'Former admin' }}</span>
+              <time [attr.datetime]="item.at">{{ when(item.at) }}</time>
+            </div>
+            <span class="status"
+              ><span
+                class="chip"
+                [class.live]="item.status === 'Checked'"
+                [class.quiet]="item.status === 'Cancelled'"
+                >{{ outcome(item) }}</span
+              ></span
+            >
+            <span class="count" [class.none]="item.rows === null"
+              ><span aria-hidden="true">{{ item.rows ?? '–' }}</span
+              ><span class="unit">{{
+                item.rows === null ? '' : item.rows === 1 ? ' event found' : ' events found'
+              }}</span></span
+            >
+          </li>
+        }
+      </ul>
+      <div class="foot">
+        <span class="range">{{ first() }}–{{ last() }} of {{ shown()!.total }}</span>
+        <nav aria-label="Pages of uploads">
+          <span class="pages">Page {{ shown()!.number }} of {{ pages() }}</span>
+          <button
+            type="button"
+            aria-label="Previous page"
+            [disabled]="shown()!.number === 1"
+            (click)="turn(-1)"
+          >
+            <og-icon name="chevron-right" />
+          </button>
+          <button
+            type="button"
+            aria-label="Next page"
+            [disabled]="shown()!.number >= pages()"
+            (click)="turn(1)"
+          >
+            <og-icon name="chevron-right" />
+          </button>
+        </nav>
+      </div>
+    </div>
+  } @else if (shown()!.narrowed) {
+    <div class="note">
+      <p>No uploads match.</p>
+      <og-button variant="secondary" size="sm" (activated)="clear()">Clear filters</og-button>
+    </div>
+  } @else {
+    <p class="muted">No uploads yet. Choose a file above to send your first one.</p>
+  }
+</section>

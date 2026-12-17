@@ -26,7 +26,7 @@
   @if (options.hasValue()) {
     <div class="grid" [class.flying]="flying()">
       <section>
-        <og-import-upload [destination]="destination()" />
+        <og-import-upload [destination]="destination()" (settled)="history.reload()" />
         @if (!flying()) {
           <fieldset [disabled]="locked()">
             <legend>Imported events</legend>
@@ -83,6 +83,7 @@
         </aside>
       }
     </div>
+    <og-import-history #history />
     <og-dialog heading="File format" [(open)]="format" size="lg">
       <p>
         A JSON array, or an object with an <code>events</code> array, is read best. These fields are

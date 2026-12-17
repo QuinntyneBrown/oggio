@@ -100,6 +100,16 @@ function catalogue(): Catalogue {
 }
 
 /** Mutable data is per browser context. Every write must use the admin header. */
+export interface PastUpload {
+  id: string;
+  fileName: string;
+  length: number;
+  by: string | null;
+  at: string;
+  status: 'Uploading' | 'Checked' | 'Cancelled';
+  rows: number | null;
+}
+
 export class AdminServer {
   readonly members: Admin[] = [
     {
@@ -156,6 +166,9 @@ export class AdminServer {
     cancelled: 0,
     rows: 3 as number | null,
     note: null as string | null,
+    /** Every upload, newest first. The server pages and searches them. */
+    history: [] as PastUpload[],
+    broken: false,
   };
   readonly errors: string[] = [];
   private readonly uploads = new Map<string, File>();
@@ -516,6 +529,21 @@ export class AdminServer {
     return reply('Checked', { rows: state.rows, note: state.note });
   }
   private reserved = '';
+  private pastUploads(route: Route) {
+    if (this.imports.broken) return route.fulfill({ status: 503 });
+    const query = new URL(route.request().url()).searchParams;
+    const words = (query.get('q') ?? '').trim().toLowerCase();
+    const states = { accepted: 'Checked', cancelled: 'Cancelled', unfinished: 'Uploading' };
+    const status = states[query.get('status') as keyof typeof states];
+    const found = this.imports.history.filter(
+      (item) =>
+        (!status || item.status === status) &&
+        `${item.fileName}\n${item.by}`.toLowerCase().includes(words),
+    );
+    const number = Number(query.get('page') ?? 1);
+    const items = found.slice(number * 6 - 6, number * 6);
+    return route.fulfill({ json: { total: found.length, number, items } });
+  }
 
   async route(route: Route) {
     const request = route.request();
@@ -575,6 +603,7 @@ export class AdminServer {
       return this.upload(route, path);
     if (resource === 'jobs' && id === 'imports' && method === 'GET') {
       const example = '[{ "title": "Rock pool rummage" }]';
+      if (!action) return this.pastUploads(route);
       if (action === 'template')
         return route.fulfill({
           body: example,
