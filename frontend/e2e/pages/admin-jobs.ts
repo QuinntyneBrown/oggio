@@ -9,28 +9,8 @@ export class JobsPage extends AdminPage {
   readonly nameField = this.page.getByLabel('Source name');
   readonly zone = this.page.getByLabel('Time zone');
   readonly matches = this.results.getByRole('link', { name: 'Matching events' });
-  readonly cinemaPoster = this.page.locator('og-film-summary img');
-  readonly cinemaCredit = this.page.getByRole('img', { name: 'TMDB' });
-  readonly connected = this.page.getByText(/••••1234/);
-  readonly readToken = this.page.getByLabel('TMDB read access token');
   openFilms() {
     return this.page.getByRole('link', { name: /Films from TMDB/ }).click();
-  }
-  async connectFilms() {
-    await this.readToken.fill('test-secret-1234');
-    await this.button('Connect').click();
-  }
-  limitFilms() {
-    return this.radio('PG').check();
-  }
-  saveFilms() {
-    return this.button('Save changes').click();
-  }
-  refreshFilms() {
-    return this.button('Run now').click();
-  }
-  retryFilms() {
-    return this.button('Try again').click();
   }
   async completeMapping() {
     await this.zone.fill('America/Toronto');
