@@ -19,7 +19,7 @@ html:has(og-household-edit) {
   }
 }
 html:has(.onboard--embedded) {
-  scroll-padding-top: 5rem;
+  scroll-padding-top: calc(var(--og-header-height, 0px) + 5rem);
   @media (width < 48rem) {
     scroll-padding-bottom: calc(
       9rem + var(--layout-bottom-nav-height) + env(safe-area-inset-bottom)
@@ -78,4 +78,9 @@ body:has(.bottom-nav) :is(og-today, og-plans, og-household):has(og-toast):has(:f
   body:has(.bottom-nav) og-plans:has(og-toast) {
     @include notice-room;
   }
+}
+
+// The app header stays pinned, so a focused or linked target must scroll clear below it.
+html {
+  scroll-padding-top: calc(var(--og-header-height, 0px) + var(--space-4));
 }

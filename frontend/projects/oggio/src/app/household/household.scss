@@ -84,7 +84,7 @@ main {
   .answers-layout > .answers-side {
     grid-column: span var(--layout-region-side);
     position: sticky;
-    top: var(--space-8);
+    top: calc(var(--og-header-height, 0px) + var(--space-8));
   }
   .appearance-section {
     margin-top: var(--space-6);
