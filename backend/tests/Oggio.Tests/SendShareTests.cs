@@ -436,9 +436,10 @@ public sealed class SendShareTests
         await Answered(HttpStatusCode.Gone, share.Browser.GetAsync("/api/share/film/dune"));
 
         // Three weeks after it opens, its run is taken to be over.
-        share.Site.Clock.Set(new(2027, 1, 8, 7, 59, 0, TimeSpan.Zero));
+        // British Columbia is 7 or 8 hours behind, depending on the age of the computer's time zones.
+        share.Site.Clock.Set(new(2027, 1, 8, 6, 59, 0, TimeSpan.Zero));
         await Answered(HttpStatusCode.OK, share.Browser.GetAsync("/api/share/film/-33856"));
-        share.Site.Clock.Advance(TimeSpan.FromMinutes(1));
+        share.Site.Clock.Advance(TimeSpan.FromMinutes(61));
         using (var over = await share.Browser.GetAsync("/api/share/film/-33856"))
             Assert.Equal("This event is over.", (await over.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("detail").GetString());
 
