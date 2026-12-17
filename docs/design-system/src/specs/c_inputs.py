@@ -1,4 +1,5 @@
 """Link, menu and the form controls."""
+from mockparts import part
 from kit import icon
 
 BASE = [("Default", ""), ("Hover", 'data-state="hover"'), ("Focus", 'data-state="focus"'),
@@ -623,6 +624,8 @@ COMPONENTS = [
                     "parts": [("Error summary", "An alert with a <code>--border-width-accent</code> danger edge."),
                               ("Fields", "Spaced with <code>.stack</code>."), ("Actions bar", "End aligned, primary last.")]},
         "variants": [
+            {"title": "Form group", "html": '<div class="ds-block ds-force">' + part("pages/setup-about/default", "form-group") + "</div>",
+             "caption": "<code>.form-group</code>: a fieldset with its legend, spaced from the group above."},
             {"title": "Single column",
              "html": block('<form class="stack stack--lg" novalidate>' + field("Activity", inp('type="text" placeholder="Swimming lesson, church, soccer…"', "a"), suffix="a")
                            + field("Where", inp('type="text" placeholder="So we can allow for travel"', "b"), suffix="b") + ACTIONS + "</form>"),
@@ -674,6 +677,8 @@ COMPONENTS = [
                     "parts": [("Label", "The question in short."), ("Value", "<code>output</code> in the brand font, updated by script."),
                               ("Track and thumb", "Browser native, tinted by <code>accent-color</code>."), ("End labels", "What the extremes mean.")]},
         "variants": [
+            {"title": "With a scale", "html": '<div class="ds-block">' + part("pages/setup-driving/default", "range-field") + "</div>",
+             "caption": "<code>.range-scale</code> writes the stops under the track; the current one is bold."},
             {"title": "Single with value and end labels", "html": rng(),
              "caption": "Range (two thumbs) and tick marks are not provided.",
              "code": '<input class="range" id="travel" type="range" min="5" max="60" step="5" value="25" aria-valuetext="25 minutes">'},

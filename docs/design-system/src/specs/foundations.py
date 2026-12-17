@@ -117,6 +117,14 @@ page("layout", "Layout", "One readable column, three shells and four breakpoints
          ["Welcome", "Top wordmark, 4:3 featured pick photo, sticky bottom action", "Top-bar action from 576px, 16:9 / 21:9 photo and inline details + action row from 768px", '<a href="../components/welcome-screen.html">Welcome screen</a>']])),
      ("usage", "Usage", ul("App pages use <code>.page</code> (44rem); Today and Ahead use <code>.page--wide</code> (72rem) with a side column from 992px.",
                            "Sheets and dialogs come from the bottom on phones and centre from 768px.", "Nothing scrolls sideways at 360px.")),
+     ("templates", "Page templates",
+      "<p>Page-level layouts are classes that place components. They are not components themselves.</p>"
+      + table(["Template", "Used by", "From 992px"], [
+          ["<code>.page-grid</code>, <code>.page-grid__main</code>", "Ahead", "Main column with a side panel"],
+          ["<code>.plans-layout</code>, <code>.plans-main</code>", "Plans", "Plan list with the editor pane"],
+          ["<code>.answers-layout</code>, <code>.answers-side</code>", "Household", "Answers beside appearance and data"],
+          ["<code>.account__grid</code>, <code>.account__side</code>, <code>.account__sections</code>", "My Account", "Profile beside settings"],
+          ["<code>.concept__split</code>, <code>.concept__block</code>", "Score explainer", "Text beside its illustration"]])),
      ("system", "Responsive layout system",
       "<p>The target that every screen issue of epic #46 builds on (issue #23). The design is the Magic Patterns project "
       '<a href="https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt">Oggio</a>, design “Oggio App”: its responsive shells and the in-app '

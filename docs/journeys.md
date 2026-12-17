@@ -438,6 +438,7 @@ For event images it documents the [image gallery](design-system/components/image
 For the home page it documents the [home preview](design-system/components/home-preview.html), [event chooser](design-system/components/event-chooser.html) and [publish bar](design-system/components/publish-bar.html).
 For admins it documents the [member row](design-system/components/member-row.html) and [role choice](design-system/components/role-choice.html).
 For Admin scores it documents the [score panel](design-system/components/score-panel.html), [score factors](design-system/components/score-factors.html) and [score swing notice](design-system/components/score-swing.html).
+The [form layout](design-system/components/form-layout.html), [slider](design-system/components/slider.html), [row link](design-system/components/row-link.html), [welcome screen](design-system/components/welcome-screen.html) and [layout](design-system/foundations/layout.html) pages now show the remaining shared styles.
 
 | Journey | Expected result | Requirements | Implemented |
 |---|---|---|---:|

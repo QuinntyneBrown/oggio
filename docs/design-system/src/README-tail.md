@@ -39,6 +39,11 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**16 December 2026: remaining product styles.** No token or style changed and no page moved.
+
+- Variants added for styles that had no specimen: form group on [Form layout](components/form-layout.html), range scale on [Slider](components/slider.html), grouped answers on [Row link](components/row-link.html) and the side panel on [Welcome screen](components/welcome-screen.html).
+- [Layout](foundations/layout.html) lists the page templates.
+
 **16 December 2026: Admin score.** No token, style or existing page changed.
 
 - Three components added: [Score panel](components/score-panel.html), [Score factors](components/score-factors.html) and [Score swing notice](components/score-swing.html).
