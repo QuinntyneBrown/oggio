@@ -62,7 +62,7 @@ test('recovers from a failed Find events request without creating a household on
   await welcome.open();
   await expect(welcome.heading('Charlie Brown Christmas')).toBeVisible();
   await expect(welcome.link('Browse public events')).toBeVisible();
-  await expect(welcome.text("Today's pick")).toBeVisible();
+  await expect(welcome.text('Today’s pick')).toBeVisible();
   await welcome.start();
   await expect(page).toHaveURL(unavailable.path);
   await expect(unavailable.headline).toBeVisible();

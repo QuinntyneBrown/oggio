@@ -15,7 +15,7 @@ test('features Charlie Brown Christmas and waits for Find events before creating
   await welcome.open();
   await expect(welcome.headline).toHaveCount(1);
   await expect(welcome.brand).toBeVisible();
-  await expect(welcome.text("Today's pick")).toBeVisible();
+  await expect(welcome.text('Today’s pick')).toBeVisible();
   await expect(welcome.featured.getByRole('heading')).toHaveText('Charlie Brown Christmas');
   const date = welcome.featured.locator('time');
   await expect(date).toHaveAttribute('datetime', /^2026-12-19/);
@@ -134,7 +134,7 @@ test('keeps the original pick after the concert without looking for another even
   await expect(welcome.heading('Charlie Brown Christmas')).toBeVisible();
   await page.reload();
   await expect(welcome.heading('Charlie Brown Christmas')).toBeVisible();
-  await expect(welcome.text("Today's pick")).toBeVisible();
+  await expect(welcome.text('Today’s pick')).toBeVisible();
   await expect(welcome.link('Browse public events')).toBeVisible();
   expect(calls).toEqual(['/api/household', '/api/home-pick', '/api/household', '/api/home-pick']);
   await welcome.start();

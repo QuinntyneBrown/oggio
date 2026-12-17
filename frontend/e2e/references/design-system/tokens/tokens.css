@@ -107,6 +107,7 @@
   --font-size-question-sm: 1.75rem; /* 28px setup questions on phones, 32px from SM */
   --font-size-auth-title: 2.125rem; /* 34px sign-in heading on phones (L2-166) */
   --font-size-wordmark: 1.625rem;
+  --font-size-wordmark-md: 1.75rem; /* 28px on Welcome, Explore, sign-up and sign-in, 32px from MD */
   --font-size-wordmark-lg: 1.875rem;
   --font-size-wordmark-xl: 2.125rem;
 

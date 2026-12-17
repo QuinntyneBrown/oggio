@@ -84,6 +84,13 @@ export class App {
   private readonly accounts = inject(ACCOUNTS);
   private readonly document = inject(DOCUMENT);
   protected readonly openingAccount = this.document.location.pathname.split('/')[1] === 'account';
+  /** L2-075: until a page arrives, the wordmark stands where that page puts it. */
+  protected readonly place = computed(() => {
+    const path = this.path() ?? this.document.location.pathname;
+    if (['/explore', '/sign-in', '/sign-up'].includes(path)) return 'usual';
+    // A signed-in family that opens the home page goes on to Today (L2-159).
+    return path !== '/' || this.memberLoading() || this.member() ? 'shell' : 'welcome';
+  });
   private refreshHousehold = false;
 
   /** Check the hint on return. A sibling session change also retires the previous household. */

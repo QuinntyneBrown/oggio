@@ -3,16 +3,16 @@
 <og-skip-link target="welcome-details" />
 <main class="landing">
   <header class="landing__header">
-    <og-brand-mark [wordmark]="true" size="lg" />
+    <og-brand-mark [wordmark]="true" size="page" />
     <div class="landing__head-actions">
       @if (saved) {
-        <og-button variant="ghost" size="sm" [disabled]="pending()" (activated)="start(true)"
+        <og-button variant="ghost" size="lg" [disabled]="pending()" (activated)="start(true)"
           >Start over</og-button
         >
       } @else {
-        <og-button variant="ghost" size="sm" (activated)="signIn()">Sign in</og-button>
+        <og-button variant="ghost" size="lg" (activated)="signIn()">Sign in</og-button>
       }
-      <og-button variant="accent" size="sm" [disabled]="pending()" (activated)="start()">{{
+      <og-button variant="accent" size="lg" [disabled]="pending()" (activated)="start()">{{
         action()
       }}</og-button>
     </div>
@@ -20,9 +20,9 @@
   <div class="landing__inner" id="welcome-details" tabindex="-1">
     @if (saved) {
       <h1 ogPageHeading class="landing__title">{{ saved.heading }}</h1>
-      <p class="landing__lead">You stopped at "{{ saved.question }}"</p>
+      <p class="landing__lead">You stopped at “{{ saved.question }}”</p>
     } @else {
-      <h1 ogPageHeading class="visually-hidden">Oggio — today's pick</h1>
+      <h1 ogPageHeading class="visually-hidden">Oggio — today’s pick</h1>
     }
     @if (error()) {
       <div class="landing__alert">
@@ -40,7 +40,12 @@
           [alt]="event.alt"
           (error)="pick.set(fallback)"
         />
-        <span class="landing__badge">Today's pick</span>
+        <div class="landing__pills">
+          <span class="landing__badge">Today’s pick</span>
+          @if (event.score; as score) {
+            <og-event-score [score]="score" [eventId]="event.id" [word]="true" [pill]="true" />
+          }
+        </div>
       </div>
       <div class="landing__details">
         <div class="landing__info">
@@ -53,17 +58,15 @@
             <span class="landing__day">{{ event.date | date: 'd' }}</span>
           </time>
           <div>
-            <div class="row">
-              <h2>{{ event.title }}</h2>
-              @if (event.score; as score) {
-                <og-event-score [score]="score" [eventId]="event.id" [word]="true" />
-              }
-            </div>
+            <h2>{{ event.title }}</h2>
             <ul class="landing__meta">
               <li><og-icon name="clock" />{{ event.when }}</li>
               <li><og-icon name="map-pin" />{{ event.location }}</li>
               <li><og-icon name="ticket" />{{ event.cost }}</li>
             </ul>
+            @if (event.score?.reason; as reason) {
+              <og-score-reason [reason]="reason" />
+            }
           </div>
         </div>
         <div class="landing__action-md"><ng-container [ngTemplateOutlet]="primary" /></div>
@@ -99,7 +102,7 @@
   >
 </ng-template>
 @if (deleted) {
-  <og-toast tone="success">Everything's deleted. Your household is gone from Oggio.</og-toast>
+  <og-toast tone="success">Everything’s deleted. Your household is gone from Oggio.</og-toast>
 } @else if (signedOut) {
   <og-toast [duration]="6000">You’re signed out. Your household is saved for next time.</og-toast>
 }

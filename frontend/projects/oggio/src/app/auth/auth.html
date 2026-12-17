@@ -1,14 +1,14 @@
 <og-skip-link target="auth-main" />
 <div class="auth">
   <div class="auth__col">
-    <header class="auth__header">
-      <a class="auth__home" href="/" (click)="back($event)"
-        ><og-brand-mark [wordmark]="true" size="lg" label="Back to oggio.app"
+    <og-header>
+      <a brand class="auth__home" href="/" (click)="back($event)"
+        ><og-brand-mark [wordmark]="true" size="page" label="Back to oggio.app"
       /></a>
-      <og-button variant="ghost" size="sm" (activated)="back()"
-        ><og-icon name="arrow-left" />Back</og-button
-      >
-    </header>
+      <button type="button" class="auth__back" (click)="back()">
+        <og-icon name="arrow-left" />Back
+      </button>
+    </og-header>
     <main class="auth__scroll" id="auth-main" tabindex="-1">
       <div class="auth__content">
         <p class="sr-only" role="status">
@@ -68,8 +68,8 @@
           </div>
           @if (signUp()) {
             <p class="auth__note">
-              <og-icon name="lock" />We get your name, email, Google ID and photo link from Google.
-              We never post or read your contacts.
+              <span class="auth__lock"><og-icon name="lock" /></span>We get your name, email, Google
+              ID and photo link from Google. We never post or read your contacts.
             </p>
           }
           <p class="auth__switch">
@@ -166,6 +166,8 @@
     }
   </og-button>
   @if (message()) {
-    <og-alert tone="danger">{{ message() }}</og-alert>
+    <div class="auth__alert">
+      <og-alert tone="danger">{{ message() }}</og-alert>
+    </div>
   }
 </ng-template>

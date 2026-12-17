@@ -58,6 +58,9 @@ export class SignInPage extends Screen {
   get accept() {
     return this.page.getByRole('button', { name: /^Sign up with .+@/ });
   }
+  get header() {
+    return this.page.getByRole('banner');
+  }
   get back() {
     return this.button('Back');
   }

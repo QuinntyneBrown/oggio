@@ -49,7 +49,7 @@ test('confirms deletion and removes the current draft', async ({ welcome, setup,
   expect(await page.evaluate(() => sessionStorage.getItem('draft.about'))).toBeNull();
   await page.reload();
   await expect(welcome.findEvents).toBeVisible();
-  await expect(page.getByText(/Everything's deleted/)).toBeHidden();
+  await expect(page.getByText(/Everything’s deleted/)).toBeHidden();
   await welcome.start();
   await expect(setup.answer).toHaveValue('');
 });

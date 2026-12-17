@@ -57,7 +57,8 @@ test.describe('scores on Today', () => {
     const score = scores.score(story, 'Oggio score 91, Family favourite');
     await expect(score).toHaveText('91');
     await expect(story.getByText('Favourite', { exact: true })).toBeVisible();
-    await expect(story).toContainText(`Reviewed by Oggio ${reason}`);
+    await expect(story.getByText('Reviewed by Oggio', { exact: true })).toBeVisible();
+    await expect(story.getByText(`“${reason}”`, { exact: true })).toBeVisible();
     const dig = today.pick('Dinosaur dig and Lego build');
     await expect(scores.score(dig, 'New: not enough to score yet')).toHaveText('New');
     const box = (await score.boundingBox())!;

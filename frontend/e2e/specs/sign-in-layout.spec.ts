@@ -8,8 +8,8 @@ for (const [width, side, title] of [
   [360, '20px', '34px'],
   [600, '20px', '34px'],
   [768, '40px', '44px'],
-  [992, '40px', '44px'],
-  [1199, '40px', '44px'],
+  [991, '40px', '44px'],
+  [992, '56px', '44px'],
   [1200, '56px', '44px'],
 ] as const) {
   test(`at ${width} px the header has ${side} sides and the heading is ${title}`, async ({
@@ -20,10 +20,9 @@ for (const [width, side, title] of [
     await page.setViewportSize({ width, height: 900 });
     await screen.open('sign-up');
     await expect(screen.title).toHaveCSS('font-size', title);
-    const header = page.locator('.auth__header');
-    await expect(header.locator('.auth__home')).toHaveCSS('text-decoration-line', 'none');
-    await expect(header).toHaveCSS('padding-left', side);
-    await expect(header).toHaveCSS('padding-right', side);
+    await expect(screen.home).toHaveCSS('text-decoration-line', 'none');
+    await expect(screen.header).toHaveCSS('padding-left', side);
+    await expect(screen.header).toHaveCSS('padding-right', side);
   });
 }
 
