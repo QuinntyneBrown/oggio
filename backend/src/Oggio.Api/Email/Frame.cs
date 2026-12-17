@@ -25,6 +25,10 @@ internal static class Frame
         ".line{border-color:#1d3570 !important}.quiet{border-color:#7f8cc0 !important}.main{background:#dcb7ff !important}" +
         ".on{color:#001033 !important}.day{display:none !important}.night{display:block !important;max-height:none !important}}</style>\n";
 
+    // Apple Mail links dates and places by itself, in blue. A sheet of its own, because Gmail can drop one with such a rule.
+    private const string Apple = "<style>a[x-apple-data-detectors]{color:inherit !important;font:inherit !important;" +
+        "text-decoration:none !important}</style>\n";
+
     // Classic Outlook draws a missing first typeface as Times New Roman.
     private const string Outlook = "<!--[if mso]><style>body,table,td,th,div,p,h1,h2,a,span{font-family:Arial,sans-serif !important}</style><![endif]-->";
 
@@ -50,7 +54,7 @@ internal static class Frame
             <meta name="color-scheme" content="{schemes}"><meta name="supported-color-schemes" content="{schemes}">
             <meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
             <title>{E(subject)}</title>
-            {Wide}{(dark ? Dark : "")}{Outlook}
+            {Wide}{(dark ? Dark : "")}{Apple}{Outlook}
             </head>
             <body class="page" style="margin:0;padding:0;background:#efebfc">
             <div style="display:none;max-height:0;overflow:hidden">{E(preheader)}{Blanks}</div>
