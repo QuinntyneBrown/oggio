@@ -63,6 +63,11 @@ export class CollectionServer {
   readonly saved: CollectionSave[] = [];
   /** Answers the next saves in place of the server, oldest first. */
   readonly refusals: { status: number; json?: object }[] = [];
+  readonly library = [
+    { photoId: 's1', alt: 'Children with buckets at the water’s edge' },
+    { photoId: 'p1', alt: 'Toddlers stacking blocks' },
+    { photoId: 'd1', alt: 'A dinosaur skeleton in a museum hall' },
+  ];
   private readonly more = new Map<
     string,
     Pick<CollectionDetail, 'draft' | 'version' | 'history'>
@@ -77,6 +82,11 @@ export class CollectionServer {
           intro:
             row.status === 'published' ? 'Ottawa is a river city.\n\nNew dates every week.' : '',
           slug: row.slug,
+          hero: row.hero && {
+            photoId: row.hero.src.split('/').at(-1)!,
+            alt: 'Children with buckets at the water’s edge',
+            focus: row.hero.focus,
+          },
         },
         version: 1,
         history: [{ summary: 'created it', actor: row.editedBy, at: row.editedAt }],
@@ -86,6 +96,11 @@ export class CollectionServer {
 
   answer(route: Route, key: string | undefined, me: string) {
     const request = route.request();
+    if (key === 'heroes') {
+      if (request.method() === 'GET') return route.fulfill({ json: this.library });
+      const refused = this.refusals.shift();
+      return route.fulfill(refused ?? { json: { photoId: 'c1', alt: '' } });
+    }
     if (request.method() === 'PUT') {
       const index = this.rows.findIndex((row) => row.id === key);
       const before = this.detail(this.rows[index]);
@@ -98,6 +113,10 @@ export class CollectionServer {
         ...before.row,
         name: draft.name,
         tagline: draft.tagline,
+        hero: draft.hero && {
+          src: '/api/admin/photos/' + draft.hero.photoId,
+          focus: draft.hero.focus,
+        },
         editedAt: at,
         editedBy: me,
       };

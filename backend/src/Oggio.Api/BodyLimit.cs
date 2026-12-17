@@ -4,9 +4,10 @@ using Oggio.Api.Controllers;
 namespace Oggio.Api;
 
 /// <summary>
-/// L2-093: an API request body is at most 16 KiB, declared or streamed. The one exception is the
-/// Admin event photo upload (L2-116), a multipart POST that keeps its own limit of one photo and
-/// its form overhead; its 8 MiB file and image rules are checked by <see cref="Admin.PhotoUpload"/>.
+/// L2-093: an API request body is at most 16 KiB, declared or streamed. The two exceptions are the
+/// Admin uploads of an event photo (L2-116) and a collection's hero (L2-327), multipart POSTs that keep their
+/// own limit of one photo and its form overhead; the 8 MiB file and image rules are checked by
+/// <see cref="PhotoUpload"/> and <see cref="HeroUpload"/>.
 /// Nothing is raised for any other request.
 /// </summary>
 internal static partial class BodyLimit
@@ -14,7 +15,7 @@ internal static partial class BodyLimit
     public const int Bytes = 16 * 1024;
     private const int AccountBytes = 1024;
 
-    [GeneratedRegex("^/api/admin/events/[^/]+/images/?$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/api/admin/(events/[^/]+/images|collections/heroes)/?$", RegexOptions.IgnoreCase)]
     private static partial Regex PhotoRoute();
 
     internal static bool IsPhotoUpload(HttpRequest request) =>

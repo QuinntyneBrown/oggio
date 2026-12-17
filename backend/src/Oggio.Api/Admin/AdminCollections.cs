@@ -6,6 +6,7 @@ using Oggio.Application.Collections;
 using Oggio.Application.Events;
 using Oggio.Infrastructure;
 using Oggio.Infrastructure.Collections;
+using Oggio.Infrastructure.Images;
 
 namespace Oggio.Api;
 
@@ -14,7 +15,8 @@ public sealed record NewCollection(string? Name);
 
 /// <summary>The Details group of the editor, with the version it was opened at (L2-326).</summary>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-public sealed record CollectionDetails(int Version, string? Name, string? Tagline, string? Intro, string? Slug);
+public sealed record CollectionDetails(int Version, string? Name, string? Tagline, string? Intro, string? Slug,
+    [property: JsonRequired] HeroImage? Hero);
 
 public sealed record CollectionHero(string Src, string Focus);
 
@@ -24,7 +26,10 @@ public sealed record CollectionRow(Guid Id, string Slug, string Name, string Tag
 
 public sealed record CollectionList(CollectionRow[] Rows);
 
-public sealed record CollectionWords(string Name, string Tagline, string Intro, string Slug);
+public sealed record CollectionWords(string Name, string Tagline, string Intro, string Slug, HeroImage? Hero);
+
+/// <summary>An image the team can use as a hero, with its description (L2-327 criterion 2).</summary>
+public sealed record HeroChoice(string PhotoId, string Alt);
 
 /// <summary>One collection as its editor opens it. <c>History</c> is newest first.</summary>
 public sealed record CollectionDetail(CollectionRow Row, CollectionWords Draft, int Version, CollectionChange[] History);
@@ -46,11 +51,14 @@ public sealed class TakenSlugException(string slug) : Exception($"oggio.ca/c/{sl
 /// The team's collections (L2-325). They share one document, whose version protects each write across replicas.
 /// </summary>
 public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListings listings, IEventPhotos photos,
-    AdminDirectory directory, TimeProvider clock)
+    AdminDirectory directory, AdminCatalogue catalogue, TimeProvider clock)
 {
     private const int LongestName = 60;
     private const int LongestTagline = 100;
     private const int LongestIntro = 600;
+    private const int LongestAlt = 140;
+    private const int MostCovers = 24;
+    private static readonly TimeSpan UnusedFor = TimeSpan.FromDays(1);
 
     // The document appears with the first collection.
     private Task<AdminDocument?> Load(CancellationToken token) =>
@@ -72,7 +80,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
     private async Task<CollectionDetail> Detail(StoredCollection item, CancellationToken token) =>
         new(Row(item, await Showing([item], token)), Words(item.Draft), item.Version, [.. item.History.AsEnumerable().Reverse()]);
 
-    private static CollectionWords Words(CollectionDraft draft) => new(draft.Name, draft.Tagline, draft.Intro, draft.Slug);
+    private static CollectionWords Words(CollectionDraft draft) => new(draft.Name, draft.Tagline, draft.Intro, draft.Slug, draft.Hero);
 
     /// <summary>Saves the details to the draft. Families see them after the next publish.</summary>
     internal async Task<CollectionDetail> Save(Guid id, CollectionDetails typed, CancellationToken token)
@@ -89,11 +97,13 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
             var before = Words(item.Draft);
             if (before == next) return await Detail(item, token);
 
+            if (next.Hero is { } hero && hero.PhotoId != before.Hero?.PhotoId && !await CanUse(hero.PhotoId, book, token))
+                throw new CollectionFieldException("hero", "That image is no longer here. Choose another.");
             if (before.Slug != next.Slug) item = Move(item, next.Slug, book.Slugs);
             item = item with
             {
                 Version = item.Version + 1,
-                Draft = item.Draft with { Name = next.Name, Tagline = next.Tagline, Intro = next.Intro, Slug = next.Slug },
+                Draft = item.Draft with { Name = next.Name, Tagline = next.Tagline, Intro = next.Intro, Slug = next.Slug, Hero = next.Hero },
                 History = [.. item.History, new(Changes(before, next), directory.Me.Name, clock.GetUtcNow())]
             };
             book.Collections[index] = item;
@@ -119,7 +129,70 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
         foreach (var (field, value, longest) in new[] { ("name", name, LongestName), ("tagline", tagline, LongestTagline), ("intro", intro, LongestIntro) })
             if (value.Length > longest) throw new CollectionFieldException(field, $"Use up to {longest} characters.");
         if (CollectionSlugs.Problem(slug) is { } problem) throw new CollectionFieldException("slug", problem);
-        return new(name, tagline, intro, slug);
+        var hero = typed.Hero is { } image ? image with { Alt = image.Alt?.Trim() ?? "" } : null;
+        if (hero?.Alt.Length > LongestAlt) throw new CollectionFieldException("alt", $"Use up to {LongestAlt} characters.");
+        if (hero != null && hero.Focus is not ("top" or "middle" or "bottom"))
+            throw new CollectionFieldException("focus", "Keep the top, middle or bottom in view.");
+        return new(name, tagline, intro, slug, hero);
+    }
+
+    /// <summary>Every collection's hero, the latest edit first, then the newest described covers of events (L2-327 criterion 2).</summary>
+    internal async Task<HeroChoice[]> Heroes(CancellationToken token)
+    {
+        var heroes = Book(await Load(token)).Collections.OrderByDescending(item => item.History[^1].At)
+            .Select(item => item.Draft.Hero).OfType<HeroImage>().Select(hero => new HeroChoice(hero.PhotoId, hero.Alt)).ToArray();
+        await catalogue.Load(token);
+        var covers = catalogue.Covers().Take(MostCovers).Select(image => new HeroChoice(image.Id, image.Alt));
+        return [.. heroes.Concat(covers).DistinctBy(choice => choice.PhotoId)];
+    }
+
+    /// <summary>Keeps an uploaded hero, and removes those uploaded over a day ago that nothing uses.</summary>
+    internal async Task<HeroChoice> Upload(EncodedPhoto image, CancellationToken token)
+    {
+        var id = Guid.NewGuid();
+        for (var attempt = 0; ; attempt++)
+        {
+            var row = await Load(token);
+            var book = Book(row);
+            var now = clock.GetUtcNow();
+            foreach (var old in book.Uploads.Where(x => now - x.Value > UnusedFor && !book.Uses(x.Key)).Select(x => x.Key).ToArray())
+            {
+                book.Uploads.Remove(old);
+                db.AdminPhotos.Remove(new() { Id = Guid.Parse(old), Bytes = [], ContentType = "" });
+            }
+            book.Uploads[id.ToString("N")] = now;
+            db.AdminPhotos.Add(new() { Id = id, Bytes = image.Bytes, ContentType = image.ContentType });
+            if (row == null) db.AdminDocuments.Add(row = new() { Id = CollectionStore.Id, Data = "" });
+            row.Data = JsonSerializer.Serialize(book);
+            row.Version = Guid.NewGuid();
+            try
+            {
+                await db.SaveChangesAsync(token);
+                return new(id.ToString("N"), "");
+            }
+            catch (DbUpdateException) when (attempt < 2) { db.ChangeTracker.Clear(); }
+        }
+    }
+
+    /// <summary>A hero, or an upload that may become one. Any other photo belongs to its event.</summary>
+    internal async Task<AdminPhoto?> Photo(Guid id, CancellationToken token)
+    {
+        var key = id.ToString("N");
+        var book = Book(await Load(token));
+        return book.Uploads.ContainsKey(key) || book.Uses(key)
+            ? await db.AdminPhotos.AsNoTracking().SingleOrDefaultAsync(photo => photo.Id == id, token) : null;
+    }
+
+    // Once published a hero is public, so only a described cover or a photo meant for it can be one.
+    private async Task<bool> CanUse(string photoId, CollectionBook book, CancellationToken token)
+    {
+        if (!Guid.TryParseExact(photoId, "N", out var id)) return false;
+        if (!book.Uploads.ContainsKey(photoId) && !book.Uses(photoId))
+        {
+            await catalogue.Load(token);
+            if (!catalogue.Covers().Any(image => image.Id == photoId)) return false;
+        }
+        return await db.AdminPhotos.AnyAsync(photo => photo.Id == id, token);
     }
 
     // An address that was never published is let go. One that was stays with its collection, and can be used again by it.
@@ -139,6 +212,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
         if (before.Tagline != next.Tagline) parts.Add("tagline");
         if (before.Intro != next.Intro) parts.Add("introduction");
         if (before.Slug != next.Slug) parts.Add("link");
+        if (before.Hero != next.Hero) parts.Add("hero image");
         return "changed the " + (parts.Count == 1 ? parts[0] : string.Join(", ", parts[..^1]) + " and " + parts[^1]);
     }
 

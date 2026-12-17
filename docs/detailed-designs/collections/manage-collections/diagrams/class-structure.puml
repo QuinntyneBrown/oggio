@@ -11,8 +11,10 @@ skinparam class {
 }
 title Class structure — Manage collections
 class CollectionBook {
-  +Items: List<StoredCollection>
+  +Collections: List<StoredCollection>
   +Slugs: Dictionary<string, Guid?>
+  +Uploads: Dictionary<string, DateTimeOffset>
+  +Uses(photoId): bool
 }
 class StoredCollection {
   +Id: Guid
@@ -35,7 +37,7 @@ class CollectionDraft {
   +Emails: EmailSettings
 }
 class HeroImage {
-  +PhotoId: Guid
+  +PhotoId: string
   +Alt: string
   +Focus: "top"|"middle"|"bottom"
 }
@@ -62,6 +64,9 @@ class AdminCollections {
   +Create(name, admin): StoredCollection
   +Read(id): CollectionDetail
   +Save(id, details): CollectionDetail
+  +Heroes(): HeroChoice[]
+  +Upload(image): HeroChoice
+  +Photo(id): AdminPhoto?
 }
 class AdminCollectionsController {
   +List(): CollectionRow[]
@@ -70,7 +75,7 @@ class AdminCollectionsController {
   +Save(id, body): IActionResult
   +Preview(id, draft): PageView
   +Heroes(): HeroChoice[]
-  +Upload(file): IActionResult
+  +Upload(file): HeroChoice
   +Events(q): EventRow[]
 }
 class CollectionValidator {
@@ -81,10 +86,10 @@ class CollectionSlugs {
   {static} +Problem(slug): string?
 }
 class HeroUpload {
-  +Read(file): AdminPhoto
+  {static} +Read(file): EncodedPhoto
 }
-class HeroImages {
-  +Crop(photo, focus, size): byte[]
+class HeroCrop {
+  {static} +Cut(photo, focus, size): byte[]
 }
 CollectionBook "1" *-- "*" StoredCollection
 StoredCollection "1" *-- "1..2" CollectionDraft : draft, live
@@ -98,7 +103,7 @@ AdminCollectionsController ..> CollectionValidator
 AdminCollectionsController ..> HeroUpload
 AdminCollections --> CollectionBook : one AdminDocument
 CollectionValidator ..> CollectionSlugs
-HeroImages ..> HeroImage
+HeroCrop ..> HeroImage
 note bottom of CollectionBook : A deleted collection's slugs stay in Slugs without an owner and are never reused
 note right of EventChoice : Choose collection events
 note right of EmailSettings : Send collection updates
