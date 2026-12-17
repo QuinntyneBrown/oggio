@@ -10,6 +10,7 @@ const pages = new Set([
   '/account',
   '/account/export',
   '/explore',
+  '/films',
   '/terms',
   '/privacy',
   '/unavailable',

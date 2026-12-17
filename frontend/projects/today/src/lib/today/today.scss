@@ -75,6 +75,17 @@ h1 {
     }
   }
 }
+.coming {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: var(--target-comfortable);
+  margin-top: var(--space-4);
+  color: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 .films {
   margin-top: var(--space-6);
   max-width: var(--layout-content-max);

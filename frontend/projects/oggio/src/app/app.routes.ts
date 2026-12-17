@@ -280,6 +280,12 @@ export const routes: Routes = [
     component: Today,
   },
   {
+    path: 'films',
+    title: 'Coming to theatres · Oggio',
+    canActivate: [resume],
+    loadComponent: () => import('./films/films').then((m) => m.Films),
+  },
+  {
     path: 'today/films/:id',
     title: 'Film · Oggio',
     providers: hideable,

@@ -27,4 +27,6 @@ export interface FilmRelease {
   ratingSource?: string | null;
   overview: string;
   genres: string;
+  /** Canada has no date yet, so this is the United States one. */
+  expected?: boolean;
 }
