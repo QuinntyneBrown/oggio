@@ -79,7 +79,7 @@ def register(g):
     def event_line(event, image=True):
         art = f'<img src="{IMAGE if event is not FILM else "../../assets/lighthouse-fox.jpg"}" alt="">' if image else ""
         return f'''<div class="share-event">{art}<div><p class="share-event__title">{esc(event["title"])}</p>
-              <p class="text-caption">{event["when"]} · {event["where"]}</p></div></div>'''
+              <p class="share-event__facts">{event["when"]} · {event["where"]}</p></div></div>'''
 
     def message(event, *, text=NOTE, image=True, listing=True, to="Rosa", preview=False):
         """The email itself. The preview beside the form is the same message without its closing lines."""
@@ -142,7 +142,7 @@ def register(g):
       </div>''', signed_in=True)
 
     def outcome(title, text, actions, ic="check-circle"):
-        return app("today", f'''      <div class="page">
+        return app("today", f'''      <div class="page page--wide">
         <a class="back-link" href="{P("today")}">{icon("arrow-left")}Back</a>
         <section class="empty share-done">{icon(ic, "icon share-done__icon")}
           <h1 class="page-title" tabindex="-1">{title}</h1><p class="text-muted">{text}</p>

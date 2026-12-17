@@ -1,5 +1,6 @@
 <main>
   @if (gone(); as reason) {
+    <a class="back" [ogDestination]="back.href"><og-icon name="arrow-left" />Back</a>
     <section class="done">
       <og-icon name="calendar" />
       <h1 ogPageHeading>{{ reason }}</h1>
@@ -9,6 +10,7 @@
       </div>
     </section>
   } @else if (sent(); as names) {
+    <a class="back" [ogDestination]="back.href"><og-icon name="arrow-left" />Back</a>
     <section class="done">
       <og-icon class="ok" name="check-circle" />
       <h1 ogPageHeading>Shared with {{ names }}</h1>
