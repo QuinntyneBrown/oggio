@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**17 December 2026 · 313 of 355 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **29 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**17 December 2026 · 313 of 355 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **30 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -21,7 +21,7 @@
 | [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 5/5 | 0 | 0 | 0 |
 | [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 12/12 | 0 | 0 | 0 |
 | [CLI event images](#cli-event-images) | `L2-345–L2-352` | 7/8 | 0 | 0 | 0 |
-| [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 2/12 | 3 | 0 | 0 |
+| [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 2/12 | 4 | 0 | 0 |
 | [Canadian films](#canadian-films) | `L2-277–L2-280`, `L2-317` | 5/5 | 0 | 0 | 0 |
 | [Find events](#find-events) | `L2-281–L2-284` | 4/4 | 0 | 0 | 0 |
 | [Share an event](#share-an-event) | `L2-285–L2-292` | 8/8 | 0 | 0 | 0 |
@@ -122,7 +122,7 @@ Oggio finds events that are alike in what they actually are, using vectors of ea
 
 Editors and owners manage events, photos and [carousel drafts](#in-oggio-admin). Only owners manage access. The [admin walkthrough](admin.md), [offline mocks](mocks/README.md#oggio-admin) and [browser checks](test-plans/admin.md#automated-browser-coverage) cover the workflow from sign-in to the public Welcome screen. [Score review](#review-scores-in-oggio-admin) is planned.
 
-**26 of 26 journey criteria met (100%).** This review counts the numbered criteria in L2-113 through L2-118. Both roles can open Carousels and return to a saved draft using a direct link or browser history.
+**29 of 29 journey criteria met (100%).** This review counts the numbered criteria in L2-113 through L2-118. Both roles can open Carousels and return to a saved draft using a direct link or browser history.
 
 | Journey | What you can do | Requirement | Criteria met | Completion |
 |---|---|---|---:|---:|
@@ -130,7 +130,7 @@ Editors and owners manage events, photos and [carousel drafts](#in-oggio-admin).
 | [Navigate Admin](../frontend/e2e/specs/admin-access.spec.ts) | Move between Events, Carousels, Home page and Admins. Open a direct link, use Back and Forward, and choose Light, Dark or Auto. | [L2-114](specs/L2.md#l2-114-admin-navigation-and-appearance) | 4/4 | 100% |
 | [Find an event](../frontend/e2e/specs/admin-events.spec.ts) | Search titles, venues and organisers. Filter drafts or events needing image work, then open the gallery. Blank rows hold the place while the list loads, and a failure offers **Try again**. | [L2-115](specs/L2.md#l2-115-admin-event-list) | 5/5 | 100% |
 | [Manage event images](admin.md#updating-the-family-landing-page) | Upload photos, retry only the failed files, describe a cover, check both crops and undo a deletion within one minute. | [L2-116](specs/L2.md#l2-116-event-images) | 5/5 | 100% |
-| [Publish the Welcome pick](../frontend/e2e/live/admin.spec.ts) | Preview an eligible event on desktop and phone. Discard it or confirm **Put it live**, then check Welcome. | [L2-117](specs/L2.md#l2-117-publishing-the-home-page-pick) | 4/4 | 100% |
+| [Publish the Welcome pick](../frontend/e2e/live/admin.spec.ts) | Preview an eligible event on desktop and phone. Discard it or confirm **Put it live**, then check Welcome. | [L2-117](specs/L2.md#l2-117-publishing-the-home-page-pick) | 7/7 | 100% |
 | [Manage admin access](../frontend/e2e/specs/admin-accounts.spec.ts) | Review members. Owners can invite editors or owners, share a link, resend or cancel invitations and revoke access. | [L2-118](specs/L2.md#l2-118-admin-directory) | 4/4 | 100% |
 
 | Sources | What you can do | Requirement | Completion |

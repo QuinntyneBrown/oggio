@@ -1,8 +1,9 @@
+import type { Locator } from '@playwright/test';
 import { AdminPage } from './admin';
 
 export class AdminImport extends AdminPage {
   readonly importLink = this.link('Import events');
-  readonly back = this.link('← Sources');
+  readonly back = this.main.getByRole('link', { name: 'Sources', exact: true });
   readonly formatButton = this.button('Format');
   readonly dialog = this.page.getByRole('dialog', { name: 'File format' });
   readonly doneButton = this.dialog.getByRole('button', { name: 'Done' });
@@ -12,6 +13,9 @@ export class AdminImport extends AdminPage {
 
   readonly picker = this.page.getByLabel('Choose files');
   readonly zone = this.page.getByRole('heading', { name: 'Drop event files here' });
+  readonly target = this.main.locator('.drop');
+  readonly notes = this.main.getByRole('complementary', { name: 'What happens' });
+  readonly card = this.main.locator('.panel');
   readonly problem = this.page.getByRole('alert');
   readonly progress = this.page.getByRole('progressbar');
   readonly cancelButton = this.button('Cancel');
@@ -35,8 +39,40 @@ export class AdminImport extends AdminPage {
     }));
     return this.zone.drop({ files });
   }
+  readonly history = this.main.getByRole('region', { name: 'Upload history' });
+  readonly uploads = this.history.getByRole('listitem');
+  readonly range = this.history.locator('.range');
+  readonly columns = this.history.locator('.columns');
+  readonly earlier = this.history.getByRole('button', { name: 'Previous page' });
+  readonly later = this.history.getByRole('button', { name: 'Next page' });
+  readonly words = this.history.getByRole('searchbox', { name: 'Search uploads' });
+  upload(name: string) {
+    return this.uploads.filter({ hasText: name });
+  }
+  find(words: string) {
+    return this.words.fill(words);
+  }
+  narrow(status: string) {
+    return this.history.getByRole('combobox', { name: 'Status' }).selectOption(status);
+  }
+  clearFilters() {
+    return this.history.getByRole('button', { name: 'Clear filters' }).click();
+  }
+  turn(way: 'Next' | 'Previous') {
+    return this.history.getByRole('button', { name: way + ' page' }).click();
+  }
+  option(radio: Locator) {
+    return this.main.locator('label').filter({ has: radio });
+  }
+  /** Hold files over the target, without letting go. */
+  hover() {
+    return this.target.dispatchEvent('dragenter');
+  }
   cancel() {
     return this.cancelButton.click();
+  }
+  reloadHistory() {
+    return this.history.getByRole('button', { name: 'Try again' }).click();
   }
   retry() {
     return this.retryButton.click();

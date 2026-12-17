@@ -4,32 +4,46 @@
   gap: 0.75rem;
   overflow-wrap: anywhere;
 }
-.drop,
-.panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-  gap: 0.75rem;
-  padding: 2rem 1.25rem;
-  text-align: center;
-  background: var(--paper);
-  border: var(--admin-line);
-  border-radius: 1.25rem;
-}
 h2:focus {
   outline: none;
 }
 .drop {
-  border-style: dashed;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: center;
+  padding: 3.5rem 1.5rem;
+  text-align: center;
+  background: var(--paper);
+  border: 2px dashed var(--line);
+  border-radius: 1.5rem;
+}
+.drop h2 {
+  font-size: 1.5rem;
+}
+.drop > p {
+  margin-top: 0.375rem;
+}
+.symbol {
+  --icon-size: 1.75rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 1.25rem;
+  border-radius: 1rem;
 }
 .over {
   border-color: var(--focus);
-  background: var(--soft);
+  background: var(--color-accent-subtle);
+}
+.over .symbol {
+  background: var(--focus);
+  color: var(--on-action);
 }
 .picker {
   display: inline-flex;
   align-items: center;
-  min-height: 2.75rem;
+  min-height: 3rem;
+  margin-top: 1.5rem;
   padding-inline: 1.5rem;
   border-radius: var(--pill);
   background: var(--ink);
@@ -45,33 +59,142 @@ h2:focus {
   opacity: 0.5;
   cursor: not-allowed;
 }
+.panel {
+  padding: 1.25rem;
+  background: var(--paper);
+  border-radius: 1.5rem;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 1rem;
+}
+.head > div {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+.head h2 {
+  font-size: 1.125rem;
+}
+.head p {
+  margin-top: 0.25rem;
+}
+.head .kind {
+  margin: 0;
+  color: var(--muted);
+  font: var(--caption);
+  font-weight: 600;
+}
+.tile {
+  --icon-size: 1.25rem;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  background: var(--soft);
+  color: var(--muted);
+}
+.failed {
+  box-shadow: 0 0 0 1px var(--color-danger-fg);
+}
+.failed .tile {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-fg);
+}
 ul {
   display: grid;
   gap: 0.5rem;
+  margin-top: 0.5rem;
 }
 li {
   display: grid;
 }
 progress {
+  appearance: none;
+  display: block;
   width: 100%;
-  accent-color: var(--color-brand-accent);
+  height: 0.625rem;
+  margin-top: 1.25rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--line);
+}
+progress::-webkit-progress-bar {
+  background: none;
+}
+progress::-webkit-progress-value {
+  border-radius: var(--pill);
+  background: var(--focus);
+}
+progress::-moz-progress-bar {
+  border-radius: var(--pill);
+  background: var(--focus);
+}
+// With no amount to show, a band moves along the bar.
+progress:indeterminate {
+  background: linear-gradient(90deg, var(--line) 30%, var(--focus) 50%, var(--line) 70%);
+  background-size: 200% 100%;
+  animation: move 1.5s linear infinite;
+}
+progress:indeterminate::-moz-progress-bar {
+  background: none;
+}
+@keyframes move {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.figures {
+  display: flex;
+  max-width: none;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+.figures strong {
+  color: var(--ink);
+}
+.panel > .small {
+  margin-top: 1rem;
 }
 .actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
 }
 .problem,
 .notice {
-  padding: 0.75rem 1rem;
-  border: var(--admin-line);
-  border-radius: var(--radius);
-  background: var(--paper);
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--soft);
 }
 .problem {
-  border-color: currentColor;
-  color: var(--admin-accent);
+  display: flex;
+  gap: 0.75rem;
+  background: var(--color-danger-bg);
+  color: var(--color-danger-fg);
+  font-weight: 600;
+}
+@media (min-width: 48rem) {
+  .drop {
+    padding-block: 5rem;
+  }
+  .panel {
+    padding: 1.5rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   progress:indeterminate {

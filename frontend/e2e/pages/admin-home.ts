@@ -6,7 +6,12 @@ export class AdminHomePage extends AdminPage {
   readonly familyLink = this.link('Open oggio.ca');
   readonly preview = this.main.getByRole('region', { name: 'Preview' });
   readonly previewTitle = this.preview.getByRole('heading', { level: 3 });
+  readonly panel = this.preview.locator('.preview');
+  readonly card = this.preview.locator('.card');
   readonly crop = this.preview.locator('.hero');
+  readonly dateNumber = this.preview.locator('.date strong');
+  readonly opener = this.button('Open picker');
+  readonly finder = this.main.getByRole('searchbox', { name: 'Find an event' });
   readonly photo = this.crop.getByRole('img');
   readonly date = this.preview.locator('.date');
   readonly live = this.heading('Live now');
@@ -37,6 +42,9 @@ export class AdminHomePage extends AdminPage {
   choice(title: string) {
     return this.choices.filter({ has: this.text(title) }).getByRole('radio');
   }
+  picture(title: string) {
+    return this.choices.filter({ has: this.text(title) }).locator('.thumbnail');
+  }
   fixLink(title: string) {
     return this.link('Fix in Events for ' + title);
   }
@@ -55,7 +63,7 @@ export class AdminHomePage extends AdminPage {
       : this.radio('Phone').press('ArrowLeft');
   }
   search(query: string) {
-    return this.main.getByRole('searchbox', { name: 'Find an event' }).fill(query);
+    return this.finder.fill(query);
   }
   clear() {
     return this.clearSearch.click();

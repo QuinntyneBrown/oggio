@@ -43,7 +43,7 @@ With free-form output the model omitted `eligible = true` twice, leaving all fou
 1. In a regular Chrome profile on localhost or HTTPS, open **Carousels → Add events → Ask**. Use a hand-picked carousel with an empty selection. Chrome may download a model the first time. Playwright’s default `--disable-features` list includes `OptimizationHints`, which made the API report unavailable on this machine.
 2. Ask “Find free swimming or skating for the sample family today after 4 pm, within a 30-minute drive, earliest first.” Choose **Suggest query**. Compare the [editable proposal](ask-proposal.jpg) with the [manual query](../../admin.md#finding-events-for-a-carousel-or-welcome). All four events are still listed and the selection is empty.
 3. Choose **Apply query**. The [result](ask-applied.jpg) shows Family swim at 5 PM then Family skating at 5:30 PM. Applying the typed query returns the same two rows in the same order. No event was selected and no search was saved or published.
-4. Cancel and open **Home page → Choose event → Ask**. Ask for free events in Toronto today, earliest first. After approval the [home picker](ask-home.jpg) lists four results and keeps Lantern parade disabled because it lacks a cover.
+4. Cancel and open **Home page → Open picker → Ask**. Ask for free events in Toronto today, earliest first. After approval the [home picker](ask-home.jpg) lists four results and keeps Lantern parade disabled because it lacks a cover.
 
 ## Picker screenshots
 
