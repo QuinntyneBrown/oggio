@@ -1,3 +1,4 @@
+using Oggio.Infrastructure.Collections;
 using System.Globalization;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
@@ -89,8 +90,12 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
         if (item.Id == state.DefaultId && item.Cover == null)
             throw new ArgumentException("Choose another home event or add a cover with alt text first.");
         state.Edits[item.Id] = item;
-        foreach (var deleted in state.Deleted.Where(entry => entry.Until <= clock.GetUtcNow()).ToArray())
+        var expired = state.Deleted.Where(entry => entry.Until <= clock.GetUtcNow()).ToArray();
+        var collections = expired.Length == 0 ? null : await new CollectionStore(db).Find(token);
+        foreach (var deleted in expired)
         {
+            // A collection's hero keeps its photo. It is checked again after each later change.
+            if (collections?.Uses(deleted.Image.Id) == true) continue;
             if (Guid.TryParse(deleted.Image.Id, out var id))
                 db.AdminPhotos.Remove(new AdminPhoto { Id = id, Bytes = [], ContentType = "" });
             state.Deleted.Remove(deleted);
@@ -116,6 +121,22 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
     /// <summary>The photos of one event that have alt text, cover first. Only these are public (L2-294).</summary>
     internal EventImage[] Described(string eventId) => state.Edits.GetValueOrDefault(eventId) is not { } item ? []
         : [.. item.Images.Where(image => image.Alt.Length > 0).OrderByDescending(image => image.Id == item.CoverId)];
+
+    /// <summary>The described covers of events, newest first. Days are all that is kept, so the later event leads within one.</summary>
+    internal EventImage[] Covers()
+    {
+        var today = TimeZoneInfo.ConvertTime(clock.GetUtcNow(), TimeZoneInfo.FindSystemTimeZoneById("America/Toronto")).Date;
+        DateTime Day(EventImage image)
+        {
+            // An upload keeps its day and month. The year is the latest one that is not ahead.
+            foreach (var year in new[] { today.Year, today.Year - 1 })
+                if (DateTime.TryParseExact($"{image.UploadedAt} {year}", "d MMM yyyy", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out var day) && day <= today) return day;
+            return DateTime.MinValue;
+        }
+        return [.. state.Edits.Values.Reverse().Select(item => item.Cover).OfType<EventImage>()
+            .Where(image => Guid.TryParse(image.Id, out _)).OrderByDescending(Day)];
+    }
 
     internal Task<AdminPhoto?> Photo(Guid id, bool homeOnly, CancellationToken token)
     {

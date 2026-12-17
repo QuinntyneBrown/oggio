@@ -23,7 +23,7 @@ The API caps bodies at 16 KiB before binding, including streamed bodies. `GroupB
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
 | [`L2-092`](../../../specs/L2.md#l2-092-rate-limiting) | `L1-021` | Given more than 10 household creations from one client IP within 60 s, when the 11th arrives, then the API returns 429 with `Retry-After`. |
-| [`L2-093`](../../../specs/L2.md#l2-093-input-limits) | `L1-021` | Given a request body over 16 KiB to `/api/*`, declared or streamed, when received, then the API rejects it before anything is saved. A grouped `PUT /api/steps/{key}` returns 400 (L2-230 criterion 7). Other endpoints return 413. The multipart event photo upload of L2-116 keeps its own limit of 8 MiB for the file plus form overhead and its image checks. No other limit is raised. |
+| [`L2-093`](../../../specs/L2.md#l2-093-input-limits) | `L1-021` | Given a request body over 16 KiB to `/api/*`, declared or streamed, when received, then the API rejects it before anything is saved. A grouped `PUT /api/steps/{key}` returns 400 (L2-230 criterion 7). Other endpoints return 413. The multipart uploads of an event photo (L2-116) and a collection's hero (L2-327) keep their own limit of 8 MiB for the file plus form overhead and their image checks. No other limit is raised. |
 
 <details>
 <summary>L2-092: Rate limiting · Gap in the spec baseline</summary>
@@ -37,7 +37,7 @@ The API caps bodies at 16 KiB before binding, including streamed bodies. `GroupB
 <details>
 <summary>L2-093: Input limits · Partial in the spec baseline</summary>
 
-1. Given a request body over 16 KiB to `/api/*`, declared or streamed, when received, then the API rejects it before anything is saved. A grouped `PUT /api/steps/{key}` returns 400 (L2-230 criterion 7). Other endpoints return 413. The multipart event photo upload of L2-116 keeps its own limit of 8 MiB for the file plus form overhead and its image checks. No other limit is raised.
+1. Given a request body over 16 KiB to `/api/*`, declared or streamed, when received, then the API rejects it before anything is saved. A grouped `PUT /api/steps/{key}` returns 400 (L2-230 criterion 7). Other endpoints return 413. The multipart uploads of an event photo (L2-116) and a collection's hero (L2-327) keep their own limit of 8 MiB for the file plus form overhead and their image checks. No other limit is raised.
 2. Given a step answer with more than 50 values or any value over 100 characters, when received, then the API returns 400 "Check your answer."
 3. Given malformed JSON or wrong types, when received, then the API returns 400 ProblemDetails without a stack trace.
 4. Given any text input, when rendered back, then it is encoded as text and never interpreted as HTML.
