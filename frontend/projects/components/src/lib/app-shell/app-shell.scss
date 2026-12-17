@@ -32,15 +32,6 @@
   justify-content: space-between;
   gap: var(--space-4);
 }
-.page-title {
-  font: var(--text-h1);
-  letter-spacing: var(--letter-spacing-tight);
-}
-@media (min-width: 48rem) {
-  .page-title {
-    font-size: var(--font-size-4xl);
-  }
-}
 .page-sub {
   margin-top: var(--space-1);
   font-size: var(--font-size-compact);

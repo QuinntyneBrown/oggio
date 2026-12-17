@@ -114,7 +114,7 @@ def register(g):
         fieldset = " inert" if busy else ""
         return app("today", f'''      <div class="page page--wide">
         <a class="back-link" href="{P("today")}">{icon("arrow-left")}Back</a>
-        <h1 class="page-title" tabindex="-1">Share this</h1>
+        <h1 class="page-title page-title--share" tabindex="-1">Share this</h1>
         {alert}
         <div class="share-grid">
           <div class="share-main">
@@ -135,7 +135,7 @@ def register(g):
         return app("today", f'''      <div class="page page--wide">
         <a class="back-link" href="{P("today")}">{icon("arrow-left")}Back</a>
         <section class="empty share-done">{icon(ic, "icon share-done__icon")}
-          <h1 class="page-title" tabindex="-1">{title}</h1><p class="text-muted">{text}</p>
+          <h1 class="page-title page-title--share" tabindex="-1">{title}</h1><p class="text-muted">{text}</p>
           <div class="cluster">{actions}</div></section>
       </div>''', signed_in=True)
 
@@ -150,7 +150,7 @@ def register(g):
     add("share", "film", "A film has no page of its own, so the email carries only the oggio.ca link.", page(event=FILM, listing=False))
     add("share", "loading", "The event and the people are on their way.", app("today", f'''      <div class="page page--wide">
         <a class="back-link" href="{P("today")}">{icon("arrow-left")}Back</a>
-        <h1 class="page-title" tabindex="-1">Share this</h1>
+        <h1 class="page-title page-title--share" tabindex="-1">Share this</h1>
         <div class="stack" aria-hidden="true"><span class="skeleton skeleton--card" style="height: 6rem;"></span><span class="skeleton skeleton--row"></span><span class="skeleton skeleton--row"></span><span class="skeleton skeleton--row"></span></div>
         {status("Opening…")}
       </div>''', signed_in=True))

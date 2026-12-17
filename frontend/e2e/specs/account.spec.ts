@@ -319,7 +319,7 @@ test('the sections stack on small screens and sit side by side from 992 px', asy
   expect([at.signOut.x, at.signOut.width]).toEqual([20, 320]);
   expect(Math.round(at.devices.y - (at.signIn.y + at.signIn.height))).toBe(32);
   expect(Math.round(at.signOut.y - (at.devices.y + at.devices.height))).toBe(32);
-  expect([at.avatar.width, at.avatar.height, at.name]).toEqual([72, 72, '32px']);
+  expect([at.avatar.width, at.avatar.height, at.name]).toEqual([72, 72, '30px']);
   // The last section clears the bottom bar by at least 48 px when the page is scrolled to its end.
   await account.scrollToEnd();
   const end = await account.contentEnd();
