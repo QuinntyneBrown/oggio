@@ -70,8 +70,8 @@ test('shows filtered occurrences without embedding the events or giving match cr
   const sample = study({ rounds: [{ search: raw, references: [panel(first)] }] });
   const r = sample.rounds[0];
   assert.equal(r.score.exact, 0);
-  assert.equal(r.score.calendar.filtered, 1);
-  assert.equal(r.rows[0].picks[0].check.calendar, 'exact');
+  assert.equal(r.score.listed.filtered, 1);
+  assert.equal(r.rows[0].picks[0].check.listed, 'exact');
   assert.equal(r.rows[0].picks[0].actual, undefined);
   assert.doesNotMatch(JSON.stringify(sample), /unreviewed event/);
 });
@@ -82,8 +82,8 @@ test('reports only the audience check, without leaking unpublished inventory or 
   const raw = { ...search(), inventory: [], listings: 0, pendingAudience };
   const sample = study({ rounds: [{ search: raw, references: [panel(first)] }] });
   const r = sample.rounds[0];
-  assert.equal(r.score.calendar.pendingAudience, 1);
-  assert.equal(r.score.calendar.confirmed, 0);
+  assert.equal(r.score.listed.pendingAudience, 1);
+  assert.equal(r.score.listed.confirmed, 0);
   assert.equal(r.score.publisher.confirmed, 0);
   assert.equal(r.rows[0].picks[0].check.pendingAudience, true);
   assert.equal(r.rows[0].picks[0].actual, undefined);
@@ -297,9 +297,9 @@ test('a link to the venue events can help locate a reissued event without confir
   const [round] = data.rounds;
   assert.equal(round.score.exact, 1);
   assert.equal(round.score.organizerOnly, 0);
-  assert.equal(round.rows[0].suggestions[0].venueCalendar, venueCalendarUrl);
+  assert.equal(round.rows[0].suggestions[0].venuePage, venueCalendarUrl);
   assert.equal(round.rows[0].picks[0].actual.url, first.url);
-  assert.equal(round.rows[0].picks[0].actual.venueCalendar, venueCalendarUrl);
+  assert.equal(round.rows[0].picks[0].actual.venuePage, venueCalendarUrl);
   assert.equal(round.rows[0].picks[0].actual.secondSource, undefined);
 });
 

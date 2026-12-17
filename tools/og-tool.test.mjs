@@ -69,7 +69,7 @@ test('the installed tool exports, validates, previews, imports and replays 100,0
     db.exec('BEGIN');
     empty.exec('BEGIN');
     for (let i = 0; i < 100; i++) {
-      const Source = `https://example.org/calendars/${i}`;
+      const Source = `https://example.org/sources/${i}`;
       for (const source of sources) source.run(Source, Source, randomUUID());
       const Listings = Array.from({ length: 1000 }, (_, j) => ({
         Title: `Walk ${j}`, Start: '2025-02-01T10:00:00Z', End: '2025-02-01T11:00:00Z', Venue: 'Lake Park',

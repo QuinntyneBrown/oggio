@@ -6,7 +6,7 @@ using static Oggio.Infrastructure.Discovery.Attendance;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class RegistrationCalendar
+public sealed partial class RegistrationAdapter
 {
     // A displayed last day without a clock cannot establish a precise
     // deadline. Never use a registration clock as a performance time.

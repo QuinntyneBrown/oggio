@@ -7,7 +7,7 @@ using Oggio.Domain;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public record CalendarMapping(string Url, string Name, string Region, string Zone, string Format,
+public record SourceMapping(string Url, string Name, string Region, string Zone, string Format,
     string Venue, double? Latitude, double? Longitude, string Credit, string Terms, string Usage)
 {
     public bool Supported => Format is "ical" or "rss" or "jsonld";
@@ -20,16 +20,17 @@ public record CalendarMapping(string Url, string Name, string Region, string Zon
         !new[] { Name, Region, Zone, Credit, Usage }.Any(string.IsNullOrWhiteSpace) &&
         TimeZoneInfo.TryFindSystemTimeZoneById(Zone, out _);
 
-    public Source Calendar() => new(Region, Format, new Uri(Url), Zone, true, Terms,
+    public Source ToSource() => new(Region, Format, new Uri(Url), Zone, true, Terms,
         Latitude is double lat && Longitude is double lon ? new() { [Venue.Trim()] = new(lat, lon) } : [])
         { Credit = Credit, Managed = true };
 }
 
-public record SourceRevision(string Id, int Version, CalendarMapping Mapping, string Action, string Actor,
+public record SourceRevision(string Id, int Version, SourceMapping Mapping, string Action, string Actor,
     DateTimeOffset ChangedAt, bool Approved, bool Enabled);
 
 public static class ManagedSources
 {
+    // The key of a saved row. A new key would lose every source staff have added.
     public const string Key = "managed-calendars";
     public static SourceRevision[] Decode(string? json) =>
         json == null ? [] : JsonSerializer.Deserialize<SourceRevision[]>(json)!;
@@ -40,7 +41,7 @@ public static class ManagedSources
 
     public static async Task<Source[]> Active(FamilyDb db, CancellationToken token) =>
         (await Read(db, token)).Where(s => s.Enabled && s.Approved && s.Mapping.Ready)
-            .Select(s => s.Mapping.Calendar()).ToArray();
+            .Select(s => s.Mapping.ToSource()).ToArray();
 
     public static async Task<bool> Owner(FamilyDb db, string? id, CancellationToken token)
     {
@@ -52,17 +53,17 @@ public static class ManagedSources
     }
 }
 
-public record CalendarPreview(string Format, string[] Links, int Accepted, int Rejected,
+public record SourcePreview(string Format, string[] Links, int Accepted, int Rejected,
     int Duplicates, string[] Venues, Listing[] Samples, string? Blocker, bool? LocalTimes = null);
 
-public sealed class CalendarReader(IFetcher fetcher, IEnumerable<IEventAdapter> adapters, TimeProvider clock)
+public sealed class SourceReader(IFetcher fetcher, IEnumerable<IEventAdapter> adapters, TimeProvider clock)
 {
-    public async Task<CalendarPreview> Preview(CalendarMapping mapping, CancellationToken token)
+    public async Task<SourcePreview> Preview(SourceMapping mapping, CancellationToken token)
     {
-        static CalendarPreview Block(string reason) => new("", [], 0, 0, 0, [], [], reason);
+        static SourcePreview Block(string reason) => new("", [], 0, 0, 0, [], [], reason);
         if (!mapping.Valid || string.IsNullOrWhiteSpace(mapping.Zone) || !TimeZoneInfo.TryFindSystemTimeZoneById(mapping.Zone, out _))
             return Block("Blocked address or invalid time zone");
-        var source = mapping.Calendar() with { Terms = "Public preview only", Format = "preview" };
+        var source = mapping.ToSource() with { Terms = "Public preview only", Format = "preview" };
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
         deadline.CancelAfter(TimeSpan.FromSeconds(35));
         try

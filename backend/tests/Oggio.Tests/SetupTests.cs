@@ -138,7 +138,7 @@ public class SetupTests
     [InlineData("St Boniface", "Saint-Boniface", "America/Winnipeg")]
     [InlineData("Victoria", "Victoria", "America/Vancouver")]
     [InlineData("M2N 1A1", "North York", "America/Toronto")]
-    public void CalendarCitiesAndAliasesResolveOfflineToTheCorrectTimeZone(string name, string canonical, string zone)
+    public void ListedCitiesAndAliasesResolveOfflineToTheCorrectTimeZone(string name, string canonical, string zone)
     {
         var catalog = Infrastructure.LocalData.Load();
         var place = Place.Resolve([name], catalog);

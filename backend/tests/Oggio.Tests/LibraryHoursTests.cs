@@ -10,8 +10,8 @@ namespace Oggio.Tests;
 
 public sealed class LibraryHoursTests
 {
-    private static readonly Source Calendar = new("Toronto", "toronto-library",
-        new("https://calendar.example/data"), "America/Toronto", true, "https://calendar.example/licence",
+    private static readonly Source Site = new("Toronto", "toronto-library",
+        new("https://events.example/data"), "America/Toronto", true, "https://events.example/licence",
         Enumerable.Range(1, 30).ToDictionary(i => $"Branch {i}", i => new Venue(43.65, -79.38, $"Branch {i} Library")))
         { HolidayProvince = "ON" };
 
@@ -29,7 +29,7 @@ public sealed class LibraryHoursTests
     }
 
     private static Listing[] Parse(object[] records, bool enabled = true) => new LibraryAdapter()
-        .Parse(enabled ? Calendar : Calendar with { HolidayProvince = null },
+        .Parse(enabled ? Site : Site with { HolidayProvince = null },
             JsonSerializer.Serialize(new { success = true, result = new { records, total = records.Length } })).ToArray();
 
     [Theory]
@@ -41,7 +41,7 @@ public sealed class LibraryHoursTests
     {
         var first = new DateOnly(year, month, day);
         var adapter = new LibraryAdapter();
-        var source = Calendar with { Url = new("https://calendar.example/data?resource_id=feed&limit=16000") };
+        var source = Site with { Url = new("https://events.example/data?resource_id=feed&limit=16000") };
         string[] Days(Source selected)
         {
             var uri = adapter.Page(selected, first, null);
@@ -72,7 +72,7 @@ public sealed class LibraryHoursTests
         object[] records = [.. Day(holiday, 2, true), .. Day(holiday.AddDays(-7), 30, full: true),
             .. Day(holiday.AddDays(-3), 30, full: true), .. Day(holiday.AddDays(7), 30, full: true)];
         var json = JsonSerializer.Serialize(new { success = true, result = new { records, total = records.Length } });
-        var rows = new LibraryAdapter().ParsePage(Calendar, holiday.AddDays(-offset), json).ToArray();
+        var rows = new LibraryAdapter().ParsePage(Site, holiday.AddDays(-offset), json).ToArray();
         Assert.Equal(2, rows.Length);
         Assert.All(rows, row => Assert.True(row.HoursUncertain));
     }
@@ -101,7 +101,7 @@ public sealed class LibraryHoursTests
         var sample = Assert.Single(Parse(Day(new(2038, 5, 8), 1)));
         var now = sample.Start.AddHours(-6);
         var catalog = new Catalog([], []);
-        FeedSnapshot Feed(Listing item) => new(Calendar.Url.AbsoluteUri, now.AddHours(-3), null, null, [item]);
+        FeedSnapshot Feed(Listing item) => new(Site.Url.AbsoluteUri, now.AddHours(-3), null, null, [item]);
         var held = Assert.Single(Verification.Check(Feed(sample), [sample with { HoursUncertain = true }], now, catalog));
         Assert.Null(held.VerifiedAt);
         Assert.Empty(Verification.Merge([Feed(held)], now));
@@ -137,7 +137,7 @@ public sealed class LibraryHoursTests
         object[] entries = [.. Day(eve, 22, minutes: length), .. Day(eve, 1, true, hour - 1), .. Day(eve, 2, true, hour)];
         var rows = Parse(entries);
         Assert.Equal(2, rows.Count(row => row.HoursUncertain));
-        var zone = TimeZoneInfo.FindSystemTimeZoneById(Calendar.Zone);
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(Site.Zone);
         Assert.All(rows.Where(row => row.HoursUncertain),
             row => Assert.Equal(hour, TimeZoneInfo.ConvertTime(row.Start, zone).Hour));
         Assert.All(Parse([.. entries, .. Day(eve, 1, start: 15)]), row => Assert.False(row.HoursUncertain));

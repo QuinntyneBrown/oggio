@@ -5,7 +5,7 @@ using Oggio.Infrastructure.Discovery;
 
 namespace Oggio.Infrastructure.Scores;
 
-// Explicit operator decisions. A public calendar is not automatically licensed for rating.
+// Explicit operator decisions. A public source is not automatically licensed for rating.
 public sealed record ScoreFeed(Uri Url, Uri Terms, bool Approved, bool AutomaticReading, bool Reuse)
 {
     private static bool Public(Uri? uri) => uri is { IsAbsoluteUri: true, Query.Length: 0, Fragment.Length: 0 }

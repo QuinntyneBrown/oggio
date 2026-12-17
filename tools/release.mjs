@@ -110,7 +110,7 @@ async function checkScore(origin, azure) {
     throw Error('invalid event score response');
 }
 
-// The areas that have events. Reading them loads the same PublicCalendarIndex
+// The areas that have events. Reading them loads the same PublicEventIndex
 // that Today needs, without creating a household.
 async function areas(origin, azure, limit = 45000) {
   const { status, body } = await azure.get(origin + '/api/events/areas', limit);

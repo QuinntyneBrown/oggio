@@ -9,9 +9,9 @@ namespace Oggio.Tests;
 
 public class EventMenuTests
 {
-    private static readonly Source Calendar = CalendarIndexTests.Calendar with
+    private static readonly Source Site = LinkIndexTests.Site with
     {
-        Format = "local-program", DetailPath = "/", EventMenu = new("https://calendar.example/groups/")
+        Format = "local-program", DetailPath = "/", EventMenu = new("https://events.example/groups/")
     };
 
     private const string Navigation = """
@@ -29,7 +29,7 @@ public class EventMenuTests
         """;
 
     internal const string Announcement = """
-        <link rel="canonical" href="https://calendar.example/stroll/">
+        <link rel="canonical" href="https://events.example/stroll/">
         <h1>2033 Spring Walk</h1>
         <div class="kc_text_block"><h2><b>Sunday, June 12, 2033<br>9:30 – 11:15 am<br>Donations requested</b></h2></div>
         <div class="kc_text_block"><p>All ages welcome. Children must be supervised. We meet at Hall.</p>
@@ -38,12 +38,12 @@ public class EventMenuTests
 
     [Theory]
     [InlineData("https://other.example/groups/")]
-    [InlineData("https://calendar.example/")]
-    [InlineData("https://calendar.example/groups/?all=1")]
-    [InlineData("http://calendar.example/groups/")]
+    [InlineData("https://events.example/")]
+    [InlineData("https://events.example/groups/?all=1")]
+    [InlineData("http://events.example/groups/")]
     public void RootPathsRequireAnApprovedMenu(string target)
     {
-        using var data = new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(new Registry([Calendar with
+        using var data = new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(new Registry([Site with
         {
             EventMenu = new(target)
         }])));
@@ -53,15 +53,15 @@ public class EventMenuTests
     [Fact]
     public async Task FollowsDirectChildrenOfTheEventMenuOnlyAndMatchesTheFullHeading()
     {
-        var pages = new CalendarIndexTests.Pages();
+        var pages = new LinkIndexTests.Pages();
         var store = new FakeFeed();
         var clock = new Clock(new DateTimeOffset(2033, 6, 10, 16, 0, 0, TimeSpan.Zero));
         var catalog = Infrastructure.LocalData.Load();
         var handler = new RefreshHandler(store, pages, [new LocalProgramAdapter(catalog)],
-            catalog, clock, new CalendarIndex());
+            catalog, clock, new LinkIndex());
         pages.Bodies["/whats-on/"] = Navigation;
         pages.Bodies["/stroll/"] = Announcement + "</html>";
-        await handler.Handle(new(Calendar), default);
+        await handler.Handle(new(Site), default);
         var session = Assert.Single(store.Latest!.Listings);
         Assert.Equal(2, pages.Visits.Count);
         Assert.Equal("2033 Spring Walk", session.Title);
@@ -71,7 +71,7 @@ public class EventMenuTests
         Assert.Contains("Nature walks", session.Interests);
         clock.Advance(TimeSpan.FromHours(2));
         pages.Bodies["/whats-on/"] = Navigation.Replace("Spring Walk", "Another outing");
-        await handler.Handle(new(Calendar), default);
+        await handler.Handle(new(Site), default);
         Assert.Empty(store.Latest!.Listings);
     }
 
@@ -89,7 +89,7 @@ public class EventMenuTests
     public void RequiresOneCoherentSession(string from, string to)
     {
         var reader = new LocalProgramAdapter();
-        var detail = Calendar with { Url = new(Calendar.Url, "/stroll/") };
+        var detail = Site with { Url = new(Site.Url, "/stroll/") };
         Assert.Empty(reader.Parse(detail, Announcement.Replace(from, to) + "</html>"));
     }
 }

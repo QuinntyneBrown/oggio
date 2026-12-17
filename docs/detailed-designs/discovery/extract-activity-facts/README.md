@@ -6,7 +6,7 @@ An adapter translates a publisher’s format into candidate event facts. The sou
 
 ## Description
 
-`CalendarAdapter` reads explicit timed instances and interprets floating times in the source zone. `FeedAdapter` reads RSS or Atom. Its Ottawa path extracts an all-ages storytime and reserves the rest of the day for an unknown finish.
+`IcalAdapter` reads explicit timed instances and interprets floating times in the source zone. `FeedAdapter` reads RSS or Atom. Its Ottawa path extracts an all-ages storytime and reserves the rest of the day for an unknown finish.
 
 `SchemaAdapter` traverses JSON-LD event objects for scheduled events, prices and ages. `TorontoAdapter` checks response completeness before mapping all-ages swim and skate sessions to facility identifiers. `Facts.Make` applies shared validity checks.
 

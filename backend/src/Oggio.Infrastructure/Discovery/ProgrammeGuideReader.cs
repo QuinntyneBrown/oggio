@@ -8,7 +8,7 @@ namespace Oggio.Infrastructure.Discovery;
 
 public sealed partial class LocalVenueAdapter
 {
-    public bool NeedsSchedule(CalendarLink link) =>
+    public bool NeedsSchedule(EventLink link) =>
         link is Run run && run.Card.Has("classes-and-workshops");
 
     private static IDocument GuidePage(string content)
@@ -16,7 +16,7 @@ public sealed partial class LocalVenueAdapter
         if (!content.Contains("</html>", StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Incomplete guide.");
         var page = new HtmlParser().ParseDocument(content);
-        if (!CalendarIndex.Restricted(page) && page.QuerySelector("base[href]") == null) return page;
+        if (!LinkIndex.Restricted(page) && page.QuerySelector("base[href]") == null) return page;
         page.Dispose();
         throw new InvalidDataException("Unsupported guide.");
     }
@@ -25,7 +25,7 @@ public sealed partial class LocalVenueAdapter
     {
         using var page = GuidePage(index);
         var path = policy.Url.AbsolutePath.TrimEnd('/') + "/";
-        var candidates = CalendarIndex.Links(page, policy.Url, policy.Url, path)
+        var candidates = LinkIndex.Links(page, policy.Url, policy.Url, path)
             .Where(a => a.Url.Query.Length == 0 && a.Slug.Length is > 0 and <= 160 &&
                 a.Slug.All(c => char.IsAsciiLetterOrDigit(c) || c == '-') &&
                 a.Slug.Split('-').Contains(policy.Topic, StringComparer.OrdinalIgnoreCase) &&
@@ -37,7 +37,7 @@ public sealed partial class LocalVenueAdapter
     private static bool SameHeadline(Uri url, IElement element) => string.Equals(
         string.Join('-', HeadlineWords(WordsIn(element))), url.Segments[^1], StringComparison.OrdinalIgnoreCase);
 
-    public CalendarLink[] Confirm(Source source, CalendarLink[] links, Uri article, string content)
+    public EventLink[] Confirm(Source source, EventLink[] links, Uri article, string content)
     {
         if (source.Series?.Schedule is not { Approved: true } guide || article.IdnHost != guide.Url.IdnHost)
             throw new InvalidDataException("Unreviewed guide.");
@@ -71,7 +71,7 @@ public sealed partial class LocalVenueAdapter
             !(a.GetAttribute("rel") ?? "").Contains("nofollow", StringComparison.OrdinalIgnoreCase))
             .Select(a => Uri.TryCreate(a.GetAttribute("href"), UriKind.Absolute, out var url) ? url : null)
             .OfType<Uri>().Where(url => url.Fragment.Length == 0 &&
-                url.GetLeftPart(UriPartial.Path) == guide.Calendar.AbsoluteUri).ToArray();
+                url.GetLeftPart(UriPartial.Path) == guide.EventPage.AbsoluteUri).ToArray();
         if (keys is not [var key] || key.Query.Length > 768 || KeyFields().Match(key.Query) is not { Success: true } fields ||
             !Guid.TryParseExact(fields.Groups[1].Value, "D", out var id) || id == Guid.Empty ||
             !DateTimeOffset.TryParseExact(Uri.UnescapeDataString(fields.Groups[3].Value), "yyyy-MM-ddTHH:mm:sszzz",

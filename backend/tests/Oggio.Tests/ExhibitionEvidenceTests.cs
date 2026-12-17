@@ -7,7 +7,7 @@ using Oggio.Infrastructure.Discovery;
 
 namespace Oggio.Tests;
 
-public partial class DestinationCalendarTests
+public partial class DestinationEventsTests
 {
     private const string Museum = "Great City Gallery";
     private const string Original = "Colour New Perspectives at GCG";
@@ -28,7 +28,7 @@ public partial class DestinationCalendarTests
         }
     };
 
-    private const string CalendarPage = $"""
+    private const string EventPage = $"""
         <link rel="canonical" href="{Guide}">
         <main><h1>{Museum}</h1>
         <article class=listing><div class=listing-body>
@@ -53,9 +53,9 @@ public partial class DestinationCalendarTests
         </script></html>
         """;
 
-    private static CalendarIndexTests.Pages ExhibitionPages()
+    private static LinkIndexTests.Pages ExhibitionPages()
     {
-        var pages = new CalendarIndexTests.Pages();
+        var pages = new LinkIndexTests.Pages();
         var at = new DateTimeOffset(2033, 5, 4, 16, 0, 0, TimeSpan.Zero);
         pages.Bodies[Exhibits.Url.AbsolutePath] = Board(new
         {
@@ -74,17 +74,17 @@ public partial class DestinationCalendarTests
             "offers":{"priceCurrency":"CAD","price":18,"url":"{{{Official}}}"}}
             </script>
             """ + PublishedSessionsTests.Page(PublishedSessionsTests.Row(at), PublishedSessionsTests.Row(at.AddDays(7))) + "</html>";
-        pages.Bodies["/venues/city"] = CalendarPage;
+        pages.Bodies["/venues/city"] = EventPage;
         pages.Bodies["/shows/colours"] = Evidence;
         return pages;
     }
 
-    private static async Task<FeedSnapshot> ReadExhibition(CalendarIndexTests.Pages pages)
+    private static async Task<FeedSnapshot> ReadExhibition(LinkIndexTests.Pages pages)
     {
         var store = new FakeFeed();
         var clock = new Clock(new DateTimeOffset(2033, 5, 1, 14, 0, 0, TimeSpan.Zero));
         var handler = new RefreshHandler(store, pages, [new LocalVenueAdapter()], Infrastructure.LocalData.Load(),
-            clock, new CalendarIndex());
+            clock, new LinkIndex());
         await handler.Handle(new(Exhibits), default);
         return store.Latest!;
     }
@@ -98,7 +98,7 @@ public partial class DestinationCalendarTests
         Assert.All(snapshot.Listings, item =>
         {
             Assert.Equal(Verified, item.Title);
-            Assert.Equal(new CalendarEvidence(Exhibition, Original), item.Corroboration);
+            Assert.Equal(new SourceEvidence(Exhibition, Original), item.Corroboration);
             Assert.Equal(FeedTitle, item.Url);
             Assert.Equal(Official, item.OrganizerUrl);
             Assert.Null(item.Price);

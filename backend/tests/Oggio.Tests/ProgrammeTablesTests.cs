@@ -11,7 +11,7 @@ namespace Oggio.Tests;
 public sealed class ProgrammeTablesTests
 {
     private static readonly Source Board = ProgrammeCardTests.Board;
-    private const string Url = "https://calendar.example/events/community-day/";
+    private const string Url = "https://events.example/events/community-day/";
     internal static readonly Source Detail = Board with { Url = new(Url) };
     internal static string Activity(string title = "Birding", string time = "1:15 - 2pm",
         string room = "North hall", string detail = "For the whole family.", string fee = "FREE") =>
@@ -33,7 +33,7 @@ public sealed class ProgrammeTablesTests
         <aside><div class=side_map><div class=txt>Green Centre<br>22 River Way<br>Town</div></div></aside></div>
         <table>{Activity("Shuttle")}</table></html>
         """;
-    internal static Listing[] Read(string html) => new AccordionCalendar(LocalData.Load()).Parse(Detail, html).ToArray();
+    internal static Listing[] Read(string html) => new AccordionAdapter(LocalData.Load()).Parse(Detail, html).ToArray();
 
     [Fact]
     public async Task RefreshDiscoversTheProgrammeAndPreservesValidatedTimesWithoutFollowingTickets()
@@ -42,8 +42,8 @@ public sealed class ProgrammeTablesTests
         var catalog = LocalData.Load();
         var store = new FakeFeed();
         var publisher = new Directory();
-        var handler = new RefreshHandler(store, publisher, [new AccordionCalendar(catalog)],
-            catalog, clock, new CalendarIndex());
+        var handler = new RefreshHandler(store, publisher, [new AccordionAdapter(catalog)],
+            catalog, clock, new LinkIndex());
         await handler.Handle(new(Board), default);
         var first = Assert.Single(store.Latest!.Listings);
         Assert.Null(first.VerifiedAt);

@@ -1,9 +1,9 @@
-import type { CalendarEvent, PublicScore } from '@oggio/api';
+import type { PublicEvent, PublicScore } from '@oggio/api';
 import { addDays, parseIntent, type Refinement, type SearchFilters, timeOfDay } from './intent';
 import { activityKey, occasionScore } from './occasion';
 import { classify, contains, fold, type Topic, topics } from './topics';
 
-export interface SearchEvent extends CalendarEvent {
+export interface SearchEvent extends PublicEvent {
   id?: string;
   score?: PublicScore;
   /** Travel time from home. Missing when there is no home to measure from. */

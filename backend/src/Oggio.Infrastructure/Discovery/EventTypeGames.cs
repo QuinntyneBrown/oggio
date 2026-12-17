@@ -12,11 +12,11 @@ namespace Oggio.Infrastructure.Discovery;
 public sealed partial class LocalVenueAdapter
 {
     // A reviewed single-venue EventON archive can contain an entire season.
-    // Match the category, policy, visible clock and calendar timestamps on
+    // Match the category, policy, visible clock and encoded timestamps on
     // the same card. Do not request ticket links, exports or player pages.
     private static Listing[] EventTypeGames(Source source, IDocument page, IEnumerable<string> topics)
     {
-        if (CalendarIndex.Restricted(page) || source.AccompaniedTeamGames == null ||
+        if (LinkIndex.Restricted(page) || source.AccompaniedTeamGames == null ||
             source.Venues.Count != 1 || page.QuerySelector("base[href]") != null ||
             page.QuerySelectorAll("link[rel=canonical]").Any(a => a.GetAttribute("href") != source.Url.AbsoluteUri) ||
             page.QuerySelectorAll("h1") is not [var heading] || !Shown(heading) ||
@@ -28,8 +28,8 @@ public sealed partial class LocalVenueAdapter
             throw new InvalidDataException("Unexpected arena category.");
 
         var cards = body.QuerySelectorAll(".eventon_list_event.evo_eventtop");
-        if (cards.Length is 0 or > 256) throw new InvalidDataException("Missing or oversized arena calendar.");
-        var links = CalendarIndex.Links(page, source.Url, source.Url, "/events/")
+        if (cards.Length is 0 or > 256) throw new InvalidDataException("Missing or oversized arena schedule.");
+        var links = LinkIndex.Links(page, source.Url, source.Url, "/events/")
             .Where(l => l.Url.Query.Length == 0 && l.Anchor.Matches(".evo_event_schema a[itemprop=url]"))
             .ToArray();
         var byCard = links.ToLookup(l => l.Anchor.Closest(".eventon_list_event"));
@@ -95,7 +95,7 @@ public sealed partial class LocalVenueAdapter
             !long.TryParse(seconds, NumberStyles.None, CultureInfo.InvariantCulture, out var epoch)) return null;
 
         var culture = CultureInfo.InvariantCulture;
-        // This calendar may omit the leading zero on the numeric UTC offset.
+        // This publisher may omit the leading zero on the numeric UTC offset.
         var stamp = raw[^5] is '-' or '+' ? raw.Insert(raw.Length - 4, "0") : raw;
         if (!DateTimeOffset.TryParseExact(stamp, "yyyy-M-d'T'HH:mmzzz", culture, DateTimeStyles.None, out var start) ||
             start.ToUnixTimeSeconds() != epoch || Facts.ParseDate(start.ToString("s", culture), source.Zone) != start ||
@@ -105,7 +105,7 @@ public sealed partial class LocalVenueAdapter
         var venue = source.Venues.Keys.Single();
         var text = WordsIn(card);
         if (Unavailable(text) || AgeLimited(text) || !InPerson(text, venue)) return null;
-        // The calendar's administrative end is deliberately hidden ("no_et").
+        // The publisher's administrative end is deliberately hidden ("no_et").
         // A game can go into overtime. Leave the return time open.
         return Session(source, title, venue, url.AbsoluteUri, start.ToUniversalTime(), venue,
             "Live sports · " + sport, 0) is { } game

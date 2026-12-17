@@ -1,7 +1,7 @@
 import { instant, validFacts, validTimes, validZone } from './facts';
 import type { PublicScore } from './score';
 
-export interface CalendarEvent {
+export interface PublicEvent {
   title: string;
   venue: string;
   url: string;
@@ -18,7 +18,7 @@ export interface CalendarEvent {
   maxAge: number;
 }
 
-export interface DiscoveryEvent extends CalendarEvent {
+export interface DiscoveryEvent extends PublicEvent {
   id?: string;
   score?: PublicScore;
   minutes: number;
@@ -33,7 +33,7 @@ export interface DiscoveryWindow {
   travel: 'drive' | 'walk';
   travelLimit: number;
   checkedCount: number;
-  awaitingCalendars?: boolean;
+  awaitingSources?: boolean;
   events: DiscoveryEvent[];
 }
 
@@ -56,7 +56,7 @@ export function readDiscovery(value: unknown, expectedDays?: number): DiscoveryW
     !Number.isInteger(data.travelLimit) ||
     data.travelLimit < 1 ||
     !Number.isSafeInteger(data.checkedCount) ||
-    (data.awaitingCalendars !== undefined && typeof data.awaitingCalendars !== 'boolean') ||
+    (data.awaitingSources !== undefined && typeof data.awaitingSources !== 'boolean') ||
     (expectedDays !== undefined && data.days !== expectedDays) ||
     !validZone(data.timeZone) ||
     !Array.isArray(data.events) ||

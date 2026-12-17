@@ -10,9 +10,9 @@ namespace Oggio.Tests;
 
 public class DayCardTests
 {
-    private static readonly Source Calendar = CalendarIndexTests.Calendar with
+    private static readonly Source Site = LinkIndexTests.Site with
     {
-        Format = "local-program", DayCards = new([new("https://calendar.example/admission")])
+        Format = "local-program", DayCards = new([new("https://events.example/admission")])
     };
 
     private const string Card = """
@@ -28,7 +28,7 @@ public class DayCardTests
         """;
 
     private const string Detail = """
-        <link rel="canonical" href="https://calendar.example/events/winter/">
+        <link rel="canonical" href="https://events.example/events/winter/">
         <h1><span class="field--name-title">Family walk at dawn: Wildflowers</span></h1>
         <article class="node--type-event node--view-mode-full">
           <div class="field--name-field-event-date field--type-smartdate">
@@ -43,7 +43,7 @@ public class DayCardTests
         """;
 
     private const string Rules = """
-        <link rel="canonical" href="https://calendar.example/admission">
+        <link rel="canonical" href="https://events.example/admission">
         <article class="node--type-page node--view-mode-full">
         <h2>Family walk at dawn</h2>
         <p>All ages welcome. Please register.</p></article></html>
@@ -54,12 +54,12 @@ public class DayCardTests
     [InlineData(false)]
     public async Task ChecksRulesOnceAndFiltersOldAndDistantDatesBeforeFetching(bool available)
     {
-        var pages = new CalendarIndexTests.Pages();
+        var pages = new LinkIndexTests.Pages();
         var store = new FakeFeed();
         var clock = new Clock(new DateTimeOffset(2031, 12, 28, 16, 0, 0, TimeSpan.Zero));
         var catalog = Infrastructure.LocalData.Load();
         var reader = new LocalProgramAdapter(catalog);
-        var handler = new RefreshHandler(store, pages, [reader], catalog, clock, new CalendarIndex());
+        var handler = new RefreshHandler(store, pages, [reader], catalog, clock, new LinkIndex());
         pages.Bodies["/whats-on/"] = Card + Card.Replace("winter", "other").Replace("Free", "Outdoors") +
             Card.Replace("winter", "old").Replace("JAN", "DEC") +
             Card.Replace("winter", "future").Replace("JAN", "JUN") + "</html>";
@@ -68,7 +68,7 @@ public class DayCardTests
         if (available) pages.Bodies["/admission"] = Rules;
         if (available)
         {
-            await handler.Handle(new(Calendar), default);
+            await handler.Handle(new(Site), default);
             var items = store.Latest!.Listings;
             Assert.Equal(2, items.Length);
             var first = Assert.Single(items, x => x.Price == 0m);
@@ -76,12 +76,12 @@ public class DayCardTests
             Assert.Equal(12, first.Start.UtcDateTime.Hour);
             Assert.Contains("Science", first.Interests);
             Assert.Contains("supervision", first.Audience);
-            var changed = new CalendarIndex().Details(Calendar, Card.Replace("Free", "Outdoors") + "</html>")[0];
+            var changed = new LinkIndex().Details(Site, Card.Replace("Free", "Outdoors") + "</html>")[0];
             Assert.False((changed with { Day = new(2032, 1, 2) }).Matches(first));
         }
         else
         {
-            await Assert.ThrowsAsync<InvalidDataException>(() => handler.Handle(new(Calendar), default));
+            await Assert.ThrowsAsync<InvalidDataException>(() => handler.Handle(new(Site), default));
             Assert.Null(store.Latest);
         }
         Assert.Single(pages.Visits, x => x.AbsolutePath == "/admission");
@@ -91,7 +91,7 @@ public class DayCardTests
     [Fact]
     public async Task RechecksIndependentAdmissionPolicyEvenWhenDetailsAdvertiseValidators()
     {
-        var pages = new CalendarIndexTests.Pages { Tag = "\"unchanged\"" };
+        var pages = new LinkIndexTests.Pages { Tag = "\"unchanged\"" };
         pages.Bodies["/whats-on/"] = Card + "</html>";
         pages.Bodies["/events/winter/"] = Detail;
         pages.Bodies["/admission"] = Rules;
@@ -99,12 +99,12 @@ public class DayCardTests
         var clock = new Clock(new DateTimeOffset(2032, 1, 1, 16, 0, 0, TimeSpan.Zero));
         var catalog = Infrastructure.LocalData.Load();
         var handler = new RefreshHandler(store, pages, [new LocalProgramAdapter(catalog)], catalog,
-            clock, new CalendarIndex());
-        await handler.Handle(new(Calendar), default);
+            clock, new LinkIndex());
+        await handler.Handle(new(Site), default);
         Assert.Single(store.Latest!.Listings);
         clock.Advance(TimeSpan.FromHours(2));
         pages.Bodies["/admission"] = Rules.Replace("All ages welcome", "Adults only");
-        await handler.Handle(new(Calendar), default);
+        await handler.Handle(new(Site), default);
         Assert.Empty(store.Latest!.Listings);
         Assert.Equal(2, pages.Visits.Count(x => x.AbsolutePath == "/admission"));
     }
@@ -113,8 +113,8 @@ public class DayCardTests
     public async Task DiscardsConflictingRulesAndUnknownLinksWithoutFollowingThem()
     {
         var reader = new LocalProgramAdapter();
-        var link = new CalendarIndex().Details(Calendar, Card + "</html>")[0];
-        var detail = Calendar with { Url = link.Url };
+        var link = new LinkIndex().Details(Site, Card + "</html>")[0];
+        var detail = Site with { Url = link.Url };
         Task<Listing[]> Read(string content, string rules = Rules) =>
             reader.ReadCard(detail, link.DateHint!, content, uri => Task.FromResult(rules));
         Assert.Null(Assert.Single(await Read(Detail.Replace("Join", "Fee $12. Join"))).Price);
@@ -134,8 +134,8 @@ public class DayCardTests
     [Fact]
     public void LooksAcrossNewYearWithoutConfusingLastYearsSessions()
     {
-        var index = new CalendarIndex();
-        var link = Assert.Single(index.Details(Calendar, Card + "</html>"));
+        var index = new LinkIndex();
+        var link = Assert.Single(index.Details(Site, Card + "</html>"));
         var first = new DateOnly(2031, 12, 14);
         var day = link.DateHint!.Upcoming(first);
         Assert.Equal(new DateOnly(2032, 1, 2), day);
@@ -155,7 +155,7 @@ public class DayCardTests
         foreach (var (from, to) in new[] { ("JAN", "WIN"), ("JAN", "123"), (">2<", ">33<"),
             ("Family walk at", "Sold out family walk"), ("Family walk at", "Fam"),
             ("</div>", "<span class='event-end-date'>More</span></div>"), ("/winter/", "/a/b/") })
-            Assert.Empty(index.Details(Calendar, Card.Replace(from, to) + "</html>"));
+            Assert.Empty(index.Details(Site, Card.Replace(from, to) + "</html>"));
     }
 
     [Fact]
@@ -166,10 +166,10 @@ public class DayCardTests
             using var data = new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(new Registry([source])));
             return Registry.Read(data);
         }
-        Assert.Single(Read(Calendar).Sources);
-        Assert.Throws<InvalidDataException>(() => Read(Calendar with { ConfirmStarts = true }));
-        foreach (var uri in new[] { "http://calendar.example/admission", "https://different.example/admission",
-            "https://calendar.example/events/session", "https://calendar.example/admission?id=1", "https://calendar.example/" })
-            Assert.Throws<InvalidDataException>(() => Read(Calendar with { DayCards = new([new(uri)]) }));
+        Assert.Single(Read(Site).Sources);
+        Assert.Throws<InvalidDataException>(() => Read(Site with { ConfirmStarts = true }));
+        foreach (var uri in new[] { "http://events.example/admission", "https://different.example/admission",
+            "https://events.example/events/session", "https://events.example/admission?id=1", "https://events.example/" })
+            Assert.Throws<InvalidDataException>(() => Read(Site with { DayCards = new([new(uri)]) }));
     }
 }

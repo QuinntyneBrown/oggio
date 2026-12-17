@@ -20,7 +20,7 @@ export function page(value) {
 export function event(x) {
   if (!x) return;
   const e = { ...fields(x, eventKeys), url: page(x.url), organizer: page(x.organizerUrl) };
-  if (x.venueCalendarUrl) e.venueCalendar = page(x.venueCalendarUrl);
+  if (x.venueCalendarUrl) e.venuePage = page(x.venueCalendarUrl);
   const interests = x.matched ?? x.interests;
   if (Array.isArray(interests)) e.interests = interests.filter(v => typeof v === 'string');
   if (x.ticketQuote) e.quote = fields(x.ticketQuote, 'minimum maximum extras');
@@ -113,8 +113,7 @@ function measurement(value, asOf) {
   const counters = { ...fields(value, 'exit seconds'), ...traffic };
   const health = fields(value.health, 'ok failed missing partial empty drop');
   if (Object.values({ ...counters, ...health }).some(x => !Number.isFinite(x) || x < 0)) throw Error('Invalid measurement');
-  return { ...fields(value, 'start seconds exit revision'), traffic,
-    health, raw: fields(value.raw, 'in_calendar uniqueInCalendar') };
+  return { ...fields(value, 'start seconds exit revision'), traffic, health };
 }
 
 // A retry is a separate observation of the same families and local date range.

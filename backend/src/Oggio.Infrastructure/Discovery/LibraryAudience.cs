@@ -63,9 +63,9 @@ internal sealed partial record LibraryAudience(int Min, int Max, bool ChildRequi
         _ => null
     };
 
-    // These calendars can confirm an occurrence without disclosing a waitlist.
+    // These feeds can confirm an occurrence without disclosing a waitlist.
     // Keep known drop-ins and reviewed series. Do not infer availability for
-    // other workshops, appointments or programs from the calendar status.
+    // other workshops, appointments or programs from the feed's status.
     private static LibraryAudience? Cambridge(string title) => title switch
     {
         "Knit 'n' Chat Meet-Up" or "Fibre Arts Meet-Up" or "Hespeler Knitting Circle" or

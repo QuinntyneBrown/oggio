@@ -3,9 +3,9 @@ using Oggio.Domain;
 namespace Oggio.Application.Discovery;
 
 // Optional pages on the same site that explain enrolment for whole programmes.
-public record CardCalendar(Uri[] AdmissionPages);
+public record DayCardPolicy(Uri[] AdmissionPages);
 
-public interface ICardCalendar : IEventAdapter
+public interface ICardAdapter : IEventAdapter
 {
     // The caller owns access control, caching and download budgets.
     Task<Listing[]> ReadCard(Source detail, DatedCard card, string content, Func<Uri, Task<string>> admission);

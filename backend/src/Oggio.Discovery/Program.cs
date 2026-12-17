@@ -206,7 +206,7 @@ var minutesAhead = 0;
 if (ahead >= 0)
 {
     if (args[ahead] != "--in-minutes" || ahead + 1 >= args.Length || !args.Contains("--estimate") ||
-        !CalendarEstimate.TryMinutes(args[ahead + 1], out minutesAhead) || args.Length != 3)
+        !RefreshEstimate.TryMinutes(args[ahead + 1], out minutesAhead) || args.Length != 3)
     {
         Console.Error.WriteLine("Use --in-minutes once with --estimate and 0–527040 whole minutes.");
         Environment.ExitCode = 2;
@@ -253,7 +253,7 @@ do
         {
             using var origins = originsFile == null ? null : File.OpenRead(originsFile);
             var queries = FamilyQuery.Read(File.ReadLines(familyFile), LocalData.Load(), origins);
-            sources = CalendarReach.Select(sources, queries);
+            sources = SourceReach.Select(sources, queries);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
         {
@@ -264,7 +264,7 @@ do
     }
     if (sourceId != null)
     {
-        if (CalendarEstimate.Select(sources, sourceId) is not { } selected)
+        if (RefreshEstimate.Select(sources, sourceId) is not { } selected)
         {
             Console.Error.WriteLine("Each ID must match a different approved source in this selection. See --estimate.");
             Environment.ExitCode = 2;
@@ -288,13 +288,13 @@ do
     using var host = builder.Build();
     if (estimate)
     {
-        // Do not create, migrate or refresh a calendar to inspect its cost.
+        // Do not create, migrate or refresh the database to estimate a refresh.
         await using var scope = host.Services.CreateAsyncScope();
         var services = scope.ServiceProvider;
         var db = services.GetRequiredService<FamilyDb>();
         var file = db.Database.GetDbConnection().DataSource;
         IFeedStore? store = File.Exists(file) ? services.GetRequiredService<IFeedStore>() : null;
-        var plan = await CalendarEstimate.Read(sources, store, services.GetRequiredService<Catalog>(),
+        var plan = await RefreshEstimate.Read(sources, store, services.GetRequiredService<Catalog>(),
             services.GetRequiredService<TimeProvider>().GetUtcNow().AddMinutes(minutesAhead), default);
         Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(plan, System.Text.Json.JsonSerializerOptions.Web));
         return;
@@ -359,14 +359,14 @@ do
 static async Task ReportHealth(IServiceProvider services, Source[] sources, bool all, CancellationToken token)
 {
     await using var scope = services.CreateAsyncScope();
-    var monitor = scope.ServiceProvider.GetRequiredService<CalendarMonitor>();
+    var monitor = scope.ServiceProvider.GetRequiredService<SourceMonitor>();
     var now = services.GetRequiredService<TimeProvider>().GetUtcNow();
     foreach (var source in sources.Where(s => s.Approved))
     {
         var report = await monitor.Read(source, token);
         var status = report?.Status(now) ?? "unobserved";
         if (!all && status == "ok") continue;
-        var id = CalendarEstimate.Id(source);
+        var id = RefreshEstimate.Id(source);
         Console.WriteLine("Health {0} {1} {2} {3} {4} attempt={5:u} asOf={6:u} failures={7} lastError={8} upcoming={9} 7d={10} 30d={11} classified={12} venues={13} categories={14} lastStart={15:u} failedDetails={16} deferred={17} uncertainHours={18} missingAudiences={19} earlierAudiences={20} olderRecords={21}",
             source.Region, source.Format, source.Url.Host, id, status, report?.Attempt, report?.AsOf, report?.Failures,
             report?.Failure, report?.Upcoming, report?.NextWeek, report?.NextMonth, report?.Classified, report?.Venues,

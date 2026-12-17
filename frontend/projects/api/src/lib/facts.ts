@@ -1,4 +1,4 @@
-import type { CalendarEvent } from './discovery';
+import type { PublicEvent } from './discovery';
 
 // What every answer about events must get right before anything is shown or searched.
 
@@ -33,7 +33,7 @@ export function validTimes(start: unknown, end: unknown) {
 }
 
 /** Everything the sessions of one activity share. */
-export function validFacts(item: Omit<CalendarEvent, 'start' | 'end'>): boolean {
+export function validFacts(item: Omit<PublicEvent, 'start' | 'end'>): boolean {
   const link = typeof item?.url === 'string' ? URL.parse(item.url) : null;
   return (
     !!link &&

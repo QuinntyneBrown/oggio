@@ -31,6 +31,6 @@ public sealed class GetDiscoveryHandler(IHouseholds homes, IListings listings, I
             }
         }
         return new(Local(now), request.Days, zone.Id, family.Answer("cars") == "None" ? "walk" : "drive",
-            family.TravelLimit(), screened, results.ToArray(), listings.AwaitingCalendars);
+            family.TravelLimit(), screened, results.ToArray(), listings.AwaitingSources);
     }
 }

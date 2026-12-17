@@ -4,13 +4,13 @@ using Oggio.Infrastructure.Discovery;
 namespace Oggio.Infrastructure.Transfer;
 
 /// <summary>
-/// Projects this environment's approved calendars into the table transfers read. Built-in current and
-/// former addresses take precedence over managed calendars, as they do in the catalogue.
+/// Projects this environment's approved sources into the table transfers read. Built-in current and
+/// former addresses take precedence over managed sources, as they do in the catalogue.
 /// A release runs this only when an input listed in tools/release.mjs changes.
 /// </summary>
 public static class TransferPolicy
 {
-    /// <summary>Migrates a local database and records the calendars it approves.</summary>
+    /// <summary>Migrates a local database and records the sources it approves.</summary>
     public static async Task InitializeLocal(FamilyDb db, CancellationToken token)
     {
         await db.Database.MigrateAsync(token);
@@ -43,13 +43,13 @@ public static class TransferPolicy
         await db.SaveChangesAsync(token);
     }
 
-    /// <summary>Tracks a managed calendar change, so the caller saves it with the calendar.</summary>
+    /// <summary>Tracks a managed source change, so the caller saves it with the source.</summary>
     public static async Task Stage(FamilyDb db, SourceRevision[] revisions, CancellationToken token)
     {
         var rows = await db.TransferSources.ToDictionaryAsync(r => r.Id, token);
         var managed = Managed(revisions.DistinctBy(r => r.Id), rows.Values.Where(r => !r.Managed)).ToArray();
         foreach (var row in managed) Put(db, rows, row);
-        // A calendar whose address changed leaves its old row behind.
+        // A source whose address changed leaves its old row behind.
         foreach (var old in rows.Values.Where(r => r.Managed && r.Active && managed.All(m => m.Id != r.Id)))
         {
             old.Active = false;

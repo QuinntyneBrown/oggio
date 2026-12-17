@@ -4,8 +4,8 @@ using Oggio.Domain;
 
 namespace Oggio.Infrastructure.Discovery;
 
-// A calendar can publish many dated events inline or one per approved detail page.
-public sealed partial class LocalSchemaAdapter(Catalog? catalog = null) : IPagedCalendar
+// A source can publish many dated events inline or one per approved detail page.
+public sealed partial class LocalSchemaAdapter(Catalog? catalog = null) : IPagedAdapter
 {
     private readonly InterestMatcher? activities = catalog == null ? null :
         new(catalog.ActivityKeywords.Keys, catalog.ActivityKeywords, includeName: false);
@@ -16,9 +16,9 @@ public sealed partial class LocalSchemaAdapter(Catalog? catalog = null) : IPaged
 
     public string? NextCursor(string content, int page = 1)
     {
-        if (page >= CalendarPass.SchemaPageLimit) return null;
+        if (page >= RefreshPass.SchemaPageLimit) return null;
         using var document = new HtmlParser().ParseDocument(content);
-        if (CalendarIndex.Restricted(document)) return null;
+        if (LinkIndex.Restricted(document)) return null;
         var next = (page + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
         return document.QuerySelectorAll("a[href]").Any(link =>
             link.GetAttribute("href")?.Split('#')[0] == "?page=" + next &&
@@ -28,7 +28,7 @@ public sealed partial class LocalSchemaAdapter(Catalog? catalog = null) : IPaged
     public IEnumerable<Listing> Parse(Source source, string content)
     {
         if (!content.Contains("</html>", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("Incomplete structured calendar.");
+            throw new InvalidDataException("Incomplete structured events.");
         using var page = new HtmlParser().ParseDocument(content);
         if (SchemaAdapter.NoIndex(page)) yield break;
         if (source.CategoryPath != null)

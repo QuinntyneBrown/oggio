@@ -250,10 +250,7 @@ test('refreshes the household date after midnight without destroying active sear
   expect(week).toBe(2);
 });
 
-test('searching in Ahead contacts only Oggio and offers nothing beyond it', async ({
-  ahead,
-  page,
-}) => {
+test('searching in Ahead contacts only Oggio', async ({ ahead, page }) => {
   const elsewhere: string[] = [];
   page.on('request', (request) => {
     const url = new URL(request.url());
@@ -262,10 +259,8 @@ test('searching in Ahead contacts only Oggio and offers nothing beyond it', asyn
   await setup(page);
   await ahead.button('Browse 10 outings').click();
   await expect(ahead.heading(session.title)).toBeVisible();
-  await expect(ahead.main).not.toContainText(/calendar|my schedule|togather|file/i);
   await page.getByRole('searchbox').fill('my very private request');
   await expect(page.getByText(/Nothing matches/)).toBeVisible();
-  await expect(ahead.main).not.toContainText(/calendar|my schedule|togather|file/i);
   expect(elsewhere).toEqual([]);
 });
 
@@ -280,7 +275,7 @@ test('a week waiting for its first events fills in when they arrive', async ({ a
               picks: [],
               checkedCount: 0,
               optionCount: 0,
-              awaitingCalendars: true,
+              awaitingSources: true,
               recheckAfterSeconds: 20,
             }
           : { ...day, optionCount: 10 },

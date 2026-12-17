@@ -29,7 +29,7 @@ Each entry expires 21 days after opening. Actual cinema availability varies. Che
 ## Optional school calendar
 
 The [family search](../tools/families/README.md#school-holidays) can read a school year table once
-on request. Source and table settings are in `SchoolCalendars` in the registry. Scheduled
+on request. Source and table settings are in `SchoolYears` in the registry. Scheduled
 refreshes exclude this table. Only the [Ontario Ministry of Education calendar](https://www.ontario.ca/page/school-year-calendars)
 is configured. © King's Printer for Ontario. Use it for private, non-commercial planning and retain
 the credit. See the [copyright information](https://www.ontario.ca/page/copyright-information).

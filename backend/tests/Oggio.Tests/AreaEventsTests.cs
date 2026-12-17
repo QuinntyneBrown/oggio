@@ -115,7 +115,7 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
     private async Task Save(string source, DateTimeOffset checkedAt, params Listing[] listings)
     {
         await using var db = Database();
-        using var index = new PublicCalendarIndex(clock, Sources);
+        using var index = new PublicEventIndex(clock, Sources);
         await new FeedStore(db, index).Put(new(source, checkedAt, null, null, listings), default);
     }
 
@@ -151,7 +151,7 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
     [Fact]
     public async Task AnImportedEventShowsForAsLongAsItIsStillToCome()
     {
-        using (var index = new PublicCalendarIndex(clock, Sources))
+        using (var index = new PublicEventIndex(clock, Sources))
         await using (var db = Database())
         {
             db.Add(TransferSite.Row(Verification.AdminSource, null,

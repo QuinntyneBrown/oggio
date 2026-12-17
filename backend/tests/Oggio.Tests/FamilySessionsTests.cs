@@ -6,7 +6,7 @@ using Oggio.Infrastructure.Discovery;
 
 namespace Oggio.Tests;
 
-public partial class DestinationCalendarTests
+public partial class DestinationEventsTests
 {
     private const string Pair = "Families are invited to story time. Two seatings each day from 10:30 to 11:45 a.m. and 1:00 to 2:15 p.m.";
     private static object Occasion(string details = Pair, string end = "2036-06-07T15:45:00Z",
@@ -99,9 +99,9 @@ public partial class DestinationCalendarTests
     public void AStadiumTourMustNameAnApprovedSportsVenueOnATourListing()
     {
         var adapter = new LocalVenueAdapter();
-        var calendar = Source with { Venues = new() { ["Estuary Stadium"] = new(43.62, -79.55), ["Gallery"] = new(43.62, -79.55) } };
+        var stadiums = Source with { Venues = new() { ["Estuary Stadium"] = new(43.62, -79.55), ["Gallery"] = new(43.62, -79.55) } };
         Oggio.Domain.Listing[] Try(string title, string venue = "Estuary Stadium", string category = "tours") =>
-            adapter.Index(calendar, Board(Occasion("Meet in the lobby.", category: category, venue: venue, title: title)),
+            adapter.Index(stadiums, Board(Occasion("Meet in the lobby.", category: category, venue: venue, title: title)),
                 new(2036, 6, 1)).Direct;
         var item = Assert.Single(Try("Estuary Stadium guided tour"));
         Assert.Equal("Sports tour", item.Category);

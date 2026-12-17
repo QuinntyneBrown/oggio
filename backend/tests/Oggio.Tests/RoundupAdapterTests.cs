@@ -13,7 +13,7 @@ namespace Oggio.Tests;
 
 public class RoundupAdapterTests
 {
-    private static readonly Source Feed = CalendarIndexTests.Calendar with
+    private static readonly Source Feed = LinkIndexTests.Site with
     {
         Format = "local-roundup", Url = new("https://news.example/syndication/"), DetailPath = null,
         Venues = new() { ["Pavilion, 9 New St."] = new(40, -77, "Pavilion") }
@@ -73,7 +73,7 @@ public class RoundupAdapterTests
         Assert.Empty(new RoundupAdapter(catalog).Parse(Feed, Xml().Replace(before, after)));
 
     [Fact]
-    public void AdjacentActivitiesStayWithTheirOwnCalendarCard()
+    public void AdjacentActivitiesStayWithTheirOwnCard()
     {
         var left = Card.Replace("kids’ corner", "kids’ corner with board games");
         var right = Card.Replace("Maker &amp; Grower Day", "Moon Fair").Replace("kids’ corner", "kids’ corner with a lantern walk");

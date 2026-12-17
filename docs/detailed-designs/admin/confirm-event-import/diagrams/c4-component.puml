@@ -9,7 +9,7 @@ Container_Boundary(api, "Oggio API") {
   Component(confirm, "ConfirmImportHandler", "C#", "Revalidates the plan and claims confirmation")
   Component(worker, "ImportWorker", "C#", "Resumes confirmed work at row boundaries")
   Component(writer, "ImportWriter", "C#", "Stores private or eligible live revisions")
-  Component(index, "PublicCalendarIndex", "C#", "Reloads changed public sources")
+  Component(index, "PublicEventIndex", "C#", "Reloads changed public sources")
 }
 ContainerDb(db, "FamilyDb", "Azure SQL or SQLite", "Event revisions, changes and run status")
 Rel(web, ctrl, "Confirms, polls and cancels", "HTTPS")

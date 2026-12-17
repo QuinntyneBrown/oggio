@@ -2,7 +2,7 @@
 // Traces to: L2-072
 // Description: On-device search keeps listings and household details out of the prompt and falls back safely.
 import { askOnDevice } from './prompt-search';
-import { CalendarToolbox, prioritize } from './search-tools';
+import { EventToolbox, prioritize } from './search-tools';
 import { emptyFilters } from './intent';
 import { SearchEngine } from './search-engine';
 import type { SearchEvent } from './event-index';
@@ -154,7 +154,7 @@ it.each([
 });
 
 it('checks references against the current search and bounds argument sizes, scope and tool usage', async () => {
-  const tools = () => new CalendarToolbox(engine, request, 7, new AbortController().signal);
+  const tools = () => new EventToolbox(engine, request, 7, new AbortController().signal);
   const toolbox = tools();
   await expect(toolbox.run('search_events', plan)).resolves.toEqual({ matches: 2, ids: [0, 1] });
   await expect(toolbox.run('compare_events', { ids: [2] })).rejects.toThrow();
@@ -209,7 +209,7 @@ it('destroys even a session returned after the deadline', async () => {
 });
 
 it('reports aggregate date counts and makes a daily plan from matched events only', async () => {
-  const tools = new CalendarToolbox(engine, request, 7, new AbortController().signal);
+  const tools = new EventToolbox(engine, request, 7, new AbortController().signal);
   await expect(tools.run('plan_days', {})).rejects.toThrow();
   await expect(tools.run('list_days', {})).rejects.toThrow();
   await tools.run('search_events', plan);
