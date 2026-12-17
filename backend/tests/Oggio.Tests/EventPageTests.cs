@@ -279,4 +279,34 @@ public sealed class EventPageTests : IAsyncLifetime
         await Save(closed);
         Assert.Equal("sold-out", (await Read(closed)).Status);
     }
+
+    // L2-304 criterion 5.
+    [Fact]
+    public async Task TheCleanUpErasesDetailsOnlyForEventsWhosePageHasExpired()
+    {
+        var (open, leaving) = (Event("Open", Now.AddDays(60)), Event("Leaving", Now.AddDays(3)));
+        await Save(open, leaving);
+        await using (var db = Database())
+        {
+            foreach (var id in new[] { Verification.EventId(open), Verification.EventId(leaving), new string('a', 64) })
+                db.EventDetails.Add(new() { EventId = id, Key = "summary", Value = "\"Hello\"", ChangedBy = "Ada" });
+            await db.SaveChangesAsync();
+        }
+        // The source drops one event, which is kept for 30 days and so keeps its details.
+        clock.Advance(TimeSpan.FromHours(1));
+        await Save(open);
+        async Task<string[]> Held()
+        {
+            await using var scope = app.Services.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<EventDetailStore>()
+                .Erase(scope.ServiceProvider.GetRequiredService<Application.IListings>(), default);
+            await using var db = Database();
+            return [.. (await db.EventDetails.Select(row => row.EventId).ToListAsync()).Order()];
+        }
+        Assert.Equal(new[] { Verification.EventId(open), Verification.EventId(leaving) }.Order(), await Held());
+
+        clock.Advance(TimeSpan.FromDays(34));
+        await Save(Event("Later", clock.GetUtcNow().AddDays(1)), open);
+        Assert.Equal([Verification.EventId(open)], await Held());
+    }
 }

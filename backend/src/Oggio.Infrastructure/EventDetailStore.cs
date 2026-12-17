@@ -53,6 +53,27 @@ public sealed class EventDetailStore(FamilyDb db, TimeProvider clock) : IEventDe
         return await Read(eventId, token);
     }
 
+    /// <summary>
+    /// The daily clean-up (L2-304 criterion 5): erases the details of every event whose page has expired, which is
+    /// one no source lists, that did not end in the last 30 days and that is not kept. With no events at all
+    /// nothing is erased, so a store that failed to answer cannot empty the details.
+    /// </summary>
+    public async Task<int> Erase(Application.IListings listings, CancellationToken token)
+    {
+        var held = await db.EventDetails.AsNoTracking().Select(row => row.EventId).Distinct().ToListAsync(token);
+        if (held.Count == 0) return 0;
+        var inventory = await listings.ReadInventory(token);
+        if (inventory.Upcoming.Value.Length == 0) return 0;
+        var live = inventory.Upcoming.Value.Concat(inventory.Ended.Value).Select(known => Verification.EventId(known.Item)).ToHashSet(StringComparer.Ordinal);
+        var cutoff = (clock.GetUtcNow() - Verification.KeptFor).UtcTicks;
+        foreach (var id in await db.KeptEvents.AsNoTracking().Where(row => row.EndedTicks > cutoff).Select(row => row.Id).ToListAsync(token))
+            live.Add(id);
+        var expired = held.Where(id => !live.Contains(id)).ToArray();
+        foreach (var batch in expired.Chunk(200))
+            await db.EventDetails.Where(row => batch.Contains(row.EventId)).ExecuteDeleteAsync(token);
+        return expired.Length;
+    }
+
     private static StoredDetails View(List<EventDetailRow> rows)
     {
         var known = rows.Where(row => DetailKeys.All.Contains(row.Key)).OrderBy(row => row.Key, StringComparer.Ordinal).ToList();
