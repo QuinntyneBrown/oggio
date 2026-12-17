@@ -123,6 +123,8 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Carousel row](components/carousel-row.html) | Oggio Admin | Row | Default, Hover, Focus | pages/admin-carousels/default, pages/admin-carousels/live, pages/admin-carousels/drafts |
 | [Event pick list](components/event-pick-list.html) | Oggio Admin | Move down | Default, Hover, Focus, Disabled | pages/admin-carousel/default, pages/admin-carousel/thin, pages/admin-carousel/suggested |
 | [File upload](components/file-upload.html) | Oggio Admin | Choose a file | Default, Hover, Focus | pages/admin-import/default, pages/admin-import/dragging, pages/admin-import/invalid |
+| [Image details](components/image-details.html) | Oggio Admin | — | — | pages/admin-event-images/selected, pages/admin-event-images/editing, pages/admin-event-images/invalid |
+| [Image gallery](components/image-gallery.html) | Oggio Admin | Photo | Default, Hover, Focus | pages/admin-event-images/default, pages/admin-event-images/selected, pages/admin-event-images/cover |
 | [Import checks](components/import-checks.html) | Oggio Admin | — | — | pages/admin-import/default, pages/admin-import/live, dialogs/admin-import-format/default |
 | [Import progress](components/import-progress.html) | Oggio Admin | — | — | pages/admin-import/uploading, pages/admin-import/checking, pages/admin-import/preview |
 | [Import stats](components/import-stats.html) | Oggio Admin | — | — | pages/admin-import/success, pages/admin-import/live-success, pages/admin-import/clean |
@@ -187,6 +189,11 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | none | The two dark blocks differed: the system-preference block missed brand, solid-status and shadow overrides. | Identical blocks. |
 
 ## Changelog
+
+**16 December 2026: Event images.** No token, style or existing page changed.
+
+- Two components added: [Image gallery](components/image-gallery.html) and [Image details](components/image-details.html). [File upload](components/file-upload.html) gained the photo drop button and queue.
+- `assets/admin.css` names their sections. Only comments were added.
 
 **16 December 2026: Sources.** No token, style or existing page changed.
 

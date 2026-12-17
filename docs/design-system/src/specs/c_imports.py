@@ -81,6 +81,10 @@ file_upload = {
         {"title": "Wrong type", "html": adm(INVALID), "caption": "The reason sits between the limits and the button, with what to do next."},
         {"title": "Too large", "html": adm(TOO_LARGE), "caption": "The same slot names the file's size and the limit."},
         {"title": "Unavailable", "html": adm(UNAVAILABLE), "caption": "A disabled input turns the whole label grey."},
+        {"title": "Photos", "html": adm(part("dialogs/admin-upload/default", "adm-drop")),
+         "caption": "Event images use one large button in a dialog; several files may be chosen."},
+        {"title": "Photo queue", "html": adm(part("dialogs/admin-upload/mixed", "adm-queue")),
+         "caption": "Each file has its own progress, result and Retry."},
     ],
     "sizes": {"na": "One size. The zone fills its column and is taller from 576px."},
     "states": {"note": "Forced with <code>data-state</code> on the label. Focus on the hidden input outlines the label.",
@@ -104,9 +108,11 @@ file_upload = {
          adm(re.sub(r'<div class="imp-line">.*?</div>', "", DROP, flags=re.S)), "Drop only: a keyboard user cannot choose a file."),
     ],
     "code": UPLOAD_CODE,
-    "classes": [(".imp-drop", "The zone."), (".imp-over", "A file is over the zone."), (".imp-symbol", "The icon tile."),
+    "tokens": ["--admin-drop", "--color-success-solid", "--color-brand-accent"],
+    "classes": [(".adm-drop.adm-picker", "The photo drop button."), (".adm-queue", "Files and their progress."), (".imp-drop", "The zone."), (".imp-over", "A file is over the zone."), (".imp-symbol", "The icon tile."),
                 (".imp-picker", "The label that wraps the file input."), (".imp-danger", "The reason a file was refused.")],
-    "sources": [PAGE + s for s in ("default", "dragging", "invalid", "too-large", "invalid-json", "wrong-shape", "too-many", "empty-file")],
+    "sources": [PAGE + s for s in ("default", "dragging", "invalid", "too-large", "invalid-json", "wrong-shape", "too-many", "empty-file")]
+               + ["dialogs/admin-upload/default", "dialogs/admin-upload/mixed"],
 }
 
 # ------------------------------------------------------- import progress ----
