@@ -7,6 +7,8 @@
   overflow-wrap: anywhere;
 }
 img {
+  width: 48px;
+  height: 72px;
   flex: none;
   object-fit: cover;
   border-radius: var(--radius-md);

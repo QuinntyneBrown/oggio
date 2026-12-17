@@ -20,6 +20,7 @@ export const test = base.extend<{ films: { runs: number; fail: boolean; ceiling:
       return route.fulfill({
         json: {
           suffix,
+          checkedAt: suffix ? '2026-12-18T03:00:00Z' : null,
           settings,
           films: suffix
             ? [

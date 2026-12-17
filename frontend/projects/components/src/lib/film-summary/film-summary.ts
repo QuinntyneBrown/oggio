@@ -42,6 +42,8 @@ export class FilmSummary {
     }
     img {
       display: block;
+      width: 77px;
+      height: 10px;
       margin-block: var(--space-3);
     }
   `,

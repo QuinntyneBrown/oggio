@@ -9,6 +9,8 @@ test('manage the Canadian feed', async ({ jobs, films }) => {
   await jobs.connectFilms();
   await expect(jobs.connected).toBeVisible();
   await expect(jobs.text('Fox')).toBeVisible();
+  await expect(jobs.cinemaPoster).toHaveCSS('width', '48px');
+  await expect(jobs.cinemaCredit).toHaveCSS('width', '77px');
   await jobs.limitFilms();
   await expect(jobs.text('Fox')).toHaveCount(0);
   await jobs.saveFilms();

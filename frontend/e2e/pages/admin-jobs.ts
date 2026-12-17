@@ -9,6 +9,8 @@ export class JobsPage extends AdminPage {
   readonly nameField = this.page.getByLabel('Source name');
   readonly zone = this.page.getByLabel('Time zone');
   readonly matches = this.results.getByRole('link', { name: 'Matching events' });
+  readonly cinemaPoster = this.page.locator('og-film-summary img');
+  readonly cinemaCredit = this.page.getByRole('img', { name: 'TMDB' });
   readonly connected = this.page.getByText(/••••1234/);
   readonly readToken = this.page.getByLabel('TMDB read access token');
   openFilms() {
