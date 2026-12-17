@@ -48,6 +48,14 @@
           ><og-icon name="arrow-left" />Back</a
         >
       }
+      @if (!shell && sender.hasValue() && sender.value()?.name; as name) {
+        <p class="event-shared">
+          <og-avatar aria-hidden="true" [name]="name" size="sm" />
+          <span
+            ><b>{{ name }}</b> shared this with you</span
+          >
+        </p>
+      }
       @if (state(); as status) {
         <og-status-banner [tone]="status.tone" [heading]="status.heading">{{
           status.next
@@ -60,20 +68,22 @@
           </div>
         }
         <div class="event-hero__facts">
-          @if (kicker()) {
-            <p class="event-kicker">{{ kicker() }}</p>
-          }
-          <h1
-            #heading
-            class="event-title"
-            [class.event-title--off]="item.status === 'cancelled'"
-            tabindex="-1"
-          >
-            {{ item.title }}
-          </h1>
-          @if (item.details?.summary; as summary) {
-            <p class="event-summary">{{ summary }}</p>
-          }
+          <div class="event-head">
+            @if (kicker()) {
+              <p class="event-kicker">{{ kicker() }}</p>
+            }
+            <h1
+              #heading
+              class="event-title"
+              [class.event-title--off]="item.status === 'cancelled'"
+              tabindex="-1"
+            >
+              {{ item.title }}
+            </h1>
+            @if (item.details?.summary; as summary) {
+              <p class="event-summary">{{ summary }}</p>
+            }
+          </div>
           <og-fact-list [facts]="facts()" />
           @if (item.score; as score) {
             <p class="event-trust">
@@ -86,28 +96,6 @@
                 <span class="verified"><og-icon name="badge-check" />{{ checked() }}</span>
               }
             </p>
-          }
-          @if (own(); as mine) {
-            <div class="event-own">
-              @if (mine.hidden) {
-                <p>Hidden from your suggestions.</p>
-                <og-button
-                  variant="secondary"
-                  [loading]="restoring()"
-                  (activated)="bringBack(mine.event.id)"
-                  >Bring back</og-button
-                >
-                @if (restoreFailed()) {
-                  <p role="alert">Couldn’t bring this back. Try again.</p>
-                }
-              } @else {
-                <og-not-interested
-                  variant="label"
-                  [eventId]="mine.event.id"
-                  [title]="mine.event.title"
-                />
-              }
-            </div>
           }
           <div class="event-actions">
             @if (wide() && hasAction()) {
@@ -151,6 +139,28 @@
               }
             </div>
           </div>
+          @if (own(); as mine) {
+            <div class="event-own">
+              @if (mine.hidden) {
+                <p>Hidden from your suggestions.</p>
+                <og-button
+                  variant="secondary"
+                  [loading]="restoring()"
+                  (activated)="bringBack(mine.event.id)"
+                  >Bring back</og-button
+                >
+                @if (restoreFailed()) {
+                  <p role="alert">Couldn’t bring this back. Try again.</p>
+                }
+              } @else {
+                <og-not-interested
+                  variant="label"
+                  [eventId]="mine.event.id"
+                  [title]="mine.event.title"
+                />
+              }
+            </div>
+          }
         </div>
       </div>
       @let about = item.details?.about ?? [];
@@ -222,9 +232,6 @@
     }
   </ng-template>
   @if (item) {
-    @if (sender.hasValue() && sender.value()?.name) {
-      <p>{{ sender.value()?.name }} shared this with you</p>
-    }
     <og-share-sheet
       [(open)]="sharing"
       [url]="address()"

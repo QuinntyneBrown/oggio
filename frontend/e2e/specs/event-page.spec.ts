@@ -44,6 +44,9 @@ test.describe('a visitor', () => {
       '/',
     );
     // At a glance.
+    await expect(event.title).toHaveCSS('font-size', '40px');
+    await expect(event.section('About').getByRole('heading')).toHaveCSS('font-size', '24px');
+    await expect(event.shared).toHaveCount(0);
     await expect(event.kicker).toHaveText('Stories · Rockcliffe Park');
     await expect(event.summary).toHaveText(fullEvent.details.summary);
     expect(await event.factRows()).toEqual([
@@ -337,6 +340,24 @@ test.describe('a visitor', () => {
   }
 });
 
+test('a link from a share email says who sent it, above the photo (L2-296 criterion 6)', async ({
+  event,
+  page,
+}) => {
+  await event.serve(fullEvent);
+  await event.serveSender('Maya');
+  await page.goto(event.path + '?from=signed');
+  await expect(event.shared).toContainText('Maya shared this with you');
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const line = (await event.shared.boundingBox())!;
+    const cover = (await event.cover.boundingBox())!;
+    expect(line.x).toBe(cover.x);
+    expect(line.y + line.height).toBeLessThan(cover.y);
+  }
+  expect(await event.accessibilityIssues()).toEqual([]);
+});
+
 test.describe('a household that finished setup', () => {
   test.use({ complete: true });
   const fit = { reason: 'Ada loves animals, a 6-minute drive away.', minutes: 6, mode: 'car' };
@@ -347,8 +368,10 @@ test.describe('a household that finished setup', () => {
   }) => {
     await event.serve(fullEvent);
     await event.serveFit(fit);
-    await event.visit();
+    await event.serveSender('Maya');
+    await page.goto(event.path + '?from=signed');
     await expect(event.title).toHaveText('Animal tales storytime');
+    await expect(event.shared).toHaveCount(0);
     await expect(event.nav.tab('Today')).toHaveAttribute('aria-current', 'page');
     await expect(event.wordmark).toHaveCount(0);
     await expect(event.signIn).toHaveCount(0);
@@ -356,6 +379,8 @@ test.describe('a household that finished setup', () => {
     const panel = event.panel('Why it fits your family');
     await expect(panel).toContainText(fit.reason);
     await expect(panel).toContainText('6 min drive from home');
+    // Back is not the browser's blue.
+    await expect(event.back).not.toHaveCSS('color', 'rgb(0, 0, 238)');
     // The bar sits above the tab bar.
     const bar = (await event.bar.boundingBox())!;
     expect(Math.round(bar.y + bar.height)).toBe(Math.round((await event.tabBar()).top));

@@ -7,6 +7,7 @@ export class EventPage extends AppScreen {
   readonly path = '/e/' + eventSlug;
   readonly kicker = this.page.locator('.event-kicker');
   readonly summary = this.page.locator('.event-summary');
+  readonly shared = this.main.locator('.event-shared');
   readonly facts = this.main.locator('dl');
   readonly banner = this.main.getByRole('status').filter({ hasText: /\S/ });
   readonly gallery = this.page.locator('.photo-gallery');
@@ -51,6 +52,12 @@ export class EventPage extends AppScreen {
       typeof answer === 'number'
         ? route.fulfill({ status: answer })
         : route.fulfill({ json: answer }),
+    );
+  }
+  /** Answer who shared the link (L2-289). */
+  serveSender(name: string) {
+    return this.page.route('**/api/event-pages/*/sender?token=*', (route) =>
+      route.fulfill({ json: { name } }),
     );
   }
   visit(slug = eventSlug) {

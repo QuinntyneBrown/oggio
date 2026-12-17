@@ -1,4 +1,6 @@
 a:not(.btn) {
+  // Set --link-font where a link is not the size of the text around it.
+  font: var(--link-font, inherit);
   color: var(--color-fg-link);
   text-decoration: underline;
   text-underline-offset: 0.15em;
