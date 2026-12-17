@@ -654,7 +654,7 @@ def register_admin(k):
         menu = ""
         if published:
             menu += button(i("pause") + "Unpublish", modal("unpublish-collection"), "adm-option")
-        elif status == "Scheduled":
+        if status == "Scheduled" or state == "changes-scheduled":
             menu += button(i("x") + "Cancel schedule", notice("collection-notice", "unscheduled"), "adm-option")
         menu += button(i("trash") + "Delete collection", modal("delete-collection"), "adm-option")
         actions = (f'<div class="adm-headtools">{button(i("link") + "Copy link", notice("collection-notice", "copied"), "btn")}{view}'
@@ -705,12 +705,18 @@ def register_admin(k):
         elif state == "unpublished":
             bar = (f'<footer class="adm-pending adm-pending--wrap" aria-label="Unpublished changes"><p><span><b>Unpublished changes</b> · the live page won’t change until you publish</span></p><div>'
                    f'{publish}</div></footer>')
+        elif status == "Scheduled":
+            bar = (f'<footer class="adm-pending adm-pending--wrap" aria-label="Scheduled"><p><span><b>Scheduled</b> · it goes live {live or "Mon 15 Jun, 07:00"}</span></p><div>'
+                   f'{button("Publish", modal("publish-collection", "schedule"), "btn btn--primary")}</div></footer>')
+        elif state == "changes-scheduled":
+            bar = (f'<footer class="adm-pending adm-pending--wrap" aria-label="Scheduled"><p><span><b>Scheduled</b> · your changes go live Mon 15 Jun, 07:00</span></p><div>'
+                   f'{publish}</div></footer>')
         elif status == "Draft":
             bar = (f'<footer class="adm-pending adm-pending--wrap" aria-label="Draft"><p><span><b>Draft</b> · it stays a draft until you publish</span></p><div>'
                    f'{button("Publish", modal("publish-collection") if key != "canada" else path("collection", "invalid"), "btn btn--primary")}</div></footer>')
         return k.shell("collections", back + head + tabs + f'<div class="adm-editor adm-editor--collection">{form}{side}</div>', footer=bar)
 
-    edit_states = ("default", "sections", "text-section", "featured-ended", "signup-section", "menu", "events", "rule-error", "email", "emails-off", "unsaved", "unpublished", "stale", "scheduled",
+    edit_states = ("default", "sections", "text-section", "featured-ended", "signup-section", "menu", "events", "rule-error", "email", "emails-off", "unsaved", "unpublished", "changes-scheduled", "stale", "scheduled",
                    "hand-picked", "email-unavailable", "new", "empty", "invalid", "rainy", "free", "dinosaurs", "loading", "error", "missing")
     k.group("collection", "Collection", "L2-114 L2-326 L2-327 L2-328 L2-329 L2-330 L2-337 L2-339 L2-340 L2-341 L2-343",
             {st: editor(st) for st in edit_states}, route="/collections/:id")
@@ -752,7 +758,7 @@ def register_admin(k):
         lead = f'The page goes live at <b class="adm-code">oggio.ca/c/{slug}</b> with {c["count"]} events.'
         if changes:
             lead += f' {c["subs"]} subscribers get the next update as normal.'
-        body = radios("when", "When", [("Now", "", busy), ("At a date and time", "Toronto time", busy)], "At a date and time" if later else "Now")
+        body = radios("when", "When", [("Now", "", busy), ("At a date and time", "Toronto time", busy)], "At a date and time" if later else "Now", "")
         if later:
             body += ('<div class="adm-fields2">' + field("publish-date", "Date", "2026-06-13" if bad else "2026-06-15", typ="date")
                      + field("publish-time", "Time", "08:42" if bad else "07:00", typ="time",

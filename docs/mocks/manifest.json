@@ -1860,6 +1860,7 @@
         "emails-off",
         "unsaved",
         "unpublished",
+        "changes-scheduled",
         "stale",
         "scheduled",
         "hand-picked",
