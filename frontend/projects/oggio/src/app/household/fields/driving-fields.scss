@@ -96,7 +96,7 @@ input[type='range'] {
   width: 100%;
   margin: 0;
   height: var(--target-comfortable);
-  accent-color: var(--color-fg-accent);
+  accent-color: var(--color-brand-accent);
   cursor: pointer;
 }
 .ticks {
@@ -168,14 +168,14 @@ strong {
   }
 }
 .dot {
-  fill: var(--color-brand-sun);
+  fill: var(--color-illo-reach-edge);
 }
 .ring {
   stroke: var(--color-border-strong);
 }
 .reach {
-  fill: var(--color-accent-subtle);
-  stroke: var(--color-brand-sun);
+  fill: var(--color-illo-reach);
+  stroke: var(--color-illo-reach-edge);
   stroke-width: 1.5;
 }
 @media (prefers-reduced-motion: no-preference) {

@@ -5,7 +5,7 @@
   --tabs-height: calc(4rem + env(safe-area-inset-bottom));
   // The phone's top bar stays in view, so content that sticks or scrolls into view clears it.
   --header-height: 4.3rem;
-  --admin-accent: light-dark(var(--sun-deep), var(--blush));
+  --admin-accent: var(--color-fg-accent);
   --admin-line: 1px solid var(--line);
   --toast-bottom: calc(var(--tabs-height) + 1rem);
 }

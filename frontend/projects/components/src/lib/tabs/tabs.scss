@@ -41,7 +41,7 @@
   color: var(--color-fg-default);
 }
 .tab[aria-selected='true'] {
-  color: var(--color-fg-accent);
+  color: var(--color-fg-default);
 }
 .tab[aria-selected='true']::after {
   background: var(--color-accent);
