@@ -350,6 +350,11 @@ test.describe('a collection with nothing to draw', () => {
     await expect(collections.main).toHaveAttribute('aria-busy', 'true');
     await expect(page.locator('og-collection-carousel')).toHaveCount(2);
     expect(await collections.accessibilityIssues()).toEqual([]);
+    // Acceptance Test. Traces to: L2-085 criterion 1
+    await page.setViewportSize({ width: 320, height: 780 });
+    const enlarged = await page.addStyleTag({ content: ':root { font-size: 200% }' });
+    await expect.poll(() => collections.sidewaysScroll()).toBe(0);
+    await enlarged.evaluate((style) => (style as Element).remove());
     release();
     await expect(collections.title).toHaveText('Couldn’t load this collection');
     expect(await collections.accessibilityIssues()).toEqual([]);

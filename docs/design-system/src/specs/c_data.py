@@ -737,7 +737,7 @@ SKELETON = {
     ],
     "sizes": {"na": "Each shape is sized to the content it replaces."},
     "states": states_na("It is a placeholder with one state: loading."),
-    "responsive": ["Blocks fill their column, so they follow the real layout.", "The Today mock shows its second column only from 768px, as the content does."],
+    "responsive": ["Blocks fill their column, so they follow the real layout. A block with a set width is never wider than its column, also with enlarged text.", "The Today mock shows its second column only from 768px, as the content does."],
     "theming": "A sweep between <code>--color-bg-subtle</code> and <code>--color-bg-subtle-hover</code>.",
     "a11y": {
         "role": "Shapes are <code>aria-hidden</code> beside a status caption. Keep the caption out of any <code>aria-busy</code> element, which would hold it back.", "keys": [], "focus": "Not focusable.",

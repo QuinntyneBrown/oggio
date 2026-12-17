@@ -164,6 +164,8 @@ test('closed children leave the tab order, each open form has one summary', asyn
   await setup.personName.fill('Jo');
   await expectHeard(setup, ['status: Added so far: Ada, 5 · Jo']);
   await setup.years.fill('21');
+  // "+" must be off before Tab, or focus lands on it and is lost as it turns off.
+  await expect(setup.older).toBeDisabled();
   await setup.tab();
   const message = 'Enter an age from 0 to 17.';
   await expect(setup.years).toHaveAttribute('aria-invalid', 'true');
