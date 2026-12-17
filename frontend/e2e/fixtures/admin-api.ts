@@ -218,6 +218,9 @@ export class AdminServer {
     return release;
   }
 
+  private ready(ids: string[]) {
+    return this.collections.rows.some((row) => ids.includes(row.id) && row.status !== 'draft');
+  }
   private carouselList() {
     return {
       version: this.listVersion,
@@ -227,7 +230,13 @@ export class AdminServer {
         status,
         eventCount: draft.eventIds.length,
         toReview: this.drafts.find((item) => item.id === id)!.waiting.length,
-        issue: draft.kind === 'editorial' && draft.eventIds.length < 3 ? 'Needs 3 events' : null,
+        collections: draft.collections?.length,
+        issue:
+          draft.kind === 'editorial' && draft.eventIds.length < 3
+            ? 'Needs 3 events'
+            : draft.kind === 'collections' && !this.ready(draft.collections!)
+              ? 'Needs a collection'
+              : null,
       })),
     };
   }
@@ -449,6 +458,22 @@ export class AdminServer {
     if (acted) return acted;
     const draft: CarouselDraft = request.postDataJSON();
     const chosen = draft.eventIds.map((key) => pick(events.find((e) => e.id === key)!));
+    if (id === 'preview' && draft.kind === 'collections') {
+      // Each chosen collection gives every event in turn. How they combine is the server's own work.
+      const names = this.collections.rows
+        .filter((row) => draft.collections!.includes(row.id))
+        .map((row) => row.name);
+      const shown = names.length ? events.slice(0, draft.limit).map(pick) : [];
+      return json({
+        title: draft.title,
+        note: draft.note,
+        coverage: names.length
+          ? 'Fictional Toronto household · ages 5 and 8 · 30 min drive.'
+          : 'Choose a collection to see the carousel.',
+        events: shown,
+        from: Object.fromEntries(shown.map((event, n) => [event.id, names[n % names.length]])),
+      });
+    }
     if (id === 'preview')
       return json({
         title: draft.title,
@@ -570,7 +595,8 @@ export class AdminServer {
     if (method !== 'GET' && request.headers()['x-oggio-admin'] !== '1')
       return this.unexpected(route);
     if (resource === 'carousels') return this.carousels(route, id, action, imageId);
-    if (resource === 'collections') return this.collections.answer(route, id, action, this.session.me.name);
+    if (resource === 'collections')
+      return this.collections.answer(route, id, action, this.session.me.name);
     if (resource === 'jobs' && id === 'imports' && method !== 'GET')
       return this.upload(route, path);
     if (resource === 'jobs' && id === 'imports' && method === 'GET') {

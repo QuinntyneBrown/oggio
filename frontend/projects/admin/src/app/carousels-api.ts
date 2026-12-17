@@ -6,6 +6,7 @@ export const kinds: Record<string, string> = {
   editorial: 'Hand-picked',
   automatic: 'Automatic',
   personal: 'Personal',
+  collections: 'From collections',
 };
 export const rules: Record<string, string> = {
   thisMorning: 'This morning',
@@ -27,7 +28,7 @@ export const signals: Record<string, string> = {
 };
 
 export interface CarouselDraft {
-  kind: 'editorial' | 'automatic' | 'personal';
+  kind: 'editorial' | 'automatic' | 'personal' | 'collections';
   size: 'standard' | 'wide';
   title: string;
   note: string;
@@ -39,6 +40,11 @@ export interface CarouselDraft {
   version: number;
   /** How the model tops up a hand-picked carousel. Null for the other kinds. */
   topUp: TopUp | null;
+  /** The collections that fill it, in order. Only that kind has these three (L2-331). */
+  collections?: string[];
+  combine?: 'mix' | 'sequence';
+  /** The most events to show. */
+  limit?: number;
 }
 
 export type TopUp = 'off' | 'approve' | 'automatic';
@@ -56,6 +62,8 @@ export interface CarouselRow extends Pick<
   status: 'draft' | 'live' | 'paused';
   sample?: SampleCheck;
   eventCount: number;
+  /** How many collections fill it, for that kind only. */
+  collections?: number | null;
   issue: string | null;
   toReview: number;
 }
@@ -120,6 +128,8 @@ export interface CarouselPreview {
   note: string;
   coverage: string;
   events: PickedEvent[];
+  /** The collection each event came from, by event ID. */
+  from?: Record<string, string> | null;
 }
 
 /** A draft carousel the AI proposed. It reaches families only once an admin saves and publishes it. */
@@ -142,6 +152,10 @@ export interface SuggestionList {
   /** The events a request for suggestions reads. */
   upcoming: number;
 }
+
+/** "From 2 collections" */
+export const fromCollections = (count: number) =>
+  `From ${count} ${count === 1 ? 'collection' : 'collections'}`;
 
 const root = '/api/admin/carousels';
 const suggestions = root + '/suggestions';

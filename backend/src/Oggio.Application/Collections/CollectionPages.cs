@@ -33,6 +33,9 @@ public sealed record CollectionBlock(string Kind)
 public sealed record CollectionView(string Slug, string Name, string Tagline, string[] Intro, int Count, string UpdatedOn,
     CollectionHero? Hero, CollectionShare? Share, CollectionBlock[] Sections);
 
+/// <summary>A published collection's name and the events it shows, in order.</summary>
+public sealed record CollectionLineup(string Name, string[] EventIds);
+
 /// <summary>One collection's public answer, ready to send.</summary>
 public sealed record CollectionFile(CollectionView View, byte[] Bytes, string Tag);
 
@@ -67,6 +70,7 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
     private sealed record Saved(Guid Revision, CollectionBook Book)
     {
         public ConcurrentDictionary<Guid, (CollectionFile File, DateTimeOffset BuiltAt)> Files { get; } = new();
+        public ConcurrentDictionary<Guid, (CollectionLineup List, DateTimeOffset BuiltAt)> Lists { get; } = new();
     }
     private volatile Saved? saved;
 
@@ -83,6 +87,29 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
             await events.Read(sources.Events, token), token);
         now.Files[id] = (file, clock.GetUtcNow());
         return new(file, null);
+    }
+
+    /// <summary>
+    /// The events of those of these collections that are published, for a carousel on Today (L2-331). They keep the order
+    /// asked for, and like a page they are reused for a minute.
+    /// </summary>
+    public async Task<CollectionLineup[]> Events(IEnumerable<Guid> ids, CollectionSources sources, CancellationToken token)
+    {
+        if (await Read(sources.Store, token) is not { } now) return [];
+        CollectionEvents.Open? open = null;
+        var lists = new List<CollectionLineup>();
+        foreach (var id in ids)
+        {
+            if (Live(now.Book, id) is not { } found) continue;
+            if (!now.Lists.TryGetValue(id, out var ready) || clock.GetUtcNow() - ready.BuiltAt >= AnswerFor)
+            {
+                open ??= await events.Read(sources.Events, token);
+                var match = await open.Of(found.Live!.Events, token);
+                now.Lists[id] = ready = (new(found.Live.Name, [.. match.Events.Select(entry => entry.Id)]), clock.GetUtcNow());
+            }
+            lists.Add(ready.List);
+        }
+        return [.. lists];
     }
 
     /// <summary>

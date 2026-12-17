@@ -13,6 +13,7 @@ const draft = {
   showUntil: '',
   rule: '',
   signal: '',
+  collections: [],
 };
 
 describe('carousel draft', () => {
@@ -26,6 +27,15 @@ describe('carousel draft', () => {
         showUntil: '2026-12-15',
       }),
     ).toEqual({});
+  });
+
+  it('needs a collection only when collections fill it', () => {
+    expect(validateCarousel(draft)).toEqual({});
+    const filled = { ...draft, kind: 'collections' };
+    expect(validateCarousel(filled)).toEqual({
+      collections: 'Choose 1 to 5 published or scheduled collections.',
+    });
+    expect(validateCarousel({ ...filled, collections: ['c1'] })).toEqual({});
   });
 
   it('reports all the fields that need correcting', () => {

@@ -1239,11 +1239,11 @@
 /* == component: source-panel == the collections a carousel takes its events from, how they combine and the order families see (L2-331) */
 .adm-source { display: grid; gap: var(--space-2); }
 .adm .adm-source__list { margin: 0; border-top: var(--admin-line); }
-.adm-source__row { display: flex; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-1) 0; border-bottom: var(--admin-line); }
+.adm-source__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); padding: var(--space-1) 0; border-bottom: var(--admin-line); }
 .adm-source__pick { display: grid; flex: none; place-items: center; width: var(--target-comfortable); height: var(--target-comfortable); cursor: pointer; }
 .adm-source__pick input { width: var(--space-5); height: var(--space-5); margin: 0; accent-color: var(--color-brand-accent); cursor: inherit; }
 .adm-source__row .adm-thumb { width: var(--space-16); height: var(--space-10); }
-.adm-source__row .adm-summary { flex: 1; }
+.adm-source__row .adm-summary { flex: 1 1 calc(var(--space-24) + var(--space-4)); }
 .adm-source__row .adm-summary a { font-weight: var(--font-weight-semibold); }
 .adm-source__row--off .adm-thumb { opacity: .5; }
 .adm-source__row--off .adm-source__pick { cursor: not-allowed; }

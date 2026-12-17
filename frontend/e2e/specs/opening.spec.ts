@@ -8,18 +8,15 @@ import { WelcomePage } from '../pages/welcome';
 
 const wordmark = (page: Page) => page.getByRole('img', { name: 'Oggio', exact: true });
 
-/** Hold the first read of the household until the returned function is called. */
+/** Hold each read of the household until the returned function is called. */
 async function holdHousehold(page: Page) {
   let release!: () => void;
   const answered = new Promise<void>((resolve) => (release = resolve));
-  await page.route(
-    '**/api/household',
-    async (route) => {
-      await answered;
-      await route.fallback();
-    },
-    { times: 1 },
-  );
+  // Every read, because one from before the reload can still be on its way.
+  await page.route('**/api/household', async (route) => {
+    await answered;
+    await route.fallback().catch(() => undefined);
+  });
   return release;
 }
 
