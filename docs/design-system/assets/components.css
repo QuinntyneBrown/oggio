@@ -461,7 +461,7 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 .onboard__steps li[aria-current="step"] { color: var(--color-fg-default); font-weight: var(--font-weight-semibold); }
 .onboard__steps li[aria-current="step"] .onboard__num { background: var(--color-brand-accent); border-color: var(--color-brand-accent); color: var(--color-fg-on-brand-accent); }
 .onboard__progress { flex: 1; height: var(--size-progress); overflow: hidden; border-radius: var(--radius-full); background: var(--color-border-default); }
-.onboard__progress > span { display: block; height: 100%; width: max(6%, var(--value, 0%)); border-radius: inherit; background: var(--color-brand-sun); transition: width var(--duration-deliberate) var(--ease-standard); }
+.onboard__progress > span { display: block; height: 100%; width: max(6%, var(--value, 0%)); border-radius: inherit; background: var(--color-brand-accent); transition: width var(--duration-deliberate) var(--ease-standard); }
 .onboard__count { flex: none; min-width: var(--target-comfortable); text-align: right; font: var(--text-label); color: var(--color-fg-muted); }
 @media (min-width: 48rem) { .onboard__count { min-width: 0; } }
 @media (min-width: 62rem) { .onboard__progress, .onboard__count { display: none; } }

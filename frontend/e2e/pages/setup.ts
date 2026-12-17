@@ -377,6 +377,9 @@ export class SetupPage extends Screen {
   get progress() {
     return this.page.getByRole('progressbar');
   }
+  get progressFill() {
+    return this.progress.locator('span');
+  }
   /** The sections of setup listed beside or above the question. */
   get sections() {
     return this.page.getByRole('listitem');

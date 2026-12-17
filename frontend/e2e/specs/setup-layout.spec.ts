@@ -148,6 +148,20 @@ for (const group of groups)
     }
   });
 
+// The light violet of the dark theme stands out from the navy track. The light theme's does not.
+for (const [colorScheme, violet] of [
+  ['light', 'rgb(126, 46, 233)'],
+  ['dark', 'rgb(220, 183, 255)'],
+] as const)
+  test(
+    'progress is drawn in the accent of the ' + colorScheme + ' theme',
+    async ({ page, setup }) => {
+      await page.emulateMedia({ colorScheme });
+      await restoreGroup(setup, 'partner');
+      await expect(setup.progressFill).toHaveCSS('background-color', violet);
+    },
+  );
+
 test('Skip precedes Continue in the tab order on both layouts', async ({ page, setup }) => {
   await restoreGroup(setup, 'faith');
   for (const width of [360, 768, 1280]) {

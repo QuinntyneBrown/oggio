@@ -34,7 +34,7 @@
   --palette-ink-subtle: #5a6488; /* metadata (5.4:1 on cream) */
   --palette-ink-edge: #7880a3;   /* control edges (3.6:1 on cream) */
   --palette-ink-faint: #9aa0bb;  /* decorative only */
-  --palette-sun: #7e2ee9;        /* brand dot, progress, current step */
+  --palette-sun: #7e2ee9;        /* brand dot; in light also progress and the current step */
   --palette-sun-deep: #6620c9;   /* deep violet (7.5:1 on cream) */
   --palette-sun-text: #6a20cf;   /* accent text and focus ring (7.2:1 cream, 6.3:1 sun-wash) */
   --palette-sun-wash: #efe3ff;
@@ -164,7 +164,7 @@
   --color-fg-on-accent: var(--palette-cream);
   --color-fg-accent: var(--palette-sun-text);        /* "More…", slider, accent text */
 
-  --color-brand-sun: var(--palette-sun);             /* decorative: the dot, progress, current step */
+  --color-brand-sun: var(--palette-sun);             /* decorative: the dot in the logo */
   --color-brand-ring: var(--palette-ink);            /* the ring of the mark */
   --color-fg-on-brand: var(--palette-white);         /* text on violet (6.1:1) */
   --color-brand-accent: var(--palette-sun);          /* violet accent CTA button (Find events) */
