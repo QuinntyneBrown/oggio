@@ -64,7 +64,8 @@ export type IconName =
   | 'message'
   | 'layers'
   | 'link'
-  | 'external-link';
+  | 'external-link'
+  | 'eye';
 @Component({
   styleUrl: './icon.scss',
   selector: 'og-icon',

@@ -1,0 +1,67 @@
+import { AdminPage } from './admin';
+
+/** The editor of one collection, at `/collections/:id`. */
+export class AdminCollectionPage extends AdminPage {
+  readonly facts = this.main.locator('.page-heading p');
+  readonly details = this.page.getByRole('region', { name: 'Details' });
+  readonly name = this.details.getByRole('textbox', { name: 'Name' });
+  readonly tagline = this.details.getByRole('textbox', { name: 'Tagline' });
+  readonly intro = this.details.getByRole('textbox', { name: 'Introduction' });
+  readonly slug = this.details.getByRole('textbox', { name: 'Link' });
+  readonly history = this.page.getByRole('region', { name: 'History' }).getByRole('listitem');
+  readonly bar = this.page.getByRole('region', { name: 'Unsaved changes' });
+  readonly save = this.bar.getByRole('button', { name: 'Save draft' });
+  readonly saving = this.bar.getByRole('button', { name: 'Saving…' });
+  readonly stale = this.main.getByRole('status').filter({ hasText: 'changed this collection' });
+  readonly leaving = this.page.getByRole('alertdialog', { name: 'Discard your changes?' });
+
+  openAt(id = '00000000-0000-4000-8000-000000000001') {
+    return this.open('/collections/' + id);
+  }
+  write(field: 'name' | 'tagline' | 'intro' | 'slug', words: string) {
+    return this[field].fill(words);
+  }
+  submit() {
+    return this.save.click();
+  }
+  discard() {
+    return this.bar.getByRole('button', { name: 'Discard' }).click();
+  }
+  act(action: string) {
+    return this.button(action).click();
+  }
+  goBackToList() {
+    return this.link('Collections').first().click();
+  }
+  answer(choice: string) {
+    return this.leaving.getByRole('button', { name: choice }).click();
+  }
+  /** Types at the caret, as a person does, so a letter the field refuses never reaches it. */
+  async typeInSlug(words: string, at: number) {
+    await this.slug.evaluate((box: HTMLInputElement, place) => {
+      box.focus();
+      box.setSelectionRange(place, place);
+    }, at);
+    await this.page.keyboard.type(words);
+  }
+  caret() {
+    return this.slug.evaluate((box: HTMLInputElement) => box.selectionStart);
+  }
+  /** Whether the bar covers the field that has focus. */
+  async covered() {
+    const [bar, field] = await Promise.all([
+      this.bar.boundingBox(),
+      this.page.locator(':focus').boundingBox(),
+    ]);
+    return field!.y + field!.height > bar!.y;
+  }
+  smallTargets() {
+    return this.main
+      .locator('a, button, input, textarea')
+      .evaluateAll((controls) =>
+        controls
+          .filter((item) => item.checkVisibility() && item.getBoundingClientRect().height < 43.9)
+          .map((item) => item.textContent?.trim() || item.getAttribute('aria-label')),
+      );
+  }
+}

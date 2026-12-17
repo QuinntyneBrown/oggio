@@ -74,7 +74,8 @@ public sealed partial class CollectionPages(EventPages events, TimeProvider cloc
     {
         if (!Address().IsMatch(slug) || await Read(sources.Store, token) is not { } now) return CollectionAnswer.None;
         if (now.Book.Slugs.GetValueOrDefault(slug) is not { } id || Live(now.Book, id) is not { } found) return CollectionAnswer.None;
-        if (found.Live!.Slug != slug) return new(null, found.Live.Slug);
+        // A redirect from an address nobody has published would be remembered, and loop once it is published.
+        if (found.Live!.Slug != slug) return slug == found.UnpublishedSlug ? CollectionAnswer.None : new(null, found.Live.Slug);
         if (now.Files.TryGetValue(id, out var ready) && clock.GetUtcNow() - ready.BuiltAt < AnswerFor) return new(ready.File, null);
         var file = await Build(found, now.Book, sources, token);
         now.Files[id] = (file, clock.GetUtcNow());

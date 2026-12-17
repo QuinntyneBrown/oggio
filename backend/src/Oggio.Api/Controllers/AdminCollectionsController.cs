@@ -10,7 +10,22 @@ public sealed class AdminCollectionsController(AdminCollections collections) : C
     public Task<CollectionList> List(CancellationToken token) => collections.List(token);
 
     [HttpGet("{id:guid}")]
-    public Task<CollectionRow> Read(Guid id, CancellationToken token) => collections.Read(id, token);
+    public Task<CollectionDetail> Read(Guid id, CancellationToken token) => collections.Read(id, token);
+
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<CollectionDetail>> Save(Guid id, CollectionDetails details, CancellationToken token)
+    {
+        try { return await collections.Save(id, details, token); }
+        catch (CollectionFieldException broken)
+        {
+            return Problem(statusCode: 400, detail: broken.Message, extensions: new Dictionary<string, object?> { ["field"] = broken.Field });
+        }
+        catch (StaleCollectionException stale)
+        {
+            return Problem(statusCode: 409, detail: stale.Message,
+                extensions: new Dictionary<string, object?> { ["actor"] = stale.Last.Actor, ["at"] = stale.Last.At });
+        }
+    }
 
     [HttpPost]
     public async Task<ActionResult<CollectionRow>> Create(NewCollection request, CancellationToken token)

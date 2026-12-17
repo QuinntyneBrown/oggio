@@ -24,10 +24,24 @@ export class TextField extends Control implements FormValueControl<string> {
   readonly width = input<'full' | 'age'>('full');
   /** A leading icon, such as `search`, drawn inside the field. */
   readonly icon = input<IconName | null>(null);
+  /** Fixed words joined to the start of the box, such as the start of an address. */
+  readonly prefix = input('');
+  /** Removes what the field cannot hold as it is typed, keeping the caret beside the last letter kept. */
+  readonly clean = input<(words: string) => string>((words) => words);
   /** Extra ids for `aria-describedby`, added to the form field's help and error. */
   readonly describedBy = input('');
   readonly spellcheck = input<boolean | null>(null);
   protected readonly describedByIds = computed(
     () => [this.description(), this.describedBy()].filter(Boolean).join(' ') || null,
   );
+  protected typed(box: HTMLInputElement) {
+    const clean = this.clean();
+    const words = clean(box.value);
+    if (words !== box.value) {
+      const caret = clean(box.value.slice(0, box.selectionStart ?? undefined)).length;
+      box.value = words;
+      box.setSelectionRange(caret, caret);
+    }
+    this.value.set(words);
+  }
 }

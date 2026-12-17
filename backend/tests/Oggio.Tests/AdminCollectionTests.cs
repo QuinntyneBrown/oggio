@@ -70,10 +70,12 @@ public sealed class AdminCollectionTests : IAsyncLifetime
         return book;
     }
 
-    private static async Task Refused(HttpResponseMessage response, HttpStatusCode status, string detail)
+    private static async Task<JsonElement> Refused(HttpResponseMessage response, HttpStatusCode status, string detail)
     {
         Assert.Equal(status, response.StatusCode);
-        Assert.Equal(detail, (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("detail").GetString());
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(detail, problem.GetProperty("detail").GetString());
+        return problem;
     }
 
     [Fact]
@@ -105,7 +107,7 @@ public sealed class AdminCollectionTests : IAsyncLifetime
         Assert.Equal(("signup", "Get updates", "We’ll email you when new events are added."),
             (stored.Draft.Sections[1].Kind, stored.Draft.Sections[1].Heading, stored.Draft.Sections[1].Text));
         Assert.Equal(2, stored.Draft.Sections.Length);
-        Assert.Equal(("Created", "Test Editor"), (Assert.Single(stored.History).Summary, stored.History[0].Actor));
+        Assert.Equal(("created it", "Test Editor"), (Assert.Single(stored.History).Summary, stored.History[0].Actor));
         // Only an admin sees a draft.
         Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync("https://oggio.ca/api/collections/ete-a-la-plage-more")).StatusCode);
     }
@@ -115,8 +117,9 @@ public sealed class AdminCollectionTests : IAsyncLifetime
     {
         var made = await Created("Rainy Day Rescues");
         var opened = await admin.GetFromJsonAsync<JsonElement>(Path + "/" + made.GetProperty("id").GetGuid());
-        Assert.Equal("Rainy Day Rescues", opened.GetProperty("name").GetString());
-        Assert.Equal("rainy-day-rescues", opened.GetProperty("slug").GetString());
+        Assert.Equal("Rainy Day Rescues", opened.GetProperty("row").GetProperty("name").GetString());
+        Assert.Equal(("Rainy Day Rescues", "", "", "rainy-day-rescues"), Draft(opened));
+        Assert.Equal(["Test Editor created it"], History(opened));
         Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync(Path + "/" + Guid.NewGuid())).StatusCode);
     }
 
@@ -203,6 +206,122 @@ public sealed class AdminCollectionTests : IAsyncLifetime
         Assert.Equal(1, await Count());
         site.Clock.Advance(TimeSpan.FromHours(1));
         Assert.Equal(0, await Count());
+    }
+
+    private static (string?, string?, string?, string?) Draft(JsonElement detail)
+    {
+        var draft = detail.GetProperty("draft");
+        return (draft.GetProperty("name").GetString(), draft.GetProperty("tagline").GetString(),
+            draft.GetProperty("intro").GetString(), draft.GetProperty("slug").GetString());
+    }
+
+    private static string[] History(JsonElement detail) =>
+        [.. detail.GetProperty("history").EnumerateArray().Select(x => $"{x.GetProperty("actor").GetString()} {x.GetProperty("summary").GetString()}")];
+
+    private Task<HttpResponseMessage> Save(Guid id, int version, string name, string tagline, string intro, string slug) =>
+        admin.PutAsJsonAsync($"{Path}/{id}", new { version, name, tagline, intro, slug });
+
+    private static async Task<JsonElement> Saved(HttpResponseMessage response)
+    {
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await response.Content.ReadFromJsonAsync<JsonElement>();
+    }
+
+    [Fact]
+    public async Task SavingKeepsTheDetailsAndSaysWhatChangedNewestFirst()
+    {
+        var id = (await Created("Summer")).GetProperty("id").GetGuid();
+        var first = await admin.GetFromJsonAsync<JsonElement>($"{Path}/{id}");
+        site.Clock.Advance(TimeSpan.FromMinutes(3));
+        var saved = await Saved(await Save(id, first.GetProperty("version").GetInt32(), "  Summer by the Water ", " Beaches ",
+            " One.\r\n\r\nTwo. ", "summer"));
+
+        Assert.Equal(("Summer by the Water", "Beaches", "One.\n\nTwo.", "summer"), Draft(saved));
+        Assert.Equal(first.GetProperty("version").GetInt32() + 1, saved.GetProperty("version").GetInt32());
+        Assert.Equal(["Test Editor changed the name, tagline and introduction", "Test Editor created it"], History(saved));
+        Assert.Equal(site.Clock.GetUtcNow(), saved.GetProperty("row").GetProperty("editedAt").GetDateTimeOffset());
+        // The sections the team has made are not touched.
+        Assert.Equal(2, (await Book()).Collections[0].Draft.Sections.Length);
+
+        // Nothing changed, so nothing is recorded.
+        var again = await Saved(await Save(id, saved.GetProperty("version").GetInt32(), "Summer by the Water", "Beaches", "One.\n\nTwo.", "summer"));
+        Assert.Equal((2, saved.GetProperty("version").GetInt32()), (History(again).Length, again.GetProperty("version").GetInt32()));
+    }
+
+    [Theory]
+    [InlineData(" ", "", "", "summer", "name", "Enter a name.")]
+    [InlineData("A name that goes on for much longer than sixty characters will", "", "", "summer", "name", "Use up to 60 characters.")]
+    [InlineData("Summer", "101", "", "summer", "tagline", "Use up to 100 characters.")]
+    [InlineData("Summer", "", "601", "summer", "intro", "Use up to 600 characters.")]
+    [InlineData("Summer", "", "", "ab", "slug", "Use 3 to 60 characters.")]
+    [InlineData("Summer", "", "", "-summer", "slug", "Start and end with a letter or number.")]
+    [InlineData("Summer", "", "", "summer-", "slug", "Start and end with a letter or number.")]
+    [InlineData("Summer", "", "", "Été", "slug", "Use only a to z, 0 to 9 and hyphens.")]
+    [InlineData("Summer", "", "", "summer\n", "slug", "Use only a to z, 0 to 9 and hyphens.")]
+    [InlineData("Summer", "", "", "little-ones", "slug", "That link is taken. Choose another.")]
+    public async Task ADetailThatBreaksARuleIsRefusedByName(string name, string tagline, string intro, string slug, string field, string detail)
+    {
+        static string Text(string value) => int.TryParse(value, out var length) ? new('a', length) : value;
+        await Created("Little Ones");
+        var id = (await Created("Summer")).GetProperty("id").GetGuid();
+        var problem = await Refused(await Save(id, 1, name, Text(tagline), Text(intro), slug), HttpStatusCode.BadRequest, detail);
+        Assert.Equal(field, problem.GetProperty("field").GetString());
+        Assert.Single((await Book()).Collections.Single(item => item.Id == id).History);
+    }
+
+    [Fact]
+    public async Task AChangeMadeAfterSomeoneElsesIsRefusedWithTheirNameAndTime()
+    {
+        var id = (await Created("Summer")).GetProperty("id").GetGuid();
+        var when = site.Clock.GetUtcNow();
+        await Saved(await Save(id, 1, "Summer", "First", "", "summer"));
+        site.Clock.Advance(TimeSpan.FromMinutes(2));
+
+        var problem = await Refused(await Save(id, 1, "Summer", "Second", "", "summer"), HttpStatusCode.Conflict,
+            "Test Editor changed this collection.");
+        Assert.Equal(("Test Editor", when), (problem.GetProperty("actor").GetString(), problem.GetProperty("at").GetDateTimeOffset()));
+        Assert.Equal("First", (await Book()).Collections[0].Draft.Tagline);
+    }
+
+    [Fact]
+    public async Task ADraftLetsGoOfAnAddressButAPublishedOneIsKeptForGood()
+    {
+        var id = (await Created("Summer")).GetProperty("id").GetGuid();
+        await Saved(await Save(id, 1, "Summer", "", "", "summer-days"));
+        // Nobody was ever sent to the first address, so another collection may have it.
+        await Created("Summer ");
+        await Refused(await Create("Summer days"), HttpStatusCode.Conflict, "oggio.ca/c/summer-days is taken. Choose another name.");
+
+        await Book(book => book.Collections[0] = book.Collections[0] with
+        {
+            Live = book.Collections[0].Draft with { Hero = new("photo", "Children on a beach", "middle") },
+            PublishedAt = site.Clock.GetUtcNow(),
+            UnpublishedSlug = null
+        });
+        await Saved(await Save(id, 2, "Summer", "", "", "by-the-water"));
+        await Refused(await Create("Summer days"), HttpStatusCode.Conflict, "oggio.ca/c/summer-days is taken. Choose another name.");
+        // The new address leads nowhere until it is published. A redirect from it would loop once it is.
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync("https://oggio.ca/api/collections/by-the-water")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("https://oggio.ca/api/collections/summer-days")).StatusCode);
+
+        // Going back to the published address frees the one that was never used.
+        await Saved(await Save(id, 3, "Summer", "", "", "summer-days"));
+        await Created("By the water");
+    }
+
+    [Fact]
+    public async Task OnlyAnAdminSavesAndOnlyKnownFields()
+    {
+        var id = (await Created("Summer")).GetProperty("id").GetGuid();
+        var body = new { version = 1, name = "Mine", tagline = "", intro = "", slug = "mine" };
+        using var visitor = site.Browser();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await visitor.PutAsJsonAsync($"{Path}/{id}", body)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.PutAsJsonAsync($"{Path}/{Guid.NewGuid()}", body)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync($"{Path}/{id}",
+            new { body.version, body.name, body.tagline, body.intro, body.slug, status = "published" })).StatusCode);
+        admin.DefaultRequestHeaders.Add("Origin", "https://oggio.ca");
+        Assert.Equal(HttpStatusCode.Forbidden, (await admin.PutAsJsonAsync($"{Path}/{id}", body)).StatusCode);
+        Assert.Equal("Summer", (await Book()).Collections[0].Draft.Name);
     }
 
     [Fact]
