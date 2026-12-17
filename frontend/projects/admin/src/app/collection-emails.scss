@@ -1,0 +1,126 @@
+// The design's type and space, in the order of the tab.
+:host {
+  --icon-size: 1rem;
+  display: grid;
+  gap: 2.5rem;
+}
+:host > * {
+  min-width: 0;
+}
+small {
+  color: var(--muted);
+  font: var(--secondary);
+}
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: none;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-subtle);
+  font: var(--secondary);
+}
+.banner span {
+  flex: 1;
+  min-width: 0;
+}
+.warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-fg);
+}
+.warning strong {
+  font-weight: 600;
+}
+.switch-row {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border: var(--admin-line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+}
+dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+dl > div {
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--soft);
+}
+dt {
+  color: var(--muted);
+  font: var(--caption);
+}
+dd {
+  margin: 0.25rem 0 0;
+}
+dd strong {
+  display: block;
+  font: 600 1.125rem/1.2 var(--brand);
+}
+.next {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  border: var(--admin-line);
+  border-radius: var(--radius-lg);
+}
+.next > * {
+  min-width: 0;
+}
+.subject > * {
+  display: block;
+  overflow-wrap: anywhere;
+}
+strong {
+  font-weight: 600;
+}
+ol {
+  margin: 0;
+  padding: 0;
+  border-top: var(--admin-line);
+  list-style: none;
+}
+li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: var(--admin-line);
+}
+img {
+  flex: none;
+  width: 4rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+  background: var(--color-bg-subtle);
+  object-fit: cover;
+}
+.words {
+  flex: 1;
+  min-width: 0;
+}
+.words > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note {
+  color: var(--muted);
+  font: var(--secondary);
+}
+.small-print {
+  max-width: none;
+  color: var(--muted);
+  font: var(--caption);
+}
+@media (min-width: 36rem) {
+  dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

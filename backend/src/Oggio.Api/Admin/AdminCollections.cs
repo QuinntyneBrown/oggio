@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using Oggio.Api.Email;
 using Oggio.Application;
 using Oggio.Application.Collections;
 using Oggio.Application.Events;
@@ -12,6 +13,17 @@ using Oggio.Infrastructure.Images;
 
 namespace Oggio.Api;
 
+/// <summary>The choices of the Email updates tab (L2-339 criteria 1, 4 and 5).</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record EmailChoices(bool On, string? Every, string? Headline, string? Intro);
+
+/// <summary>
+/// What stands beside the choices: counts only, never an address (L2-339 criteria 2, 3 and 8). <c>Weekly</c> and
+/// <c>Monthly</c> are the next times of each, and <c>Events</c> the first six of the <c>New</c> that would go now.
+/// </summary>
+public sealed record CollectionEmailSummary(int Subscribers, int ThisWeek, DateTimeOffset? LastSent, DateTimeOffset Weekly,
+    DateTimeOffset Monthly, int New, CollectionEvent[] Events);
+
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record NewCollection(string? Name);
 
@@ -19,13 +31,15 @@ public sealed record NewCollection(string? Name);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public record CollectionDetails(int Version, string? Name, string? Tagline, string? Intro, string? Slug,
     [property: JsonRequired] HeroImage? Hero, [property: JsonRequired] string[]? EventIds,
-    [property: JsonRequired] CollectionSection?[]? Sections, string Mode = "picked", string? Rule = "");
+    [property: JsonRequired] CollectionSection?[]? Sections, string Mode = "picked", string? Rule = "",
+    EmailChoices? Emails = null);
 
 /// <summary>A save that families see now, or at a time on Toronto's clock such as 2026-06-15T07:00 (L2-330 criterion 3).</summary>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record PublishRequest(int Version, string? Name, string? Tagline, string? Intro, string? Slug, HeroImage? Hero,
-    string[]? EventIds, CollectionSection?[]? Sections, string Mode = "picked", string? Rule = "", DateTime? GoesLiveAt = null)
-    : CollectionDetails(Version, Name, Tagline, Intro, Slug, Hero, EventIds, Sections, Mode, Rule);
+    string[]? EventIds, CollectionSection?[]? Sections, string Mode = "picked", string? Rule = "", EmailChoices? Emails = null,
+    DateTime? GoesLiveAt = null)
+    : CollectionDetails(Version, Name, Tagline, Intro, Slug, Hero, EventIds, Sections, Mode, Rule, Emails);
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record CollectionVersion(int Version);
@@ -48,7 +62,7 @@ public sealed record CollectionEvent(string Id, string Title, string Day, string
 
 public sealed record CollectionHero(string Src, string Focus);
 
-/// <summary>One collection as the list shows it. <c>Subscribers</c> is null while its emails are off.</summary>
+/// <summary>One collection as the list shows it. <c>Subscribers</c> is null while its emails are off or cannot go out.</summary>
 public sealed record CollectionRow(Guid Id, string Slug, string Name, string Tagline, string Status, DateTimeOffset? GoesLiveAt,
     CollectionHero? Hero, int Events, string Mode, int? Subscribers, DateTimeOffset EditedAt, string EditedBy);
 
@@ -68,10 +82,12 @@ public sealed record CollectionChoice(Guid Id, string Name, int Events, string[]
 /// <summary>
 /// One collection as its editor opens it. <c>Events</c> and <c>Featured</c> are those of its events that families could
 /// see now. A rule's are the first hundred, and the row counts them all. <c>Unpublished</c> says that a published
-/// collection has saved changes families do not see yet. <c>History</c> is newest first.
+/// collection has saved changes families do not see yet. <c>EmailsReady</c> says that its emails can go out.
+/// <c>History</c> is newest first.
 /// </summary>
 public sealed record CollectionDetail(CollectionRow Row, CollectionWords Draft, CollectionEvent[] Events, string Rule, int NoPicture,
-    CollectionSection[] Sections, CollectionEvent[] Featured, CollectionChoice[] Others, bool Unpublished, int Version, CollectionChange[] History);
+    CollectionSection[] Sections, CollectionEvent[] Featured, CollectionChoice[] Others, EmailChoices Emails,
+    bool EmailsReady, bool Unpublished, int Version, CollectionChange[] History);
 
 /// <summary>A detail that breaks a rule, with the field to show it under.</summary>
 public sealed class CollectionFieldException(string name, string message) : Exception(message)
@@ -90,7 +106,7 @@ public sealed class TakenSlugException(string slug) : Exception($"oggio.ca/c/{sl
 /// The team's collections (L2-325). They share one document, whose version protects each write across replicas.
 /// </summary>
 public sealed class AdminCollections(FamilyDb db, CollectionEvents events, CollectionPages pages, IListings listings, IEventPhotos photos,
-    IScores scores, AdminDirectory directory, AdminCatalogue catalogue, TimeProvider clock)
+    IScores scores, AdminDirectory directory, AdminCatalogue catalogue, CollectionMail mail, TimeProvider clock)
 {
     private const int LongestName = 60;
     private const int LongestTagline = 100;
@@ -100,6 +116,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
     private const int MostCovers = 24;
     private const int MostOffered = 6;
     private const int MostPreviewed = 5;
+    private const int MostMailed = 6;
     private const string PhotoPath = "/api/admin/photos/";
     private static readonly TimeSpan Soonest = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan Latest = TimeSpan.FromDays(365);
@@ -153,8 +170,20 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
             choices.Add(new(other.Id, other.Draft.Name, shown.Length, [.. shown.Take(MostPreviewed).Select(entry => PhotoPath + entry.Photo.Src)]));
         }
         return new(Row(item, mine.Events.Length), Words(draft), Events(mine), draft.Events.Rule, mine.NoPicture, draft.Sections,
-            [.. open.Showing(Featured(draft.Sections)).Select(Event)], [.. choices], item.Live != null && !Same(item.Live, draft), item.Version,
+            [.. open.Showing(Featured(draft.Sections)).Select(Event)], [.. choices],
+            new(draft.Emails.On, draft.Emails.Every, draft.Emails.Headline, draft.Emails.Intro), mail.Ready, item.Live != null && !Same(item.Live, draft), item.Version,
             [.. item.History.AsEnumerable().Reverse()]);
+    }
+
+    /// <summary>The Email updates tab's counts, and what the next email would hold (L2-339 criteria 2 and 5).</summary>
+    internal async Task<CollectionEmailSummary> Email(Guid id, CancellationToken token)
+    {
+        var item = Book(await Load(token)).Collections.Find(item => item.Id == id) ?? throw new KeyNotFoundException();
+        var shown = (await (await Open(token)).Of(item.Draft.Events, token)).Events;
+        var now = clock.GetUtcNow();
+        // Nobody can sign up and nothing has been sent yet, so every event is still new.
+        return new(0, 0, null, CollectionEmails.Next(CollectionEmails.Weekly, now, Toronto),
+            CollectionEmails.Next(CollectionEmails.Monthly, now, Toronto), shown.Length, [.. shown.Take(MostMailed).Select(Event)]);
     }
 
     private static IEnumerable<string> Featured(IEnumerable<CollectionSection?> sections) =>
@@ -224,7 +253,8 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
             var choice = typed.Mode == "rule" ? ByRule(rule, item.Draft.Events) : Picked(typed.EventIds!, rule, item.Draft.Events, open.Shows);
             var sections = CollectionSections.Checked(typed.Sections, item.Draft.Sections,
                 [.. others.Select(other => other.Id.ToString())], open.Shows);
-            var draft = new CollectionDraft(next.Name, next.Tagline, next.Intro, next.Slug, next.Hero, choice, sections);
+            var emails = Emails(typed.Emails, item.Draft.Emails);
+            var draft = new CollectionDraft(next.Name, next.Tagline, next.Intro, next.Slug, next.Hero, choice, sections) { Emails = emails };
             // The job publishes the latest saved draft, so nothing may go missing while it waits.
             if (publish != null || item.GoesLiveAt != null)
             {
@@ -236,7 +266,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
                     if ((await open.Of(query, token)).Events.Length > 0) queries.Add(query);
                 PublishCheck.Ensure(draft, open.Shows, section => section.Source == "query" ? queries.Contains(section.Query) : filled.Contains(section.Source));
             }
-            var changed = before != next || choice != item.Draft.Events || sections != item.Draft.Sections;
+            var changed = before != next || choice != item.Draft.Events || sections != item.Draft.Sections || emails != item.Draft.Emails;
             var waiting = item.Live == null || !Same(item.Live, draft);
             var goesLive = publish != null && time == null && waiting;
             var goesLiveAt = goesLive || !waiting ? null : time ?? item.GoesLiveAt;
@@ -252,7 +282,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
                 Draft = draft,
                 GoesLiveAt = goesLiveAt,
                 History = changed ? [.. item.History, new(Changes(before, next, choice == item.Draft.Events ? null
-                    : choice.Mode == "rule" && item.Draft.Events.Mode == "rule" ? "rule" : "events", sections != item.Draft.Sections),
+                    : choice.Mode == "rule" && item.Draft.Events.Mode == "rule" ? "rule" : "events", sections != item.Draft.Sections, emails != item.Draft.Emails),
                     directory.Me.Name, clock.GetUtcNow())] : item.History
             };
             if (goesLive) item = GoLive(item, directory.Me.Name);
@@ -401,6 +431,20 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
     private static EventChoice ByRule(string rule, EventChoice before) =>
         before.Mode == "rule" && before.Rule == rule ? before : new("rule", []) { Rule = rule };
 
+    private CollectionEmails Emails(EmailChoices? typed, CollectionEmails before)
+    {
+        if (typed == null) return before;
+        var headline = typed.Headline?.Trim() ?? "";
+        var intro = (typed.Intro ?? "").ReplaceLineEndings("\n").Trim();
+        if (!CollectionEmails.Choices.Contains(typed.Every)) throw new CollectionFieldException("every", "Choose how often updates go.");
+        if (headline.Length > CollectionEmails.LongestHeadline)
+            throw new CollectionFieldException("headline", $"Use up to {CollectionEmails.LongestHeadline} characters.");
+        if (intro.Length > CollectionEmails.LongestIntro)
+            throw new CollectionFieldException("mailIntro", $"Use up to {CollectionEmails.LongestIntro} characters.");
+        var written = headline != before.Headline || intro != before.Intro;
+        return new(typed.On, typed.Every!) { Headline = headline, Intro = intro, SetAt = written ? clock.GetUtcNow() : before.SetAt };
+    }
+
     private static CollectionWords Checked(CollectionDetails typed)
     {
         if (typed.EventIds == null || typed.Mode is not ("picked" or "rule")) throw new CollectionFieldException("events", "Say which events belong.");
@@ -488,7 +532,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
         return item with { UnpublishedSlug = known ? null : slug };
     }
 
-    private static string Changes(CollectionWords before, CollectionWords next, string? events, bool sections)
+    private static string Changes(CollectionWords before, CollectionWords next, string? events, bool sections, bool emails)
     {
         var parts = new List<string>();
         if (before.Name != next.Name) parts.Add("name");
@@ -498,6 +542,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
         if (before.Hero != next.Hero) parts.Add("hero image");
         if (events != null) parts.Add(events);
         if (sections) parts.Add("sections");
+        if (emails) parts.Add("email updates");
         return "changed the " + (parts.Count == 1 ? parts[0] : string.Join(", ", parts[..^1]) + " and " + parts[^1]);
     }
 
@@ -535,13 +580,13 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
         }
     }
 
-    private static CollectionRow Row(StoredCollection item, int events)
+    private CollectionRow Row(StoredCollection item, int events)
     {
         var draft = item.Draft;
         var last = item.History[^1];
         return new(item.Id, item.Live?.Slug ?? draft.Slug, draft.Name, draft.Tagline,
             item.Live != null ? "published" : item.GoesLiveAt != null ? "scheduled" : "draft", item.GoesLiveAt,
             draft.Hero is { } hero ? new(PhotoPath + hero.PhotoId, hero.Focus) : null,
-            events, draft.Events.Mode, null, last.At, last.Actor);
+            events, draft.Events.Mode, mail.Ready && draft.Emails.On ? 0 : null, last.At, last.Actor);
     }
 }

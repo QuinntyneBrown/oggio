@@ -20,7 +20,7 @@ test('shows what the rule finds today (L2-328 criteria 1, 2, 7 and 8)', async ({
   collection,
 }) => {
   await collection.openAt();
-  await expect(collection.tabs).toHaveText(['Page', 'Events · 24']);
+  await expect(collection.tabs).toHaveText(['Page', 'Events · 24', 'Email updates']);
   await expect(collection.thumbs('Everything in this collection')).toHaveCount(5);
   await collection.showTab(/Events/);
   await expect(collection.how).toContainText('New events that match join by themselves');
@@ -59,7 +59,7 @@ test('works out a rule once typing pauses, and saves it (L2-328 criterion 7)', a
     '1 event matches today · the list changes as listings do',
   );
   await expect(collection.titles).toHaveText(['Parent and tot swim']);
-  await expect(collection.tabs.last()).toHaveText('Events · 1');
+  await expect(collection.tabs.nth(1)).toHaveText('Events · 1');
   await expect(collection.pictures).toBeHidden();
   expect(api.collections.rules).toEqual(['price = 0']);
 
@@ -74,7 +74,7 @@ test('works out a rule once typing pauses, and saves it (L2-328 criterion 7)', a
   await expect(collection.rows).toHaveCount(0);
   await collection.writeRule('');
   await expect(collection.found).toHaveText('Enter a rule to see its events.');
-  await expect(collection.tabs.last()).toHaveText('Events · 0');
+  await expect(collection.tabs.nth(1)).toHaveText('Events · 0');
 });
 
 test('a rule with an error says so and stops a save and a publish (L2-328 criteria 3 and 4)', async ({
@@ -89,7 +89,7 @@ test('a rule with an error says so and stops a save and a publish (L2-328 criter
   await expect(collection.alert).toHaveText(error);
   await expect(collection.found).toHaveText('Fix the rule to see its events.');
   await expect(collection.rows).toHaveCount(0);
-  await expect(collection.tabs.last()).toHaveText('Events · 24');
+  await expect(collection.tabs.nth(1)).toHaveText('Events · 24');
   expect(api.collections.rules).toEqual([]);
 
   await collection.showTab(/Page/);

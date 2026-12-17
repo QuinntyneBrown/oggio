@@ -14,7 +14,7 @@ test('lists the events in their order, under a tab that counts them (L2-326 crit
   collection,
 }) => {
   await collection.openAt();
-  await expect(collection.tabs).toHaveText(['Page', 'Events · 3']);
+  await expect(collection.tabs).toHaveText(['Page', 'Events · 3', 'Email updates']);
   await collection.showTab(/Events/);
   await expect(collection.details).toBeHidden();
   await expect(collection.main).toContainText('3 events in this order');
@@ -43,7 +43,7 @@ test('adds an event from a search and saves the list (L2-328 criterion 6)', asyn
   await expect(collection.search).toHaveValue('');
   await expect(collection.search).toBeFocused();
   await expect(collection.titles.last()).toHaveText('Storytime in the garden');
-  await expect(collection.tabs.last()).toHaveText('Events · 4');
+  await expect(collection.tabs.nth(1)).toHaveText('Events · 4');
   await collection.find('story');
   await expect(collection.offers).toHaveCount(2);
   expect(api.collections.searches.at(-1)).toEqual({ q: 'story', except: ['e0', 'e1', 'e2', 'e4'] });
@@ -51,7 +51,7 @@ test('adds an event from a search and saves the list (L2-328 criterion 6)', asyn
   await collection.submit();
   await expect(collection.bar).toBeHidden();
   expect(api.collections.saved[0].eventIds).toEqual(['e0', 'e1', 'e2', 'e4']);
-  await expect(collection.tabs.last()).toHaveText('Events · 4');
+  await expect(collection.tabs.nth(1)).toHaveText('Events · 4');
 });
 
 test('moves and removes with the keyboard, and keeps focus nearby (L2-343 criterion 4)', async ({
