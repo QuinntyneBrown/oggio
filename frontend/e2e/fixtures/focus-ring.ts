@@ -49,7 +49,7 @@ function locate(page: Page) {
 export async function measureFocusRing(page: Page) {
   const found = await locate(page);
   if (found === null) return null;
-  if (typeof found === 'string') return { name: found, tall: false, sides: { none: 0 } };
+  if (typeof found === 'string') return { name: found, fits: 1, sides: { none: 0 } };
   const { name, boxes } = found;
   const view = page.viewportSize()!;
   const pad = 4;
@@ -60,7 +60,7 @@ export async function measureFocusRing(page: Page) {
     view.height,
     Math.ceil(Math.max(...boxes.map((box) => box.bottom)) + pad),
   );
-  if (right <= left || bottom <= top) return { name, tall: false, sides: { 'off screen': 0 } };
+  if (right <= left || bottom <= top) return { name, fits: 1, sides: { 'off screen': 0 } };
   const clip = { x: left, y: top, width: right - left, height: bottom - top };
   const shown = await page.screenshot({ clip });
   const style = await page.addStyleTag({
@@ -123,8 +123,10 @@ export async function measureFocusRing(page: Page) {
     },
     { images: [shown.toString('base64'), hidden.toString('base64')], boxes, clip },
   );
-  const tall = boxes.some((box) => box.bottom - box.top > view.height - 180);
-  return { name, tall, sides };
+  // The pinned header and tabs take about 180px. A taller panel shows only part of its sides at once.
+  const room = view.height - 180;
+  const height = Math.max(...boxes.map((box) => box.bottom - box.top));
+  return { name, fits: Math.min(1, room / height), sides };
 }
 
 /** Tabs through the page from the top and lists every control whose ring is not clear. */
@@ -155,11 +157,12 @@ export async function unclearFocus(page: Page, limit = 60) {
     const ring = await measureFocusRing(page);
     if (!ring) break;
     visited.push(ring.name);
-    const faint = Object.entries(ring.sides).filter(([, seen]) => seen < 90);
+    const enough = (side: string) => 90 * (/^(left|right)/.test(side) ? ring.fits : 1);
+    const faint = Object.entries(ring.sides).filter(([side, seen]) => seen < enough(side));
     // Between the lines of a wrapped link the outline is open on purpose, and a panel taller
     // than the space between the bars cannot show all its edges at once.
     const all = Object.keys(ring.sides).length;
-    const most = all > 4 || ring.tall ? all / 2 : 0;
+    const most = all > 4 || ring.fits < 1 ? all / 2 : 0;
     if (faint.length > most)
       unclear.push(`${ring.name}: ${faint.map(([side, seen]) => `${side} ${seen}%`).join(', ')}`);
   }
