@@ -113,7 +113,7 @@
       "fg": "--color-fg-accent",
       "bg": "--color-bg-surface",
       "min": 4.5,
-      "note": "accent text (selected tab label)"
+      "note": "accent text on cards"
     },
     {
       "fg": "--color-fg-accent",
@@ -450,12 +450,6 @@
       "bg": "--color-bg-subtle",
       "min": 3,
       "note": "Worth the trip score ring on the score card"
-    },
-    {
-      "fg": "--color-brand-sun",
-      "bg": "--color-bg-canvas",
-      "min": 3,
-      "note": "dot inside the Worth the trip score mark"
     },
     {
       "fg": "--color-fg-subtle",

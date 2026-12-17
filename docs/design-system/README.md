@@ -6,7 +6,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 
 | Page | Covers |
 |---|---|
-| [Color](foundations/color.html) | Cream paper, ink actions and a sun-coloured dot, in light and dark. |
+| [Color](foundations/color.html) | Navy ink on pale lilac, a violet accent and one hot pink dot, in light and dark. |
 | [Typography](foundations/typography.html) | Fredoka for the brand and headings, DM Sans for everything read. |
 | [Spacing](foundations/spacing.html) | A 4px scale with half steps for tight pairs. |
 | [Layout](foundations/layout.html) | One readable column, three shells and four breakpoints. |
@@ -335,7 +335,6 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 | Mock | Issue | Resolution |
 |---|---|---|
-| score-concept, admin-event-score | The design's favourite mark has a pink dot; the tokens have no pink. | The disc uses `--color-brand-accent` with a `--color-fg-on-brand-accent` dot. |
 | score-concept | The design's code panel used fixed hex colours for the surface and syntax. | `--color-bg-inverse` and `--color-fg-inverse`; keywords are bold, comments dimmed. |
 | admin-events (phone) | Image count and status ran together as “1Published”. | Each is its own item in the summary line. |
 

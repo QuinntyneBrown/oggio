@@ -151,7 +151,6 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 | Mock | Issue | Resolution |
 |---|---|---|
-| score-concept, admin-event-score | The design's favourite mark has a pink dot; the tokens have no pink. | The disc uses `--color-brand-accent` with a `--color-fg-on-brand-accent` dot. |
 | score-concept | The design's code panel used fixed hex colours for the surface and syntax. | `--color-bg-inverse` and `--color-fg-inverse`; keywords are bold, comments dimmed. |
 | admin-events (phone) | Image count and status ran together as “1Published”. | Each is its own item in the summary line. |
 

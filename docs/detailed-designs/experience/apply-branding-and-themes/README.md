@@ -2,7 +2,7 @@
 
 ## Overview
 
-Oggio’s theme assigns shared colours, type and motion to controls and surfaces. The wordmark uses a ring and dot for its final letter.
+Oggio’s theme assigns shared colours, type and motion to controls and surfaces. Light and dark use the values of the Magic Patterns design, [Landing](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=t8ymyYvk2meX5LnaXSSFqF) and its [Logo sheet](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=jhBR55dnnvfGLzNH8QMZoL). The wordmark uses a ring and dot for its final letter.
 
 ## Description
 
@@ -19,7 +19,7 @@ Oggio’s theme assigns shared colours, type and motion to controls and surfaces
 | leaf, leaf-wash | `--palette-leaf`, `-wash` | `--leaf`, `--leaf-wash` |
 | danger, danger-wash | `--palette-danger`, `-wash` | `--error`, `--danger-wash` |
 
-The app's `--paper` is the card colour. The pink sun in the landscape illustration is `--art-sun`, which is separate from the brand colour `--sun`.
+The app's `--paper` is the card colour. Each app name holds a light and a dark value, so `--sun` is violet by day and lavender by night. The pink sun in the landscape illustration is `--art-sun`, which is separate from `--sun`.
 
 Both apps bundle the variable fonts Fredoka and DM Sans with `font-display: swap`. Every heading, the wordmark and the date numerals use Fredoka at 500 or 600. A heading styled as a small label, such as "Coming up", also uses Fredoka. Other text uses DM Sans at 400, 500 or 600.
 
@@ -45,7 +45,7 @@ Every button style uses the `--text-button` token, which is DM Sans 600 at 15 px
 
 `Button` and the links styled as buttons share these rules through `.btn`. The listing link uses `.pill`, which repeats them.
 
-The system colour preference selects a complete palette unless the visitor picks one with the Appearance switch (L2-109). The app's names use `light-dark()`, and the design-system tokens change with `data-theme`. A choice sets one attribute: `data-theme="light"` or `"dark"` on the root overrides the preference, for both the design-system tokens and the app's own, and no attribute means Auto. `Appearance` holds the choice, sets the attribute and keeps Light or Dark in `localStorage['oggio.appearance']`. Deleting the household clears it. A small `appearance.js` in the document head applies a stored choice before first paint; it is a separate file because the content security policy (`script-src 'self'`) blocks inline scripts. `AppearanceSwitch` uses native radios, compact in the sidebar and setup panel and worded on Household. The ring changes to cream in dark mode. The icon retains the sun tile. The [component styles](../../../design-system/assets/components.css) supply pill controls and panel movement. The mock toolbar and theme shortcut serve review only; the switch in the mocks drives the same theme.
+The system colour preference selects a complete palette unless the visitor picks one with the Appearance switch (L2-109). The app's names use `light-dark()`, and the design-system tokens change with `data-theme`. A choice sets one attribute: `data-theme="light"` or `"dark"` on the root overrides the preference, for both the design-system tokens and the app's own, and no attribute means Auto. `Appearance` holds the choice, sets the attribute and keeps Light or Dark in `localStorage['oggio.appearance']`. Deleting the household clears it. A small `appearance.js` in the document head applies a stored choice before first paint; it is a separate file because the content security policy (`script-src 'self'`) blocks inline scripts. `AppearanceSwitch` uses native radios, compact in the sidebar and setup panel and worded on Household. The logo's ring follows the colour of the letters, and its dot is hot pink in both themes. The icon retains the sun tile. The [component styles](../../../design-system/assets/components.css) supply pill controls and panel movement. The mock toolbar and theme shortcut serve review only; the switch in the mocks drives the same theme.
 
 ### Dark theme
 
@@ -53,10 +53,21 @@ The system colour preference selects a complete palette unless the visitor picks
 
 | Part | Light | Dark |
 |---|---|---|
-| Logo ring | Ink `#002B80` | Cream `#F8F6FF` |
-| Logo dot | Sun `#7E2EE9` | Sun `#7E2EE9` |
+| Logo ring | Ink `#002B80` | Ink at night `#F5F2FF` |
+| Logo dot | Hot pink `#FF5DD8` | Hot pink `#FF5DD8` |
 | Interface colours | Palette | A dark counterpart for each |
 | Landscape illustration | Illustration palette | The same paint, with a darker sky, cloud and outline |
+
+In dark, each surface is lighter than the one behind it. A card stands out from a panel, and a panel from the page, without a shadow:
+
+| Surface | Token | Light | Dark | Used for |
+|---|---|---|---|---|
+| Page | `--color-bg-canvas` | `#F8F6FF` | `#001033` | The page, and sheets and dialogs through `--color-bg-surface-raised` |
+| Panel | `--color-bg-subtle` | `#EFEBFC` | `#071A47` | Quiet panels, tracks and hover |
+| Card | `--color-bg-surface` | `#FFFFFF` | `#0C2255` | Cards, fields, menus and the chosen segment of a switch |
+| Wash | `--color-accent-subtle` | `#EEE3FF` | `#2A1D5E` | Avatars, the current tab and highlighted panels |
+
+Two values differ from the design because its own are too faint to read or find. Small grey text (`--color-fg-subtle`) is `#5A6488` in light, where the design's `#6B7699` has a contrast of 4.2:1 on the page. The edges of controls are darker than the lines between rows in light and lighter than them in dark, as [Contrast as drawn](#contrast-as-drawn) explains.
 
 `contrast-pairs.json` lists the text, edge and indicator pairs that components use, each with a 4.5:1 or 3:1 minimum. The same test measures each pair as the browser paints it in both themes. Both apps run it.
 
@@ -105,7 +116,7 @@ Two kinds of line share the pale border colour in the light theme and part ways 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
 | [`L2-078`](../../../specs/L2.md#l2-078-brand-tokens-and-type) | `L1-018` | The light theme shall resolve each brand token to its specified value. Headings, the wordmark and brand numerals shall use Fredoka 500 or 600. Body text shall use DM Sans 400, 500 or 600 with `font-display: swap`. |
-| [`L2-079`](../../../specs/L2.md#l2-079-logo-and-icon) | `L1-018` | Given any header, when rendered, then the wordmark reads "oggi" followed by a ring-and-dot mark in place of the final "o" (ink ring, sun dot), with the accessible name "Oggio". |
+| [`L2-079`](../../../specs/L2.md#l2-079-logo-and-icon) | `L1-018` | Given any header, when rendered, then the wordmark reads "oggi" followed by a ring-and-dot mark in place of the final "o" (a ring in the colour of the letters and a hot pink dot), with the accessible name "Oggio". |
 | [`L2-080`](../../../specs/L2.md#l2-080-dark-theme) | `L1-018` | Given `prefers-color-scheme: dark`, when any screen renders, then every brand token resolves to a dark counterpart and `color-scheme` is `dark`. |
 | [`L2-081`](../../../specs/L2.md#l2-081-motion) | `L1-018` | Messages, panels, menus and dialogs shall ease in over 220 to 260 ms with `cubic-bezier(0.23, 1, 0.32, 1)`. With reduced motion, only opacity may change. |
 | [`L2-109`](../../../specs/L2.md#l2-109-appearance-switch) | `L1-018` | Given Light or Dark is chosen, when any screen renders, then every brand token resolves to that theme and `color-scheme` matches it, whatever the device preference. |
@@ -113,7 +124,7 @@ Two kinds of line share the pale border colour in the light theme and part ways 
 <details>
 <summary>L2-078: Brand tokens and type · Implemented</summary>
 
-1. Given the light theme, when the stylesheet is inspected, then the [palette tokens](../../../design-system/tokens/tokens.css) resolve to the current navy-and-violet values, and the app's own colour names refer to them: cream `#F8F6FF`, paper `#EFE9FB`, card `#FFFFFF`, line `#E1DBEF`, ink `#002B80`, ink-soft `#4A5478`, ink-faint `#9AA0BB`, sun `#7E2EE9`, sun-deep `#6620C9`, sun-wash `#EFE3FF`, leaf `#1F7A4D`, leaf-wash `#DCF7E4`, danger `#B3261E`, danger-wash `#F9DEDB`.
+1. Given the light theme, when the stylesheet is inspected, then the [palette tokens](../../../design-system/tokens/tokens.css) resolve to the design's navy-and-violet values, and the app's own colour names refer to them: cream `#F8F6FF`, paper `#EFEBFC`, card `#FFFFFF`, line `#E0DAF3`, ink `#002B80`, ink-soft `#46557E`, ink-faint `#9AA0BB`, sun `#7E2EE9`, sun-deep `#6519C9`, sun-wash `#EEE3FF`, leaf `#127A45`, leaf-wash `#DCF8E3`, danger `#B3261E`, danger-wash `#F9DEDB`. Hot pink `#FF5DD8` is for drawings and marks, never for text.
 2. Given headings, the wordmark and brand numerals, when rendered, then they use Fredoka 500/600. Body text uses DM Sans 400/500/600 with `font-display: swap`.
 3. Given a primary, accent, secondary, ghost or danger button, when rendered, then it is pill-shaped, at least 48 px tall (44 px for small and icon-only variants) and uses 15 px semibold text at every size.
 4. Given the question headings of setup, when rendered, then they are 28 px at XS, 32 px at SM, 40 px from MD and 44 px from XL. A long question wraps in full without covering its answers.
@@ -121,9 +132,9 @@ Two kinds of line share the pale border colour in the light theme and part ways 
 </details>
 
 <details>
-<summary>L2-079: Logo and icon · Gap in the spec baseline</summary>
+<summary>L2-079: Logo and icon · Implemented</summary>
 
-1. Given any header, when rendered, then the wordmark reads "oggi" followed by a ring-and-dot mark in place of the final "o" (ink ring, sun dot), with the accessible name "Oggio".
+1. Given any header, when rendered, then the wordmark reads "oggi" followed by a ring-and-dot mark in place of the final "o" (a ring in the colour of the letters and a hot pink dot), with the accessible name "Oggio".
 2. Given the app icon and favicon, when inspected, then they are a sun rounded square with a cream ring and an ink dot, legible at 20, 32 and 48 px.
 
 </details>
@@ -131,9 +142,9 @@ Two kinds of line share the pale border colour in the light theme and part ways 
 <details>
 <summary>L2-080: Dark theme · Implemented</summary>
 
-1. Given `prefers-color-scheme: dark`, when any screen renders, then every brand token resolves to a dark counterpart and `color-scheme` is `dark`.
+1. Given `prefers-color-scheme: dark` with the appearance on Auto, or Dark chosen (L2-109), when any screen renders, then every brand token resolves to a dark counterpart and `color-scheme` is `dark`: cream `#001033`, paper `#071A47`, card `#0C2255`, line `#1D3570`, ink `#F5F2FF`, ink-soft `#B4BEDD`, sun `#DCB7FF`, sun-deep `#E8CFFF`, sun-wash `#2A1D5E`, leaf `#54FA77`, leaf-wash `#0B3A3A`, danger `#FF8C8C`, danger-wash `#3D1433`. A card is lighter than the panel around it, and a panel is lighter than the page.
 2. Given the dark theme, when contrast is measured, then body text is at least 4.5:1 and large text and UI component boundaries are at least 3:1. A boundary is the border or fill that shows where a control is. Disabled controls are exempt.
-3. Given the dark theme, when the logo renders, then the ring is cream and the dot is sun.
+3. Given the dark theme, when the logo renders, then the ring has the light colour of the letters and the dot stays hot pink.
 
 </details>
 
@@ -148,7 +159,7 @@ Two kinds of line share the pale border colour in the light theme and part ways 
 <details>
 <summary>L2-109: Appearance switch · Implemented</summary>
 
-1. Given any app tab from MD, when rendered, then the page footer holds an icon-only switch beside the household line (L2-239; it was in the sidebar). Given a setup question from LG, then the side panel holds it under the wordmark. Given Household at any width, then an "Appearance" section above "Your data" holds a switch with words, full width on XS, with the text "Auto follows this device’s setting."
+1. Given any app tab from MD, when rendered, then the page footer holds an icon-only switch beside the household line (L2-239; it was in the sidebar). Given a setup question from LG, then the side panel holds it beside the wordmark. Given Household at any width, then an "Appearance" section above "Your data" holds a switch with words, full width on XS, with the text "Auto follows this device’s setting."
 2. Given Light or Dark is chosen, when any screen renders, then every brand token resolves to that theme and `color-scheme` matches it, whatever the device preference.
 3. Given Auto, which is the default, when the device preference changes, then the screen follows it without a reload.
 4. Given a choice of Light or Dark, when the page is reloaded, then the choice is read from `localStorage['oggio.appearance']` and applied before first paint. Auto stores nothing. Blocked storage leaves Auto in place without an error.

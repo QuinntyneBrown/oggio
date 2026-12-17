@@ -100,7 +100,7 @@ dialog {
   line-height: 1.8;
 }
 dialog::backdrop {
-  background: rgb(0 12 48 / 50%);
+  background: var(--color-bg-backdrop);
 }
 label {
   display: grid;
@@ -121,7 +121,7 @@ select {
 input[type='checkbox'] {
   height: 1.2rem;
   width: 1.2rem;
-  accent-color: var(--ink);
+  accent-color: var(--color-brand-accent);
 }
 textarea,
 code {

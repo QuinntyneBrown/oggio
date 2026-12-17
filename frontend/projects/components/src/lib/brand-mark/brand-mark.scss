@@ -10,13 +10,10 @@
   stroke-width: 17;
 }
 .mark__dot {
-  fill: var(--color-brand-sun);
+  fill: var(--color-brand-dot);
 }
 .mark--muted .mark__ring {
-  stroke: var(--color-fg-disabled);
-}
-.mark--muted .mark__dot {
-  fill: var(--color-border-default);
+  stroke: var(--color-fg-subtle);
 }
 .wordmark {
   display: inline-flex;

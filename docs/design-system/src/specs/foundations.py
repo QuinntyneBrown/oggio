@@ -57,9 +57,25 @@ def scale(tokens, cls="ds-scale__bar"):
 
 
 palette = named("--palette-")
-day = [t for t in palette if not re.search(r"night|illo|-light$", t)]
-night = [t for t in palette if re.search(r"night|-light$", t) and "illo" not in t]
+day = [t for t in palette if not re.search(r"night|illo|-light\b", t)]
+night = [t for t in palette if re.search(r"night|-light\b", t) and "illo" not in t]
 illo = [t for t in palette if "illo" in t]
+
+_light, _dark = _tokens.split("/* ---------- Dark theme", 1)
+_values = re.compile(r"(--[\w-]+):\s*([^;]+);")
+_day = dict(_values.findall(_light))
+_night = {**_day, **dict(_values.findall(_dark.split("@media", 1)[0]))}
+
+
+def hexes(token):
+    """A colour token's value in light and in dark, as code."""
+    def value(values):
+        found = values[token]
+        while found.startswith("var("):
+            found = values[found[4:-1]]
+        return f"<code>{found.upper()}</code>"
+    return [value(_day), value(_night)]
+
 
 F = []
 
@@ -68,10 +84,17 @@ def page(slug, name, lead, overview, *sections):
     F.append({"slug": slug, "name": name, "lead": lead, "overview": overview, "sections": list(sections)})
 
 
-page("color", "Color", "Cream paper, ink actions and a sun-coloured dot, in light and dark.",
+page("color", "Color", "Navy ink on pale lilac, a violet accent and one hot pink dot, in light and dark.",
      "<p>Colour is used in three tiers: <code>--palette-*</code> primitives, <code>--color-*</code> roles that change with the theme, and component tokens in <code>components.css</code>. "
-     "Ink is the accent: primary actions and selected choices are ink in light and cream in dark. The sun orange is decoration (the mark, progress, the current step); text that needs an orange uses the darker <code>--color-fg-accent</code>.</p>",
+     "Ink is for primary actions and selected choices: navy in light and pale lilac in dark. Violet is for the main action, progress, the current step and focus; text uses the deeper <code>--color-fg-accent</code>. "
+     "Hot pink is for the dot in the logo and the score marks, and for illustrations. The values are the design's; <a href=\"../../design-parity.md\">design parity</a> lists where they differ.</p>",
      ("primitives", "Primitives", ramp("Paper, ink, sun, leaf, amber, danger", day) + ramp("Night", night) + ramp("Illustration", illo) + "<p>Primitives are never used by a component.</p>"),
+     ("depth", "Depth", "<p>In dark, each surface is lighter than the one behind it, so a card needs no shadow to stand out.</p>" + table(
+         ["Surface", "Token", "Light", "Dark", "Used for"], [
+             ["Page", "<code>--color-bg-canvas</code>", *hexes("--color-bg-canvas"), "The page. Sheets and dialogs share its colour through <code>--color-bg-surface-raised</code>."],
+             ["Panel", "<code>--color-bg-subtle</code>", *hexes("--color-bg-subtle"), "Quiet panels, tracks and hover."],
+             ["Card", "<code>--color-bg-surface</code>", *hexes("--color-bg-surface"), "Cards, fields, menus and the chosen segment of a switch."],
+             ["Wash", "<code>--color-accent-subtle</code>", *hexes("--color-accent-subtle"), "Avatars, the current tab and highlighted panels."]])),
      ("roles", "Semantic roles", "<h3>Surfaces</h3>" + swatches(named("--color-bg-")) + "<h3>Text</h3>" + swatches(named("--color-fg-"))
       + "<h3>Borders and accent</h3>" + swatches(named("--color-border-") + named("--color-accent") + named("--color-brand-") + named("--color-focus-"))),
      ("status", "Status", swatches([t for s in ("info", "success", "warning", "danger", "toast") for t in named(f"--color-{s}-")])
@@ -79,7 +102,7 @@ page("color", "Color", "Cream paper, ink actions and a sun-coloured dot, in ligh
      ("themes", "Both themes", '<div class="ds-themes">' + "".join(
          f'<div data-theme="{t}"><div class="ds-example__canvas"><button class="btn btn--primary" type="button">Continue</button><button class="btn" type="button">Change</button>{confidence("verified")}{wordmark()}</div></div>'
          for t in ("light", "dark")) + "</div>"),
-     ("usage", "Usage", ul("Use roles, never primitives or literals.", "One ink primary per view.", "<code>--color-brand-sun</code> is for marks and indicators, never small text.",
+     ("usage", "Usage", ul("Use roles, never primitives or literals.", "One ink primary per view.", "<code>--color-brand-dot</code> is decoration, never text or the only sign of a state.",
                            "A new brand theme is one more <code>[data-theme=\"name\"]</code> block that overrides roles only.")),
      ("accessibility", "Accessibility: contrast pairs", "<p>Every pairing the components rely on, with live ratios. 4.5:1 for text, 3:1 for edges and indicators. "
       "<code>check_contrast.py</code> enforces the same list.</p><h3>Light</h3>" + pairs("light") + "<h3>Dark</h3>" + pairs("dark")))
@@ -141,7 +164,7 @@ page("layout", "Layout", "One readable column, three shells and four breakpoints
       table(["Width", "Layout"], [
           ["390 (XS)", "One column with a 20px gutter, under one row with Back, the progress bar, the count and Privacy. Back and Privacy are icons alone and there is no wordmark. The main button is full width in the action bar (L2-082 c1), with any skip under it."],
           ["768 (MD)", "One column, balanced vertically: the question block is centred in the space above the action bar, not pinned to the top. Back and Privacy show their words. Buttons sit side by side, each at least <code>--layout-action-min</code> (220px, L2-083 c2)."],
-          ["1024 and 1440 (LG, XL)", "Split view. Left panel <code>--layout-onboard-aside</code> (38%, at most 520px) with the wordmark and the appearance switch, “Setting up your household”, the step list, the save note and “{n} of 7” (L2-009 c2, L2-084 c1). "
+          ["1024 and 1440 (LG, XL)", "Split view. Left panel <code>--layout-onboard-aside</code> (38%, at most 520px) with the wordmark and the appearance switch, “Setting up your household”, the step list, the save note and “4 of 7” (L2-009 c2, L2-084 c1). "
                                      "The right pane holds the question, still centred vertically. Its block starts at the margin and grows with the pane up to <code>--layout-question-max</code> (880px); options use the extra width as larger cards."]])),
      ("app-shell-grid", "App-tab shell",
       table(["Width", "Layout"], [
