@@ -9,7 +9,9 @@ import {
   effect,
   ElementRef,
   inject,
+  linkedSignal,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -19,6 +21,7 @@ import { map } from 'rxjs';
 import {
   eventAddress,
   eventDay,
+  eventDayShort,
   eventIdOf,
   eventPrice,
   eventTime,
@@ -28,6 +31,7 @@ import {
   PersonalisationClient,
   type EventFacts,
   type EventFit,
+  type SimilarEvents as SimilarAnswer,
 } from '@oggio/api';
 import {
   ActionBar,
@@ -42,6 +46,7 @@ import {
   ScoreBadge,
   scoreVerdict,
   ShareSheet,
+  SimilarEvents,
   Skeleton,
   SkipLink,
   StatusBanner,
@@ -49,7 +54,7 @@ import {
   type Fact,
   type IconName,
 } from '@oggio/components';
-import { EventMore } from './event-more';
+import { EventFoot } from './event-foot';
 import { EventPanels } from './event-panels';
 import { EventSections } from './event-sections';
 
@@ -83,7 +88,7 @@ function checked(at: string, now: number) {
     BrandMark,
     Button,
     Destination,
-    EventMore,
+    EventFoot,
     EventPanels,
     EventSections,
     FactList,
@@ -94,6 +99,7 @@ function checked(at: string, now: number) {
     PhotoGallery,
     ScoreBadge,
     ShareSheet,
+    SimilarEvents,
     Skeleton,
     SkipLink,
     StatusBanner,
@@ -139,8 +145,8 @@ export class EventPage {
     return event && this.member() ? '/api/events/' + event.id + '/fit' : undefined;
   });
   /**
-   * A signed-in household's own view of the event (L2-309, L2-311): whether it hid the event, and
-   * nearby suggestions with its personalisation applied. A visitor never asks for it (L2-315).
+   * A signed-in household's own view of the event (L2-309, L2-311): whether it hid the event.
+   * A visitor never asks for it (L2-315).
    */
   private readonly account = inject(ACCOUNTS).account;
   private readonly personalisation = inject(PersonalisationClient);
@@ -266,29 +272,59 @@ export class EventPage {
       label: `${eventDay(date.start)} · ${eventTime(date.start)}`,
     })),
   );
-  protected readonly related = computed(() => {
-    const own = this.own();
-    // A household sees its own suggestions, each of which it can hide (L2-311).
-    if (own)
-      return own.related.slice(0, 3).map((other) => ({
-        href: '/e/' + other.id.slice(0, 16),
-        photo: other.image ?? undefined,
-        when: other.when,
-        title: other.title,
-        price: other.price ?? '',
-        eventId: other.id,
-      }));
-    return this.publicRelated();
+  private readonly eventId = computed(() => this.event()?.id);
+  /** Asked for once the event shows, so the page never waits for it. A visitor sends no cookie (L2-322). */
+  private readonly similarSource = httpResource<SimilarAnswer>(() => {
+    const id = this.eventId();
+    return id
+      ? {
+          url: `/api/events/${id}/recommendations`,
+          credentials: this.member() ? 'same-origin' : 'omit',
+        }
+      : undefined;
   });
-  private readonly publicRelated = computed(() =>
-    (this.event()?.related ?? []).slice(0, 3).map((other) => ({
-      href: '/e/' + other.slug,
-      photo: other.photo,
-      when: [eventDay(other.start), other.area].filter(Boolean).join(' · '),
-      title: other.title,
-      price: eventPrice(other.price, false),
-    })),
+  /** The last answer for this event. It stays in use while a newer one loads, and goes with the event. */
+  private readonly answer = linkedSignal<
+    { id?: string; items?: SimilarAnswer['items'] },
+    SimilarAnswer['items'] | undefined
+  >({
+    source: () => {
+      const value = this.similarSource.hasValue() ? this.similarSource.value() : undefined;
+      const id = this.eventId();
+      return { id, items: value?.eventId === id ? value?.items : undefined };
+    },
+    computation: ({ id, items }, before) =>
+      items ?? (before?.source.id === id ? before?.value : undefined),
+  });
+  /** What the household has hidden since the page opened, so a card goes before the next answer comes. */
+  private readonly hidden = toSignal(
+    this.personalisation.updates.pipe(map((view) => view?.hidden ?? [])),
+    { initialValue: [] },
   );
+  protected readonly similarFailed = computed(
+    () => !this.answer() && !!this.similarSource.error() && !this.similarSource.isLoading(),
+  );
+  protected readonly similarLoading = computed(() => !this.answer() && !this.similarFailed());
+  protected readonly similar = computed(() =>
+    (this.answer() ?? [])
+      .filter(({ event }) => !this.hidden().some((hidden) => hidden.id.startsWith(event.id)))
+      .map(({ event, reason }) => ({
+        id: event.id,
+        href: '/e/' + event.slug,
+        title: event.title,
+        reason,
+        when: [eventDayShort(event.start), event.place].filter(Boolean).join(' · '),
+        cost: [
+          eventPrice(event.price, false),
+          event.ages &&
+            `ages ${event.ages.min}${event.ages.max >= 99 ? '+' : '–' + event.ages.max}`,
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        photo: event.photo,
+      })),
+  );
+  protected readonly loadSimilar = () => this.similarSource.reload();
   /** The listing's host, so a family knows where the link goes. */
   protected readonly host = computed(() => {
     const url = this.event()?.url;
@@ -313,6 +349,15 @@ export class EventPage {
     resized();
     media.addEventListener('change', resized);
     inject(DestroyRef).onDestroy(() => media.removeEventListener('change', resized));
+
+    // A hide, an Undo or a new choice can change the row. It is asked for again while the old one shows.
+    let revision = this.personalisation.revision();
+    effect(() => {
+      const now = this.personalisation.revision();
+      if (now === revision) return;
+      revision = now;
+      untracked(this.loadSimilar);
+    });
 
     const title = inject(Title);
     effect(() => {

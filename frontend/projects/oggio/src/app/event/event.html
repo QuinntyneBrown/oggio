@@ -183,12 +183,15 @@
           }
         </div>
       }
-      <og-event-more
-        [related]="related()"
-        [slug]="item.slug"
-        [organiser]="organiser()"
-        [listing]="!!item.url"
+      <og-similar-events
+        class="event-similar"
+        [events]="similar()"
+        [loading]="similarLoading()"
+        [failed]="similarFailed()"
+        [personal]="shell"
+        (retry)="loadSimilar()"
       />
+      <og-event-foot [slug]="item.slug" [organiser]="organiser()" [listing]="!!item.url" />
     } @else {
       <div class="event-hero" aria-hidden="true">
         <div class="event-hero__photos"><og-skeleton shape="art" /></div>

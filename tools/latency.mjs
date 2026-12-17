@@ -1,6 +1,6 @@
-// API response time on an isolated host (L2-097).
+// API response time on an isolated host (L2-097, L2-323).
 //   node tools/latency.mjs            publish the API, seed 50 feeds of 500 synthetic listings, time 200 warm requests per path
-//   node tools/latency.mjs --report f check saved samples ({ today: [ms…], forecast: […], step: […], plan: […] })
+//   node tools/latency.mjs --report f check saved samples ({ today: [ms…], forecast: […], … })
 //   --sql uses a disposable SQL Server on loopback. --browser verifies the built family app after timing.
 // No deployed endpoint or database connection string is accepted.
 import { randomBytes } from 'node:crypto';
@@ -15,6 +15,9 @@ import { fileURLToPath } from 'node:url';
 export const budgets = {
   today: { label: 'GET /api/today', limit: 300 },
   forecast: { label: 'GET /api/forecast?days=30', limit: 800 },
+  similarFirst: { label: 'GET /api/events/{event}/recommendations first visitor', limit: 500 },
+  similarAgain: { label: 'GET /api/events/{event}/recommendations repeated visitor', limit: 50 },
+  similarFamily: { label: 'GET /api/events/{event}/recommendations household', limit: 1000 },
   step: { label: 'PUT /api/steps/about', limit: 200 },
   plan: { label: 'PUT /api/commitments/{id}', limit: 200 },
 };
@@ -87,6 +90,15 @@ async function household(base) {
   return { headers, id, writes: 0 };
 }
 
+// The short ID of enough upcoming events for every visitor to open a different one.
+async function events(base) {
+  const [area] = await (await fetch(base + 'api/events/areas')).json();
+  const found = await (await fetch(base + 'api/events?area=' + area.key)).json();
+  const ids = found.events.flatMap((event) => event.times.map((time) => time[2])).slice(0, SAMPLES + 50);
+  if (ids.length !== SAMPLES + 50) throw new Error('Too few events to open');
+  return ids;
+}
+
 // One timed request. Anything but the expected status fails the run: a rejection, a retry or a 429 is never sampled.
 async function timed(url, init, expect, check) {
   const response = await fetch(url, init);
@@ -139,7 +151,8 @@ function observe(server) {
 export function durations(events, label) {
   const [method, path] = label.split(' ');
   const samples = events.filter(e => e.Method === method &&
-    (path.endsWith('{id}') ? /^\/api\/commitments\/[^/]+$/.test(e.Path) : e.Path + e.QueryString === path));
+    (path.endsWith('{id}') ? /^\/api\/commitments\/[^/]+$/.test(e.Path) :
+      path.includes('{event}') ? /^\/api\/events\/[0-9a-f]{16}\/recommendations$/.test(e.Path) : e.Path + e.QueryString === path));
   if (samples.some(e => e.StatusCode !== 200)) throw new Error('Unsuccessful server event for ' + label);
   return samples.map(e => e.ElapsedMilliseconds);
 }
@@ -174,10 +187,18 @@ async function measure() {
     for (let i = 0; i < 10; i++) families.push(await household(base));
     const per = SAMPLES / families.length;
     const warm = 2;
-    const results = { today: [], forecast: [], step: [], plan: [] };
+    const results = {};
+    const ids = await events(base);
+    // The event page limit is per address, so each visitor has its own.
+    const suggestions = (id, n, headers) =>
+      timed(`${base}api/events/${id}/recommendations`, { headers: { ...headers, 'x-forwarded-for': `10.0.${n >> 8}.${n & 255}` } }, 200, (answer) => { if (answer.items.length !== 15) throw new Error('Expected 15 suggestions'); });
     const paths = {
       today: (f) => timed(base + 'api/today', { headers: f.headers }, 200, (day) => { if (!day.picks?.length) throw new Error('Today has no picks'); }),
       forecast: (f) => timed(base + 'api/forecast?days=30', { headers: f.headers }, 200, (days) => { if (days.length !== 30) throw new Error('The forecast is not 30 days'); }),
+      similarFirst: (f, n) => suggestions(ids[n], n),
+      similarAgain: (f, n) => suggestions(ids[n % families.length], n),
+      // Before "step", which returns each household to setup.
+      similarFamily: (f, n) => suggestions(ids[n], n, f.headers),
       step: async (f, n) => {
         const name = 'Ada' + letters(n);
         await timed(base + 'api/steps/about', { method: 'PUT', headers: f.headers, body: JSON.stringify({ name, home: 'kids' }) }, 200,

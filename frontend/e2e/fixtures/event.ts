@@ -55,23 +55,6 @@ export const fullEvent = {
       start: '2026-08-01T11:00:00-04:00',
     },
   ],
-  related: [
-    {
-      slug: 'pyjama-storytime-rockcliffe-park-branch-bbbbbbbbbbbbbbb1',
-      title: 'Pyjama storytime',
-      start: '2026-07-15T18:30:00-04:00',
-      area: 'Rockcliffe Park',
-      price: 0,
-      photo,
-    },
-    {
-      slug: 'puppet-tales-in-the-park-ccccccccccccccc1',
-      title: 'Puppet tales in the park',
-      start: '2026-07-18T14:00:00-04:00',
-      area: 'New Edinburgh',
-      price: 6,
-    },
-  ],
 };
 export type EventAnswer = typeof bareEvent &
   Partial<Omit<typeof fullEvent, keyof typeof bareEvent>> & { status?: string };

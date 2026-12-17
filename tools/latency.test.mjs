@@ -1,11 +1,12 @@
 // Acceptance Test
-// Traces to: L2-097
+// Traces to: L2-097, L2-323
 // Description: Check the latency report fails on a missing or short sample or an over-budget p95 and passes a complete run within budget.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SAMPLES, budgets, durations, evaluate, percentile } from './latency.mjs';
 
 const run = (today, forecast, step, plan) => ({
+  ...Object.fromEntries(Object.keys(budgets).map((key) => [key, Array(SAMPLES).fill(1)])),
   today: Array(SAMPLES).fill(today), forecast: Array(SAMPLES).fill(forecast), step: Array(SAMPLES).fill(step), plan: Array(SAMPLES).fill(plan),
 });
 
@@ -22,7 +23,8 @@ test('a complete run within every budget passes, and on-limit values pass', () =
 });
 
 test('an over-budget p95 fails by path', () => {
-  for (const [key, over] of [['today', 301], ['forecast', 801], ['step', 201], ['plan', 201]]) {
+  for (const [key, over] of [['today', 301], ['forecast', 801], ['step', 201], ['plan', 201],
+    ['similarFirst', 501], ['similarAgain', 51], ['similarFamily', 1001]]) {
     const results = run(10, 10, 10, 10);
     results[key] = Array(SAMPLES).fill(over);
     const { failures } = evaluate(results);
@@ -60,4 +62,6 @@ test('only successful completion events on the measured method and path count', 
   assert.deepEqual(durations(events, budgets.forecast.label), [7]);
   assert.deepEqual(durations(events, budgets.plan.label), [7]);
   assert.throws(() => durations([{ ...plan, StatusCode: 429 }], budgets.plan.label), /Unsuccessful/);
+  const similar = { ...forecast, Path: '/api/events/0123456789abcdef/recommendations', QueryString: '' };
+  assert.deepEqual(durations([similar, { ...similar, Path: '/api/events/0123456789abcdef' }], budgets.similarAgain.label), [7]);
 });

@@ -66,6 +66,8 @@ export * from './lib/row-link/row-link';
 export * from './lib/segmented-control/segmented-control';
 export * from './lib/select/select';
 export * from './lib/sidebar-navigation/sidebar-navigation';
+export * from './lib/similar-card/similar-card';
+export * from './lib/similar-events/similar-events';
 export * from './lib/skeleton/skeleton';
 export * from './lib/skip-link/skip-link';
 export * from './lib/slider/slider';

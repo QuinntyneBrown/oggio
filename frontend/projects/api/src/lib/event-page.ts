@@ -23,7 +23,6 @@ export interface EventFacts {
   score?: { number: number; sources: number };
   details?: EventDetails;
   otherDates?: { slug: string; start: string }[];
-  related?: RelatedEvent[];
 }
 
 /** What staff added beside an event (L2-304). */
@@ -38,13 +37,27 @@ export interface EventDetails {
   gettingThere?: { car?: string; transit?: string; bike?: string; walk?: string };
 }
 
-export interface RelatedEvent {
-  slug: string;
-  title: string;
-  start: string;
-  area?: string;
-  price?: number;
-  photo?: string;
+/** Events like one event, best first, from `GET /api/events/{id}/recommendations` (L2-344). */
+export interface SimilarEvents {
+  eventId: string;
+  model: string;
+  requestId: string;
+  items: {
+    event: {
+      id: string;
+      slug: string;
+      title: string;
+      start: string;
+      venue: string;
+      place?: string;
+      price?: number;
+      ages?: { min: number; max: number };
+      photo?: string;
+    };
+    score: number;
+    reason: string;
+    signals: string[];
+  }[];
 }
 
 /** Why an event fits this household, from `GET /api/events/{id}/fit` (L2-296). Never public. */
@@ -97,6 +110,12 @@ function parts(instant: string) {
 export function eventDay(instant: string) {
   const at = parts(instant);
   return `${weekdays[at.weekday]} ${at.day} ${months[at.month - 1]}`;
+}
+
+/** "Sat 13 Jun", for a card. September is "Sept", as elsewhere in Canadian English. */
+export function eventDayShort(instant: string) {
+  const at = parts(instant);
+  return `${weekdays[at.weekday]} ${at.day} ${at.month === 9 ? 'Sept' : months[at.month - 1].slice(0, 3)}`;
 }
 
 /** "11:00 AM". */

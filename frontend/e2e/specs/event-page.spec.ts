@@ -5,6 +5,7 @@ import type { Page } from '@playwright/test';
 import { expect, test as app } from '../fixtures/app';
 import { bareEvent, eventId, eventSlug, fullEvent, listing } from '../fixtures/event';
 import { appearances, setView } from '../fixtures/reflow';
+import { row } from '../fixtures/similar';
 import { EventPage } from '../pages/event';
 
 const test = app.extend<{ event: EventPage }>({
@@ -22,6 +23,7 @@ test.describe('a visitor', () => {
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await event.serve(fullEvent);
+    await event.serveSimilar(row(3));
     await event.visit();
     await expect(event.title).toHaveText('Animal tales storytime');
     await expect(event.title).toBeFocused();
@@ -72,7 +74,7 @@ test.describe('a visitor', () => {
       'One good thing to do today, picked for your family.',
       'The Oggio score',
       'Organiser',
-      'More like this nearby',
+      'You may also like',
     ]);
     await expect(event.section('About').getByRole('paragraph')).toHaveText(fullEvent.details.about);
     await expect(event.section('Good to know').getByRole('listitem')).toHaveText(
@@ -102,13 +104,7 @@ test.describe('a visitor', () => {
       .getByRole('link', { name: 'biblioottawalibrary.ca (opens in a new tab)' });
     await expect(host).toHaveAttribute('href', listing);
     await expect(host).toHaveAttribute('rel', 'noopener noreferrer');
-    const more = event.section('More like this nearby').getByRole('link');
-    await expect(more).toHaveCount(2);
-    await expect(more.first()).toHaveAttribute('href', '/e/' + fullEvent.related[0].slug);
-    await expect(more.first()).toContainText('Wed 15 July · Rockcliffe Park');
-    await expect(more.first()).toContainText('Pyjama storytime');
-    await expect(more.first()).toContainText('Free');
-    await expect(more.last()).toContainText('$6');
+    await expect(event.cards).toHaveCount(3);
     await expect(event.main.locator('.event-foot')).toContainText('oggio.ca/e/' + eventSlug);
     await expect(event.main.locator('.event-foot')).toContainText(
       'Details from Ottawa Public Library. Check their site before you go.',
@@ -305,8 +301,10 @@ test.describe('a visitor', () => {
             'Saturday drop-in: build, paint and tell stories with the Ottawa Children’s Festival team and friends from the neighbourhood',
           venue: 'St-Laurent branch, Ottawa Public Library, in the community room beside the arena',
         });
+        await event.serveSimilar(row(3));
         await event.visit();
         await expect(event.title).toBeFocused();
+        await expect(event.cards).toHaveCount(3);
         expect(await event.sidewaysScroll()).toBe(0);
         expect(await event.accessibilityIssues()).toEqual([]);
         // LG and wider: photos take seven of twelve columns and the facts five.
@@ -325,7 +323,7 @@ test.describe('a visitor', () => {
               event.calendar,
               event.section('About'),
               event.side,
-              event.section('More like this nearby'),
+              event.similar,
             ].map(async (part) => (await part.boundingBox())!.y),
           );
           expect(tops).toEqual([...tops].sort((a, b) => a - b));

@@ -17,7 +17,15 @@ for (const width of [390, 1280]) {
       colorScheme: width === 390 ? 'light' : 'dark',
       reducedMotion: width === 390 ? 'no-preference' : 'reduce',
     });
-    for (const screen of ['', 'app', 'setup', 'welcome', 'error']) {
+    for (const screen of [
+      '',
+      'app',
+      'setup',
+      'welcome',
+      'error',
+      'similar-loading',
+      'similar-failed',
+    ]) {
       const page = await context.newPage();
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
@@ -84,10 +92,23 @@ test('interactive controls and keyboard focus', async ({ page }) => {
   const share = page.getByRole('button', { name: 'Share this event' });
   await share.click();
   const sheet = page.getByRole('dialog', { name: 'Share this event' });
-  await expect(sheet.getByLabel('Link')).toHaveValue(
-    'oggio.ca/e/animal-tales-3f9a1c2b4d5e6f70',
-  );
+  await expect(sheet.getByLabel('Link')).toHaveValue('oggio.ca/e/animal-tales-3f9a1c2b4d5e6f70');
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();
   await expect(share).toBeFocused();
+});
+test('similar events scroll', async ({ page }) => {
+  await openCatalog(page);
+  const row = page.getByRole('region', { name: 'You may also like' });
+  await expect(row.getByRole('button', { name: 'Scroll back' })).toBeDisabled();
+  await row.getByRole('button', { name: 'Scroll on' }).click();
+  await expect(row.getByRole('button', { name: 'Scroll back' })).toBeEnabled();
+});
+test('similar events come back after a failure', async ({ page }) => {
+  await openCatalog(page, 'similar-failed');
+  const row = page.getByRole('region', { name: 'You may also like' });
+  await expect(row.getByRole('alert')).toHaveText('We couldn’t load suggestions just now.');
+  await row.getByRole('button', { name: 'Try again' }).press('Enter');
+  await expect(row.getByRole('link')).toHaveCount(8);
+  await expect(row.getByRole('heading')).toBeFocused();
 });
