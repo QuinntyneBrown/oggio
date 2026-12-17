@@ -6,7 +6,7 @@ import { scoreVerdict } from './verdict';
 @Component({
   selector: 'og-score-badge',
   imports: [ScoreMark],
-  host: { class: 'og-ui' },
+  host: { class: 'og-ui', '[class.small]': "size() === 'sm'" },
   styleUrl: './score-badge.scss',
   template: `<og-score-mark [score]="score()" [size]="size()" />
     <b>

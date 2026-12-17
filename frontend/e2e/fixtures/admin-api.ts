@@ -498,7 +498,7 @@ export class AdminServer {
       events: chosen,
       history: [
         {
-          summary: existing ? 'Title changed' : 'Draft created',
+          summary: existing ? 'Title' : 'Draft created',
           actor: this.session.me!.name,
           at: new Date().toISOString(),
         },

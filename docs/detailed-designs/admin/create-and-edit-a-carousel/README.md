@@ -18,7 +18,7 @@ The admin router gains `carousels/new` and `carousels/:id`, both loading `Carous
 
 | Part | Role |
 |---|---|
-| `KindPicker` | Three radio cards with a one-line explanation each. Shown on `/carousels/new` only |
+| `KindPicker` | A radio card for each kind with a one-line explanation. Shown on `/carousels/new` only. A saved carousel names its kind and what it means under the heading |
 | Common fields | Title with a 40-character counter, Note with an 80-character counter, Size, Show from and Show until |
 | `RulePicker` or `SignalPicker` | A select with the plain-language meaning under it. The signal picker lists the allowed placeholders |
 | `EventPicks` | The ordered events of a hand-picked carousel with Move up, Move down and Remove |
@@ -45,7 +45,7 @@ The admin router gains `carousels/new` and `carousels/:id`, both loading `Carous
 
 Each stored carousel carries an integer `Version`. `PUT` sends the version the editor loaded. A mismatch returns 409 with the name of the last actor and the time. The editor then shows "Tom Okafor changed this carousel 2 minutes ago." with Reload and keeps the second admin's values on screen until that admin chooses (L2-144 criterion 9).
 
-A save of a live carousel changes what families receive on their next request (L2-146 criterion 4). Each create and update appends a `CarouselChange` with a field-level summary, for example "Title, 2 events added". The History section lists the changes newest first. Removing an admin (L2-118) leaves both the carousels and the names in the history.
+A save of a live carousel changes what families receive on their next request (L2-146 criterion 4). Each create and update appends a `CarouselChange` with a field-level summary, for example "Title, 2 events added". History reads it as a sentence: "Priya Shah changed the title and added 2 events". The History section lists the changes newest first. Removing an admin (L2-118) leaves both the carousels and the names in the history.
 
 Titles, notes and reasons render through Angular interpolation as text on every screen (L2-093).
 

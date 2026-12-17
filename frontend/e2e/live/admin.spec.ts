@@ -110,7 +110,7 @@ for (const kind of ['Hand-picked', 'Automatic', 'Personal']) {
     await expect(carousels.note).toHaveValue('Near the pool');
     if (kind === 'Hand-picked') {
       await expect(carousels.preview).toContainText('Swimming');
-      await expect(carousels.main).toContainText('Fictional household');
+      await expect(carousels.main).toContainText('Fictional Toronto household');
       await shell.navigate('Carousels');
       await carousels.pick(title, 'Publish');
       await expect(carousels.dialog).toContainText('at least 3 events');

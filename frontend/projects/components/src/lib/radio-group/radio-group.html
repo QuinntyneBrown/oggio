@@ -8,6 +8,8 @@
   <div
     [class]="cards() ? 'option-grid' : 'stack stack--sm'"
     [class.option-grid--3]="cards() && columns() === 3"
+    [class.boxes]="boxed()"
+    [class.boxes--row]="boxed() === 'row'"
   >
     @for (o of options(); track o.value) {
       @if (cards()) {
