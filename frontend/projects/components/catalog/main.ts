@@ -221,6 +221,7 @@ class Catalog {
   readonly dialog = signal(false);
   readonly toast = signal(false);
   readonly sharing = signal(false);
+  readonly music = signal(false);
   readonly photos = [
     { src: '/images/charlie-brown-christmas.jpg', alt: 'A low table set with a picture book' },
     { src: '/images/charlie-brown-christmas.jpg?2', alt: 'A soft play corner with a slide' },

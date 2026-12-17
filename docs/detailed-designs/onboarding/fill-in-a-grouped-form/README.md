@@ -39,7 +39,7 @@ Privacy ends the header row of every group. The shell is in the component librar
 | [`L2-225`](../../../specs/L2.md#l2-225-group-navigation-and-footer) | `L1-002` | Given any group, when it renders, then a footer separated by a hairline stays at the bottom of the screen with the main button "Continue" (the last group: L2-030) and nothing else unless this requirement says so. It does not say "No sign-in", because an account is optional (L1-028). |
 | [`L2-226`](../../../specs/L2.md#l2-226-setup-layout-across-screen-sizes) | `L1-019` | Given XS and SM, when a group renders, then it is one column with a 20 px margin under a single header row: Back, the progress bar, "{n}/{m}" and Privacy. Back is the arrow alone and Privacy the shield alone, each in a 44 × 44 px target 12 px from the edge. The wordmark does not show, so the question starts in the top tenth of the screen. |
 | [`L2-227`](../../../specs/L2.md#l2-227-person-fields) | `L1-003` | Given the block, when it renders, then the first name field (label "First name", placeholder "e.g. Luca" for the partner and "e.g. Leo" for a child, `enterkeyhint="next"`) and the age stepper (L2-014) sit on one row where both fit and wrap onto two where they do not: on XS, and beside the list of children below about 1340 px. The interests (L2-015) follow, 24 px below. |
-| [`L2-231`](../../../specs/L2.md#l2-231-setup-accessibility) | `L1-020` | Given "Who's at home?", the cars and the faith choices, when they render, then each is a `radiogroup` (or native radios) with a visible legend or name, one tab stop, arrow keys moving the choice, and Space or a click selecting it. |
+| [`L2-231`](../../../specs/L2.md#l2-231-setup-accessibility) | `L1-020` | Given "Who's at home?", the cars and the faith choices, when they render, then each is a `radiogroup` (or native radios) with a visible legend or name, one tab stop, arrow keys moving the choice, and Space or a click selecting it. However quickly two keys or clicks follow each other, the last one is the answer. |
 
 <details>
 <summary>L2-224: Group validation and Continue · Implemented</summary>
@@ -99,7 +99,7 @@ Name, age and interests of one person are one block, used for the partner, for e
 <details>
 <summary>L2-231: Setup accessibility · Implemented</summary>
 
-1. Given "Who's at home?", the cars and the faith choices, when they render, then each is a `radiogroup` (or native radios) with a visible legend or name, one tab stop, arrow keys moving the choice, and Space or a click selecting it.
+1. Given "Who's at home?", the cars and the faith choices, when they render, then each is a `radiogroup` (or native radios) with a visible legend or name, one tab stop, arrow keys moving the choice, and Space or a click selecting it. However quickly two keys or clicks follow each other, the last one is the answer.
 2. Given a child card summary, when it renders, then it is a button with `aria-expanded` and `aria-controls` for its form; the form of a closed card is not in the tab order.
 3. Given the age stepper, when it renders, then its field has an accessible name from the label, its buttons have the names of L2-014, and the value is announced when it changes by a button.
 4. Given the interest count and the footer note, when they change, then they are announced politely and not repeated.

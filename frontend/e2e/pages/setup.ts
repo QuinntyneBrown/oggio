@@ -158,7 +158,7 @@ export class SetupPage extends Screen {
   tab() {
     return this.page.keyboard.press('Tab');
   }
-  key(name: 'ArrowRight' | 'ArrowDown' | 'Space' | 'Enter' | 'Shift+Tab') {
+  key(name: 'ArrowLeft' | 'ArrowRight' | 'ArrowDown' | 'Space' | 'Enter' | 'Shift+Tab') {
     return this.page.keyboard.press(name);
   }
   get answer() {

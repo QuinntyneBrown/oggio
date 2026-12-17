@@ -146,7 +146,9 @@
               error="Try a supported city."
               note="Your device didn’t share a location. Type your city instead."
             />
-            <div><og-chip>Music</og-chip></div>
+            <div>
+              <og-chip [selected]="music()" (toggled)="music.set($event)">Music</og-chip>
+            </div>
           </og-form-layout>
           <h2>Navigation</h2>
           <og-sidebar-navigation label="Sidebar example" [items]="nav" /><og-bottom-navigation

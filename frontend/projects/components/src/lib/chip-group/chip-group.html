@@ -15,7 +15,7 @@
         [value]="o.value"
         [disabled]="!!o.disabled"
         [selected]="value().includes(o.value)"
-        (toggled)="toggle(o.value)"
+        (toggled)="toggle(o.value, $event)"
         >{{ o.label }}</og-chip
       >
     }

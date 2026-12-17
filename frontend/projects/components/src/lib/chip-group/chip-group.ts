@@ -19,10 +19,11 @@ export class ChipGroup extends Control implements FormValueControl<string[]> {
   readonly allowClear = input(false);
   /** Equal tiles in two columns, three from SM, for a longer set of short answers such as faith. */
   readonly tiles = input(false);
-  toggle(v: string) {
+  protected toggle(v: string, chosen: boolean) {
     this.value.update((old) => {
-      if (this.single()) return this.allowClear() && old.includes(v) ? [] : [v];
-      return old.includes(v) ? old.filter((x) => x !== v) : [...old, v];
+      const others = old.filter((x) => x !== v);
+      if (this.single()) return chosen ? [v] : others;
+      return others.length < old.length ? others : [...old, v];
     });
     this.touch.emit();
   }

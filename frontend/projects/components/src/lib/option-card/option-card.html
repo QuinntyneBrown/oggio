@@ -8,7 +8,7 @@
     [checked]="value() === option()"
     [attr.aria-labelledby]="hint() ? id : null"
     [attr.aria-describedby]="hint() ? id + '-hint' : null"
-    (change)="value.set(option())"
+    (change)="valueChange.emit(option())"
     (blur)="touch.emit()"
   />
   @if (icon(); as symbol) {
