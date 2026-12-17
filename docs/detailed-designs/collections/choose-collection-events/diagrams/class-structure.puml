@@ -58,6 +58,10 @@ class CollectionMemberRow {
 class CollectionMatcher {
   +Run(): Task
 }
+class CollectionPages {
+  +Showing(ids): Listing and EventPhoto by ID
+  +Search(words, except, most): Listing and EventPhoto[]
+}
 class AdminCatalogue {
   +Load(): Task
 }
@@ -65,7 +69,8 @@ CollectionEvents ..> EventChoice : reads
 CollectionEvents ..> CollectionRule : parses
 CollectionRule ..> RuleProblem : or
 CollectionRule ..> CollectionCandidate : tests
-CollectionEvents --> AdminCatalogue : qualifying events
+CollectionEvents --> CollectionPages : qualifying events
+CollectionPages ..> AdminCatalogue : described pictures
 CollectionEvents ..> CollectionMatch : returns
 CollectionMatch "1" o-- "*" CollectionCandidate
 CollectionMatcher --> CollectionEvents
