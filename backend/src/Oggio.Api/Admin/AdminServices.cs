@@ -41,7 +41,7 @@ internal static class AdminServices
         // A separate client keeps the model credential off publisher requests.
         services.AddKeyedSingleton("scoring", (_, _) =>
         {
-            var http = DataServices.CalendarClient();
+            var http = DataServices.SourceClient();
             http.MaxResponseContentBufferSize = 64 * 1024;
             return http;
         });

@@ -46,7 +46,7 @@ The search and estimate work offline. Each plan uses the same local clock as the
 | `shortlist` | Up to three different activities, in order |
 | `all` | Every eligible option, including those used for departure backups |
 
-The reported `calendars` and `requestLimit` at the top level cover reachable approved sources. The three plans use the same assumption that all sources are due on the search date. The `options` count sums the displayed options across households. For the current cost, use the estimate command above. To refresh those sources when due, run `./ingest --traffic --source "$ids"`. Search again to see the resulting choices. Normal cadence, access checks and publisher rate limits still apply.
+The reported `sources` and `requestLimit` at the top level cover reachable approved sources. The three plans use the same assumption that all sources are due on the search date. The `options` count sums the displayed options across households. For the current cost, use the estimate command above. To refresh those sources when due, run `./ingest --traffic --source "$ids"`. Search again to see the resulting choices. Normal cadence, access checks and publisher rate limits still apply.
 
 The planner keeps secondary evidence, earlier sessions and sources that overlap on the same occurrence. Even a feed without a visible pick can carry a conflicting age limit or an earlier registration deadline. The planner repeats the search from the proposed group and checks every household’s results, including fees, warnings, travel and order. A scope returns `null` if it cannot reproduce the selection or the entire search is empty. The selector consists solely of local source IDs. It contains no family or event details.
 
@@ -260,13 +260,13 @@ When an expected event is missing, use `--inventory` with `--all` to check wheth
 node tools/families/compare.mjs .oggio/observed.json .oggio/review-*.json
 ```
 
-The optional `calendar` summary counts exact matches and verified original venue names separately. `confirmed` combines those two counts. `filtered` counts the choices among those events that the household search excluded. They receive no household credit. Inspect age, travel, schedule, admission, interests and verification before changing an importer.
+The optional `listed` summary counts exact matches and verified original venue names separately. `confirmed` combines those two counts. `filtered` counts the choices among those events that the household search excluded. They receive no household credit. Inspect age, travel, schedule, admission, interests and verification before changing an importer.
 
-Each check also includes a `calendar` field. Its value is `exact` or `publisher` for the two kinds of match, `end` or `start` for a time mismatch, `venue` for a matching title elsewhere, or `absent` when the title is missing. Changes in the published wording can affect these counts. The inventory contains titles, venues and times, with a URL only for entries with an original publisher venue. The report omits the inventory itself.
+Each check also includes a `listed` field. Its value is `exact` or `publisher` for the two kinds of match, `end` or `start` for a time mismatch, `venue` for a matching title elsewhere, or `absent` when the title is missing. Changes in the published wording can affect these counts. The inventory contains titles, venues and times, with a URL only for entries with an original publisher venue. The report omits the inventory itself.
 
 The separate `pendingAudience` array holds times on freshly read event pages that lost their audience, category and accessibility labels. A supported reader must confirm the venue, event link, visible schedule and event metadata. For a series, each date needs a matching session link. This evidence expires with the detail check and is replaced on refresh. It cannot supply ages, prices or recommendations.
 
-A check with `pendingAudience: true` means the title, venue, start and known finish matched a held schedule and the session was missing from the merged events. The `calendar.pendingAudience` count is separate from `confirmed`, `filtered` and every household score. Check the organizer’s age policy before planning a visit.
+A check with `pendingAudience: true` means the title, venue, start and known finish matched a held schedule and the session was missing from the merged events. The `listed.pendingAudience` count is separate from `confirmed`, `filtered` and every household score. Check the organizer’s age policy before planning a visit.
 
 ## Compare repeated searches offline
 

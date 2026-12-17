@@ -16,7 +16,7 @@ public sealed partial class LocalSchemaAdapter
     private static IEnumerable<Listing> DailyAnswers(Source source, IDocument page,
         IEnumerable<SchemaAdapter.ScheduledEvent> events)
     {
-        if (CalendarIndex.Restricted(page) || page.QuerySelector("base") != null) yield break;
+        if (LinkIndex.Restricted(page) || page.QuerySelector("base") != null) yield break;
         foreach (var (item, name, place, _, low, high) in events)
         {
             if (!CalendarDate(item["startDate"], out var first) ||

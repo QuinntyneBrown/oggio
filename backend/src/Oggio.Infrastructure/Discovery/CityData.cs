@@ -31,7 +31,7 @@ internal static class CityData
     public static IEnumerable<Row> Records(JsonDocument document, params string[] required)
     {
         var root = document.RootElement;
-        if (!root.GetProperty("success").GetBoolean()) throw new InvalidDataException("Calendar unavailable.");
+        if (!root.GetProperty("success").GetBoolean()) throw new InvalidDataException("Feed unavailable.");
         var result = root.GetProperty("result");
         var records = result.GetProperty("records");
         if (result.GetProperty("total").GetInt32() != records.GetArrayLength() ||
@@ -44,15 +44,15 @@ internal static class CityData
             columns = [];
             foreach (var field in result.GetProperty("fields").EnumerateArray())
                 if (field.Field("id") is not { Length: > 0 } id || !columns.TryAdd(id, columns.Count))
-                    throw new InvalidDataException("Unexpected calendar columns.");
+                    throw new InvalidDataException("Unexpected columns.");
             if (!required.All(columns.ContainsKey))
-                throw new InvalidDataException("Missing calendar columns.");
+                throw new InvalidDataException("Missing columns.");
         }
         foreach (var record in records.EnumerateArray())
         {
             if (columns == null ? record.ValueKind != JsonValueKind.Object :
                 record.ValueKind != JsonValueKind.Array || record.GetArrayLength() != columns.Count)
-                throw new InvalidDataException("Incomplete calendar row.");
+                throw new InvalidDataException("Incomplete row.");
             yield return new(record, columns);
         }
     }

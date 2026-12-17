@@ -1,7 +1,7 @@
 import type { SearchRequest } from './event-index';
 import { addDays } from './intent';
 import type { SearchEngine } from './search-engine';
-import { calendarTools, CalendarToolbox, planSchema, type Suggestion } from './search-tools';
+import { eventTools, EventToolbox, planSchema, type Suggestion } from './search-tools';
 
 // Implementations ship text, response constraints and tool calls separately.
 // This subset also covers browsers whose TypeScript DOM library predates the API.
@@ -30,7 +30,7 @@ export type LocalAnswer =
 const text = { type: 'text', languages: ['en'] };
 const plain = { expectedInputs: [text], expectedOutputs: [text] };
 const native = {
-  tools: calendarTools,
+  tools: eventTools,
   expectedInputs: [text, { type: 'tool-response' }],
   expectedOutputs: [text, { type: 'tool-call' }],
 };
@@ -70,7 +70,7 @@ async function invoke(
   const model = browser.LanguageModel;
   if (!model) return { status: 'unavailable' };
   const Success = browser.LanguageModelToolSuccess;
-  const toolbox = new CalendarToolbox(engine, request, days, signal);
+  const toolbox = new EventToolbox(engine, request, days, signal);
   const query = request.filters.query.trim().slice(0, 240);
   const period = { first: engine.first, last: addDays(engine.first, days - 1) };
   const available = async (options: object) => {

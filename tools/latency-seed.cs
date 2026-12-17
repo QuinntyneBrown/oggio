@@ -14,7 +14,7 @@ using Oggio.Infrastructure.Discovery;
 var (path, sourcesFile) = args.Length == 2 ? (args[0], args[1]) : throw new ArgumentException("Pass the database path and the sources.json to write.");
 const string zone = "America/Toronto";
 var sources = Enumerable.Range(0, 50).Select(n => new Source(
-    "Toronto", "ical", new($"https://library-{n}.example.org/calendar"), zone, true, "https://example.org/terms", [])).ToArray();
+    "Toronto", "ical", new($"https://library-{n}.example.org/events"), zone, true, "https://example.org/terms", [])).ToArray();
 var registry = new Registry(sources);
 await File.WriteAllTextAsync(sourcesFile, JsonSerializer.Serialize(registry));
 await using (var check = File.OpenRead(sourcesFile)) Registry.Read(check); // The API loads this file, so it must be valid.
@@ -29,7 +29,7 @@ await using var provider = services.BuildServiceProvider();
 await using var scope = provider.CreateAsyncScope();
 var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
 await db.Database.MigrateAsync();
-using var index = new PublicCalendarIndex(TimeProvider.System, registry);
+using var index = new PublicEventIndex(TimeProvider.System, registry);
 var store = new FeedStore(db, index);
 var now = DateTimeOffset.UtcNow;
 foreach (var source in sources)

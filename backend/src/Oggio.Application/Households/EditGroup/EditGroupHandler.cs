@@ -28,7 +28,7 @@ public sealed class EditGroupHandler(IHouseholds store, Catalog data, IListings 
                 selection = Schedule.Selection(current, events, travel, now, data, listings.IsMerged,
                     await scores.Mixed(events, token));
             }
-            changed = changed with { Today = listings.AwaitingCalendars && selection?.Events.Length == 0 ? null : selection };
+            changed = changed with { Today = listings.AwaitingSources && selection?.Events.Length == 0 ? null : selection };
         }
         await store.Save(request.Id, changed, token);
         return Onboarding.SetupView(changed, data);

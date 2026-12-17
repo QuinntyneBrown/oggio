@@ -16,12 +16,12 @@ A conditional fetch lets a publisher confirm a previous response without sending
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-055`](../../../specs/L2.md#l2-055-polite-fetching) | `L1-012` | Given any feed, when fetched, then robots.txt is requested first with user agent `Oggio/1.0 (family activities; public calendars)`. A disallow for Oggio, or a non-success response other than 404, declines the source. The one exception is a host named in the fetcher whose robots.txt answers with a redirect to another site: that host has no policy of its own, the redirect is never followed, and requests proceed. |
+| [`L2-055`](../../../specs/L2.md#l2-055-polite-fetching) | `L1-012` | Given any feed, when fetched, then robots.txt is requested first with user agent `Oggio/1.0 (family activities; public events)`. A disallow for Oggio, or a non-success response other than 404, declines the source. The one exception is a host named in the fetcher whose robots.txt answers with a redirect to another site: that host has no policy of its own, the redirect is never followed, and requests proceed. |
 
 <details>
 <summary>L2-055: Polite fetching · Implemented in the spec baseline</summary>
 
-1. Given any feed, when fetched, then robots.txt is requested first with user agent `Oggio/1.0 (family activities; public calendars)`. A disallow for Oggio, or a non-success response other than 404, declines the source. The one exception is a host named in the fetcher whose robots.txt answers with a redirect to another site: that host has no policy of its own, the redirect is never followed, and requests proceed.
+1. Given any feed, when fetched, then robots.txt is requested first with user agent `Oggio/1.0 (family activities; public events)`. A disallow for Oggio, or a non-success response other than 404, declines the source. The one exception is a host named in the fetcher whose robots.txt answers with a redirect to another site: that host has no policy of its own, the redirect is never followed, and requests proceed.
 2. Given `Crawl-delay: 30`, when the feed is fetched, then at least 30 s separate requests to that host. With no or a smaller value, at least 10 s do.
 3. Given a 3xx response, when fetched, then the redirect is not followed and the source is declined.
 4. Given a response over 4 MiB, or no response within 30 s, when fetched, then the source fails without storing partial data.

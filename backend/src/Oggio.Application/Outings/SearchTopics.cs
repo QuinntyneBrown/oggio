@@ -33,7 +33,7 @@ public static class SearchTopics
                 cache[key] = extra;
             }
             // Singing along with a film need not involve live performers.
-            // Retain explicit music evidence from the original calendar.
+            // Retain explicit music evidence from the original source.
             if (extra.Contains("Live music") && (extra.Contains("Movies") || item.Interests.Contains("Movies")))
                 extra = extra.Where(topic => topic != "Live music").ToArray();
             return extra.Length == 0 ? item : item with { Interests = item.Interests.Union(extra).ToArray() };

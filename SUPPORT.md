@@ -14,7 +14,7 @@ browser. You can safely run the stop command twice.
 
 Use the addresses the launcher prints if the default ports are busy.
 If startup fails, check `.oggio/api.log`, `.oggio/frontend.log` and
-`.oggio/browser.log`. Source checks write to `.oggio/calendars.log`.
+`.oggio/browser.log`. Source checks write to `.oggio/sources.log`.
 
 ## Manual setup
 
@@ -74,7 +74,7 @@ for future terminals. The installer leaves your profile unchanged.
   verification, open `/explore`.
 - **Explore has no events, or an area is missing.** The list holds only
   areas that have upcoming events. A new installation has none until the
-  discovery job stores them. Check `.oggio/calendars.log` for each source.
+  discovery job stores them. Check `.oggio/sources.log` for each source.
 - **Events didn't load.** Check your connection and choose **Try again**.
   Your area and search stay in place.
 - **AI is unavailable.** Filtering, sorting and one outing per day work on

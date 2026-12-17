@@ -11,7 +11,7 @@ public sealed class OgReportTests : IDisposable
     private readonly TransferSite site = new();
     public void Dispose() => site.Dispose();
     private static DateTimeOffset Now => TransferSite.Now;
-    private const string One = "https://one.example.org/calendar?key=SECRET-query";
+    private const string One = "https://one.example.org/events?key=SECRET-query";
 
     private async Task<string> Ready()
     {

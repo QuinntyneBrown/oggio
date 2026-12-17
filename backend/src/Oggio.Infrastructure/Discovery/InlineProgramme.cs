@@ -23,7 +23,7 @@ internal sealed partial class InlineProgramme
     {
         this.source = source;
         metadata = events.ToLookup(e => Uri.TryCreate(source.Url, e.Data["url"]?.ToString(), out var uri) ? uri.AbsoluteUri : "");
-        articles = page.QuerySelector("base[href]") != null || CalendarIndex.Restricted(page)
+        articles = page.QuerySelector("base[href]") != null || LinkIndex.Restricted(page)
             ? Array.Empty<IElement>().ToLookup(_ => "")
             : page.QuerySelectorAll("article a[href]").Where(a =>
                 a.GetAttribute("rel")?.Contains("nofollow", StringComparison.OrdinalIgnoreCase) != true)

@@ -39,7 +39,7 @@ public class WriteLatencyTests(ITestOutputHelper output)
         const string zone = "America/Toronto";
         var home = new Place(43.65, -79.38, zone);
         var sources = Enumerable.Range(0, 50).Select(n => new Source(
-            "Toronto", "ical", new($"https://library-{n}.example.org/calendar"), zone, true,
+            "Toronto", "ical", new($"https://library-{n}.example.org/events"), zone, true,
             "https://example.org/terms", [])).ToArray();
         await database.OpenAsync();
         var options = new DbContextOptionsBuilder<FamilyDb>().UseSqlite(database).Options;

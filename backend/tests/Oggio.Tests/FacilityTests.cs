@@ -29,7 +29,7 @@ public class FacilityTests
     [InlineData(true, true, true, 4, Notice.Unknown)]
     [InlineData(false, false, true, 2, null)]
     [InlineData(true, false, false, 2, null)]
-    public async Task SharesTwoOptionalRequestsAcrossTheCalendarAndPreservesItOnFailure(
+    public async Task SharesTwoOptionalRequestsAcrossTheSourceAndPreservesItOnFailure(
         bool approved, bool fail, bool ice, int requests, Notice? expected)
     {
         var source = City with { Facilities = City.Facilities! with { Approved = approved } };

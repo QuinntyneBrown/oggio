@@ -12,7 +12,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Button, PageHeading } from '@oggio/components';
 import { AdminApi } from './admin-api';
 import { JobsApi, type Mapping, type Revision, type Preview } from './jobs-api';
-import { availability, suggest, type Suggestion } from './calendar-ai';
+import { availability, suggest, type Suggestion } from './source-ai';
 
 @Component({
   selector: 'og-source-wizard',

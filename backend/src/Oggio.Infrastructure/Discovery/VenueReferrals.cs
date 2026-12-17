@@ -2,15 +2,15 @@ using Oggio.Application.Discovery;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class CalendarIndex
+public sealed partial class LinkIndex
 {
     private sealed record Referral(Uri Address, DateOnly LocalDay, bool Repeats, string Title)
-        : CalendarLink(Address, LocalDay, Repeats)
+        : EventLink(Address, LocalDay, Repeats)
     {
         internal bool Upcoming(DateOnly first) => LocalDay.DayNumber - first.DayNumber is >= 0 and < 30;
     }
 
-    private sealed record VenueLink(Uri Address, DateOnly? Visit) : CalendarLink(Address, Visit, false)
+    private sealed record VenueLink(Uri Address, DateOnly? Visit) : EventLink(Address, Visit, false)
     {
         // A matching schedule parameter can locate the right page but does
         // not independently confirm that the performance is still on.
@@ -25,7 +25,7 @@ public sealed partial class CalendarIndex
             (end == text.Length || !char.IsLetterOrDigit(text[end]));
     }
 
-    public bool ReferencesVenue(CalendarLink[] links, DateOnly first) =>
+    public bool ReferencesVenue(EventLink[] links, DateOnly first) =>
         links.OfType<Referral>().Any(link => link.Upcoming(first));
 
     // The schedule identifier and full local start must agree, including
@@ -39,9 +39,9 @@ public sealed partial class CalendarIndex
     internal static DateTimeOffset? SessionStart(Uri link, string zone) => Schedule(link) is { } key
         ? Facts.ParseDate(key.Substring("?eventdate=".Length, 19), zone) : null;
 
-    public CalendarLink[] Resolve(Source source, CalendarLink[] links, string html, DateOnly first)
+    public EventLink[] Resolve(Source source, EventLink[] links, string html, DateOnly first)
     {
-        if (source.Guide is not { Approved: true, VenueCalendar: { } policy } ||
+        if (source.Guide is not { Approved: true, VenueSource: { } policy } ||
             policy.Url.IdnHost != source.Url.IdnHost || !source.Venues.TryGetValue(policy.Venue, out var venue))
             return links;
         using var page = Canonical(html, policy.Url);
@@ -54,7 +54,7 @@ public sealed partial class CalendarIndex
             .Where(card => card.Key != null).Distinct().ToLookup(card => card.Key);
         return links.Select(ResolveOne).ToArray();
 
-        CalendarLink ResolveOne(CalendarLink link)
+        EventLink ResolveOne(EventLink link)
         {
             if (link is not Referral referral || !referral.Upcoming(first) ||
                 Schedule(link.Url) is not { } schedule || cards[schedule].ToArray() is not [var match] ||

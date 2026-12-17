@@ -7,7 +7,7 @@ using static Oggio.Infrastructure.Discovery.Attendance;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class ClassCalendar
+public sealed partial class ClassAdapter
 {
     private readonly InterestMatcher topics = new(catalog.Interests, catalog.Keywords);
     private readonly InterestMatcher headings = new(catalog.SearchKeywords.Keys, catalog.SearchKeywords);
@@ -68,12 +68,12 @@ public sealed partial class ClassCalendar
         };
     }
 
-    private CalendarOverview Featured(Source source, string content, DateOnly first)
+    private SourceOverview Featured(Source source, string content, DateOnly first)
     {
-        using var page = CalendarIndex.Canonical(content, source.Url);
+        using var page = LinkIndex.Canonical(content, source.Url);
         if (page.QuerySelector("section h2") == null)
             throw new InvalidDataException("Missing featured programme sections.");
-        var links = CalendarIndex.Links(page, source.Url, source.Url, source.DetailPath!)
+        var links = LinkIndex.Links(page, source.Url, source.Url, source.DetailPath!)
             .Where(x => x.Url.Query.Length == 0 && x.Anchor.Closest("section") != null)
             .GroupBy(x => x.Url).Where(g => g.Count() == 1)
             .Select(g => FeaturedCard(source, g.Single().Anchor.Closest("section")!, g.Key, first))

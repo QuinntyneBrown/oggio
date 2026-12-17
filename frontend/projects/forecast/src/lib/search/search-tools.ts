@@ -36,7 +36,7 @@ export const planSchema = {
   required: ['topics', 'keywords', 'exclude'],
 };
 
-export const calendarTools = [
+export const eventTools = [
   {
     name: 'list_topics',
     description: 'Count available local activities by topic in the selected date range.',
@@ -83,7 +83,7 @@ function record(data: unknown): data is Record<string, unknown> {
 }
 
 function invalid(): never {
-  throw new Error('Invalid calendar tool arguments');
+  throw new Error('Invalid event tool arguments');
 }
 
 function words(values: unknown) {
@@ -156,7 +156,7 @@ function validate(data: Record<string, unknown>, first: string, days: number): R
   return plan;
 }
 
-export class CalendarToolbox {
+export class EventToolbox {
   private latest?: SearchResult;
   private allowed = new Set<number>();
   private calls = 0;

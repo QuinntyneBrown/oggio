@@ -302,14 +302,14 @@ function results() {
         s.publisher.originalOnly + ' additional choices met this rule, giving ' + s.publisher.confirmed + ' of ' + s.expected +
         ' including exact matches. ' + plural(s.organizerOnly, 'additional organizer link') + ' agreed on time and venue. Both categories stay outside the exact score.'),
       element('p', '', 'Ranking compares the first reference to the leading automatic suggestion and to the first three distinct titles. Coverage counts any eligible rank.')));
-  if (s.calendar) {
+  if (s.listed) {
     evidence.append(element('h3', '', 'Before household filters'),
-      line(s.calendar.confirmed + ' of ' + plural(s.expected, 'choice') + ' appeared in the local events, including ' +
-        plural(s.calendar.originalOnly, 'match', 'matches') + ' using the publisher’s original venue name.'),
-      line(plural(s.calendar.filtered, 'choice') + ' appeared only before family filtering. ' +
+      line(s.listed.confirmed + ' of ' + plural(s.expected, 'choice') + ' appeared in the local events, including ' +
+        plural(s.listed.originalOnly, 'match', 'matches') + ' using the publisher’s original venue name.'),
+      line(plural(s.listed.filtered, 'choice') + ' appeared only before family filtering. ' +
         'These entries receive no credit in the household results.'));
-    if (s.calendar.pendingAudience) evidence.append(line(
-      'Published times matched ' + plural(s.calendar.pendingAudience, 'other choice') +
+    if (s.listed.pendingAudience) evidence.append(line(
+      'Published times matched ' + plural(s.listed.pendingAudience, 'other choice') +
       '. Missing age guidance kept these out of the event and family scores.'));
   }
   if (r.rows[0]?.backup) {

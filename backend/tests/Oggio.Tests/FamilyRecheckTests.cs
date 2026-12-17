@@ -40,15 +40,15 @@ public class FamilyRecheckTests
         var b = Board("two");
         var hidden = Board("disabled") with { Approved = false };
         var sources = new[] { a, b, hidden };
-        var one = CalendarEstimate.Id(a);
-        var two = CalendarEstimate.Id(b);
-        Assert.Equal([a, b], CalendarEstimate.Select(sources, two.ToLowerInvariant() + "," + one)!);
-        Assert.Equal([b], CalendarEstimate.Select(sources, two)!);
+        var one = RefreshEstimate.Id(a);
+        var two = RefreshEstimate.Id(b);
+        Assert.Equal([a, b], RefreshEstimate.Select(sources, two.ToLowerInvariant() + "," + one)!);
+        Assert.Equal([b], RefreshEstimate.Select(sources, two)!);
         foreach (var invalid in new[] { "", one + ",", "," + one, one + "," + one.ToLowerInvariant(),
-            one + "," + CalendarEstimate.Id(hidden), one + ",0000000000", one + ", " + two, a.Url.AbsoluteUri })
-            Assert.Null(CalendarEstimate.Select(sources, invalid));
-        Assert.Null(CalendarEstimate.Select([a, b, b with { Region = "Another" }], one + "," + two));
-        Assert.Null(CalendarEstimate.Select([a, b, b with { Region = "Another" }], two + ",0000000000"));
+            one + "," + RefreshEstimate.Id(hidden), one + ",0000000000", one + ", " + two, a.Url.AbsoluteUri })
+            Assert.Null(RefreshEstimate.Select(sources, invalid));
+        Assert.Null(RefreshEstimate.Select([a, b, b with { Region = "Another" }], one + "," + two));
+        Assert.Null(RefreshEstimate.Select([a, b, b with { Region = "Another" }], two + ",0000000000"));
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public class FamilyRecheckTests
         foreach (var (source, item) in sources.Zip(events)) store.Add(source, item);
         var result = Search(events);
         var plan = await FamilyRechecks.Read(sources, store, Data, Now, result, Search, default);
-        Assert.Equal(5, plan.Calendars);
+        Assert.Equal(5, plan.Sources);
         Assert.Equal(6, plan.RequestLimit);
         Assert.Equal(2, plan.First!.RequestLimit);
         Assert.Equal(4, plan.Shortlist!.RequestLimit);
@@ -68,14 +68,14 @@ public class FamilyRecheckTests
         Assert.Equal(1, plan.First.Options);
         Assert.Equal(3, plan.Shortlist.Options);
         Assert.Equal(5, plan.All.Options);
-        Assert.Equal(sources[..3], CalendarEstimate.Select(sources, plan.Shortlist.Selector));
+        Assert.Equal(sources[..3], RefreshEstimate.Select(sources, plan.Shortlist.Selector));
         var text = JsonSerializer.Serialize(plan);
         foreach (var secret in new[] { "private", "example.org", "Hall", "Books", "Subject", "2032" })
             Assert.DoesNotContain(secret, text);
     }
 
     [Fact]
-    public async Task KeepsCompetingRestrictionsAndLinkedCalendarsEvenWhenTheySupplyNoPicks()
+    public async Task KeepsCompetingRestrictionsAndLinkedSourcesEvenWhenTheySupplyNoPicks()
     {
         var feeds = new Store();
         var a = Board("main");
@@ -99,9 +99,9 @@ public class FamilyRecheckTests
         Assert.Single(selected[0].Options);
         Source[] sources = [c, b, a, unused, hidden, d];
         var plans = await FamilyRechecks.Read(sources, feeds, Data, Now, selected, Search, default);
-        Assert.Equal([c, b, a, d], CalendarEstimate.Select(sources, plans.First!.Selector)!);
+        Assert.Equal([c, b, a, d], RefreshEstimate.Select(sources, plans.First!.Selector)!);
         Assert.Equal(plans.First, plans.All);
-        Assert.Equal(5, plans.Calendars);
+        Assert.Equal(5, plans.Sources);
     }
 
     [Fact]
@@ -138,7 +138,7 @@ public class FamilyRecheckTests
         feeds.Add(a, morning);
         feeds.Add(b, evening with { Audience = "New admission terms" });
         var plans = await FamilyRechecks.Read([a, b], feeds, Data, Now, Search([morning, evening]), Search, default);
-        Assert.Equal(CalendarEstimate.Id(a), plans.First!.Selector);
+        Assert.Equal(RefreshEstimate.Id(a), plans.First!.Selector);
         Assert.Null(plans.Shortlist);
         Assert.Null(plans.All);
     }

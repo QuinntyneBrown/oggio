@@ -33,7 +33,7 @@ public class DiscoverySearchTests
     [Theory]
     [InlineData("2026-03-08T05:00:00Z", 23)]
     [InlineData("2026-11-01T04:00:00Z", 25)]
-    public void SharedAndRawCalendarsAgreeOverClockChanges(string midnight, int hours)
+    public void SharedAndRawFeedsAgreeOverClockChanges(string midnight, int hours)
     {
         var now = DateTimeOffset.Parse(midnight);
         var next = now.AddHours(hours);
@@ -175,7 +175,7 @@ public class DiscoverySearchTests
         var clock = new Clock(Now);
         const string url = "https://club.example/";
         var stamp = Now.AddHours(-48).AddSeconds(2);
-        using var cache = new PublicCalendarIndex(clock, new([Calendar(url)]));
+        using var cache = new PublicEventIndex(clock, new([Site(url)]));
         Task<Dictionary<string, DateTimeOffset?>> Check(CancellationToken token) =>
             Task.FromResult(new Dictionary<string, DateTimeOffset?> { [url] = stamp });
         var reads = 0;
@@ -198,7 +198,7 @@ public class DiscoverySearchTests
     {
         var clock = new Clock(Now);
         const string url = "https://club.example/";
-        using var cache = new PublicCalendarIndex(clock, new([Calendar(url)]));
+        using var cache = new PublicEventIndex(clock, new([Site(url)]));
         var reads = 0;
         Task<Listing[]> Read() => cache.Read(
             _ => Task.FromResult(new Dictionary<string, DateTimeOffset?> { [url] = Now }),
@@ -217,33 +217,33 @@ public class DiscoverySearchTests
     }
 
     [Fact]
-    public async Task OnlyTheLocalLauncherChecksBrieflyForMissingCalendarsDuringStartup()
+    public async Task OnlyTheLocalLauncherChecksBrieflyForMissingSourcesDuringStartup()
     {
         var clock = new Clock(Now);
         const string url = "https://club.example/";
-        var registry = new Registry([Calendar(url)]);
-        using var hosted = new PublicCalendarIndex(clock, registry);
-        using var local = new PublicCalendarIndex(clock, registry, refreshingLocally: true);
+        var registry = new Registry([Site(url)]);
+        using var hosted = new PublicEventIndex(clock, registry);
+        using var local = new PublicEventIndex(clock, registry, refreshingLocally: true);
         var versions = new Dictionary<string, DateTimeOffset?>();
-        Task<Listing[]> Read(PublicCalendarIndex index) => index.Read(_ => Task.FromResult(versions),
+        Task<Listing[]> Read(PublicEventIndex index) => index.Read(_ => Task.FromResult(versions),
             (_, _) => Task.FromResult<FeedSnapshot[]>([new(url, Now, null, null, [Event])]), default);
         Assert.Empty(await Read(hosted));
         Assert.Empty(await Read(local));
-        Assert.False(hosted.AwaitingCalendars);
-        Assert.True(local.AwaitingCalendars);
+        Assert.False(hosted.AwaitingSources);
+        Assert.True(local.AwaitingSources);
         clock.Advance(TimeSpan.FromSeconds(10));
         versions.Add(url, Now);
         Assert.Single(await Read(local));
-        Assert.False(local.AwaitingCalendars);
-        using var offline = new PublicCalendarIndex(clock, registry, refreshingLocally: true);
+        Assert.False(local.AwaitingSources);
+        using var offline = new PublicEventIndex(clock, registry, refreshingLocally: true);
         versions.Clear();
         Assert.Empty(await Read(offline));
-        Assert.True(offline.AwaitingCalendars);
+        Assert.True(offline.AwaitingSources);
         clock.Advance(TimeSpan.FromMinutes(2));
-        Assert.False(offline.AwaitingCalendars);
+        Assert.False(offline.AwaitingSources);
     }
 
-    private static Source Calendar(string url) =>
+    private static Source Site(string url) =>
         new("Canada", "rss", new Uri(url), "America/Toronto", true, "https://example.org/terms", new());
 
     [Fact]
@@ -260,7 +260,7 @@ public class DiscoverySearchTests
         await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO Feeds (Id, Data) VALUES ({legacy.Source}, {data})");
         await db.Database.MigrateAsync();
         var clock = new Clock(Now);
-        using var index = new PublicCalendarIndex(clock, new([Calendar(legacy.Source), Calendar(longUrl), Calendar(invalid)]));
+        using var index = new PublicEventIndex(clock, new([Site(legacy.Source), Site(longUrl), Site(invalid)]));
         var store = new FeedStore(db, index);
         db.Add(new FeedRow { Id = invalid, Data = "{bad" });
         await store.Put(legacy with { Source = "https://removed.example/", Listings = [Event with { Title = "Removed" }] }, default);
@@ -273,8 +273,8 @@ public class DiscoverySearchTests
         Assert.Null(await store.Find(invalid, default));
         foreach (var broken in new[]
         {
-            Event with { Corroboration = new("file:///calendar", "A listing") },
-            Event with { Corroboration = new("https://calendar.example/event", "") },
+            Event with { Corroboration = new("file:///events", "A listing") },
+            Event with { Corroboration = new("https://events.example/event", "") },
             Event with { TicketQuote = new(10, 1, null) }
         })
         {
@@ -299,13 +299,13 @@ public class DiscoverySearchTests
     }
 
     [Fact]
-    public async Task LoadsOnlyChangedApprovedCalendarsIncludingLegacyRowsAndNoticesRemoval()
+    public async Task LoadsOnlyChangedApprovedSourcesIncludingLegacyRowsAndNoticesRemoval()
     {
         var clock = new Clock(Now);
         const string one = "https://one.example/";
         const string two = "https://two.example/";
         const string revoked = "https://revoked.example/";
-        using var cache = new PublicCalendarIndex(clock, new([Calendar(one), Calendar(two), Calendar(revoked) with { Approved = false }]));
+        using var cache = new PublicEventIndex(clock, new([Site(one), Site(two), Site(revoked) with { Approved = false }]));
         var stamps = new Dictionary<string, DateTimeOffset?> { [one] = Now, [two] = null, [revoked] = Now, ["https://removed.example"] = Now };
         var loads = new List<string[]>();
         Task<FeedSnapshot[]> Load(string[] keys, CancellationToken token)
@@ -340,21 +340,21 @@ public class DiscoverySearchTests
     {
         var clock = new Clock(Now);
         const string source = "https://one.example/";
-        using var cache = new PublicCalendarIndex(clock, new([Calendar(source)]));
+        using var cache = new PublicEventIndex(clock, new([Site(source)]));
         var revision = "first";
         var loads = 0;
         var held = Array.Empty<FeedSnapshot>();
-        Task<CalendarInventory> Read() => cache.ReadInventory(
+        Task<EventInventory> Read() => cache.ReadInventory(
             _ => Task.FromResult(new Dictionary<string, string?> { [source] = revision }),
             (_, _) => { loads++; return Task.FromResult(held); }, default);
         var empty = (await Read()).Upcoming.Value;
-        clock.Advance(PublicCalendarIndex.CheckEvery);
+        clock.Advance(PublicEventIndex.CheckEvery);
         Assert.Same(empty, (await Read()).Upcoming.Value);
         Assert.Equal(1, loads);
 
         held = [new(source, clock.GetUtcNow(), null, null, [Event])];
         revision = "second";
-        clock.Advance(PublicCalendarIndex.CheckEvery);
+        clock.Advance(PublicEventIndex.CheckEvery);
         Assert.Single((await Read()).Upcoming.Value);
         Assert.Equal(2, loads);
     }

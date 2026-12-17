@@ -9,7 +9,7 @@ namespace Oggio.Tests;
 
 public class FamilyDropInTests
 {
-    private static readonly Source City = CalendarIndexTests.Calendar with
+    private static readonly Source City = LinkIndexTests.Site with
     {
         Format = "local-program", Url = new("https://www.mississauga.ca/events/open-studio/")
     };

@@ -13,7 +13,7 @@ namespace Oggio.Tests;
 
 public class PendingScheduleTests
 {
-    private static readonly Source Board = CalendarIndexTests.Calendar with
+    private static readonly Source Board = LinkIndexTests.Site with
     {
         Format = "local-program", Url = new("https://www.mississauga.ca/programmes/")
     };
@@ -43,11 +43,11 @@ public class PendingScheduleTests
 
     private async Task<FeedSnapshot> Refresh(string html)
     {
-        var pages = new CalendarIndexTests.Pages();
+        var pages = new LinkIndexTests.Pages();
         var store = new FakeFeed();
         pages.Bodies[Board.Url.AbsolutePath] = $"<html><a href='{Path}'>Open Studio</a></html>";
         pages.Bodies[Path] = html;
-        var handler = new RefreshHandler(store, pages, [new LocalProgramAdapter()], LocalData.Load(), clock, new CalendarIndex());
+        var handler = new RefreshHandler(store, pages, [new LocalProgramAdapter()], LocalData.Load(), clock, new LinkIndex());
         await handler.Handle(new(Board), default);
         Assert.Equal(2, pages.Visits.Count);
         return store.Latest!;
@@ -70,14 +70,14 @@ public class PendingScheduleTests
         await connection.OpenAsync();
         await using var db = new FamilyDb(new DbContextOptionsBuilder<FamilyDb>().UseSqlite(connection).Options);
         await db.Database.MigrateAsync();
-        using var index = new PublicCalendarIndex(clock, new([Board]));
+        using var index = new PublicEventIndex(clock, new([Board]));
         var store = new FeedStore(db, index);
         await store.Put(snapshot, default);
         Assert.Empty(await store.Read(default));
         var inventory = await store.ReadInventory(default);
         Assert.Empty(inventory.Listings);
         Assert.Equal(time, Assert.Single(inventory.PendingAudience));
-        using var removed = new PublicCalendarIndex(clock, new([]));
+        using var removed = new PublicEventIndex(clock, new([]));
         Assert.Empty((await new FeedStore(db, removed).ReadInventory(default)).PendingAudience);
         clock.Advance(Verification.MaxAge);
         Assert.Empty((await store.ReadInventory(default)).PendingAudience);
@@ -86,7 +86,7 @@ public class PendingScheduleTests
     [Theory]
     [InlineData("schedule=22", "schedule=25")]
     [InlineData("/calendar/print/", "/calendar/paint/")]
-    [InlineData("www.mississauga.ca", "calendar.example.org")]
+    [InlineData("www.mississauga.ca", "events.example.org")]
     [InlineData("12:00 p.m.", "12:30 p.m.")]
     [InlineData("Saturday, May 8", "Sunday, May 9")]
     [InlineData("13:30:00", "14:30:00")]
