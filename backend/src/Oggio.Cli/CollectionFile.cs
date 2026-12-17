@@ -101,6 +101,8 @@ internal static class CollectionFile
             return null;
         }
         if (value.ValueKind == JsonValueKind.String) return value.GetString();
+        // An export writes a field that does not apply as null.
+        if (value.ValueKind == JsonValueKind.Null && !required) return null;
         problems.Add(($"{at}.{name}", "notText"));
         return null;
     }

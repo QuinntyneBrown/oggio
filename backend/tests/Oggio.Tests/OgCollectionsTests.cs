@@ -157,7 +157,7 @@ public sealed class OgCollectionsTests : IDisposable
         Assert.Equal(4, site.Og("collections", "export", "--local", "--output", path).Exit);
 
         var unchanged = Json("collections", "update", "--local", "--input", path);
-        Assert.Equal(0, unchanged.Exit);
+        Assert.True(unchanged.Exit == 0, unchanged.Error);
         Assert.Equal((2, 0), (unchanged.Summary.GetProperty("counts").GetProperty("unchanged").GetInt32(),
             unchanged.Summary.GetProperty("counts").GetProperty("changed").GetInt32()));
         Assert.Equal(before, Stored());
@@ -170,7 +170,7 @@ public sealed class OgCollectionsTests : IDisposable
         var before = Stored();
         var path = Edit(Export(), WinterId, entry => entry["tagline"] = "Cosy ideas for cold days");
         var result = Json("collections", "update", "--local", "--input", path, "--dry-run");
-        Assert.Equal(0, result.Exit);
+        Assert.True(result.Exit == 0, result.Error);
         var counts = result.Summary.GetProperty("counts");
         Assert.Equal((1, 1, 0), (counts.GetProperty("planned").GetInt32(), counts.GetProperty("unchanged").GetInt32(),
             counts.GetProperty("changed").GetInt32()));
@@ -183,7 +183,7 @@ public sealed class OgCollectionsTests : IDisposable
         await Collections(Winter(), Spring());
         var path = Edit(Export(), WinterId, entry => entry["tagline"] = "Cosy ideas for cold days");
         var result = Json("collections", "update", "--local", "--input", path);
-        Assert.Equal(0, result.Exit);
+        Assert.True(result.Exit == 0, result.Error);
         Assert.Equal(1, result.Summary.GetProperty("counts").GetProperty("changed").GetInt32());
 
         var book = Book();
@@ -201,7 +201,18 @@ public sealed class OgCollectionsTests : IDisposable
     {
         await Collections(Winter());
         var path = Edit(Export(), WinterId, entry => entry["tagline"] = "Cosy ideas for cold days");
-        await Collections(Winter() with { Version = 5, History = [new("created it", "Ada", TransferSite.Now.AddDays(-3)), new("changed the tagline", "Bea", TransferSite.Now)] });
+        var changed = new CollectionBook
+        {
+            Collections = [Winter() with { Version = 5, History = [new("created it", "Ada", TransferSite.Now.AddDays(-3)), new("changed the tagline", "Bea", TransferSite.Now)] }]
+        };
+        changed.Slugs["winter-weekends"] = WinterId;
+        using (var db = site.Db())
+        {
+            var document = db.AdminDocuments.Single(d => d.Id == "collections");
+            document.Data = JsonSerializer.Serialize(changed);
+            document.Version = Guid.NewGuid();
+            db.SaveChanges();
+        }
         var before = Stored();
         var result = Json("collections", "update", "--local", "--input", path);
         Assert.Equal(2, result.Exit);
