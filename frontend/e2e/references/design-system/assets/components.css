@@ -1283,28 +1283,63 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .setting-row--pref .switch input:disabled { cursor: not-allowed; }
 
 /* == component: email-preview ============================================= */
-/* Email preview (derived, L2-189 and L2-190): what the family's mail app shows. */
-.email { width: 100%; max-width: 37.5rem; background: var(--color-bg-surface); color: var(--color-fg-default); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); overflow: hidden; }
-.email__meta { display: grid; gap: var(--space-1); margin: 0; padding: var(--space-4) var(--space-5); background: var(--color-bg-subtle); border-bottom: var(--border-width-hairline) solid var(--color-border-default); font: var(--text-body-sm); }
-.email__meta > div { display: flex; gap: var(--space-3); min-width: 0; }
-.email__meta dt { flex: none; width: 4.5rem; color: var(--color-fg-muted); }
-.email__meta dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-.email__body { display: grid; gap: var(--space-5); padding: var(--space-6) var(--space-5); font: var(--text-body); }
-.email__title { margin: 0; font: var(--text-h3); }
-.email__lead { margin: 0; color: var(--color-fg-muted); }
-.email__pick { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-bg-subtle); }
-.email__pick-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; font: var(--text-h4); }
-.email__facts { margin: 0; font: var(--text-body-sm); color: var(--color-fg-muted); }
-.email__days { margin: 0; padding: 0; list-style: none; border-block: var(--border-width-hairline) solid var(--color-border-default); }
-.email__days > li { display: flex; gap: var(--space-4); padding: var(--space-3) 0; }
-.email__days > li + li { border-top: var(--border-width-hairline) solid var(--color-border-default); }
-.email__day { flex: none; width: 6rem; font-weight: var(--font-weight-semibold); }
-.email__day small { display: block; font: var(--text-caption); color: var(--color-fg-muted); font-weight: var(--font-weight-regular); }
-.email__pickline { min-width: 0; display: grid; gap: var(--space-0-5); }
-.email__pickline--none { color: var(--color-fg-muted); }
-.email__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-.email__foot { margin: 0; padding: var(--space-4) var(--space-5); border-top: var(--border-width-hairline) solid var(--color-border-default); font: var(--text-caption); color: var(--color-fg-muted); }
-.email__foot a { color: var(--color-fg-link); }
+/* An email as a mail app shows it (L2-189, L2-190, L2-214, L2-289): the lines of the inbox, a card on a quiet page, and the small print under it. The real emails write these values into each element, because mail apps leave out style sheets. */
+.email { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); width: 100%; max-width: 37.5rem; color: var(--color-fg-default); font: var(--text-body); overflow-wrap: anywhere; }
+.email :is(h2, h3, p) { max-width: none; text-wrap: wrap; }
+.email__inbox { display: grid; gap: var(--space-0-5); font: var(--text-body-sm); color: var(--color-fg-muted); }
+.email__inbox strong { color: var(--color-fg-default); }
+.email__subject { margin-top: var(--space-1-5); font: var(--font-weight-semibold) var(--font-size-xl) / 1.375 var(--font-family-brand); color: var(--color-fg-default); }
+.email__card { --email-margin: var(--space-6); padding: 1.75rem var(--email-margin) var(--space-8); border-radius: var(--radius-lg); background: var(--color-bg-surface); overflow: hidden; }
+.email__logo { display: block; width: max-content; margin-bottom: var(--space-6); text-decoration: none; }
+.email__title { font: var(--font-weight-semibold) 1.625rem / var(--line-height-snug) var(--font-family-brand); letter-spacing: normal; }
+.email__lead { font: var(--font-weight-regular) var(--font-size-md) / var(--line-height-relaxed) var(--font-family-sans); color: var(--color-fg-muted); }
+.email__lead b { color: var(--color-fg-default); font-weight: var(--font-weight-semibold); }
+.email__lead + .email__title, .email__name + .email__title { margin-top: var(--space-1); }
+.email__hello + .email__title { margin-top: var(--space-2); }
+.email__title + .email__lead { margin-top: var(--space-3); }
+.email__list { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.email__list > li { padding-block: var(--space-6); }
+.email__list > li + li { border-top: var(--border-width-hairline) solid var(--color-border-default); }
+.email .email__event { font: var(--font-weight-semibold) var(--font-size-landing-event) / 1.375 var(--font-family-brand); }
+.email__event a { color: inherit; text-decoration: none; }
+.email__event a:hover { text-decoration: underline; }
+.email__event + .email__lead { margin-top: var(--space-1); }
+/* How sure Oggio is, as a word: a mail app may not draw the bars. */
+.email__label { display: inline-block; padding: var(--space-0-5) 0.625rem; border-radius: var(--radius-full); background: var(--color-bg-subtle); color: var(--color-fg-muted); font: var(--text-label); white-space: nowrap; vertical-align: middle; }
+.email__note { margin: var(--space-4) 0 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-bg-canvas); line-height: var(--line-height-relaxed); }
+.email__note--quote { font-size: var(--font-size-compact); }
+.email__note cite { display: block; margin-top: var(--space-1); font: var(--text-body-sm); color: var(--color-fg-muted); }
+.email__photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-md); }
+.email :is(.email__title, .email__note) + :is(.email__photo, .email__event) { margin-top: 1.75rem; }
+.email__photo + .email__event { margin-top: var(--space-5); }
+.email .btn { --btn-height: var(--control-height-lg); margin-top: var(--space-6); padding-block: var(--space-2); font-size: var(--font-size-md); line-height: var(--line-height-snug); white-space: normal; text-align: center; }
+.email .btn--accent { --btn-height: 3.25rem; }
+.email :is(.email__list, .email__close) .btn { margin-top: var(--space-4); }
+.email__close, .email__rules { padding-top: var(--space-6); border-top: var(--border-width-hairline) solid var(--color-border-default); }
+.email__rules { margin-top: var(--space-6); padding-top: var(--space-5); }
+.email__rules--small { font: var(--text-body-sm); color: var(--color-fg-muted); }
+.email :is(.email__week, .email__facts) { width: 100%; border-collapse: collapse; text-align: start; }
+.email :is(.email__week, .email__facts) :is(th, td) { padding-inline: 0; border-top: var(--border-width-hairline) solid var(--color-border-default); font-weight: var(--font-weight-medium); text-align: start; vertical-align: top; }
+.email__week { margin-top: var(--space-5); border-bottom: var(--border-width-hairline) solid var(--color-border-default); }
+.email__week :is(th, td) { padding-block: var(--space-3); }
+.email__week th { width: 6.5rem; padding-inline-end: var(--space-3); }
+.email__week th span { display: block; font: var(--text-body-sm); color: var(--color-fg-muted); }
+.email__week td span { display: block; }
+.email__week :is(.email__place, .email__home) { font-weight: var(--font-weight-regular); color: var(--color-fg-muted); }
+.email__week .email__place, .email__week .email__label { display: inline-block; }
+.email__facts { margin-top: var(--space-3); font-size: var(--font-size-compact); }
+.email__facts :is(th, td) { padding-block: var(--space-2); }
+.email .email__facts th { width: 5rem; font-weight: var(--font-weight-regular); color: var(--color-fg-muted); }
+.email__address { margin-top: var(--space-3); font: var(--text-caption); color: var(--color-fg-muted); text-align: center; word-break: break-all; }
+.email__about { margin: var(--space-8) 0 calc(-1 * var(--space-2)); padding-top: var(--space-6); border-top: var(--border-width-hairline) solid var(--color-border-default); font: var(--text-body-compact); }
+.email__about a, .email__more { display: inline-block; margin-top: var(--space-2); font-weight: var(--font-weight-semibold); color: var(--color-fg-accent); text-decoration: underline; }
+.email__foot { display: grid; gap: var(--space-1); padding-inline: var(--space-2); font: var(--font-weight-regular) var(--font-size-xs) / var(--line-height-relaxed) var(--font-family-sans); color: var(--color-fg-muted); text-align: center; }
+.email__foot a { color: inherit; text-decoration: underline; }
+.email__foot > :nth-child(3) { margin-top: var(--space-2); }
+@media (min-width: 36rem) {
+  .email__card { --email-margin: var(--space-10); }
+  .email__title { font-size: var(--font-size-landing-title); }
+}
 
 /* == component: push-notification ========================================= */
 /* Push notification preview (derived, L2-191): what the device shows. */

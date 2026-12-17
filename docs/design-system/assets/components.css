@@ -1421,7 +1421,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .email__subject { margin-top: var(--space-1-5); font: var(--font-weight-semibold) var(--font-size-xl) / 1.375 var(--font-family-brand); color: var(--color-fg-default); }
 .email__card { --email-margin: var(--space-6); padding: 1.75rem var(--email-margin) var(--space-8); border-radius: var(--radius-lg); background: var(--color-bg-surface); overflow: hidden; }
 .email__logo { display: block; width: max-content; margin-bottom: var(--space-6); text-decoration: none; }
-.email__title { font: var(--font-weight-semibold) 1.625rem / var(--line-height-snug) var(--font-family-brand); }
+.email__title { font: var(--font-weight-semibold) 1.625rem / var(--line-height-snug) var(--font-family-brand); letter-spacing: normal; }
 .email__lead { font: var(--font-weight-regular) var(--font-size-md) / var(--line-height-relaxed) var(--font-family-sans); color: var(--color-fg-muted); }
 .email__lead b { color: var(--color-fg-default); font-weight: var(--font-weight-semibold); }
 .email__lead + .email__title, .email__name + .email__title { margin-top: var(--space-1); }
@@ -1440,7 +1440,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .email__note--quote { font-size: var(--font-size-compact); }
 .email__note cite { display: block; margin-top: var(--space-1); font: var(--text-body-sm); color: var(--color-fg-muted); }
 .email__photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-md); }
-.email :is(.email__title, .email__note) + .email__photo { margin-top: 1.75rem; }
+.email :is(.email__title, .email__note) + :is(.email__photo, .email__event) { margin-top: 1.75rem; }
 .email__photo + .email__event { margin-top: var(--space-5); }
 .email .btn { --btn-height: var(--control-height-lg); margin-top: var(--space-6); padding-block: var(--space-2); font-size: var(--font-size-md); line-height: var(--line-height-snug); white-space: normal; text-align: center; }
 .email .btn--accent { --btn-height: 3.25rem; }

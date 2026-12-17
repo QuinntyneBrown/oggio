@@ -191,11 +191,13 @@ public sealed class ExportTests(Xunit.Abstractions.ITestOutputHelper output)
                     Assert.True(plain.Contains(copy, StringComparison.Ordinal));
                     Assert.True(html.Contains(copy, StringComparison.Ordinal));
                 }
-                Assert.True(html.Contains($"href=\"{match.Value}\">Get my file</a>", StringComparison.Ordinal));
+                Assert.Matches($"href=\"{Regex.Escape(match.Value)}\"[^>]*>Get my file</a>", html);
                 Assert.Equal(1, Regex.Count(html, "#t="));
-                Assert.Equal(2, Regex.Count(html, "href="));
-                Assert.True(html.Contains("href=\"https://oggio.ca/account\"", StringComparison.Ordinal));
-                Assert.False(html.Contains("<img", StringComparison.OrdinalIgnoreCase));
+                // The wordmark, the button and My Account. The only pictures are the wordmark's, the same for everyone.
+                Assert.Equal(["https://oggio.ca", match.Value, "https://oggio.ca/account"],
+                    Regex.Matches(html, "href=\"([^\"]*)").Select(x => x.Groups[1].Value));
+                Assert.Equal(["https://oggio.ca/mail/logo.png", "https://oggio.ca/mail/logo-dark.png"],
+                    Regex.Matches(html, "(?i)src=\"([^\"]*)").Select(x => x.Groups[1].Value));
                 var raw = await inbox.GetStringAsync($"/api/v1/message/{id}/raw");
                 Assert.False(raw.Contains("List-Unsubscribe", StringComparison.OrdinalIgnoreCase));
                 Assert.False(html.Contains("unsubscribe", StringComparison.OrdinalIgnoreCase));

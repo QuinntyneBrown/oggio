@@ -210,11 +210,13 @@ public class MailDeliveryTests
         link = link.Trim('<', '>');
         // The visible link is the header's own address, in both parts.
         Assert.Contains("Unsubscribe: " + link, letter.Text);
-        Assert.Contains($"<a href=\"{WebUtility.HtmlEncode(link)}\">Unsubscribe</a>", letter.Html.Replace("&#x2B;", "+"));
+        Assert.Matches($"href=\"{Regex.Escape(link)}\"[^>]*>Unsubscribe</a>", WebUtility.HtmlDecode(letter.Html));
         Assert.Contains(reason, letter.Text);
         Assert.Contains(reason, WebUtility.HtmlDecode(letter.Html));
-        // The relay is handed nothing to track with and no address beyond the recipient's own.
-        Assert.DoesNotMatch("(?i)<img|src=|X-.*Track|Disposition-Notification|Return-Receipt", delivered.Message);
+        // The relay is handed nothing to track with and no address beyond the recipient's own. The wordmark is the same picture for everyone.
+        Assert.DoesNotMatch("(?i)X-.*Track|Disposition-Notification|Return-Receipt", delivered.Message);
+        Assert.Equal(["https://oggio.ca/mail/logo.png", "https://oggio.ca/mail/logo-dark.png"],
+            Regex.Matches(letter.Html, "(?i)src=\"([^\"]*)").Select(x => x.Groups[1].Value));
         Assert.DoesNotContain("maya.rossi", link);
 
         // The mail app's button: no session, no page, and only this kind stops.
@@ -292,25 +294,25 @@ public class MailDeliveryTests
         Assert.Equal(7, ahead.Length);
         Assert.Equal(count, ahead.Count(day => day.Picks.Length > 0));
         var html = WebUtility.HtmlDecode(letter.Html);
-        var rows = Regex.Matches(html, "<li><strong>(.*?)</strong><br>(.*?)</li>");
+        var rows = Regex.Matches(html, "<th scope=\"row\".*?>(.*?)</th><td.*?>(.*?)</td>", RegexOptions.Singleline);
         Assert.Equal(7, rows.Count);
+        static string Words(string markup) => Regex.Replace(Regex.Replace(markup, "<[^>]+>", " "), @"\s+", " ").Trim();
         var lines = letter.Text.ReplaceLineEndings("\n").Split('\n');
         for (var i = 0; i < 7; i++)
         {
             var day = ahead[i];
-            var date = $"{day.Date.DayOfWeek}, Dec {day.Date.Day}";
-            var detail = day.Picks.FirstOrDefault() is { } pick
-                ? $"{pick.Title}, {pick.Venue} ({day.Confidence})" : "A day at home";
-            Assert.Equal(date, rows[i].Groups[1].Value);
-            Assert.Equal(detail, rows[i].Groups[2].Value);
-            Assert.Equal($"{date}: {detail}", lines[3 + i]);
+            var date = $"{day.Date.DayOfWeek} {day.Date.Day} December";
+            var pick = day.Picks.FirstOrDefault();
+            Assert.Equal(date, Words(rows[i].Groups[1].Value));
+            Assert.Equal(pick == null ? "A day at home" : $"{pick.Title} {pick.Venue} {day.Confidence}", Words(rows[i].Groups[2].Value));
+            Assert.Equal($"{date}: " + (pick == null ? "A day at home" : $"{pick.Title}, {pick.Venue} ({day.Confidence})"), lines[3 + i]);
         }
-        Assert.Contains("href=\"https://oggio.ca/ahead\">See the week</a>", html);
+        Assert.Matches("href=\"https://oggio\\.ca/ahead\"[^>]*>See the week</a>", html);
         Assert.Contains("See the week: https://oggio.ca/ahead", letter.Text);
         foreach (var body in new[] { html, letter.Text })
         {
             Assert.Contains("You get this because you turned on Oggio’s Sunday look-ahead.", body);
-            Assert.DoesNotMatch("Maya|Leo|[0-9]:[0-9]{2} (AM|PM)|<img|@import|url\\(", body);
+            Assert.DoesNotMatch("Maya|Leo|[0-9]:[0-9]{2} (AM|PM)|@import|url\\(", body);
             foreach (var pick in ahead.SelectMany(day => day.Picks)) Assert.DoesNotContain(pick.Reason, body);
         }
     }

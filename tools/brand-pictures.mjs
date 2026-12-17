@@ -1,7 +1,7 @@
-// The pictures of the logo: the app icons, the link preview and the README's logo (L2-079).
+// The pictures of the logo: the app icons, the link preview, the emails' logo (L2-189) and the README's logo (L2-079).
 // They can't use the stylesheet, so this draws them from the design tokens and the app's own typefaces.
 //   node tools/brand-pictures.mjs    after changing a brand colour or the mark
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +23,10 @@ svg { display: block; }
 .wordmark svg { width: 0.555em; height: 0.555em; margin-left: 0.02em; translate: 0 0.012em; }
 .centred { display: grid; place-items: center; height: 100vh; }
 /* The dot of the i and the tails of the g sit low in their line. Centre what shows. */
-.centred .wordmark { translate: 0 -0.114em; }`;
+.centred .wordmark { translate: 0 -0.114em; }
+.mail { position: absolute; top: -9px; }
+/* Some mail apps darken the card and leave the picture. A white edge keeps the dark letters readable there. */
+.edged { filter: drop-shadow(3px 0 #fff) drop-shadow(-3px 0 #fff) drop-shadow(0 3px #fff) drop-shadow(0 -3px #fff); }`;
 
 const circles = (ring, line, dot, centre) =>
   `<circle cx="50" cy="50" r="${ring}" fill="none" stroke="currentColor" stroke-width="${line}"/><circle cx="50" cy="50" r="${dot}" fill="${centre}"/>`;
@@ -33,6 +36,8 @@ const mark = square(circles(41.5, 17, 15, 'var(--color-brand-dot)'));
 // The app icon on the design's Logo Sheet. A phone cuts the corners of its picture itself.
 const icon = (ink) => circles(25, 10.5, 9, ink);
 const wordmark = (size, colour) => `<span class="wordmark" style="font-size:${size}px;color:${colour}">oggi${mark}</span>`;
+// The 30px wordmark at three times its size, cut to the 72 by 31px that its letters fill.
+const mail = (colour, edge = '') => `<div class="mail ${edge}">${wordmark(90, colour)}</div>`;
 
 const preview = `<style>
   .preview { position: relative; height: 630px; overflow: hidden; background: var(--palette-cream); color: var(--palette-ink); font-family: var(--font-family-sans); }
@@ -54,10 +59,13 @@ const pictures = [
   ['frontend/projects/oggio/public/apple-touch-icon.png', 180, 180,
     `<div style="height:100vh;background:var(--palette-sun);color:var(--palette-cream)">${square(icon('var(--palette-ink)'))}</div>`],
   ['frontend/projects/oggio/public/og-image.png', 1200, 630, preview],
+  ['frontend/projects/oggio/public/mail/logo.png', 216, 93, mail('var(--palette-ink)', 'edged')],
+  ['frontend/projects/oggio/public/mail/logo-dark.png', 216, 93, mail('var(--palette-cream)')],
   ['docs/assets/oggio.png', 768, 360, `<div class="centred">${wordmark(298, 'var(--palette-ink)')}</div>`],
   ['docs/assets/oggio-dark.png', 768, 360, `<div class="centred">${wordmark(298, 'var(--palette-cream)')}</div>`],
 ];
 
+mkdirSync(join(web, 'projects/oggio/public/mail'), { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage({ colorScheme: 'light' });
 for (const [file, width, height, html] of pictures) {

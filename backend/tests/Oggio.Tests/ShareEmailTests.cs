@@ -27,6 +27,8 @@ public sealed class ShareEmailTests
         return share.Mail.Sent[^1];
     }
 
+    private const string Wordmark = "https://oggio.ca/mail/logo.png";
+
     private static string[] Links(string html) =>
         [.. Regex.Matches(html, "(?:href|src)=\"([^\"]*)\"").Select(x => WebUtility.HtmlDecode(x.Groups[1].Value))];
 
@@ -58,11 +60,12 @@ public sealed class ShareEmailTests
         Assert.DoesNotContain(Maya.Email, mail.Html + mail.Text);
 
         var links = Links(mail.Html);
-        Assert.Equal(["https://oggio.ca", "https://oggio.ca/images/story.jpg", links[2],
-            "https://oggio.ca"], links[..4]);
-        Assert.StartsWith(ShareEvents.LinkTo(Storytime()) + "?from=", links[2]);
+        Assert.Equal(["https://oggio.ca", Wordmark, "https://oggio.ca/images/story.jpg", links[3], "https://oggio.ca"], links[..5]);
+        Assert.StartsWith(ShareEvents.LinkTo(Storytime()) + "?from=", links[3]);
+        // The address written under the button is the page's own. The signed part after it is only for the link.
+        Assert.Contains($">{ShareEvents.LinkTo(Storytime())}</p>", mail.Html);
         using var visitor = share.Site.Browser();
-        var address = new Uri(links[2]);
+        var address = new Uri(links[3]);
         var sender = "/api/event-pages/" + address.Segments.Last() + "/sender?token=" + address.Query[6..];
         var verified = await visitor.GetAsync(sender);
         Assert.Equal("{\"name\":\"Maya\"}", await verified.Content.ReadAsStringAsync());
@@ -70,8 +73,8 @@ public sealed class ShareEmailTests
         Assert.True(verified.Headers.CacheControl?.Private);
         Assert.Equal(HttpStatusCode.NoContent, (await visitor.GetAsync(sender.Replace(address.Segments.Last(), "another"))).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await visitor.GetAsync(sender + "tampered")).StatusCode);
-        Assert.Equal(6, links.Length);
-        Assert.All(links[4..], x => Assert.StartsWith("https://oggio.ca/unsubscribe?t=", x));
+        Assert.Equal(7, links.Length);
+        Assert.All(links[5..], x => Assert.StartsWith("https://oggio.ca/unsubscribe?t=", x));
         Assert.DoesNotMatch("(?i)<script|@import|url\\(|<form|<iframe|prefers-color-scheme", mail.Html);
         Assert.Contains("max-width:600px", mail.Html);
     }
@@ -85,14 +88,15 @@ public sealed class ShareEmailTests
         Assert.StartsWith("https://oggio.ca/e/", ShareEvents.LinkTo(Storytime() with { Url = url }));
 
     [Fact]
-    public async Task WithoutAListingTheOnlyPlaceToVisitIsOggio()
+    public async Task AFilmHasNoPageSoTheOnlyPlaceToVisitIsOggio()
     {
         await using var share = await new ShareSite().Start();
         using (var answer = await share.Share("-33856", people: [Once("Rosa", "rosa@example.test")], kind: "film"))
             Assert.Equal(HttpStatusCode.Accepted, answer.StatusCode);
         await share.Work();
         var mail = Assert.Single(share.Mail.Sent);
-        Assert.Contains("See the event", mail.Html + mail.Text);
+        Assert.DoesNotContain("See the event", mail.Html + mail.Text);
+        Assert.DoesNotContain("https://oggio.ca/e/", mail.Html + mail.Text);
         Assert.Contains("PG · 2h 30m", mail.Text);
         Assert.All(Links(mail.Html), x => Assert.StartsWith("https://oggio.ca", x));
         Assert.All(Regex.Matches(mail.Text, "https?://[^/\\s]+").Select(x => x.Value), x => Assert.Equal("https://oggio.ca", x));
@@ -109,7 +113,7 @@ public sealed class ShareEmailTests
     {
         await using var share = await new ShareSite().Start();
         var mail = await Sent(share, Storytime() with { ImagePath = path });
-        Assert.DoesNotContain("<img", mail.Html);
+        Assert.Equal(Wordmark, Assert.Single(Regex.Matches(mail.Html, "(?i)src=\"([^\"]*)")).Groups[1].Value);
         Assert.DoesNotContain("“", mail.Text);
     }
 
