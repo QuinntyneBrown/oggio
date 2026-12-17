@@ -37,6 +37,10 @@ export interface CollectionView {
   )[];
 }
 
+/** A saved draft in the same shape, for the team's preview. It may still lack its hero (L2-333 criterion 6). */
+export type CollectionDraftView = Omit<CollectionView, 'hero' | 'share'> &
+  Partial<Pick<CollectionView, 'hero'>>;
+
 /** The collection's one public address, as it is shared. */
 export function collectionAddress(slug: string) {
   return 'https://oggio.ca/c/' + slug;

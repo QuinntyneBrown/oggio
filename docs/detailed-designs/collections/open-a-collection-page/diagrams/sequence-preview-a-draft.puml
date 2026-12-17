@@ -8,8 +8,8 @@ skinparam roundcorner 12
 skinparam maxMessageSize 240
 actor "Oggio team member" as a
 box "Frontend — Oggio Admin" #E0F2FE
-  participant "CollectionEditor" as e
-  participant "CollectionPreview" as pv
+  participant "Collection" as e
+  participant "CollectionDraft" as pv
   participant "og-collection-page" as p
 end box
 box "Backend — Oggio API" #D1FADF
@@ -18,11 +18,11 @@ box "Backend — Oggio API" #D1FADF
   participant "CollectionPages" as cp
 end box
 a -> e : Preview
-e -> pv : Open /collections/{id}/preview on admin.oggio.ca
+e -> pv : Open /collections/{id}/preview on admin.oggio.ca in a new tab
 pv -> h : GET api/admin/collections/{id}/page
 h -> h : Admin host only, else 404
 h -> c : With the admin's session
-c -> cp : Draft(id)
+c -> cp : Preview(draft)
 cp --> c : The saved draft as families would see it
 c --> pv : 200, Cache-Control: no-store, X-Robots-Tag: noindex (L2-333 criterion 7)
 pv -> p : Draw the view under the preview banner

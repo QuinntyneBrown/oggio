@@ -23,6 +23,8 @@ export class AdminCollectionPage extends AdminPage {
   readonly date = this.question.getByLabel('Date', { exact: true });
   readonly time = this.question.getByLabel('Time', { exact: true });
   readonly scheduling = this.question.getByRole('button', { name: 'Scheduling…' });
+  readonly viewPage = this.main.getByRole('link', { name: /^View page/ });
+  readonly openPreview = this.main.getByRole('link', { name: /^Preview/ });
   readonly flag = this.main.locator('.page-heading .flag');
   readonly more = this.main.getByRole('button', { name: 'More actions' });
   readonly publishing = this.question.getByRole('button', { name: 'Publishing…' });

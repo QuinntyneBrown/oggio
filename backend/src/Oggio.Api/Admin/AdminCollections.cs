@@ -89,7 +89,7 @@ public sealed class TakenSlugException(string slug) : Exception($"oggio.ca/c/{sl
 /// <summary>
 /// The team's collections (L2-325). They share one document, whose version protects each write across replicas.
 /// </summary>
-public sealed class AdminCollections(FamilyDb db, CollectionEvents events, IListings listings, IEventPhotos photos,
+public sealed class AdminCollections(FamilyDb db, CollectionEvents events, CollectionPages pages, IListings listings, IEventPhotos photos,
     IScores scores, AdminDirectory directory, AdminCatalogue catalogue, TimeProvider clock)
 {
     private const int LongestName = 60;
@@ -129,6 +129,15 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, IList
     {
         var book = Book(await Load(token));
         return await Detail(book.Collections.Find(item => item.Id == id) ?? throw new KeyNotFoundException(), book, token);
+    }
+
+    /// <summary>The saved draft as families would see it, in the shape of the public answer (L2-333 criterion 6).</summary>
+    internal async Task<byte[]> Preview(Guid id, CancellationToken token)
+    {
+        var book = Book(await Load(token));
+        var item = book.Collections.Find(item => item.Id == id) ?? throw new KeyNotFoundException();
+        var others = Others(item, book).ToDictionary(other => other.Id, Shown);
+        return (await pages.Preview(item.Draft, others.GetValueOrDefault, PhotoPath, new(listings, photos, scores), token)).Bytes;
     }
 
     private async Task<CollectionDetail> Detail(StoredCollection item, CollectionBook book, CancellationToken token)

@@ -848,7 +848,7 @@ collection_page = {
     "theming": "The page uses the family app’s canvas and surfaces. The preview banner uses the warning colours in both themes.",
     "tokens": ["--layout-content-wide", "--layout-content-max", "--layout-margin", "--z-sticky"],
     "a11y": a11y("Landmarks: <code>&lt;header&gt;</code>, <code>&lt;main&gt;</code> and <code>&lt;footer&gt;</code>. The hero’s name is the "
-                 "<code>&lt;h1&gt;</code>; every section is named by its <code>&lt;h2&gt;</code>. The preview banner is a <code>note</code>.",
+                 "<code>&lt;h1&gt;</code>; every section is named by its <code>&lt;h2&gt;</code>. The preview banner is an <code>&lt;aside&gt;</code> named “Preview”, before the header.",
                  "The visitor’s wordmark link is named “Oggio”. Get updates is a link to the email field, so focus lands where typing starts. "
                  "Each event card is one link whose name gives the title, day, time, place, price and ages.",
                  [TEXT, MUTED, ("Preview banner", "--color-warning-fg", "--color-warning-bg", 4.5), RING_PAGE],
