@@ -1,0 +1,76 @@
+:host {
+  display: block;
+  padding: 1.25rem;
+  border-radius: var(--round);
+  background: var(--soft);
+  font: var(--secondary);
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 1rem;
+}
+h2 {
+  font: 600 1.125rem/1.375 var(--brand);
+}
+.text-action {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0.75rem 0 0;
+}
+dt,
+thead {
+  color: var(--muted);
+  font: var(--caption);
+}
+dd {
+  margin: 0.125rem 0 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+details {
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+summary {
+  min-height: 2.75rem;
+  align-content: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+.scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  min-width: 42rem;
+  border-collapse: collapse;
+  text-align: left;
+}
+th,
+td {
+  padding: 0.5rem 1rem 0.5rem 0;
+}
+thead th {
+  font-weight: 600;
+}
+tbody th {
+  font-weight: 500;
+}
+tbody tr {
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 48rem) {
+  :host {
+    padding: 1.5rem;
+  }
+}

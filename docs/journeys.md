@@ -1,11 +1,11 @@
 # Oggio User Journeys
 
-**17 December 2026 · 319 of 355 requirements implemented (90%).** The [L2 register](specs/L2.md) lists **0 gaps** and **29 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**17 December 2026 · 319 of 356 requirements implemented (90%).** The [L2 register](specs/L2.md) lists **0 gaps** and **29 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
 | [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 80/80 | 0 | 0 | 1 |
-| [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-356` | 11/11 | 0 | 0 | 0 |
+| [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-356`, `L2-360` | 12/12 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 31/31 | 0 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 17/17 | 0 | 0 | 0 |
@@ -20,7 +20,7 @@
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 3/4 | 1 | 0 | 0 |
 | [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 5/5 | 0 | 0 | 0 |
 | [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 12/12 | 0 | 0 | 0 |
-| [CLI event images](#cli-event-images) | `L2-345–L2-352` | 7/8 | 0 | 0 | 0 |
+| [CLI event images](#cli-event-images) | `L2-345–L2-352`, `L2-357` | 8/9 | 0 | 0 | 0 |
 | [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 2/12 | 4 | 0 | 0 |
 | [Canadian films](#canadian-films) | `L2-277–L2-280`, `L2-317` | 5/5 | 0 | 0 | 0 |
 | [Find events](#find-events) | `L2-281–L2-284` | 4/4 | 0 | 0 | 0 |
@@ -118,7 +118,7 @@ Oggio finds events that are alike in what they actually are, using vectors of ea
 
 ## Oggio Admin
 
-**11 of 11 implemented (100%).** This includes the separate Admin application and host.
+**12 of 12 implemented (100%).** This includes the separate Admin application and host.
 
 Editors and owners manage events, photos and [carousel drafts](#in-oggio-admin). Only owners manage access. The [admin walkthrough](admin.md), [offline mocks](mocks/README.md#oggio-admin) and [browser checks](test-plans/admin.md#automated-browser-coverage) cover the workflow from sign-in to the public Welcome screen. [Score review](#review-scores-in-oggio-admin) is planned.
 
@@ -138,6 +138,7 @@ Editors and owners manage events, photos and [carousel drafts](#in-oggio-admin).
 | [See how the sources are doing](admin-sources.md#what-the-page-shows) | Open Sources to see what fails, what to check and how many events are live. Compare the last 7 or 14 days by type of source, then retry a failure or review a new source. | `L2-353` | 100% |
 | [Find and run sources](admin-sources.md#the-list) | Filter the list or query it, and save the query. See how each source is read and how often it fails, then run or retry one or several. | `L2-354` | 100% |
 | [Look into one source](admin-sources.md#one-source) | Open a source over the list to see what failed, its facts and its last runs. Retry, pause, resume or edit it, then close it and carry on where you were. | `L2-355` | 100% |
+| [Look into one run](admin-sources.md#one-run) | Open a run to see whether it worked, what it changed and how each source did. Follow one under way, then retry the sources that failed. | `L2-360` | 100% |
 | [Add a source](admin-sources.md#adding-and-managing-a-source) | Give an address, see the events as families would, fill in the settings that the feed leaves out and approve. Owners can also save a draft, edit a source and restore its last version. | `L2-356` | 100% |
 
 The [Events](../frontend/e2e/specs/admin-events.spec.ts) and [Admins](../frontend/e2e/specs/admin-accounts.spec.ts) checks confirm that publication status and the last sign-in or invitation time stay visible from 320 px, including both sides of each layout change.
@@ -497,7 +498,7 @@ Operators use [`og`](detailed-designs/cli/README.md) to copy events from local S
 
 ## CLI event images
 
-**7 of 8 implemented (88%).** All trace to [L1-038](specs/L1.md#l1-038-event-images-from-the-command-line), tracked in [issue 563](https://github.com/QuinntyneBrown/oggio/issues/563). The collection commands wait for [collections](https://github.com/QuinntyneBrown/oggio/issues/555).
+**8 of 9 implemented (89%).** All trace to [L1-038](specs/L1.md#l1-038-event-images-from-the-command-line), tracked in [issue 563](https://github.com/QuinntyneBrown/oggio/issues/563). Generating a collection's hero is tracked in [issue 632](https://github.com/QuinntyneBrown/oggio/issues/632).
 
 Operators use [`og events images`](detailed-designs/cli/attach-event-images/README.md) to give events pictures without opening Oggio Admin, one event at a time or in batches. Each picture passes the checks of Event Images and appears there with where it came from. Choose exactly one target (`--local` or `--production`), preview with `--dry-run` and confirm production changes with `--confirm`. Effort is the estimated days left for one intermediate developer to implement and test each journey.
 
@@ -509,7 +510,8 @@ Operators use [`og events images`](detailed-designs/cli/attach-event-images/READ
 | [Generate a picture with Nano Banana](detailed-designs/cli/attach-event-images/README.md#description) | Set `GEMINI_API_KEY`, preview with `og events images generate --missing-only --limit 20 --dry-run` to see the cost, then run it. Prompts use only public facts and ask for no people, logos or text. Pictures are labelled AI-generated in Event Images. | `L2-349` | 100% | 0 |
 | [Remove a picture or recover from a clash](detailed-designs/cli/attach-event-images/README.md#description) | Run `og events images remove --event <id> --image <image id>`. The next described picture becomes the cover. If Oggio Admin saves at the same time, og merges into the newer catalogue instead of overwriting it. | `L2-350` | 100% | 0 |
 | [Change pictures in production](detailed-designs/cli/attach-event-images/README.md#security) | Join `oggio_image_writer` and use your Microsoft Entra sign-in. The role reads the catalogue through one view and writes through two procedures. | `L2-351` | 100% | 0 |
-| [Give collections pictures and update them](detailed-designs/cli/manage-collections/README.md) | Once collections exist, list, export and update them from `og`, generate a hero and fill in pictures for a collection's events. | `L2-352` | 0% | 6 |
+| [Give collections pictures and update them](detailed-designs/cli/manage-collections/README.md) | List, export and update collections from `og` and fill in pictures for a collection's events. | `L2-352` | 0% | 6 |
+| [Generate a collection's hero](detailed-designs/cli/generate-collection-hero/README.md) | Set `GEMINI_API_KEY`, preview with `og collections hero generate --production --collection <slug> --dry-run` to see the prompt and the cost, then run it with `--confirm`. The hero is made from the collection's name, tagline and description, checked like an upload and saved to the draft with alt text and Keep in view. The team reviews and publishes it in Oggio Admin. | `L2-357` | 100% | 0 |
 
 ## Admin event imports
 

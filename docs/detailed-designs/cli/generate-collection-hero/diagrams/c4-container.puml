@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Generate a collection's hero
+
+Person(operator, "Operator")
+System_Boundary(ws, "Workstation") {
+ Container(cli, "Oggio.Cli (og)", ".NET global tool", "Checks flags, writes the prompt, checks the picture, saves the draft hero")
+}
+System_Boundary(prod, "Oggio") {
+ ContainerDb(db, "Selected database", "SQLite or Azure SQL", "AdminDocuments (collections), AdminPhotos")
+ Container(api, "Oggio.Api", "ASP.NET Core", "Collection editor, hero library and hero crops")
+}
+System_Ext(gemini, "Gemini API", "HTTPS")
+
+Rel(operator, cli, "Runs")
+Rel(cli, gemini, "One 21:9 picture at 2K", "L2-357")
+Rel(cli, db, "One transaction: photo and collections document", "L2-357")
+Rel(api, db, "Reads the draft hero; serves its crops")
+@enduml

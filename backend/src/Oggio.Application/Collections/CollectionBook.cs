@@ -54,6 +54,9 @@ public sealed record StoredCollection(Guid Id, CollectionDraft Draft)
     public List<CollectionChange> History { get; init; } = [];
 }
 
+/// <summary>A hero og generated: the model, the prompt and when (L2-357).</summary>
+public sealed record GeneratedHero(string Model, string Prompt, DateTimeOffset At);
+
 /// <summary>The "collections" admin document.</summary>
 public sealed class CollectionBook
 {
@@ -62,6 +65,8 @@ public sealed class CollectionBook
     public Dictionary<string, Guid?> Slugs { get; init; } = [];
     /// <summary>The heroes uploaded here and when. One that no collection uses is removed after a day.</summary>
     public Dictionary<string, DateTimeOffset> Uploads { get; init; } = [];
+    /// <summary>Where each hero og generated came from, by photo ID (L2-357).</summary>
+    public Dictionary<string, GeneratedHero> Generated { get; init; } = [];
 
     /// <summary>Whether a photo is the hero of any collection, as families see it or in its draft.</summary>
     public bool Uses(string photoId) =>

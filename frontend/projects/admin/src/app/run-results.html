@@ -1,0 +1,47 @@
+<h2 id="run-results">Sources in this run</h2>
+<div class="filters" role="group" aria-label="Result">
+  @for (f of filters(); track f.status) {
+    <button
+      type="button"
+      [attr.aria-pressed]="chosen() === f.status"
+      (click)="chosen.set(f.status)"
+    >
+      {{ f.label }} <span>{{ f.count }}</span>
+    </button>
+  }
+</div>
+<div class="heads" aria-hidden="true">
+  <span>Source</span><span>Result</span><span>New</span><span>Updated</span><span>Gone</span
+  ><span>Checked</span><span>Took</span>
+</div>
+<ul>
+  @for (r of rows(); track r.id) {
+    <li>
+      <span class="mark" [attr.data-result]="r.tone"><og-icon [name]="r.icon" /></span>
+      <div class="name">
+        <a [routerLink]="['/jobs/sources', r.id]">{{ r.name }}</a>
+        <p>{{ r.host }}</p>
+      </div>
+      <p class="result">
+        <b [attr.data-result]="r.tone">{{ r.label }}</b> <span>{{ r.reason }}</span>
+      </p>
+      <div class="counts">
+        @for (c of r.counts; track c.word) {
+          <p [class.none]="c.value == null" [class.some]="$first && c.value">
+            {{ c.value ?? '—' }}<span class="word"> {{ c.word }}</span>
+          </p>
+        }
+        <p [class.none]="r.checked == null">
+          @if (r.checked) {
+            <a routerLink="/events" [queryParams]="{ run: run(), source: r.id }"
+              >{{ r.checked }}<span class="word"> checked</span></a
+            >
+          } @else {
+            {{ r.checked ?? '—' }}<span class="word"> checked</span>
+          }
+        </p>
+        <p class="took">{{ r.took }}</p>
+      </div>
+    </li>
+  }
+</ul>
