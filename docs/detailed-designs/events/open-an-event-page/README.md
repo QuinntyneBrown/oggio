@@ -51,6 +51,8 @@ The discovery job already replaces a source's events on every refresh. `FeedStor
 
 The layout comes from four new components in `@oggio/components`: `PhotoGallery`, `FactList`, `StatusBanner` and `ActionBar`. `ShareSheet` reuses the existing sheet. The side panels reuse the card and score components.
 
+A link from a share email carries a signed `from` token. A visitor's page asks `GET /api/event-pages/{slug}/sender` who sent it and shows the first name in a banner above the photo (L2-296). A household does not see the banner, and an address without a valid token shows nothing.
+
 "Add to calendar" is a plain link to `/api/events/{id}/calendar.ics`, so it works before the app has started and can be tested as a file. "Directions" is a link to a map with the venue's coordinates as the destination. Neither sends anything about the visitor.
 
 ### Link previews

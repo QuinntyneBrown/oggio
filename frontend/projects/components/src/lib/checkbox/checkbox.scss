@@ -42,25 +42,25 @@ legend {
   border-radius: var(--radius-xs);
 }
 .choice input:checked {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
+  background: var(--color-brand-accent);
+  border-color: var(--color-brand-accent);
 }
 .choice input[type='checkbox']:checked::before {
   content: '';
   width: var(--space-3);
   height: var(--space-3);
   clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
-  background: var(--color-fg-on-accent);
+  background: var(--color-fg-on-brand-accent);
 }
 .choice input[type='checkbox']:indeterminate {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
+  background: var(--color-brand-accent);
+  border-color: var(--color-brand-accent);
 }
 .choice input[type='checkbox']:indeterminate::before {
   content: '';
   width: var(--space-3);
   height: var(--space-0-5);
-  background: var(--color-fg-on-accent);
+  background: var(--color-fg-on-brand-accent);
 }
 .choice input:disabled {
   background: var(--color-bg-subtle);
@@ -74,5 +74,7 @@ legend {
   border-color: var(--color-danger-solid);
 }
 .choice--bare input {
+  width: var(--space-6);
+  height: var(--space-6);
   margin: 0;
 }

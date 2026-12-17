@@ -78,6 +78,10 @@ public sealed class EventPages(Catalog catalog, EventDetailsCache detailsCache, 
     /// <summary>The path of a photo Oggio hosts. One from anywhere else is never shown.</summary>
     public static string? Hosted(string? path) => path?.StartsWith("/images/", StringComparison.Ordinal) == true ? path : null;
 
+    /// <summary>A listing's address when it is a web address.</summary>
+    public static string? Link(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var link) && link.Scheme is "https" or "http" ? url : null;
+
     /// <summary>Where an event is: the nearest place of its area, and the zone its day is counted in.</summary>
     public readonly record struct Whereabouts(string? Place, TimeZoneInfo Zone)
     {
@@ -139,7 +143,7 @@ public sealed class EventPages(Catalog catalog, EventDetailsCache detailsCache, 
             TimeZone = zone.Id,
             item.Venue,
             item.Price,
-            Url = Uri.TryCreate(item.Url, UriKind.Absolute, out var link) && link.Scheme is "https" or "http" ? item.Url : null,
+            Url = Link(item.Url),
             item.Category,
             Area = area?.Name,
             item.Provider,

@@ -1,6 +1,6 @@
 # Open a collection page
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The page, its states and the share sheet are built in the family app. The server’s side is not: the public API, the shell with link-preview tags, redirects, the sitemap and the team’s preview. Until the API exists, every address reads as not available.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The page, its states, sharing, the public answer, link previews, redirects, the sitemap and the hero’s crops are built for hand-picked collections. Not built: the team’s preview, signup, and any way to publish a collection, which comes with Oggio Admin.
 
 ## Overview
 
@@ -17,9 +17,9 @@ The signup box is designed in [Subscribe to collection updates](../subscribe-to-
 
 ### Two answers for one address
 
-A request for `/c/{slug}` reaches the API before the Angular app's fallback, as `/e/{slug}` does for an event's page. `CollectionShell` answers it with the app's `index.html`, so link previews and search engines read the collection's own tags without running any script. The family app then reads `GET /api/collections/{slug}` and draws the page.
+A request for `/c/{slug}` reaches the API before the Angular app's fallback, as `/e/{slug}` does for an event's page. `CollectionsController` answers it with the app's `index.html`, so link previews and search engines read the collection's own tags without running any script. The family app then reads `GET /api/collections/{slug}` and draws the page.
 
-`CollectionShell` writes a collection's tags into the same document an event's page gets. `EventDocument` already reads `index.html` from the web root once, swaps the site's link-preview tags in its head for an event's own and leaves everything else as the build wrote it (L2-299). That shell and the swap move into `AppShell`, which `EventDocument` and `CollectionShell` share, so both pages write their tags the same way. Every value is attribute-encoded, because the team's text is shown as text and never as HTML (L2-341 criterion 3). For a published collection the head holds (L2-334 criterion 4):
+A collection's tags go into the same document an event's page gets. `AppShell` reads `index.html` from the web root once, swaps the site's link-preview tags in its head for the page's own and leaves everything else as the build wrote it (L2-299). `EventDocument` and `CollectionsController` share it, so both pages write their tags the same way. Every value is attribute-encoded, because the team's text is shown as text and never as HTML (L2-341 criterion 3). For a published collection the head holds (L2-334 criterion 4):
 
 - `<title>{name} · Oggio</title>` and a description that is the tagline
 - `og:title`, `og:description`, `og:url`, `og:type` `website`, `og:image` and `og:image:alt`
@@ -40,7 +40,7 @@ A 301 is cached for 60 seconds only, so a collection that returns to a slug it h
 
 `GET /api/collections/{slug}` answers with a `CollectionView`. It is the same for everyone, carries an `ETag` and `Cache-Control: public, max-age=60`, which replaces the API's usual `no-store`, and holds nothing about a household (L2-342 criterion 1). `If-None-Match` with the current tag answers 304. An old slug answers 301 to `/api/collections/{current}` and anything else 404, as the shell does.
 
-`CollectionPages` builds the view from the live version, never the draft. It reads the collection's events from `CollectionEvents`, so the page, Today's carousels and the update emails share one evaluation. It keeps each view in memory, keyed by the slug and the collections document's `Version`, for as long as the events it was built from. A publish, unpublish or delete changes the `Version`, so it shows within 1 minute, the longest a public answer is cached. A change in the catalogue shows within the 60 seconds of `CollectionEvents` and that minute of caching, inside the 5 minutes that L2-342 criterion 3 allows.
+`CollectionPages` builds the view from the live version, never the draft. It works out a hand-picked list itself. Once rules arrive it will read the events from `CollectionEvents`, so the page, Today's carousels and the update emails share one evaluation. It keeps each view in memory for 60 seconds, under the collections document's `Version`, which every request checks. A publish, unpublish or delete changes the `Version`, so it shows within 1 minute, the longest a public answer is cached. A change in the catalogue shows within 2 minutes, inside the 5 that L2-342 criterion 3 allows.
 
 `CollectionView` holds:
 
@@ -118,7 +118,7 @@ The answer keeps the API's `Cache-Control: no-store`, and the admin host already
 | `GET api/admin/collections/{id}/page` | The saved draft as a view, for the team's preview |
 | `GET /sitemap.xml` | Every published collection, then every upcoming event |
 
-**Proposed design elements** — `CollectionShell`, `AppShell`, `CollectionsController`, `CollectionPages`, `CollectionView`, `CollectionRoute`, `knowHousehold`, `CollectionClient`, `CollectionPreview` and, in `@oggio/components`, `og-collection-page`, `og-collection-hero`, `og-collection-carousel` and `og-featured-pick`. `og-share-sheet`, `EventDocument`, `EventLinksController` and `EventAddress` already exist for the event page.
+**Design elements** — `AppShell`, `CollectionsController`, `CollectionPages`, `CollectionView`, `CollectionRoute`, `knowHousehold`, `CollectionClient`, `CollectionPreview` and, in `@oggio/components`, `og-collection-page`, `og-collection-hero`, `og-collection-carousel` and `og-featured-pick`. `og-share-sheet`, `EventDocument`, `EventLinksController` and `EventAddress` already exist for the event page.
 
 | Mock | States |
 |---|---|

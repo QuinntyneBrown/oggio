@@ -159,7 +159,7 @@ page("layout", "Layout", "One readable column, three shells and four breakpoints
      ("space-rules", "Space rules",
       "<p>Every screen must pass these at 390×844, 768×1024, 1024×768 and 1440×900, checked with playwright-cli screenshots.</p>"
       + table(["Size", "Rule"], [
-          ["Desktop (≥ 992px)", "No blank side gutter wider than <code>--layout-gutter-max-share</code> (20%) of the viewport. The content (panel plus pane) spans at least <code>--layout-content-min-share</code> (60%) of the width and sits on the shell grid rather than floating in the middle."],
+          ["Desktop (≥ 992px)", "No blank side gutter wider than <code>--layout-gutter-max-share</code> (20%) of the viewport. The content (panel plus pane) spans at least <code>--layout-content-min-share</code> (60%) of the width and sits on the shell grid rather than floating in the middle. Unavailable is the exception: its one message is centred on purpose (L2-077)."],
           ["Tablet (768–991px)", "Content is balanced vertically and doesn't hug the top over an empty bottom half. Footer buttons sit side by side, each at least 220px wide (L2-083 c2)."],
           ["Phone (&lt; 768px)", "One column with a 20px gutter. The main button is full width in a sticky footer (L2-082 c1). Back shows only the arrow."],
           ["All sizes", "The main action and any skip link are visible without scrolling at all four sizes. No horizontal scroll at 320px (L2-085)."]])))

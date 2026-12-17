@@ -30,6 +30,8 @@ Someone who arrived from an address or from signing in goes to Today, or to Expl
 
 On a phone the button is pinned above the tabs. The "removed" message, with its "Undo", sits above the button.
 
+Each person is one wrapping row: the tick box, the initial, the name and address, then "Add email", "Change email" or "Edit". The button drops to its own line only where the name would have less than 8 rem. An open editor takes the full width under the row.
+
 The preview beside the form is a small Angular copy of the email's layout. It follows the note as it is typed and is left out below LG.
 
 ### Contacts

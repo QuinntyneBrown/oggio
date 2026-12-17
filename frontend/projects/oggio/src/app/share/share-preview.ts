@@ -20,7 +20,7 @@ import { Icon, Wordmark } from '@oggio/components';
       @if (event().image; as image) {
         <img [src]="image" alt="" />
       }
-      <p class="title">{{ event().title }}</p>
+      <p class="name">{{ event().title }}</p>
       <p class="facts">{{ event().when }} · {{ event().where }}</p>
       @if (event().hasLink) {
         <span class="see">See the event<og-icon name="arrow-up-right" /></span>

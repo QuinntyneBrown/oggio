@@ -423,6 +423,28 @@ for (const theme of ['light', 'dark'] as const)
     }
   });
 
+test('the title, the rows and the preview keep the design’s places', async ({ page, share }) => {
+  await share.open();
+  const person = share.person('Luca');
+  const action = page.getByRole('button', { name: 'Change email for Luca' });
+  const list = page.getByRole('region', { name: 'Your family' }).getByRole('list');
+  for (const width of [390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(share.title).toHaveCSS('font-size', width < 768 ? '32px' : '40px');
+    const [tick, change, edge] = [
+      (await person.boundingBox())!,
+      (await action.boundingBox())!,
+      (await list.boundingBox())!,
+    ];
+    // The button is beside the name, not under it, and both ends meet the edge of the list.
+    expect(tick.width).toBe(24);
+    expect(Math.abs(tick.x - edge.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(change.y + change.height / 2 - (tick.y + tick.height / 2))).toBeLessThanOrEqual(
+      2,
+    );
+    expect(Math.abs(change.x + change.width - 12 - (edge.x + edge.width))).toBeLessThanOrEqual(1);
+  }
+});
 test('on a phone the button stays in reach and never covers the focused field', async ({
   page,
   share,

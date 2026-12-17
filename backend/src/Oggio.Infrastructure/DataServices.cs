@@ -40,6 +40,8 @@ public static class DataServices
         services.AddSingleton<Oggio.Application.Areas.AreaEvents>();
         services.AddSingleton<Oggio.Application.Events.EventPages>();
         services.AddSingleton<Oggio.Application.Events.EventDetailsCache>();
+        services.AddSingleton<Oggio.Application.Collections.CollectionPages>();
+        services.AddScoped<Oggio.Application.Collections.ICollectionStore, Collections.CollectionStore>();
         services.AddSingleton<Oggio.Domain.IRecommendationEngine, Oggio.Domain.SimilarEventsEngine>();
         services.AddSingleton<Oggio.Application.Recommendations.SimilarEvents>();
         Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddSingleton<Oggio.Application.Events.IEventPhotos, Oggio.Application.Events.NoEventPhotos>(services);

@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Net.Http.Headers;
 using Oggio.Application;
+using Oggio.Application.Collections;
 using Oggio.Application.Events;
 using Oggio.Domain;
 
@@ -28,10 +29,10 @@ public sealed class EventLinksController(EventPages pages, IListings listings, E
     }
 
     [HttpGet("/sitemap.xml")]
-    public async Task<IActionResult> Sitemap(CancellationToken token)
+    public async Task<IActionResult> Sitemap([FromServices] CollectionPages collections, [FromServices] ICollectionStore store, CancellationToken token)
     {
         Shared(TimeSpan.FromHours(1));
-        return Content(document.Sitemap(await pages.Upcoming(listings, token)), "application/xml; charset=utf-8");
+        return Content(document.Sitemap(await collections.Published(store, token), await pages.Upcoming(listings, token)), "application/xml; charset=utf-8");
     }
 
     [HttpGet("/robots.txt")]

@@ -155,20 +155,26 @@ for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
     await page.goto(unavailable.path);
     await expect(unavailable.headline).toBeVisible();
-    // The message sits in the welcome layout, with Try again as the main button (#45).
+    // One centred column at every width, with Try again as the main button (#45, L2-077).
     const action = unavailable.tryAgain;
     await expect(action).toHaveClass(/btn--primary/);
-    if (width >= 768) {
-      const [copy, art] = [
-        await page.locator('main.welcome').boundingBox(),
-        await page.locator('.welcome-side').boundingBox(),
-      ];
-      expect(art!.x).toBeGreaterThanOrEqual(copy!.x + copy!.width - 1);
+    await expect(unavailable.headline).toHaveCSS(
+      'font-size',
+      width < 768 ? '30px' : width < 1200 ? '36px' : '44px',
+    );
+    for (const part of [unavailable.art, unavailable.headline, action]) {
+      const box = (await part.boundingBox())!;
+      expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThanOrEqual(1);
     }
-    await expectSpaceRules(page, {
-      content: page.locator(width >= 768 ? '.welcome-layout' : 'main.welcome'),
-      action,
-    });
+    // The one page without the wide-screen gutter rule: its message is centred on purpose.
+    await expect(action).toBeInViewport({ ratio: 1 });
+    const button = (await action.boundingBox())!;
+    expect(Math.round(button.width)).toBe(width < 576 ? width - 40 : 240);
+    const picture = (await unavailable.art.boundingBox())!;
+    const last = (await unavailable.link('Browse public events').boundingBox())!;
+    const above = picture.y;
+    const below = height - (last.y + last.height);
+    expect(Math.abs(above - below), 'balanced top and bottom').toBeLessThanOrEqual(height * 0.15);
     if (width === 390) await expectNoSidewaysScroll(page);
   });
 }
