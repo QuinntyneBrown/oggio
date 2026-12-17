@@ -334,7 +334,13 @@ public class AdminApiTests
                 .ConfigureServices(services =>
                 {
                     services.PostConfigure<GoogleOptions>(GoogleDefaults.AuthenticationScheme,
-                        options => options.Backchannel = new HttpClient(google));
+                        options =>
+                        {
+                            options.Backchannel = new HttpClient(google);
+                            // Its cookie carries a date, and a test browser drops cookies by the real clock. With this
+                            // site's clock, every sign-in would fail from the day that clock stands at.
+                            options.TimeProvider = TimeProvider.System;
+                        });
                     var now = Clock.GetUtcNow();
                     var swim = new Listing("Swimming", now.AddHours(3), now.AddHours(4), "Pool", 43.65, -79.38,
                         "https://example.org", 0, 0, 120, ["Swimming"], now);
