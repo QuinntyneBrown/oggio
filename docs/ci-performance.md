@@ -95,7 +95,7 @@ The backend tests were the longest essential check. Over a third of their proces
 
 - **No settings watchers.** The [test project](../backend/tests/Oggio.Tests/TestHosts.cs) turns them off before any host starts. This gave most of the gain.
 - **No profile-guided compilation.** The suite ends before that extra work pays off.
-- **One migrated database.** The migrations run once for each test process, and the [account, admin, session and calendar cache hosts](../backend/tests/Oggio.Tests/TestDatabase.cs) start from a copy. This saved about a fifth of what was left. The migration tests still apply the migrations themselves.
+- **One migrated database.** The migrations run once for each test process, and the [account, admin, session and event hosts](../backend/tests/Oggio.Tests/TestDatabase.cs) start from a copy. This saved about a fifth of what was left. The migration tests still apply the migrations themselves.
 
 The same 2,006 tests ran before and after. In one of 11 runs on the simulated small computer the backend check failed. The output was not kept, and ten more runs passed.
 
@@ -116,7 +116,7 @@ Each edit was timed once. The Admin run also includes a first family build. A [c
 
 On GitHub's Windows runner the backend tests took 44–48 s, and 27 s with the temporary folder on its other disk. SQLite waits for the disk after every commit, and hundreds of tests each write their own file.
 
-The account, admin, session and calendar cache hosts now open their [test databases](../backend/tests/Oggio.Tests/TestDatabase.cs) with `synchronous = OFF`. Only a power cut could lose that data, and each file lasts for one test. The app's own databases are unchanged.
+The account, admin, session and event hosts now open their [test databases](../backend/tests/Oggio.Tests/TestDatabase.cs) with `synchronous = OFF`. Only a power cut could lose that data, and each file lasts for one test. The app's own databases are unchanged.
 
 | xUnit on the Windows runner | Time |
 | --- | --- |

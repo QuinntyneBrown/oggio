@@ -40,7 +40,9 @@ export async function release({ commit, image }, azure, log = console.log) {
     await azure.migrate(image);
     step('migrated');
   } else step('no new migrations');
-  const required = await calendar(before.origin, azure);
+  // A new version must have events when the live one does. A live site with none, or none
+  // it can serve, must not block its own fix.
+  const required = await areas(before.origin, azure, 120000).then((found) => found.length > 0, () => false);
   const revision = await azure.create(commit, image);
   step('created ' + revision.name);
   try {
@@ -50,7 +52,7 @@ export async function release({ commit, image }, azure, log = console.log) {
     const moved = await Promise.allSettled([azure.route(revision.name), azure.discovery(image)]);
     const stuck = moved.find((result) => result.status === 'rejected');
     if (stuck) throw stuck.reason;
-    step('moved traffic and the calendar job');
+    step('moved traffic and the discovery job');
     await check(before.origin, required, azure);
     step('site is healthy');
   } catch (error) {
@@ -91,10 +93,9 @@ export async function rehearse(azure, log = console.log) {
   if (after.revision !== before.revision || after.discoveryImage !== before.discoveryImage)
     throw Error('The rehearsal did not restore the previous release: ' + failure?.message);
   await check(after.origin, false, azure);
-  log(`Restored ${after.revision} and the calendar job's image. The site is healthy.`);
+  log(`Restored ${after.revision} and the discovery job's image. The site is healthy.`);
 }
 
-const path = '/toronto-v1.json';
 // The public lookup reads EventScores even for an unknown occurrence. It needs no
 // household, creates no data and works when no publisher has a current listing.
 const scorePath = '/api/scores/' + '0'.repeat(64);
@@ -109,22 +110,19 @@ async function checkScore(origin, azure) {
     throw Error('invalid event score response');
 }
 
-// The Toronto download has a separate cache. The public area list loads the
-// same PublicCalendarIndex that Today needs without creating a household.
-async function checkAreas(origin, azure) {
-  const { status, body } = await azure.get(origin + '/api/events/areas', 45000);
+// The areas that have events. Reading them loads the same PublicCalendarIndex
+// that Today needs, without creating a household.
+async function areas(origin, azure, limit = 45000) {
+  const { status, body } = await azure.get(origin + '/api/events/areas', limit);
   if (status !== 200) throw Error('area list status ' + status);
-  let areas;
-  try { areas = JSON.parse(body); }
+  let found;
+  try { found = JSON.parse(body); }
   catch { throw Error('invalid area list'); }
-  if (!Array.isArray(areas) || areas.some((area) => !area?.key || !Number.isInteger(area.count) || area.count < 0))
+  if (!Array.isArray(found) || found.some((area) => !area?.key || !Number.isInteger(area.count) || area.count < 0))
     throw Error('invalid area list');
+  return found;
 }
 
-// An unreachable live app has no calendar to protect, and must not block its own fix.
-const calendar = (origin, azure) => azure.get(origin + path).then(({ status }) => status === 200, () => false);
-
-// A publisher outage must not block a fix, so require calendars only when the live app has them.
 async function check(origin, required, azure) {
   let problem;
   for (let attempt = 0; attempt < 45; attempt++) {
@@ -132,13 +130,9 @@ async function check(origin, required, azure) {
       // A request sent before Azure routes to a new revision can hang, so give up quickly and try again.
       const health = await azure.get(origin + '/health', 4000);
       if (health.status === 200 && health.body === 'Healthy') {
-        const { status } = await azure.get(origin + path);
-        if (status === 200 || (status === 503 && !required)) {
-          await checkScore(origin, azure);
-          await checkAreas(origin, azure);
-          return;
-        }
-        problem = 'calendar status ' + status;
+        await checkScore(origin, azure);
+        if ((await areas(origin, azure)).length || !required) return;
+        problem = 'no events in any area';
       } else problem = 'health status ' + health.status;
     } catch (error) {
       problem = error.message;

@@ -157,12 +157,12 @@ A pull request targeting `main` checks its proposed merge. The trace job records
 1. For each new commit on `main`, [CI](../.github/workflows/ci.yml) looks up the [latest matching PR run](../tools/pr-checks.mjs). When CI succeeded in this repository and both parents and the entire tree match, the release reuses trace, backend, frontend and browser test results. If a merge arrives while those checks are still running, `pr_checks` waits up to a minute for the matching record and up to ten minutes total for success. The audit, release build and image smoke test proceed in parallel. The job logs the PR run ID and checks the record again before reusing the result. Direct pushes, squash or rebase merges, changed trees, stale bases, missing records, timeouts, failed checks and lookup errors take the full verification path.
 2. Every release audits dependencies, rebuilds the clients and the production image from the merged commit, and smoke tests that image. Only the main workflow exports and publishes it. The lookup reads GitHub metadata and downloads no PR files.
 3. [Deploy](../.github/workflows/deploy.yml) takes verified commits after the live one, oldest first. It waits for a commit whose checks are unfinished and skips a failed one.
-4. It applies any new migrations, creates a revision without traffic, and checks `/health`, the Toronto calendar, a public event score and `/api/events/areas`. The area list loads the same public calendar index used by Today without creating a household. An empty array is valid. It then moves traffic, updates the discovery job and checks again.
+4. It applies any new migrations, creates a revision without traffic, and checks `/health`, a public event score and the areas that have events (`/api/events/areas`). The area list loads the same events Today uses, without creating a household. When the live site lists areas, the new version must too. A live site with no events does not block its fix. It then moves traffic, updates the discovery job and checks again.
 5. If a check fails, it restores both workloads to the previous image. The commit's `release` status shows the reason. The schema is not rolled back.
 
 ### When Today or Admin events returns HTTP 500
 
-The public calendar can still work when the API cannot read `dbo.EventScores`. The release checks an unknown occurrence through `/api/scores/` followed by 64 zeroes. This reads the table without a household or a write. Expect HTTP 200 with a null number, zero sources and an empty list of factors.
+The list of areas on Explore can still load when the API cannot read `dbo.EventScores`. The release checks an unknown occurrence through `/api/scores/` followed by 64 zeroes. This reads the table without a household or a write. Expect HTTP 200 with a null number, zero sources and an empty list of factors.
 
 If Azure Monitor reports a denied SQL permission, check the table against [the grants](../infra/permissions.sql). Migrations create tables before the identities have access. After a migration adds a table, pull `main`, because the script reads the grants from your checkout. Then run `./infra/setup.ps1 -PermissionsOnly` as the SQL server’s Entra administrator. It ends with “Every table has its grants.” or names the tables that were left out. Confirm the temporary firewall rule is gone, check the score response and reload Today with a completed household. Retry the release if it rolled back.
 
@@ -228,23 +228,22 @@ Run the setup script afterwards to confirm permissions. Public calendars need no
 | --- | --- |
 | How long do releases take? | The `release` commit status and the Deploy run summary |
 | Is SQL busy? | The database's DTU percentage in Azure Monitor |
-| Are calendars current? | The discovery job's execution logs |
-| Is the public cache fast enough? | The **Load test** workflow sends 50 requests a second for five minutes. `node tools/load.mjs <calendar URL>` does the same from your computer, but a home connection can be the limit |
+| Are the events current? | The discovery job's execution logs |
+| Is Explore fast enough? | The **Load test** workflow asks for one area's events 50 times a second for five minutes. `node tools/load.mjs "https://oggio.ca/api/events?area=greater-toronto"` does the same from your computer, but a home connection can be the limit |
 
-Each replica keeps public calendars in memory and checks the database for changes at most every 30 seconds. Responses allow shared caches to keep them for up to 60 seconds. Never cache `/api/*`, apart from the public answers under `/api/events`, which set their own limit of 60 seconds.
+Each replica keeps the public events in memory and checks the database for changes at most every 30 seconds. The answers under `/api/events` allow shared caches to keep them for up to 60 seconds. Never cache anything else under `/api/`.
 
-In a local five-minute check with 30,000 sessions, 15,000 requests had a p95 of 17 ms and used 9 SQL reads instead of 30,000. On 15 December 2026 the same load ran against production:
+In a local five-minute check with 25,000 events in one area, 15,000 requests had a p95 of 16 ms and used 27 SQL reads instead of 90,000. On 17 December 2026 a GitHub runner sent the same load to production for the 17,060 events in Greater Toronto, which are 392 KB compressed:
 
-| Client | Failed | p50 | p95 | Max |
-| --- | --- | --- | --- | --- |
-| GitHub runner | 0 of 15,000 | 33 ms | 102 ms | 6.4 s |
-| Home connection | 0 of 15,000 | 49 ms | 387 ms | 1.7 s |
+| Failed | p50 | p95 | Max |
+| --- | --- | --- | --- |
+| 0 of 15,000 | 36 ms | 189 ms | 16.4 s |
 
-The target is a p95 under 200 ms. The server answered in under 3 ms at p95 during the home run, which points to the network. Two more GitHub runs had a p95 of 117 and 90 ms with no failures. Sampled telemetry suggests about 99.9% fewer SQL reads than without the cache. The app added a second replica under load.
+The target is a p95 under 200 ms. Azure Monitor showed the server answering in 3 to 4 ms on average, apart from one minute. Azure added a second replica in that minute, and a new replica reads every source on its first request. The slow requests fall in that minute.
 
 A release with no migration and no queue took 223 to 253 s from commit to live in five samples. That is too few for a true p95. Adding the p95 of 10 `main` check runs (155 s), the slowest handover between workflows (24 s) and the slowest of those five deployments (94 s) gives 273 s, inside the five-minute target. Commits pushed close together wait for each other and can take longer.
 
-On 15 December 2026 a rollback rehearsal in production restored the app and the calendar job about 15 s after the check gave up, which takes 45 s of retries. All 80 health requests during the rehearsal succeeded. On a test branch, a commit with one failing test was marked `verified=failure` and published no image, so there was nothing to release.
+On 15 December 2026 a rollback rehearsal in production restored the app and the discovery job about 15 s after the check gave up, which takes 45 s of retries. All 80 health requests during the rehearsal succeeded. On a test branch, a commit with one failing test was marked `verified=failure` and published no image, so there was nothing to release.
 
 The app listens about one second after its container starts.
 

@@ -174,9 +174,8 @@ Most of its branch entries lacked coordinates when checked.
 For personal use, run `./ingest --region "Greater Toronto"` (Windows
 `.\ingest.cmd --region "Greater Toronto"`). Development with SQLite also
 reads a small set of reviewed publisher pages. The local API needs a restart
-after a registry change. Hosted discovery, SQL Server and calendar exports
-exclude these sources. Keep these facts local and check publisher terms
-before any other use.
+after a registry change. Hosted discovery and SQL Server exclude these
+sources. Keep these facts local and check publisher terms before any other use.
 
 | Calendar | Selection |
 | --- | --- |
@@ -495,13 +494,12 @@ highlights, their times, venues and absence of duplicates in the lineup.
 
 ## Refresh rules
 
-Saved calendars are stored by address, query included. When a source needs a
-different request, such as more columns, change `Url` and put the old address in
-`Formerly`. The release then uses the calendar already saved until the next
-refresh. Without it the new version starts with no calendar, the release check
-fails, and the refresh job that would fetch one is never installed. Remove
-`Formerly` after the new address has been refreshed in production. It must
-share the scheme, host and path of `Url`.
+Saved events are stored by their source's address, query included. When a source
+needs a different request, such as more columns, change `Url` and put the old
+address in `Formerly`. The release then uses the events already saved until the
+next refresh. Without it, that source's events leave the site until the refresh.
+Remove `Formerly` after the new address has been refreshed in production. It
+must share the scheme, host and path of `Url`.
 
 Run `./ingest --estimate` to inspect the next local refresh offline. Add
 `--region "Greater Toronto"` to narrow the estimate. This reads an existing

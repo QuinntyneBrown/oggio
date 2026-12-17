@@ -20,4 +20,4 @@ jobs:
           SECONDS_TO_RUN: ${{ inputs.seconds }}
         run: |
           set -o pipefail
-          node tools/load.mjs "$ORIGIN/toronto-v1.json" 50 "$SECONDS_TO_RUN" | tee -a "$GITHUB_STEP_SUMMARY"
+          node tools/load.mjs "$ORIGIN/api/events?area=greater-toronto" 50 "$SECONDS_TO_RUN" | tee -a "$GITHUB_STEP_SUMMARY"

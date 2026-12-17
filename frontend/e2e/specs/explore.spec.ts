@@ -151,6 +151,30 @@ test('says when a source gives no time, no end and no recent check', async ({ ex
   await expect(explore.results).toHaveCount(0);
 });
 
+test('says what to check when a time may be wrong', async ({ explore, page }) => {
+  await serveEvents(page, {
+    'greater-toronto': [
+      stored('Hockey game', [['2026-12-19T19:00:00-05:00', null]], { check: 'start time' }),
+      stored('Story time', [['2026-12-23T10:30:00-05:00', '2026-12-23T11:00:00-05:00']]),
+      // A holiday probably closes the branch.
+      stored('Story time', [['2026-12-24T10:30:00-05:00', '2026-12-24T11:00:00-05:00']], {
+        check: 'opening hours',
+      }),
+    ],
+  });
+  await explore.open();
+  await explore.findIn('Greater Toronto');
+  await expect(page.getByRole('article', { name: 'Hockey game' })).toContainText(
+    '7:00 pm · end unlisted · check start time',
+  );
+  const [wednesday, thursday] = [0, 1].map((n) =>
+    page.getByRole('article', { name: 'Story time' }).nth(n),
+  );
+  await expect(thursday).toContainText('10:30 am – 11:00 am · check opening hours');
+  await expect(wednesday).toContainText('10:30 am – 11:00 am');
+  await expect(wednesday).not.toContainText('opening hours');
+});
+
 test('keeps an event until it ends, then lets it go', async ({ explore, page }) => {
   await serveEvents(page);
   await explore.open();

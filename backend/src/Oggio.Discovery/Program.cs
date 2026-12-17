@@ -316,6 +316,14 @@ do
         var run = await host.Services.GetRequiredService<DiscoveryWorker>().Execute(sources,
             region == null && sourceId == null && familyFile == null,
             builder.Configuration["DiscoveryRunId"], watch || sql != null ? "Scheduled" : "CLI", token);
+        if (run == null && watch)
+        {
+            // Stopping Oggio on Windows ends this job at once, so its run counts as active for up to eight
+            // minutes. Another checkout may share the database too. Quitting would end every later refresh.
+            Console.WriteLine("Another refresh is running or was cut off. Trying again in a minute.");
+            await Task.Delay(TimeSpan.FromMinutes(1), token);
+            continue;
+        }
         if (run == null)
         {
             Console.Error.WriteLine("Discovery already running or request no longer eligible.");

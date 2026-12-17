@@ -62,21 +62,6 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
         return Task.FromResult(index.Moved.TryGetValue(Id(url), out var moved) &&
             Row(Id(moved.Former), token) is { } former ? Decode(former) is { } saved ? saved with { Source = url } : null : null);
     }
-    public async Task<DateTimeOffset?[]> Revisions(string[] urls, CancellationToken token)
-    {
-        var keys = urls.Select(Id).ToArray();
-        var wanted = keys.Concat(keys.Where(index.Moved.ContainsKey).Select(key => Id(index.Moved[key].Former))).ToArray();
-        var found = Current(await db.Feeds.AsNoTracking().Where(row => wanted.Contains(row.Id))
-            .Select(row => new { row.Id, row.CheckedAt }).ToDictionaryAsync(row => row.Id, row => row.CheckedAt, token));
-        return keys.Select(key => found.GetValueOrDefault(key)).ToArray();
-    }
-    // List a calendar still saved at its former address under its current one.
-    private Dictionary<string, DateTimeOffset?> Current(Dictionary<string, DateTimeOffset?> revisions)
-    {
-        foreach (var (key, moved) in index.Moved)
-            if (!revisions.ContainsKey(key) && revisions.TryGetValue(Id(moved.Former), out var time)) revisions[key] = time;
-        return revisions;
-    }
     public async Task Put(FeedSnapshot snapshot, CancellationToken token)
     {
         var data = JsonSerializer.Serialize(snapshot);
