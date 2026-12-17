@@ -202,8 +202,8 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
                 f'<h2 class="empty__title">{title}</h2><p class="text-muted">{explanation}</p>{action}</div>')
 
     def retry(what, sid):
-        return empty(f"Couldn’t load {what}", "Check your connection and try again.",
-                     button("Try again", path(sid)), "wifi-off")
+        return empty(f"Couldn’t load {what}.", "Check your connection and try again.",
+                     button("Try again", path(sid), "btn"), "wifi-off")
 
     def skeleton(n=6):
         row = ('<div class="adm-placeholder"><span class="skeleton skeleton--row"></span>'
@@ -286,12 +286,13 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         count = len(event.images)
         opened = state == "menu-" + event.key
         put = modal("set-home", "from-events" if event == DINO else event.key) if not event.blocked and not is_live else ""
-        actions = button(i("images") + "Manage images", images_link(event), "adm-option")
-        actions += button(i("gauge") + "Score and override", score_link(event), "adm-option")
-        actions += button(i("pencil") + "Details", path("event-details"), "adm-option")
-        actions += button(i("home") + ("Already on the home page" if is_live else "Put on the home page"), put, "adm-option")
-        if event.blocked:
-            actions += f'<p>{event.blocked}.</p>'
+        go = i("chevron-right")
+        actions = button(i("images") + "Manage images" + go, images_link(event), "adm-option")
+        actions += button(i("gauge") + "Score and override" + go, score_link(event), "adm-option")
+        actions += button(i("pencil") + "Details" + go, path("event-details"), "adm-option")
+        why = f"<small>{event.blocked}</small>" if event.blocked else ""
+        home = f'<span>{"Already on the home page" if is_live else "Put on the home page"}{why}</span>'
+        actions += button(i("home") + home + (go if put else ""), put, "adm-option")
         return f'''<li class="adm-row">
   <a href="{images_link(event)}" class="adm-open">
     <span class="adm-thumb">{thumb(event)}</span>
@@ -321,24 +322,24 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         query = "skating" if state == "no-results" else "Stanmer" if state == "results" else ""
         if state == "results":
             shown = [e for e in shown if query in " ".join((e.title, e.venue, e.organiser))]
-        head = summary("Events", f"{len(base)} upcoming · {len(needs)} need image work",
+        head = summary("Events", "&nbsp;" if state in ("loading", "error") else f"{len(base)} events · {len(needs)} need image work",
                        search("Search events, venues, organisers", path("events", "results"), query))
         filters = []
         for key, label, n in [("default", "All", len(base)), ("needs", "Needs images", len(needs)),
                               ("review", "Score review", len(review)), ("drafts", "Drafts", len(drafts))]:
             current = "drafts" if shown is drafts else "needs" if shown is needs else "review" if shown is review else "default"
             selected = ' aria-current="page"' if key == current else ""
-            filters.append(f'<a href="{path("events", key)}"{selected}>{label}<span>{n}</span></a>')
+            filters.append(f'<a href="{path("events", key)}"{selected}>{label}{"" if state in ("loading", "error") else f"<span>{n}</span>"}</a>')
         head += f'<nav class="adm-filters" aria-label="Filter">{"".join(filters)}</nav>'
         if state == "loading":
             body = skeleton()
         elif state == "error":
             body = retry("events", "events")
         elif state == "empty":
-            body = empty("No upcoming events", "Events appear once a source has been read.", button("Refresh", path("events")))
+            body = empty("No events yet", "Events appear once a source has been read.", button("Check again", path("events"), "btn btn--link"), "search")
         elif state == "no-results":
             body = empty("No events match “skating”", "Try a venue or organiser name instead.",
-                         button("Clear search and filters", path("events"), "btn btn--ghost"), "search")
+                         button("Clear search and filters", path("events"), "btn btn--link"), "search")
         else:
             if state == "paged":
                 shown = shown[:5]

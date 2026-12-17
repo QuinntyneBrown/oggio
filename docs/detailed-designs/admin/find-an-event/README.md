@@ -20,24 +20,26 @@ An **event** is the original Charlie Brown Christmas concert, an upcoming listin
 
 The tabs apply after the query. "Needs images" keeps rows with an issue and "Drafts" keeps unpublished rows. Each tab count covers the whole catalogue, so a query does not change it. `visible` shows 30 rows. "Show more events" adds 30. A change of query or tab returns to the first 30.
 
-Each row shows the same facts at every width. The layout changes at 62rem (992 px):
+Each row shows the same facts at every width. Its picture is 80 by 56 px, and 96 by 64 px from 48rem (768 px). The layout changes at 62rem (992 px):
 
 | Width | Image count and issue | Publication state |
 |---|---|---|
 | Below 992 px | Summary line under the date and venue | `Published` or `Draft` in the same line |
-| 992 px and wider | Images column | Chip in the Status column |
+| 992 px and wider | Images column | Dot and word in the Status column |
 
 The template holds both versions and CSS displays one, so assistive technology reads each fact once.
 
 `AdminEventsController.Events` serves `GET /api/admin/events` to signed-in members. `AdminCatalogue.List` starts with the original concert, adds listings that have not ended in start order and applies saved covers and images. A saved event that has left the feed remains as a draft. The selected pick keeps its saved state.
 
-`LoadState` covers loading and failure with "Try again". An empty catalogue offers "Check again". A search or filter without matches offers "Clear search and filters".
+From 75rem (1200 px) the score, images and status columns are 130, 150 and 120 px wide. They are narrower from 992 px, where the design's widths would leave no room for the event.
+
+`LoadState` covers loading and failure. With `pictures`, its six blank rows have the size of a real row. The filters show no count and the line under the title stays empty until the list arrives, so nothing moves. A failure shows "Couldn’t load events.", "Check your connection and try again." and "Try again". The alert holds the words alone. An empty catalogue offers "Check again". A search or filter without matches offers "Clear search and filters".
 
 The row link and "Manage images" open `/events/:id/images`. "Put on the home page" opens the confirmation defined by `L2-117`. The action is disabled for the current pick and for an ineligible event. An ineligible event states its reason.
 
 **Implementation references** — [events.ts](../../../../frontend/projects/admin/src/app/events.ts) · [events.html](../../../../frontend/projects/admin/src/app/events.html) · [events.scss](../../../../frontend/projects/admin/src/app/events.scss) · [catalogue.ts](../../../../frontend/projects/admin/src/app/catalogue.ts) · [models.ts](../../../../frontend/projects/admin/src/app/models.ts) · [AdminEventsController.cs](../../../../backend/src/Oggio.Api/Controllers/AdminEventsController.cs) · [AdminCatalogue.cs](../../../../backend/src/Oggio.Api/Admin/AdminCatalogue.cs)
 
-**Acceptance tests** — [admin-events.spec.ts](../../../../frontend/e2e/specs/admin-events.spec.ts)
+**Acceptance tests** — [admin-events.spec.ts](../../../../frontend/e2e/specs/admin-events.spec.ts) · [admin-events-design.spec.ts](../../../../frontend/e2e/specs/admin-events-design.spec.ts)
 
 **Mocks** — [Events](../../../mocks/pages/admin-events/default.html) · [Needs images](../../../mocks/pages/admin-events/needs.html) · [Drafts](../../../mocks/pages/admin-events/drafts.html) · [No results](../../../mocks/pages/admin-events/no-results.html)
 

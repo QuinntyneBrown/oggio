@@ -11,7 +11,8 @@ export class AdminAccountsPage extends AdminPage {
   readonly owner = this.invitation.getByRole('radio', { name: /^Owner/ });
   readonly send = this.invitation.getByRole('button', { name: 'Send invite' });
   readonly grant = this.invitation.getByRole('button', { name: 'Grant access' });
-  readonly retry = this.alert.getByRole('button', { name: 'Try again' });
+  /** Beside the alert, not in it, so a screen reader hears only the words. */
+  readonly retry = this.button('Try again');
   readonly closeDialog = this.button('Close');
   readonly cancelDialog = this.button('Cancel');
   readonly confirm = this.confirmation.getByRole('button', { name: 'Remove access' });
@@ -34,7 +35,7 @@ export class AdminAccountsPage extends AdminPage {
     return this.member(email).getByText(value, { exact: true });
   }
   retryRoster() {
-    return this.alert.getByRole('button', { name: 'Try again' }).click();
+    return this.retry.click();
   }
   async openInvitationByKeyboard() {
     // The button waits for the list, and a key press on a disabled button is lost.

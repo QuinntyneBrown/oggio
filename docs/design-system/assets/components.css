@@ -116,13 +116,16 @@ a:hover, a[data-state="hover"] { color: var(--color-fg-link-hover); text-decorat
 .btn-group .btn[aria-pressed="true"] { background: var(--color-accent-subtle); color: var(--color-fg-accent); border-color: var(--color-accent); z-index: var(--z-raised); }
 
 /* == component: menu ======================================================= */
-.menu { position: absolute; z-index: var(--z-dropdown); min-width: 12rem; padding: var(--space-1); margin: var(--space-1) 0 0; list-style: none; background: var(--color-bg-surface); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-md); box-shadow: var(--shadow-3); animation: scale-in var(--duration-base) var(--ease-enter); transform-origin: top left; }
-.menu__item { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--control-height-sm); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: none; color: var(--color-fg-default); font: var(--text-body-sm); text-align: left; text-decoration: none; cursor: pointer; }
+.menu { position: absolute; z-index: var(--z-dropdown); min-width: 12rem; padding: var(--space-1-5); margin: var(--space-1) 0 0; list-style: none; background: var(--color-bg-surface); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-3); animation: scale-in var(--duration-base) var(--ease-enter); transform-origin: top left; }
+.menu__item { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: var(--control-height-sm); padding: var(--space-1) var(--space-3); border: 0; border-radius: var(--radius-md); background: none; color: var(--color-fg-default); font: var(--text-body-sm); font-weight: var(--font-weight-semibold); --icon-size: 1rem; text-align: left; text-decoration: none; cursor: pointer; }
 .menu__item:hover, .menu__item[data-state="hover"], .menu__item:focus-visible { background: var(--color-bg-subtle); outline: none; }
 .menu__item[data-state="focus"] { background: var(--color-bg-subtle); }
 .menu__item[aria-disabled="true"] { color: var(--color-fg-disabled); cursor: not-allowed; }
 .menu__item--danger { color: var(--color-danger-fg); }
 .menu__item kbd { margin-left: auto; font-size: var(--font-size-xs); }
+.menu__item > span { flex: 1; }
+.menu__item small { display: block; font: var(--text-caption); }
+.menu__go { margin-left: auto; color: var(--color-fg-subtle); }
 .menu__divider { border-top: var(--border-width-hairline) solid var(--color-border-default); margin: var(--space-1) 0; }
 .menu-anchor { position: relative; display: inline-block; }
 
@@ -499,7 +502,7 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 .app { display: flex; flex-direction: column; min-height: 100dvh; }
 /* The Oggio Admin shell keeps its sidebar (L2-114); the family app uses the top navigation above. */
 .app.adm { display: block; }
-@media (min-width: 48rem) { .app.adm { display: grid; grid-template-columns: var(--layout-sidebar-width) minmax(0, 1fr); } }
+@media (min-width: 48rem) { .app.adm { --layout-sidebar-width: 14.5rem; display: grid; grid-template-columns: var(--layout-sidebar-width) minmax(0, 1fr); } }
 @media (min-width: 75rem) { .app.adm { --layout-sidebar-width: var(--layout-sidebar-width-xl); } }
 .adm .app__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-5) var(--layout-margin) 0; border-bottom: 0; }
 @media (min-width: 48rem) { .adm .app__top { display: none; } }

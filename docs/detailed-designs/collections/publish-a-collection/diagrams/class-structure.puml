@@ -17,20 +17,22 @@ class StoredCollection {
   +PublishedAt: DateTimeOffset?
   +Version: int
 }
-class PublishRequest {
-  +Draft: CollectionDraft
+class CollectionDetails {
   +Version: int
+  +Name, Tagline, Intro, Slug, Hero
+  +EventIds: string[]
+  +Sections: CollectionSection[]
   +At: DateTimeOffset?
 }
 class PublishCheck {
-  {static} +Problems(draft, match): PublishProblem[]
+  {static} +Ensure(draft, showing, from): void
 }
-class PublishProblem {
+class CollectionFieldException {
   +Field: string
   +Message: string
 }
 class AdminCollections {
-  +Publish(id, request, admin): CollectionDetail
+  +Save(id, details, publish): CollectionDetail
   +Unschedule(id, admin): CollectionDetail
   +Unpublish(id, admin): CollectionDetail
   +Delete(id, admin): void
@@ -45,12 +47,12 @@ class AdminCollectionsController {
   +Unpublish(id): IActionResult
   +Delete(id): IActionResult
 }
-AdminCollectionsController ..> PublishRequest
+AdminCollectionsController ..> CollectionDetails
 AdminCollectionsController --> AdminCollections
 AdminCollections --> StoredCollection : changes
 AdminCollections ..> PublishCheck
-PublishCheck ..> PublishProblem : returns
+PublishCheck ..> CollectionFieldException : throws the first
 CollectionSchedule --> AdminCollections : publishes due collections
-note bottom of PublishRequest : At is in Toronto time, 5 minutes to 365 days ahead
+note bottom of CollectionDetails : At is in Toronto time, 5 minutes to 365 days ahead
 note right of StoredCollection : Live is null for a draft or an unpublished collection
 @enduml

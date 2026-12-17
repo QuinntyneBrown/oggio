@@ -137,7 +137,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Admin logo](components/admin-logo.html) | Oggio Admin | — | — | pages/admin-events/default, pages/admin-sign-in/default, pages/admin-import/default |
 | [Carousel preview](components/carousel-preview.html) | Oggio Admin | — | — | pages/admin-carousel/default, pages/admin-carousel/personal, pages/admin-carousel/automatic |
 | [Carousel row](components/carousel-row.html) | Oggio Admin | Row | Default, Hover, Focus | pages/admin-carousels/default, pages/admin-carousels/live, pages/admin-carousels/drafts |
-| [Collection editor](components/collection-editor.html) | Oggio Admin | — | — | pages/admin-collection/default, pages/admin-collection/unsaved, pages/admin-collection/new |
+| [Collection editor](components/collection-editor.html) | Oggio Admin | — | — | pages/admin-collection/default, pages/admin-collection/unsaved, pages/admin-collection/unpublished |
 | [Collection row](components/collection-row.html) | Oggio Admin | Name | Default, Hover, Focus | pages/admin-collections/default, pages/admin-collections/scheduled, pages/admin-collections/drafts |
 | [Collection source](components/source-panel.html) | Oggio Admin | — | — | pages/admin-carousel/collections, pages/admin-carousels/drafts |
 | [Email settings](components/email-settings.html) | Oggio Admin | — | — | pages/admin-collection/email, pages/admin-collection/emails-off, pages/admin-collection/email-unavailable |

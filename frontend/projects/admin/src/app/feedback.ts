@@ -6,7 +6,7 @@ interface Notice {
   label?: string;
   action?: () => void;
   expiresIn?: number;
-  danger?: boolean;
+  tone?: 'success' | 'danger';
 }
 
 @Component({
@@ -15,7 +15,7 @@ interface Notice {
   template: `
     @for (item of notices(); track item) {
       <og-toast
-        [tone]="item.danger ? 'danger' : item.action ? 'info' : 'success'"
+        [tone]="item.tone ?? (item.action ? 'info' : 'success')"
         [action]="item.label ?? ''"
         [duration]="item.expiresIn ? 0 : item.action ? 10000 : 5000"
         (openChange)="close()"
@@ -42,8 +42,12 @@ export class Feedback {
   show(message: string, label?: string, action?: () => void, expiresIn?: number) {
     this.notices.set([{ message, label, action, expiresIn }]);
   }
+  /** Good news with somewhere to go next. */
+  done(message: string, label: string, action: () => void) {
+    this.notices.set([{ message, label, action, tone: 'success' }]);
+  }
   error(message: string, label?: string, action?: () => void) {
-    this.notices.set([{ message, label, action, danger: true }]);
+    this.notices.set([{ message, label, action, tone: 'danger' }]);
   }
   protected close() {
     const focused = this.host.contains(document.activeElement);

@@ -118,14 +118,15 @@ export function eventRow(event: AdminEvent, liveId: string, score: ListedScore =
     score,
     keywords: [event.title, event.venue, event.organiser].join(' ').toLowerCase(),
     actions: [
-      { label: 'Manage images', icon: 'images' },
-      { label: 'Score and override', icon: 'pencil' },
-      { label: 'Details', icon: 'pencil' },
+      { label: 'Manage images', icon: 'images', opens: true },
+      { label: 'Score and override', icon: 'gauge', opens: true },
+      { label: 'Details', icon: 'pencil', opens: true },
       {
         label: live ? 'Already on the home page' : 'Put on the home page',
         icon: 'home',
         disabled: live || !!reason,
         hint: reason,
+        opens: true,
       },
     ] as const,
   };
