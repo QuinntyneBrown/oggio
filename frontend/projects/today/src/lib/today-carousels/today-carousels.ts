@@ -14,7 +14,10 @@ import {
   Announcement,
   Button,
   Destination,
+  EmptyState,
   EventCarousel,
+  Icon,
+  InlineMessage,
   licenceSources,
   ListingSource,
   Skeleton,
@@ -24,7 +27,17 @@ import { TodayReturn } from '../today-return';
 /** Everything else on today: the rows under the picks, loaded after them. */
 @Component({
   selector: 'og-today-carousels',
-  imports: [Announcement, Button, Destination, EventCarousel, ListingSource, Skeleton],
+  imports: [
+    Announcement,
+    Button,
+    Destination,
+    EmptyState,
+    EventCarousel,
+    Icon,
+    InlineMessage,
+    ListingSource,
+    Skeleton,
+  ],
   styleUrl: './today-carousels.scss',
   templateUrl: './today-carousels.html',
 })

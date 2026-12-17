@@ -18,12 +18,12 @@ The section loads after the picks. The picks stay usable while the carousels are
 
 | State | Condition | Rendering |
 |---|---|---|
-| Pending | No value and no error | Heading and three placeholder carousels in a group labelled "Finding more for today" with `aria-busy="true"` |
-| Failed | The resource reports an error | Heading, "We couldn’t load the rest of today." and a Try again button that calls `resource.reload()` |
+| Pending | No value and no error | Heading and three placeholder carousels in a group labelled "Finding more for today" with `aria-busy="true"`, then "Finding more for today…" on screen only, as the group already says it |
+| Failed | The resource reports an error | Heading, then an `og-empty-state` with the `alert` input: "We couldn’t load the rest of today.", "Your picks above are fine." and a Try again button that calls `resource.reload()` |
 | Empty | `carousels` is empty | Nothing. The component renders no heading |
 | Ready | One or more carousels | Heading, count line, one `EventCarousel` per entry, end line and the Ahead link |
 
-The placeholder reserves the height of one wide and two standard carousels. The section follows the picks in document order, so its arrival does not move them (L2-139 criterion 4).
+The placeholder draws one wide and two standard carousels. Each blank card is an `og-skeleton` in a box of the card's own width and ratio, so a real card arrives where its blank was. The section follows the picks in document order, so its arrival does not move them (L2-139 criterion 4).
 
 `browseSummary(total, limit, mode)` builds the count line: "64 more events within a 25-minute drive" or "1 more event within a 20-minute walk". The value of `total` comes from the API, which counts an event in two carousels once. `TodayCarousels` passes the same sentence to `Announcement` once per load.
 
@@ -65,8 +65,8 @@ The `@oggio/components` library carries no unit tests. The catalog (`npm run tes
 <details>
 <summary>L2-139: Carousel loading and failure · Gap in the spec baseline</summary>
 
-1. Given the picks have loaded, when the carousels are still being requested, then the picks are shown and usable, and the section shows its heading over three placeholder carousels labelled "Finding more for today".
-2. Given the carousel request fails, when Today renders, then the picks stay, and the section shows "We couldn’t load the rest of today." with "Try again", which retries only the carousels.
+1. Given the picks have loaded, when the carousels are still being requested, then the picks are shown and usable, and the section shows its heading over three placeholder carousels labelled "Finding more for today", the first of them wide. Their cards have the size and spacing of the real ones, and "Finding more for today…" shows under them.
+2. Given the carousel request fails, when Today renders, then the picks stay, and the section shows "We couldn’t load the rest of today." and "Your picks above are fine." with "Try again", which retries only the carousels.
 3. Given Today itself is loading or failed (L2-037), when it renders, then no carousel section or second message shows.
 4. Given the carousels arrive, when they replace the placeholders, then the picks above do not move, and the number of events is announced once (L2-088).
 5. Given one carousel's image fails to load, when the card renders, then the brand illustration takes its place and the card stays usable.

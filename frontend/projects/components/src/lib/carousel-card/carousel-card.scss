@@ -80,6 +80,14 @@ og-landscape {
   height: 100%;
   object-fit: cover;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .art img {
+    transition: scale var(--duration-base) var(--ease-standard);
+  }
+  .card:hover .art img {
+    scale: 1.03;
+  }
+}
 .label {
   position: absolute;
   top: var(--space-2);
@@ -107,7 +115,7 @@ og-landscape {
 }
 .meta {
   margin-top: var(--space-2);
-  color: var(--color-fg-muted);
+  font-weight: var(--font-weight-medium);
 }
 .where {
   margin-top: var(--space-0-5);

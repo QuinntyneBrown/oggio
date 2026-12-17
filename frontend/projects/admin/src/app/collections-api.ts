@@ -61,6 +61,10 @@ export interface CollectionSection {
 export interface CollectionChoice {
   id: string;
   name: string;
+  /** How many events families would see. */
+  events: number;
+  /** The pictures of the first five. */
+  photos: string[];
 }
 export interface CollectionDetail {
   row: CollectionRow;

@@ -458,31 +458,30 @@ def register_admin(k):
   </div>{note_off}{body}
 </li>'''
 
-    def mini(c, *, slug=None, emails_on=True):
+    def mini(c, *, slug=None, emails_on=True, ended=False):
         """Page preview: the page in miniature, following every edit before it is saved (L2-329 criterion 11)."""
         key = next(x for x, v in COLLECTIONS.items() if v is c)
         parts = ""
         for sec in c["sections"]:
             kind = sec[0]
             if kind == "featured":
-                parts += (f'<li class="adm-mini__pick">{photo(sec[1])}<span><small>Our pick</small>'
-                          f'<b>{escape(EVENTS[sec[1]][0])}</b></span></li>')
+                parts += "" if ended else f'<li class="adm-mini__pick">{photo(sec[1])}<b>{escape(EVENTS[sec[1]][0])}</b></li>'
             elif kind == "carousel":
                 keys = events_of(c, sec[2], sec[3])
-                thumbs = "".join(photo(x) for x in keys[:4])
-                parts += (f'<li class="adm-mini__row"><b>{escape(sec[1])}</b>' +
-                          (f'<span class="adm-mini__thumbs">{thumbs}</span>' if keys else '<small>No events yet</small>') + '</li>')
+                thumbs = "".join(photo(x) for x in keys[:5])
+                total = min(sec[3], c["count"]) if sec[2] == "self" else len(keys)
+                parts += (f'<li><p><b>{escape(sec[1])}</b> · {total}</p>' +
+                          (f'<span class="adm-mini__thumbs">{thumbs}</span>' if keys else '<small>No events</small>') + '</li>')
             elif kind == "text":
                 parts += f'<li class="adm-mini__text"><b>{escape(sec[1])}</b><small>{escape(sec[2])}</small></li>'
             elif emails_on and c["emails"]:
-                parts += f'<li class="adm-mini__signup"><b>{escape(sec[1])}</b><small>Email · Sign up</small></li>'
+                parts += f'<li class="adm-mini__signup"><b>{escape(sec[1])}</b><span class="adm-mini__field"></span></li>'
         art = hero(key, alt="") if key != "canada" else '<span class="adm-mini__noart"></span>'
         return f'''<section class="adm-previewbox" aria-labelledby="preview-title">
   <h2 id="preview-title">Page preview</h2>
   <div class="adm-mini">
-    <p class="adm-mini__url">{i("lock")}oggio.ca/c/{slug or c["slug"]}</p>
-    <div class="adm-mini__hero">{art}<div class="adm-mini__band"><small>Collection · {c["count"]} events</small>
-      <b>{escape(c["name"])}</b>{f'<span>{escape(c["tagline"])}</span>' if c["tagline"] else ""}</div></div>
+    <p class="adm-mini__url">oggio.ca/c/{slug or c["slug"]}</p>
+    <div class="adm-mini__hero">{art}<div class="adm-mini__band"><b>{escape(c["name"])}</b>{f'<span>{escape(c["tagline"])}</span>' if c["tagline"] else ""}</div></div>
     <ul class="adm-mini__sections">{parts}</ul>
   </div>
 </section>'''
@@ -688,7 +687,7 @@ def register_admin(k):
                 f'<form class="adm-form" novalidate>{top}{form}</form></div>')
         history = "".join(('<li class="adm-person">' if person else "<li>") + f"<b>{what}</b><span>· {at}</span></li>"
                           for what, at, person in c["history"])
-        side = (f'<aside class="adm-side">{mini(c, slug="summer" if state == "unsaved" else None, emails_on=state != "emails-off")}'
+        side = (f'<aside class="adm-side">{mini(c, slug="summer" if state == "unsaved" else None, emails_on=state != "emails-off", ended=state == "featured-ended")}'
                 f'<section><h2>History</h2><ol class="adm-history">{history}</ol></section></aside>')
         dirty = state in ("unsaved", "stale", "rule-error", "emails-off", "invalid")
         bar = ""

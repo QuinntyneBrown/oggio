@@ -37,6 +37,7 @@ import {
 } from './collection-words';
 import { CollectionEventsTab } from './collection-events-tab';
 import { CollectionHero } from './collection-hero';
+import { CollectionPreview } from './collection-preview';
 import { CollectionSections } from './collection-sections';
 import {
   CollectionsApi,
@@ -61,6 +62,7 @@ interface Picked {
     Button,
     CollectionEventsTab,
     CollectionHero,
+    CollectionPreview,
     CollectionSections,
     CopyLink,
     Dialog,
