@@ -1,0 +1,48 @@
+:host,
+.layout,
+.stack,
+section,
+aside {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  overflow-wrap: anywhere;
+}
+:host > a {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  min-height: var(--target-comfortable);
+}
+section,
+aside,
+.note {
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+}
+section,
+aside {
+  border: var(--admin-line);
+  background: var(--paper);
+}
+.note {
+  background: var(--soft);
+}
+.actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+og-film-summary {
+  padding-top: var(--space-3);
+  border-top: var(--admin-line);
+}
+.layout {
+  align-items: start;
+}
+@media (min-width: 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}

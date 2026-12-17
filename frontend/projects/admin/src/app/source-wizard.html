@@ -20,6 +20,12 @@
     }
   </div>
   @if (step() === 0) {
+    @if (!revision()) {
+      <a class="card" routerLink="/jobs/films"
+        ><strong>Films from TMDB</strong> Canadian cinema releases. Families choose where to watch.
+        →</a
+      >
+    }
     <h2>Where’s the calendar?</h2>
     <p>
       Use a public HTTPS calendar or events page. Read calendar asks Oggio to retrieve the address.
