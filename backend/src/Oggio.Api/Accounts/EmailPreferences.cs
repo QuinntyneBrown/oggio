@@ -76,12 +76,22 @@ public sealed class UnsubscribeTokens(TimeProvider clock, IConfiguration config)
     public string Issue(Guid account, string kind)
     {
         var expiry = clock.GetUtcNow().Add(Life).ToUnixTimeSeconds();
-        var payload = Encoding.UTF8.GetBytes($"{account:N}.{kind}.{expiry}");
-        var signature = HMACSHA256.HashData(Key ?? throw new InvalidOperationException("No unsubscribe key."), payload);
-        return Base64Url.EncodeToString(payload) + "." + Base64Url.EncodeToString(signature);
+        return Sign($"{account:N}.{kind}.{expiry}");
     }
 
-    public (Guid Account, string Kind)? Read(string? token)
+    private byte[] Required => Key ?? throw new InvalidOperationException("No unsubscribe key.");
+
+    /// <summary>A keyed hash, for a value that must be recognised again and never read back.</summary>
+    internal string Digest(string value) => Convert.ToHexString(HMACSHA256.HashData(Required, Encoding.UTF8.GetBytes(value)));
+
+    internal string Sign(string value)
+    {
+        var payload = Encoding.UTF8.GetBytes(value);
+        return Base64Url.EncodeToString(payload) + "." + Base64Url.EncodeToString(HMACSHA256.HashData(Required, payload));
+    }
+
+    /// <summary>What was signed, or null when this key did not sign it.</summary>
+    internal string? Open(string? token)
     {
         if (Key is not { } key || token is not { Length: > 0 and <= 256 }) return null;
         var halves = token.Split('.');
@@ -90,7 +100,12 @@ public sealed class UnsubscribeTokens(TimeProvider clock, IConfiguration config)
             Base64Url.EncodeToString(signature) != halves[1] ||
             !CryptographicOperations.FixedTimeEquals(HMACSHA256.HashData(key, payload), signature))
             return null;
-        var parts = Encoding.UTF8.GetString(payload).Split('.');
+        return Encoding.UTF8.GetString(payload);
+    }
+
+    public (Guid Account, string Kind)? Read(string? token)
+    {
+        if (Open(token)?.Split('.') is not { } parts) return null;
         return parts.Length == 3 && Guid.TryParseExact(parts[0], "N", out var account) &&
             parts[1] is Morning or Sunday && long.TryParse(parts[2], out var expiry) &&
             expiry > clock.GetUtcNow().ToUnixTimeSeconds()

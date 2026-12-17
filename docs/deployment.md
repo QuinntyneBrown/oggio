@@ -122,9 +122,20 @@ The data export (L2-211 to L2-215) also needs `Export__Enabled` set to `true`. I
 
 ### Sharing and admin imports
 
-The [share migration](../backend/src/Oggio.Infrastructure/Migrations/20261217035206_Shares.cs) adds `dbo.ShareContacts`, `dbo.Shares` and `dbo.ShareStops`. Nothing reads them yet. Apply the grants once it is released, before any release that does. Account deletion and the data export will use these tables, and both would fail without the grants.
+The [share migration](../backend/src/Oggio.Infrastructure/Migrations/20261217035206_Shares.cs) adds `dbo.ShareContacts`, `dbo.Shares` and `dbo.ShareStops`. Apply the grants before releasing anything that reads them. Account deletion and the data export will use these tables, and both would fail without the grants.
 
 The same run grants `dbo.ImportRuns` and `dbo.ImportParts`, which an earlier migration added without any. Until then, uploading an event file in Oggio Admin fails in production.
+
+Sharing stays hidden, and its addresses answer 404, until Google sign-in, the [family email settings](#family-emails) and these are all set:
+
+| Setting | Value |
+| --- | --- |
+| `Share__Enabled` | `true` |
+| `Email__PostalAddress` | Oggio's mailing address on one line. Every share email shows it in the footer. |
+
+The relay must also be allowed to send from `hello@oggio.ca`, sign it for SPF, DKIM and DMARC, and add no tracking. Before leaving it on, share one event to an address you own, open its links, stop the emails and check that a second share is refused.
+
+**Never change `Email__UnsubscribeKey` once sharing is on.** Oggio keeps only a hash of each address that asked for no more emails, made with this key. A new key forgets them all, and Oggio would write to those people again.
 
 ### What CI proves
 

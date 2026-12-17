@@ -9,6 +9,7 @@ import type {
   Preferences,
   SignInMode,
   SignInState,
+  StopDetails,
 } from './accounts';
 import { dropPushSubscription } from './push-device';
 import { clearAccountData } from './account-storage';
@@ -273,7 +274,7 @@ export class AccountsClient implements Accounts {
   unsubscribeDetails(link: string) {
     return firstValueFrom(
       this.http
-        .get<{ kind: 'morning' | 'sunday'; email: string }>('/api/unsubscribe', {
+        .get<StopDetails>('/api/unsubscribe', {
           params: { t: link },
         })
         .pipe(timeout(10_000)),

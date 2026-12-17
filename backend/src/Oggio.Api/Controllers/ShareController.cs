@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -7,11 +8,13 @@ using Oggio.Domain;
 
 namespace Oggio.Api.Controllers;
 
-/// <summary>L2-286, L2-287: who a signed-in family shares with. Every address answers 404 while sharing is off.</summary>
+/// <summary>L2-286 to L2-288: what a signed-in family shares and with whom. Every address answers 404 while sharing is off.</summary>
 [ApiController]
 [Route("api/share")]
-public sealed class ShareController(ShareContacts contacts, ShareSettings settings) : ControllerBase, IAsyncActionFilter
+public sealed class ShareController(ShareContacts contacts, ShareEvents events, ShareQueue queue, ShareSettings settings) : ControllerBase, IAsyncActionFilter
 {
+    private static readonly JsonSerializerOptions Strict = new(JsonSerializerOptions.Strict) { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+
     private Guid SignedIn => AccountSession.Current(HttpContext)?.Account ?? throw new UnauthorizedAccessException();
 
     [NonAction]
@@ -25,6 +28,46 @@ public sealed class ShareController(ShareContacts contacts, ShareSettings settin
     [HttpGet]
     public IActionResult Available() => NoContent();
 
+    [HttpGet("{kind:regex(^(event|film)$)}/{id}")]
+    public async Task<IActionResult> Event(string kind, string id, CancellationToken token)
+    {
+        _ = SignedIn;
+        var found = await events.Find(kind, id, token);
+        return found.Event is not { } item ? Problem(statusCode: 410, detail: found.Problem)
+            : Ok(new { item.Kind, item.Id, item.Title, item.When, item.Where, item.FactLabel, item.Fact, item.Image, HasLink = item.Link != null });
+    }
+
+    /// <summary>L2-288: queues one email for each person. The key makes a repeat safe.</summary>
+    [HttpPost]
+    public async Task<IActionResult> Send([FromBody] JsonElement body, [FromHeader(Name = "Idempotency-Key")] string? key, CancellationToken token)
+    {
+        var account = SignedIn;
+        if (!Guid.TryParse(key, out var unique) || Read(body) is not { } request) return Refused();
+        return await Saved(async () =>
+        {
+            // Once asked, it finishes even if the visitor leaves the page.
+            var outcome = await queue.Add(account, BrowserSession.Hash(unique.ToString()), request, CancellationToken.None);
+            if (outcome.Gone != null) return Problem(statusCode: 410, detail: outcome.Gone);
+            if (outcome.Stopped is { } people)
+                return Problem(statusCode: 409, detail: string.Join(" and ", people.Select(x => x.Name)) +
+                    (people.Count == 1 ? " doesn’t" : " don’t") + " want these emails",
+                    extensions: new Dictionary<string, object?> { ["stopped"] = people.Select(x => x.Email) });
+            if (outcome.Wait is not { } wait) return Accepted();
+            Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+            return Problem(statusCode: 429, detail: "You’ve shared a lot today. Try again tomorrow.");
+        });
+    }
+
+    private static ShareRequest? Read(JsonElement body)
+    {
+        try
+        {
+            var request = body.Deserialize<ShareRequest>(Strict);
+            return request is { Kind: ShareEvents.Event or ShareEvents.Film } && request.People.All(x => x != null) ? request : null;
+        }
+        catch (JsonException) { return null; }
+    }
+
     [HttpGet("people")]
     public async Task<IActionResult> People(CancellationToken token) => Ok(await contacts.Read(SignedIn, token));
 
@@ -33,7 +76,7 @@ public sealed class ShareController(ShareContacts contacts, ShareSettings settin
     {
         var account = SignedIn;
         if (Fields(body, "email") is not [var email]) return Refused();
-        return await Saved(async () => await contacts.SaveFamily(account, member, email, token));
+        return await Saved(async () => Ok(await contacts.SaveFamily(account, member, email, token)));
     }
 
     [HttpPost("people")]
@@ -50,12 +93,12 @@ public sealed class ShareController(ShareContacts contacts, ShareSettings settin
     {
         var account = SignedIn;
         if (Fields(body, "name", "email") is not [var name, var email]) return Refused();
-        return await Saved(async () => await contacts.SavePerson(account, id, name, email, token));
+        return await Saved(async () => Ok(await contacts.SavePerson(account, id, name, email, token)));
     }
 
-    private async Task<IActionResult> Saved(Func<Task<object>> save)
+    private async Task<IActionResult> Saved(Func<Task<IActionResult>> save)
     {
-        try { return Ok(await save()); }
+        try { return await save(); }
         catch (InvalidAnswers error)
         {
             return Problem(statusCode: 400, detail: error.Message,

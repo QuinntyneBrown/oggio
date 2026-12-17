@@ -67,6 +67,7 @@ if (!builder.Environment.IsEnvironment("Testing"))
     builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Email.MorningEmailJob>());
     builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Push.PushJob>());
     builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Email.ExportJob>());
+    builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Share.ShareJob>());
 }
 var app = builder.Build();
 if (app.Environment.IsDevelopment())

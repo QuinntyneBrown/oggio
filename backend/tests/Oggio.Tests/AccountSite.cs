@@ -80,16 +80,19 @@ public sealed class AccountSite : WebApplicationFactory<Program>
         return bytes.ToArray();
     }
 
+    /// <summary>A SQL Server database to use in place of the local file, as in production.</summary>
+    public string? Sql { get; init; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         foreach (var (key, value) in Settings) builder.UseSetting(key, value);
         builder.UseEnvironment(environment).UseWebRoot(WebRoot)
             .UseSetting("Accounts:Google:ClientId", configured ? ClientId : "")
             .UseSetting("Accounts:Google:ClientSecret", configured ? "test-secret" : "")
-            .UseSetting("ConnectionStrings:Sql", "").UseSetting("LocalDatabase", path)
+            .UseSetting("ConnectionStrings:Sql", Sql ?? "").UseSetting("LocalDatabase", path)
             .ConfigureServices(services =>
             {
-                services.AddFastTestDatabase();
+                if (Sql == null) services.AddFastTestDatabase();
                 services.AddSingleton<TimeProvider>(Clock);
                 Configure?.Invoke(services);
                 services.AddHttpClient("google-sign-in").ConfigurePrimaryHttpMessageHandler(() => Google);

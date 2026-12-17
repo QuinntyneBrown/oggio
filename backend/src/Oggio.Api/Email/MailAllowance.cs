@@ -8,7 +8,7 @@ public sealed class MailAllowance(FamilyDb db, TimeProvider clock)
 {
     public Task<bool> TryTake(CancellationToken token = default) => Reserve(100, token);
 
-    // Exports can only use the first 20 slots. Picks use the other 80 first.
+    // Exports and shares can only use the first 20 slots. Picks use the other 80 first.
     public Task<bool> TryTakeForExport(CancellationToken token = default) => Reserve(20, token);
 
     private async Task<bool> Reserve(int limit, CancellationToken token)
