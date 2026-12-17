@@ -4,6 +4,7 @@ import type {
   CollectionEvent,
   CollectionRow,
   CollectionSave,
+  CollectionSection,
 } from '../../projects/admin/src/app/collections-api';
 
 const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
@@ -74,6 +75,30 @@ export const pickable: CollectionEvent[] = [
   photo: '/api/admin/photos/' + ['p1', 'p2', 's2', 'c1', 'd1', 'd2'][n],
 }));
 
+/** A section as the server sends it, with every member. */
+const section = (
+  kind: CollectionSection['kind'],
+  rest: Partial<CollectionSection>,
+): CollectionSection => ({
+  kind,
+  title: '',
+  source: 'self',
+  limit: 12,
+  heading: '',
+  text: '',
+  eventId: '',
+  why: '',
+  ...rest,
+});
+/** The sections of Summer by the Water: one of each kind, and a carousel of another collection. */
+export const sampleSections = [
+  section('featured', { eventId: 'e0', why: 'Our favourite way to start the summer.' }),
+  section('carousel', { title: 'Everything in this collection', limit: 30 }),
+  section('text', { heading: 'Before you go', text: 'Pack sunscreen.\n\nAnd a hat.' }),
+  section('carousel', { title: 'For little ones', source: id(2) }),
+  section('signup', { heading: 'New dates every week', text: 'Get the latest each Thursday.' }),
+];
+
 /** Answers `/api/admin/collections` from `rows`, as the server does. */
 export class CollectionServer {
   rows: CollectionRow[] = [];
@@ -90,9 +115,12 @@ export class CollectionServer {
   readonly searches: { q: string; except: string[] }[] = [];
   /** The events a collection opens with: the first three. */
   opensWith = pickable.slice(0, 3);
+  opensWithSections = sampleSections;
+  /** Events that have ended or lost their picture. */
+  readonly ended: string[] = [];
   private readonly more = new Map<
     string,
-    Pick<CollectionDetail, 'draft' | 'events' | 'version' | 'history'>
+    Pick<CollectionDetail, 'draft' | 'events' | 'sections' | 'version' | 'history'>
   >();
 
   detail(row: CollectionRow): CollectionDetail {
@@ -111,10 +139,20 @@ export class CollectionServer {
           },
         },
         events: row.hero ? this.opensWith : [],
+        sections: this.opensWithSections,
         version: 1,
         history: [{ summary: 'created it', actor: row.editedBy, at: row.editedAt }],
       });
-    return { row, ...this.more.get(row.id)! };
+    const more = this.more.get(row.id)!;
+    const featured = more.sections.map((item) => item.eventId);
+    return {
+      row,
+      ...more,
+      featured: pickable.filter((x) => featured.includes(x.id) && !this.ended.includes(x.id)),
+      others: this.rows
+        .filter((other) => other.id !== row.id && other.status !== 'draft')
+        .map(({ id, name }) => ({ id, name })),
+    };
   }
 
   answer(route: Route, key: string | undefined, me: string) {
@@ -137,8 +175,8 @@ export class CollectionServer {
     if (request.method() === 'PUT') {
       const index = this.rows.findIndex((row) => row.id === key);
       const before = this.detail(this.rows[index]);
-      const { version, eventIds, ...draft } = request.postDataJSON() as CollectionSave;
-      this.saved.push({ version, ...draft, eventIds });
+      const { version, eventIds, sections, ...draft } = request.postDataJSON() as CollectionSave;
+      this.saved.push({ version, ...draft, eventIds, sections });
       const refused = this.refusals.shift();
       if (refused) return route.fulfill(refused);
       const at = new Date().toISOString();
@@ -156,6 +194,7 @@ export class CollectionServer {
       this.more.set(key!, {
         draft,
         events: eventIds.map((id) => [...this.opensWith, ...pickable].find((x) => x.id === id)!),
+        sections,
         version: version + 1,
         history: [{ summary: 'changed the tagline', actor: me, at }, ...before.history],
       });

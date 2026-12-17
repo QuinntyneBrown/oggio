@@ -32,6 +32,13 @@ export class AdminCollectionPage extends AdminPage {
   readonly search = this.main.getByRole('searchbox', { name: 'Add an event' });
   readonly offers = this.main.getByRole('list', { name: 'Events to add' }).getByRole('button');
 
+  readonly sections = this.page.getByRole('region', { name: 'Page sections' });
+  readonly blocks = this.sections.getByRole('list', { name: 'Sections' }).getByRole('listitem');
+  readonly opened = this.sections.locator('button[aria-expanded="true"]');
+  readonly sources = this.sections.getByLabel('Shows', { exact: true }).locator('option');
+  readonly addSection = this.sections.getByRole('button', { name: 'Add section' });
+  readonly kinds = this.sections.getByRole('group', { name: 'Add section' }).getByRole('button');
+
   readonly announced = this.main.locator('og-announcement [role="status"]');
 
   showTab(name: RegExp) {
@@ -55,6 +62,44 @@ export class AdminCollectionPage extends AdminPage {
   }
   pressControl(name: string) {
     return this.control(name).click();
+  }
+  /** The button that opens a section. It reads the kind, then the summary. */
+  block(name: string | RegExp) {
+    return this.blocks.locator('button[aria-expanded]').filter({ hasText: name });
+  }
+  toggle(name: string | RegExp) {
+    return this.block(name).press('Enter');
+  }
+  field(label: string) {
+    return this.sections.getByLabel(label, { exact: true });
+  }
+  fillField(label: string, words: string) {
+    return this.field(label).fill(words);
+  }
+  show(option: string) {
+    return this.field('Shows').selectOption({ label: option });
+  }
+  sectionControl(name: string) {
+    return this.sections.getByRole('button', { name, exact: true });
+  }
+  pressSection(name: string) {
+    return this.sectionControl(name).press('Enter');
+  }
+  async addKind(kind: string) {
+    await this.startAdding();
+    await this.pickKind(kind);
+  }
+  pickKind(kind: string) {
+    return this.kinds.filter({ hasText: kind }).press('Enter');
+  }
+  startAdding() {
+    return this.addSection.press('Enter');
+  }
+  choose(title: string) {
+    return this.sections
+      .getByRole('list', { name: 'Events to choose' })
+      .getByRole('button', { name: title })
+      .click();
   }
   replaceHero() {
     return this.hero.getByRole('button', { name: /hero image$/ }).click();
@@ -123,7 +168,7 @@ export class AdminCollectionPage extends AdminPage {
   }
   smallTargets() {
     return this.main
-      .locator('a, button, input, textarea')
+      .locator('a, button, input, select, textarea')
       .evaluateAll((controls) =>
         controls
           .filter((item) => item.checkVisibility() && item.getBoundingClientRect().height < 43.9)

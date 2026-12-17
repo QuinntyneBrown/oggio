@@ -414,9 +414,13 @@ hero_picker = {
 SECTIONS = lift(ED, "adm-sections")
 OPENED = lift("pages/admin-collection/sections", "adm-section--open")
 NOTE = lift("pages/admin-collection/dinosaurs", "adm-section", 2)
+OPEN_TEXT = lift("pages/admin-collection/text-section", "adm-section--open")
+OPEN_FEATURED = lift(ED, "adm-section--open")
+OPEN_ENDED = lift("pages/admin-collection/featured-ended", "adm-section--open")
+OPEN_SIGNUP = lift("pages/admin-collection/signup-section", "adm-section--open")
 KINDS = lift("pages/admin-collection/sections", "adm-kinds")
 ADD = lift(ED, "adm-addsection")
-FIRST = lift(ED, "adm-section", 0)
+FIRST = lift("pages/admin-collection/sections", "adm-section", 0)
 SECTION_STATE = swap(FIRST, '<button class="adm-section__open" type="button"', '<button class="adm-section__open" type="button" {s}')
 SECTION_CODE = """<ol class="adm-sections">
   <li class="adm-section">
@@ -448,7 +452,7 @@ section_list = {
     "native": "<code>&lt;ol&gt;</code> of items, each with a disclosure button and Move up, Move down and Remove buttons",
     "overview": "<p>Use in the Page sections group of the Page tab. Under the hero the page shows these sections in this order: a carousel "
                 "(this collection, another one or a query), a text, a featured event, and at most one email signup. A section opens in place "
-                "to edit it; only one is open at a time. Add section lists the four kinds and says why one cannot be added (L2-329).</p>",
+                "to edit it; the first starts open and only one is open at a time. Add section lists the four kinds and says why one cannot be added (L2-329).</p>",
     "anatomy": {
         "figure": sections(FIRST, OPENED),
         "parts": [("Icon and kind", "Carousel, Text, Featured event or Email signup."), ("Summary", "The title, and for a carousel where its events come from."),
@@ -458,6 +462,11 @@ section_list = {
     "variants": [
         {"title": "In order", "html": adm(f'<div style="max-width: 40rem">{SECTIONS}</div>'), "caption": "Summer by the Water’s six sections.", "code": SECTION_CODE},
         {"title": "Open", "html": sections(OPENED), "caption": "A carousel open: its title, what it shows, the query and how many events at most."},
+        {"title": "Text", "html": sections(OPEN_TEXT), "caption": "A heading and plain text. A blank line starts a paragraph."},
+        {"title": "Featured event", "html": sections(OPEN_FEATURED),
+         "caption": "The chosen event over a search for another, and why it was picked."},
+        {"title": "Featured event, ended", "html": sections(OPEN_ENDED), "caption": "The page leaves the section out until another event is chosen."},
+        {"title": "Email signup", "html": sections(OPEN_SIGNUP), "caption": "The words of the signup box."},
         {"title": "Emails off", "html": sections(NOTE), "caption": "A signup section while email updates are off: the page will not show it until they are on."},
         {"title": "Add section", "html": adm(f'<div style="max-width: 40rem">{KINDS}</div>'),
          "caption": "The four kinds. Email signup is unavailable here because the page already has one."},
@@ -468,7 +477,7 @@ section_list = {
                "columns": [DEF, HOVER, FOCUS], "rows": [("Section", sections(SECTION_STATE))]},
     "responsive": ["The kind sits over the summary. The summary is cut with an ellipsis on one line; the open section’s title field shows it whole.",
                    "When the row is too narrow, the tools wrap under the summary at the right.",
-                   "The kinds sit in as many columns of at least 192px as fit, one on a phone."],
+                   "The kinds sit two across, and four across from 640px."],
     "theming": "Rows are <code>--color-bg-surface</code> cards; the open one takes the admin ring. The emails-off note uses the warning text colour in both themes.",
     "a11y": a11y("An ordered list: the order is the content. Each item holds a disclosure button with <code>aria-expanded</code> and "
                  "<code>aria-controls</code>, then three buttons.",
@@ -485,7 +494,7 @@ section_list = {
          sections(re.sub(r'aria-label="(Move up|Move down|Remove): [^"]*"', r'aria-label="\1"', FIRST)),
          "“Move up, Move down, Remove” repeated six times tells a screen-reader user nothing."),
         (adm(f'<div style="max-width: 40rem">{KINDS}</div>'), "Say why a kind cannot be added.",
-         adm(f'<div style="max-width: 40rem">{swap(KINDS, "<small>This page already has one</small>", "<small>A box to sign up for email updates</small>")}</div>'),
+         adm(f'<div style="max-width: 40rem">{swap(KINDS, "<small>This page already has one</small>", "")}</div>'),
          "A disabled button that looks like the others, with no reason, looks broken."),
     ],
     "code": SECTION_CODE,

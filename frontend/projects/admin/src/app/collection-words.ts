@@ -1,4 +1,11 @@
-import type { CollectionRow, CollectionWords } from './collections-api';
+import type { IconName } from '@oggio/components';
+import type {
+  CollectionChoice,
+  CollectionEvent,
+  CollectionRow,
+  CollectionSection,
+  CollectionWords,
+} from './collections-api';
 import { scoreTime } from './score-time';
 
 /** Lower case with the accents removed, so a search finds "Été" from "ete". */
@@ -29,13 +36,72 @@ export function slugTyped(words: string) {
   return plain(words).replace(/[^a-z0-9-]/g, '');
 }
 
+/** What is wrong, by field. A section's field reads `sections.2.title`. */
+export type Problems = Partial<
+  Record<
+    | keyof CollectionWords
+    | 'alt'
+    | 'focus'
+    | 'events'
+    | 'sections'
+    | `sections.${number}.${keyof CollectionSection}`,
+    string
+  >
+>;
+
 /** What is wrong with the details, by field. The server says the same (L2-326 criteria 2 and 4). */
-export function detailProblems({ name, slug }: Pick<CollectionWords, 'name' | 'slug'>) {
-  const problems: Partial<Record<keyof CollectionWords | 'alt' | 'focus' | 'events', string>> = {};
+export function detailProblems({
+  name,
+  slug,
+  sections,
+}: Pick<CollectionWords, 'name' | 'slug'> & { sections: readonly CollectionSection[] }) {
+  const problems: Problems = {};
   if (!name.trim()) problems.name = 'Enter a name.';
   if (slug.length < 3 || slug.length > 60) problems.slug = 'Use 3 to 60 characters.';
   else if (/^-|-$/.test(slug)) problems.slug = 'Start and end with a letter or number.';
+  sections.forEach(({ kind, limit }, index) => {
+    if (kind === 'carousel' && (limit < 1 || limit > 30))
+      problems[`sections.${index}.limit`] = 'Show 1 to 30 events.';
+  });
   return problems;
+}
+
+/** A section with the featured event it names, while families could see that event. */
+export type EditedSection = CollectionSection & { event?: CollectionEvent };
+
+export const sectionKinds: Record<CollectionSection['kind'], { label: string; icon: IconName }> = {
+  carousel: { label: 'Carousel', icon: 'gallery' },
+  text: { label: 'Text', icon: 'type' },
+  featured: { label: 'Featured event', icon: 'star' },
+  signup: { label: 'Email signup', icon: 'mail' },
+};
+
+/** A section as "Add section" makes it, with the design's first words. */
+export function newSection(kind: CollectionSection['kind']): EditedSection {
+  return {
+    kind,
+    title: kind === 'carousel' ? 'New carousel' : '',
+    source: 'self',
+    limit: 12,
+    heading: kind === 'signup' ? 'Get updates' : '',
+    text: kind === 'signup' ? 'We’ll email you when new events are added.' : '',
+    eventId: '',
+    why: '',
+  };
+}
+
+/** What a section is called in its row and its buttons (L2-329 criterion 2). */
+export function sectionTitle({ kind, title, heading, eventId, event }: EditedSection) {
+  if (kind === 'featured')
+    return event?.title ?? (eventId ? 'This event has ended' : 'Choose an event');
+  return (kind === 'carousel' ? title : heading).trim() || `Untitled ${kind}`;
+}
+
+/** Where a carousel's events come from. */
+export function sourceName(source: string, others: readonly CollectionChoice[]) {
+  return source === 'self'
+    ? 'this collection'
+    : (others.find(({ id }) => id === source)?.name ?? 'a collection that isn’t published');
 }
 
 const toronto = { timeZone: 'America/Toronto' };
