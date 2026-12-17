@@ -23,8 +23,17 @@ const palette = {
 /** The landscape keeps the same paint by day and night. */
 const drawn = /^--color-illo-(sun|orange|bark|blush|pine|meadow|trail|lime)$/;
 
+const channels = (colour: string) => colour.match(/[\d.]+/g)!.map(Number);
+
+/** A translucent surface, such as the bottom bar, as it looks over the page behind it. */
+function over(colour: string, page: string) {
+  const [r, g, b, alpha = 1] = channels(colour);
+  const behind = channels(page);
+  return `rgb(${[r, g, b].map((part, i) => part * alpha + behind[i] * (1 - alpha)).join(', ')})`;
+}
+
 function luminance(colour: string) {
-  const [r, g, b, alpha = 1] = colour.match(/[\d.]+/g)!.map(Number);
+  const [r, g, b, alpha = 1] = channels(colour);
   expect(alpha, colour + ' is opaque').toBe(1);
   const [red, green, blue] = [r, g, b].map((part) => {
     const value = part / 255;
@@ -51,8 +60,9 @@ export async function expectTheme(screen: Screen, theme: 'light' | 'dark') {
   );
 
   const tested = await screen.paint(pairs.flatMap(({ fg, bg }) => [`var(${fg})`, `var(${bg})`]));
+  const [page] = await screen.paint(['var(--color-bg-canvas)']);
   const faint = pairs.flatMap(({ fg, bg, min }, i) => {
-    const [a, b] = [luminance(tested[2 * i]), luminance(tested[2 * i + 1])];
+    const [a, b] = [luminance(tested[2 * i]), luminance(over(tested[2 * i + 1], page))];
     const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
     return ratio < min ? [`${fg} on ${bg}: ${ratio.toFixed(2)} of ${min}`] : [];
   });
