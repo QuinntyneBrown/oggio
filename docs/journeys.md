@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**17 December 2026 · 255 of 303 requirements implemented (84%).** The [L2 register](specs/L2.md) lists **0 gaps** and **19 partial requirements**. The planned requirements cover [finding events](#find-events), [sharing](#share-an-event), [event pages](#event-pages) and [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**17 December 2026 · 264 of 303 requirements implemented (87%).** The [L2 register](specs/L2.md) lists **0 gaps** and **22 partial requirements**. The planned requirements cover [finding events](#find-events), [sharing](#share-an-event), [event pages](#event-pages) and [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -24,7 +24,7 @@
 | [Canadian films](#canadian-films) | `L2-277–L2-280` | 4/4 | 0 | 0 | 0 |
 | [Find events](#find-events) | `L2-281–L2-284` | 1/4 | 1 | 0 | 0 |
 | [Share an event](#share-an-event) | `L2-285–L2-292` | 0/8 | 0 | 0 | 0 |
-| [Event pages](#event-pages) | `L2-293–L2-304` | 0/12 | 0 | 0 | 0 |
+| [Event pages](#event-pages) | `L2-293–L2-304` | 9/12 | 3 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -86,16 +86,16 @@ Sharing stays hidden until the owner chooses a mail provider and sets Oggio’s 
 
 ## Event pages
 
-**0 of 12 implemented (0%).** Every event has a page at `oggio.ca/e/…` that anyone can open, with no account. Cards link to it, and to the organiser's listing when there is one. The page leaves out whatever Oggio does not hold. [Detailed design](detailed-designs/events/open-an-event-page/README.md) · [Admin design](detailed-designs/admin/edit-event-details/README.md) · [#536](https://github.com/QuinntyneBrown/oggio/issues/536)
+**9 of 12 implemented (75%).** Every event has a page at `oggio.ca/e/…` that anyone can open, with no account. Cards link to it, and to the organiser's listing when there is one. The page leaves out whatever Oggio does not hold. [Detailed design](detailed-designs/events/open-an-event-page/README.md) · [Admin design](detailed-designs/admin/edit-event-details/README.md) · [#536](https://github.com/QuinntyneBrown/oggio/issues/536)
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
-| [Open an event](mocks/pages/event/default.html) | Press an event's title on Today, a carousel, Ahead or Explore. See photos, when, where, the price, the score and when it was last checked. An event with [nothing added](mocks/pages/event/bare.html) shows only what Oggio holds. | `L2-293`, `L2-294`, `L2-300`, `L2-302` | 0% |
-| [Decide and go](mocks/pages/event/phone.html) | Book or read more on the organiser's site, add the event to your calendar, or get directions. On a phone the main button stays at the bottom. | `L2-295` | 0% |
-| [Send the link](mocks/dialogs/event-share/default.html) | Press **Share**. Copy the link, or send it by WhatsApp, email or your phone's own menu. The link shows the event's photo and title where you paste it. | `L2-297`, `L2-299` | 0% |
-| [Open a link someone sent](mocks/pages/event/shared.html) | Read the page with no account. As a [household](mocks/pages/event/member.html), also see why it fits your family and how long it takes to get there. | `L2-296`, `L2-301` | 0% |
-| [Find out it has changed](mocks/pages/event/sold-out.html) | See at once that an event is sold out, [cancelled](mocks/pages/event/cancelled.html) or [finished](mocks/pages/event/past.html), and when it next runs. A finished event keeps its page for a month. | `L2-298` | 0% |
-| [Add details in Oggio Admin](mocks/pages/admin-event-details/default.html) | Open **Details** on an event. Add a summary, a description, things to know, notes on getting there, or mark it sold out or cancelled. Every field is optional. | `L2-303`, `L2-304` | 0% |
+| [Open an event](mocks/pages/event/default.html) | Press an event's title on Today, a carousel, Ahead or Explore. See photos, when, where, the price, the score and when it was last checked. An event with [nothing added](mocks/pages/event/bare.html) shows only what Oggio holds. | `L2-293`, `L2-294`, `L2-300`, `L2-302` | 75% |
+| [Decide and go](mocks/pages/event/phone.html) | Book or read more on the organiser's site, add the event to your calendar, or get directions. On a phone the main button stays at the bottom. | `L2-295` | 100% |
+| [Send the link](mocks/dialogs/event-share/default.html) | Press **Share**. Copy the link, or send it by WhatsApp, email or your phone's own menu. The link shows the event's photo and title where you paste it. | `L2-297`, `L2-299` | 100% |
+| [Open a link someone sent](mocks/pages/event/shared.html) | Read the page with no account. As a [household](mocks/pages/event/member.html), also see why it fits your family and how long it takes to get there. | `L2-296`, `L2-301` | 50% |
+| [Find out it has changed](mocks/pages/event/sold-out.html) | See at once that an event is sold out, [cancelled](mocks/pages/event/cancelled.html) or [finished](mocks/pages/event/past.html), and when it next runs. A finished event keeps its page for a month. | `L2-298` | 100% |
+| [Add details in Oggio Admin](mocks/pages/admin-event-details/default.html) | Open **Details** on an event. Add a summary, a description, things to know, notes on getting there, or mark it sold out or cancelled. Every field is optional. | `L2-303`, `L2-304` | 50% |
 
 A card on Explore gets its link after [#519](https://github.com/QuinntyneBrown/oggio/issues/519). "Maya shared this with you" and the Email button's Share page arrive with [sharing by email](#share-an-event).
 
