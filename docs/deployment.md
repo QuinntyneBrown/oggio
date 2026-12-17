@@ -120,6 +120,12 @@ The morning email and the Sunday look-ahead stay off, and their section of My Ac
 
 The data export (L2-211 to L2-215) also needs `Export__Enabled` set to `true`. It needs `Email__UnsubscribeKey`: each stored file is also sealed with a key derived from it, so the database alone cannot open one. Changing that secret strands files that are still waiting. The relay must be allowed to send from `account@oggio.ca`, sign it for SPF, DKIM and DMARC, and add no tracking. Before leaving it on, ask for one export and download it from the email.
 
+### Mail provider
+
+Production sends through [Azure Communication Services Email](https://learn.microsoft.com/azure/communication-services/concepts/email/email-overview). The email service `oggio-email` and the communication service `oggio-acs` are in `rg-oggio-prod` with data location Canada. The customer-managed domain `oggio.ca` has user engagement tracking turned off and the senders `hello`, `picks` and `account`. The app signs in at `smtp.azurecomm.net:587` as `oggio-acs.<app ID>.<tenant ID>`. The Entra app `oggio-smtp` holds only *Communication and Email Service Owner* on `oggio-acs`. Its client secret is stored in Key Vault as `email-smtp-password` and expires two years after it was issued on 17 December 2026. Renew it with `az ad app credential reset` and then update the secret.
+
+The DNS records are at Namecheap. The domain verification TXT record, the two `selector1`/`selector2-azurecomm-prod-net._domainkey` CNAMEs and `_dmarc` (`p=quarantine`) sit beside a single SPF record that keeps Namecheap email forwarding: `v=spf1 include:spf.efwd.registrar-servers.com include:spf.protection.outlook.com -all`. Never add a second SPF record. `picks@`, `hello@` and `account@` forward to the owner, so they are monitored.
+
 ### Sharing and admin imports
 
 The [share migration](../backend/src/Oggio.Infrastructure/Migrations/20261217035206_Shares.cs) adds `dbo.ShareContacts`, `dbo.Shares` and `dbo.ShareStops`. Apply the grants before releasing anything that reads them. Account deletion and the data export will use these tables, and both would fail without the grants.
