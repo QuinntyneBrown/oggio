@@ -10,7 +10,9 @@
       <p>
         <b>{{ number() }}</b> <span>{{ verdict() }}</span>
       </p>
-      <p class="muted small">Engine: {{ page().engineNumber ?? 'New' }}</p>
+      <p class="engine muted small">
+        <og-icon name="cpu" />Engine: {{ page().engineNumber ?? 'New' }}
+      </p>
     </div>
     <og-form-field
       label="Score, 0 to 100"

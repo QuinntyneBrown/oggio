@@ -1,4 +1,4 @@
-<a class="text-action" routerLink="/events"><og-icon name="arrow-left" /> Events</a>
+<a class="text-action back" routerLink="/events"><og-icon name="arrow-left" />Events</a>
 @if (page(); as info) {
   <div class="page-heading">
     <div>
@@ -13,20 +13,26 @@
   </div>
   <og-event-tabs [event]="info.event.id" />
   @if (info.proposed !== null) {
-    <section class="swing" aria-labelledby="swing-title">
-      <og-icon name="alert-triangle" />
+    <section
+      class="swing"
+      [class.up]="info.proposed > (info.number ?? 0)"
+      aria-labelledby="swing-title"
+    >
+      <og-icon name="trending-down" />
       <div>
-        <h2 id="swing-title">
-          The engine wants to {{ info.proposed < (info.number ?? 0) ? 'drop' : 'raise' }} this from
-          {{ info.number ?? 'New' }} to {{ info.proposed }}
-        </h2>
+        <p id="swing-title">
+          <strong>
+            The engine wants to {{ info.proposed < (info.number ?? 0) ? 'drop' : 'raise' }} this
+            from {{ info.number ?? 'New' }} to {{ info.proposed }}
+          </strong>
+        </p>
         <p>{{ info.cause }} Families still see {{ info.number ?? 'New' }} until you decide.</p>
       </div>
       <div class="decide">
-        <og-button variant="secondary" [block]="true" (activated)="overriding.set(true)"
+        <og-button size="sm" variant="secondary" [block]="true" (activated)="overriding.set(true)"
           >Set my own</og-button
         >
-        <og-button [block]="true" [loading]="deciding()" (activated)="decide('accept')"
+        <og-button size="sm" [block]="true" [loading]="deciding()" (activated)="decide('accept')"
           >Accept {{ info.proposed }}</og-button
         >
       </div>
@@ -34,7 +40,9 @@
   }
   <div class="scoring">
     <section class="card" aria-labelledby="live-title">
-      <h2 id="live-title">{{ info.proposed === null ? 'Live score' : 'Families see' }}</h2>
+      <p id="live-title" class="label">
+        {{ info.proposed === null ? 'Live score' : 'Families see' }}
+      </p>
       <p class="value">
         <og-score-mark size="xl" [score]="info.number" />
         <span>
@@ -47,36 +55,45 @@
       <p class="verdict">{{ verdict() }}</p>
       <div class="source">
         @if (busy()) {
-          <p role="status">Re-scoring — reading {{ info.sources }} sources…</p>
+          <p role="status">
+            <og-icon name="loader" />Re-scoring — reading {{ info.sources }} sources…
+          </p>
         } @else if (info.overridden) {
           @if (info.note; as note) {
-            <p class="set">Set by {{ note.name }}, {{ time(note.at) }}</p>
-            <blockquote>{{ note.reason }}</blockquote>
+            <p class="set">
+              <og-icon name="user-check" />Set by {{ note.name }}, {{ time(note.at) }}
+            </p>
+            <blockquote>“{{ note.reason }}”</blockquote>
           }
           <p>
-            Engine says {{ info.engineNumber ?? 'New' }} · {{ info.sources }} sources
-            @if (info.scoredAt) {
-              · {{ time(info.scoredAt) }}
-            }
+            <og-icon name="cpu" /><span
+              >Engine says {{ info.engineNumber ?? 'New' }} · {{ info.sources }} sources
+              @if (info.scoredAt) {
+                · {{ time(info.scoredAt) }}
+              }
+            </span>
           </p>
         } @else if (info.sources < 5) {
-          <p>Only {{ info.sources }} sources — the engine scores from 5</p>
+          <p><og-icon name="cpu" />Only {{ info.sources }} sources — the engine scores from 5</p>
         } @else {
-          <p>Engine score from {{ info.sources }} sources · {{ time(info.scoredAt!) }}</p>
+          <p>
+            <og-icon name="cpu" />Engine score from {{ info.sources }} sources ·
+            {{ time(info.scoredAt!) }}
+          </p>
         }
       </div>
       <div class="actions">
         @if (info.overridden) {
           <og-button #change [block]="true" (activated)="overriding.set(true)"
-            >Change override</og-button
+            ><og-icon name="pencil" /> Change override</og-button
           >
           <og-button variant="secondary" [block]="true" (activated)="askRevert()"
-            >Revert to engine</og-button
+            ><og-icon name="undo" /> Revert to engine</og-button
           >
         } @else {
           @if (info.proposed === null) {
             <og-button #change [block]="true" [disabled]="busy()" (activated)="overriding.set(true)"
-              >Override score</og-button
+              ><og-icon name="pencil" /> Override score</og-button
             >
           }
           <og-button
@@ -85,7 +102,7 @@
             [block]="true"
             [disabled]="busy()"
             (activated)="rescore()"
-            >Re-score now</og-button
+            ><og-icon name="refresh" /> Re-score now</og-button
           >
         }
       </div>
@@ -93,7 +110,7 @@
     <section>
       <div class="pair">
         <h2>Engine breakdown</h2>
-        <p class="muted small">Ratings and reasons by AI</p>
+        <p class="ai muted small"><og-icon name="sparkles" />Ratings and reasons by AI</p>
       </div>
       <ul class="factors">
         @for (factor of info.factors; track factor.label) {
@@ -121,9 +138,9 @@
       </p>
       <h2 class="history-title">History</h2>
       @if (info.history.length) {
-        <ol class="history">
+        <ol class="history" role="list">
           @for (item of info.history; track $index) {
-            <li>
+            <li [class.person]="item.actor">
               <strong>{{ entry(item) }}</strong> · {{ time(item.at) }}
             </li>
           }

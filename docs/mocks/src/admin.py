@@ -761,7 +761,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         if pending:
             verb = "drop this" if swing[1] < swing[0] else "raise this"
             banner = f'''<section class="adm-swing" aria-labelledby="swing-title">{i("trending-down")}
-  <div><h2 id="swing-title">The engine wants to {verb} from {swing[0]} to {swing[1]}</h2>
+  <div><p id="swing-title"><b>The engine wants to {verb} from {swing[0]} to {swing[1]}</b></p>
     <p>{swing[2]} Families still see {swing[0]} until you decide.</p></div>
   <div class="adm-swing__actions">{button("Set my own", modal("override-score", "review"), "btn btn--sm")}
     {button(f"Accept {swing[1]}", notice("score-notice", "accepted"), "btn btn--primary btn--sm")}</div>
@@ -800,7 +800,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         value = "New" if name == "new" else S.shown(d)
         return shell("events", head + banner + f'''<div class="adm-scoring">
   <section class="adm-scorecard" aria-labelledby="live-title">
-    <h2 id="live-title">{"Families see" if pending else "Live score"}</h2>
+    <p id="live-title" class="adm-scorecard__label">{"Families see" if pending else "Live score"}</p>
     <p class="adm-scorecard__value">{S.mark(name, "xl")}<span>{value}</span></p>
     <p class="adm-scorecard__verdict">{S.TIERS[name][0]}</p>
     <div class="adm-scorecard__source">{source}</div>
