@@ -29,5 +29,6 @@ export * from './lib/occasion';
 export * from './lib/event-page';
 export * from './lib/collection';
 export * from './lib/collection-content';
+export * from './lib/collection-client';
 export * from './lib/personalisation';
 export * from './lib/sharing';

@@ -104,6 +104,7 @@ export * from './lib/event-link';
 export * from './lib/share-link/share-link';
 export * from './lib/collection-page/collection';
 export * from './lib/collection-page/collection-page';
+export * from './lib/signup-box/signup-box';
 export * from './lib/collection-hero/collection-hero';
 export * from './lib/collection-carousel/collection-carousel';
 export * from './lib/featured-pick/featured-pick';

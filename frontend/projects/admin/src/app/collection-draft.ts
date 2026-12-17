@@ -19,6 +19,7 @@ const site = 'https://oggio.ca';
       [state]="source.error() && !gone() ? 'failed' : 'loading'"
       [site]="site"
       (share)="told.set(true)"
+      (signUp)="early.set(true)"
       (retry)="source.reload()"
     >
       <aside banner aria-label="Preview">
@@ -30,6 +31,7 @@ const site = 'https://oggio.ca';
       </aside>
     </og-collection-page>
     <og-toast [(open)]="told">The link works once it’s published</og-toast>
+    <og-toast [(open)]="early">Signing up works once it’s published</og-toast>
   `,
 })
 export class CollectionDraft {
@@ -37,6 +39,7 @@ export class CollectionDraft {
   readonly id = input.required<string>();
   protected readonly site = site;
   protected readonly told = signal(false);
+  protected readonly early = signal(false);
   protected readonly source = resource({
     params: () => this.id(),
     loader: ({ params }) => this.api.preview(params),

@@ -32,11 +32,25 @@
             <p>{{ words }}</p>
           }
         </div>
-        <og-button variant="secondary" size="sm" (activated)="share.emit()"
-          ><og-icon name="share" />Share</og-button
-        >
+        <div class="ways">
+          <og-button variant="secondary" size="sm" (activated)="share.emit()"
+            ><og-icon name="share" />Share</og-button
+          >
+          @if (updates()) {
+            <og-button variant="accent" size="sm" (activated)="box()?.focus()"
+              ><og-icon name="mail" />Get updates</og-button
+            >
+          }
+        </div>
       </div>
       <div class="sections">
+        @if (bare()) {
+          <section class="none">
+            <span class="disc"><og-icon name="calendar" /></span>
+            <h2>Nothing’s coming up in {{ page.name }} right now.</h2>
+            <p>New dates are added as they’re announced.</p>
+          </section>
+        }
         @for (section of page.sections; track $index) {
           @switch (section.kind) {
             @case ('featured') {
@@ -53,13 +67,19 @@
                 }
               </section>
             }
+            @case ('signup') {
+              <og-signup-box
+                [heading]="section.heading"
+                [text]="section.text"
+                [name]="page.name"
+                [often]="section.often"
+                [inside]="section.inside"
+                [state]="signup()"
+                [site]="site()"
+                (signUp)="signUp.emit($event)"
+              />
+            }
           }
-        } @empty {
-          <section class="none">
-            <span class="disc"><og-icon name="calendar" /></span>
-            <h2>Nothing’s coming up in {{ page.name }} right now.</h2>
-            <p>New dates are added as they’re announced.</p>
-          </section>
         }
       </div>
     </div>

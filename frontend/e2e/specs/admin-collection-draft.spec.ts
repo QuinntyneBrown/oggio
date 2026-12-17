@@ -46,6 +46,7 @@ test('shows the draft as families would see it, under a banner (L2-333 criterion
     'Everything in this collection',
     'Before you go',
     'For little ones',
+    'New dates every week',
   ]);
   await expect(draft.cards).toHaveCount(6);
   await expect(draft.menu).toHaveCount(0);
@@ -56,6 +57,8 @@ test('shows the draft as families would see it, under a banner (L2-333 criterion
   await expect(draft.seeEvent).toHaveAttribute('href', site + '/e/event-e0');
   await draft.pressShare();
   await expect(draft.told).toHaveText('The link works once it’s published');
+  await draft.pressSignUp();
+  await expect(draft.early).toHaveText('Signing up works once it’s published');
 
   await draft.goBack();
   await draft.isAt('/collections/' + scheduledId);

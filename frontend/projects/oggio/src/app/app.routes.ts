@@ -163,6 +163,13 @@ export const routes: Routes = [
     loadComponent: () => import('./collection/collection').then((m) => m.CollectionRoute),
   },
   {
+    // L2-335: needs no sign-in and no household. Its title never names the collection or the address.
+    path: 'c/:slug/confirm',
+    title: 'Confirm updates · Oggio',
+    loadComponent: () =>
+      import('./collection-confirm/collection-confirm').then((m) => m.CollectionConfirm),
+  },
+  {
     path: 'unavailable',
     title: 'Unavailable · Oggio',
     loadComponent: () => import('./unavailable/unavailable').then((m) => m.Unavailable),

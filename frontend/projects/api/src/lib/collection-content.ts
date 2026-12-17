@@ -32,7 +32,19 @@ type Card = ReturnType<typeof card>;
 type Section =
   | { kind: 'carousel'; title: string; events: Card[] }
   | { kind: 'text'; heading: string; paragraphs: string[] }
-  | { kind: 'featured'; event: Card; why: string };
+  | { kind: 'featured'; event: Card; why: string }
+  | { kind: 'signup'; heading: string; text: string; often: string; inside: string };
+
+const cadences = {
+  weekly: { often: 'Every Thursday', inside: 'every Thursday' },
+  monthly: { often: 'Once a month', inside: 'once a month' },
+  added: { often: 'When new events are added', inside: 'when new events are added' },
+};
+
+/** How often a collection's emails go, on its own and inside a sentence (L2-335). */
+export function collectionCadence(every: string | null | undefined) {
+  return cadences[every as keyof typeof cadences] ?? cadences.added;
+}
 
 /** A kind this version does not know is left out, so the page can gain sections before every tab reloads. */
 function section(item: CollectionView['sections'][number], site: string): Section[] {
@@ -43,6 +55,15 @@ function section(item: CollectionView['sections'][number], site: string): Sectio
       return [{ ...item, event: card(item.event, site) }];
     case 'text':
       return [item];
+    case 'signup':
+      return [
+        {
+          kind: item.kind,
+          heading: item.heading,
+          text: item.text,
+          ...collectionCadence(item.every),
+        },
+      ];
     default:
       return [];
   }

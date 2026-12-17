@@ -231,6 +231,8 @@ export class CollectionServer {
           return [{ kind: 'carousel', title: item.title, events: pickable.map(card) }];
         if (item.kind === 'text')
           return [{ kind: 'text', heading: item.heading, paragraphs: item.text.split('\n\n') }];
+        if (item.kind === 'signup')
+          return [{ kind: 'signup', heading: item.heading, text: item.text, every: 'weekly' }];
         return item.kind === 'featured'
           ? [{ kind: 'featured', why: item.why, event: card(pickable[0]) }]
           : [];

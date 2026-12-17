@@ -1,0 +1,69 @@
+<section class="box" [attr.aria-labelledby]="id + '-title'" #box>
+  @if (state() === 'sent') {
+    <div class="done">
+      <og-icon name="mail-check" />
+      <h2 [id]="id + '-title'" tabindex="-1" #title>Check your inbox</h2>
+      <p>
+        We’ve sent a link to <b>{{ email().trim() }}</b>. Tap it to confirm and you’ll get
+        {{ name() }} updates — {{ inside() }}.
+      </p>
+    </div>
+  } @else {
+    <div class="copy">
+      <h2 [id]="id + '-title'" tabindex="-1" #title>{{ heading() }}</h2>
+      @if (text()) {
+        <p>{{ text() }}</p>
+      }
+      <p class="when"><og-icon name="mail" />{{ often() }} · unsubscribe any time</p>
+    </div>
+    <form novalidate (submit)="submit($event)">
+      <label class="field__label" [for]="id">Email</label>
+      <div class="row">
+        <input
+          class="input"
+          type="email"
+          autocomplete="email"
+          inputmode="email"
+          placeholder="you@example.com"
+          #field
+          [id]="id"
+          [value]="email()"
+          [readOnly]="state() === 'sending'"
+          [attr.aria-invalid]="state() === 'invalid' || null"
+          [attr.aria-describedby]="
+            (state() === 'invalid' || state() === 'failed' ? id + '-error ' : '') + id + '-small'
+          "
+          (input)="email.set(field.value)"
+        />
+        <og-button
+          variant="accent"
+          [submit]="true"
+          [loading]="state() === 'sending'"
+          [keepFocus]="true"
+        >
+          @if (state() === 'sending') {
+            <og-spinner label="" />Signing up…
+          } @else {
+            Sign up
+          }
+        </og-button>
+      </div>
+      @if (state() === 'invalid' || state() === 'failed') {
+        <p class="field__error" role="alert" [id]="id + '-error'">
+          <og-icon name="alert-circle" />{{
+            state() === 'invalid'
+              ? 'That email doesn’t look quite right.'
+              : 'Couldn’t sign you up. Try again.'
+          }}
+        </p>
+      }
+      <p class="small" [id]="id + '-small'">
+        We’ll only email you about {{ name() }}.
+        <a [href]="site() + '/privacy'" target="_blank" rel="noopener"
+          >See our privacy notice.<span class="sr-only"> (opens in a new tab)</span></a
+        >
+      </p>
+    </form>
+    <p class="sr-only" role="status">{{ state() === 'sending' ? 'Signing up…' : '' }}</p>
+  }
+</section>
