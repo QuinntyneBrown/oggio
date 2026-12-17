@@ -4,8 +4,17 @@
     ><article class="event-card">
       <div class="event-card__meta">
         <strong>{{ item.when }}</strong>
+        @if (item.id) {
+          <og-not-interested [eventId]="item.id" [title]="item.title" />
+        }
       </div>
-      <h2>{{ item.title }}</h2>
+      <h2>
+        @if (page(); as href) {
+          <a class="event-link" [ogDestination]="href">{{ item.title }}</a>
+        } @else {
+          {{ item.title }}
+        }
+      </h2>
       @if (item.score; as score) {
         <og-event-score [score]="score" [eventId]="item.id" />
       }

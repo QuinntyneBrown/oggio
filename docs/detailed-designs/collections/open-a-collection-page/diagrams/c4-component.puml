@@ -9,17 +9,18 @@ Container_Boundary(web, "Family web app") {
 }
 Container_Boundary(lib, "@oggio/components") {
   Component(page, "og-collection-page", "Angular component", "Hero, introduction, sections, footer")
-  Component(sheet, "og-share-sheet", "Angular component", "Copy, WhatsApp, Email, More")
+  Component(sheet, "og-share-sheet", "Angular component", "The event page's share sheet: Copy, WhatsApp, Email, More")
 }
 Container_Boundary(adminapp, "Oggio Admin") {
   Component(preview, "CollectionPreview", "Angular component", "Banner and the draft's page")
 }
 Container_Boundary(api, "Oggio API") {
-  Component(shell, "CollectionShell", "C#", "index.html with the collection's tags, 301, 404")
+  Component(shell, "CollectionShell", "C#", "The collection's tags, 301, 404")
+  Component(appshell, "AppShell", "C#", "index.html and its tag swap, shared with event pages")
   Component(ctrl, "CollectionsController", "ASP.NET Core controller", "The view with ETag and caching")
   Component(pages, "CollectionPages", "C#", "Builds and caches views")
   Component(events, "CollectionEvents", "C#", "Each collection's events")
-  Component(map, "SitemapController", "ASP.NET Core controller", "/sitemap.xml")
+  Component(map, "EventDocument", "C#", "Event pages' tags and /sitemap.xml, which gains collections")
   Component(adminctrl, "AdminCollectionsController", "ASP.NET Core controller", "The draft's view for the preview")
 }
 ComponentDb(db, "Oggio database", "SQL")
@@ -31,6 +32,8 @@ Rel(preview, page, "Draws")
 Rel(client, ctrl, "Requests", "HTTPS")
 Rel(preview, adminctrl, "Requests", "HTTPS")
 Rel(shell, pages, "Tags of the live version")
+Rel(shell, appshell, "Writes tags through")
+Rel(map, appshell, "Writes tags through")
 Rel(ctrl, pages, "View of the live version")
 Rel(adminctrl, pages, "View of the draft")
 Rel(map, pages, "Published collections")

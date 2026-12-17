@@ -12,20 +12,26 @@ import { Destination } from '@oggio/components';
 export class NotInterested implements NotInterestedOpener {
   private readonly api = inject(PersonalisationClient);
   readonly sheetOpen = signal(false);
+  /** The sheet joins the page when it is first asked for, so no other page carries a second dialog. */
+  readonly asked = signal(false);
   readonly reasons = signal<NotInterestedReasons | undefined>(undefined);
   readonly busy = signal(false);
   readonly error = signal('');
   readonly toast = signal('');
   readonly toastOpen = signal(false);
+  readonly restored = signal(false);
   readonly undoFailed = signal(false);
   private eventId = '';
   private returnFocus?: HTMLElement;
 
   open(eventId: string, returnFocus: HTMLElement) {
+    this.restored.set(false);
+    this.toastOpen.set(false);
     this.eventId = eventId;
     this.returnFocus = returnFocus;
     this.reasons.set(undefined);
     this.error.set('');
+    this.asked.set(true);
     this.sheetOpen.set(true);
     this.api.reasons(eventId).then(
       (reasons) => {
@@ -57,6 +63,7 @@ export class NotInterested implements NotInterestedOpener {
   async undo() {
     try {
       await this.api.undo();
+      this.restored.set(true);
     } catch {
       // A later change has replaced what Undo would restore, or the request failed.
       this.undoFailed.set(true);
@@ -75,18 +82,23 @@ export class NotInterested implements NotInterestedOpener {
   selector: 'og-not-interested-host',
   imports: [Destination, NotInterestedSheet, Toast],
   template: `
-    <og-not-interested-sheet
-      [open]="state.sheetOpen()"
-      (openChange)="change($event)"
-      [reasons]="state.reasons()"
-      [busy]="state.busy()"
-      [error]="state.error()"
-      (hide)="state.hide($event)"
-    />
+    @if (state.asked()) {
+      <og-not-interested-sheet
+        [open]="state.sheetOpen()"
+        (openChange)="change($event)"
+        [reasons]="state.reasons()"
+        [busy]="state.busy()"
+        [error]="state.error()"
+        (hide)="state.hide($event)"
+      />
+    }
     @if (state.toastOpen()) {
       <og-toast tone="success" action="Undo" [(open)]="state.toastOpen" (activated)="state.undo()">
         {{ state.toast() }} <a ogDestination="/personalisation">Personalisation</a>
       </og-toast>
+    }
+    @if (state.restored()) {
+      <og-toast tone="success" [(open)]="state.restored">Personalisation restored.</og-toast>
     }
     @if (state.undoFailed()) {
       <og-toast tone="danger" [(open)]="state.undoFailed">

@@ -26,7 +26,7 @@ cp -> db : The collections document, if its Version changed
 alt published
   sh --> v : 200, index.html with title, og:, twitter: and canonical tags (L2-334 criterion 4)
 else not available
-  sh --> v : 404, X-Robots-Tag: noindex
+  sh --> v : 404, the shell with robots noindex, no-cache
 end
 v -> g : The app starts at c/{slug}
 g -> g : FAMILY.restore() reads GET /api/household, 401 means none

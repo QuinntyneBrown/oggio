@@ -33,6 +33,7 @@ internal static class AdminServices
         services.AddSingleton(provider => new Oggio.Infrastructure.Discovery.TmdbReader(
             provider.GetRequiredKeyedService<HttpClient>("tmdb")));
         services.AddScoped<AdminCatalogue>();
+        services.AddScoped<Oggio.Application.Events.IEventPhotos, CataloguePhotos>();
         services.AddScoped<AdminCarousels>();
         services.AddSingleton<Invitations>();
         services.AddScoped<ScoreStore>();

@@ -46,6 +46,7 @@ class CollectionCard <<record>> {
   +Picture: string
   +Alt: string
   +Url: string
+  +Listing: string?
 }
 class ShareView <<record>> {
   +Image: string
@@ -63,6 +64,14 @@ class CollectionLookup <<record>> {
 class CollectionShell {
   +Write(context, view): Task
 }
+class AppShell {
+  +Html(): string
+  +WithTags(tags): string
+}
+class EventDocument {
+  +For(page): (string Html, string Tag)
+  +Sitemap(collections, events): string
+}
 CollectionView *-- HeroView
 CollectionView *-- "0..12" SectionView
 CollectionView *-- ShareView
@@ -70,5 +79,8 @@ SectionView *-- "0..30" CollectionCard
 CollectionPages ..> CollectionLookup : returns
 CollectionLookup o-- CollectionView
 CollectionShell ..> CollectionView : writes tags from
+CollectionShell ..> AppShell : writes through
+EventDocument ..> AppShell : writes through
+EventDocument ..> CollectionPages : Published()
 note right of CollectionLookup : View for a live slug, Current for an old one, neither for 404
 @enduml

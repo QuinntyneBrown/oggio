@@ -120,7 +120,7 @@ it('previews only the first pick for the next household date across New Year', a
   http.expectOne('/api/today').flush(quiet);
   await vi.waitFor(() => http.expectOne('/api/forecast?days=7').flush([quiet, next, later]));
   await f.whenStable();
-  const link = f.nativeElement.querySelector('main a');
+  const link = f.nativeElement.querySelector('main a.next-card');
   expect(link.getAttribute('href')).toBe('/ahead');
   expect(link.textContent).toContain('New Year swim');
   expect(link.textContent).toContain('A short walk away.');

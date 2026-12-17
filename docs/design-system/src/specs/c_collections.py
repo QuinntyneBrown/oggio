@@ -1,4 +1,4 @@
-"""Components extracted from the Collections mocks (L1-037, L2-325 to L2-343): the public collection page with its signup, share sheet
+"""Components extracted from the Collections mocks (L1-037, L2-325 to L2-343): the public collection page with its signup
 and emails, and the Oggio Admin pieces that build a collection and let a carousel take its events from one.
 
 Every specimen is lifted from a built mock with mockparts.part(), so these pages show the mocks' own markup.
@@ -860,16 +860,17 @@ collection_page = {
 # ------------------------------------------------------ collection carousel ----
 ROW_A = lift(PG, "carousel--collection", 0)
 ROW_B = lift(PG, "carousel--collection", 2)
-CARD = re.search(r"<li>(<a class=\"event-card\".*?</a>)</li>", ROW_A, re.S).group(1)
+CARD = re.search(r"<li>(<a class=\"event-card\".*?)</li>", ROW_A, re.S).group(1)
 CAROUSEL_CODE = """<section class="carousel carousel--collection" aria-labelledby="c-2">
   <div class="carousel__head"><div><h2 class="carousel__title" id="c-2">This weekend</h2><p class="carousel__note">7 events</p></div>…scroll buttons…</div>
   <ul class="carousel__track">
-    <li><a class="event-card" href="…" aria-label="Splash pad opening day, Saturday 13 June, 10:00 AM, Brewer Park, Free, all ages">
+    <li><a class="event-card" href="/e/splash-pad-opening-day-brewer-park-…" aria-label="Splash pad opening day, Saturday 13 June, 10:00 AM, Brewer Park, Free, all ages">
       <span class="event-card__art"><img src="…" alt=""></span>
       <span class="event-card__meta">Sat 13 Jun · 10:00 AM</span>
       <span class="event-card__title">Splash pad opening day</span>
       <span class="event-card__where">Brewer Park · Free · All ages</span>
-    </a></li>
+    </a><span class="event-card__tools"><a class="event-card__share" href="…" target="_blank" rel="noopener noreferrer"
+      aria-label="Splash pad opening day on the organiser’s site (opens in a new tab)">…arrow…</a></span></li>
     …
   </ul>
 </section>"""
@@ -882,11 +883,13 @@ collection_carousel = {
     "native": "<code>&lt;section&gt;</code> holding the <a href=\"event-carousel.html\">event carousel</a>",
     "overview": "<p>Use for each carousel section on a collection page. It is the <a href=\"event-carousel.html\">event carousel</a> with "
                 "wider cards, a larger title and a meta line in the accent colour, because a collection’s events span days and the day "
-                "comes first. It has no See all: the collection page is already the whole list (L2-332 criterion 5).</p>",
+                "comes first. It has no See all: the collection page is already the whole list (L2-332 criterion 5). As on every card, the card "
+                "opens the event’s page and the organiser’s listing has its own link beside it (L2-300).</p>",
     "anatomy": {
         "figure": block(ROW_A),
         "parts": [("Title", "The section’s title from Admin, an <code>&lt;h2&gt;</code>."), ("Count", "Events on and eligible today."),
-                  ("Cards", "Day and time, title, then place, price and ages."), ("Scroll buttons", "As on Today.")],
+                  ("Cards", "Day and time, title, then place, price and ages. Each opens the event’s page."),
+                  ("Listing", "Beside the card, never inside it: the organiser’s listing in a new tab, when there is one."), ("Scroll buttons", "As on Today.")],
     },
     "variants": [
         {"title": "Default", "html": block(ROW_A), "caption": "This weekend: seven events.", "code": CAROUSEL_CODE},
@@ -901,7 +904,8 @@ collection_carousel = {
     "theming": "As the event carousel. The meta line uses <code>--color-fg-accent</code> in both themes.",
     "tokens": ["--carousel-card-wide", "--carousel-card-wide-sm"],
     "a11y": a11y("A <code>&lt;section&gt;</code> named by its title, holding a list of links.",
-                 "Each card is one link named “{title}, {weekday day month}, {time}, {place}, {price}, {ages}”. The count follows the title as text.",
+                 "Each card is one link to the event’s page, named “{title}, {weekday day month}, {time}, {place}, {price}, {ages}”. The organiser’s listing "
+                 "is its own link beside it, named “{title} on the organiser’s site (opens in a new tab)”. The count follows the title as text.",
                  [TEXT, ACCENT, MUTED, RING_PAGE], keys=LINK_KEYS, focus=RING + " A card that takes focus scrolls fully into view.",
                  motion="As the event carousel.", touch="Cards are far larger than 44 by 44px."),
     "content": ["Meta: “Sat 13 Jun · 10:00 AM”. Where: “Brewer Park · Free · All ages”.", "Count: “7 events”, never “7 results”."],
@@ -1045,66 +1049,6 @@ signup_box = {
                 "pages/collection/signup-error", "pages/collection/emails-off"],
 }
 
-# -------------------------------------------------------------- share sheet ----
-SHARE = lift("dialogs/collection-share/default", "dialog__panel")
-SHARE_DONE = lift("dialogs/collection-share/copied", "dialog__panel")
-SHARE_CODE = """<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
-  <div class="dialog__panel">
-    <div class="dialog__header"><h2 class="dialog__title" id="dlg-title">Share this collection</h2><button class="btn btn--ghost btn--icon" type="button" aria-label="Close">…</button></div>
-    <div class="dialog__body">
-      <div class="collection-share__card"><img src="…" alt=""><div><p class="collection-share__host">oggio.ca</p><p class="collection-share__name">Summer by the Water</p>
-        <p class="collection-share__line">Beaches, splash pads and paddling around Ottawa · 18 events</p></div></div>
-      <div class="field"><label class="field__label" for="share-link">Link</label>
-        <div class="collection-share__link"><input class="input" id="share-link" type="text" readonly value="https://oggio.ca/c/summer-by-the-water"><button class="btn" type="button">…Copy</button></div></div>
-    </div>
-    <div class="dialog__footer"><div class="collection-share__ways"><a class="btn" href="https://wa.me/?text=…">…WhatsApp</a><a class="btn" href="mailto:?…">…Email</a><button class="btn" type="button">…More</button></div></div>
-  </div>
-</div>"""
-
-share_sheet = {
-    "slug": "share-sheet",
-    "name": "Collection share sheet",
-    "group": "Oggio",
-    "lead": "A collection’s link, how it will look when it lands, and quick ways to send it.",
-    "native": "ARIA dialog: a sheet on phones, centred from 768px",
-    "overview": "<p>Use from Share on a collection page. The card shows what the link preview will look like in a message: the hero at "
-                "1.91:1, the host, the name and the tagline with the count. Copy puts the full address on the clipboard. WhatsApp and Email "
-                "open those apps with the name and link filled in; More opens the device’s own share sheet where there is one. Sharing "
-                "sends nothing from Oggio and needs no account (L2-334).</p>",
-    "anatomy": {
-        "figure": block(narrow(SHARE, "30rem")),
-        "parts": [("Card", "The link preview: hero, host, name, tagline and count."), ("Link", "Read-only, with Copy."),
-                  ("Ways", "WhatsApp, Email and More.")],
-    },
-    "variants": [
-        {"title": "Default", "html": block(narrow(SHARE, "30rem")), "caption": "Opened from Share.", "code": SHARE_CODE},
-        {"title": "Copied", "html": block(narrow(SHARE_DONE, "30rem")), "caption": "Copy reads Copied, “Link copied” is announced and the sheet closes after half a second. If the clipboard refuses, the link is selected to copy by hand."},
-    ],
-    "sizes": {"na": "As wide as the dialog."},
-    "states": {"na": "The dialog, field and buttons are the standard <a href=\"dialog.html\">dialog</a>, <a href=\"text-field.html\">text field</a> and <a href=\"button.html\">button</a>."},
-    "responsive": ["Below 768px it rises from the bottom as a sheet; from 768px it is a centred dialog.", "The three ways keep one row at every width."],
-    "theming": "The card’s text sits on <code>--color-bg-subtle</code>; the link uses the monospace face.",
-    "a11y": a11y("A modal dialog named by its title. Focus moves into the sheet and stays there until it closes.",
-                 "The link field is labelled “Link” and is read-only, so it can be selected but not changed. The card’s picture has "
-                 "<code>alt=\"\"</code>: the name follows it. WhatsApp and Email are links; More is a button.",
-                 [("Card text", "--color-fg-default", "--color-bg-subtle", 4.5), MUTED_SUBTLE, RING_SURFACE],
-                 keys=BUTTON_KEYS + [("<kbd>Esc</kbd>", "Closes the sheet and returns focus to Share.")],
-                 focus=RING + " Focus returns to Share when the sheet closes.",
-                 motion="As the standard <a href=\"dialog.html\">dialog</a>.", touch="Copy and the three ways are at least 44px tall."),
-    "content": ["Title: “Share this collection”. Card line: “{tagline} · {n} events”.", "The shared text is the name, an em dash and the tagline, then the link."],
-    "dos": [
-        (block(narrow(SHARE, "30rem")), "Show the whole address.",
-         block(narrow(swap(SHARE, 'value="https://oggio.ca/c/summer-by-the-water"', 'value="https://oggio.ca/c/8f2c1"'), "30rem")),
-         "An opaque code tells the person receiving it nothing about where it leads."),
-        (block(narrow(SHARE_DONE, "30rem")), "Confirm a copy in place.", block(narrow(SHARE, "30rem")),
-         "With no change after Copy, people press it again and wonder whether it worked."),
-    ],
-    "code": SHARE_CODE,
-    "classes": [(".collection-share__card / __host / __name / __line", "The link preview."), (".collection-share__link", "Field and Copy."),
-                (".collection-share__ways", "WhatsApp, Email and More.")],
-    "sources": ["dialogs/collection-share/default", "dialogs/collection-share/copied"],
-}
-
 # -------------------------------------------------------- collection email ----
 MAIL = lift("notifications/collection-email/default", "email")
 MAIL_PLAIN = lift("notifications/collection-email/generated", "email")
@@ -1183,4 +1127,4 @@ collection_email = {
 }
 
 COMPONENTS = [more_tab, collection_row, collection_editor, hero_picker, section_list, page_preview, source_panel, email_settings,
-              collection_hero, collection_page, collection_carousel, featured_pick, signup_box, share_sheet, collection_email]
+              collection_hero, collection_page, collection_carousel, featured_pick, signup_box, collection_email]

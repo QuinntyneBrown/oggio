@@ -1,16 +1,29 @@
-<img [src]="film().poster" alt="" width="48" height="72" [class.large]="detail()" />
+@if (film().poster) {
+  <img
+    [src]="film().poster"
+    alt=""
+    width="48"
+    height="72"
+    [class.large]="detail()"
+    loading="lazy"
+  />
+} @else {
+  <span class="blank"><og-icon name="ticket" /></span>
+}
 <div>
-  <span class="opening">In theatres · {{ date() }}</span>
+  <span class="opening">{{ opening() }} {{ date() }}</span>
   @if (detail()) {
     <ng-content />
   } @else {
     <strong>{{ film().title }}</strong>
   }
-  <span>{{ film().certificate }} · {{ duration() }}</span>
-  @if (detail() && film().genres) {
+  <span>{{ facts() }}</span>
+  @if ((detail() || coming()) && film().genres) {
     · {{ film().genres }}
   }
-  <span class="where">{{
-    film().ratingSource ? 'In Canadian theatres' : 'Playing at theatres near you'
-  }}</span>
+  @if (!coming()) {
+    <span class="where">{{
+      film().ratingSource ? 'In Canadian theatres' : 'Playing at theatres near you'
+    }}</span>
+  }
 </div>

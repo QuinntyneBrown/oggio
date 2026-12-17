@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
+using Oggio.Api.Share;
 using Oggio.Application;
 using Oggio.Application.Outings;
 using Oggio.Domain;
@@ -9,7 +10,7 @@ namespace Oggio.Api.Controllers;
 
 // L2-305 to L2-315: one household's personalisation. It is the household's own, so nothing here is cached.
 [ApiController, Route("api/personalisation")]
-public sealed class PersonalisationController(IHouseholds homes, IListings listings, ITravel travel, TimeProvider clock)
+public sealed class PersonalisationController(IHouseholds homes, IListings listings, ITravel travel, TimeProvider clock, ShareEventIndex index)
     : ControllerBase
 {
     public sealed record Activity(string Id, string Label);
@@ -37,6 +38,38 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
         return Body(family);
     }
 
+    public sealed record Suggestion(string Title, string Detail, string? Image, string? Id);
+    public sealed record Group(string Reason, int Count);
+    public sealed record PreviewView(int Count, Suggestion[] Suggestions, Group[] Excluded);
+
+    // L2-316. Send the actual picks, but only aggregate reasons for otherwise eligible events.
+    [HttpGet("preview")]
+    public async Task<PreviewView> Preview([FromServices] MediatR.ISender bus, [FromServices] Catalog catalog,
+        CancellationToken token)
+    {
+        var (id, family) = await Open(token);
+        var today = await bus.Send(new GetToday(id), token);
+        var now = clock.GetUtcNow();
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(family.ReadyHome().Zone);
+        var baseline = family with { Answers = WithTravel(family, 60), Personalisation = null };
+        var options = Schedule.Options(baseline, await listings.Read(token), travel, now, 1, catalog, listings.IsMerged).Single();
+        var limit = family.TravelLimit();
+        var personal = family.Personal;
+        var reasons = options.Eligible.Select(x => x.Minutes > limit ? "Too far" :
+            personal.Exclusion(x.Event, TimeZoneInfo.ConvertTime(x.Event.Start, zone).Hour, TodayPlan.EventIdOf(x.Event)));
+        if (FilmCatalogue.Interested(baseline) || FilmCatalogue.Interested(family))
+        {
+            var audience = FilmCatalogue.Interested(baseline) ? baseline : family;
+            var films = (await listings.Films(token))?.For(audience, today.Date, now) ?? ReviewedFilms.For(audience, today.Date);
+            reasons = reasons.Concat(films.Select(f => personal.FilmExclusion(f.Id)));
+        }
+        var suggestions = today.Picks.Select(p => new Suggestion(p.Title, $"{p.When} · {p.Venue}", p.ImagePath, p.Id?.ToLowerInvariant()))
+            .Concat(today.Films.Select(f => new Suggestion(f.Title, $"In cinemas · {f.Certificate}", f.Poster, Personalisation.FilmKey(f.Id))));
+        return new(today.Picks.Length + today.Films.Length, [.. suggestions.Take(6)],
+            [.. reasons.OfType<string>().CountBy(reason => reason).OrderByDescending(g => g.Value)
+                .ThenBy(g => g.Key, StringComparer.Ordinal).Select(g => new Group(g.Key, g.Value))]);
+    }
+
     // Save as you go (L2-305). Hidden events are kept; muted organisers can only be taken away here.
     [HttpPut]
     public async Task<ActionResult<View>> Save(Input input, CancellationToken token)
@@ -58,11 +91,11 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
         };
         if (input.Level?.Any(x => !Personalisation.Activities.Contains(x.Key) || !Personalisation.Levels.Contains(x.Value)) == true)
             return Invalid("Choose an option.");
-        if (next.Problem() is { } problem) return Invalid(problem);
-        if (input.Travel is { } minutes && (minutes is < 5 or > 60 || minutes % 5 != 0))
+        if (next.Problem(current.PriceMax) is { } problem) return Invalid(problem);
+        if (input.Travel is { } minutes && minutes != family.TravelLimit() && (minutes is < 5 or > 60 || minutes % 5 != 0))
             return Invalid("Choose a travel time from 5 to 60 minutes.");
         var answers = WithTravel(family, input.Travel);
-        family = family with { Personalisation = next, Answers = answers, Undo = null };
+        family = family with { Personalisation = next, Answers = answers, Undo = null, Today = null };
         await homes.Save(id, family, token);
         return Body(family);
     }
@@ -98,11 +131,15 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
         return films.FirstOrDefault(f => f.Id == id);
     }
 
-    private async Task<Listing?> Find(string eventId, DateTimeOffset now, CancellationToken token) =>
-        eventId is { Length: > 0 and <= 80 }
-            ? (await listings.Read(token)).FirstOrDefault(e => e.End > now.AddDays(-1) &&
-                string.Equals(TodayPlan.EventIdOf(e), eventId, StringComparison.OrdinalIgnoreCase))
-            : null;
+    private async Task<Listing?> Find(string eventId, DateTimeOffset now, CancellationToken token)
+    {
+        if (eventId.Length != 64) return null;
+        // A shared event can still be listed even when it no longer qualifies as a recommendation.
+        if (index.Find(await listings.Upcoming(token), eventId.ToLowerInvariant()) is var (_, known) && known.Item.End > now)
+            return known.Item;
+        return (await listings.Read(token)).FirstOrDefault(e => e.End > now.AddDays(-1) &&
+            string.Equals(TodayPlan.EventIdOf(e), eventId, StringComparison.OrdinalIgnoreCase));
+    }
 
     // L2-311, L2-312: hide one event and learn from the reason, keeping what it replaced for Undo.
     [HttpPost("not-interested")]
@@ -119,7 +156,7 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
             if (await FindFilm(family, filmId, now, token) is not { } film) return NotFound();
             family = family with
             {
-                Undo = new(family.Personal, family.Answer("travel")),
+                Today = null, Undo = new(family.Personal, family.Answer("travel"), family.Today),
                 Personalisation = family.Personal.NotInterestedInFilm(filmId, film.Title, reason, now),
             };
             await homes.Save(id, family, token);
@@ -129,10 +166,12 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
         if (item == null) return NotFound();
         var walk = family.Answer("cars") == "None";
         var minutes = travel.Minutes(family.ReadyHome(), item, walk);
+        if (!family.Personal.ReasonsFor(item, minutes).Any(choice => choice.Id == reason))
+            return Invalid("Choose a reason.");
         var (next, limit) = family.Personal.NotInterested(eventId, item, minutes, family.TravelLimit(), reason, now);
         family = family with
         {
-            Undo = new(family.Personal, family.Answer("travel")),
+            Today = null, Undo = new(family.Personal, family.Answer("travel"), family.Today),
             Personalisation = next,
             Answers = WithTravel(family, limit),
         };
@@ -157,7 +196,7 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
         var answers = new Dictionary<string, string[]>(family.Answers);
         if (undo.Travel is { } travelAnswer) answers["travel"] = [travelAnswer];
         else answers.Remove("travel");
-        family = family with { Personalisation = undo.Before, Answers = answers, Undo = null };
+        family = family with { Personalisation = undo.Before, Answers = answers, Undo = null, Today = undo.Today };
         await homes.Save(id, family, token);
         return Body(family);
     }
@@ -174,7 +213,7 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
             {
                 Hidden = [.. personal.Hidden.Where(h => !string.Equals(h.Id, eventId, StringComparison.OrdinalIgnoreCase))]
             },
-            Undo = null
+            Undo = null, Today = null
         };
         await homes.Save(id, family, token);
         return Body(family);
@@ -186,7 +225,7 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
     public async Task<ActionResult<View>> StartAgain(CancellationToken token)
     {
         var (id, family) = await Open(token);
-        family = family with { Personalisation = null, Undo = null };
+        family = family with { Personalisation = null, Undo = null, Today = null };
         await homes.Save(id, family, token);
         return Body(family);
     }

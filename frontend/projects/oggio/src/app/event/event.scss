@@ -1,0 +1,269 @@
+// The page's own header, for a visitor with no household (L2-296). A household has the shell's.
+.top {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background: var(--color-bg-canvas);
+}
+.top__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  max-width: calc(var(--layout-content-wide) + 2 * var(--layout-margin));
+  margin-inline: auto;
+  padding: var(--space-5) var(--layout-margin) var(--space-3);
+}
+.top__home {
+  position: relative;
+  display: inline-flex;
+  text-decoration: none;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(50% - var(--target-comfortable) / 2) 0;
+  }
+}
+.top__end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.top__signin {
+  display: none;
+}
+@media (min-width: 36rem) {
+  .top__signin {
+    display: contents;
+  }
+}
+main {
+  display: block;
+  outline: none;
+  padding: var(--space-6) var(--layout-margin) var(--space-12);
+}
+main.shell {
+  padding-bottom: calc(
+    var(--layout-bottom-nav-height) + var(--space-12) + env(safe-area-inset-bottom)
+  );
+}
+@media (min-width: 48rem) {
+  main,
+  main.shell {
+    padding: var(--space-10) var(--layout-margin) var(--space-12);
+  }
+}
+.event-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--layout-content-wide);
+  margin-inline: auto;
+  min-width: 0;
+}
+// The page's last content clears the fixed bar (L2-295).
+.event-page--bar {
+  padding-bottom: calc(var(--control-height-lg) + var(--space-6));
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-1);
+  min-height: var(--target-comfortable);
+  font: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+.event-hero,
+.event-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6) var(--layout-gutter);
+  align-items: start;
+}
+.event-hero__photos {
+  min-width: 0;
+}
+.event-hero__facts {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.event-kicker {
+  font: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-fg-accent);
+}
+.event-title {
+  font: var(--text-h1);
+  letter-spacing: var(--letter-spacing-tight);
+  outline: none;
+}
+.event-title--off {
+  color: var(--color-fg-muted);
+  text-decoration: line-through;
+}
+.event-summary {
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-normal);
+  color: var(--color-fg-muted);
+}
+.event-trust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  max-width: none;
+  padding-top: var(--space-4);
+  border-top: var(--border-width-hairline) solid var(--color-border-default);
+}
+.event-trust__score {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.event-trust__word {
+  font: var(--text-label);
+  color: var(--color-fg-muted);
+}
+.verified {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  font: var(--font-weight-medium) var(--font-size-xs) / var(--line-height-snug)
+    var(--font-family-sans);
+  color: var(--color-success-fg);
+}
+.event-actions {
+  display: grid;
+  gap: var(--space-3);
+}
+.event-actions__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  // Three labels share a narrow column, so each keeps less room at its sides.
+  --space-6: var(--space-3);
+}
+// Share has the row to itself on a phone when there is no bar to hold it.
+.event-actions__share {
+  display: block;
+  grid-column: 1 / -1;
+}
+.event-actions__row--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  .event-actions__share {
+    grid-column: auto;
+  }
+}
+// What replaces the main action when there is nothing to book: words, not a link (L2-298).
+.event-off {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height-lg);
+  padding: var(--space-2) var(--space-6);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle);
+  color: var(--color-fg-muted);
+  font: var(--text-button);
+  text-align: center;
+}
+.event-detail {
+  gap: var(--space-10) var(--layout-gutter);
+  margin-top: var(--space-6);
+  padding-top: var(--space-8);
+  border-top: var(--border-width-hairline) solid var(--color-border-default);
+}
+.event-detail__main {
+  display: grid;
+  gap: var(--space-10);
+  min-width: 0;
+}
+.event-detail__side {
+  display: block;
+  min-width: 0;
+}
+.event-missing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-16) var(--space-6);
+  --mark-size: var(--size-mark-lg);
+}
+.event-missing__title {
+  font: var(--text-h1);
+  letter-spacing: var(--letter-spacing-tight);
+  outline: none;
+}
+.event-missing p {
+  color: var(--color-fg-muted);
+  margin-bottom: var(--space-2);
+}
+.event-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-10);
+}
+.event-error__icon {
+  display: grid;
+  place-items: center;
+  width: var(--space-12);
+  height: var(--space-12);
+  border-radius: var(--radius-full);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-icon);
+}
+.event-error__title {
+  font: var(--text-h2);
+  outline: none;
+}
+.event-opening {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+}
+
+@media (min-width: 48rem) {
+  .event-title {
+    font-size: var(--font-size-4xl);
+  }
+}
+@media (min-width: 62rem) {
+  .event-hero,
+  .event-detail {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-10);
+  }
+  .event-hero__photos,
+  .event-detail__main {
+    grid-column: span 7;
+  }
+  .event-hero__facts,
+  .event-detail__side {
+    grid-column: span 5;
+  }
+  .event-hero--no-photo .event-hero__facts,
+  .event-detail--solo > * {
+    grid-column: 1 / -1;
+  }
+}
+
+.event-own {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+}

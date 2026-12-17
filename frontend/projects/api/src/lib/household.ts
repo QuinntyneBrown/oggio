@@ -55,3 +55,11 @@ export function setupProgress(state: Household | undefined, key: string) {
     previous: groups[current - 1],
   };
 }
+
+/** A learned travel limit can lie between ticks. The next edit rejoins the five-minute scale. */
+export function travelStep(current: number, value: number): number {
+  if (value === current) return current;
+  if (Math.abs(value - current) === 1)
+    return (value > current ? Math.ceil(value / 5) : Math.floor(value / 5)) * 5;
+  return Math.round(value / 5) * 5;
+}

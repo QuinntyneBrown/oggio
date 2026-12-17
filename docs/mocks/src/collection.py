@@ -8,8 +8,11 @@ busy and invalid states, the scheduled, stale and preview states, the confirm pa
 specs depart from the design, the Decisions in docs/specs/L2.md say why.
 """
 from html import escape
+from urllib.parse import quote
 
 OPL = "https://booking.biblioottawalibrary.ca/en/rss-events"
+EVENT_PAGE = "../../pages/event/default.html"  # every card opens the event’s own page (L2-300)
+LISTING = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></svg>'
 PRIVACY = "../../../../PRIVACY.md"
 DAY = {"Mon": "Monday", "Tue": "Tuesday", "Wed": "Wednesday", "Thu": "Thursday", "Fri": "Friday", "Sat": "Saturday", "Sun": "Sunday"}
 MONTH = {"Jun": "June", "Jul": "July"}
@@ -19,7 +22,6 @@ ICONS = {
     "eye": '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     "type": '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
     "copy": '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
-    "message-circle": '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
     "mail-check": '<path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8"/><path d="m22 7-10 6L2 7"/><path d="m16 19 2 2 4-4"/>',
 }
 
@@ -209,7 +211,9 @@ def card(key, *, link=True):
              f'<span class="event-card__title">{escape(title)}</span><span class="event-card__where">{escape(venue)} · {price} · {ages}</span>')
     if not link:
         return f'<span class="event-card">{inner}</span>'
-    return f'<a class="event-card" href="{OPL}" aria-label="{escape(spoken(key))}">{inner}</a>'
+    return (f'<a class="event-card" href="{EVENT_PAGE}" aria-label="{escape(spoken(key))}">{inner}</a>'
+            f'<span class="event-card__tools"><a class="event-card__share" href="{OPL}" target="_blank" rel="noopener noreferrer" '
+            f'aria-label="{escape(title)} on the organiser’s site (opens in a new tab)">{LISTING}</a></span>')
 
 
 # ---- "From collections", the fourth kind of Today carousel (L2-331) --------------------------------------------------
@@ -813,7 +817,7 @@ def register(g):
     <h2 class="collection-pick__title" id="pick-title">{escape(title)}</h2>
     <p class="collection-pick__why">{escape(why)}</p>
     <ul class="collection-pick__facts"><li>{icon("clock", "icon icon--sm")}{when(key)}</li><li>{icon("map-pin", "icon icon--sm")}{escape(venue)}</li></ul>
-    <a class="btn btn--primary" href="{OPL}">See the event<span class="visually-hidden">: {escape(title)}</span></a>
+    <a class="btn btn--primary" href="{EVENT_PAGE}">See the event<span class="visually-hidden">: {escape(title)}</span></a>
   </div>
 </section>'''
 
@@ -944,7 +948,7 @@ def register(g):
               "unavailable-member", "preview", "loading", "empty", "error"]
     screen("collection", "page", "Collection", states, route="/c/:slug", opens_from="collection-email",
            reqs="L2-332 L2-333 L2-334 L2-335 L2-340 L2-342 L2-343 " + shared)
-    cards = note("Cards and See the event open the event’s page on oggio.ca once issue 536 builds it. Here they open the library’s listing.",
+    cards = note("A card and See the event open the event’s own page. The arrow on a card opens the organiser’s listing (L2-300).",
                  "bottom: 6rem; right: 1rem;")
     add("collection", "default", "A visitor’s view: the wordmark and Get your picks, the hero, the introduction, the team’s sections and the signup box.",
         page(), cards)
@@ -966,28 +970,60 @@ def register(g):
         note("Shown as if every event in the collection had ended.", "bottom: 6rem; right: 1rem;"))
     add("collection", "error", "Opened from inside the app, and the collection could not be fetched.", failed())
 
-    # ---- Share this collection (L2-334) ------------------------------------------------------------------------------
-    na = {"busy": "Copying and opening an app are instant; nothing waits on the server.", "invalid": "Nothing is typed in this sheet."}
-    screen("collection-share", "dialog", "Share this collection", ["default", "copied"], opens_from="collection",
-           reqs="L2-334 L2-343 L2-081 L2-087 L2-088 L2-089", na=na)
-    address = f"https://oggio.ca/c/{summer['slug']}"
-    words = f"{summer['name']} — {summer['tagline']} {address}".replace(" ", "%20").replace("—", "%E2%80%94").replace("/", "%2F").replace(":", "%3A")
+    # ---- Share this collection (L2-334): the event page's share sheet (L2-297) --------------------------------------
+    inert, toast_region, toast = g["inert"], g["toast_region"], g["toast"]
+    NEW_TAB = '<span class="visually-hidden"> (opens in a new tab)</span>'
+    OUT = 'target="_blank" rel="noopener noreferrer"'
+    NO_FORM = "The sheet sends nothing and has no field to fill in: the link is read-only."
+    screen("collection-share", "dialog", "Share this collection", ["default", "copied", "blocked"], opens_from="collection",
+           reqs="L2-334 L2-297 L2-343 L2-080 L2-081 L2-087 L2-088 L2-089", na={"busy": NO_FORM, "invalid": NO_FORM})
+    address = f"oggio.ca/c/{summer['slug']}"
+    text = f"{summer['name']} — {summer['tagline']}"
+    body = quote(f"{text}\nhttps://{address}")
 
-    def sheet(copied=False):
-        copy = (f'<button class="btn" type="button" aria-describedby="copy-done">{icon("check")}Copied</button>' if copied else
-                f'<button class="btn" type="button" data-mock-href="{D("collection-share", "copied")}">{icon("copy")}Copy</button>')
-        body = f'''<div class="collection-share__card">{hero("summer", alt="")}
-  <div><p class="collection-share__host">oggio.ca</p><p class="collection-share__name">{summer["name"]}</p>
-    <p class="collection-share__line">{summer["tagline"]} · {summer["count"]} events</p></div></div>
-<div class="field"><label class="field__label" for="share-link">Link</label>
-  <div class="collection-share__link"><input class="input" id="share-link" type="text" readonly value="{address}">{copy}</div>
-  {'<p class="visually-hidden" id="copy-done" role="status">Link copied</p>' if copied else ""}</div>'''
-        go = f'''<a class="btn" href="https://wa.me/?text={words}">{icon("message-circle")}WhatsApp</a>
-<a class="btn" href="mailto:?subject={words}">{icon("mail")}Email</a>
-<button class="btn" type="button" data-mock-href="{D("collection-share", "copied")}">{icon("more")}More</button>'''
-        return dialog("Share this collection", body, f'<div class="collection-share__ways">{go}</div>', under=page(), close_href=P("collection"))
-    add("collection-share", "default", "The link preview card, the address with Copy, and WhatsApp, Email and More.", sheet())
-    add("collection-share", "copied", "Copied: the button says so and Link copied is announced. The sheet closes half a second later.", sheet(True))
+    def sheet(state="default"):
+        copied, blocked = state == "copied", state == "blocked"
+        back = P("collection")
+        copy = (f'<button class="btn btn--sm share-sheet__copy share-sheet__copy--done" type="button">{icon("check")}Copied</button>' if copied else
+                f'<button class="btn btn--primary btn--sm share-sheet__copy" type="button" data-mock-href="{D("collection-share", "copied")}">Copy</button>')
+        help_ = '<p class="field__help" id="link-help">Anyone with the link can see this page. They don’t need an account.</p>'
+        if blocked:
+            help_ = f'<p class="field__error" id="link-blocked" role="alert">{icon("alert-circle")}Press Ctrl+C or ⌘C to copy</p>' + help_
+        described = "link-blocked link-help" if blocked else "link-help"
+        html = f'''{inert(page())}
+<div class="backdrop"></div>
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" data-dismiss-on-escape data-dismiss-href="{back}">
+  <div class="dialog__panel share-sheet">
+    <div class="dialog__header">
+      <h2 class="dialog__title" id="dlg-title">Share this collection</h2>
+      <button class="btn btn--ghost btn--icon" type="button" aria-label="Close" data-mock-href="{back}">{icon("x")}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="share-sheet__preview">
+        {hero("summer", alt="")}
+        <p class="share-sheet__site">oggio.ca</p>
+        <p class="share-sheet__title">{summer["name"]}</p>
+        <p class="share-sheet__line">{summer["tagline"]} · {summer["count"]} events</p>
+      </div>
+      <div class="field">
+        <label class="field__label" for="collection-link">Link</label>
+        <div class="share-sheet__link"><input class="input" id="collection-link" type="text" readonly value="{address}" aria-describedby="{described}"{" autofocus" if blocked else ""}>{copy}</div>
+        {help_}
+      </div>
+      <ul class="share-sheet__ways">
+        <li><a class="share-sheet__way" href="https://wa.me/?text={body}" {OUT}>{icon("message-circle")}WhatsApp{NEW_TAB}</a></li>
+        <li><a class="share-sheet__way" href="mailto:?subject={quote(summer["name"])}&amp;body={body}">{icon("mail")}Email</a></li>
+        <li><button class="share-sheet__way" type="button">{icon("more-horizontal")}More</button></li>
+      </ul>
+    </div>
+  </div>
+</div>'''
+        return html + (toast_region(toast("success", "Link copied")) if copied else "")
+    add("collection-share", "default", "The event page’s share sheet with the collection’s preview card, its link with Copy, and three other ways to send it.",
+        sheet(), note("A bottom sheet below MD, centred from MD. “More” shows only where the device has its own share menu (L2-297).", "top: 1rem; right: 1rem;"))
+    add("collection-share", "copied", "Copy worked: the button reads “Copied” and a toast is announced once.", sheet("copied"),
+        note("The sheet closes as the toast appears. This shows the moment between (L2-297).", "top: 1rem; right: 1rem;"))
+    add("collection-share", "blocked", "The browser refused the clipboard: the link is selected and the keys to copy it show under it.", sheet("blocked"))
 
     # ---- The emails (L2-335, L2-336, L2-338) -------------------------------------------------------------------------
     tones = {t: "An email someone receives. It has no outcome of its own." for t in ("info", "success", "warning", "danger")}
@@ -1011,7 +1047,7 @@ def register(g):
         items = "".join(f'''<li><img src="../../assets/carousels/{EVENTS[x][7]}.jpg" alt="{escape(EVENTS[x][0])}">
   <p class="collection-mail__when">{when(x, upper=True)}</p><h3>{escape(EVENTS[x][0])}</h3>
   <p class="collection-mail__where">{escape(EVENTS[x][1])} · {EVENTS[x][5]}</p>
-  <a class="btn btn--primary" href="{OPL}">See the event<span class="visually-hidden">: {escape(EVENTS[x][0])}</span></a></li>''' for x in NEW)
+  <a class="btn btn--primary" href="{EVENT_PAGE}">See the event<span class="visually-hidden">: {escape(EVENTS[x][0])}</span></a></li>''' for x in NEW)
         body = f'''<div class="collection-mail">
   <p class="collection-mail__top"><a href="https://oggio.ca" aria-label="Oggio">{wordmark()}</a><a href="{P("collection")}">View in browser</a></p>
   <a class="collection-mail__hero" href="{P("collection")}">{hero("summer")}</a>

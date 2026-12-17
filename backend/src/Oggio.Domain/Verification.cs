@@ -85,6 +85,14 @@ public static class Verification
             return new KnownEvent(Combine(latest.Item, group.Select(x => (x.Host, x.Item))), latest.At);
         }).ToArray();
 
+    /// <summary>How long a finished event keeps its page (L2-298).</summary>
+    public static readonly TimeSpan KeptFor = TimeSpan.FromDays(30);
+
+    /// <summary>Stored events that ended within <see cref="KeptFor"/> of now. Their pages say they have finished.</summary>
+    public static KnownEvent[] Ended(IEnumerable<FeedSnapshot> feeds, DateTimeOffset now) =>
+        feeds.SelectMany(s => s.Listings.Where(x => x.End <= now && x.End > now - KeptFor).Select(x => new KnownEvent(x, s.AsOf())))
+            .GroupBy(x => Key(x.Item)).Select(group => group.OrderByDescending(x => x.CheckedAt).First()).ToArray();
+
     private static Listing Combine(Listing best, IEnumerable<(string Host, Listing Item)> copies)
     {
         // The chosen copy may omit registration terms. Keep the earliest cutoff for the same appointment.

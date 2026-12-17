@@ -1,11 +1,13 @@
 import { HttpClient, HttpErrorResponse, HttpEventType, HttpResponse } from '@angular/common/http';
 import { Service, inject, signal } from '@angular/core';
 import { filter, firstValueFrom, tap } from 'rxjs';
+import type { DetailsPage } from './details-model';
 import type { Admin, AdminEvent, Catalogue, ScorePage, Session } from './models';
 
 const root = '/api/admin';
 const headers = { 'X-Oggio-Admin': '1' };
 const scorePath = (event: string) => root + '/events/' + encodeURIComponent(event) + '/score';
+const detailsPath = (event: string) => root + '/events/' + encodeURIComponent(event) + '/details';
 const imagePath = (event: string, image: string) =>
   root + '/events/' + encodeURIComponent(event) + '/images/' + encodeURIComponent(image);
 
@@ -46,6 +48,15 @@ export class AdminApi {
   decide(event: string, decision: 'revert' | 'accept', version: string) {
     return firstValueFrom(
       this.http.post<ScorePage>(scorePath(event) + '/' + decision, { version }, { headers }),
+    );
+  }
+  details(event: string) {
+    return firstValueFrom(this.http.get<DetailsPage>(detailsPath(event)));
+  }
+  /** Replaces the set. A key sent as `null` is removed. A stale version is refused with 409. */
+  saveDetails(event: string, version: string, details: Record<string, unknown>) {
+    return firstValueFrom(
+      this.http.put<DetailsPage>(detailsPath(event), { version, details }, { headers }),
     );
   }
   publish(eventId: string) {

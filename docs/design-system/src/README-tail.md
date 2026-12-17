@@ -41,8 +41,8 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 **17 December 2026: Collections.** No token changed value and no page moved.
 
-- Fifteen components added. For Oggio Admin: [More tab](components/more-tab.html), [Collection row](components/collection-row.html), [Collection editor](components/collection-editor.html), [Hero picker](components/hero-picker.html), [Section list](components/section-list.html), [Page preview](components/page-preview.html), [Collection source](components/source-panel.html) and [Email settings](components/email-settings.html). For families: [Collection hero](components/collection-hero.html), [Collection page](components/collection-page.html), [Collection carousel](components/collection-carousel.html), [Featured pick](components/featured-pick.html), [Signup box](components/signup-box.html), [Collection share sheet](components/share-sheet.html) and [Collection email](components/collection-email.html).
-- `assets/admin.css` gained the eight admin sections and `assets/components.css` the seven family sections, each named after its component.
+- Fourteen components added. For Oggio Admin: [More tab](components/more-tab.html), [Collection row](components/collection-row.html), [Collection editor](components/collection-editor.html), [Hero picker](components/hero-picker.html), [Section list](components/section-list.html), [Page preview](components/page-preview.html), [Collection source](components/source-panel.html) and [Email settings](components/email-settings.html). For families: [Collection hero](components/collection-hero.html), [Collection page](components/collection-page.html), [Collection carousel](components/collection-carousel.html), [Featured pick](components/featured-pick.html), [Signup box](components/signup-box.html) and [Collection email](components/collection-email.html). Share on a collection page opens the event page’s [Share sheet](components/share-sheet.html), which now shows a collection’s preview too.
+- `assets/admin.css` gained the eight admin sections and `assets/components.css` the six family sections, each named after its component.
 - Four shared rules changed:
   - The admin bottom navigation has five tabs: Events, Carousels, Collections, Home page and More. Its columns share the width but never get narrower than their label. This replaces the five-item rule added with Sources.
   - `.toast__body` gained `min-width: 0` and `overflow-wrap: anywhere`, so a long message wraps instead of pushing the close button out of a 320px toast.
@@ -58,6 +58,13 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | admin-collection/email | The design showed an open rate. | Not built: Oggio's emails carry no tracking (L2-339). |
 | collection | The design laid the band at 75% ink over the photo. | The band is solid, so the name keeps its contrast on any picture. |
 | collection | The standard focus ring is 1.6:1 on the ink signup box. | Inside the box the ring uses `--color-fg-inverse`. |
+
+**17 December 2026: event pages.** No token changed. Six components added from the [event mocks](../mocks/README.md#event-pages) (L1-034).
+
+- [Photo gallery](components/photo-gallery.html), [Fact list](components/fact-list.html), [Status banner](components/status-banner.html), [Action bar](components/action-bar.html), [Event panel](components/event-panel.html) and [Share sheet](components/share-sheet.html).
+- [Event card](components/event-card.html) is now one link to the event page, with the organiser’s listing and Share beside it. `.event-link` makes a card’s title that link on a pick, an outing and an Explore result.
+- The page layout is the `layout: event page` section of `components.css`. The Admin details page reuses the carousel editor’s form and adds `.adm-fieldset` to `admin.css`.
+- Icons added: ban, bus, message-circle and more-horizontal.
 
 **16 December 2026: remaining product styles.** No token or style changed and no page moved.
 

@@ -72,8 +72,8 @@ export class SharingClient {
       this.http.get<{ available: boolean }>('/api/share').pipe(timeout(patience)),
     ).then(
       ({ available }) => {
-        this.on.set(available);
-        return available;
+        this.on.set(available === true);
+        return this.on();
       },
       () => {
         this.asking = undefined;

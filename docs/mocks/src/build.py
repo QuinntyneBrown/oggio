@@ -14,6 +14,7 @@ import html
 import json
 from pathlib import Path
 
+import events
 import score as S
 import share
 
@@ -114,6 +115,10 @@ ICONS = {
     "share": '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
     "send": '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
     "mail": '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+    "ban": '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+    "bus": '<path d="M8 6v6M16 6v6M2 12h20M18 18h2a1 1 0 0 0 1-1V7a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v10a1 1 0 0 0 1 1h2M10 18h4"/><circle cx="8" cy="18" r="2"/><circle cx="16" cy="18" r="2"/>',
+    "message-circle": '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+    "more-horizontal": '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
 }
 
 
@@ -937,7 +942,7 @@ def pick_card(p, n, *, state="idle", rephrase="idle", why_text=None, why_extra="
           <div class="pick-card__art">{art("art--pick", "leaf" if n == 2 else "")}</div>
           <div class="pick-card__body">
             {meta(p)}
-            <h2 class="pick__title" id="pick-{n}">{p["title"]}</h2>
+            <h2 class="pick__title" id="pick-{n}">{p["title"] if sample else events.title_link(globals(), p["title"])}</h2>
             <p class="pick__where">{p["where"]}</p>
             {why(why_text or p["why"], why_extra)}
             <p class="pick-card__facts"><span>{p.get("ages", "All ages")}</span>{check}</p>
@@ -1099,9 +1104,11 @@ def event_card(key):
     line = f"{start} · {minutes} min" + ("" if free else f" · {price}")
     heard = "Oggio score: New" if value is None else f"Oggio score {value}, {S.TIERS[tier][0]}"
     spoken = start.replace("Sat ", "Saturday ", 1).replace("Sun ", "Sunday ", 1)
-    name = esc(f"{title}, {spoken}, {minutes}-minute drive, {price}, {venue}, {heard} (opens in a new tab)")
-    send = (f'<span class="event-card__tools"><a class="event-card__share" href="{P("share")}" aria-label="Share {esc(title)}">{icon("share")}</a></span>')
-    return (f'<a class="event-card" href="{OPL}" target="_blank" rel="noopener noreferrer" aria-label="{name}">'
+    name = esc(f"{title}, {spoken}, {minutes}-minute drive, {price}, {venue}, {heard}")
+    out = (f'<a class="event-card__share" href="{OPL}" target="_blank" rel="noopener noreferrer" '
+           f'aria-label="{esc(title)} on the organiser’s site (opens in a new tab)">{icon("arrow-up-right")}</a>')
+    send = (f'<span class="event-card__tools">{out}<a class="event-card__share" href="{P("share")}" aria-label="Share {esc(title)}">{icon("share")}</a></span>')
+    return (f'<a class="event-card" href="{P("event")}" aria-label="{name}">'
             f'<span class="event-card__art"><img src="../../assets/carousels/{photo}.jpg" alt="" loading="lazy">'
             + ('<span class="event-card__free">Free</span>' if free else "")
             + f'<span class="event-card__score">{S.badge(value, tier, small=True)}</span></span>'
@@ -1231,11 +1238,15 @@ add("today", "empty", "Nothing qualifies: the real number checked, an honest qui
         {mark("mark--muted")}
         <h1 class="page-title">Nothing worth going out for today.</h1>
         <p>We checked 14 listings within a 25-minute drive. None suited Leo and Ada around Ada’s Ballet. A slow day at home is a fine plan, {YOU}.</p>
-        <a class="next-card" href="{P("ahead")}">
+        <div style="display:flex;align-items:center;gap:var(--space-2)">
+        <a class="next-card" style="flex:1;min-width:0" href="{P("ahead")}">
           {art("art--thumb art--sm", "leaf")}
           <span class="next-card__text"><span class="next-card__kicker">Tomorrow looks good</span><span class="next-card__title">{TOMORROW["title"]}</span><span class="next-card__why">{TOMORROW["why"]}</span></span>
           {icon("chevron-right")}
         </a>
+        <button type="button" data-mock-href="{D("not-interested")}" aria-label="Not interested: {TOMORROW["title"]}" style="margin-top:var(--space-10);display:inline-flex;flex:none;align-items:center;justify-content:center;width:var(--target-comfortable);height:var(--target-comfortable);background:transparent;border:0;color:var(--color-fg-muted)">{icon("more")}</button>
+        </div>
+        <a style="display:inline-flex;align-items:center;min-height:var(--target-comfortable);color:var(--color-accent);font-weight:var(--font-weight-semibold);text-decoration:underline;text-underline-offset:.2em" href="{P("personalisation")}">Change personalisation</a>
       </section>
       </div>'''))
 
@@ -1441,7 +1452,7 @@ def outing_card(o, n, total):
     free = ' class="event__free"' if price == "Free" else ""
     return f'''<li aria-posinset="{n}" aria-setsize="{total}"><article class="event" aria-label="{title}">
             <p class="event__when"><time>{day}</time><span{free}>{price}</span></p>
-            <h3 class="event__title">{title}</h3>
+            <h3 class="event__title">{events.title_link(globals(), title)}</h3>
             <p class="meta"><span>{icon("clock")}{when}</span></p>
             <p class="meta"><span>{icon("map-pin")}{where}</span></p>
             <p class="text-caption">{ages}</p>
@@ -1643,6 +1654,11 @@ def household_page(groups, household=HOUSEHOLD_LINE, toast_html=""):
               <h2 id="appearance">Appearance</h2>
               <p>Auto follows this device’s setting.</p>
               {appearance()}
+            </section>
+            <section class="appearance-section" aria-labelledby="personalisation">
+              <h2 id="personalisation">Personalisation</h2>
+              <p>Choose the activities, limits and surprises Oggio suggests.</p>
+              <a class="row-link" href="{P("personalisation")}"><span class="row-link__text"><span class="row-link__label">Personalisation</span><span class="row-link__value">What you’re into</span></span>{icon("chevron-right")}</a>
             </section>
             <section class="data-section" aria-labelledby="data">
               <h2 id="data">Your data</h2>
@@ -1876,6 +1892,7 @@ def main() -> None:
     import account
     account.register(globals())
     share.register(globals())
+    events.register(globals())
     import personalisation
     personalisation.register(globals())
     import collection

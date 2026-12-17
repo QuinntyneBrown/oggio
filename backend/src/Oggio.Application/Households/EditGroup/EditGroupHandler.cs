@@ -16,7 +16,7 @@ public sealed class EditGroupHandler(IHouseholds store, Catalog data, IListings 
             await store.Save(request.Id, saved, Onboarding.Moved(current, request.Answer, saved), token);
             return Onboarding.SetupView(saved, data);
         }
-        var changed = Onboarding.Edit(current, request.Answer, data);
+        var changed = Onboarding.Edit(current, request.Answer, data) with { Undo = null };
         var now = clock.GetUtcNow();
         if (current.Today?.Active(now) != true)
         {

@@ -17,9 +17,9 @@ The signup box is designed in [Subscribe to collection updates](../subscribe-to-
 
 ### Two answers for one address
 
-A request for `/c/{slug}` reaches the API before the Angular app's fallback. `CollectionShell` answers it with the app's `index.html`, so link previews and search engines read the collection's own tags without running any script. The family app then reads `GET /api/collections/{slug}` and draws the page.
+A request for `/c/{slug}` reaches the API before the Angular app's fallback, as `/e/{slug}` does for an event's page. `CollectionShell` answers it with the app's `index.html`, so link previews and search engines read the collection's own tags without running any script. The family app then reads `GET /api/collections/{slug}` and draws the page.
 
-`CollectionShell` reads `index.html` from the web root once at start-up and finds the site's link-preview tags in its head. For each request it writes the collection's own tags in their place. Every value is attribute-encoded, because the team's text is shown as text and never as HTML (L2-341 criterion 3). For a published collection the head holds (L2-334 criterion 4):
+`CollectionShell` writes a collection's tags into the same document an event's page gets. `EventDocument` already reads `index.html` from the web root once, swaps the site's link-preview tags in its head for an event's own and leaves everything else as the build wrote it (L2-299). That shell and the swap move into `AppShell`, which `EventDocument` and `CollectionShell` share, so both pages write their tags the same way. Every value is attribute-encoded, because the team's text is shown as text and never as HTML (L2-341 criterion 3). For a published collection the head holds (L2-334 criterion 4):
 
 - `<title>{name} · Oggio</title>` and a description that is the tagline
 - `og:title`, `og:description`, `og:url`, `og:type` `website`, `og:image` and `og:image:alt`
@@ -32,7 +32,7 @@ A request for `/c/{slug}` reaches the API before the Angular app's fallback. `Co
 |---|---|
 | A published collection | 200, the shell with its tags, an `ETag` and `Cache-Control: public, max-age=60` |
 | An old slug | 301 to `/c/{current}` with the query string kept, and `Cache-Control: public, max-age=60` |
-| A draft, a collection before its time, an unpublished or deleted collection, or an unknown slug | 404, the shell with its usual tags, `X-Robots-Tag: noindex` and `Cache-Control: no-cache` |
+| A draft, a collection before its time, an unpublished or deleted collection, or an unknown slug | 404, the shell with `<meta name="robots" content="noindex">`, as an unknown event's page has, and `Cache-Control: no-cache`, so a collection published a moment later shows at once |
 
 A 301 is cached for 60 seconds only, so a collection that returns to a slug it had before never leaves a browser in a loop (L2-333 criterion 3). The admin host serves only Oggio Admin, so neither `/c/{slug}` nor `/api/collections` answers there.
 
@@ -53,11 +53,11 @@ A 301 is cached for 60 seconds only, so a collection that returns to a slug it h
   - **signup**: heading, text, the collection's name and how often it sends
 - `Share`: the 1200 × 630 crop, the tagline and the count for the share sheet
 
-`Count` is the number of the collection's own events that qualify now (L2-332 criterion 9). A card holds the event's picture and its alt text, title, start, venue, price and ages, and the address of its page. Prices read "Free", "$10" or "Check price", and ages "All ages", "Ages 6+" or "Ages 4–10".
+`Count` is the number of the collection's own events that qualify now (L2-332 criterion 9). A card holds the event's picture and its alt text, title, start, venue, price and ages, the address of its page and the organiser's listing when there is one. Prices read "Free", "$10" or "Check price", and ages "All ages", "Ages 6+" or "Ages 4–10".
 
 The view uses public event facts only: no drive time, no household check and no personalisation (L2-332 criterion 10). A section with nothing to show is left out: an empty carousel, a featured event that has ended, a carousel of a collection that is not published, or a signup while email updates are off or cannot go out (L2-329 criterion 9).
 
-Each card and "See the event" link to the event's own page, `https://oggio.ca/e/{event slug}`, the address issue 536 proposes (L2-332 criterion 7). The collection page should not ship before that page exists, because every card leads there.
+Each card and "See the event" link to the event's own page, `https://oggio.ca/e/{slug}`, which `EventAddress.Slug` builds from the title, venue and ID (L2-293). A card is one link, and the organiser's listing has its own link beside it, as on every card (L2-300, L2-332 criterion 7).
 
 ### The page in the family app
 
@@ -93,15 +93,15 @@ The answer keeps the API's `Cache-Control: no-store`, and the admin host already
 
 ### Sharing
 
-"Share" opens `og-share-sheet`, "Share this collection", as on the event page of issue 536 (L2-334 criteria 1 to 3). It holds a preview card (the 1200 × 630 crop at 1.91:1, "oggio.ca", the name and "{tagline} · {n} events"), "Link" with the address and "Copy", then "WhatsApp", "Email" and "More".
+"Share" opens `og-share-sheet`, the `ShareSheet` component the event page uses (L2-297), with the heading "Share this collection" (L2-334 criteria 1 to 3). The page passes its address as `url`, the name as `title`, "{tagline} · {n} events" as `line`, "{name} — {tagline}" as `text` and the 1200 × 630 crop as `photo`. It passes no `emailHref`, so "Email" is always a `mailto:` link. The rest is the sheet's own:
 
-- **Copy** writes the address to the clipboard. The button reads "Copied", the sheet closes after half a second and "Link copied" is announced. When the clipboard refuses, the field's text is selected so it can be copied by hand.
-- **WhatsApp** opens `https://wa.me/?text=` and **Email** opens `mailto:?subject=`, each with "{name} — {tagline}" and the address.
-- **More** calls `navigator.share` where it exists and copies the link otherwise. Oggio sends nothing.
+- **Copy** puts the full `https` address on the clipboard. The button reads "Copied" and the sheet closes, and the page shows the "Link copied" toast once, as the event page does. When the clipboard is blocked, the sheet stays open, the link is selected and "Press Ctrl+C or ⌘C to copy" shows under it.
+- **WhatsApp** opens `https://wa.me/?text=` in a new tab, and **Email** opens `mailto:` with the name as its subject. Both carry the text and the address.
+- **More** calls `navigator.share` and shows only on a device that has it. Oggio sends nothing.
 
 ### The sitemap
 
-`GET /sitemap.xml` lists the address of every published collection with `lastmod`, the date of its last publish. A collection that is not available is absent (L2-334 criterion 5). The answer carries `Cache-Control: public, max-age=300`. Other public pages may join the sitemap later.
+`GET /sitemap.xml` is the sitemap `EventLinksController` already serves for event pages (L2-299). `EventDocument.Sitemap` gains every published collection, with `lastmod` the date of its last publish, ahead of the events so that the limit of 50,000 addresses never drops one. A collection that is not available is absent (L2-334 criterion 5). The sitemap keeps its `Cache-Control: public, max-age=3600`, so a collection joins it within an hour of being published.
 
 ### Speed
 
@@ -116,18 +116,18 @@ The answer keeps the API's `Cache-Control: no-store`, and the admin host already
 | `GET /c/{slug}` | The app's shell with the collection's tags, a redirect or a 404 |
 | `GET /api/collections/{slug}` | The collection view, cacheable for 60 seconds |
 | `GET api/admin/collections/{id}/page` | The saved draft as a view, for the team's preview |
-| `GET /sitemap.xml` | Every published collection |
+| `GET /sitemap.xml` | Every published collection, then every upcoming event |
 
-**Proposed design elements** — `CollectionShell`, `CollectionsController`, `CollectionPages`, `CollectionView`, `SitemapController`, `CollectionRoute`, `knowHousehold`, `CollectionClient`, `CollectionPreview` and, in `@oggio/components`, `og-collection-page`, `og-collection-hero`, `og-collection-carousel`, `og-featured-pick` and `og-share-sheet`.
+**Proposed design elements** — `CollectionShell`, `AppShell`, `CollectionsController`, `CollectionPages`, `CollectionView`, `CollectionRoute`, `knowHousehold`, `CollectionClient`, `CollectionPreview` and, in `@oggio/components`, `og-collection-page`, `og-collection-hero`, `og-collection-carousel` and `og-featured-pick`. `og-share-sheet`, `EventDocument`, `EventLinksController` and `EventAddress` already exist for the event page.
 
 | Mock | States |
 |---|---|
 | Collection | [a visitor](../../../mocks/pages/collection/default.html) · [a family](../../../mocks/pages/collection/member.html) · [emails off](../../../mocks/pages/collection/emails-off.html) · [not available](../../../mocks/pages/collection/unavailable.html) · [not available to a family](../../../mocks/pages/collection/unavailable-member.html) · [preview](../../../mocks/pages/collection/preview.html) · [loading](../../../mocks/pages/collection/loading.html) · [nothing coming up](../../../mocks/pages/collection/empty.html) · [failed](../../../mocks/pages/collection/error.html) |
-| Share this collection | [default](../../../mocks/dialogs/collection-share/default.html) · [copied](../../../mocks/dialogs/collection-share/copied.html) |
+| Share this collection | [default](../../../mocks/dialogs/collection-share/default.html) · [copied](../../../mocks/dialogs/collection-share/copied.html) · [clipboard blocked](../../../mocks/dialogs/collection-share/blocked.html) |
 
 **Design system** — [Collection page](../../../design-system/components/collection-page.html) · [Collection hero](../../../design-system/components/collection-hero.html) · [Collection carousel](../../../design-system/components/collection-carousel.html) · [Featured pick](../../../design-system/components/featured-pick.html) · [Share sheet](../../../design-system/components/share-sheet.html)
 
-**Implementation references** — [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [AdminHost.cs](../../../../backend/src/Oggio.Api/AdminHost.cs) · [index.html](../../../../frontend/projects/oggio/src/index.html) · [app.routes.ts](../../../../frontend/projects/oggio/src/app/app.routes.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [Measure API response times](../../performance/measure-api-response-times/README.md) · [Measure mobile web vitals](../../performance/measure-mobile-web-vitals/README.md)
+**Implementation references** — [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [AdminHost.cs](../../../../backend/src/Oggio.Api/AdminHost.cs) · [EventDocument.cs](../../../../backend/src/Oggio.Api/EventDocument.cs) · [EventLinksController.cs](../../../../backend/src/Oggio.Api/Controllers/EventLinksController.cs) · [EventAddress.cs](../../../../backend/src/Oggio.Domain/EventAddress.cs) · [share-sheet.ts](../../../../frontend/projects/components/src/lib/share-sheet/share-sheet.ts) · [event.html](../../../../frontend/projects/oggio/src/app/event/event.html) · [index.html](../../../../frontend/projects/oggio/src/index.html) · [app.routes.ts](../../../../frontend/projects/oggio/src/app/app.routes.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [Measure API response times](../../performance/measure-api-response-times/README.md) · [Measure mobile web vitals](../../performance/measure-mobile-web-vitals/README.md)
 
 ## Requirements
 
@@ -150,7 +150,7 @@ Mocks: [a visitor](../../../mocks/pages/collection/default.html), [a family that
 4. Given the introduction, when it renders, then "Share" and "Get updates" follow it. "Get updates" shows only while the page has a signup box (L2-335). It scrolls the box into view and moves focus to its email field.
 5. Given the sections, when they render, then they follow the team's order (L2-329). A carousel shows its title, its count and cards with the picture, "{Sat 13 Jun} · {11:30 AM}", the title and "{venue} · {price} · {ages}".
 6. Given a featured event, when it renders, then it shows the picture, "Our pick", the title, "Why we picked it", "{Sat 13 Jun} · {3:30 PM}", the venue and "See the event".
-7. Given a card or "See the event", when it is activated, then it opens that event's page on oggio.ca, from issue 536.
+7. Given a card, when it renders, then it is one link to that event's page (L2-293) in the same tab, and the organiser's listing has its own link beside it when there is one, as on every card (L2-300). "See the event" opens the same page.
 8. Given the footer, when it renders, then it shows `oggio.ca/c/{slug}` and "Chosen by the Oggio team. Updated {13 June}." The date is the last publish, in Toronto time.
 9. Given "{n} events", when it is counted, then it is the number of the collection's own events that qualify now (L2-328 criterion 5). Prices read "Free", "$10" or "Check price", and ages "All ages", "Ages 6+" or "Ages 4–10".
 10. Given the page, when it is built, then it uses public event facts only: no drive time, no household check and no personalisation. It is the same for everyone who opens it.
@@ -176,12 +176,12 @@ Mocks: [not available](../../../mocks/pages/collection/unavailable.html), [not a
 <details>
 <summary>L2-334: Share and link previews · Planned</summary>
 
-Mocks: [Share this collection](../../../mocks/dialogs/collection-share/default.html), [copied](../../../mocks/dialogs/collection-share/copied.html).
+Mocks: [Share this collection](../../../mocks/dialogs/collection-share/default.html), [copied](../../../mocks/dialogs/collection-share/copied.html), [clipboard blocked](../../../mocks/dialogs/collection-share/blocked.html).
 
 **Acceptance Criteria:**
-1. Given "Share", when it is activated, then "Share this collection" opens. It holds a preview card (the hero at 1.91:1, "oggio.ca", the name, "{tagline} · {n} events"), "Link" with the address and "Copy", and "WhatsApp", "Email" and "More", as on the event page of issue 536.
-2. Given "Copy", when it is activated, then the address is copied, the button reads "Copied", the sheet closes after half a second, and "Link copied" is announced. Given the clipboard refuses, then the field's text is selected so it can be copied by hand.
-3. Given "WhatsApp" or "Email", when it is activated, then it opens `https://wa.me/?text=` or `mailto:?subject=` with "{name} — {tagline}" and the address. Given "More", then the device's share sheet opens where there is one, and otherwise the link is copied. Oggio sends nothing.
+1. Given "Share" is activated, when the sheet opens, then it is the event page's share sheet (L2-297) named "Share this collection". Its preview card shows the hero at 1.91:1, "oggio.ca", the name and "{tagline} · {n} events". "Link" holds the collection's address without `https://`, beside "Copy", with "Anyone with the link can see this page. They don’t need an account." below it.
+2. Given "Copy" is activated, when the browser allows it, then the full `https` address is on the clipboard, the button reads "Copied", the sheet closes and a "Link copied" toast is announced once. Given the clipboard is blocked, then the sheet stays open, the link is selected and "Press Ctrl+C or ⌘C to copy" shows under it.
+3. Given the sheet, when it renders, then "WhatsApp" opens `https://wa.me/?text=` with "{name} — {tagline}" and the address, in a new tab, and "Email" is a `mailto:` link with the name as its subject and the same text and address as its body. Given a device with its own share menu, "More" opens it with the name, text and address; without one, "More" is left out. Oggio sends nothing.
 4. Given the HTML the server sends for a published collection, when it is read, then it holds `<title>{name} · Oggio</title>`, a description that is the tagline, `og:title`, `og:description`, `og:image` (the 1200 × 630 crop, an absolute `https` address on oggio.ca), `og:image:alt`, `og:url`, `og:type` `website`, `twitter:card` `summary_large_image` and a canonical link to the current slug.
 5. Given `sitemap.xml`, when it is built, then it lists every published collection with the date it was last published. A collection that is not available is absent and answers with `noindex`.
 
@@ -215,7 +215,7 @@ The API answers the page's address itself, so tags are in the HTML before any sc
 
 ### Components
 
-`og-collection-page` draws both the public page and the team's preview from one view.
+`og-collection-page` draws both the public page and the team's preview from one view. The share sheet and the shell's tag swap are the event page's own.
 
 ![Components](diagrams/c4-component.png)
 
@@ -245,6 +245,6 @@ The preview runs on the admin host with the admin's session and is never cached.
 
 ### Behaviour — Share a collection
 
-Sharing happens on the device. Oggio sends nothing.
+Sharing uses the event page's sheet and happens on the device. Oggio sends nothing.
 
 ![Behaviour — Share a collection](diagrams/sequence-share-a-collection.png)

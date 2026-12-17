@@ -1,0 +1,26 @@
+.fact-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+.fact-list__row {
+  position: relative;
+  min-height: var(--space-6);
+  padding-inline-start: var(--space-8);
+}
+.fact-list dt {
+  position: absolute;
+  inset-inline-start: 0;
+  top: var(--space-0-5);
+  color: var(--color-fg-muted);
+}
+.fact-list dd {
+  margin: 0;
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+.fact-list__note {
+  display: block;
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+}

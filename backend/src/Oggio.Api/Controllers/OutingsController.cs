@@ -21,6 +21,11 @@ public sealed class OutingsController(IMediator bus, IMemoryCache known, IScores
         return Ok((await Scored([today], token))[0]);
     }
 
+    /// <summary>L2-317: films that open in the next year, for this household's ages.</summary>
+    [HttpGet("films")]
+    public async Task<ActionResult<ComingFilms>> Films(CancellationToken token) =>
+        Ok(await bus.Send(new GetComingFilms(HttpContext.Require()), token));
+
     // Days stays a string so a malformed count falls back to the default range instead of failing binding.
     [HttpGet("forecast")]
     public async Task<ActionResult<OutingDay[]>> Forecast([FromQuery] string? days, CancellationToken token) =>

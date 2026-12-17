@@ -10,25 +10,26 @@ actor "Visitor or family" as v
 box "Frontend — Family web app" #E0F2FE
   participant "og-collection-page" as p
   participant "og-share-sheet" as s
+  participant "og-toast" as t
   participant "Browser" as b
 end box
 v -> p : Share
-p -> s : Open "Share this collection" (L2-334 criterion 1)
+p -> s : Open with heading "Share this collection", url, title, line, text and photo (L2-334 criterion 1)
 alt Copy
-  s -> b : navigator.clipboard.writeText(address)
+  s -> b : navigator.clipboard.writeText(https address)
   alt written
-    s --> v : "Copied", closes after half a second, "Link copied" announced (L2-334 criterion 2)
-  else refused
-    s --> v : The field's text is selected
+    s --> v : "Copied", then the sheet closes
+    s -> p : copied
+    p -> t : Open "Link copied", announced once (L2-334 criterion 2)
+  else blocked
+    s --> v : The sheet stays open, the link is selected, "Press Ctrl+C or ⌘C to copy"
   end
-else WhatsApp or Email
-  s -> b : Open wa.me/?text= or mailto:?subject= with "{name} — {tagline}" and the address (L2-334 criterion 3)
-else More
-  alt the device can share
-    s -> b : navigator.share(title, text, url)
-  else
-    s -> b : Copy the link
-  end
+else WhatsApp
+  s -> b : Open wa.me/?text= with "{name} — {tagline}" and the address, in a new tab (L2-334 criterion 3)
+else Email
+  s -> b : Open mailto: with the name as subject, the text and the address
+else More, on a device with its own share menu
+  s -> b : navigator.share(title, text, url)
 end
-note over v, b : Oggio sends nothing
+note over v, b : Oggio sends nothing. Without navigator.share, More is left out.
 @enduml

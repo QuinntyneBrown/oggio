@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-185, L2-188, L2-191
+// Traces to: L2-185, L2-188, L2-191, L2-309
 // Description: Push subscriptions belong to the signed-in account alone, and a push is encrypted for the one browser and holds nothing about the family.
 using System.Buffers.Text;
 using System.Net;
@@ -334,6 +334,23 @@ public class PushTests
     {
         family.Site.Clock.Set(MorningEmailTests.At(18, hour, 0));
         await job.Run(default);
+    }
+
+    [Fact]
+    public async Task ExcludedOutingsReachNeitherMorningMailNorPush()
+    {
+        var (family, service, job) = await Subscribed(new Device());
+        await using var _ = family;
+        await family.Listings("Family swim");
+        (await family.Browser.PutAsJsonAsync("/api/personalisation", new { level = new { swimming = "never" } }))
+            .EnsureSuccessStatusCode();
+        await family.RunAt(MorningEmailTests.At(18, 7, 0));
+        await RunAt(family, job, 8);
+        Assert.Empty(family.Outbox.Sent);
+        Assert.Empty(service.Received);
+        (await family.Browser.DeleteAsync("/api/personalisation")).EnsureSuccessStatusCode();
+        await RunAt(family, job, 9);
+        Assert.Single(service.Received);
     }
 
     [Fact]

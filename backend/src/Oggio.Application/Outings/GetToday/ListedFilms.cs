@@ -15,7 +15,8 @@ public static class ListedFilms
         var catalogue = await listings.Films(token);
         var films = catalogue == null ? ReviewedFilms.Openings
             : catalogue.Settings.Enabled && Verification.Fresh(catalogue.CheckedAt, now) ? catalogue.Releases : [];
-        if (Array.Find(films, x => x.Id == id) is not { } film) return null;
+        // A film without a Canadian rating cannot be shared yet.
+        if (Array.Find(films, x => x.Id == id && Film.Rank(x.Certificate) >= 0) is not { } film) return null;
         // A release has a date and no time. It counts in the last of Canada's zones.
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, TimeZoneInfo.FindSystemTimeZoneById("America/Vancouver")).DateTime);
         return (film, today.DayNumber - film.Release.DayNumber >= Days);

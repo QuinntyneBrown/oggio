@@ -1,0 +1,58 @@
+@if (about().length) {
+  <section class="event-section" aria-labelledby="event-about">
+    <h2 id="event-about">About</h2>
+    @for (paragraph of about(); track $index) {
+      <p>{{ paragraph }}</p>
+    }
+  </section>
+}
+@if (good().length) {
+  <section class="event-section" aria-labelledby="event-good">
+    <h2 id="event-good">Good to know</h2>
+    <ul class="event-good">
+      @for (point of good(); track $index) {
+        <li>
+          <span class="event-good__icon"><og-icon name="check" /></span><span>{{ point }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+}
+@if (ways().length) {
+  <section class="event-section" aria-labelledby="event-ways">
+    <div class="event-section__head">
+      <h2 id="event-ways">Getting there</h2>
+      @if (maps()) {
+        <span class="event-section__link"
+          ><og-link [external]="true" [href]="maps()">Open in Maps</og-link></span
+        >
+      }
+    </div>
+    <ul class="event-ways">
+      @for (way of ways(); track way.key) {
+        <li>
+          <span class="event-ways__icon"><og-icon [name]="way.icon" /></span>
+          <span
+            ><span class="visually-hidden">{{ way.label }}: </span>
+            @if (way.minutes) {
+              <b>{{ way.minutes }}</b>
+            }
+            {{ way.text }}</span
+          >
+        </li>
+      }
+    </ul>
+  </section>
+}
+@if (dates().length) {
+  <section class="event-section" aria-labelledby="event-dates">
+    <h2 id="event-dates">Other dates</h2>
+    <ul class="event-dates">
+      @for (date of dates(); track date.href) {
+        <li>
+          <a [ogDestination]="date.href">{{ date.label }}</a>
+        </li>
+      }
+    </ul>
+  </section>
+}

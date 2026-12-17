@@ -43,7 +43,7 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
     private sealed record Activity(string Title, string Venue, string Url, decimal? Price, string? Category, string[] Interests,
         string? Audience, string? Provider, int MinAge, int MaxAge, DateTimeOffset CheckedAt, string? Check, JsonElement[][] Times);
 
-    private sealed class Reads : DbCommandInterceptor
+    internal sealed class Reads : DbCommandInterceptor
     {
         public int Count;
         public bool Fail { get; set; }
@@ -362,7 +362,7 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ASessionWithAScoreCarriesItAndAShortIdThatOpensTheBreakdown()
+    public async Task EverySessionCarriesAShortIdAndAScoreThatItOpensWhenItHasOne()
     {
         var scored = Event("Dinosaur dig", Now.AddDays(1));
         await Save(Library, Now, scored, scored with { Start = scored.Start.AddDays(1), End = scored.End.AddDays(1) });
@@ -377,7 +377,9 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
         clock.Advance(TimeSpan.FromMinutes(5));
         var times = Assert.Single((await Find()).Events).Times;
         Assert.Equal((id[..16], 88), (times[0][2].GetString(), times[0][3].GetInt32()));
-        Assert.Equal(2, times[1].Length);
+        // Any event can be shared (L2-285), so one without a score still names itself.
+        var next = scored with { Start = scored.Start.AddDays(1), End = scored.End.AddDays(1) };
+        Assert.Equal((3, Verification.EventId(next)[..16]), (times[1].Length, times[1][2].GetString()));
 
         var whole = await visitor.GetStringAsync("/api/scores/" + id);
         Assert.Contains("\"number\":88", whole);

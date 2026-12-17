@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**17 December 2026 · 278 of 322 requirements implemented (86%).** The [L2 register](specs/L2.md) lists **0 gaps** and **18 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports) and [collections](#collections). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**17 December 2026 · 289 of 335 requirements implemented (86%).** The [L2 register](specs/L2.md) lists **0 gaps** and **20 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports) and [collections](#collections). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -21,9 +21,10 @@
 | [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 5/5 | 0 | 0 | 0 |
 | [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 12/12 | 0 | 0 | 0 |
 | [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 2/12 | 3 | 0 | 0 |
-| [Canadian films](#canadian-films) | `L2-277–L2-280` | 4/4 | 0 | 0 | 0 |
+| [Canadian films](#canadian-films) | `L2-277–L2-280`, `L2-317` | 5/5 | 0 | 0 | 0 |
 | [Find events](#find-events) | `L2-281–L2-284` | 4/4 | 0 | 0 | 0 |
-| [Share an event](#share-an-event) | `L2-285–L2-292` | 6/8 | 2 | 0 | 0 |
+| [Share an event](#share-an-event) | `L2-285–L2-292` | 7/8 | 1 | 0 | 0 |
+| [Event pages](#event-pages) | `L2-293–L2-304` | 9/12 | 3 | 0 | 0 |
 | [Personalisation](#personalisation) | `L2-305–L2-316` | 12/12 | 0 | 0 | 0 |
 | [Collections](#collections) | `L2-325–L2-343` | 0/19 | 0 | 0 | 0 |
 
@@ -32,7 +33,8 @@ The counts and percentages come from the register. `./ci` fails when they differ
 ### What still needs to change
 
 - **Share.** Email [an event](#share-an-event) to family and friends.
-- **Collections.** Build [themed collections](#collections) with their own page, link and email list, and let them fill carousels on Today. The page waits for the event page of [#536](https://github.com/QuinntyneBrown/oggio/issues/536), which its cards open.
+- **Event pages.** Give [every event its own page](#event-pages) with a link to share.
+- **Collections.** Build [themed collections](#collections) with their own page, link and email list, and let them fill carousels on Today. Each card on a collection page opens [the event’s own page](#event-pages).
 - **Today.** Extend [Today’s responsive navigation](#swipeable-picks-top-navigation-and-todays-plans) to the other family pages. Add one-off plans, then account for their time when choosing picks and filling [carousels](#today-carousels).
 - **Scores and personalisation.** The [Oggio score](#oggio-score) now shows on family screens and has admin review tools. Families can save picks and record sitter dates. The [personal rows](#saved-event-sitter-and-weekend-carousels) still need to use those records. The weekend row can work independently.
 - **Accounts.** [Optional Google sign-in](#family-accounts-with-google) opens [My Account](#my-account-and-the-avatar). Add [messages](#email-and-notifications), [devices](#devices-and-remote-sign-out) and [data controls](#data-export-and-account-deletion).
@@ -70,19 +72,34 @@ The [discovery checks](test-plans/discovery.md) use simulated models. Search qua
 
 ## Share an event
 
-**6 of 8 implemented (75%).** A signed-in family can email an event to people at home and to anyone else it adds. Each person gets their own email and needs no account. [Detailed design](detailed-designs/share/share-an-event/README.md) · [#532](https://github.com/QuinntyneBrown/oggio/issues/532)
+**7 of 8 implemented (88%).** A signed-in family can email an event to people at home and to anyone else it adds. Each person gets their own email and needs no account. [Detailed design](detailed-designs/share/share-an-event/README.md) · [#532](https://github.com/QuinntyneBrown/oggio/issues/532)
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
-| [Start from an event](mocks/pages/today/default.html) | Press **Share** on Today, a film, a carousel card, Ahead or Explore. If you are signed out, sign in and come back to the same event. | `L2-285` | 0% |
+| [Start from an event](mocks/pages/today/default.html) | Press **Share** on Today, a film, a carousel card, Ahead or Explore. If you are signed out, sign in and come back to the same event. | `L2-285` | 100% |
 | [Share with your family](mocks/pages/share/default.html) | Add an email for anyone at home, if you like. It is saved for next time. Tick who should get this one. | `L2-286` | 100% |
 | [Share with other people](mocks/pages/share/adding.html) | Add a grandparent or friend. Save them for next time or use the address once. | `L2-287` | 100% |
 | [Send it](mocks/pages/share/sent.html) | Add a note and press **Share with 2 people**. Read who it went to. If it fails, your choices are still there. | `L2-288`, `L2-292` | 100% |
-| [Get the email](mocks/notifications/share-email/default.html) | See who sent it, their note, and when and where the event is. Open its listing, or oggio.ca. An event [without a listing](mocks/notifications/share-email/no-link.html) links only to oggio.ca. | `L2-289` | 100% |
+| [Get the email](mocks/notifications/share-email/default.html) | See who sent it, their note, and when and where the event is. Open [its page on Oggio](#event-pages), or oggio.ca. A [film](mocks/notifications/share-email/no-link.html) links only to oggio.ca. | `L2-289` | 100% |
 | [Stop the emails](mocks/pages/unsubscribe/share.html) | Stop emails from one family or from everyone on Oggio, without an account. | `L2-290` | 100% |
 | [Trust it with addresses](detailed-designs/share/share-an-event/README.md#stopping) | Contacts stay private to the account, come with **Download my data** and go when the account is deleted. Limits stop floods of email. | `L2-291` | 0% |
 
 Sharing stays hidden until the owner chooses a mail provider and sets Oggio’s mailing address.
+
+## Event pages
+
+**9 of 12 implemented (75%).** Every event has a page at `oggio.ca/e/…` that anyone can open, with no account. Cards link to it, and to the organiser's listing when there is one. The page leaves out whatever Oggio does not hold. [Detailed design](detailed-designs/events/open-an-event-page/README.md) · [Admin design](detailed-designs/admin/edit-event-details/README.md) · [#536](https://github.com/QuinntyneBrown/oggio/issues/536)
+
+| Journey | What you will be able to do | Requirements | Completion |
+|---|---|---|---:|
+| [Open an event](mocks/pages/event/default.html) | Press an event's title on Today, a carousel, Ahead or Explore. See photos, when, where, the price, the score and when it was last checked. An event with [nothing added](mocks/pages/event/bare.html) shows only what Oggio holds. | `L2-293`, `L2-294`, `L2-300`, `L2-302` | 75% |
+| [Decide and go](mocks/pages/event/phone.html) | Book or read more on the organiser's site, add the event to your calendar, or get directions. On a phone the main button stays at the bottom. | `L2-295` | 100% |
+| [Send the link](mocks/dialogs/event-share/default.html) | Press **Share**. Copy the link, or send it by WhatsApp, email or your phone's own menu. The link shows the event's photo and title where you paste it. | `L2-297`, `L2-299` | 100% |
+| [Open a link someone sent](mocks/pages/event/shared.html) | Read the page with no account. As a [household](mocks/pages/event/member.html), also see why it fits your family and how long it takes to get there. | `L2-296`, `L2-301` | 50% |
+| [Find out it has changed](mocks/pages/event/sold-out.html) | See at once that an event is sold out, [cancelled](mocks/pages/event/cancelled.html) or [finished](mocks/pages/event/past.html), and when it next runs. A finished event keeps its page for a month. | `L2-298` | 100% |
+| [Add details in Oggio Admin](mocks/pages/admin-event-details/default.html) | Open **Details** on an event. Add a summary, a description, things to know, notes on getting there, or mark it sold out or cancelled. Every field is optional. | `L2-303`, `L2-304` | 50% |
+
+A card on Explore gets its link after [#519](https://github.com/QuinntyneBrown/oggio/issues/519). "Maya shared this with you" and the Email button's Share page arrive with [sharing by email](#share-an-event).
 
 ## Oggio Admin
 
@@ -480,23 +497,24 @@ The [form layout](design-system/components/form-layout.html), [slider](design-sy
 
 ## Canadian films
 
-**4 of 4 implemented (100%).** [Detailed design](detailed-designs/discovery/recommend-theatrical-openings/README.md) · [Film row](design-system/patterns/browsing.html) · [Operator guide](admin-sources.md#canadian-films)
+**5 of 5 implemented (100%).** [Detailed design](detailed-designs/discovery/recommend-theatrical-openings/README.md) · [Film row](design-system/patterns/browsing.html) · [Operator guide](admin-sources.md#canadian-films)
 
 | Journey | Expected result | Requirements | Implemented |
 |---|---|---|---:|
 | [Connect a source](mocks/pages/admin-film-feed/no-key.html) | The owner connects TMDB from Sources or Add source, reviews the next 30 days, chooses a certificate and saves the release window. | `L2-277`, `L2-280` | 100% |
 | [Find a film](mocks/pages/today/films.html) | Luca chooses Films. Before TMDB connects, Oggio selections link to Alberta ratings. A PG opening appears even without a nearby listing. A 14A film stays hidden while either child is under 14. | `L2-278` | 100% |
 | [Choose a cinema](mocks/pages/film/default.html) | The family reads the running time and rating, then checks a cinema or follows an optional external search. Returning to Today leaves plans unchanged. | `L2-279` | 100% |
+| [See what’s coming](mocks/pages/films/default.html) | In December, Luca opens “See what’s coming to theatres” from Today and finds next summer’s films by month. Films without a Canadian rating say “Not yet rated”. | `L2-317` | 100% |
 
 ## Personalisation
 
 **12 of 12 implemented (100%).** [Detailed design](detailed-designs/recommendations/personalise-suggestions/README.md) · [Level picker](design-system/components/level-picker.html) · [Not interested](design-system/components/not-interested.html) · [Checks](../frontend/e2e/specs/personalisation.spec.ts)
 
-A household chooses what Oggio suggests from Household → Personalisation, and can say "Not interested" to an event on Today, in any carousel or on Ahead, and to a film on its own page. Every suggestion follows these choices; the home page's featured pick stays the same for every family.
+A household opens Personalisation from Household or My Account. The preview updates after each save and explains exclusions. The family can hide a suggestion in the preview, on Today or Ahead, in a carousel or on a film’s page. Signed-in families can also hide the event they opened and any nearby suggestions. The home page’s featured pick stays the same for every family.
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
-| [Choose what you’re into](mocks/pages/personalisation/default.html) | Open Personalisation from Household. Love, Like or Never each activity, or switch to [only the activities you choose](mocks/pages/personalisation/films-only.html) and see nothing but films. Each change saves at once, and a [failed save](mocks/pages/personalisation/failed.html) can be tried again. | `L2-305`, `L2-306`, `L2-316` | 100% |
+| [Choose what you’re into](mocks/pages/personalisation/default.html) | Open Personalisation from Household. Love, Like or Never each activity, or switch to [only the activities you choose](mocks/pages/personalisation/films-only.html) and see nothing but films. The preview lists today’s suggestions and groups exclusions by reason. Each change saves at once, and a [failed save](mocks/pages/personalisation/failed.html) can be tried again. | `L2-305`, `L2-306`, `L2-316` | 100% |
 | [Set your limits](mocks/pages/personalisation/default.html) | Set how far you’ll travel (shared with Household), a price per child, times of day and indoors or out, and how adventurous suggestions should be. | `L2-307`, `L2-308` | 100% |
 | [See only what fits](mocks/pages/today/default.html) | Today’s picks, every carousel, Ahead and the morning email leave out what you excluded and lead with what you love. When that leaves nothing, Today [says so](mocks/pages/today/personalised.html) and links to Personalisation. The [featured pick](mocks/pages/welcome/default.html) is unchanged. | `L2-309`, `L2-310` | 100% |
 | [Say "Not interested"](mocks/dialogs/not-interested/default.html) | Press ⋯ on a card, or Not interested on a pick, choose why, and hide it. The reason teaches Oggio: no more of an activity, a shorter trip, a lower price or a muted organiser. [Undo](mocks/notifications/not-interested-toast/success.html) from the toast. Hide a film, or every film, from [its page](mocks/pages/film/default.html). | `L2-311`, `L2-312` | 100% |
@@ -531,6 +549,6 @@ A household chooses what Oggio suggests from Household → Personalisation, and 
 ### What supports the collection journeys
 
 - Collections are built in thin slices behind `Collections:Enabled`, in the order the [Manage collections](detailed-designs/collections/manage-collections/README.md) design gives.
-- The design system documents 15 components for them, from the [collection editor](design-system/components/collection-editor.html) and [collection source](design-system/components/source-panel.html) in Oggio Admin to the [collection page](design-system/components/collection-page.html), [signup box](design-system/components/signup-box.html) and [collection email](design-system/components/collection-email.html).
-- Every card on the page opens the event’s own page from [#536](https://github.com/QuinntyneBrown/oggio/issues/536), so the page ships after it.
+- The design system documents 14 components for them, from the [collection editor](design-system/components/collection-editor.html) and [collection source](design-system/components/source-panel.html) in Oggio Admin to the [collection page](design-system/components/collection-page.html), [signup box](design-system/components/signup-box.html) and [collection email](design-system/components/collection-email.html). Share reuses the event page’s [share sheet](design-system/components/share-sheet.html).
+- Every card on the page opens [the event’s own page](#event-pages), with the organiser’s listing beside it.
 - Emails need the same mail provider, sender and postal address as [sharing](#share-an-event). Ending subscriptions after a bounce or complaint waits for the provider hook that [`L2-194`](specs/L2.md#l2-194-sending-safeguards) also needs.

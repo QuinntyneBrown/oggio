@@ -10,7 +10,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1-5);
-  min-block-size: var(--target-min);
+  min-block-size: var(--target-comfortable);
   color: var(--color-fg-muted);
   font-weight: var(--font-weight-semibold);
   text-decoration: none;
@@ -32,7 +32,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1-5);
-  min-block-size: var(--target-min);
+  min-block-size: var(--target-comfortable);
   margin: 0;
   color: var(--color-fg-accent);
   font-size: var(--font-size-sm);
@@ -152,7 +152,7 @@ h2 {
   background: var(--color-bg-subtle);
 }
 .level {
-  min-block-size: var(--target-min);
+  min-block-size: var(--target-comfortable);
   border: 0;
   border-radius: var(--radius-full);
   background: transparent;
@@ -233,7 +233,7 @@ h2 {
 input[type='range'] {
   inline-size: 100%;
   max-inline-size: 28rem;
-  min-block-size: var(--target-min);
+  min-block-size: var(--target-comfortable);
   accent-color: var(--action);
 }
 .pills {
@@ -246,7 +246,7 @@ input[type='range'] {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1-5);
-  min-block-size: var(--target-min);
+  min-block-size: var(--target-comfortable);
   padding-inline: var(--space-4);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-full);
@@ -313,7 +313,7 @@ input[type='range'] {
   flex: none;
   align-items: center;
   gap: var(--space-1-5);
-  min-block-size: var(--target-min);
+  min-block-size: var(--target-comfortable);
   padding-inline: var(--space-3);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-full);
@@ -331,17 +331,6 @@ input[type='range'] {
 .back:focus-visible {
   outline: 2px solid var(--action);
   outline-offset: 2px;
-}
-.preview {
-  display: none;
-}
-.preview ul {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin: var(--space-4) 0 0;
-  padding: 0;
-  list-style: none;
 }
 .loading {
   display: grid;
@@ -375,18 +364,5 @@ input[type='range'] {
   }
   .activities.only {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .preview {
-    display: block;
-    position: sticky;
-    top: var(--space-6);
-    align-self: start;
-    padding: var(--space-5);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-lg);
-    background: var(--color-bg-surface);
-  }
-  .preview h2 {
-    font-size: var(--font-size-lg);
   }
 }

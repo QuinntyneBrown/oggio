@@ -75,6 +75,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Account avatar](components/account-avatar.html) | Oggio | — | — | pages/account/default, pages/account/with-photo, pages/account/loading |
 | [Account entry](components/account-entry.html) | Oggio | Phone link | Default, Hover, Focus | pages/account/default, pages/today/signed-in, pages/today/default |
 | [Account header](components/account-header.html) | Oggio | — | — | pages/account/default, pages/account/loading |
+| [Action bar](components/action-bar.html) | Oggio | Share | Default, Hover, Focus | pages/event/phone, pages/event/sold-out, pages/event/member |
 | [Add button](components/add-button.html) | Oggio | Add | Default, Hover, Focus, Disabled | core set |
 | [App shell](components/app-shell.html) | Oggio | — | — | pages/today/default, pages/today/signed-in, pages/household/default |
 | [Auth page](components/auth-page.html) | Oggio | — | — | pages/sign-up/default, pages/sign-up/signing-in, pages/sign-in/cancelled |
@@ -86,7 +87,6 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Collection email](components/collection-email.html) | Oggio | — | — | notifications/collection-email/default, notifications/collection-email/generated, notifications/collection-email/confirm |
 | [Collection hero](components/collection-hero.html) | Oggio | — | — | pages/collection/default, pages/collection/loading, pages/collection/member |
 | [Collection page](components/collection-page.html) | Oggio | — | — | pages/collection/default, pages/collection/member, pages/collection/emails-off |
-| [Collection share sheet](components/share-sheet.html) | Oggio | — | — | dialogs/collection-share/default, dialogs/collection-share/copied |
 | [Coming up](components/coming-up.html) | Oggio | Whole week | Default, Hover, Focus | pages/today/default, pages/today/edge |
 | [Confidence meter](components/confidence-meter.html) | Oggio | — | — | pages/ahead/default, pages/today/default, dialogs/how-sure/default |
 | [Danger link](components/danger-link.html) | Oggio | Remove | Default, Hover, Focus, Disabled | core set |
@@ -98,6 +98,8 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Email preview](components/email-preview.html) | Oggio | — | — | notifications/morning-email/default, notifications/sunday-email/default |
 | [Event card](components/event-card.html) | Oggio | Event card | Default, Hover, Focus | pages/today/default, pages/today/edge, pages/today-carousel/default |
 | [Event carousel](components/event-carousel.html) | Oggio | Scroll button, Event card | Default, Hover, Focus, Disabled | pages/today/default, pages/today/no-saved, pages/today/no-weekend |
+| [Event panel](components/event-panel.html) | Oggio | — | — | pages/event/default, pages/event/member, pages/event/bare |
+| [Fact list](components/fact-list.html) | Oggio | — | — | pages/event/default, pages/event/bare, pages/event/edge |
 | [Featured pick](components/featured-pick.html) | Oggio | — | — | pages/collection/default |
 | [Level picker](components/level-picker.html) | Oggio | Level | Default, Hover, Focus | pages/personalisation/default, pages/personalisation/films-only |
 | [Next card](components/next-card.html) | Oggio | Link | Default, Hover, Focus | pages/today/empty |
@@ -107,6 +109,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Option card](components/option-card.html) | Oggio | Option | Default, Hover, Focus, Selected, Disabled | pages/setup-about/default, pages/setup-children/default, pages/setup-children/limit |
 | [Outing list](components/outing-list.html) | Oggio | Card | Default, Hover, Focus | pages/ahead/outings, pages/ahead/outings-scrolled, pages/explore/results |
 | [Person fields](components/person-fields.html) | Oggio | — | — | pages/setup-partner/default, pages/setup-children/default, pages/household-edit/partner |
+| [Photo gallery](components/photo-gallery.html) | Oggio | Thumbnail, Chosen thumbnail | Default, Hover, Focus | pages/event/default, pages/event/one-photo, pages/event/past |
 | [Pick card](components/pick-card.html) | Oggio | — | — | pages/today/default, pages/today/sample, pages/today/edge |
 | [Pick summary](components/pick-summary.html) | Oggio | — | — | pages/today/default, pages/welcome/default |
 | [Pick swiper](components/pick-swiper.html) | Oggio | — | — | pages/today/default, pages/today/second, pages/today/one |
@@ -119,7 +122,9 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Row link](components/row-link.html) | Oggio | Row | Default, Hover, Focus | pages/household/default, pages/household/edge |
 | [Score breakdown](components/score-breakdown.html) | Oggio | — | — | pages/score-concept/default, pages/score-concept/overridden, pages/score-concept/new |
 | [Settings section](components/settings-section.html) | Oggio | — | — | pages/account/default, pages/account/loading |
+| [Share sheet](components/share-sheet.html) | Oggio | Tile | Default, Hover, Focus | dialogs/event-share/default, dialogs/event-share/copied, dialogs/event-share/blocked |
 | [Signup box](components/signup-box.html) | Oggio | — | — | pages/collection/default, pages/collection/signup-sending, pages/collection/signup-sent |
+| [Status banner](components/status-banner.html) | Oggio | — | — | pages/event/sold-out, pages/event/cancelled, pages/event/past |
 | [Status pill](components/status-pill.html) | Oggio | — | — | pages/setup-location/located, pages/welcome/deleted |
 | [Week at a glance](components/week-glance.html) | Oggio | — | — | pages/plans/default, pages/plans/limit |
 | [Welcome screen](components/welcome-screen.html) | Oggio | — | — | pages/welcome/default, pages/welcome/resume, pages/welcome/deleted |
@@ -217,8 +222,8 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 **17 December 2026: Collections.** No token changed value and no page moved.
 
-- Fifteen components added. For Oggio Admin: [More tab](components/more-tab.html), [Collection row](components/collection-row.html), [Collection editor](components/collection-editor.html), [Hero picker](components/hero-picker.html), [Section list](components/section-list.html), [Page preview](components/page-preview.html), [Collection source](components/source-panel.html) and [Email settings](components/email-settings.html). For families: [Collection hero](components/collection-hero.html), [Collection page](components/collection-page.html), [Collection carousel](components/collection-carousel.html), [Featured pick](components/featured-pick.html), [Signup box](components/signup-box.html), [Collection share sheet](components/share-sheet.html) and [Collection email](components/collection-email.html).
-- `assets/admin.css` gained the eight admin sections and `assets/components.css` the seven family sections, each named after its component.
+- Fourteen components added. For Oggio Admin: [More tab](components/more-tab.html), [Collection row](components/collection-row.html), [Collection editor](components/collection-editor.html), [Hero picker](components/hero-picker.html), [Section list](components/section-list.html), [Page preview](components/page-preview.html), [Collection source](components/source-panel.html) and [Email settings](components/email-settings.html). For families: [Collection hero](components/collection-hero.html), [Collection page](components/collection-page.html), [Collection carousel](components/collection-carousel.html), [Featured pick](components/featured-pick.html), [Signup box](components/signup-box.html) and [Collection email](components/collection-email.html). Share on a collection page opens the event page’s [Share sheet](components/share-sheet.html), which now shows a collection’s preview too.
+- `assets/admin.css` gained the eight admin sections and `assets/components.css` the six family sections, each named after its component.
 - Four shared rules changed:
   - The admin bottom navigation has five tabs: Events, Carousels, Collections, Home page and More. Its columns share the width but never get narrower than their label. This replaces the five-item rule added with Sources.
   - `.toast__body` gained `min-width: 0` and `overflow-wrap: anywhere`, so a long message wraps instead of pushing the close button out of a 320px toast.
@@ -234,6 +239,13 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | admin-collection/email | The design showed an open rate. | Not built: Oggio's emails carry no tracking (L2-339). |
 | collection | The design laid the band at 75% ink over the photo. | The band is solid, so the name keeps its contrast on any picture. |
 | collection | The standard focus ring is 1.6:1 on the ink signup box. | Inside the box the ring uses `--color-fg-inverse`. |
+
+**17 December 2026: event pages.** No token changed. Six components added from the [event mocks](../mocks/README.md#event-pages) (L1-034).
+
+- [Photo gallery](components/photo-gallery.html), [Fact list](components/fact-list.html), [Status banner](components/status-banner.html), [Action bar](components/action-bar.html), [Event panel](components/event-panel.html) and [Share sheet](components/share-sheet.html).
+- [Event card](components/event-card.html) is now one link to the event page, with the organiser’s listing and Share beside it. `.event-link` makes a card’s title that link on a pick, an outing and an Explore result.
+- The page layout is the `layout: event page` section of `components.css`. The Admin details page reuses the carousel editor’s form and adds `.adm-fieldset` to `admin.css`.
+- Icons added: ban, bus, message-circle and more-horizontal.
 
 **16 December 2026: remaining product styles.** No token or style changed and no page moved.
 

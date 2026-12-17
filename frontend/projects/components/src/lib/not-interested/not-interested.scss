@@ -5,8 +5,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 36px;
-  block-size: 36px;
+  flex: none;
+  inline-size: var(--target-comfortable);
+  block-size: var(--target-comfortable);
   border: 0;
   border-radius: var(--radius-full);
   background: transparent;
@@ -14,6 +15,8 @@
   cursor: pointer;
 }
 :host(.menu) .dots {
+  inline-size: 36px;
+  block-size: 36px;
   position: absolute;
   right: calc(-1 * var(--space-2));
   bottom: calc(-1 * var(--space-2));

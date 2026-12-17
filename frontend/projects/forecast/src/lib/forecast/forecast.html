@@ -1,7 +1,13 @@
 <main class="forecast">
   <h1 #title ogPageHeading>Coming up</h1>
 
-  <og-tabs [segmented]="true" label="Forecast period" [items]="ranges" [(selected)]="range">
+  <og-tabs
+    [panelTabStop]="!browse() || awaiting()"
+    [segmented]="true"
+    label="Forecast period"
+    [items]="ranges"
+    [(selected)]="range"
+  >
     <og-button
       tabActions
       variant="ghost"
@@ -156,6 +162,7 @@
         "
       >
         <og-link variant="primary" href="/explore">Find events</og-link>
+        <og-link variant="secondary" href="/personalisation">Change personalisation</og-link>
         <og-link variant="secondary" href="/household">Review your household</og-link>
       </og-empty-state>
     }

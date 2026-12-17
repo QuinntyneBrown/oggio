@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-040, L2-041, L2-042, L2-062, L2-072, L2-073, L2-074, L2-086, L2-088, L2-112
+// Traces to: L2-040, L2-041, L2-042, L2-062, L2-072, L2-073, L2-074, L2-086, L2-088, L2-112, L2-311
 // Description: Search only listed facts on this device, with optional local model assistance.
 import { expect, type Page } from '@playwright/test';
 import type { DiscoveryEvent, DiscoveryWindow } from '@oggio/api';
@@ -432,4 +432,35 @@ test('scrolls a long period as one virtual list and keeps a focused card while s
   await expect(second).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   expect(await ahead.accessibilityIssues()).toEqual([]);
+});
+
+test('L2-311 hiding an Ahead search result refreshes the open list', async ({ page, api }) => {
+  void api;
+  await setup(page);
+  let hidden = false;
+  await page.route('**/api/discovery**', (route) =>
+    route.fulfill({
+      json: { ...listings, events: hidden ? [evening] : [{ ...session, id: 'garden' }, evening] },
+    }),
+  );
+  await page.route('**/api/personalisation/reasons/garden', (route) =>
+    route.fulfill({
+      json: {
+        ...session,
+        choices: [{ id: 'once', label: 'Just not this one', effect: 'Hides this only' }],
+      },
+    }),
+  );
+  await page.route('**/api/personalisation/not-interested', (route) => {
+    hidden = true;
+    return route.fulfill({ json: { message: 'Hidden. We won’t suggest it again.' } });
+  });
+  await page.goto('/ahead');
+  await page.getByRole('button', { name: 'Browse 10 outings' }).click();
+  await page
+    .getByRole('button', { name: 'Not interested: Garden workshop' })
+    .click({ timeout: 3000 });
+  await page.getByRole('button', { name: 'Hide it' }).click();
+  await expect(results(page)).not.toContainText('Garden workshop');
+  await expect(results(page)).toContainText('Piano concert');
 });

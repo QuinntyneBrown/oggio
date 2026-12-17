@@ -1,0 +1,23 @@
+@let all = photos();
+@if (all[chosen()]; as cover) {
+  <div class="photo-gallery" [class.photo-gallery--muted]="muted()">
+    <img class="photo-gallery__main" [src]="cover.src" [alt]="cover.alt" />
+    @if (all.length > 1) {
+      <ul class="photo-gallery__thumbs" aria-label="Photos">
+        @for (photo of all; track $index) {
+          <li>
+            <button
+              class="photo-gallery__thumb"
+              type="button"
+              [attr.aria-pressed]="$index === chosen()"
+              [attr.aria-label]="'Photo ' + ($index + 1) + ': ' + photo.alt"
+              (click)="chosen.set($index)"
+            >
+              <img [src]="photo.src" alt="" loading="lazy" />
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+}

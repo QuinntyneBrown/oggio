@@ -1,11 +1,12 @@
 // Acceptance Test
 // Traces to: L2-285, L2-292
-// Description: Share sits beside every carousel card and Ahead outing, and Back returns to the same place in the list.
+// Description: Share sits beside every carousel card, Ahead outing and Explore result, and Back returns to the same place in the list.
 import type { Page } from '@playwright/test';
 import { test as base, expect } from '../fixtures/app';
 import { signedIn } from '../fixtures/account';
 import { carouselDay, freeToday } from '../fixtures/carousels';
 import { day } from '../fixtures/day';
+import { asOf, serveEvents, stored } from '../fixtures/events';
 import { shareApi } from '../fixtures/share';
 import { SharePage } from '../pages/share';
 
@@ -108,7 +109,12 @@ for (const back of ['the page', 'the browser'])
     await page.keyboard.press('Tab');
     await expect(link).toBeFocused();
     expect(await link.evaluate((x) => !!x.parentElement!.closest('a'))).toBe(false);
+    // "Not interested" is the next stop, as it is drawn below Share, and covers none of it.
+    await page.keyboard.press('Tab');
+    const hide = card.getByRole('button', { name: 'Not interested: Outing a3', exact: true });
+    await expect(hide).toBeFocused();
     const box = (await link.boundingBox())!;
+    expect((await hide.boundingBox())!.y).toBeGreaterThanOrEqual(box.y + box.height);
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
     await expect.poll(() => track.evaluate((x) => x.scrollLeft)).toBeGreaterThan(100);
     const before = [await places(page), await track.evaluate((x) => x.scrollLeft)];
@@ -155,7 +161,8 @@ test('an Ahead search is still there after sharing from it', async ({ page, shar
   await expect(page.getByText(/90 (outings|matches|results)/).first()).toBeVisible();
   const link = page.getByRole('link', { name: 'Share Craft club 61', exact: true });
   await expect(async () => {
-    await page.mouse.wheel(0, 900);
+    // Keep scroll steps smaller than the viewport so the card cannot be skipped.
+    await page.mouse.wheel(0, 500);
     await expect(link).toBeInViewport({ ratio: 1, timeout: 200 });
   }).toPass({ intervals: [50] });
   await page.waitForTimeout(300);
@@ -192,6 +199,67 @@ test('the outings of a day in the month can be shared', async ({ page, share }) 
   await expect(page.getByRole('link', { name: 'Share Puppet show' })).toBeFocused();
 });
 
+/** Sixty events with the short IDs of an area file, the last of them scored. */
+async function explore(page: Page) {
+  const time = ['2026-12-18T10:00:00-05:00', '2026-12-18T11:00:00-05:00'] as const;
+  const short = (n: number) => n.toString(16).padStart(16, '0');
+  await serveEvents(page, {
+    'greater-toronto': [
+      ...Array.from({ length: 60 }, (_, n) => stored('Lane swim ' + n, [[...time, short(n)]])),
+      stored('Winter concert', [[...time, short(99), 88]]),
+      // An older answer may not name every event.
+      stored('Nameless fair', [[...time]]),
+    ],
+  });
+  await page.clock.setFixedTime(new Date(asOf));
+  await page.goto('/explore');
+  await page.getByRole('combobox').selectOption('greater-toronto');
+  await page.getByRole('button', { name: 'Find events' }).click();
+  await expect(page.getByRole('searchbox')).toBeVisible();
+}
+
+test('Explore shares any event, scored or not, and keeps its search', async ({ page, share }) => {
+  await explore(page);
+  await page.getByRole('searchbox').fill('concert');
+  await expect(page.getByRole('link', { name: 'Share Winter concert' })).toBeVisible();
+  await page.getByRole('searchbox').fill('fair');
+  await expect(page.getByRole('heading', { name: 'Nameless fair' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Share/ })).toHaveCount(0);
+  await page.getByRole('searchbox').fill('lane swim');
+  // Only rows near the screen are drawn, so follow one event by its name.
+  const name = (await page
+    .getByRole('link', { name: /^Share Lane swim/ })
+    .nth(3)
+    .textContent())!.trim();
+  const link = page.getByRole('link', { name, exact: true });
+  await link.scrollIntoViewIfNeeded();
+  expect(await places(page)).toBeGreaterThan(100);
+  const before = await places(page);
+  await link.click();
+  await expect(page).toHaveURL(/\/share\/event\/[\da-f]{16}$/);
+  await share.person('Luca').check();
+  await share.send.click();
+  await share.link('Back to Explore').click();
+  await expect(page).toHaveURL('/explore');
+  await expect(link).toBeFocused();
+  await expect(page.getByRole('searchbox')).toHaveValue('lane swim');
+  expect(Math.abs((await places(page)) - before)).toBeLessThan(2);
+});
+
+base(
+  'Explore sends someone who is not signed in to sign in, then to the same event',
+  async ({ page, api }) => {
+    void api;
+    await shareApi(page);
+    await explore(page);
+    const link = page.getByRole('link', { name: /^Share Lane swim/ }).first();
+    const address = (await link.getAttribute('href'))!;
+    expect(address).toMatch(/^\/share\/event\/[\da-f]{16}$/);
+    await link.click();
+    await expect(page).toHaveURL('/sign-in?return=' + encodeURIComponent(address));
+  },
+);
+
 test.describe('while sharing is off', () => {
   test.use({ available: false });
   test('no list offers it', async ({ page, share }) => {
@@ -202,6 +270,9 @@ test.describe('while sharing is off', () => {
     await ahead(page);
     await page.getByRole('button', { name: 'Browse 91 outings' }).click();
     await expect(page.getByRole('heading', { name: 'Craft club 0', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Share/ })).toHaveCount(0);
+    await explore(page);
+    await expect(page.getByRole('heading', { name: /Lane swim/ }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: /^Share/ })).toHaveCount(0);
   });
 });

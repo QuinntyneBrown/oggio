@@ -12,6 +12,7 @@ import {
   Toast,
   EmptyState,
   NextCard,
+  NotInterestedButton,
   ListingSource,
   licenceSources,
 } from '@oggio/components';
@@ -32,6 +33,7 @@ import { REASONS } from '../reasons';
     Toast,
     EmptyState,
     NextCard,
+    NotInterestedButton,
     TodayCarousels,
     TodayStatus,
     TodayPick,

@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-305, L2-306, L2-307, L2-308, L2-309, L2-310, L2-311, L2-312, L2-313, L2-314, L2-315
+// Traces to: L2-305, L2-306, L2-307, L2-308, L2-309, L2-310, L2-311, L2-312, L2-313, L2-314, L2-315, L2-316
 // Description: A household's personalisation decides what Today suggests, and "Not interested" learns from a reason.
 using System.Net;
 using System.Net.Http.Json;
@@ -51,6 +51,71 @@ public class PersonalisationTests
         mode, level = level ?? new Dictionary<string, string>(), only = only ?? [], priceMax,
         timesOfDay = times ?? ["morning", "afternoon", "evening"], setting, discovery = "balanced", travel
     };
+
+    [Fact]
+    public void OldestHiddenEventsAndMutedOrganisersDropOffIndependently()
+    {
+        var current = Personalisation.Default;
+        for (var i = 0; i <= 200; i++)
+        {
+            var item = Farm with { Provider = "Provider " + i };
+            current = current.NotInterested("event-" + i, item, 12, 30, "organiser", Now.AddMinutes(i)).Next;
+        }
+        Assert.Equal(200, current.Hidden.Length);
+        Assert.Equal("event-200", current.Hidden.First().Id);
+        Assert.Equal("event-1", current.Hidden.Last().Id);
+        Assert.Equal(50, current.MutedOrganisers.Length);
+        Assert.Equal("Provider 151", current.MutedOrganisers.First());
+        Assert.Equal("Provider 200", current.MutedOrganisers.Last());
+        current = current.NotInterestedInFilm(42, "Lighthouse Fox", "once", Now.AddDays(1));
+        Assert.Equal(200, current.Hidden.Length);
+        Assert.Equal("event-2", current.Hidden.Last().Id);
+        Assert.Equal("film-42", current.Hidden.First().Id);
+    }
+
+    // L2-305, L2-309, L2-316. Only counts leave the server for excluded outings.
+    [Fact]
+    public async Task PreviewExplainsExclusionsAndNeverReturnsExcludedEvents()
+    {
+        await using var host = new FamilyHost(new FakeListings(Film with { Latitude = 45.46 }, Farm with { Latitude = 45.46 }, Swim with { Latitude = 45.46 }));
+        using var browser = await Open(host);
+        (await browser.PutAsJsonAsync(Url, Body(priceMax: 5, times: ["morning"]))).EnsureSuccessStatusCode();
+        using var response = await browser.GetAsync(Url + "/preview");
+        response.EnsureSuccessStatusCode();
+        Assert.True(response.Headers.CacheControl?.Private);
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        var preview = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Film club", Assert.Single(preview.GetProperty("suggestions").EnumerateArray()).GetProperty("title").GetString());
+        Assert.Equal(Verification.EventId(Film), preview.GetProperty("suggestions")[0].GetProperty("id").GetString());
+        Assert.DoesNotContain("Farm feeding", preview.ToString());
+        Assert.DoesNotContain("Splash time", preview.ToString());
+        Assert.Equal(["Outside your times", "Over your price"], preview.GetProperty("excluded").EnumerateArray()
+            .Select(x => x.GetProperty("reason").GetString()).Order(StringComparer.Ordinal));
+        (await browser.PutAsJsonAsync(Url, Body(travel: 5))).EnsureSuccessStatusCode();
+        preview = await browser.GetFromJsonAsync<JsonElement>(Url + "/preview");
+        var group = Assert.Single(preview.GetProperty("excluded").EnumerateArray());
+        Assert.Equal("Too far", group.GetProperty("reason").GetString());
+        Assert.Equal(3, group.GetProperty("count").GetInt32());
+        using var visitor = host.Browser();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await visitor.GetAsync(Url + "/preview")).StatusCode);
+    }
+
+    [Fact]
+    public async Task PreviewIncludesFilmReleasesAndHonoursOutdoorOnly()
+    {
+        await using var host = new FamilyHost(new Cinema());
+        using var browser = await Open(host);
+        (await browser.PutAsJsonAsync(Url, Body("only", only: ["films"]))).EnsureSuccessStatusCode();
+        var preview = await browser.GetFromJsonAsync<JsonElement>(Url + "/preview");
+        Assert.Contains("Lighthouse Fox", preview.ToString());
+        Assert.Equal("film-42", preview.GetProperty("suggestions")[0].GetProperty("id").GetString());
+        (await browser.PutAsJsonAsync(Url, Body("only", only: ["films"], setting: "outdoor"))).EnsureSuccessStatusCode();
+        var today = await browser.GetFromJsonAsync<JsonElement>("/api/today");
+        Assert.Empty(today.GetProperty("films").EnumerateArray());
+        preview = await browser.GetFromJsonAsync<JsonElement>(Url + "/preview");
+        Assert.DoesNotContain("Lighthouse Fox", preview.ToString());
+        Assert.Contains("Indoors", preview.ToString());
+    }
 
     [Fact]
     public async Task ANewHouseholdSeesEverythingAndTheCatalogue()
@@ -196,7 +261,7 @@ public class PersonalisationTests
                 Assert.Equal("Farm", view.GetProperty("mutedOrganisers")[0].GetString());
                 break;
             case "price":
-                Assert.Equal(10, view.GetProperty("priceMax").GetInt32());
+                Assert.Equal(11, view.GetProperty("priceMax").GetInt32());
                 break;
         }
     }
@@ -242,9 +307,36 @@ public class PersonalisationTests
     public void TooFarLowersTheLimitBelowTheEvent()
     {
         var (next, travel) = Personalisation.Default.NotInterested("x", Swim, 27, 30, "far", Now);
-        Assert.Equal(20, travel);
+        Assert.Equal(22, travel);
         Assert.Equal("Too far (27 min)", next.Hidden[0].Detail);
         Assert.Equal(5, Personalisation.Default.NotInterested("x", Swim, 6, 30, "far", Now).Travel);
+    }
+
+    [Fact]
+    public async Task LearnedLimitsSurviveOtherChangesAndCannotBeRaisedByHidingSomething()
+    {
+        await using var host = new FamilyHost(new FakeListings(Farm));
+        using var browser = await Open(host);
+        var hide = new { eventId = TodayPlan.EventIdOf(Farm), reason = "price" };
+        (await browser.PostAsJsonAsync(Url + "/not-interested", hide)).EnsureSuccessStatusCode();
+        (await browser.PutAsJsonAsync(Url, Body(priceMax: 11, setting: "indoor"))).EnsureSuccessStatusCode();
+        (await browser.PutAsJsonAsync(Url, Body(priceMax: 5))).EnsureSuccessStatusCode();
+        (await browser.PostAsJsonAsync(Url + "/not-interested", hide)).EnsureSuccessStatusCode();
+        var result = await browser.GetFromJsonAsync<JsonElement>(Url);
+        Assert.Equal(5, result.GetProperty("priceMax").GetInt32());
+    }
+
+    [Fact]
+    public async Task PersonalisationTravelOverridesAnEarlierRetainedSelection()
+    {
+        var outing = Farm with { Latitude = 45.46 };
+        await using var host = new FamilyHost(new FakeListings(outing));
+        using var browser = await Open(host);
+        (await browser.PutAsJsonAsync("/api/steps/driving?returnToHousehold=true", new { cars = 1, minutes = 25 })).EnsureSuccessStatusCode();
+        Assert.NotNull(host.Store.Families.Values.Single().Today);
+        Assert.Contains("Farm feeding", await Titles(browser));
+        (await browser.PutAsJsonAsync(Url, Body(travel: 5))).EnsureSuccessStatusCode();
+        Assert.Empty(await Titles(browser));
     }
 
     [Fact]

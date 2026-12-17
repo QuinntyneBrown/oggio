@@ -118,7 +118,7 @@ The work ships in thin slices behind `Collections:Enabled`, which hides Collecti
 1. The `collections` document, the list, creating a collection and the Details group, with the navigation change.
 2. The hero: upload, library, focus and the crops.
 3. [Which events belong](../choose-collection-events/README.md), then the sections and the page preview.
-4. [Publishing](../publish-a-collection/README.md) and the [family page](../open-a-collection-page/README.md), which follows the event page of [#536](https://github.com/QuinntyneBrown/oggio/issues/536).
+4. [Publishing](../publish-a-collection/README.md) and the [family page](../open-a-collection-page/README.md), whose cards open the [event page](../../events/open-an-event-page/README.md).
 5. [Carousels from collections](../fill-carousels-from-collections/README.md).
 6. [Signup and confirmation](../subscribe-to-collection-updates/README.md), then [updates and stopping](../send-collection-updates/README.md), with the change to PRIVACY.md.
 
