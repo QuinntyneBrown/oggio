@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Oggio.Application;
 using Oggio.Application.Discovery;
+using Oggio.Application.Recommendations;
 using Oggio.Infrastructure.Discovery;
 namespace Oggio.Infrastructure;
 
@@ -23,7 +24,39 @@ public static class DataServices
         };
     }
 
-    public static void AddOggioData(this IServiceCollection services, string? sql, string? file, Registry? registry = null, bool refreshingLocally = false)
+    /// <param name="configuration">Reads <c>Embeddings:Endpoint</c>, <c>Embeddings:Deployment</c> and, locally,
+    /// <c>Recommendations:Engine</c> (L2-318 criterion 11).</param>
+    // Production registers only the vector engine. A local run without Azure keeps the points (L2-318 criterion 11).
+    private static void AddRecommendations(IServiceCollection services, bool production,
+        Microsoft.Extensions.Configuration.IConfiguration? configuration)
+    {
+        var endpoint = configuration?["Embeddings:Endpoint"];
+        services.AddSingleton<Recommendations.EventVectorCache>();
+        services.AddScoped<IEventVectors, Recommendations.EventVectorStore>();
+        // Only a host with an endpoint can embed events.
+        if (!string.IsNullOrWhiteSpace(endpoint))
+        {
+            services.AddScoped<EventEmbedder>();
+            var deployment = configuration?["Embeddings:Deployment"] is { Length: > 0 } named ? named : EventVector.Model;
+            // In Azure, the host's user-assigned identity. Locally, az login.
+            var identity = new Azure.Identity.DefaultAzureCredentialOptions { ManagedIdentityClientId = configuration?["Embeddings:ClientId"] };
+            services.AddSingleton<IEmbeddings>(_ => new Recommendations.AzureOpenAiEmbeddings(
+                new HttpClient { Timeout = TimeSpan.FromSeconds(60) }, new Azure.Identity.DefaultAzureCredential(identity), new Uri(endpoint), deployment));
+        }
+        if (RecommendationSettings.Choose(production, configuration?["Recommendations:Engine"], endpoint) == RecommendationSettings.Vector)
+        {
+            services.AddScoped<VectorRecommendationEngine>();
+            services.AddScoped<Oggio.Domain.IRecommendationEngine>(s => s.GetRequiredService<VectorRecommendationEngine>());
+        }
+        else
+        {
+            services.AddScoped<OfflineRecommendationEngine>();
+            services.AddScoped<Oggio.Domain.IRecommendationEngine>(s => s.GetRequiredService<OfflineRecommendationEngine>());
+        }
+    }
+
+    public static void AddOggioData(this IServiceCollection services, string? sql, string? file, Registry? registry = null,
+        bool refreshingLocally = false, Microsoft.Extensions.Configuration.IConfiguration? configuration = null)
     {
         if (!string.IsNullOrWhiteSpace(sql) && new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(sql)
                 .InitialCatalog.Equals(DeletionRecovery.Destination, StringComparison.OrdinalIgnoreCase))
@@ -42,7 +75,9 @@ public static class DataServices
         services.AddSingleton<Oggio.Application.Events.EventDetailsCache>();
         services.AddSingleton<Oggio.Application.Collections.CollectionPages>();
         services.AddScoped<Oggio.Application.Collections.ICollectionStore, Collections.CollectionStore>();
-        services.AddSingleton<Oggio.Domain.IRecommendationEngine, Oggio.Domain.SimilarEventsEngine>();
+        services.AddSingleton<Oggio.Application.Recommendations.RecommendationPool>();
+        services.AddScoped<Oggio.Application.Recommendations.RecommendationCandidates>();
+        AddRecommendations(services, !string.IsNullOrWhiteSpace(sql), configuration);
         services.AddSingleton<Oggio.Application.Recommendations.SimilarEvents>();
         Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddSingleton<Oggio.Application.Events.IEventPhotos, Oggio.Application.Events.NoEventPhotos>(services);
         services.AddScoped<EventDetailStore>();

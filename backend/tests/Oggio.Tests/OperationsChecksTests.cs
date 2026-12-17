@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-096, L2-101, L2-103, L2-105, L2-171, L2-188, L2-213, L2-291
+// Traces to: L2-096, L2-101, L2-103, L2-105, L2-171, L2-188, L2-213, L2-291, L2-318
 // Description: Verify the SQL grants, database-independent health, opt-in telemetry and hosting guards against the checked-in files and the local API.
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
@@ -48,6 +48,14 @@ public class OperationsChecksTests
     {
         Assert.Equal(["SELECT", "UPDATE"], Grants("oggio-api", "MailSlots").Order());
         Assert.Empty(Grants("oggio-job", "MailSlots"));
+    }
+
+    // L2-318: only discovery deletes a vector. The API may add one for an event that has none.
+    [Fact]
+    public void DiscoveryMaintainsEventVectorsAndTheApiOnlyAddsThem()
+    {
+        Assert.Equal(["DELETE", "INSERT", "SELECT", "UPDATE"], Grants("oggio-job", "EventEmbeddings").Order());
+        Assert.Equal(["INSERT", "SELECT", "UPDATE"], Grants("oggio-api", "EventEmbeddings").Order());
     }
 
     [Fact]

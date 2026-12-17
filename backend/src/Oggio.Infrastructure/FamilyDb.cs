@@ -30,6 +30,7 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
     public DbSet<ShareContactRow> ShareContacts => Set<ShareContactRow>();
     public DbSet<ShareRow> Shares => Set<ShareRow>();
     public DbSet<ShareStopRow> ShareStops => Set<ShareStopRow>();
+    public DbSet<Recommendations.EventEmbeddingRow> EventEmbeddings => Set<Recommendations.EventEmbeddingRow>();
     protected override void OnModelCreating(ModelBuilder model)
     {
         var account = model.Entity<AccountRow>();
@@ -119,6 +120,16 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
         var kept = model.Entity<KeptEventRow>();
         kept.Property(x => x.Id).HasMaxLength(64);
         kept.HasIndex(x => x.EndedTicks);
+        var embedding = model.Entity<Recommendations.EventEmbeddingRow>();
+        embedding.HasKey(x => x.EventId);
+        embedding.Property(x => x.EventId).HasMaxLength(64);
+        embedding.Property(x => x.Model).HasMaxLength(64);
+        embedding.Property(x => x.TextHash).HasMaxLength(64);
+        embedding.HasIndex(x => x.TextHash);
+        embedding.HasIndex(x => x.StartTicks);
+        // Azure SQL compares vectors itself. SQLite has no vector type, so the floats are a blob compared in memory.
+        if (Database.IsSqlServer()) embedding.Property(x => x.Vector).HasColumnType("vector(1536)");
+        else embedding.Property(x => x.Vector).HasConversion(Recommendations.EventVectorStore.Blob);
         var detail = model.Entity<EventDetailRow>();
         detail.HasKey(x => new { x.EventId, x.Key });
         detail.Property(x => x.EventId).HasMaxLength(64);

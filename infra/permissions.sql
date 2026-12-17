@@ -46,6 +46,13 @@ BEGIN
   GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.EventDetails TO [oggio-api]
   GRANT SELECT, DELETE ON dbo.EventDetails TO [oggio-job]
 END
+IF OBJECT_ID('dbo.EventEmbeddings') IS NOT NULL
+BEGIN
+  -- Discovery keeps every event's vector current and deletes those of events that left. The API reads them, and
+  -- embeds an event that has none yet (L2-318).
+  GRANT SELECT, INSERT, UPDATE ON dbo.EventEmbeddings TO [oggio-api]
+  GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.EventEmbeddings TO [oggio-job]
+END
 IF OBJECT_ID('dbo.AdminDocuments') IS NOT NULL
 BEGIN
   GRANT SELECT, INSERT, UPDATE ON dbo.AdminDocuments TO [oggio-api]

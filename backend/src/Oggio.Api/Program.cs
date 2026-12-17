@@ -57,7 +57,8 @@ builder.Services.AddOggioAccounts();
 var sql = builder.Configuration.GetConnectionString("Sql");
 builder.Services.AddOggioData(sql, builder.Configuration["LocalDatabase"],
     Oggio.Application.Discovery.Registry.Load(includeLocal: builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(sql)),
-    refreshingLocally: builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("LocalRefresh"));
+    refreshingLocally: builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("LocalRefresh"),
+    configuration: builder.Configuration);
 builder.Services.AddOggioRequests();
 builder.Services.AddSingleton<JobLauncher>();
 builder.Services.AddSingleton<IJobLauncher>(services => services.GetRequiredService<JobLauncher>());

@@ -182,6 +182,18 @@ After the [event pages migration](../backend/src/Oggio.Infrastructure/Migrations
 
 Verify that `https://oggio.ca/sitemap.xml` lists events, that one of its addresses answers 200 with the event's title in `<title>`, and that `https://oggio.ca/e/nothing` answers 404.
 
+### Recommendations
+
+"You may also like" and Today's saved-event row use `vector-events-v2` ([detailed design](detailed-designs/recommendations/recommend-similar-events/README.md)). The Bicep adds an Azure OpenAI account `oai-<suffix>` with keys turned off and a Standard deployment of `text-embedding-3-small` in the app's region. The API and job identities hold *Cognitive Services OpenAI User* on it. `Embeddings__Endpoint`, `Embeddings__Deployment` and `Embeddings__ClientId` are set on the API and the discovery and score jobs. Only public event text is sent.
+
+For an existing installation:
+
+1. Run `./infra/setup.ps1` without arguments to add the account, the deployment and the settings.
+2. After the [embeddings migration](../backend/src/Oggio.Infrastructure/Migrations/20261217134103_EventEmbeddings.cs), apply the grants with `./infra/setup.ps1 -PermissionsOnly`. The API reads and adds rows in `dbo.EventEmbeddings`. The discovery job also deletes them.
+3. `setup.ps1` then runs the discovery job once with `--embed-events` to embed every stored event. Each scheduled run after that embeds only events whose text changed, and records the counts in its job history.
+
+Production always uses the vector engine. Until the backfill finishes, an event without a vector is embedded when its page asks, and the others are left out of its row. Locally, set `Embeddings__Endpoint` and sign in with `az login` to use the same account, or leave it unset to keep the points engine `similar-events-v1`. `Recommendations__Engine=points` forces the points engine on a local run.
+
 ### Operator event transfers
 
 [`og`](detailed-designs/cli/README.md) reads and writes production with the operator's own Microsoft Entra identity. Set it up once:
