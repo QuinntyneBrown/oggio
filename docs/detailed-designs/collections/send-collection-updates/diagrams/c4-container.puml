@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Send collection updates
+Person(admin, "Oggio team member")
+Person(sub, "Subscriber")
+System_Ext(mail, "Mail provider", "SMTP")
+System_Boundary(og, "Oggio") {
+  Container(adminapp, "Oggio Admin", "Angular", "Email updates tab")
+  Container(web, "Family web app", "Angular", "The unsubscribe page")
+  Container(api, "Oggio API", "ASP.NET Core", "CollectionUpdateJob, unsubscribe endpoints")
+  ContainerDb(db, "Oggio database", "SQL", "Mailings, sends, subscriptions, members, mail slots")
+}
+Rel(admin, adminapp, "Edits", "HTTPS")
+Rel(adminapp, api, "api/admin/collections/{id}/email", "JSON over HTTPS")
+Rel(sub, web, "Opens the unsubscribe link", "HTTPS")
+Rel(web, api, "api/unsubscribe", "JSON over HTTPS")
+Rel(mail, api, "One-click POST /unsubscribe from the mail app", "HTTPS")
+Rel(api, db, "Plans, claims and records", "EF Core")
+Rel(api, mail, "Sends", "SMTP")
+@enduml

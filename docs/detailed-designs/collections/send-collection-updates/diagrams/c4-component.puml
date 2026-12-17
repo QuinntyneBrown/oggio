@@ -1,0 +1,37 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Send collection updates
+Container_Boundary(adminapp, "Oggio Admin") {
+  Component(settings, "EmailSettings", "Angular component", "Switch, counts, Send, Next email, test")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(actrl, "AdminCollectionsController", "ASP.NET Core controller", "Summary and test")
+  Component(job, "CollectionUpdateJob", "Hosted service", "Plans mailings and sends emails")
+  Component(ready, "CollectionMail", "C#", "Whether email can go out")
+  Component(builder, "CollectionUpdateEmail", "C#", "HTML and plain-text parts")
+  Component(tokens, "CollectionTokens", "C#", "Unsubscribe links for a subscription")
+  Component(frame, "Frame", "C#", "List-Unsubscribe headers")
+  Component(allow, "MailAllowance", "C#", "20 a minute shared with exports and shares")
+  Component(email, "EmailController", "ASP.NET Core controller", "Unsubscribe details and stop")
+  Component(signups, "CollectionSignups", "C#", "Ends subscriptions")
+  Component(stops, "ShareStops", "C#", "Stop all Oggio emails")
+  Component(sender, "IMailSender", "C#", "SMTP")
+}
+ComponentDb(db, "Oggio database", "SQL")
+System_Ext(mail, "Mail provider")
+Rel(settings, actrl, "Reads and tests", "HTTPS")
+Rel(actrl, builder, "Builds the test")
+Rel(job, ready, "Checks")
+Rel(job, allow, "Takes a slot")
+Rel(job, builder, "Builds")
+Rel(builder, tokens, "Unsubscribe link")
+Rel(builder, frame, "Headers")
+Rel(job, sender, "Sends")
+Rel(sender, mail, "SMTP")
+Rel(email, tokens, "Reads collection tokens")
+Rel(email, signups, "Ends one subscription")
+Rel(stops, signups, "Ends all of an address")
+Rel(job, db, "CollectionMailings, CollectionSends")
+Rel(signups, db, "CollectionSubscriptions")
+@enduml

@@ -1895,6 +1895,8 @@ def main() -> None:
     events.register(globals())
     import personalisation
     personalisation.register(globals())
+    import collection
+    collection.register(globals())
     for sub in FOLDER.values():
         folder = ROOT / sub
         if folder.exists():

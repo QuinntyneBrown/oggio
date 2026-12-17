@@ -358,6 +358,7 @@ SHEET = "dialogs/event-share/default"
 PREVIEW = part(SHEET, "share-sheet__preview")
 LINK = re.search(r'<div class="field">.*?</p>\s*</div>', part(SHEET, "dialog__body"), re.S).group(0)
 LINK_COPIED = re.search(r'<div class="field">.*?</p>\s*</div>', part("dialogs/event-share/copied", "dialog__body"), re.S).group(0)
+COLLECTION_PREVIEW = part("dialogs/collection-share/default", "share-sheet__preview")
 LINK_BLOCKED = re.search(r'<div class="field">.*?</p>\s*</div>', part("dialogs/event-share/blocked", "dialog__body"), re.S).group(0).replace(" autofocus", "")
 WAYS = part(SHEET, "share-sheet__ways")
 WAY = part(SHEET, "share-sheet__way", 2).replace('<button class="share-sheet__way"', '<button class="share-sheet__way" {s}', 1)
@@ -393,12 +394,13 @@ share_sheet = {
     "slug": "share-sheet",
     "name": "Share sheet",
     "group": "Oggio",
-    "lead": "The ways to send an event’s link: a preview of how it will arrive, the link with Copy, and WhatsApp, Email and the device’s own share menu.",
+    "lead": "The ways to send the link to an event or a collection: a preview of how it will arrive, the link with Copy, and WhatsApp, Email and the device’s own share menu.",
     "native": "<code>role=\"dialog\"</code> on the <a href=\"dialog.html\">dialog</a>",
     "overview": "<p>Opens from Share on the event page and from the <a href=\"action-bar.html\">action bar</a> (L2-297). It is the content of a "
                 "<a href=\"dialog.html\">dialog</a>, a bottom sheet below MD and centred from MD, and it has no footer: nothing is submitted. "
                 "It shares a public link. To send an event by email from Oggio with a note, a signed-in family uses the Share page (L2-285), "
-                "which “Email” opens for them.</p>",
+                "which “Email” opens for them. Share on a <a href=\"collection-page.html\">collection page</a> opens the same sheet, named "
+                "“Share this collection” (L2-334).</p>",
     "anatomy": {
         "figure": block(WHOLE, "26rem"),
         "callouts": [(50, 22), (40, 62), (88, 62), (50, 90)],
@@ -409,6 +411,8 @@ share_sheet = {
     "variants": [
         {"html": block(WHOLE, "26rem"), "caption": "As it opens.", "code": SHEET_CODE},
         {"title": "Link preview", "html": block(PREVIEW, "22rem"), "caption": "With no cover photo the picture is left out and the three lines stand alone."},
+        {"title": "A collection’s preview", "html": block(COLLECTION_PREVIEW, "22rem"), "caption": "From a collection page: its hero, “oggio.ca”, the name and “{tagline} · {n} events”. "
+         "There, “Email” is always a <code>mailto:</code> link (L2-334)."},
         {"title": "Copied", "html": block(LINK_COPIED, "22rem"), "caption": "The button reads “Copied” with a check. The sheet then closes and a “Link copied” toast is announced once."},
         {"title": "Clipboard blocked", "html": block(LINK_BLOCKED, "22rem"), "caption": "The sheet stays open, the link is selected and the keys to copy it show under it."},
         {"title": "Other ways", "html": block(WAYS, "22rem"), "caption": "“More” shows only on a device with its own share menu."},
@@ -420,7 +424,7 @@ share_sheet = {
                    "The link is cut with an ellipsis in the field, never wrapped. Copy keeps its width.", "The three tiles share the row equally at every width."],
     "theming": "The preview and the tiles are <code>--color-bg-surface</code> on the dialog’s raised surface. “Copied” uses the success background, text and border.",
     "themes": block(PREVIEW + '<div style="height: var(--space-4)"></div>' + LINK_COPIED, "22rem"),
-    "a11y": a11y("A modal dialog named “Share this event”. Focus moves into it, <kbd>Tab</kbd> stays inside, and focus returns to the button that opened it (L2-080).",
+    "a11y": a11y("A modal dialog named “Share this event”, or “Share this collection” on a collection page. Focus moves into it, <kbd>Tab</kbd> stays inside, and focus returns to the button that opened it (L2-080).",
                  "The field is labelled “Link” and described by the sentence under it. The preview’s picture is decorative. WhatsApp says “(opens in a new tab)” in hidden text. "
                  "“Link copied” is announced once, by the toast. The blocked message is a <code>role=\"alert\"</code> tied to the field.",
                  [("Text on a tile", "--color-fg-default", "--color-bg-surface", 4.5), ("Muted text in the preview", "--color-fg-muted", "--color-bg-surface", 4.5),
@@ -431,7 +435,8 @@ share_sheet = {
     "content": ["Title: “Share this event”. Label: “Link”. Help: “Anyone with the link can see this page. They don’t need an account.”",
                 "Blocked: “Press Ctrl+C or ⌘C to copy”. Toast: “Link copied”.",
                 "The message sent to WhatsApp or email is “{title} · {day}, {start}” and the address. Nothing about the sender is added.",
-                "The preview line is <code>Sat 13 June · Rockcliffe Park branch · Free</code>."],
+                "The preview line is <code>Sat 13 June · Rockcliffe Park branch · Free</code>.",
+                "On a collection page the title is “Share this collection”, the preview line “{tagline} · {n} events” and the message “{name} — {tagline}” with the address."],
     "dos": [
         (block(LINK, "20rem"), "Show the address without https://, so more of the words fit.",
          block(LINK.replace('value="oggio.ca/', 'value="https://www.oggio.ca/'), "20rem"), "The scheme uses the space that names the event."),
@@ -443,7 +448,8 @@ share_sheet = {
     "classes": [(".share-sheet", "On the dialog panel: spacing for a sheet with no footer."), (".share-sheet__preview / __site / __title / __line", "The link preview card."),
                 (".share-sheet__link", "The field and Copy on one row."), (".share-sheet__copy / --done", "Copy, and its “Copied” state."),
                 (".share-sheet__ways / __way", "The row of tiles and one tile.")],
-    "sources": ["dialogs/event-share/default", "dialogs/event-share/copied", "dialogs/event-share/blocked", "dialogs/event-share/member"],
+    "sources": ["dialogs/event-share/default", "dialogs/event-share/copied", "dialogs/event-share/blocked", "dialogs/event-share/member",
+                "dialogs/collection-share/default", "dialogs/collection-share/copied", "dialogs/collection-share/blocked"],
     "drift": "none.",
 }
 

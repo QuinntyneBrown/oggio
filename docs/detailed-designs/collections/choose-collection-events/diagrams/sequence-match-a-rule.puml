@@ -1,0 +1,43 @@
+@startuml
+title UML sequence behaviour — Match a rule
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Oggio team member" as a
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "EventsTab" as t
+  participant "event-query.ts" as q
+  participant "CollectionsApi" as c
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminCollectionsController" as ctl
+  participant "CollectionEvents" as ev
+  participant "CollectionRule" as r
+  participant "AdminCatalogue" as cat
+end box
+a -> t : Type a rule
+t -> q : compile(text, collection scope)
+alt a household field, occasion or a syntax error (L2-328 criterion 3)
+  q --> t : QueryError
+  t --> a : The error as an alert, "Fix the rule to see its events." (L2-328 criterion 4)
+else the rule reads
+  t -> c : match(choice) after 400 ms
+  c -> ctl : POST api/admin/collections/events/match
+  ctl -> ev : Resolve(choice, now)
+  ev -> r : Parse(text) again
+  alt a problem
+    ctl --> c : 400 with the message and position
+    c --> t : The same alert
+  else a rule
+    ev -> cat : Published events that have not ended, in every area
+    ev -> ev : Keep those with a described picture, count the rest as NoPicture
+    ev -> r : Matches and Order, by date, start time and ID without ORDER BY
+    ev -> ev : Keep the first 200 (L2-328 criterion 5)
+    ctl --> c : Count, first 20, the rest and NoPicture
+    c --> t : "{n} events match today · the list changes as listings do" (L2-328 criterion 7)
+  end
+end
+@enduml

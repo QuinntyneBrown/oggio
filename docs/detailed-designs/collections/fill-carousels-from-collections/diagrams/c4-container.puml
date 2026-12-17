@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Fill carousels from collections
+Person(admin, "Oggio team member")
+Person(family, "Family")
+System_Boundary(og, "Oggio") {
+  Container(adminapp, "Oggio Admin", "Angular", "Carousel editor with Collection source")
+  Container(web, "Family web app", "Angular", "Today and a carousel's own page")
+  Container(api, "Oggio API", "ASP.NET Core", "Saves definitions, previews and fills carousels")
+  ContainerDb(db, "Oggio database", "SQL", "The carousels and collections documents, households, listings")
+}
+Rel(admin, adminapp, "Edits a carousel", "HTTPS")
+Rel(adminapp, api, "api/admin/carousels", "JSON over HTTPS")
+Rel(family, web, "Opens Today", "HTTPS")
+Rel(web, api, "api/today/carousels", "JSON over HTTPS")
+Rel(api, db, "Reads definitions and events", "EF Core")
+@enduml

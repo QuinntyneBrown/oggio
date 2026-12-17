@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Fill carousels from collections
+Person(admin, "Oggio team member", "Chooses collections for a carousel")
+Person(family, "Family", "Reads Today")
+System(og, "Oggio", "Fills each carousel for each household")
+Rel(admin, og, "Defines a carousel from collections", "HTTPS")
+Rel(family, og, "Opens Today", "HTTPS")
+@enduml

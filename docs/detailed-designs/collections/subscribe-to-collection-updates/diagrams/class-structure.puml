@@ -1,0 +1,65 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Subscribe to collection updates
+class CollectionSubscriptionRow {
+  +Id: Guid
+  +CollectionId: Guid
+  +Email: string
+  +AddressHash: string
+  +SignedUpAt: DateTimeOffset
+  +ConfirmEmailSentAt: DateTimeOffset
+  +ConfirmedAt: DateTimeOffset?
+  +SourcePage: string
+  +LastSentAt: DateTimeOffset?
+}
+class CollectionSignups {
+  +SignUp(slug, email): Task
+  +Details(slug, token): ConfirmState
+  +Confirm(slug, token): ConfirmState
+  +Sweep(now): Task<int>
+}
+class ConfirmState <<record>> {
+  +State: string
+  +Name: string?
+  +Slug: string?
+  +Cadence: string?
+}
+class CollectionTokens {
+  +Confirm(subscription, sentAt): string
+  +ReadConfirm(token): Guid?
+}
+class UnsubscribeTokens {
+  ~Sign(value): string
+  ~Open(token): string?
+  ~Digest(value): string
+}
+class ShareStops {
+  +Stopped(account, emails): HashSet<string>
+}
+class CollectionConfirmEmail <<static>> {
+  +Build(collection, link, postal): Mail
+}
+class CollectionsController {
+  +SignUp(slug, body): IActionResult
+  +Details(slug, t): ConfirmState
+  +Confirm(slug, t): ConfirmState
+}
+CollectionsController --> CollectionSignups
+CollectionSignups --> CollectionSubscriptionRow : stores
+CollectionSignups ..> ShareStops : checks stop-all
+CollectionSignups ..> CollectionTokens
+CollectionSignups ..> ConfirmState : returns
+CollectionTokens ..> UnsubscribeTokens : signs with
+CollectionConfirmEmail ..> CollectionTokens : link
+note bottom of CollectionSubscriptionRow : Unique on CollectionId and Email. No account, name, IP or browser details
+note right of ConfirmState : waiting, confirmed or expired
+@enduml

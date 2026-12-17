@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Choose collection events
+Person(admin, "Oggio team member")
+System_Ext(sources, "Approved event sources")
+System_Boundary(og, "Oggio") {
+  Container(adminapp, "Oggio Admin", "Angular", "Events tab with live rule checks")
+  Container(api, "Oggio API", "ASP.NET Core", "Matching, search and CollectionMatcher")
+  Container(discovery, "Discovery job", ".NET", "Refreshes listings from approved sources")
+  ContainerDb(db, "Oggio database", "SQL", "Listings, admin edits, the collections document, CollectionMembers")
+}
+Rel(admin, adminapp, "Writes a rule or picks events", "HTTPS")
+Rel(adminapp, api, "Match and search", "JSON over HTTPS")
+Rel(discovery, sources, "Fetches", "HTTPS")
+Rel(discovery, db, "Writes listings")
+Rel(api, db, "Reads the catalogue, writes CollectionMembers", "EF Core")
+@enduml

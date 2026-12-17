@@ -1,0 +1,42 @@
+@startuml
+title UML sequence behaviour — Stop a collection's emails
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Subscriber" as u
+box "Frontend — Family web app" #E0F2FE
+  participant "Unsubscribe" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "EmailController" as c
+  participant "CollectionTokens" as t
+  participant "CollectionSignups" as s
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+alt the footer link
+  u -> p : Opens /unsubscribe?t={token}
+  p -> c : GET api/unsubscribe?t=
+  c -> t : Read(token)
+  alt valid
+    c --> p : kind collection, name
+    p --> u : "Stop {name} emails?" with Stop emails and Keep them (L2-338 criterion 3)
+    u -> p : Stop emails
+    p -> c : POST /unsubscribe?t=
+  else expired or tampered with
+    c --> p : 404
+    p --> u : "This link has expired" (L2-338 criterion 7)
+  end
+else one click in the mail app (RFC 8058)
+  u -> c : POST /unsubscribe?t= from the mail app
+end
+c -> t : Read(token)
+c -> s : End(subscription)
+s -> db : Delete the subscription with its address, and its waiting sends (L2-338 criterion 4, L2-340 criterion 3)
+c --> p : 200
+p --> u : "You won’t get {name} emails any more"
+@enduml

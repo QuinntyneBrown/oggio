@@ -5,10 +5,13 @@ design; they follow the Oggio Admin layout and reuse its kit, passed in by admin
 """
 from html import escape
 
+import collection
+
 KINDS = {
     "hand": ("Hand-picked", "You choose the events and their order. AI can suggest more."),
     "auto": ("Automatic", "A rule fills it from the catalogue every day."),
     "personal": ("Personal", "A template that Oggio fills for each family from their own answers."),
+    "collections": ("From collections", "Fills itself from one or more collections"),
 }
 RULES = {
     "This morning": "Events that start before noon, earliest first.",
@@ -43,6 +46,7 @@ CAROUSELS = [
     ("weekend", "Coming up this weekend", "", "auto", True, "Live", "This weekend", (), (), ""),
     ("new", "New on Oggio", "Added in the last 24 hours", "auto", False, "Paused", "New on Oggio", (), (), ""),
     ("make", "Make something", "", "hand", False, "Draft", "", ("printmaking",), (), ""),
+    ("collections", "Summer days out", "", "collections", False, "Draft", "", ("summer", "free"), (), ""),
 ]
 SUGGESTED = [
     ("sea", "By the sea", "Sand, shingle and salt air", "hand", True, "Draft", "", ("seashore", "beach", "cinema"), (),
@@ -72,7 +76,7 @@ def register(k):
     def state_of(key):
         c = by_key[key]
         named = {"sunshine": "default", "sea": "suggested", "animals": "suggested", "make": "thin", "faith": "faith",
-                 "saved": "saved", "night": "night-out", "weekend": "weekend"}
+                 "saved": "saved", "night": "night-out", "weekend": "weekend", "collections": "collections"}
         return named.get(key, "automatic" if c[3] == "auto" else "personal")
 
     def filled(c):
@@ -80,6 +84,8 @@ def register(k):
         if kind == "hand":
             n = len(chosen)
             return f'<b>{n}</b> {"event" if n == 1 else "events"} · Sample household {min(n, 1)} qualify (3 needed)'
+        if kind == "collections":
+            return f'From {len(chosen)} {"collection" if len(chosen) == 1 else "collections"}'
         return f'<b>{"Rule" if kind == "auto" else "Signal"}:</b> {source}'
 
     def issue(c):
@@ -205,7 +211,7 @@ def register(k):
         return k.shell("carousels", head + body)
 
     list_states = ("default", "live", "drafts", "suggested", "menu-sunshine", "suggesting", "ai-unavailable", "loading", "empty", "error")
-    k.group("carousels", "Carousels", "L2-114 L2-143 L2-146 L2-147 L2-244 L2-245 L2-246", {st: carousels(st) for st in list_states}, route="/carousels")
+    k.group("carousels", "Carousels", "L2-114 L2-143 L2-146 L2-147 L2-244 L2-245 L2-246 L2-331", {st: carousels(st) for st in list_states}, route="/carousels")
 
     # ---- editor -------------------------------------------------------------------------------
     def field(fid, label, value, *, limit=0, error="", optional=False, typ="text", hint="", ph=""):
@@ -243,7 +249,8 @@ def register(k):
 
     def editor(state="default"):
         key = {"default": "sunshine", "automatic": "favourites", "personal": "interest", "faith": "faith", "suggested": "sea",
-               "thin": "make", "saved": "saved", "night-out": "night", "weekend": "weekend", "unsaved": "sunshine", "stale": "sunshine", "new": "", "invalid": ""}.get(state, "sunshine")
+               "thin": "make", "saved": "saved", "night-out": "night", "weekend": "weekend", "unsaved": "sunshine", "stale": "sunshine", "new": "", "invalid": "",
+               "collections": "collections"}.get(state, "sunshine")
         back = f'<a class="adm-back" href="{path("carousels")}">{i("arrow-left")}Carousels</a>'
         if state == "loading":
             return k.shell("carousels", back + k.summary("Carousel", "Loading…") + '<p class="sr-only" role="status">Loading…</p>'
@@ -289,7 +296,9 @@ def register(k):
         form += field("note", "Note", sub, limit=80, optional=True, ph="A short line under the title")
         form += radios("size", "Size", [("Standard", "Small cards. Best for most carousels."), ("Wide", "Large cards. Use for one or two that lead.")],
                        "Wide" if wide else "Standard", " adm-roles--row")
-        if kind == "auto":
+        if kind == "collections":
+            form += collection.source_form(k)
+        elif kind == "auto":
             form += select("rule", "Rule", RULES, source, RULES[source])
         elif kind == "personal":
             slots, meaning = SIGNALS[source]
@@ -346,7 +355,10 @@ def register(k):
 
         # Preview and history
         sample = ""
-        if kind == "personal":
+        if kind == "collections":
+            sample = flag("Sample household", "adm-muted")
+            preview, caption = collection.source_preview(title)
+        elif kind == "personal":
             sample = flag("Sample family", "adm-muted")
             if source == "Faith":
                 preview = ('<p class="carousel__title">Because you’re Christian</p>'
@@ -375,7 +387,8 @@ def register(k):
         log = {"sunshine": [("AI proposed 1 event to add", "Today, 04:10", False), ("Priya Shah published", "11 Jun", True),
                             ("Priya Shah created it", "11 Jun", True)],
                "sea": [("AI suggested this carousel", "Today, 04:10", False)],
-               "make": [("Tom Okafor created it", "12 Jun", True)]}.get(key, [] if fresh else [("Priya Shah published", "9 Jun", True), ("Priya Shah created it", "9 Jun", True)])
+               "make": [("Tom Okafor created it", "12 Jun", True)],
+               "collections": [("Priya Shah created it", "12 Jun", True)]}.get(key, [] if fresh else [("Priya Shah published", "9 Jun", True), ("Priya Shah created it", "9 Jun", True)])
         history = "".join(('<li class="adm-person">' if person else "<li>") + f"<b>{what}</b><span>· {when}</span></li>"
                           for what, when, person in log)
         side = (f'<aside class="adm-side"><section class="adm-previewbox" aria-labelledby="preview-title">'
@@ -384,9 +397,9 @@ def register(k):
                 + (f'<section><h2>History</h2><ol class="adm-history">{history}</ol></section>' if history else "") + "</aside>")
         return k.shell("carousels", back + k.summary(heading, where, "", badges) + f'<div class="adm-editor">{form}{side}</div>')
 
-    edit_states = ("default", "automatic", "personal", "faith", "saved", "night-out", "weekend", "new", "suggested", "thin", "invalid", "unsaved", "stale",
-                   "loading", "error", "missing")
-    k.group("carousel", "Carousel", "L2-114 L2-141 L2-142 L2-144 L2-147 L2-148 L2-150 L2-244 L2-245 L2-246", {st: editor(st) for st in edit_states},
+    edit_states = ("default", "automatic", "personal", "faith", "saved", "night-out", "weekend", "collections", "new", "suggested", "thin", "invalid",
+                   "unsaved", "stale", "loading", "error", "missing")
+    k.group("carousel", "Carousel", "L2-114 L2-141 L2-142 L2-144 L2-147 L2-148 L2-150 L2-244 L2-245 L2-246 L2-331", {st: editor(st) for st in edit_states},
             route="/carousels/:id", na={"empty": "A carousel with no events is the “new” and “thin” states."})
 
     # ---- Add events ---------------------------------------------------------------------------
@@ -433,7 +446,7 @@ def register(k):
         "success": k.message(carousels(rows=[*CAROUSELS, sea_live], waiting=SUGGESTED[1:]),
                              "By the sea is live. Families see it when at least 3 events qualify for their household."),
         "saved": k.message(editor(), "Changes saved. Families see them on their next visit."),
-        "moved": k.message(carousels(rows=swap(CAROUSELS, 3, 4)), "Out in the sunshine, now 4 of 12.", "info"),
+        "moved": k.message(carousels(rows=swap(CAROUSELS, 3, 4)), f"Out in the sunshine, now 4 of {len(CAROUSELS)}.", "info"),
         "paused": k.message(carousels(rows=with_status("sunshine", "Paused")), "Out in the sunshine is paused.", "info", "Undo", path("carousels")),
         "deleted": k.message(carousels(rows=[c for c in CAROUSELS if c[0] != "sunshine"]), "Carousel deleted.", "info", "Undo", path("carousels")),
         "dismissed": k.message(carousels("suggested", waiting=SUGGESTED[1:]), "Suggestion dismissed.", "info", "Undo", path("carousels", "suggested")),

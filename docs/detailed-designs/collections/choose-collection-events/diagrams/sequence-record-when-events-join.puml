@@ -1,0 +1,28 @@
+@startuml
+title UML sequence behaviour — Record when events join
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+box "Backend — Oggio API" #D1FADF
+  participant "CollectionMatcher" as m
+  participant "AdminCollections" as st
+  participant "CollectionEvents" as ev
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+loop every 5 minutes
+  m -> st : Live collections
+  loop each live collection
+    m -> ev : Live(collection)
+    ev --> m : The ordered events (L2-328 criterion 5)
+    m -> db : Read its CollectionMembers
+    m -> db : Add a row at the current time for each event without one
+  end
+  m -> db : Delete rows whose events have ended
+end
+note over m, db : The update email counts an event as new when it joined after the subscriber's last email (L2-337 criterion 2)
+@enduml

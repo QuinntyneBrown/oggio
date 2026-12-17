@@ -1,0 +1,30 @@
+@startuml
+title UML sequence behaviour — Preview a draft
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Oggio team member" as a
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "CollectionEditor" as e
+  participant "CollectionPreview" as pv
+  participant "og-collection-page" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminHost" as h
+  participant "AdminCollectionsController" as c
+  participant "CollectionPages" as cp
+end box
+a -> e : Preview
+e -> pv : Open /collections/{id}/preview on admin.oggio.ca
+pv -> h : GET api/admin/collections/{id}/page
+h -> h : Admin host only, else 404
+h -> c : With the admin's session
+c -> cp : Draft(id)
+cp --> c : The saved draft as families would see it
+c --> pv : 200, Cache-Control: no-store, X-Robots-Tag: noindex (L2-333 criterion 7)
+pv -> p : Draw the view under the preview banner
+p --> a : "Preview · not published · only Oggio admins can see this" with Back to the editor (L2-333 criterion 6)
+@enduml

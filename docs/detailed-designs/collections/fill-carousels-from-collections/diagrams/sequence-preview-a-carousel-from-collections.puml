@@ -1,0 +1,35 @@
+@startuml
+title UML sequence behaviour — Preview a carousel from collections
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Oggio team member" as a
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "CollectionSource" as s
+  participant "CarouselsApi" as api
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminCarouselsController" as c
+  participant "CarouselPreview" as p
+  participant "SampleCheck" as sc
+  participant "CollectionEvents" as ce
+  participant "CollectionMix" as m
+end box
+a -> s : Chooses collections, Combine and Show up to
+s -> api : preview(draft)
+api -> c : POST api/admin/carousels/preview
+c -> p : Build(draft, ...)
+p -> sc : The sample household and today's eligible events
+p -> ce : Live()
+ce --> p : Each published collection's events
+p -> p : Narrow each chosen list to the sample household's events
+p -> m : Combine(lists, how)
+m --> p : One list
+p --> c : The first Limit, From for each, "{n} of {max} · from collections"
+c --> api : 200
+api --> s : The preview
+s --> a : Order, numbered with "From {collection}", and the sample check line (L2-331 criterion 8)
+@enduml
