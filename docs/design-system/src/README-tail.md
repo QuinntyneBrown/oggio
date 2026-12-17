@@ -39,6 +39,13 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**16 December 2026: Admin event imports.** No token changed value, no style changed and no page moved.
+
+- Five components added from the import mocks: [File upload](components/file-upload.html), [Import progress](components/import-progress.html), [Import stats](components/import-stats.html), [Import table](components/import-table.html) and [Import checks](components/import-checks.html).
+- One pattern added: [Importing events](patterns/imports.html). The dialog, notification, table, feedback and empty-state patterns now cite the import mocks.
+- `assets/admin.css` names its import sections. Only comments were added.
+- “With errors” and “Duplicate” use the status flag's neutral style.
+
 **15 December 2026: grouped onboarding components.** No token changed value. The one-question mocks were replaced by seven grouped screens, so every `sources` link to `setup-name`, `setup-home`, `setup-partner-*`, `setup-child-*`, `setup-cars` and `setup-travel` now points to `setup-about`, `setup-partner`, `setup-children`, `setup-driving` or `household-edit`.
 
 - Six components added: [Choice card](components/choice-card.html), [Age stepper](components/age-stepper.html), [Person fields](components/person-fields.html), [Child card](components/child-card.html), [Reach figure](components/reach-figure.html) and [Edit answer](components/edit-answer.html). Their CSS is new sections of `assets/components.css`, with `form-group`, `range-scale` and `answers-group` beside them.
@@ -84,6 +91,7 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 Not changed; they are behaviour or content decisions.
 
+- The import mocks use sample places in Sussex, England (Hove, Brighton) and prices in pounds; the product is for Ottawa.
 - Toasts, including Undo, close after 4.5 s (a WCAG 2.2.1 risk).
 - Invalid-field states say focus moves to the message, but `.field__error` cannot take focus.
 - Failed remove and delete dialogs put focus on the destructive button.

@@ -542,7 +542,7 @@
 @media (min-width: 50rem) { .src-grid { grid-template-columns:2fr 1fr } }
 .adm .bottom-nav ul:has(li:nth-child(5)) { grid-template-columns: repeat(5,minmax(0,1fr)); }
 
-/* Event imports in Sources */
+/* == layout: imports == Event imports in Sources: the page, its columns and boxes (L2-265) */
 .imp { display: grid; gap: var(--space-6); grid-template-columns: minmax(0, 1fr); }
 .imp header p { max-width: var(--layout-measure); color: var(--color-fg-muted); margin-block: var(--space-1) var(--space-4); }
 .imp .adm-back { margin-bottom: calc(-1 * var(--space-4)); }
@@ -551,9 +551,11 @@
 .imp .btn--sm { font-size: var(--font-size-sm); }
 .imp-grid, .imp-panel, .imp-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .imp-box { border: var(--admin-line); border-radius: var(--radius-lg); background: var(--color-bg-surface); }
+/* == component: import-progress == the file panel: uploading, checking, preview and outcome (L2-269) */
 .imp-panel, .imp-checks { padding: var(--space-4); }
 .imp-panel progress { width: 100%; accent-color: var(--color-brand-accent); }
 .imp .imp-panel h2, .imp .imp-drop h2 { font: var(--text-h2); }
+/* == component: file-upload == the drop zone and its file picker (L2-266) */
 .imp-drop {
   display: flex; flex-direction: column; justify-content: center; align-items: center;
   padding: var(--space-8) var(--space-4); border: var(--border-width-thick) dashed var(--color-border-default);
@@ -568,6 +570,7 @@
 .imp-over { border-color: var(--color-brand-accent); background: var(--color-accent-subtle); }
 .imp-picker:focus-within { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--space-1); }
 .imp-picker:has(:disabled) { background: var(--color-bg-subtle); color: var(--color-fg-disabled); cursor: not-allowed; }
+/* == component: import-checks == the destination choice and the What we check list (L2-267) */
 .imp fieldset { display: grid; gap: var(--space-2); margin: var(--space-5) 0 0; border: 0; padding: 0; min-width: 0; }
 .imp legend { font: var(--text-label); margin-bottom: var(--space-2); }
 .imp fieldset label, .imp-checks li { display: flex; align-items: baseline; gap: var(--space-3); font: var(--text-body-compact); }
@@ -581,7 +584,9 @@
 .imp-checks .icon { align-self: flex-start; margin-top: var(--space-1); }
 .imp-checks .icon, .imp-good { color: var(--color-success-fg); }
 .imp-danger { color: var(--color-danger-fg); }
+/* == layout: import history == */
 .imp-list { margin-top: var(--space-5); gap: var(--space-3); }
+/* == component: import-table == upload history and row validation (L2-270, L2-275) */
 .imp-search h2, .imp-pager span { margin-right: auto; }
 .imp-search :is(.input, .select) { border-radius: var(--radius-full); width: auto; min-width: 0; font: var(--text-body-sm); }
 .imp-search .input { flex: 1 1 var(--layout-action-min); max-width: 100%; }
@@ -595,12 +600,14 @@
 .imp-table .btn { padding-inline: var(--space-3); }
 .imp-table .adm-flag { white-space: nowrap; }
 .imp-pager { padding: var(--space-3); }
+/* == component: import-stats == Added, Skipped and Rejected (L2-272) */
 .imp-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--space-2); margin: 0; }
 .imp-stats div { background: var(--color-bg-subtle); border-radius: var(--radius-md); padding: var(--space-2); font: var(--text-caption); }
 .imp-stats div:first-child { background: var(--color-success-bg); color: var(--color-success-fg); }
 .imp-stats div:last-child { background: var(--color-danger-bg); color: var(--color-danger-fg); }
 .imp-stats dd { margin: 0; font-variant-numeric: tabular-nums; }
 .imp-stats dd:first-of-type { font: var(--text-h2); }
+/* == layout: import format and responsive rules == */
 .imp-fields { list-style: none; padding: 0; }
 .imp-fields li { padding-block: var(--space-3); border-bottom: var(--admin-line); font: var(--text-body-sm); }
 .imp-fields code { font-weight: var(--font-weight-semibold); color: var(--color-fg-accent); }
