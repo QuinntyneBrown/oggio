@@ -359,7 +359,7 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 .topbar .search { flex: 1; min-width: 0; max-width: var(--layout-dialog-max); }
 @media (min-width: 48rem) { .topbar__nav { display: flex; } }
 /* == component: top-navigation (L2-238, L2-239) ============================= */
-.app__top { border-bottom: 0; }
+.app__top { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--color-bg-canvas); border-bottom: 0; }
 @media (min-width: 48rem) { .app__top { border-bottom: var(--border-width-hairline) solid var(--color-border-default); } }
 .app__top-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); max-width: calc(var(--layout-content-wide) + 2 * var(--layout-margin)); margin-inline: auto; padding: var(--space-5) var(--layout-margin) 0; }
 @media (min-width: 48rem) { .app__top-inner { padding-bottom: var(--space-5); column-gap: var(--space-4); } }
