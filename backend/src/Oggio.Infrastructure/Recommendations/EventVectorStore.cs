@@ -30,17 +30,23 @@ public sealed class EventVectorStore(FamilyDb db, EventVectorCache cache) : IEve
     public async Task<Neighbour[]> Nearest(float[] vector, NearestQuery query, CancellationToken token)
     {
         if (!db.Database.IsSqlServer()) return await cache.Nearest(db, vector, query, token);
+        var found = await InSql(db, vector, query).ToListAsync(token);
+        // Cosine distance is one less the similarity.
+        return [.. found.Select(x => new Neighbour(x.EventId, 1 - x.Distance))];
+    }
+
+    /// <summary>Azure SQL's search: the cheap filters, then the nearest by <c>VECTOR_DISTANCE</c>, in one query.</summary>
+    public static IQueryable<(string EventId, double Distance)> InSql(FamilyDb db, float[] vector, NearestQuery query)
+    {
         var (south, north, west, east) = query.Box();
         var after = query.After.UtcTicks;
         var seed = new SqlVector<float>(vector);
-        var found = await db.EventEmbeddings.AsNoTracking()
+        return db.EventEmbeddings.AsNoTracking()
             .Where(x => x.Model == EventVector.Model && x.StartTicks > after &&
                 x.Latitude >= south && x.Latitude <= north && x.Longitude >= west && x.Longitude <= east)
             .Select(x => new { x.EventId, x.StartTicks, Distance = EF.Functions.VectorDistance("cosine", x.Vector, seed) })
             .OrderBy(x => x.Distance).ThenBy(x => x.StartTicks).ThenBy(x => x.EventId)
-            .Take(query.Take).ToListAsync(token);
-        // Cosine distance is one less the similarity.
-        return [.. found.Select(x => new Neighbour(x.EventId, 1 - x.Distance))];
+            .Take(query.Take).Select(x => ValueTuple.Create(x.EventId, x.Distance));
     }
 
     public async Task<Dictionary<string, VectorStamp>> Stamps(CancellationToken token) =>

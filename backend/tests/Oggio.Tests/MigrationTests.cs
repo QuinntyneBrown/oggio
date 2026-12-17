@@ -45,6 +45,22 @@ public class MigrationTests
         Assert.DoesNotContain("DROP TABLE", script);
     }
 
+    // L2-318 criterion 6: Azure SQL filters and orders by cosine distance itself, and returns only the nearest.
+    [Fact]
+    public void TheNearestEventsAreFoundInSqlServer()
+    {
+        using var services = Services("Server=localhost;Database=OggioScript;Integrated Security=True");
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
+        var sql = Oggio.Infrastructure.Recommendations.EventVectorStore.InSql(db, new float[1536],
+            new(DateTimeOffset.UnixEpoch, 43.65, -79.38, 25, 100)).ToQueryString();
+        Assert.Contains("VECTOR_DISTANCE('cosine', [e].[Vector], @", sql);
+        Assert.Contains("SELECT TOP(@", sql);
+        Assert.Contains("[e].[StartTicks] >", sql);
+        Assert.Contains("[e].[Latitude] >=", sql);
+        Assert.Matches(@"ORDER BY VECTOR_DISTANCE\('cosine'", sql);
+    }
+
     [Fact]
     public void MailSlotsAddOnlyANumberAndTimestampToSqlServer()
     {
