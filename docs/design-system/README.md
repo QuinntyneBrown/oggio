@@ -131,7 +131,9 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Import progress](components/import-progress.html) | Oggio Admin | — | — | pages/admin-import/uploading, pages/admin-import/checking, pages/admin-import/preview |
 | [Import stats](components/import-stats.html) | Oggio Admin | — | — | pages/admin-import/success, pages/admin-import/live-success, pages/admin-import/clean |
 | [Import table](components/import-table.html) | Oggio Admin | — | — | pages/admin-import/default, pages/admin-import/long, pages/admin-import/filtered |
+| [Member row](components/member-row.html) | Oggio Admin | Remove | Default, Hover, Focus | pages/admin-admins/default, pages/admin-admins/read-only, pages/admin-admins/single |
 | [Publish bar](components/publish-bar.html) | Oggio Admin | — | — | pages/admin-home-page/printmaking, pages/admin-home-page/dino, dialogs/admin-set-home/default |
+| [Role choice](components/role-choice.html) | Oggio Admin | — | — | dialogs/admin-invite/default |
 | [Source card](components/source-card.html) | Oggio Admin | — | — | pages/admin-sources/default, pages/admin-sources/failed, pages/admin-sources/awaiting-approval |
 | [Source wizard](components/source-wizard.html) | Oggio Admin | — | — | pages/admin-add-source/default, pages/admin-add-source/preview, pages/admin-add-source/mapping |
 | [Status flag](components/status-flag.html) | Oggio Admin | — | — | pages/admin-import/default, pages/admin-admins/default, pages/admin-sign-in/denied |
@@ -192,6 +194,11 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | none | The two dark blocks differed: the system-preference block missed brand, solid-status and shadow overrides. | Identical blocks. |
 
 ## Changelog
+
+**16 December 2026: Admin roster.** No token, style or existing page changed.
+
+- Two components added: [Member row](components/member-row.html) and [Role choice](components/role-choice.html).
+- `assets/admin.css` names their sections. Only comments were added.
 
 **16 December 2026: Home page publishing.** No token, style or existing page changed.
 
