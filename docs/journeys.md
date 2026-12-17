@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 278 of 303 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **18 partial requirements**. The planned requirements cover [sharing](#share-an-event) and [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**17 December 2026 · 278 of 322 requirements implemented (86%).** The [L2 register](specs/L2.md) lists **0 gaps** and **18 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports) and [collections](#collections). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -25,12 +25,14 @@
 | [Find events](#find-events) | `L2-281–L2-284` | 4/4 | 0 | 0 | 0 |
 | [Share an event](#share-an-event) | `L2-285–L2-292` | 6/8 | 2 | 0 | 0 |
 | [Personalisation](#personalisation) | `L2-305–L2-316` | 12/12 | 0 | 0 | 0 |
+| [Collections](#collections) | `L2-325–L2-343` | 0/19 | 0 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
 ### What still needs to change
 
 - **Share.** Email [an event](#share-an-event) to family and friends.
+- **Collections.** Build [themed collections](#collections) with their own page, link and email list, and let them fill carousels on Today. The page waits for the event page of [#536](https://github.com/QuinntyneBrown/oggio/issues/536), which its cards open.
 - **Today.** Extend [Today’s responsive navigation](#swipeable-picks-top-navigation-and-todays-plans) to the other family pages. Add one-off plans, then account for their time when choosing picks and filling [carousels](#today-carousels).
 - **Scores and personalisation.** The [Oggio score](#oggio-score) now shows on family screens and has admin review tools. Families can save picks and record sitter dates. The [personal rows](#saved-event-sitter-and-weekend-carousels) still need to use those records. The weekend row can work independently.
 - **Accounts.** [Optional Google sign-in](#family-accounts-with-google) opens [My Account](#my-account-and-the-avatar). Add [messages](#email-and-notifications), [devices](#devices-and-remote-sign-out) and [data controls](#data-export-and-account-deletion).
@@ -499,3 +501,36 @@ A household chooses what Oggio suggests from Household → Personalisation, and 
 | [See only what fits](mocks/pages/today/default.html) | Today’s picks, every carousel, Ahead and the morning email leave out what you excluded and lead with what you love. When that leaves nothing, Today [says so](mocks/pages/today/personalised.html) and links to Personalisation. The [featured pick](mocks/pages/welcome/default.html) is unchanged. | `L2-309`, `L2-310` | 100% |
 | [Say "Not interested"](mocks/dialogs/not-interested/default.html) | Press ⋯ on a card, or Not interested on a pick, choose why, and hide it. The reason teaches Oggio: no more of an activity, a shorter trip, a lower price or a muted organiser. [Undo](mocks/notifications/not-interested-toast/success.html) from the toast. Hide a film, or every film, from [its page](mocks/pages/film/default.html). | `L2-311`, `L2-312` | 100% |
 | [Bring something back](mocks/pages/personalisation/default.html) | See everything hidden and every muted organiser, bring one back, or [start again](mocks/pages/personalisation/reset.html). Personalisation is in the data export and goes with the household. | `L2-313`, `L2-314`, `L2-315` | 100% |
+
+## Collections
+
+**0 of 19 implemented (0%).** The Oggio team gathers events into themed collections, such as “Summer by the Water”. Each has a page at its own link that anyone can open and share, an email list that anyone can join, and it can fill carousels on Today. [Detailed designs](detailed-designs/README.md#feature-directory) · [#555](https://github.com/QuinntyneBrown/oggio/issues/555)
+
+### For families and visitors
+
+| Journey | What you will be able to do | Requirements | Completion |
+|---|---|---|---:|
+| [Open a collection](mocks/pages/collection/default.html) | Open oggio.ca/c/summer-by-the-water from a link, a search or an email, with no account and no household. See the hero, why the team made it, its carousels and its pick. A family that uses Oggio gets [**Today**](mocks/pages/collection/member.html) to go back. The page loads quickly on a phone and works by keyboard and screen reader. | `L2-332`, `L2-342`, `L2-343` | 0% |
+| [Follow any link](mocks/pages/collection/unavailable.html) | An old link still opens the page after the team changes it. A collection that isn’t published says so and points to what’s on near you. | `L2-333` | 0% |
+| [Share it](mocks/dialogs/collection-share/default.html) | Copy the link, or send it by WhatsApp or email. Messaging apps show the hero and the name. | `L2-334` | 0% |
+| [Sign up for updates](mocks/pages/collection/signup-sent.html) | Leave your email in the signup box and [confirm](mocks/pages/collection-confirm/default.html) from your inbox. Nothing else arrives until you do. Oggio keeps only what it needs to send what you asked for. | `L2-335`, `L2-340` | 0% |
+| [Get the update email](mocks/notifications/collection-email/default.html) | Hear from a collection only when new events join, at the time the team chose. See up to six of them, each linking to its page. | `L2-336`, `L2-337` | 0% |
+| [Stop the emails](mocks/pages/unsubscribe/collection.html) | Stop one collection, or every Oggio email, in one click and without an account. | `L2-338` | 0% |
+
+### In Oggio Admin
+
+| Journey | What the team will be able to do | Requirements | Completion |
+|---|---|---|---:|
+| [Find and start collections](mocks/pages/admin-collections/default.html) | Open **Collections** after Carousels, or from [**More**](mocks/pages/admin-collections/more.html) on a phone. Filter by status, search by name, copy a link and start a new collection from its name. | `L2-325` | 0% |
+| [Build the page](mocks/pages/admin-collection/default.html) | Write the name, tagline, introduction and link. Choose a [hero image](mocks/dialogs/admin-collection-hero/default.html) with alt text. Arrange carousels, text, a featured pick and a signup box, and watch the page follow as you type. | `L2-326`, `L2-327`, `L2-329` | 0% |
+| [Choose the events](mocks/pages/admin-collection/events.html) | Write a rule in the event picker’s language so new events join by themselves, or [hand-pick](mocks/pages/admin-collection/hand-picked.html) up to 100 in order. | `L2-328` | 0% |
+| [Publish it](mocks/dialogs/admin-publish-collection/default.html) | Save a draft, publish now or [at a time](mocks/dialogs/admin-publish-collection/schedule.html), unpublish or delete. Every change is in the history, and a second admin’s save never overwrites the first. | `L2-330`, `L2-341` | 0% |
+| [Fill a Today carousel](mocks/pages/admin-carousel/collections.html) | Choose up to five collections, mix them or show one after another, and see the order a sample family would get. | `L2-331` | 0% |
+| [Run the email list](mocks/pages/admin-collection/email.html) | Turn signups on or off, choose how often updates go, write the next headline and send yourself a test. See counts only, never an address. | `L2-339` | 0% |
+
+### What supports the collection journeys
+
+- Collections are built in thin slices behind `Collections:Enabled`, in the order the [Manage collections](detailed-designs/collections/manage-collections/README.md) design gives.
+- The design system documents 15 components for them, from the [collection editor](design-system/components/collection-editor.html) and [collection source](design-system/components/source-panel.html) in Oggio Admin to the [collection page](design-system/components/collection-page.html), [signup box](design-system/components/signup-box.html) and [collection email](design-system/components/collection-email.html).
+- Every card on the page opens the event’s own page from [#536](https://github.com/QuinntyneBrown/oggio/issues/536), so the page ships after it.
+- Emails need the same mail provider, sender and postal address as [sharing](#share-an-event). Ending subscriptions after a bounce or complaint waits for the provider hook that [`L2-194`](specs/L2.md#l2-194-sending-safeguards) also needs.
