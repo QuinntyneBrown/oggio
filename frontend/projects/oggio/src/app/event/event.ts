@@ -23,7 +23,9 @@ import {
   eventPrice,
   eventTime,
   eventWhen,
+  ACCOUNTS,
   FAMILY,
+  PersonalisationClient,
   type EventFacts,
   type EventFit,
 } from '@oggio/api';
@@ -35,6 +37,7 @@ import {
   FactList,
   Icon,
   Link,
+  NotInterestedButton,
   PhotoGallery,
   ScoreBadge,
   scoreVerdict,
@@ -87,6 +90,7 @@ function checked(at: string, now: number) {
     Icon,
     Link,
     NgTemplateOutlet,
+    NotInterestedButton,
     PhotoGallery,
     ScoreBadge,
     ShareSheet,
@@ -129,6 +133,31 @@ export class EventPage {
     const event = this.event();
     return event && this.member() ? '/api/events/' + event.id + '/fit' : undefined;
   });
+  /**
+   * A signed-in household's own view of the event (L2-309, L2-311): whether it hid the event, and
+   * nearby suggestions with its personalisation applied. A visitor never asks for it (L2-315).
+   */
+  private readonly account = inject(ACCOUNTS).account;
+  private readonly personalisation = inject(PersonalisationClient);
+  protected readonly personal = this.personalisation.event(() =>
+    this.account() && this.member() && this.event() ? (this.id() ?? undefined) : undefined,
+  );
+  protected readonly own = computed(() =>
+    this.personal.hasValue() && !this.personal.error() ? this.personal.value() : undefined,
+  );
+  protected readonly restoring = signal(false);
+  protected readonly restoreFailed = signal(false);
+  protected async bringBack(id: string) {
+    this.restoring.set(true);
+    this.restoreFailed.set(false);
+    try {
+      await this.personalisation.bringBack(id);
+    } catch {
+      this.restoreFailed.set(true);
+    } finally {
+      this.restoring.set(false);
+    }
+  }
   /** Anything but a reason leaves the panel out: the event does not fit, or the call failed. */
   protected readonly fit = computed(() => {
     if (this.fitSource.error() || !this.fitSource.hasValue()) return undefined;
@@ -232,7 +261,21 @@ export class EventPage {
       label: `${eventDay(date.start)} · ${eventTime(date.start)}`,
     })),
   );
-  protected readonly related = computed(() =>
+  protected readonly related = computed(() => {
+    const own = this.own();
+    // A household sees its own suggestions, each of which it can hide (L2-311).
+    if (own)
+      return own.related.slice(0, 3).map((other) => ({
+        href: '/e/' + other.id.slice(0, 16),
+        photo: other.image ?? undefined,
+        when: other.when,
+        title: other.title,
+        price: other.price ?? '',
+        eventId: other.id,
+      }));
+    return this.publicRelated();
+  });
+  private readonly publicRelated = computed(() =>
     (this.event()?.related ?? []).slice(0, 3).map((other) => ({
       href: '/e/' + other.slug,
       photo: other.photo,

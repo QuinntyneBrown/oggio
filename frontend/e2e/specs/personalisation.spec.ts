@@ -9,6 +9,20 @@ import { signedIn } from '../fixtures/account';
 import { freeToday } from '../fixtures/carousels';
 import { day } from '../fixtures/day';
 import { expect, test } from '../fixtures/app';
+import { bareEvent } from '../fixtures/event';
+/** The event page reads the public facts first (L2-293). Only a household then asks for its own view. */
+const publicFacts = (page: import('@playwright/test').Page) =>
+  page.route('**/api/events/0000000000000001', (route) =>
+    route.fulfill({
+      json: {
+        ...bareEvent,
+        id: '0000000000000001',
+        slug: 'swim-pool-0000000000000001',
+        title: 'Swim 1',
+        venue: 'Pool',
+      },
+    }),
+  );
 
 test.use({ complete: true, viewport: { width: 1280, height: 900 } });
 
@@ -563,6 +577,8 @@ test('L2-309 and L2-311 a shared event has a private row, hide and Undo for a me
     hidden = false;
     return r.fulfill({ json: fresh });
   });
+  await publicFacts(page);
+  await page.route('**/api/events/0000000000000001/fit', (route) => route.fulfill({ status: 204 }));
   await page.goto('/e/swim-pool-0000000000000001');
   await expect(page.getByRole('heading', { name: 'More like this nearby' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Not interested: Swim 2' })).toBeVisible();
@@ -584,6 +600,7 @@ test.describe('visitors', () => {
     page.on('request', (request) => {
       if (request.url().includes('/api/personalisation')) privateCalls.push(request.url());
     });
+    await publicFacts(page);
     await page.goto('/e/swim-pool-0000000000000001');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('button', { name: /Not interested/ })).toHaveCount(0);

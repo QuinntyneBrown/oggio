@@ -73,3 +73,12 @@
 .event-more h2 {
   font: var(--text-h3);
 }
+
+.event-more__grid li {
+  position: relative;
+}
+.event-more__hide {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+}
