@@ -221,6 +221,8 @@ public class AdminJobsTests
                     listed.GetProperty("seconds").GetInt32(), listed.GetProperty("added").GetInt32(),
                     listed.GetProperty("updated").GetInt32(), listed.GetProperty("rejected").GetInt32()));
                 Assert.Equal("Completed", listed.GetProperty("result").GetString());
+                // L2-355 criterion 2: its address, without the query string.
+                Assert.Equal(sources[0].Url.GetLeftPart(UriPartial.Path), listed.GetProperty("url").GetString());
                 Assert.Equal(Enumerable.Repeat(10, 7), data.GetProperty("trends").GetProperty(listed.GetProperty("id").GetString()!)
                     .EnumerateArray().Select(x => x.GetInt32()));
             }

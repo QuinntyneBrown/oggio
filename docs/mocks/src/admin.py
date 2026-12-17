@@ -129,6 +129,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         "bookmark": '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
         "bookmark-plus": '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2zM12 7v6M9 10h6"/>',
         "play": '<path d="M6 3.5v17L20 12z"/>',
+        "pause": '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
         "search": '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
         "more": '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
         "phone": '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',

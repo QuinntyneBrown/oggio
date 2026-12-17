@@ -29,6 +29,8 @@ export class Dialog {
   /** What is announced while the dialog is busy. */
   readonly busyStatus = input('Please wait…');
   readonly stacked = input(false);
+  /** Fills the height of the right edge, for one item of the list behind it. */
+  readonly drawer = input(false);
   readonly size = input<'sm' | 'md' | 'lg'>('md');
   /** A question is always small. */
   protected readonly panel = computed(() => (this.confirmation() ? 'sm' : this.size()));

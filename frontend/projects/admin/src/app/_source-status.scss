@@ -1,0 +1,32 @@
+// How a source is, as a dot and a word.
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--pill);
+  background: var(--color-accent-subtle);
+  color: var(--admin-accent);
+  font: var(--caption);
+  font-weight: 600;
+}
+.status::before {
+  content: '';
+  flex: none;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: currentcolor;
+}
+[data-tone='good'] {
+  background: var(--color-success-bg);
+  color: var(--color-success-fg);
+}
+[data-tone='bad'] {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-fg);
+}
+[data-tone='quiet'] {
+  background: var(--soft);
+  color: var(--ink);
+}

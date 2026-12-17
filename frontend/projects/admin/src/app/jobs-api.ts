@@ -8,6 +8,8 @@ export type Source = Row & {
   name: string;
   status: string;
   host: string;
+  /** Where it is read, without the query string. */
+  url?: string;
   lastGoodRun: string | null;
   nextDue: string | null;
   lastSuccess: string | null;
@@ -142,6 +144,11 @@ export class JobsApi {
       version: revision?.version ?? 0,
       permission,
     });
+  }
+  /** Pauses a source added in Admin, or lets it run again. */
+  async change(id: string, action: 'pause' | 'resume') {
+    const [latest] = await this.revisions(id);
+    return this.save(latest.mapping, action, latest);
   }
   preview(mapping: Mapping, revision?: Revision) {
     return this.post<Preview>('/preview', { mapping, action: 'preview', id: revision?.id });

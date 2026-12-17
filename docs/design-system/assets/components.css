@@ -740,12 +740,21 @@ body:has(.landing__foot) .toast-region { bottom: calc(var(--layout-toast-offset-
 .dialog__icon { display: grid; place-items: center; width: var(--space-10); height: var(--space-10); border-radius: var(--radius-full); flex: none; }
 .dialog__icon--danger { background: var(--color-danger-bg); color: var(--color-danger-icon); }
 .dialog__icon--info { background: var(--color-info-bg); color: var(--color-info-icon); }
-.drawer { position: fixed; top: 0; bottom: 0; right: 0; z-index: var(--z-modal); width: min(100%, var(--layout-dialog-max)); background: var(--color-bg-surface-raised); box-shadow: var(--shadow-4); display: flex; flex-direction: column; animation: slide-in-right var(--duration-slow) var(--ease-enter); }
-.drawer--left { right: auto; left: 0; animation-name: slide-in-left; }
-.drawer__header { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-6); border-bottom: var(--border-width-hairline) solid var(--color-border-default); }
-.drawer__title { font: var(--text-h4); flex: 1; }
-.drawer__body { padding: var(--space-6); overflow: auto; flex: 1; }
-.drawer__footer { display: flex; gap: var(--space-3); justify-content: flex-end; padding: var(--space-4) var(--space-6); border-top: var(--border-width-hairline) solid var(--color-border-default); }
+/* One item beside its list: the full height of the right edge, on the page's own colour. */
+.dialog--drawer { place-items: stretch end; padding: 0; }
+.dialog--drawer .dialog__panel { width: 100%; max-width: none; max-height: none; background: var(--color-bg-canvas); border-radius: 0; animation-name: slide-in-right; }
+.dialog--drawer .dialog__header { flex-wrap: wrap; align-items: start; gap: var(--space-1) var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: var(--border-width-hairline) solid var(--color-border-default); }
+.dialog--drawer .dialog__header > .btn { margin-top: calc(-1 * var(--space-1)); }
+.dialog--drawer .dialog__title { min-width: 0; overflow-wrap: anywhere; }
+.dialog--drawer .dialog__body { display: block; padding-block: var(--space-5); }
+.dialog--drawer .dialog__footer { flex-flow: row wrap; align-items: center; background: var(--color-bg-canvas); }
+.dialog--drawer .dialog__footer .btn { width: auto; margin-left: auto; }
+.dialog--drawer .dialog__footer .btn--ghost { margin-left: 0; padding-inline: var(--space-3); }
+.dialog--drawer .dialog__footer:empty { display: none; }
+@media (min-width: 48rem) {
+  .dialog--drawer .dialog__panel { max-width: var(--layout-drawer); border-left: var(--border-width-hairline) solid var(--color-border-default); }
+  .dialog--drawer :is(.dialog__header, .dialog__body, .dialog__footer) { padding-inline: var(--space-6); }
+}
 
 /* == component: tooltip ==================================================== */
 .popover { position: absolute; z-index: var(--z-popover); width: max-content; max-width: min(var(--layout-popover-max), 90vw); padding: var(--space-4); background: var(--color-bg-surface); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-md); box-shadow: var(--shadow-3); }

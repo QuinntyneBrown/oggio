@@ -2,6 +2,7 @@
   #dialog
   class="dialog"
   [class.dialog--question]="confirmation()"
+  [class.dialog--drawer]="drawer()"
   [attr.aria-labelledby]="id"
   [attr.aria-describedby]="describedby() || null"
   aria-modal="true"
@@ -15,7 +16,7 @@
   <div class="dialog__panel" [class]="'dialog__panel--' + panel()">
     <span class="dialog__edge" tabindex="0" (focus)="wrap($event, 'start')"></span>
     <header class="dialog__header">
-      <h2 class="dialog__title" [id]="id">{{ heading() }}</h2>
+      <h2 class="dialog__title" [id]="id">{{ heading() }}<ng-content select="[badge]" /></h2>
       <og-button
         variant="ghost"
         [iconOnly]="true"
@@ -24,6 +25,7 @@
         (activated)="open.set(false)"
         ><og-icon name="x"
       /></og-button>
+      <ng-content select="[header]" />
     </header>
     <div
       #body

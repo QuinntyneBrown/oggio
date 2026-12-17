@@ -29,6 +29,42 @@ export class SourcesPage extends AdminPage {
   readonly selection = this.page.getByRole('region', { name: 'Selected sources' });
   readonly saved = this.page.getByRole('region', { name: 'Saved queries' });
 
+  readonly panel = this.page.locator('.dialog--drawer .dialog__panel');
+  readonly notice = this.panel.getByTestId('notice');
+  readonly facts = this.panel.locator('dl').first();
+  readonly past = this.panel.getByRole('region', { name: 'Recent runs' });
+  readonly pastRuns = this.past.getByRole('listitem');
+  readonly footer = this.panel.locator('footer');
+  readonly question = this.page.getByRole('dialog', { name: /^Run .* now\?$/ });
+
+  drawerHeading(name: string) {
+    return this.panel.getByRole('heading', { name });
+  }
+  pastRunLink(index: number) {
+    return this.pastRuns.nth(index).getByRole('link');
+  }
+  /** Waits for the drawer to stop sliding. */
+  async settle() {
+    await this.panel.evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
+  }
+  openSource(name: string) {
+    return this.name(name).click();
+  }
+  inDrawer(name: string) {
+    return this.panel.getByRole('button', { name, exact: true });
+  }
+  drawerLink(name: string | RegExp) {
+    return this.panel.getByRole('link', { name });
+  }
+  closeDrawer() {
+    return this.inDrawer('Close').click();
+  }
+  choose(name: string) {
+    return this.inDrawer(name).click();
+  }
+  scrolled() {
+    return this.page.evaluate(() => window.scrollY);
+  }
   /** The row of one source. */
   row(name: string) {
     return this.results.filter({ hasText: name });

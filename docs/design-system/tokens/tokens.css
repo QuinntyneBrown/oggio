@@ -285,6 +285,7 @@
   --layout-toast-max: 28rem;        /* 448px */
   --layout-narrow: 24rem;           /* narrow field, small dialog */
   --layout-dialog-max: 28rem;
+  --layout-drawer: 32.5rem;         /* one item beside its list */
   --layout-dialog-lg: 48rem;
   --layout-nav-max: 28rem;          /* bottom tabs */
   --layout-nav-item: 5rem;

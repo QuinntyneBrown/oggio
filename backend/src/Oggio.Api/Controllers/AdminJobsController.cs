@@ -49,7 +49,7 @@ public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, R
             return new
             {
                 entry.Id, name = managed?.Mapping.Name is { Length: > 0 } name ? name : s.Url.IdnHost,
-                host = s.Url.IdnHost, s.Region, s.Format, s.Zone, s.Credit,
+                host = s.Url.IdnHost, url = s.Url.GetLeftPart(UriPartial.Path), s.Region, s.Format, s.Zone, s.Credit,
                 terms = s.Terms.Split('?')[0], status, skip, enabled = s.Approved,
                 approved = managed?.Approved ?? s.Approved, managed = managed != null,
                 lastAttempt = report?.Attempt, lastSuccess = report?.AsOf, nextDue,

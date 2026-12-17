@@ -8,15 +8,18 @@ import {
   inject,
   Service,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, Scroll } from '@angular/router';
+import { first } from 'rxjs';
 import { Button, Icon, Link, PageHeading } from '@oggio/components';
 import { AdminApi } from './admin-api';
 import { AskEvents } from './ask-events';
 import { LoadState } from './load-state';
 import { SavedQueries } from './saved-queries';
 import { SourceAttention } from './source-attention';
+import { SourceDrawer } from './source-drawer';
 import { SourceTable } from './source-table';
 import { SourceTrend } from './source-trend';
 import {
@@ -28,6 +31,7 @@ import {
   type Run,
 } from './jobs-api';
 import { expand, JobSearch } from './job-search';
+import type { Timetable } from './source-words';
 import { compileJobs, datasets, glossary, type Dataset, type Result, type Row } from './job-query';
 
 @Service()
@@ -73,6 +77,7 @@ function next(cron: string | null, now: Date) {
     AskEvents,
     SavedQueries,
     SourceAttention,
+    SourceDrawer,
     SourceTable,
     SourceTrend,
   ],
@@ -90,10 +95,14 @@ export class Jobs {
   readonly owner = this.admin.role === 'Owner';
   readonly search: JobSearch;
   readonly selected = this.state.selected;
+  /** The run on this page. Empty on the list. */
   private readonly currentId = signal('');
   get id() {
     return this.currentId();
   }
+  /** The source in the drawer over the list. */
+  protected readonly opened = signal('');
+  protected readonly failing = signal(false);
   readonly isRun = this.route.snapshot.url[0]?.path === 'runs';
   readonly data = signal<Dashboard | null>(null);
   readonly detail = signal<Detail | null>(null);
@@ -127,13 +136,10 @@ export class Jobs {
       .join(', ');
   });
   readonly byId = computed(() => new Map(this.sources().map((s) => [s.id, s])));
-  readonly source = computed(() => this.byId().get(this.id));
+  readonly source = computed(() => this.byId().get(this.opened()));
   readonly run = computed(() => this.runs().find((r) => r.id === this.id));
   readonly recent = computed(
-    () =>
-      this.attempts()
-        ?.filter((a) => a.source === this.id)
-        .slice(0, 12) ?? [],
+    () => this.attempts()?.filter((a) => a.source === this.opened()) ?? null,
   );
   readonly eligible = computed(() => this.pending().filter((s) => !s['skip']).length);
   readonly retry = computed(
@@ -218,9 +224,12 @@ export class Jobs {
   protected readonly failed = computed(() =>
     this.selected().filter((id) => this.byId().get(id)?.status === 'Failed'),
   );
-  protected readonly daily = computed(
-    () => this.data()?.schedule?.split(' ')[1].split(',').length ?? 0,
-  );
+  protected readonly times = computed<Timetable>(() => ({
+    now: this.data()!.now,
+    next: this.schedules()[0].next,
+    daily: this.data()?.schedule?.split(' ')[1].split(',').length ?? 0,
+  }));
+  protected readonly moment = (value: unknown) => this.time(value);
   protected readonly question = computed(() => {
     const all = this.pending();
     return `Run ${all.length === 1 ? all[0].name : `${all.length} sources`} now?`;
@@ -265,17 +274,21 @@ export class Jobs {
     this.search = this.state.search;
     this.destroy.onDestroy(() => {
       clearTimeout(this.timeout);
-      if (!this.id) this.state.scroll = window.scrollY;
+      if (!this.isRun) this.state.scroll = window.scrollY;
     });
     effect(() => {
       if (
-        (this.search.dataset() === 'SourceRuns' || (this.id && !this.isRun)) &&
+        (this.search.dataset() === 'SourceRuns' || this.opened()) &&
         !this.attempts() &&
+        !untracked(this.failing) &&
         this.data()
       )
         void this.loadAttempts();
     });
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      this.opened.set(params.get('source') ?? '');
+      // Behind the drawer the list stays as it is, so only another run has more to load.
+      if (!this.isRun && this.data()) return this.hold();
       this.currentId.set(params.get('id') ?? '');
       this.existing = this.route.snapshot.queryParamMap.has('existing');
       this.detail.set(null);
@@ -283,11 +296,32 @@ export class Jobs {
       void this.refresh();
     });
   }
-  private async loadAttempts() {
+  /** The router goes to the top of every new address. Undo that before it shows. */
+  private hold() {
+    const y = window.scrollY;
+    this.router.events
+      .pipe(
+        first((e) => e instanceof Scroll),
+        takeUntilDestroyed(this.destroy),
+      )
+      .subscribe(() => queueMicrotask(() => window.scrollTo(0, y)));
+  }
+  protected close() {
+    void this.router.navigateByUrl('/jobs');
+  }
+  /** Lists every read of the source in the drawer. */
+  protected async every() {
+    this.search.apply(`SourceRuns | where source = ${JSON.stringify(this.opened())}`);
+    await this.router.navigateByUrl('/jobs');
+    this.editor()?.nativeElement.scrollIntoView();
+  }
+  protected async loadAttempts() {
+    this.failing.set(false);
     try {
       this.attempts.set(await this.api.attempts());
     } catch {
-      this.error.set('Could not load source attempts.');
+      this.failing.set(true);
+      if (!this.opened()) this.error.set('Could not load source attempts.');
     }
   }
   visibility() {
@@ -297,6 +331,7 @@ export class Jobs {
   async refresh() {
     const requested = this.id;
     clearTimeout(this.timeout);
+    if (!this.attempts()) this.failing.set(false);
     try {
       const [data, detail] = await Promise.all([
         this.api.dashboard(),
@@ -349,11 +384,6 @@ export class Jobs {
       ? Math.round(
           (Date.parse(String(run['endedAt'])) - Date.parse(String(run['startedAt']))) / 1000,
         ) + 's'
-      : 'Unknown';
-  }
-  age(source: Source) {
-    return source.lastSuccess
-      ? Math.floor((Date.parse(this.data()!.now) - Date.parse(source.lastSuccess)) / 3600000) + ' h'
       : 'Unknown';
   }
   toggle(id: string) {

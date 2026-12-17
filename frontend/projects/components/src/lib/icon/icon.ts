@@ -4,7 +4,7 @@ export type IconName =
   | 'images'
   | 'gauge'
   | 'play'
-  | 'globe'
+  | 'pause'
   | 'rss'
   | 'bookmark'
   | 'bookmark-plus'
