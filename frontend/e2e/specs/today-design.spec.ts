@@ -60,7 +60,7 @@ for (const width of [390, 768, 1280]) {
       (await serve(page))();
       await rows.open();
       const header = await box(page.getByRole('banner'));
-      const title = await box(rows.heading(/^Two good things/));
+      const title = await box(rows.title);
       expect(title.y - header.y - header.height).toBeCloseTo(32, 0);
       const card = rows.pick('Splash morning');
       const sizes = {
