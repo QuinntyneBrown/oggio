@@ -88,7 +88,7 @@ Sharing is on when `Share:Enabled`, email delivery and `Email:PostalAddress` are
 
 ### Order of work
 
-The tables and their grants are released before any code reads them, because account deletion and export use them as soon as contacts exist. Contacts come next, then sending, then the page. The button reaches Today and Film first, then the carousels and Ahead. Explore follows [#519](https://github.com/QuinntyneBrown/oggio/issues/519), when every event in an area file gets a short ID. That file must stay under 1 MB (L2-284).
+The tables and their grants are released before any code reads them, because account deletion and export use them as soon as contacts exist. Contacts come next, then sending, then the page. The button reaches Today and Film first, then the carousels and Ahead, then Explore, where every event in an area file carries a short ID. That file stays under 1 MB (L2-284).
 
 **Mocks** — [Share](../../../mocks/pages/share/default.html) · [No emails yet](../../../mocks/pages/share/empty.html) · [Adding someone](../../../mocks/pages/share/adding.html) · [Sending](../../../mocks/pages/share/sending.html) · [Sent](../../../mocks/pages/share/sent.html) · [Failed](../../../mocks/pages/share/error.html) · [The email](../../../mocks/notifications/share-email/default.html) · [Without a listing](../../../mocks/notifications/share-email/no-link.html) · [Stop one sender](../../../mocks/pages/unsubscribe/share.html) · [Stop all](../../../mocks/pages/unsubscribe/share-all.html)
 
