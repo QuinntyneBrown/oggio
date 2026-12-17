@@ -157,11 +157,7 @@
         [card]="true"
         heading="No regular plans"
         message="Add lessons, clubs or services and we'll pick around them, travel included."
-      >
-        <og-button variant="secondary" [disabled]="busy()" (activated)="edit()">
-          <og-icon name="plus" />Add a plan
-        </og-button>
-      </og-empty-state>
+      />
     }
     @if (setup && full()) {
       <p id="plan-limit">You can keep up to 30 weekly plans.</p>

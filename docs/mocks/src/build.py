@@ -1668,11 +1668,10 @@ add("plans", "loading", "Placeholder rows while plans load.", plans_page(
     '<ul class="rows" aria-hidden="true">' + "".join(
         '<li class="plan-row"><span class="skeleton skeleton--row" style="width: var(--space-12); height: var(--space-12);"></span><span style="flex: 1;"><span class="skeleton skeleton--text" style="width: 40%;"></span><span class="skeleton skeleton--text" style="width: 60%;"></span></span></li>' for _ in range(3))
     + "</ul>" + status("Loading your plans…"), glance=False, add_disabled=True))
-add("plans", "empty", "No plans yet: what they’re for and one way to add the first.", plans_page(
+add("plans", "empty", "No plans yet: what they’re for. “Add a plan” is level with the heading.", plans_page(
     f'''<div class="empty-card">
         <h2 class="empty-card__title">No regular plans</h2>
         <p>Add lessons, clubs or services and we’ll pick around them, travel included.</p>
-        <button class="btn" type="button" data-mock-href="{D("plan-editor")}">{icon("plus")}Add a plan</button>
       </div>'''))
 add("plans", "error", "Loading failed: saved plans still shape picks; retry.", plans_page(
     page_error("We couldn’t load your plans.", "They’re safe, and picks still work around them. Try again in a moment.",

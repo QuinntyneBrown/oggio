@@ -39,6 +39,9 @@ export class PlansPage extends AppScreen {
   get empty() {
     return this.heading('No regular plans');
   }
+  get emptyCard() {
+    return this.page.locator('og-plans .empty-card');
+  }
   // The header button reads "Add" below SM and "Add a plan" from there up.
   get add() {
     return this.page.locator('og-plans header').getByRole('button', { name: /^Add( a plan)?$/ });

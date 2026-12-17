@@ -106,6 +106,17 @@ for (const width of [390, 768, 1280]) {
   });
 }
 
+test('has one way to add the first plan, level with the heading', async ({ page, plans }) => {
+  await mockPlans(page, []);
+  await plans.open();
+  await expect(plans.empty).toBeVisible();
+  await expect(page.getByRole('main').getByRole('button', { name: /^Add/ })).toHaveCount(1);
+  const card = await box(plans.emptyCard);
+  const words = await box(plans.emptyCard.getByRole('paragraph'));
+  // Nothing but the card's own padding follows its words.
+  expect(card.y + card.height - words.y - words.height).toBeLessThanOrEqual(24);
+});
+
 test('names the groups in the brand typeface', async ({ page, plans }) => {
   await mockPlans(page, week());
   await mockTodayPlans(page, [storytime]);
