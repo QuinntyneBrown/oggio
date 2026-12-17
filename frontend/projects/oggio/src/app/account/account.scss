@@ -30,8 +30,7 @@ main {
   flex: 1;
 }
 .account-header__name {
-  font-size: var(--font-size-3xl);
-  line-height: var(--line-height-tight);
+  font-size: var(--font-size-landing-title);
   overflow-wrap: anywhere;
 }
 .account-header__email {

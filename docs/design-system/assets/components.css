@@ -18,8 +18,8 @@ html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body { margin: 0; font: var(--text-body); color: var(--color-fg-default); background: var(--color-bg-canvas); -webkit-font-smoothing: antialiased; min-height: 100dvh; }
 h1, h2, h3, h4, p, ul, ol, figure, blockquote { margin: 0; }
 h1, h2, h3, h4 { color: var(--color-fg-default); text-wrap: balance; }
-h1 { font: var(--text-h1); letter-spacing: var(--letter-spacing-tight); }
-h2 { font: var(--text-h2); letter-spacing: var(--letter-spacing-tight); }
+h1 { font: var(--text-page-title); }
+h2 { font: var(--text-h2); }
 h3 { font: var(--text-h3); }
 h4 { font: var(--text-h4); }
 p { max-width: var(--layout-measure); text-wrap: pretty; }
@@ -538,11 +538,15 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 @media (48rem <= width < 62rem) { .page-grid--month .page-grid__side { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .page-grid__side > .btn { justify-self: start; } }
 @media (min-width: 62rem) { .page-grid { grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr)); margin-top: var(--space-10); } .page-grid__main { grid-column: span var(--layout-region-main); } .page-grid__side { grid-column: span var(--layout-region-side); } }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
-.page-title { font: var(--text-h1); letter-spacing: var(--letter-spacing-tight); }
+.page-title { font: var(--text-page-title); }
 @media (min-width: 48rem) { .page-title { font-size: var(--font-size-4xl); } }
 /* Today's headline (L2-032). */
-.page-title--today { font-size: var(--font-size-auth-title); line-height: 1.05; }
-@media (min-width: 48rem) { .page-title--today { font-size: var(--font-size-landing-title-md); } }
+.page-title--today { font: var(--text-h1); letter-spacing: var(--letter-spacing-tight); }
+@media (min-width: 48rem) { .page-title--today { font-size: var(--font-size-page-md); } }
+@media (min-width: 75rem) { .page-title--today { font-size: var(--font-size-6xl); } }
+/* Share's title starts smaller (L2-285). */
+.page-title--share { font-size: var(--font-size-landing-title); }
+@media (min-width: 48rem) { .page-title--share { font-size: var(--font-size-4xl); } }
 .page-sub { margin-top: var(--space-1); font-size: var(--font-size-compact); color: var(--color-fg-muted); }
 /* The four tab pages have the largest titles. */
 @media (min-width: 48rem) { .page-title--tab { font-size: var(--font-size-page-md); } .page-title--tab + .page-sub { font-size: var(--font-size-lg); } }
@@ -1128,7 +1132,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .week-glance { display: none; padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-subtle); }
 @media (min-width: 48rem) { .week-glance { display: block; } }
 @media (min-width: 75rem) { .week-glance { padding: var(--space-6); } }
-.week-glance__title { font: var(--text-h3); }
+.week-glance__title { font: var(--text-h4); }
 .week-glance__lead { margin-top: var(--space-1); font: var(--text-body-sm); color: var(--color-fg-muted); }
 .week-glance__chart { display: grid; grid-template-columns: var(--space-10) minmax(0, 1fr); align-items: center; gap: calc(var(--space-2) + var(--space-0-5)) var(--space-3); margin-top: var(--space-5); }
 .week-glance__axis { display: flex; justify-content: space-between; font: var(--text-caption); color: var(--color-fg-subtle); }
@@ -1382,7 +1386,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 /* == component: account-header ============================================= */
 .account-header { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
 .account-header__text { min-width: 0; }
-.account-header__name { font: var(--text-h1); font-size: var(--font-size-3xl); line-height: var(--line-height-tight); letter-spacing: var(--letter-spacing-tight); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.account-header__name { font: var(--text-page-title); font-size: var(--font-size-landing-title); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .account-header__name:focus { outline: none; }
 .account-header__email { margin-top: var(--space-0-5); font: var(--text-body-compact); color: var(--color-fg-muted); overflow-wrap: anywhere; }
 @media (min-width: 48rem) { .account-header { gap: var(--space-6); } .account-header__name { font-size: var(--font-size-page-md); } .account-header__email { font-size: var(--font-size-lg); } }

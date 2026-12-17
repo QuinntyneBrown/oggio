@@ -5,8 +5,7 @@
     calc(var(--layout-bottom-nav-height) + var(--space-12) + env(safe-area-inset-bottom));
 }
 h1 {
-  font: var(--text-h1);
-  letter-spacing: var(--letter-spacing-tight);
+  font: var(--text-page-title);
 }
 // Lines the words up with the page edge, and leaves room beside the switch on a phone.
 .action {
