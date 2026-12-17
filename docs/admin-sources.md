@@ -45,6 +45,22 @@ The recent runs come from `GET /api/admin/jobs/attempts`, which the page reads o
 
 `GET /api/admin/jobs` gives each source `url`, its address without the query string, because some addresses hold a key there. `source-words.ts` holds the words that the list, "Needs attention" and the drawer share.
 
+### One run
+
+A run follows [L2-360](specs/L2.md#l2-360-one-run-in-full). `RunPage` (`run.ts`) shows it at `/jobs/runs/{id}`, from the drawer, the run history and the run in progress. The [mock](mocks/pages/admin-run/default.html) has every state.
+
+| Part | Built by | What it holds |
+|---|---|---|
+| Outcome | `RunPage` (`run.ts`) | Whether the run worked, the results it had, its length and what it changed. A run under way has a progress bar. |
+| Sources in this run | `RunResults` (`run-results.ts`) | Each source with its result, reason and counts, the failed first. Filters narrow it to one result. It has columns when it is at least 832 px wide. |
+| Times and details | `RunDetails` (`run-details.ts`) | The times, ID, version and execution, and the unchanged, left out and duplicate events of each source in a table. |
+
+The page reads the run and the dashboard again every seven seconds until the run ends. The dashboard gives the sources their names. One that Oggio no longer reads shows its host and cannot be retried.
+
+`RunSources` (`run-sources.ts`) asks "Run … now?" for this page and for Sources. It starts the run and opens its page.
+
+A run keeps the ID of the admin who asked for it, not a name, so the page says "you" or "an owner".
+
 ## Reading the numbers
 
 - **Sources** has one row per configured source. It distinguishes the last attempt, the publication or check time of the latest usable data and the estimated next due time. The worker decides whether a request is due using the current snapshot and mapping. Freshness still expires after 48 hours.
@@ -53,7 +69,7 @@ The recent runs come from `GET /api/admin/jobs/attempts`, which the page reads o
 - A run with a successful source and an unavailable one is **Partial**, even if the platform reports success. The worker reports progress after each source. An accepted request without a worker start fails after three minutes. A running record without an end times out after eight minutes. Azure execution reconciliation runs every two minutes while an API replica is active and resumes at startup. It uses execution names and terminal outcomes, including executions that returned no worker record. Platform history can be incomplete after a long period at zero replicas.
 - Matching events links intersect the historical occurrence IDs with the current Admin inventory. Expired events can leave the results. The run detail and counts remain available.
 
-For a retry, open the run and choose **Retry failed**. Check the sources and expected skips before choosing **Run now**. A request that overlaps active discovery follows the existing run. Manual requests leave the scheduled template and cadence intact. Stopping the browser does not cancel a queued or running job.
+For a retry, open the run and choose **Retry**, which covers the sources that failed or were partly read. Check the sources and expected skips before choosing **Run now**. A request that overlaps active discovery follows the existing run. Manual requests leave the scheduled template and cadence intact. Stopping the browser does not cancel a queued or running job.
 
 ## Queries
 
@@ -100,7 +116,7 @@ dotnet test backend/tests/Oggio.Tests -c Release --filter FullyQualifiedName~Adm
 Set-Location frontend
 npm run build:admin
 npm run test:admin
-npx playwright test admin-jobs.spec admin-add-source.spec --workers=1
+npx playwright test admin-jobs.spec admin-run.spec admin-add-source.spec --workers=1
 ```
 
 On 16 December 2026, 20 local measurements with 60 sources, four runs daily for 90 days and 21,600 attempts gave these p95 values.

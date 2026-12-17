@@ -715,6 +715,41 @@
       "not_applicable": {}
     },
     {
+      "id": "admin-run",
+      "kind": "page",
+      "title": "Admin · One run",
+      "states": [
+        "default",
+        "loading",
+        "error",
+        "completed",
+        "running",
+        "joined",
+        "stopped",
+        "not-started",
+        "scoring",
+        "failed-only",
+        "numbers",
+        "missing"
+      ],
+      "route": "/jobs/runs/:id",
+      "opens_from": "admin-sources",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-360",
+        "L2-119"
+      ],
+      "not_applicable": {
+        "empty": "A run that read nothing is not-started."
+      }
+    },
+    {
       "id": "admin-run-sources",
       "kind": "dialog",
       "title": "Admin · Run sources",
@@ -722,6 +757,7 @@
         "default",
         "busy",
         "one",
+        "retry",
         "skips"
       ],
       "opens_from": "admin-sources",
@@ -733,7 +769,8 @@
         "L2-088",
         "L2-089",
         "L2-109",
-        "L2-354"
+        "L2-354",
+        "L2-360"
       ],
       "not_applicable": {
         "invalid": "A question with no inputs."

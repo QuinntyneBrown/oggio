@@ -32,6 +32,27 @@ function span(ms: number) {
   if (ms < hour) return Math.max(1, Math.round(ms / 60000)) + ' min';
   return ms < 48 * hour ? Math.floor(ms / hour) + ' h' : Math.floor(ms / hour / 24) + ' days';
 }
+/** A moment, in the reader's own zone or in UTC. */
+export function stamp(value: unknown, utc: boolean) {
+  if (!value) return 'Unknown';
+  const d = new Date(String(value));
+  return utc
+    ? d.toISOString().slice(0, 16).replace('T', ' ') + ' UTC'
+    : d.toLocaleString('en-CA', {
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZoneName: 'short',
+      });
+}
+/** How long something took. Null when either end was never recorded. */
+export function length(from: unknown, to: unknown) {
+  if (!from || !to) return null;
+  const seconds = Math.round((Date.parse(String(to)) - Date.parse(String(from))) / 1000);
+  if (seconds < 60) return seconds + ' s';
+  return `${Math.floor(seconds / 60)} min${seconds % 60 ? ` ${seconds % 60} s` : ''}`;
+}
 export function ago(date: unknown, now: string) {
   return date ? span(Date.parse(now) - Date.parse(String(date))) + ' ago' : 'never';
 }

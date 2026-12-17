@@ -22,17 +22,11 @@ import { SourceAttention } from './source-attention';
 import { SourceDrawer } from './source-drawer';
 import { SourceTable } from './source-table';
 import { SourceTrend } from './source-trend';
-import {
-  JobsApi,
-  type Dashboard,
-  type Detail,
-  type Attempt,
-  type Source,
-  type Run,
-} from './jobs-api';
+import { JobsApi, type Dashboard, type Attempt, type Source, type Run } from './jobs-api';
 import { expand, JobSearch } from './job-search';
 import { QueryField } from './query-field';
-import type { Timetable } from './source-words';
+import { RunSources } from './run-sources';
+import { stamp, type Timetable } from './source-words';
 import { compileJobs, datasets, jobWords, type Dataset, type Result, type Row } from './job-query';
 
 @Service()
@@ -77,6 +71,7 @@ function next(cron: string | null, now: Date) {
     RouterLink,
     AskEvents,
     QueryField,
+    RunSources,
     SavedQueries,
     SourceAttention,
     SourceDrawer,
@@ -97,29 +92,17 @@ export class Jobs {
   readonly owner = this.admin.role === 'Owner';
   readonly search: JobSearch;
   readonly selected = this.state.selected;
-  /** The run on this page. Empty on the list. */
-  private readonly currentId = signal('');
-  get id() {
-    return this.currentId();
-  }
   /** The source in the drawer over the list. */
   protected readonly opened = signal('');
   protected readonly failing = signal(false);
-  readonly isRun = this.route.snapshot.url[0]?.path === 'runs';
   readonly data = signal<Dashboard | null>(null);
-  readonly detail = signal<Detail | null>(null);
   readonly attempts = signal<Attempt[] | null>(null);
   readonly error = signal('');
-  readonly busy = signal(false);
   readonly utc = signal(false);
-  readonly pending = signal<Source[]>([]);
-  private readonly confirm = viewChild<ElementRef<HTMLDialogElement>>('confirm');
   private readonly editor = viewChild<unknown, ElementRef<HTMLElement>>('editor', {
     read: ElementRef,
   });
   private timeout?: ReturnType<typeof setTimeout>;
-  private request = '';
-  private all = false;
   private restore = true;
   readonly sources = computed(() => this.data()?.sources ?? []);
   readonly runs = computed(() => this.data()?.runs ?? []);
@@ -141,16 +124,8 @@ export class Jobs {
   });
   readonly byId = computed(() => new Map(this.sources().map((s) => [s.id, s])));
   readonly source = computed(() => this.byId().get(this.opened()));
-  readonly run = computed(() => this.runs().find((r) => r.id === this.id));
   readonly recent = computed(
     () => this.attempts()?.filter((a) => a.source === this.opened()) ?? null,
-  );
-  readonly eligible = computed(() => this.pending().filter((s) => !s['skip']).length);
-  readonly retry = computed(
-    () =>
-      this.detail()
-        ?.results.filter((a) => ['Failed', 'Partial'].includes(a.status))
-        .map((a) => a.source) ?? [],
   );
   readonly schedules = computed(() => {
     const d = this.data();
@@ -234,10 +209,6 @@ export class Jobs {
     daily: this.data()?.schedule?.split(' ')[1].split(',').length ?? 0,
   }));
   protected readonly moment = (value: unknown) => this.time(value);
-  protected readonly question = computed(() => {
-    const all = this.pending();
-    return `Run ${all.length === 1 ? all[0].name : `${all.length} sources`} now?`;
-  });
   /** What the query field colours and suggests, for the dataset that the draft names. */
   protected readonly words = computed(() => {
     const draft = expand(this.search.draft()).trimStart().toLowerCase();
@@ -262,7 +233,7 @@ export class Jobs {
     this.search = this.state.search;
     this.destroy.onDestroy(() => {
       clearTimeout(this.timeout);
-      if (!this.isRun) this.state.scroll = window.scrollY;
+      this.state.scroll = window.scrollY;
     });
     effect(() => {
       if (
@@ -275,12 +246,8 @@ export class Jobs {
     });
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       this.opened.set(params.get('source') ?? '');
-      // Behind the drawer the list stays as it is, so only another run has more to load.
-      if (!this.isRun && this.data()) return this.hold();
-      this.currentId.set(params.get('id') ?? '');
-      this.existing = this.route.snapshot.queryParamMap.has('existing');
-      this.detail.set(null);
-      this.data.set(null);
+      // Behind the drawer the list stays as it is, so it is read once.
+      if (this.data()) return this.hold();
       void this.refresh();
     });
   }
@@ -317,20 +284,15 @@ export class Jobs {
     if (!document.hidden) void this.refresh();
   }
   async refresh() {
-    const requested = this.id;
     clearTimeout(this.timeout);
     if (!this.attempts()) this.failing.set(false);
     try {
-      const [data, detail] = await Promise.all([
-        this.api.dashboard(),
-        this.isRun ? this.api.run(this.id) : null,
-      ]);
-      if (this.destroy.destroyed || requested !== this.id) return;
+      const data = await this.api.dashboard();
+      if (this.destroy.destroyed) return;
       if (this.attempts() && this.running()) await this.loadAttempts();
       this.data.set(data);
-      this.detail.set(detail);
       this.error.set('');
-      if (!this.id && this.restore) {
+      if (this.restore) {
         this.restore = false;
         requestAnimationFrame(() => window.scrollTo(0, this.state.scroll));
       }
@@ -352,17 +314,7 @@ export class Jobs {
     this.search.apply('Sources | where NOT status IN ("Healthy", "Paused")');
   }
   time(value: unknown) {
-    if (!value) return 'Unknown';
-    const d = new Date(String(value));
-    return this.utc()
-      ? d.toISOString().slice(0, 16).replace('T', ' ') + ' UTC'
-      : d.toLocaleString('en-CA', {
-          month: 'short',
-          day: 'numeric',
-          hour: 'numeric',
-          minute: '2-digit',
-          timeZoneName: 'short',
-        });
+    return stamp(value, this.utc());
   }
   asId(row: Row) {
     return String(row['id']);
@@ -385,35 +337,6 @@ export class Jobs {
     if (on) this.selected.update((s) => [...new Set([...s, ...page])]);
     else this.selected.update((s) => s.filter((id) => !page.includes(id)));
   }
-  review(ids: string[] | null) {
-    this.all = ids === null;
-    this.request = crypto.randomUUID();
-    this.pending.set(
-      this.sources().filter((s) => (ids === null ? s['enabled'] : ids.includes(s.id))),
-    );
-    this.confirm()?.nativeElement.showModal();
-  }
-  async start() {
-    if (this.busy() || !this.pending().length) return;
-    this.busy.set(true);
-    try {
-      const result = await this.api.start(
-        this.request,
-        this.all ? null : this.pending().map((s) => s.id),
-        this.pending().map((s) => s.id),
-      );
-      this.confirm()?.nativeElement.close();
-      this.selected.set([]);
-      await this.router.navigate(['/jobs/runs', result.id], {
-        queryParams: result.existing ? { existing: 1 } : {},
-      });
-    } catch {
-      this.error.set('Could not queue discovery. Check your access and source selection.');
-    } finally {
-      this.busy.set(false);
-    }
-  }
-  existing = this.route.snapshot.queryParamMap.has('existing');
   summary(row: Row) {
     return Object.entries(row)
       .map(([key, value]) => key + ' · ' + (value ?? 'Unknown'))
