@@ -1,20 +1,32 @@
 import { Component, DOCUMENT, inject, input, output } from '@angular/core';
-import { Alert, Button, Skeleton } from '@oggio/components';
+import { Button, Icon, Skeleton } from '@oggio/components';
 
 @Component({
   selector: 'og-load-state',
-  imports: [Alert, Button, Skeleton],
+  imports: [Button, Icon, Skeleton],
   template: ` @if (error() && !loading()) {
-      <og-alert tone="danger"
-        >Couldn’t load {{ label() }}.
-        <og-button variant="link" (activated)="again()">Try again</og-button></og-alert
-      >
+      <div class="empty">
+        <span class="symbol"><og-icon name="wifi-off" /></span>
+        <!-- The alert is the words alone, so it doesn't read out the button. -->
+        <div role="alert">
+          <h2>Couldn’t load {{ label() }}.</h2>
+          <p>Check your connection and try again.</p>
+        </div>
+        <og-button variant="secondary" (activated)="again()">Try again</og-button>
+      </div>
     } @else if (loading()) {
       <!-- A busy region holds its message back until it is no longer busy, so this one is not. -->
       <p class="sr-only" role="status">Loading {{ label() }}</p>
-      <div class="stack" aria-hidden="true">
+      <div [class.stack]="!pictures()" aria-hidden="true">
         @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-          <og-skeleton shape="row" />
+          @if (pictures()) {
+            <div class="blank">
+              <span class="thumbnail"><og-skeleton shape="rect" height="100%" width="100%" /></span>
+              <span><og-skeleton /><og-skeleton /></span>
+            </div>
+          } @else {
+            <og-skeleton shape="row" />
+          }
         }
       </div>
     } @else {
@@ -25,6 +37,8 @@ export class LoadState {
   readonly loading = input.required<boolean>();
   readonly error = input.required<unknown>();
   readonly label = input('events');
+  /** The rows that come have a picture and two lines, so the blank ones do too. */
+  readonly pictures = input(false);
   readonly retry = output<void>();
   private readonly document = inject(DOCUMENT);
   /** The button goes while the list loads again, so focus waits on the page heading. */

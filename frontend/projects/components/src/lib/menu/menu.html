@@ -46,6 +46,8 @@
         </span>
         @if (item.shortcut) {
           <kbd>{{ item.shortcut }}</kbd>
+        } @else if (item.opens && !item.disabled) {
+          <og-icon name="chevron-right" class="menu__go" />
         }
       </button>
     }

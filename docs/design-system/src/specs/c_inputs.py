@@ -69,6 +69,9 @@ def item(text, ic="", attrs="", cls="", tail="", role="menuitem"):
             f'{icon(ic) if ic else ""}{text}{tail}</button></li>')
 
 
+GO = icon("chevron-right", "icon menu__go")
+
+
 def menu(label, items, height="20rem"):
     return (f'<div class="ds-contain ds-force" style="height: {height}"><div class="menu-anchor">'
             f'<button class="btn btn--sm" type="button" aria-haspopup="menu" aria-expanded="true">{label}{icon("chevron-down")}</button>'
@@ -207,7 +210,7 @@ COMPONENTS = [
         "anatomy": {"figure": menu("Plan options", PLAN_ITEMS), "callouts": [(8, 4), (4, 36), (4, 62)],
                     "parts": [("Menu button", "Carries <code>aria-haspopup</code> and <code>aria-expanded</code>."),
                               ("Panel", "At least 12rem wide, <code>--shadow-3</code>, at <code>--z-dropdown</code>."),
-                              ("Item", "<code>--control-height-sm</code> tall, optional leading icon.")]},
+                              ("Item", "<code>--control-height-sm</code> tall, semibold, optional leading icon.")]},
         "variants": [
             {"title": "Icons, divider and danger item", "html": menu("Plan options", PLAN_ITEMS),
              "caption": "The destructive item comes last, after a divider.",
@@ -215,6 +218,9 @@ COMPONENTS = [
                      '  <ul class="menu" role="menu" aria-label="Plan options">\n    <li role="none"><button class="menu__item" type="button" role="menuitem">Change</button></li>\n  </ul>\n</div>'},
             {"title": "Shortcuts", "html": menu("Plan actions", item("Add a plan", "plus", tail="<kbd>N</kbd>") + item("Refresh", "refresh", tail="<kbd>R</kbd>"), "12rem"),
              "caption": "A <code>kbd</code> is pushed to the end. Show one only if the shortcut exists."},
+            {"title": "Actions that open something", "html": menu("Actions", item("Details", "pencil", tail=GO) + item("Find a date", "calendar", tail=GO)
+                                                                 + item("<span>Put on the home page<small>Needs a cover image</small></span>", "home", 'aria-disabled="true"'), "14rem"),
+             "caption": "An arrow ends an action that opens a page or a question. An unavailable action says why, and has no arrow."},
             {"title": "Checkable items", "html": menu("Show", item("Free only", "check", 'aria-checked="true"', role="menuitemcheckbox")
                                                       + item("Verified only", "", 'aria-checked="false"', role="menuitemcheckbox"), "12rem"),
              "caption": "There is no checked style: draw a check icon and set <code>aria-checked</code>."},
@@ -252,7 +258,7 @@ COMPONENTS = [
         "code": '<ul class="menu" role="menu" aria-label="Plan options">\n  <li role="none"><button class="menu__item" type="button" role="menuitem">Change</button></li>\n'
                 '  <li class="menu__divider" role="separator"></li>\n  <li role="none"><button class="menu__item menu__item--danger" type="button" role="menuitem">Remove</button></li>\n</ul>',
         "classes": [(".menu-anchor", "Positioning parent of button and panel."), (".menu", "Floating panel."), (".menu__item", "Action row."),
-                    (".menu__item--danger", "Destructive action."), (".menu__divider", "Section separator."), ('aria-disabled="true"', "Unavailable item.")],
+                    (".menu__item--danger", "Destructive action."), (".menu__divider", "Section separator."), (".menu__go", "The arrow of an action that opens something."), ('aria-disabled="true"', "Unavailable item.")],
         "sources": [],
     },
     {

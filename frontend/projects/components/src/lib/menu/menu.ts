@@ -18,6 +18,8 @@ export interface MenuItem {
   disabled?: boolean;
   shortcut?: string;
   divider?: boolean;
+  /** Opens another page or a question, so the action ends with an arrow. */
+  opens?: boolean;
 }
 @Component({
   styleUrl: './menu.scss',

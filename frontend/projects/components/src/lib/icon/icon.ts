@@ -2,6 +2,8 @@ import { Component, input } from '@angular/core';
 export type IconName =
   | 'search'
   | 'images'
+  | 'gauge'
+  | 'user-check'
   | 'grid'
   | 'image-off'
   | 'more'
