@@ -719,9 +719,9 @@ FAITH_L = "It helps us suggest festivals and community events, and steer clear o
 
 
 def faith_body(picked="Catholic", disabled=False):
-    chips = "".join(chip_input("faith", f, f == picked, disabled=disabled) for f in FAITHS)
-    return f'''        <fieldset role="radiogroup"><legend class="visually-hidden">Faith</legend><div class="chip-group">{chips}</div></fieldset>
-        <p class="hint" style="margin-top: var(--space-6);">{icon("shield")}We never share this, and you can change or remove it any time from Household.</p>'''
+    tiles = "".join(chip_input("faith", f, f == picked, extra=" chip--tile", disabled=disabled) for f in FAITHS)
+    return f'''        <fieldset role="radiogroup"><legend class="visually-hidden">Faith</legend><div class="chip-tiles">{tiles}</div></fieldset>
+        <p class="answer-note">We never share this, and you can change or remove it any time from Household.</p>'''
 
 
 def skip(disabled=False):
@@ -731,7 +731,7 @@ def skip(disabled=False):
 
 setup_states("setup-faith", "faith", P("setup-children"), FAITH_T, FAITH_L, lambda d=False: faith_body(disabled=d),
              next_href=P("setup-location"), secondary=skip,
-             empty=("Nothing chosen: Continue is disabled and Skip moves on. Pressing the chosen chip again clears it.", faith_body(None)))
+             empty=("Nothing chosen: Continue is disabled and Skip moves on. Pressing the chosen tile again clears it.", faith_body(None)))
 
 # ---- location (L2-019 – L2-021) -------------------------------------------------------
 screen("setup-location", "page", "Setup · Where you live",
@@ -744,20 +744,16 @@ def loc_body(value="Ottawa", *, error="", geo="idle", disabled=False, placeholde
     f = field("place", "City or postal code", value, error=error, placeholder=placeholder, attrs=' autocomplete="postal-code"',
               readonly=disabled or geo == "locating")
     if geo == "located":
-        g = f'<p class="status-pill" role="status">{icon("check-circle")}Found you near Ottawa</p>'
+        g = f'<p class="status-pill" tabindex="-1">{icon("check-circle")}Found you near Ottawa</p>'
     elif geo == "locating":
         g = f'<button class="btn btn--tile" type="button" disabled>{icon("loader", "icon spin")}Finding you…</button>'
-    elif geo == "unsupported":
-        g = f'<p class="hint">{icon("map-pin")}Enter a city or postal code instead.</p>'
     else:
         go = "" if disabled else f' data-mock-href="{P("setup-location", "locating")}"'
         g = f'<button class="btn btn--tile" type="button"{" disabled" if disabled else ""}{go}>{icon("locate")}Use my location</button>'
-    denied = (f'<p class="hint" role="alert" style="margin-top: var(--space-3);">{icon("map-pin")}Your browser didn’t share a location. Type your city above instead — it works just as well.</p>'
+    denied = (f'<p class="answer-note" role="alert">{icon("map-pin")}Your browser didn’t share a location. Type your city instead — it works just as well.</p>'
               if geo == "denied" else "")
     if geo == "unsupported":
-        return f'''        {f}
-        <div class="or">or</div>
-        {g}'''
+        return f'''        <div class="place-pick">{f}</div>'''
     return f'''        <div class="place-pick">
           {f}
           <div class="or or--split">or</div>
@@ -774,11 +770,11 @@ setup_states("setup-location", "location", P("setup-faith"), LOC_T, LOC_L, lambd
                  "locating": ("Waiting for the browser: the button spins and Continue waits.",
                               onboard("location", P("setup-faith"), LOC_T, LOC_L, loc_body("", geo="locating"), disabled=True),
                               note("Gives up after 10 s. A reply that arrives after leaving the question is ignored (L2-007).", "bottom: 8rem; right: 1rem;")),
-                 "located": ("Device location rounded to 2 decimals and matched to the nearest catalog place.",
+                 "located": ("Device location rounded to 2 decimals and matched to the nearest catalog place. The result stands where the button was and has focus.",
                              onboard("location", P("setup-faith"), LOC_T, LOC_L, loc_body("", geo="located"), next_href=P("setup-driving")), ""),
-                 "denied": ("Permission refused or no reply in 10 s: typing still works.",
+                 "denied": ("Permission refused or no reply in 10 s: typing still works, and the field has focus.",
                             onboard("location", P("setup-faith"), LOC_T, LOC_L, loc_body("", geo="denied"), disabled=True), ""),
-                 "unsupported": ("No geolocation in this browser: the button gives way to a hint.",
+                 "unsupported": ("No geolocation in this browser: only the field shows.",
                                  onboard("location", P("setup-faith"), LOC_T, LOC_L, loc_body("", geo="unsupported"), disabled=True), ""),
                  "saved": ("Revisited after setup: the typed place was discarded, so the field says “Saved location”.",
                            onboard("location", P("household"), LOC_T, LOC_L, loc_body("", placeholder="Saved location"), next_href=P("household")),
@@ -871,7 +867,7 @@ def sp_body(plans, disabled=False, pane=None, selected=""):
           <section aria-labelledby="saved-title" class="plan-panes__saved">
             <h2 class="plan-panes__saved-title" id="saved-title">Saved so far</h2>
             {lst}
-            <button class="btn btn--tile plan-add-tile" type="button" style="margin-top: var(--space-4);"{" disabled" if disabled else ""}{go}>{icon("plus")}Add a plan</button>
+            <button class="add-dashed plan-add" type="button"{" disabled" if disabled else ""}{go}>{icon("plus")}Add a plan</button>
           </section>
           {pane}
         </div>'''

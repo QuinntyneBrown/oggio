@@ -453,37 +453,38 @@ def group(chips, label="What Luca enjoys"):
 
 INTERESTS = toggle("Animals") + toggle("Nature walks") + toggle("Live music", True) + toggle("Cooking", True)
 MORE = '<button class="chip chip--more" type="button" aria-expanded="false">More…</button>'
-CARS = block('<fieldset role="radiogroup"><legend>Cars in the household</legend><div class="chip-grid">'
-             + "".join(chip_radio(l, "checked" if l == "One" else "", cls=" chip--lg") for l in ("None", "One", "Two or more")) + '</div></fieldset>')
+FAITH = block('<fieldset role="radiogroup"><legend class="visually-hidden">Faith</legend><div class="chip-tiles">'
+              + "".join(chip_radio(l, "checked" if l == "Catholic" else "", cls=" chip--tile", name="faith") for l in ("Christian", "Catholic", "Jewish", "Muslim", "Hindu", "Sikh")) + '</div></fieldset>')
 
 chip_group = {
     "slug": "chip-group",
     "name": "Chip group",
     "group": "Oggio",
-    "lead": "Wrapping or gridded chips for interests, faith, cars and travel.",
+    "lead": "Chips that wrap, for interests, and tiles of one size, for faith.",
     "native": "Toggle <code>&lt;button aria-pressed&gt;</code> or radios in <code>&lt;label&gt;</code>",
     "overview": "<p>Use a flowing group of toggle chips when several answers apply, and radio chips when one does. "
-                "A large chip grid suits short, fixed scales such as cars or minutes.</p>",
+                "Tiles suit a longer set of single answers, such as faith: each has the same size, so none stands out. "
+                "For a few answers that need an icon or a description, use <a href=\"choice-card.html\">choice cards</a>.</p>",
     "anatomy": {
         "figure": group(INTERESTS + MORE),
         "callouts": [(12, 18), (52, 18), (87, 18)],
-        "parts": [("Chip", "A pill, <code>--control-height-md</code> tall."), ("Check", "Appears when chosen, so selection is not colour alone."),
+        "parts": [("Chip", "A pill, <code>--control-height-md</code> tall."), ("Check", "Appears before the label when chosen, so selection is not colour alone."),
                   ("More…", "<code>.chip--more</code> reveals the rest of the catalogue.")],
     },
     "variants": [
         {"title": "Pick any", "html": group(INTERESTS + MORE), "caption": "Interests, with More….",
          "code": '<div class="chip-group">\n  <button class="chip" type="button" aria-pressed="true"><svg class="icon chip__check" aria-hidden="true">…</svg>Live music</button>\n'
                  '  <button class="chip chip--more" type="button" aria-expanded="false">More…</button>\n</div>'},
-        {"title": "Pick one, large grid", "html": CARS, "caption": "Three equal columns; <code>.chip-grid--4</code> is two, then four from 576px."},
+        {"title": "Pick one, tiles", "html": FAITH, "caption": "Two columns, then three from SM. The check is at the right."},
     ],
-    "sizes": {"note": "Default chips are <code>--control-height-md</code>; <code>.chip--lg</code> is <code>--control-height-xl</code> with a squarer corner.",
-              "html": toggle("Lego") + block('<div class="chip-grid">' + chip_radio("30 minutes", "checked", cls=" chip--lg") + '</div>')},
+    "sizes": {"note": "Default chips are <code>--control-height-md</code>. Tiles are <code>--control-height-lg</code>, then <code>--control-height-xl</code> from SM, with a squarer corner.",
+              "html": toggle("Lego") + block('<div class="chip-tiles">' + chip_radio("Buddhist", "checked", cls=" chip--tile") + '</div>')},
     "states": {"note": "Forced with <code>data-state</code>; real chips use <code>aria-pressed</code> or <code>:checked</code>.",
                "columns": [DEF, HOVER, FOCUS, SELECTED, DISABLED],
-               "rows": [("Toggle", toggle("Lego", attrs="{s}")), ("Large radio", chip_radio("One", attrs="{s}", cls=" chip--lg"))],
+               "rows": [("Toggle", toggle("Lego", attrs="{s}")), ("Tile", chip_radio("Catholic", attrs="{s}", cls=" chip--tile"))],
                "extra": "<ul><li><b>Disabled</b> dims radio chips to 45%. Disabled toggle buttons dim the same way.</li>"
                         "<li><b>More…</b> has its own subtle hover fill and is never selected.</li></ul>"},
-    "responsive": ["Flowing chips wrap; a chip's label never does.", "Grids keep equal columns: three by default, two then four for <code>.chip-grid--4</code>."],
+    "responsive": ["Flowing chips wrap; a chip's label never does.", "Tiles are two equal columns, then three from SM. A long label wraps."],
     "theming": "Chosen chips take <code>--color-accent</code> fill with <code>--color-fg-on-accent</code> text, which flips in dark theme.",
     "themes": group(INTERESTS + MORE),
     "tokens": ["--color-accent", "--color-fg-on-accent", "--color-bg-surface", "--color-border-default", "--control-height-md"],
@@ -501,9 +502,9 @@ chip_group = {
         (group(INTERESTS + MORE), "Show a starter set and offer More….",
          group(MORE + toggle("Animals"), "What Luca enjoys"), "More… belongs after the chips it extends."),
     ],
-    "code": '<fieldset role="radiogroup"><legend>Cars in the household</legend>\n  <div class="chip-grid">\n    <label class="chip chip--lg"><input type="radio" name="cars" value="One" checked>…One</label>\n  </div>\n</fieldset>',
-    "classes": [(".chip-group", "Wrapping row."), (".chip-grid / --4", "Equal columns."), (".chip--lg", "Large option."), (".chip--more", "Reveal control.")],
-    "sources": ["pages/setup-partner/default", "pages/setup-children/default", "pages/setup-driving/default", "pages/setup-faith/default"],
+    "code": '<fieldset role="radiogroup"><legend class="visually-hidden">Faith</legend>\n  <div class="chip-tiles">\n    <label class="chip chip--tile"><input type="radio" name="faith" value="Catholic" checked>…Catholic</label>\n  </div>\n</fieldset>',
+    "classes": [(".chip-group", "Wrapping row."), (".chip-tiles", "Two, then three equal columns."), (".chip--tile", "One tile."), (".chip--more", "Reveal control.")],
+    "sources": ["pages/setup-partner/default", "pages/setup-children/default", "pages/setup-faith/default"],
 }
 
 
@@ -516,26 +517,26 @@ add_button = {
     "slug": "add-button",
     "name": "Add button",
     "group": "Oggio",
-    "lead": "A dashed, full-width button that adds one more item under a list.",
+    "lead": "A dashed button that adds one more item under a list.",
     "native": "Native <code>&lt;button&gt;</code>",
     "overview": "<p>Use under a short list to add another of the same thing. It looks like an empty slot. For a page's main add action use a primary button.</p>",
     "anatomy": {
         "figure": block(add("Add a child")),
         "callouts": [(34, 40), (60, 40), (6, 40)],
-        "parts": [("Plus icon", "Decorative."), ("Label", "\"Add\" and the thing."), ("Dashed container", "<code>--control-height-xl</code> tall.")],
+        "parts": [("Plus icon", "Decorative."), ("Label", "\"Add\" and the thing."), ("Dashed container", "<code>--control-height-lg</code> tall.")],
     },
     "variants": [{"html": block(add("Add a plan")), "caption": "One variant.",
                   "code": '<button class="add-dashed" type="button"><svg class="icon" aria-hidden="true">…</svg>Add a plan</button>'}],
-    "sizes": {"na": "One size, full width of its container."},
+    "sizes": {"na": "48px tall and as wide as its container. Under the child cards it is 56px with their corners, until XL."},
     "states": {"note": "Forced with <code>data-state</code>.", "columns": [DEF, HOVER, FOCUS, DISABLED],
                "rows": [("Add", block(add("Add a plan", "{s}")))],
                "extra": "<ul><li><b>Disabled</b> is 45% opaque; say why nearby, for example at a limit.</li></ul>"},
-    "responsive": ["Always full width, with <code>--space-3</code> above it."],
-    "theming": "Transparent with a <code>--color-border-strong</code> dashed border; hover fills with <code>--color-bg-subtle</code>.",
+    "responsive": ["Full width on phones. “Add a plan” is as wide as its words from SM, and gives way to the form beside the list from XL."],
+    "theming": "Transparent with a <code>--color-border-control</code> dashed border; hover fills with <code>--color-bg-subtle</code>. The words say it is a button, so the border may be pale.",
     "a11y": a11y("Native <code>button type=\"button\"</code>.", "The visible label is the name.",
                  [TEXT, RING_PAGE], keys=BUTTON_KEYS, focus=RING,
                  motion="Background transition over <code>--duration-fast</code>; reduced motion removes it.",
-                 touch="Full width and <code>--control-height-xl</code> tall."),
+                 touch="<code>--control-height-lg</code> tall."),
     "content": ["\"Add a plan\", \"Add a child\": name what is added.", "Not \"New\" or \"+\" alone."],
     "dos": [
         (block(add("Add a child")), "Say what will be added.", block(add("Add")), "\"Add\" alone is ambiguous under a list."),
@@ -543,9 +544,8 @@ add_button = {
          block(add("Add a plan") + add("Add a child")), "Stacked dashed slots compete and read as empty content."),
     ],
     "code": '<button class="add-dashed" type="button">…Add a plan</button>',
-    "classes": [(".add-dashed", "Dashed full-width button.")],
-    "sources": [],
-    "drift": "Comes from the mocks' starter CSS; no mock uses it (weekly plans in setup use the tile button). Forced-hover and disabled rules were added.",
+    "classes": [(".add-dashed", "The button."), (".child-add / .plan-add", "Its place under the child cards and the weekly plans.")],
+    "sources": ["pages/setup-children/default", "pages/setup-children/limit", "pages/setup-plans/default"],
 }
 
 
@@ -601,30 +601,30 @@ status_pill = {
     "group": "Oggio",
     "lead": "A green inline confirmation that something worked, placed where it happened.",
     "native": "<code>&lt;p role=\"status\"&gt;</code>",
-    "overview": "<p>Use for a short success that stays on the page, such as a found location or a finished deletion. "
+    "overview": "<p>Use for a short success that stays on the page, such as a found location. "
                 "Use an alert for problems and a toast for passing news.</p>",
     "anatomy": {
         "figure": block(pill("Found you near Ottawa")),
         "callouts": [(5, 30), (40, 30)],
-        "parts": [("Icon", "A check circle, decorative."), ("Message", "One sentence on <code>--color-success-bg</code>.")],
+        "parts": [("Icon", "A check circle, decorative."), ("Message", "One sentence on <code>--color-success-bg</code>, with the corners of a field.")],
     },
-    "variants": [{"html": block(pill("Found you near Ottawa")) + block(pill("Everything’s deleted. Your household is gone from Oggio.")),
+    "variants": [{"html": block(pill("Found you near Ottawa")),
                   "caption": "Success only.", "code": '<p class="status-pill" role="status"><svg class="icon" aria-hidden="true">…</svg>Found you near Ottawa</p>'}],
-    "sizes": {"na": "One size, full width of its container."},
+    "sizes": {"na": "48px tall, like a field or a button, and as wide as its container."},
     "states": {"na": "Not interactive; it is present or absent."},
     "responsive": ["Fills its container and wraps long messages."],
     "theming": "<code>--color-success-bg</code> and <code>--color-success-fg</code> in both themes.",
-    "a11y": a11y("<code>role=\"status\"</code> announces politely when the region updates.", "The text carries the meaning; icon and colour only repeat it.",
+    "a11y": a11y("<code>role=\"status\"</code> announces politely when the region updates. Where it replaces the button that was pressed, as on Where you live, it takes focus instead (<code>tabindex=\"-1\"</code>).", "The text carries the meaning; icon and colour only repeat it.",
                  [("Message on pill", "--color-success-fg", "--color-success-bg", 4.5)]),
     "content": ["Say what happened: \"Found you near Ottawa\".", "No \"Success!\" prefix."],
     "dos": [
         (block(pill("Found you near Ottawa")), "A specific result.", block(pill("Success!")), "Says nothing about what worked."),
-        (block(pill("Everything’s deleted. Your household is gone from Oggio.")), "Confirm a finished action where the person lands.",
+        (block(pill("Found you near Ottawa")), "Name the place, so a wrong guess is easy to see.",
          block(pill("Couldn’t save. Please try again.", "alert-circle")), "A failure in success green misleads; use a danger alert."),
     ],
     "code": '<p class="status-pill" role="status">…Found you near Ottawa</p>',
-    "classes": [(".status-pill", "Success pill."), (".welcome-alert", "Spacing on the welcome screen.")],
-    "sources": ["pages/setup-location/located", "pages/welcome/deleted"],
+    "classes": [(".status-pill", "The box.")],
+    "sources": ["pages/setup-location/located"],
 }
 
 

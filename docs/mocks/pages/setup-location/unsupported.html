@@ -8,7 +8,7 @@
 <meta name="mock:screen" content="setup-location">
 <meta name="mock:state" content="unsupported">
 <meta name="mock:requirements" content="L2-005 L2-019 L2-020 L2-021 L2-006 L2-008 L2-009 L2-010 L2-224 L2-225 L2-226 L2-231 L2-078 L2-082 L2-083 L2-084 L2-085 L2-087 L2-088 L2-089 L2-109">
-<meta name="description" content="No geolocation in this browser: the button gives way to a hint.">
+<meta name="description" content="No geolocation in this browser: only the field shows.">
 <link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
 <link rel="stylesheet" href="../../../design-system/assets/components.css">
 <link rel="stylesheet" href="../../assets/mock.css">
@@ -37,9 +37,7 @@
       <h1 class="question" tabindex="-1">Where do you live?</h1>
       <p class="lead question-lead">We only need a rough area to find what’s near. A city or the start of your postal code is plenty.</p>
       <form id="step" class="question-body" novalidate>
-        <div class="field"><label class="field__label" for="place">City or postal code</label><input class="input" id="place" name="place" type="text" placeholder="e.g. Ottawa or K1M" autocomplete="postal-code"></div>
-        <div class="or">or</div>
-        <p class="hint"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Enter a city or postal code instead.</p>
+        <div class="place-pick"><div class="field"><label class="field__label" for="place">City or postal code</label><input class="input" id="place" name="place" type="text" placeholder="e.g. Ottawa or K1M" autocomplete="postal-code"></div></div>
       </form>
     </main>
     <footer class="onboard__footer">
