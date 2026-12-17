@@ -87,6 +87,28 @@
               }
             </p>
           }
+          @if (own(); as mine) {
+            <div class="event-own">
+              @if (mine.hidden) {
+                <p>Hidden from your suggestions.</p>
+                <og-button
+                  variant="secondary"
+                  [loading]="restoring()"
+                  (activated)="bringBack(mine.event.id)"
+                  >Bring back</og-button
+                >
+                @if (restoreFailed()) {
+                  <p role="alert">Couldn’t bring this back. Try again.</p>
+                }
+              } @else {
+                <og-not-interested
+                  variant="label"
+                  [eventId]="mine.event.id"
+                  [title]="mine.event.title"
+                />
+              }
+            </div>
+          }
           <div class="event-actions">
             @if (wide() && hasAction()) {
               <div class="event-actions__main"><ng-container [ngTemplateOutlet]="main" /></div>

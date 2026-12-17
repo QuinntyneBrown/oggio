@@ -12,6 +12,13 @@
             <span class="event-mini__title">{{ other.title }}</span>
             <span class="event-mini__meta">{{ other.price }}</span>
           </a>
+          @if (other.eventId) {
+            <og-not-interested
+              class="event-more__hide"
+              [eventId]="other.eventId"
+              [title]="other.title"
+            />
+          }
         </li>
       }
     </ul>
