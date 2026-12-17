@@ -1878,6 +1878,8 @@ def main() -> None:
     share.register(globals())
     import personalisation
     personalisation.register(globals())
+    import collection
+    collection.register(globals())
     for sub in FOLDER.values():
         folder = ROOT / sub
         if folder.exists():

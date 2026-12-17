@@ -39,6 +39,26 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**17 December 2026: Collections.** No token changed value and no page moved.
+
+- Fifteen components added. For Oggio Admin: [More tab](components/more-tab.html), [Collection row](components/collection-row.html), [Collection editor](components/collection-editor.html), [Hero picker](components/hero-picker.html), [Section list](components/section-list.html), [Page preview](components/page-preview.html), [Collection source](components/source-panel.html) and [Email settings](components/email-settings.html). For families: [Collection hero](components/collection-hero.html), [Collection page](components/collection-page.html), [Collection carousel](components/collection-carousel.html), [Featured pick](components/featured-pick.html), [Signup box](components/signup-box.html), [Collection share sheet](components/share-sheet.html) and [Collection email](components/collection-email.html).
+- `assets/admin.css` gained the eight admin sections and `assets/components.css` the seven family sections, each named after its component.
+- Four shared rules changed:
+  - The admin bottom navigation has five tabs: Events, Carousels, Collections, Home page and More. Its columns share the width but never get narrower than their label. This replaces the five-item rule added with Sources.
+  - `.toast__body` gained `min-width: 0` and `overflow-wrap: anywhere`, so a long message wraps instead of pushing the close button out of a 320px toast.
+  - `.adm-picks` and the children of an editor's form gained `min-width: 0`, so a long caption no longer widens the editor past a 320px screen.
+  - `.adm-pending--wrap` lets the collection editor's three buttons keep their labels and wrap on a small phone. The Home page's publish bar is unchanged.
+- `tokens/contrast-pairs.json` gained one pair: tab labels on the bottom navigation bar.
+
+| Mock | Issue | Resolution |
+|---|---|---|
+| admin-collections (phone) | With Collections the admin bar would need six tabs. | Sources and Admins moved under More. |
+| admin-collection | The design had no bar for a draft with nothing unsaved. | The bar stays, with Publish only (L2-330). |
+| admin-collection-hero | The design's middle crop option was “center”. | “Middle”, to match Top and Bottom. |
+| admin-collection/email | The design showed an open rate. | Not built: Oggio's emails carry no tracking (L2-339). |
+| collection | The design laid the band at 75% ink over the photo. | The band is solid, so the name keeps its contrast on any picture. |
+| collection | The standard focus ring is 1.6:1 on the ink signup box. | Inside the box the ring uses `--color-fg-inverse`. |
+
 **16 December 2026: remaining product styles.** No token or style changed and no page moved.
 
 - Variants added for styles that had no specimen: form group on [Form layout](components/form-layout.html), range scale on [Slider](components/slider.html), grouped answers on [Row link](components/row-link.html) and the side panel on [Welcome screen](components/welcome-screen.html).
