@@ -1,6 +1,6 @@
 # Manage collections
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The collections document and the hero’s crops are built, because the public page reads them. In Oggio Admin, the list, creating a collection, the Details group, the hero, the history and the navigation change are built behind `Collections:Enabled`. [Which events belong](../choose-collection-events/README.md) is next.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The collections document and the hero’s crops are built, because the public page reads them. In Oggio Admin, the list, creating a collection, the Page and Events tabs, the Details group, the hero, the history and the navigation change are built behind `Collections:Enabled`. [Hand-picked events](../choose-collection-events/README.md) are built too. Page sections and the preview are next.
 
 ## Overview
 
@@ -72,7 +72,7 @@ An upload is stored before anyone saves a draft with it, so some are never used.
 
 **Page sections** is `SectionList`: the sections in order, each with its kind, a summary, a button that opens it in place and says whether it is open, "Move up", "Move down" and "Remove" (L2-329 criteria 1 and 2). One section is open at a time. "Add section" offers the four kinds, adds the new one last and opens it. A collection holds 1 to 12 sections and at most one signup, so the signup kind is unavailable while one exists (L2-329 criterion 3).
 
-A carousel's "Shows" lists "This collection’s events", each other published or scheduled collection and "Events matching a query". A query passes the same checks as a rule. A featured event is chosen from `GET api/admin/collections/events?q=`, which searches published, upcoming events with a picture. The editor shows "This event has ended. Choose another." for a featured event that no longer qualifies (L2-329 criterion 7).
+A carousel's "Shows" lists "This collection’s events", each other published or scheduled collection and "Events matching a query". A query passes the same checks as a rule. A featured event is chosen from `POST api/admin/collections/events/search`, which searches published, upcoming events with a picture. The editor shows "This event has ended. Choose another." for a featured event that no longer qualifies (L2-329 criterion 7).
 
 After a move, focus stays on the same button of the moved row. After a removal, focus moves to the next row, or to "Add section" when none is left. Each move announces the new position politely (L2-343 criterion 4).
 
@@ -82,7 +82,7 @@ From LG, `PagePreview` sits beside the form. It shows `oggio.ca/c/{slug}`, the h
 
 ### Versions, history and checks
 
-`PUT api/admin/collections/{id}` saves the draft with the `Version` the editor loaded. So far it takes `CollectionDetails` (the name, tagline, introduction, address, hero and version). The hero must be sent, as `null` when there is none, so a page opened before a release cannot remove one by leaving it out. The server checks them in `AdminCollections` and leaves the rest of the draft as it is. A save that changes nothing adds nothing to the history. Once sections and rules are saved too, `CollectionValidator` repeats every browser rule and adds the server's own: the slug and its uniqueness, section kinds and limits, the rule and its fields, events that exist and are published with a picture, and collections that exist (L2-341 criterion 2).
+`PUT api/admin/collections/{id}` saves the draft with the `Version` the editor loaded. So far it takes `CollectionDetails` (the name, tagline, introduction, address, hero, picked events and version). The hero and the events must be sent, as `null` and an empty list when there are none, so a page opened before a release cannot remove them by leaving them out. The server checks them in `AdminCollections` and leaves the rest of the draft as it is. A save that changes nothing adds nothing to the history. Once sections and rules are saved too, `CollectionValidator` repeats every browser rule and adds the server's own: the slug and its uniqueness, section kinds and limits, the rule and its fields, events that exist and are published with a picture, and collections that exist (L2-341 criterion 2).
 
 A `Version` older than the stored one answers 409 with the name of the last actor and the time, and nothing changes. The editor then shows "{name} changed this collection {2 minutes} ago." with "Reload", and keeps the second admin's values on screen until that admin chooses (L2-341 criterion 5).
 
@@ -101,7 +101,7 @@ Each change appends a `CollectionChange` with the time, the admin's name or "Sch
 | `POST api/admin/collections/{id}/preview` | Fills the unsaved draft's sections for the preview |
 | `GET api/admin/collections/heroes` | The hero library |
 | `POST api/admin/collections/heroes` | Checks and stores an uploaded hero |
-| `GET api/admin/collections/events?q=` | Published, upcoming events with a picture |
+| `POST api/admin/collections/events/search` | Published, upcoming events with a picture |
 | `GET /images/collections/{photo}/{focus}/{size}.jpg` | A hero crop, on the public host |
 
 | Outcome | Result |

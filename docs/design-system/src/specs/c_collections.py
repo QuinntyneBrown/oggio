@@ -237,6 +237,8 @@ DETAILS = lift(ED, "adm-group", 0)
 BAR_UNSAVED = lift("pages/admin-collection/unsaved", "adm-pending")
 BAR_DRAFT = lift("pages/admin-collection/new", "adm-pending")
 STALE = lift("pages/admin-collection/stale", "adm-alert")
+MEMBERS = lift("pages/admin-collection/hand-picked", "adm-members")
+ADD_EVENT = lift("pages/admin-collection/hand-picked", "adm-addevent")
 RULE_ERROR = lift("pages/admin-collection/rule-error", "field", 0)
 
 
@@ -288,6 +290,8 @@ collection_editor = {
         {"title": "Draft", "html": bar(BAR_DRAFT), "caption": "A draft with nothing unsaved keeps the bar, with Publish only."},
         {"title": "Changed by someone else", "html": adm(f'<div class="adm-form">{STALE}</div>'),
          "caption": "Saving over another admin’s newer version is refused; the alert says who and when, keeps the edits and offers Reload."},
+        {"title": "Hand-picked events", "html": adm(f'<div style="max-width: 40rem">{ADD_EVENT}{MEMBERS}</div>'),
+         "caption": "On Events, a search adds an event with one press. Each event is a card with Move up, Move down and Remove; the list keeps their order."},
         {"title": "Rule with a mistake", "html": adm(f'<div style="max-width: 40rem">{RULE_ERROR}</div>'),
          "caption": "On Events, a rule that cannot be read says where it went wrong and keeps the text."},
     ],
@@ -324,7 +328,8 @@ collection_editor = {
     "code": EDITOR_CODE,
     "classes": [(".adm-collhead", "The heading, its flag and its actions."), (".adm-tabs", "The tablist."), (".adm-tabpanel", "The panel."),
                 (".adm-form / .adm-group", "The form and a titled group."), (".adm-slug", "The link field with its fixed start."),
-                (".adm-code", "Monospace text for rules and queries."), (".adm-listhead / .adm-found", "The line over a list of events, and search results."),
+                (".adm-code", "Monospace text for rules and queries."), (".adm-listhead / .adm-members", "The line over a list of events, and the list."),
+                (".adm-addevent / .adm-found", "The search for an event to add, and its results."),
                 (".adm-pending / --wrap", "The bar; with --wrap, three buttons keep their labels and wrap on a small phone.")],
     "sources": ["pages/admin-collection/default", "pages/admin-collection/unsaved", "pages/admin-collection/new", "pages/admin-collection/stale",
                 "pages/admin-collection/rule-error", "pages/admin-collection/events", "pages/admin-collection/hand-picked", "pages/admin-collection/menu"],

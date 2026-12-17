@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Oggio.Application;
 using Oggio.Application.Collections;
 using Oggio.Application.Events;
+using Oggio.Domain;
 using Oggio.Infrastructure;
 using Oggio.Infrastructure.Collections;
 using Oggio.Infrastructure.Images;
@@ -13,10 +14,17 @@ namespace Oggio.Api;
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record NewCollection(string? Name);
 
-/// <summary>The Details group of the editor, with the version it was opened at (L2-326).</summary>
+/// <summary>What the editor saves, with the version it was opened at (L2-326 to L2-328).</summary>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record CollectionDetails(int Version, string? Name, string? Tagline, string? Intro, string? Slug,
-    [property: JsonRequired] HeroImage? Hero);
+    [property: JsonRequired] HeroImage? Hero, [property: JsonRequired] string[]? EventIds);
+
+/// <summary>A search for events to add, leaving out those already in the list (L2-328 criterion 6).</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record CollectionEventSearch(string? Q, string[]? Except);
+
+/// <summary>An event as the editor lists it (L2-328 criterion 7).</summary>
+public sealed record CollectionEvent(string Id, string Title, string Day, string Venue, string Activity, string Photo);
 
 public sealed record CollectionHero(string Src, string Focus);
 
@@ -31,8 +39,8 @@ public sealed record CollectionWords(string Name, string Tagline, string Intro, 
 /// <summary>An image the team can use as a hero, with its description (L2-327 criterion 2).</summary>
 public sealed record HeroChoice(string PhotoId, string Alt);
 
-/// <summary>One collection as its editor opens it. <c>History</c> is newest first.</summary>
-public sealed record CollectionDetail(CollectionRow Row, CollectionWords Draft, int Version, CollectionChange[] History);
+/// <summary>One collection as its editor opens it, with the events it can show now. <c>History</c> is newest first.</summary>
+public sealed record CollectionDetail(CollectionRow Row, CollectionWords Draft, CollectionEvent[] Events, int Version, CollectionChange[] History);
 
 /// <summary>A detail that breaks a rule, with the field to show it under.</summary>
 public sealed class CollectionFieldException(string name, string message) : Exception(message)
@@ -57,7 +65,9 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
     private const int LongestTagline = 100;
     private const int LongestIntro = 600;
     private const int LongestAlt = 140;
+    private const int LongestSearch = 100;
     private const int MostCovers = 24;
+    private const int MostOffered = 6;
     private static readonly TimeSpan UnusedFor = TimeSpan.FromDays(1);
 
     // The document appears with the first collection.
@@ -71,14 +81,35 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
     {
         var items = Book(await Load(token)).Collections;
         var showing = await Showing(items, token);
-        return new([.. items.Select(item => Row(item, showing)).OrderByDescending(row => row.EditedAt)]);
+        return new([.. items.Select(item => Row(item, [.. showing.Keys])).OrderByDescending(row => row.EditedAt)]);
     }
 
     internal async Task<CollectionDetail> Read(Guid id, CancellationToken token) =>
         await Detail(Book(await Load(token)).Collections.Find(item => item.Id == id) ?? throw new KeyNotFoundException(), token);
 
-    private async Task<CollectionDetail> Detail(StoredCollection item, CancellationToken token) =>
-        new(Row(item, await Showing([item], token)), Words(item.Draft), item.Version, [.. item.History.AsEnumerable().Reverse()]);
+    private async Task<CollectionDetail> Detail(StoredCollection item, CancellationToken token)
+    {
+        var showing = await Showing([item], token);
+        return new(Row(item, [.. showing.Keys]), Words(item.Draft),
+            [.. item.Draft.Events.EventIds.Where(showing.ContainsKey).Select(id => Event(id, showing[id].Item, showing[id].Photo))],
+            item.Version, [.. item.History.AsEnumerable().Reverse()]);
+    }
+
+    private static CollectionEvent Event(string id, Listing item, EventPhoto photo)
+    {
+        var shown = AdminEvent.From(item);
+        return new(id, item.Title, $"{shown.Day} {shown.Date}", item.Venue, item.Interests.FirstOrDefault() ?? item.Category ?? "",
+            "/api/admin/photos/" + photo.Src);
+    }
+
+    /// <summary>Up to six events that can join the list, by title and soonest first (L2-328 criterion 6).</summary>
+    internal async Task<CollectionEvent[]> Search(CollectionEventSearch search, CancellationToken token)
+    {
+        var words = search.Q?.Trim() ?? "";
+        if (words.Length is 0 or > LongestSearch) return [];
+        return [.. (await pages.Search(words, [.. search.Except ?? []], MostOffered, listings, photos, token))
+            .Select(x => Event(x.Id, x.Item, x.Photo))];
+    }
 
     private static CollectionWords Words(CollectionDraft draft) => new(draft.Name, draft.Tagline, draft.Intro, draft.Slug, draft.Hero);
 
@@ -95,7 +126,8 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
             var item = book.Collections[index];
             if (item.Version != typed.Version) throw new StaleCollectionException(item.History[^1]);
             var before = Words(item.Draft);
-            if (before == next) return await Detail(item, token);
+            var events = await Picked(typed.EventIds!, item.Draft.Events, token);
+            if (before == next && events == item.Draft.Events) return await Detail(item, token);
 
             if (next.Hero is { } hero && hero.PhotoId != before.Hero?.PhotoId && !await CanUse(hero.PhotoId, book, token))
                 throw new CollectionFieldException("hero", "That image is no longer here. Choose another.");
@@ -103,8 +135,8 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
             item = item with
             {
                 Version = item.Version + 1,
-                Draft = item.Draft with { Name = next.Name, Tagline = next.Tagline, Intro = next.Intro, Slug = next.Slug, Hero = next.Hero },
-                History = [.. item.History, new(Changes(before, next), directory.Me.Name, clock.GetUtcNow())]
+                Draft = item.Draft with { Name = next.Name, Tagline = next.Tagline, Intro = next.Intro, Slug = next.Slug, Hero = next.Hero, Events = events },
+                History = [.. item.History, new(Changes(before, next, events != item.Draft.Events), directory.Me.Name, clock.GetUtcNow())]
             };
             book.Collections[index] = item;
             row.Data = JsonSerializer.Serialize(book);
@@ -119,8 +151,22 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
         }
     }
 
+    // An event that ended or lost its picture is not in the list an admin saw. Leaving it out changes nothing by itself.
+    private async Task<EventChoice> Picked(string[] typed, EventChoice before, CancellationToken token)
+    {
+        string[] next = [.. typed.Distinct()];
+        if (next.Length > CollectionPages.MostPicked)
+            throw new CollectionFieldException("events", $"A collection can hold {CollectionPages.MostPicked} hand-picked events.");
+        var showing = await pages.Showing([.. next, .. before.EventIds], listings, photos, token);
+        if (next.Any(id => !showing.ContainsKey(id) && !before.EventIds.Contains(id)))
+            throw new CollectionFieldException("events", "One of these events can’t be shown any more. Remove it or choose another.");
+        if (next.Where(showing.ContainsKey).SequenceEqual(before.EventIds.Where(showing.ContainsKey))) return before;
+        return new("picked", next);
+    }
+
     private static CollectionWords Checked(CollectionDetails typed)
     {
+        if (typed.EventIds == null) throw new CollectionFieldException("events", "Say which events belong.");
         var name = typed.Name?.Trim() ?? "";
         var tagline = typed.Tagline?.Trim() ?? "";
         var intro = (typed.Intro ?? "").ReplaceLineEndings("\n").Trim();
@@ -205,7 +251,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
         return item with { UnpublishedSlug = known ? null : slug };
     }
 
-    private static string Changes(CollectionWords before, CollectionWords next)
+    private static string Changes(CollectionWords before, CollectionWords next, bool events)
     {
         var parts = new List<string>();
         if (before.Name != next.Name) parts.Add("name");
@@ -213,6 +259,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
         if (before.Intro != next.Intro) parts.Add("introduction");
         if (before.Slug != next.Slug) parts.Add("link");
         if (before.Hero != next.Hero) parts.Add("hero image");
+        if (events) parts.Add("events");
         return "changed the " + (parts.Count == 1 ? parts[0] : string.Join(", ", parts[..^1]) + " and " + parts[^1]);
     }
 
@@ -251,8 +298,8 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
     }
 
     // The same events the public page would show, so the two never disagree.
-    private async Task<HashSet<string>> Showing(IEnumerable<StoredCollection> items, CancellationToken token) =>
-        [.. (await pages.Showing([.. items.SelectMany(item => item.Draft.Events.EventIds)], listings, photos, token)).Keys];
+    private Task<Dictionary<string, (Listing Item, EventPhoto Photo)>> Showing(IEnumerable<StoredCollection> items, CancellationToken token) =>
+        pages.Showing([.. items.SelectMany(item => item.Draft.Events.EventIds)], listings, photos, token);
 
     private static CollectionRow Row(StoredCollection item, HashSet<string> showing)
     {

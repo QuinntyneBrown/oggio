@@ -25,6 +25,37 @@ export class AdminCollectionPage extends AdminPage {
   readonly refusal = this.sheet.getByRole('alert');
   readonly uploading = this.sheet.getByRole('button', { name: 'Uploading…' });
 
+  readonly tabs = this.main.getByRole('tab');
+  readonly events = this.main.getByRole('list', { name: 'Events in this collection' });
+  readonly rows = this.events.getByRole('listitem');
+  readonly titles = this.rows.locator('strong');
+  readonly search = this.main.getByRole('searchbox', { name: 'Add an event' });
+  readonly offers = this.main.getByRole('list', { name: 'Events to add' }).getByRole('button');
+
+  readonly announced = this.main.locator('og-announcement [role="status"]');
+
+  showTab(name: RegExp) {
+    return this.tabs.filter({ hasText: name }).click();
+  }
+  find(words: string) {
+    return this.search.fill(words);
+  }
+  add(title: string) {
+    return this.offer(title).click();
+  }
+  offer(title: string) {
+    return this.offers.filter({ hasText: title });
+  }
+  control(name: string) {
+    return this.events.getByRole('button', { name, exact: true });
+  }
+  /** Presses Enter on a button, as a keyboard user does. */
+  enter(name: string) {
+    return this.control(name).press('Enter');
+  }
+  pressControl(name: string) {
+    return this.control(name).click();
+  }
   replaceHero() {
     return this.hero.getByRole('button', { name: /hero image$/ }).click();
   }

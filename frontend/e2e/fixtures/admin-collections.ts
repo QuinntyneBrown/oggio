@@ -1,6 +1,7 @@
 import type { Route } from '@playwright/test';
 import type {
   CollectionDetail,
+  CollectionEvent,
   CollectionRow,
   CollectionSave,
 } from '../../projects/admin/src/app/collections-api';
@@ -56,6 +57,23 @@ export function sampleCollections(now = Date.now()): CollectionRow[] {
   ];
 }
 
+/** Events an admin can pick, soonest first. */
+export const pickable: CollectionEvent[] = [
+  ['Toddler soft play', 'Mon 15 Jun', 'Jack Purcell Community Centre', 'Play'],
+  ['Baby rhyme time', 'Tue 16 Jun', 'Rosemount branch, Ottawa Public Library', 'Books'],
+  ['Parent and tot swim', 'Wed 17 Jun', 'Champagne Bath', 'Swimming'],
+  ['Animal tales storytime', 'Sat 20 Jun', 'Rockcliffe Park branch', 'Books'],
+  ['Storytime in the garden', 'Sun 21 Jun', 'Rockcliffe Park pavilion', 'Books'],
+  ['Bilingual story time', 'Mon 22 Jun', 'Main branch', 'Books'],
+].map(([title, day, venue, activity], n) => ({
+  id: 'e' + n,
+  title,
+  day,
+  venue,
+  activity,
+  photo: '/api/admin/photos/' + ['p1', 'p2', 's2', 'c1', 'd1', 'd2'][n],
+}));
+
 /** Answers `/api/admin/collections` from `rows`, as the server does. */
 export class CollectionServer {
   rows: CollectionRow[] = [];
@@ -68,9 +86,13 @@ export class CollectionServer {
     { photoId: 'p1', alt: 'Toddlers stacking blocks' },
     { photoId: 'd1', alt: 'A dinosaur skeleton in a museum hall' },
   ];
+  /** What each search asked for. */
+  readonly searches: { q: string; except: string[] }[] = [];
+  /** The events a collection opens with: the first three. */
+  opensWith = pickable.slice(0, 3);
   private readonly more = new Map<
     string,
-    Pick<CollectionDetail, 'draft' | 'version' | 'history'>
+    Pick<CollectionDetail, 'draft' | 'events' | 'version' | 'history'>
   >();
 
   detail(row: CollectionRow): CollectionDetail {
@@ -88,6 +110,7 @@ export class CollectionServer {
             focus: row.hero.focus,
           },
         },
+        events: row.hero ? this.opensWith : [],
         version: 1,
         history: [{ summary: 'created it', actor: row.editedBy, at: row.editedAt }],
       });
@@ -101,11 +124,21 @@ export class CollectionServer {
       const refused = this.refusals.shift();
       return route.fulfill(refused ?? { json: { photoId: 'c1', alt: '' } });
     }
+    if (key === 'events') {
+      const search = request.postDataJSON() as { q: string; except: string[] };
+      this.searches.push(search);
+      const found = pickable.filter(
+        (event) =>
+          event.title.toLowerCase().includes(search.q.toLowerCase()) &&
+          !search.except.includes(event.id),
+      );
+      return route.fulfill({ json: found });
+    }
     if (request.method() === 'PUT') {
       const index = this.rows.findIndex((row) => row.id === key);
       const before = this.detail(this.rows[index]);
-      const { version, ...draft } = request.postDataJSON() as CollectionSave;
-      this.saved.push({ version, ...draft });
+      const { version, eventIds, ...draft } = request.postDataJSON() as CollectionSave;
+      this.saved.push({ version, ...draft, eventIds });
       const refused = this.refusals.shift();
       if (refused) return route.fulfill(refused);
       const at = new Date().toISOString();
@@ -122,6 +155,7 @@ export class CollectionServer {
       };
       this.more.set(key!, {
         draft,
+        events: eventIds.map((id) => [...this.opensWith, ...pickable].find((x) => x.id === id)!),
         version: version + 1,
         history: [{ summary: 'changed the tagline', actor: me, at }, ...before.history],
       });

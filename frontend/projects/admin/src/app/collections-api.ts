@@ -35,15 +35,27 @@ export interface CollectionWords {
   slug: string;
   hero: HeroImage | null;
 }
+/** An event as the editor lists it (L2-328 criterion 7). */
+export interface CollectionEvent {
+  id: string;
+  title: string;
+  /** "Sat 13 Jun" */
+  day: string;
+  venue: string;
+  activity: string;
+  photo: string;
+}
 export interface CollectionDetail {
   row: CollectionRow;
   draft: CollectionWords;
+  /** The draft's events that families could see now, in order. */
+  events: CollectionEvent[];
   /** Goes up with each save. A save must carry the one it was made from. */
   version: number;
   /** Newest first. The summary follows the name: "created it". */
   history: { summary: string; actor: string; at: string }[];
 }
-export type CollectionSave = CollectionWords & { version: number };
+export type CollectionSave = CollectionWords & { version: number; eventIds: string[] };
 
 const root = '/api/admin/collections';
 const headers = { 'X-Oggio-Admin': '1' };
@@ -71,6 +83,12 @@ export class CollectionsApi {
     const data = new FormData();
     data.append('file', file);
     return firstValueFrom(this.http.post<HeroChoice>(root + '/heroes', data, { headers }));
+  }
+  /** Up to six events that can join, by title. Those in `except` are already in. */
+  findEvents(q: string, except: string[]) {
+    return firstValueFrom(
+      this.http.post<CollectionEvent[]>(root + '/events/search', { q, except }, { headers }),
+    );
   }
   create(name: string) {
     return firstValueFrom(this.http.post<CollectionRow>(root, { name }, { headers }));

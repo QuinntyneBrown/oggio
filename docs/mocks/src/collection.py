@@ -394,9 +394,9 @@ def register_admin(k):
                         f'<span><b>{label}</b>{f"<small>{hint}</small>" if hint else ""}</span></label>' for label, hint, off in options)
         return f'<fieldset class="adm-roles{extra}"><legend>{legend}</legend>{items}</fieldset>'
 
-    def tools(label, first, last):
+    def tools(label, first, last, gone="trash"):
         out = ""
-        for symbol, what, off in (("arrow-up", "Move up", first), ("arrow-down", "Move down", last), ("trash", "Remove", False)):
+        for symbol, what, off in (("arrow-up", "Move up", first), ("arrow-down", "Move down", last), (gone, "Remove", False)):
             out += (f'<button type="button" class="btn btn--ghost btn--icon btn--sm" aria-label="{what}: {escape(label)}" title="{what}"'
                     f'{" disabled" if off else ""}>{i(symbol)}</button>')
         return f'<span class="adm-tools">{out}</span>'
@@ -519,7 +519,7 @@ def register_admin(k):
 
     def event_row(key, n=0, total=0):
         title, venue, day, date, *_ = EVENTS[key]
-        move = tools(title, n == 1, n == total) if n else ""
+        move = tools(title, n == 1, n == total, gone="x") if n else ""
         return (f'<li><span class="adm-thumb">{photo(key)}</span><span class="adm-summary"><span><b class="adm-crop">{escape(title)}</b></span>'
                 f'<small class="adm-crop">{day} {date} · {escape(venue)} · {escape(EVENTS[key][8])}</small></span>{move}</li>')
 
@@ -537,31 +537,31 @@ def register_admin(k):
                                    "age, minAge, maxAge, score, verified, city, venue, organiser, title and text.")
             if broken:
                 return out + '<p class="adm-nomatch" role="status">Fix the rule to see its events.</p>'
-            out += f'<p class="adm-listhead"><b>{c["count"]} events match today</b> · the list changes as listings do</p>'
+            out += f'<div><p class="adm-listhead"><b>{c["count"]} events</b> match today · the list changes as listings do</p>'
+            body = ""
             if c.get("missing"):
-                out += (f'<p class="adm-banner adm-banner--warn">{i("image-off")}<span><a href="{path("events", "needs")}">'
+                body += (f'<p class="adm-banner adm-banner--warn">{i("image-off")}<span><a href="{path("events", "needs")}">'
                         f'{c["missing"]} more match but have no picture, so they’re left out.</a></span></p>')
             keys = c["events"][:20]
-            out += f'<ol class="adm-picks">{"".join(event_row(x) for x in keys)}</ol>'
+            body += f'<ol class="adm-members">{"".join(event_row(x) for x in keys)}</ol>'
             if c["count"] > 20:
-                out += f'<p class="text-caption">and {c["count"] - 20} more</p>'
-            return out
+                body += f'<p class="text-caption">and {c["count"] - 20} more</p>'
+            return f'{out}{body}</div>'
         searching = state == "hand-picked"
         found = ""
         if searching:
-            found = "".join(f'''<li><span class="adm-thumb">{photo(x)}</span><span class="adm-summary"><span><b class="adm-crop">{escape(EVENTS[x][0])}</b></span>
-  <small class="adm-crop">{EVENTS[x][2]} {EVENTS[x][3]} · {escape(EVENTS[x][1])}</small></span>
-  <button type="button" class="btn btn--sm">{i("plus")}Add<span class="sr-only"> {escape(EVENTS[x][0])}</span></button></li>''' for x in FOUND)
-            found = f'<ul class="adm-picks adm-found" aria-label="Events matching story">{found}</ul>'
-        search = (f'<div class="field"><label class="section-label" for="add-event">Add an event</label>'
+            found = "".join(f'''<li><button type="button"><span class="adm-thumb">{photo(x)}</span><span class="adm-summary"><b class="adm-crop"><span class="sr-only">Add </span>{escape(EVENTS[x][0])}</b>
+  <small class="adm-crop">{EVENTS[x][2]} {EVENTS[x][3]} · {escape(EVENTS[x][1])}</small></span>{i("plus")}</button></li>''' for x in FOUND)
+            found = f'<ul class="adm-found" aria-label="Events matching story">{found}</ul>'
+        search = (f'<div class="field adm-addevent"><label class="sr-only" for="add-event">Add an event</label>'
                   f'<div class="search">{i("search")}<input class="input" id="add-event" type="search" value="{"story" if searching else ""}"'
-                  f' placeholder="Search by title"></div>{found}</div>')
+                  f' placeholder="Add an event"></div>{found}</div>')
         out = how + search
         keys = c["events"]
         if not keys:
             return out + '<p class="adm-nomatch">No events yet. Add some above.</p>'
-        out += f'<p class="adm-listhead"><b>{len(keys)} events in this order</b></p>'
-        return out + f'<ol class="adm-picks">{"".join(event_row(x, n, len(keys)) for n, x in enumerate(keys, 1))}</ol>'
+        out += f'<div><p class="adm-listhead"><b>{len(keys)} events</b> in this order</p>'
+        return out + f'<ol class="adm-members">{"".join(event_row(x, n, len(keys)) for n, x in enumerate(keys, 1))}</ol></div>'
 
     def email_tab(c, state):
         off = state == "emails-off"
