@@ -11,8 +11,8 @@ CSS media queries choose the layout. `ViewportRules` in the diagrams stands for 
 | Class | From | What changes |
 |---|---|---|
 | XS | 0 | One column, bottom tabs, pinned full-width question action |
-| SM | 576 px | Home choices pair up |
-| MD | 768 px | The top navigation replaces the tabs. Question buttons sit side by side and Back shows its word. |
+| SM | 576 px | Home choices pair up and setup's headings grow to 32 px |
+| MD | 768 px | The top navigation replaces the tabs. Question buttons sit side by side, Back and Privacy show their words, and a short question sits in the middle of the screen. |
 | LG | 992 px | Setup gains a section panel. Each pick card puts its image at the left. |
 | XL | 1200 px | The content stays within its maximum width |
 
@@ -20,9 +20,9 @@ Flexible tracks, wrapping labels and safe-area offsets keep controls available a
 
 ### Setup on a phone
 
-`OnboardingShell` draws the question in one column with 20 px margins. The section panel is hidden and a progress bar takes its place. Back is an arrow with the accessible name "Back to the previous question". On the first question it returns to Welcome.
+`OnboardingShell` draws the question in one column with 20 px margins. The section panel is hidden and a progress bar takes its place. One header row holds Back, the bar, the count and Privacy. There is no wordmark on it, so the question starts at the top of the screen. Back is an arrow with the accessible name "Back to the previous question". On the first question it returns to Welcome. Privacy is a shield that opens what Oggio keeps.
 
-`Footer` holds the main action at the full width of the column. It is `position: sticky` on the bottom edge, above the safe area, so the action stays in view while a long question scrolls. When the visible height is under 480 px, as with the on-screen keyboard, the footer returns to the page flow. `keepTypingInView` then scrolls the active field into the space that remains.
+`Footer` holds the main action at the full width of the column. It is `position: sticky` on the bottom edge, so the action stays in view while a long question scrolls. The bar covers the safe area, and its last button ends above it. When the visible height is under 480 px, as with the on-screen keyboard, the footer returns to the page flow. `keepTypingInView` then scrolls the active field into the space that remains.
 
 `RadioGroup` draws the household choices as cards in `.option-grid`. The grid has one column below 576 px and two from there. The choices are native radios, so Tab enters the group once and the arrow keys move the selection in reading order in both layouts.
 
@@ -46,7 +46,7 @@ A select cuts off a chosen name that does not fit, without a sign. On [Explore](
 
 | Screen from 992 px | Columns |
 |---|---|
-| Setup | The section panel takes 38% of the window, up to 520 px. It reaches that limit at 1368 px. |
+| Setup | The section panel takes 38% of the window, up to 520 px. It reaches that limit at 1368 px. The question beside it starts 56 px in and takes up to 880 px. |
 | Today | The lead pick spans eight of twelve columns and the side column spans four, with 32 px gutters. |
 | Ahead | The days span eight of twelve columns. The chosen day and “How sure?” share the other four. |
 
