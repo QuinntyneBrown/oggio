@@ -13,13 +13,13 @@ test('sets up a family, skips faith and reaches Today', async ({ welcome, setup,
   await expect(setup.years).toHaveAttribute('inputmode', 'numeric');
   expect((await setup.years.boundingBox())!.width).toBeLessThanOrEqual(120);
   await setup.years.fill('32');
-  await expect(setup.options).toHaveCount(15);
+  await expect(setup.options).toHaveCount(16);
   await setup.choose('Live music');
   await setup.waitFor('children');
   await setup.personName.fill('Mia');
   await expect(setup.years).toHaveAttribute('inputmode', 'numeric');
   await setup.years.fill('0');
-  await expect(setup.options).toHaveCount(15);
+  await expect(setup.options).toHaveCount(16);
   await setup.choose('Science');
   await setup.waitFor('faith');
   await page.reload();

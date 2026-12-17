@@ -3,6 +3,10 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { from } from 'rxjs';
 import { FAMILY, Notices, OutingsClient } from '@oggio/api';
 import {
+  Destination,
+  FilmCredits,
+  FilmSummary,
+  Icon,
   PageHeading,
   Button,
   Toast,
@@ -19,6 +23,10 @@ import { REASONS } from '../reasons';
 @Component({
   selector: 'og-today',
   imports: [
+    Destination,
+    FilmCredits,
+    FilmSummary,
+    Icon,
     PageHeading,
     Button,
     Toast,
@@ -40,7 +48,9 @@ export class Today {
     this.day.hasValue() ? licenceSources(this.day.value().picks) : [],
   );
   private readonly preview = this.outings.forecast(() =>
-    this.day.hasValue() && !this.day.value().picks.length ? 7 : undefined,
+    this.day.hasValue() && !this.day.value().picks.length && !this.day.value().films?.length
+      ? 7
+      : undefined,
   ).resource;
   private readonly week = computed(() => {
     if (!this.preview.hasValue() || !this.day.hasValue()) return [];

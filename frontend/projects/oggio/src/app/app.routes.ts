@@ -227,6 +227,12 @@ export const routes: Routes = [
     component: Today,
   },
   {
+    path: 'today/films/:id',
+    title: 'Film · Oggio',
+    canActivate: [resume],
+    loadComponent: () => import('./film/film').then((m) => m.Film),
+  },
+  {
     path: 'today/carousels/:slug',
     title: 'Today · Oggio',
     canActivate: [resume],

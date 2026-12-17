@@ -1,0 +1,35 @@
+<main>
+  <a ogDestination="/today"><og-icon name="arrow-left" /> Today</a>
+  @if (day.error()) {
+    <h1 ogPageHeading>Film</h1>
+    <p role="alert">We couldn’t load this film.</p>
+    <og-button (activated)="day.reload()">Try again</og-button>
+  } @else if (release(); as film) {
+    <og-film-summary [film]="film" [detail]="true"
+      ><h1 ogPageHeading>{{ film.title }}</h1></og-film-summary
+    >
+    @if (film.overview) {
+      <p>{{ film.overview }}</p>
+    }
+    <p class="why">
+      <strong>Why it fits</strong> · Your family chose Films and this rating fits everyone.
+    </p>
+    <p>Your travel limit doesn’t apply to films. You choose where to watch.</p>
+    <h2>Where to watch</h2>
+    @if (day.value()?.filmSearch) {
+      <og-form-field
+        label="Near (optional)"
+        help="Google will receive the film title and any place you enter when you open the search."
+      >
+        <og-text-field [(value)]="place" [maxLength]="100" autocomplete="off" />
+      </og-form-field>
+      <og-link variant="primary" [external]="true" [href]="search()">Find showtimes</og-link>
+    }
+    <p>Check times and prices with the cinema.</p>
+    <og-film-credits />
+  } @else if (day.isLoading()) {
+    <p role="status">Checking today’s films…</p>
+  } @else {
+    <h1 ogPageHeading>This film is no longer on Today.</h1>
+  }
+</main>

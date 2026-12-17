@@ -15,6 +15,7 @@ export const interests = [
   'Science',
   'Books',
   'Markets',
+  'Films',
 ];
 export const setup: Step[] = [
   {
