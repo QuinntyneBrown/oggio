@@ -52,6 +52,8 @@ export interface Dashboard {
   unavailable: Source[];
   runs: Run[];
   read?: Read[];
+  /** What each source supplied on its last seven reads, oldest first. */
+  trends?: Record<string, number[]>;
 }
 export interface Mapping {
   url: string;

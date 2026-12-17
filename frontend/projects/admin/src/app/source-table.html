@@ -1,0 +1,93 @@
+<div class="heads" [class.reader]="!owner()">
+  @if (owner()) {
+    <label
+      ><input
+        type="checkbox"
+        [checked]="allSelected()"
+        [disabled]="!rows().length"
+        (change)="pageSelected.emit(!allSelected())"
+      /><span class="all">Select all</span></label
+    >
+  }
+  <span>Source</span><span>Schedule</span><span>Last run</span><span>Status</span
+  ><span>Live events</span><span>Health</span>
+</div>
+@if (films(); as status) {
+  <div class="row films" [class.reader]="!owner()">
+    @if (owner()) {
+      <span></span>
+    }
+    <div class="name">
+      <span class="kind"><og-icon name="ticket" /></span>
+      <div>
+        <a routerLink="/jobs/films">Films from TMDB</a>
+        <p>Canadian theatres <span class="anywhere">Anywhere</span></p>
+      </div>
+    </div>
+    <span class="status" [attr.data-tone]="tones[status]">{{ status }}</span>
+  </div>
+}
+@for (s of rows(); track s.id) {
+  <article
+    class="row"
+    [class.reader]="!owner()"
+    [class.chosen]="selected().includes(s.id)"
+    [class.reasoned]="s['reason']"
+  >
+    @if (owner()) {
+      <label class="pick"
+        ><input
+          type="checkbox"
+          [attr.aria-label]="'Select ' + s.name"
+          [checked]="selected().includes(s.id)"
+          (change)="toggled.emit(s.id)"
+      /></label>
+    }
+    <div class="name">
+      <span class="kind" [title]="kind(s)"><og-icon [name]="icons[kind(s)]" /></span>
+      <div>
+        <a [routerLink]="['/jobs/sources', s.id]">{{ s.name }}</a>
+        <p>
+          {{ s.host }}<span class="sr-only">, {{ kind(s) }}</span>
+        </p>
+      </div>
+    </div>
+    <span class="status" [attr.data-tone]="tones[s.status]">{{ s.status }}</span>
+    <div class="facts">
+      <p class="schedule">
+        {{ schedule(s) }}<small>{{ next(s) }}</small>
+      </p>
+      <p class="last" [title]="s['lastAttempt'] ?? ''">
+        <span class="word">Last run </span>{{ ago(s['lastAttempt']) }}<small>{{ result(s) }}</small>
+      </p>
+      <p class="events">
+        <b>{{ s['upcoming'] ?? '—' }}</b><span class="word"> live events</span>
+        @if (line(s.id); as points) {
+          <svg width="56" height="20" viewBox="0 0 56 20" aria-hidden="true">
+            <polyline [attr.points]="points" />
+          </svg>
+        }
+      </p>
+      <p class="health" [attr.data-level]="level(s)">
+        @if (s['health'] != null) {
+          <b>{{ s['health'] }}%</b><span class="word"> healthy</span>
+        } @else {
+          <span class="word">health </span><span class="none">—</span>
+        }
+      </p>
+      @if (s['reason']) {
+        <p class="reason">{{ s['reason'] }}</p>
+      }
+    </div>
+    @if (owner() && s['enabled']) {
+      <button type="button" class="go" (click)="ran.emit(s.id)">
+        <og-icon [name]="again(s) ? 'rotate-ccw' : 'play'" />{{ again(s) ? 'Retry' : 'Run'
+        }}<span class="sr-only"> {{ s.name }}</span>
+      </button>
+    } @else if (owner() && s.status === 'Awaiting approval') {
+      <a class="go" [routerLink]="['/jobs/sources', s.id]"
+        >Open<span class="sr-only"> {{ s.name }}</span></a
+      >
+    }
+  </article>
+}

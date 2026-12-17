@@ -20,47 +20,50 @@ def bare(markup):
     return re.sub(r'href="(?!https?:|#)[^"/]*\.html"', 'href="#"', markup)
 
 
-# ------------------------------------------------------------ source card ----
-ROWS = [bare(part(LIST + "default", "src-card", i)) for i in range(4)]
+# ------------------------------------------------------------ source list ----
+ROWS = [bare(part(LIST + "default", "src-row", i)) for i in range(5)]
 ATTENTION = bare(part(LIST + "default", "src-attention"))
-LISTING = f'<div class="src-stack">{"".join(ROWS)}</div>'
-ROW_CODE = """<div class="src-line src-card">
-  <label><input type="checkbox"> Bay Library</label>
-  <span class="adm-flag">Failed</span>
-  <span>0 live</span>
-  <button type="button" class="btn">Run</button>
+HEADS = part(LIST + "default", "src-heads")
+TABLE = f'<div class="src-table">{HEADS}{"".join(ROWS)}</div>'
+ONE = lambda row: adm(f'<div class="src-table">{row}</div>')  # noqa: E731
+ROW_CODE = """<div class="src-table">
+  <article class="src-row src-row--reasoned">
+    <label class="src-pick"><input type="checkbox" aria-label="Select Bay Library"></label>
+    <div class="src-name"><span class="src-symbol">…</span><div><a href="/jobs/sources/bay">Bay Library</a><p>baylibrary.example</p></div></div>
+    <span class="src-status src-status--bad">Failed</span>
+    <div class="src-facts">… schedule, last run, live events, health and reason …</div>
+    <button type="button" class="src-go">Retry<span class="sr-only"> Bay Library</span></button>
+  </article>
 </div>"""
 
-source_card = {
-    "slug": "source-card",
-    "name": "Source card",
+source_list = {
+    "slug": "source-list",
+    "name": "Source list",
     "group": "Oggio Admin",
     "admin": True,
-    "lead": "One source Oggio reads: select it, see its health and live events, and run it.",
-    "native": "<code>&lt;div&gt;</code> with a checkbox and a button",
-    "overview": '<p>Use for each row on the Sources page, and as the plain box around the page\'s summaries. Health is a '
-                '<a href="status-flag.html">status flag</a>.</p>',
-    "anatomy": {"figure": adm(ROWS[0]), "parts": [("Name", "A checkbox to select for Run selected."), ("Health", "A flag."),
-                                                  ("Live", "How many events it has live."), ("Run", "Disabled while running or awaiting approval.")]},
+    "lead": "Every source Oggio reads, with its schedule, last run, status, live events and health.",
+    "native": "<code>&lt;article&gt;</code> rows on a shared grid",
+    "overview": "<p>Use for the list on Sources. The same markup is a table in a wide container and a card in a narrow one.</p>",
+    "anatomy": {"figure": ONE(ROWS[3]), "parts": [("Checkbox", "Selects the source for the bar at the foot."), ("Name", "The kind as an icon, a link and the host."), ("Status", "A dot and a word, with the reason."),
+                                                  ("Facts", "Schedule, last run, live events and health."), ("Action", "Run, Retry or Open.")]},
     "variants": [
-        {"html": adm(LISTING), "caption": "Failed, awaiting approval, healthy and running.", "code": ROW_CODE},
+        {"title": "List", "html": adm(TABLE), "caption": "Films first, then healthy, failed and waiting sources.", "code": ROW_CODE},
+        {"title": "Selected", "html": ONE(bare(part(LIST + "selected", "src-row", 1))), "caption": "A 2px violet ring."},
     ],
     "sizes": {"na": "One size."},
-    "states": {"na": "The card is static; its checkbox and button have their own states."},
-    "responsive": ["The row wraps: name, flag, count and button move to new lines when narrow.", "Cards span the column at every width."],
-    "theming": "Surface with a hairline border.",
-    "themes": adm(ROWS[0]),
-    "a11y": a11y("Ordinary content with native controls.", "The checkbox is named by the source's name. The Run button reads “Run”, "
-                 "so it relies on the order of the row.", [ON_SURFACE, MUTED_SURFACE],
-                 keys=BUTTON_KEYS, focus=RING, touch="Buttons are at least 44px tall."),
-    "content": ["Health: Healthy, Running, Failed, Awaiting approval."],
+    "states": {"na": "A row is static. Its checkbox, link and button have their own states."},
+    "responsive": ["Columns from 888px of container: 24, the rest, 120, 120, 130, 100, 60 and 84px.", "Below that, a card with one wrapping line of facts and no sparkline.", "Below 480px the status moves under the name and the action to the first line."],
+    "theming": "Surface with a hairline ring. The line is the brand violet, lighter in dark.",
+    "themes": adm(TABLE),
+    "a11y": a11y("Each row is an article with native controls.", "The checkbox and the action name their source. The sparkline is decoration: the count is beside it.", [TEXT, ON_SURFACE, MUTED_SURFACE],
+                 keys=BUTTON_KEYS, focus=RING, touch="The checkbox’s label and the action are 44px tall."),
+    "content": ["Status: Healthy, Failed, Degraded, Stale, Empty, Never run, Paused or Awaiting approval.", "A value never measured is a dash, not zero."],
     "dos": [
-        (adm(ROWS[1]), "Disable Run until the source is approved.", adm(ROWS[1].replace(" disabled", "")),
-         "Running an unapproved source would publish without permission."),
+        (ONE(ROWS[3]), "Give a failure its reason.", ONE(ROWS[3].replace("Publisher unavailable", "")), "“Failed” alone leaves nothing to act on."),
     ],
     "code": ROW_CODE,
-    "classes": [(".src-card", "A bordered box."), (".src-line", "A wrapping row that spreads its items."), (".src-stack / .src-grid", "Column and 2:1 layouts.")],
-    "sources": [LIST + s for s in ("default", "failed", "awaiting-approval", "running")],
+    "classes": [(".src-table", "The container that the rows measure."), (".src-row / --chosen / --reasoned", "A source, selected, or with a reason."), (".src-status--good / --bad / --quiet", "The tone of the status. Without one it is violet."), (".src-go", "The action.")],
+    "sources": [LIST + s for s in ("default", "failed", "awaiting-approval", "selected")],
 }
 
 # ------------------------------------------------------- source attention ----
@@ -202,4 +205,4 @@ source_wizard = {
     "sources": [ADD + s for s in ("default", "preview", "mapping", "approve", "error")],
 }
 
-COMPONENTS = [source_card, source_attention, activity_chart, source_wizard]
+COMPONENTS = [source_list, source_attention, activity_chart, source_wizard]

@@ -2,8 +2,8 @@ import { QueryError } from './event-query';
 
 export const datasets = {
   Sources: {
-    text: 'id name host region format status reason skip zone',
-    number: 'upcoming upcoming7d upcoming30d failures',
+    text: 'id name host region format status result reason skip zone',
+    number: 'upcoming upcoming7d upcoming30d failures health added updated rejected seconds',
     date: 'lastAttempt lastSuccess nextDue',
   },
   Runs: {

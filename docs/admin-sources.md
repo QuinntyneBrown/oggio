@@ -25,6 +25,16 @@ A source **to check** still runs but is degraded, stale, empty or has never been
 
 Events from a source that has since left the registry count as **Removed source**. A day with no measurement has no bar, and the table reads "Not measured". Film refreshes are not in the chart.
 
+### The list
+
+The list follows [L2-354](specs/L2.md#l2-354-the-list-of-sources). `SourceTable` (`source-table.ts`) draws it: columns when it is at least 888 px wide, and cards when it is not.
+
+`GET /api/admin/jobs` gives each source `health`, `result`, `added`, `updated`, `rejected` and `seconds`, all from the reads that were not skipped. `health` is the percentage of reads in the last 30 days that did not fail, so a partial read counts as one that worked. `trends` holds what each source supplied on its last seven reads.
+
+Every source shares one schedule, so the list says how many runs there are in a day. The next one is the first run after the source is due.
+
+The query box takes a condition by itself. `expand` (`job-search.ts`) reads `status = "Failed"` as `Sources | where status = "Failed"`. A query that starts with Sources, Runs or SourceRuns is used as it is.
+
 ## Reading the numbers
 
 - **Sources** has one row per configured source. It distinguishes the last attempt, the publication or check time of the latest usable data and the estimated next due time. The worker decides whether a request is due using the current snapshot and mapping. Freshness still expires after 48 hours.
@@ -33,11 +43,11 @@ Events from a source that has since left the registry count as **Removed source*
 - A run with a successful source and an unavailable one is **Partial**, even if the platform reports success. The worker reports progress after each source. An accepted request without a worker start fails after three minutes. A running record without an end times out after eight minutes. Azure execution reconciliation runs every two minutes while an API replica is active and resumes at startup. It uses execution names and terminal outcomes, including executions that returned no worker record. Platform history can be incomplete after a long period at zero replicas.
 - Matching events links intersect the historical occurrence IDs with the current Admin inventory. Expired events can leave the results. The run detail and counts remain available.
 
-For a retry, open the run and choose **Retry failed**. Check the exact source IDs and expected skips before confirming. A request that overlaps active discovery follows the existing run. Manual requests leave the scheduled template and cadence intact. Stopping the browser does not cancel a queued or running job.
+For a retry, open the run and choose **Retry failed**. Check the sources and expected skips before choosing **Run now**. A request that overlaps active discovery follows the existing run. Manual requests leave the scheduled template and cadence intact. Stopping the browser does not cancel a queued or running job.
 
 ## Queries
 
-The visual editor and text editor share the same typed query. Saved searches are stored per Admin membership in this browser, apart from event searches. Ask proposes text for review. Apply validates the query and runs it against the read-only dataset in memory. Queries are limited to 2,000 characters, 250 tokens, 12 nesting levels, windows up to 90 days and pages of 20 rows. The server provides the retained summaries. It never receives an executable query.
+The visual editor and text editor share the same typed query. Saved queries are stored per Admin membership in this browser, apart from event searches. Ask proposes text for review. Apply validates the query and runs it against the read-only dataset in memory. Queries are limited to 2,000 characters, 250 tokens, 12 nesting levels, windows up to 90 days and pages of 20 rows. The server provides the retained summaries. It never receives an executable query.
 
 ```text
 SourceRuns

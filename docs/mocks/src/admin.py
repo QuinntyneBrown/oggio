@@ -125,6 +125,9 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
     icons.update({
         "images": '<rect x="6" y="2" width="16" height="16" rx="3"/><path d="M2 7v13a2 2 0 0 0 2 2h13M6 16l4-4 2 2 6-6 4 4"/><circle cx="11" cy="7" r="1"/>',
         "image-off": '<path d="m2 2 20 20M8 3h10a3 3 0 0 1 3 3v10M3 6v12a3 3 0 0 0 3 3h12M3 17l5-5 4 4 2-2M17 11l4 4"/>',
+        "rss": '<path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/>',
+        "bookmark": '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+        "bookmark-plus": '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2zM12 7v6M9 10h6"/>',
         "play": '<path d="M6 3.5v17L20 12z"/>',
         "search": '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
         "more": '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
@@ -212,7 +215,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         return f'<p class="sr-only" role="status">Loading…</p><div aria-hidden="true">{row*n}</div>'
 
     import sources
-    sources.register(group, shell, skeleton, icon, empty, retry)
+    sources.register(group, shell, skeleton, icon, empty, retry, dialog)
     import imports
     imports.register(group, shell, icon, dialog, toast_region, toast)
 
