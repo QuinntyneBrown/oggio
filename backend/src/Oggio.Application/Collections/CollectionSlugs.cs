@@ -7,7 +7,14 @@ namespace Oggio.Application.Collections;
 public static class CollectionSlugs
 {
     public const int Shortest = 3;
-    private const int Longest = 60;
+    public const int Longest = 60;
+
+    /// <summary>Why the team cannot use an address they typed, or null.</summary>
+    public static string? Problem(string slug) =>
+        slug.Any(letter => letter is not (>= 'a' and <= 'z' or >= '0' and <= '9' or '-')) ? "Use only a to z, 0 to 9 and hyphens."
+        : slug.Length is < Shortest or > Longest ? $"Use {Shortest} to {Longest} characters."
+        : slug[0] == '-' || slug[^1] == '-' ? "Start and end with a letter or number."
+        : null;
 
     public static string From(string name)
     {
