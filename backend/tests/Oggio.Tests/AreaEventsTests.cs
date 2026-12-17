@@ -362,10 +362,11 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ASessionWithAScoreCarriesItAndAShortIdThatOpensTheBreakdown()
+    public async Task EverySessionHasAShortIdEvenWithoutAScore()
     {
         var scored = Event("Dinosaur dig", Now.AddDays(1));
-        await Save(Library, Now, scored, scored with { Start = scored.Start.AddDays(1), End = scored.End.AddDays(1) });
+        var unscored = scored with { Start = scored.Start.AddDays(1), End = scored.End.AddDays(1) };
+        await Save(Library, Now, scored, unscored);
         var id = Verification.EventId(scored);
         Assert.Equal(2, Assert.Single((await Find()).Events).Times.Length);
         await using (var scope = app.Services.CreateAsyncScope())
@@ -377,7 +378,8 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
         clock.Advance(TimeSpan.FromMinutes(5));
         var times = Assert.Single((await Find()).Events).Times;
         Assert.Equal((id[..16], 88), (times[0][2].GetString(), times[0][3].GetInt32()));
-        Assert.Equal(2, times[1].Length);
+        Assert.Equal(3, times[1].Length);
+        Assert.Equal(Verification.EventId(unscored)[..Verification.ShortId], times[1][2].GetString());
 
         var whole = await visitor.GetStringAsync("/api/scores/" + id);
         Assert.Contains("\"number\":88", whole);

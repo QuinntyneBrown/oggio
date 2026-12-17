@@ -34,6 +34,12 @@ BEGIN
   GRANT SELECT ON dbo.EventScores TO [oggio-api]
   GRANT SELECT, INSERT, UPDATE ON dbo.EventScores TO [oggio-job]
 END
+IF OBJECT_ID('dbo.EventDetails') IS NOT NULL
+BEGIN
+  GRANT SELECT, INSERT, UPDATE ON dbo.EventDetails TO [oggio-api]
+  GRANT SELECT, INSERT, UPDATE ON dbo.EventDetails TO [oggio-job]
+END
+
 IF OBJECT_ID('dbo.AdminDocuments') IS NOT NULL
 BEGIN
   GRANT SELECT, INSERT, UPDATE ON dbo.AdminDocuments TO [oggio-api]

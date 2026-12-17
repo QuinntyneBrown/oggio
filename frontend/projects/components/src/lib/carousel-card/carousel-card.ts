@@ -4,7 +4,7 @@ import { Landscape } from '../landscape/landscape';
 import { ScoreMark } from '../score/score-mark';
 import { scoreVerdict } from '../score/verdict';
 
-/** One event of a carousel. The whole card is one link to the listing. */
+/** One event of a carousel. The listing is a separate action. */
 @Component({
   selector: 'og-carousel-card',
   imports: [Landscape, ScoreMark],
@@ -53,6 +53,6 @@ export class CarouselCard {
       score === null
         ? 'New: not enough to score yet'
         : `Oggio score ${score}, ${scoreVerdict(score).verdict}`;
-    return `${title}, ${this.when().name}, ${minutes}-minute ${mode}, ${this.price()}, ${venue}, ${rated} (opens in a new tab)`;
+    return `${title}, ${this.when().name}, ${minutes}-minute ${mode}, ${this.price()}, ${venue}, ${rated}`;
   });
 }

@@ -10,6 +10,7 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
     public DbSet<TransferSourceRow> TransferSources => Set<TransferSourceRow>();
     public DbSet<ScoreRow> EventScores => Set<ScoreRow>();
     public DbSet<AdminDocument> AdminDocuments => Set<AdminDocument>();
+    public DbSet<EventDetailRow> EventDetails => Set<EventDetailRow>();
     public DbSet<AdminPhoto> AdminPhotos => Set<AdminPhoto>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
     public DbSet<AccountRow> Accounts => Set<AccountRow>();

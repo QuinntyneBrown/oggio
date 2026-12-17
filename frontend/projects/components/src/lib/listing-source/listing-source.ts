@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import type { Pick as OutingPick } from '@oggio/api';
 type Source = Pick<OutingPick, 'title' | 'url' | 'audience' | 'provider' | 'ages'> &
-  Partial<Pick<OutingPick, 'verifiedToday'>>;
+  Partial<Pick<OutingPick, 'verifiedToday' | 'id'>>;
 
 function sourceLink(url: string) {
   if (!/^https?:\/\//i.test(url)) return null;

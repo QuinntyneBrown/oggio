@@ -1,5 +1,5 @@
 @let item = event();
-<a class="card" [attr.href]="url()" target="_blank" rel="noopener noreferrer">
+<a class="card" [href]="'/e/' + item.id">
   <!-- The name is read in the order L2-137 gives, which is not the order the card draws. -->
   <span class="sr-only">{{ name() }}</span>
   <span class="visual" aria-hidden="true">
@@ -22,3 +22,6 @@
     <span class="where">{{ item.venue }}</span>
   </span>
 </a>
+@if (url(); as link) {
+  <a [href]="link" target="_blank" rel="noopener noreferrer">Original listing<span class="sr-only"> for {{item.title}} (opens in a new tab)</span></a>
+}

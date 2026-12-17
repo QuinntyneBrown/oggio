@@ -145,6 +145,12 @@ public sealed class ShareJob(IServiceScopeFactory scopes, TimeProvider clock, IC
         if ((await stops.Stopped(row.AccountId, [to], token)).Count > 0) return null;
         var site = config["Email:SiteUrl"] ?? "https://oggio.ca";
         string Link(Guid account) => $"{site}/unsubscribe?t={stops.Link(to, account)}";
+        if (item.Link != null)
+        {
+            var provider = services.GetRequiredService<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>();
+            var signature = EventSender.Sign(provider, item.Link, sender);
+            item = item with { Link = item.Link + "?from=" + signature };
+        }
         return ShareEmail.Build(to, row.Name ?? "", sender, row.Note, item, site, Link(row.AccountId), Link(Guid.Empty),
             config["Email:PostalAddress"]!.Trim());
     }

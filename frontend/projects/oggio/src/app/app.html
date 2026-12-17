@@ -3,7 +3,7 @@
   !tabs() &&
   path() !== '/' &&
   path() !== '/unavailable' &&
-  path() !== '/explore' &&
+  path() !== '/explore' && !path()?.startsWith('/e/') &&
   path() !== '/terms' &&
   path() !== '/privacy' &&
   path() !== '/account/export' &&

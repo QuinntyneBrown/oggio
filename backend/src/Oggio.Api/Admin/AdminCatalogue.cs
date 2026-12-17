@@ -71,6 +71,8 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
         state = JsonSerializer.Deserialize<Catalogue>(row.Data)!;
     }
 
+    internal AdminEvent? Edited(string id) => state.Edits.GetValueOrDefault(id);
+
     private AdminEvent WithImages(AdminEvent current) =>
         state.Edits.TryGetValue(current.Id, out var edited)
             ? current with { CoverId = edited.CoverId, Images = edited.Images }

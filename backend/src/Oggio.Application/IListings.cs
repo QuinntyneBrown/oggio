@@ -4,6 +4,7 @@ namespace Oggio.Application;
 public record EventInventory(Listing[] Listings, PendingSchedule[] PendingAudience)
 {
     // Built on first use, and the same array until the store changes.
+    public Lazy<KnownEvent[]>? Pages { get; init; }
     public Lazy<KnownEvent[]> Upcoming { get; init; } = new([]);
 }
 

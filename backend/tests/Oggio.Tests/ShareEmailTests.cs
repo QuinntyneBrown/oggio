@@ -43,7 +43,7 @@ public sealed class ShareEmailTests
         {
             "Hi Rosa,", "Maya thought you’d like this", "Animal tales storytime", "When", "Sat 19 December · 11:00 AM – 11:45 AM",
             "Where", "Rockcliffe Park branch, Ottawa Public Library", "Cost", "Free", "See the event",
-            "https://www.biblioottawalibrary.ca/storytime",
+            "https://oggio.ca/e/",
             "Oggio picks one good thing to do each day, chosen for your family and your plans.", "Find yours at oggio.ca",
             "You got this because Maya added rosa@example.test to share events with.", "Stop emails from Maya",
             "Stop all Oggio emails", Address,
@@ -58,8 +58,9 @@ public sealed class ShareEmailTests
         Assert.DoesNotContain(Maya.Email, mail.Html + mail.Text);
 
         var links = Links(mail.Html);
-        Assert.Equal(["https://oggio.ca", "https://oggio.ca/images/story.jpg", "https://www.biblioottawalibrary.ca/storytime",
+        Assert.Equal(["https://oggio.ca", "https://oggio.ca/images/story.jpg", links[2],
             "https://oggio.ca"], links[..4]);
+        Assert.StartsWith(ShareEvents.LinkTo(Storytime()) + "?from=", links[2]);
         Assert.Equal(6, links.Length);
         Assert.All(links[4..], x => Assert.StartsWith("https://oggio.ca/unsubscribe?t=", x));
         Assert.DoesNotMatch("(?i)<script|@import|url\\(|<form|<iframe|prefers-color-scheme", mail.Html);
@@ -72,7 +73,7 @@ public sealed class ShareEmailTests
     [InlineData("https://user:word@library.example.com/event")]
     [InlineData("javascript:alert(1)")]
     public void AnAddressNobodyShouldBeSentToIsNoListing(string url) =>
-        Assert.Null(ShareEvents.LinkTo(Storytime() with { Url = url }));
+        Assert.StartsWith("https://oggio.ca/e/", ShareEvents.LinkTo(Storytime() with { Url = url }));
 
     [Fact]
     public async Task WithoutAListingTheOnlyPlaceToVisitIsOggio()
@@ -82,7 +83,7 @@ public sealed class ShareEmailTests
             Assert.Equal(HttpStatusCode.Accepted, answer.StatusCode);
         await share.Work();
         var mail = Assert.Single(share.Mail.Sent);
-        Assert.DoesNotContain("See the event", mail.Html + mail.Text);
+        Assert.Contains("See the event", mail.Html + mail.Text);
         Assert.Contains("PG · 2h 30m", mail.Text);
         Assert.All(Links(mail.Html), x => Assert.StartsWith("https://oggio.ca", x));
         Assert.All(Regex.Matches(mail.Text, "https?://[^/\\s]+").Select(x => x.Value), x => Assert.Equal("https://oggio.ca", x));

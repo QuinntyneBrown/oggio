@@ -28,6 +28,44 @@ public sealed class AdminEventsController(AdminCatalogue catalogue, AdminDirecto
         return await Scored(list, token);
     }
 
+    public record Details(Dictionary<string, string> Fields, Guid Version);
+
+    [HttpGet("events/{eventId}/details")]
+    public async Task<Details> ReadDetails(string eventId, [FromServices] FamilyDb db, CancellationToken token)
+    {
+        await Event(eventId, token);
+        var rows = await db.EventDetails.Where(x => x.EventId == eventId).ToListAsync(token);
+        return new(EventPage.Fields(rows), rows.FirstOrDefault()?.Version ?? Guid.Empty);
+    }
+
+    [HttpPut("events/{eventId}/details")]
+    public async Task<IActionResult> UpdateDetails(string eventId, Details input, [FromServices] FamilyDb db, CancellationToken token)
+    {
+        await Event(eventId, token);
+        var rows = await db.EventDetails.Where(x => x.EventId == eventId).ToDictionaryAsync(x => x.Key, token);
+        if ((rows.Values.FirstOrDefault()?.Version ?? Guid.Empty) != input.Version) return Conflict();
+        var version = Guid.NewGuid();
+        foreach (var (key, raw) in input.Fields)
+        {
+            var value = raw?.Trim() ?? "";
+            if (!EventPage.Valid(key, value) && !(key == "status" && value == "")) return BadRequest();
+            if (!rows.TryGetValue(key, out var row))
+            {
+                row = new() { EventId = eventId, Key = key, Value = "\"\"" };
+                db.EventDetails.Add(row);
+                rows.Add(key, row);
+            }
+            var json = JsonSerializer.Serialize(value);
+            if (row.Value != json)
+                row.History += JsonSerializer.Serialize(new { directory.Me.Id, At = clock.GetUtcNow(), Previous = row.Value }) + "\n";
+            row.Value = json;
+        }
+        foreach (var row in rows.Values) row.Version = version;
+        try { await db.SaveChangesAsync(token); }
+        catch (DbUpdateConcurrencyException) { return Conflict(); }
+        return Ok(new Details(input.Fields, version));
+    }
+
     public record SetHome(string? EventId);
 
     [HttpPut("home")]

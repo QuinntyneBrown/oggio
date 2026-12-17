@@ -1,4 +1,5 @@
 export * from './lib/accordion/accordion';
+export * from './lib/event-gallery/event-gallery';
 export * from './lib/week-glance/week-glance';
 export * from './lib/add-button/add-button';
 export * from './lib/alert/alert';

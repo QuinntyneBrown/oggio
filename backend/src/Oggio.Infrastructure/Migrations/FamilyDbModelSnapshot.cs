@@ -276,6 +276,33 @@ namespace Oggio.Infrastructure.Migrations
                     b.ToTable("EmailSends");
                 });
 
+            modelBuilder.Entity("Oggio.Infrastructure.EventDetailRow", b =>
+                {
+                    b.Property<string>("EventId")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Key")
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("History")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("EventId", "Key");
+
+                    b.ToTable("EventDetails");
+                });
+
             modelBuilder.Entity("Oggio.Infrastructure.ExportRow", b =>
                 {
                     b.Property<Guid>("Id")

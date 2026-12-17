@@ -11,7 +11,7 @@ export interface Area {
 
 /** One stored event. It says when it was last checked, never that it suits a household. */
 export interface AreaEvent extends PublicEvent {
-  /** The first characters of the event's ID. Sent only with a score. */
+  /** Short event ID. Older cached area files can omit it for unscored events. */
   id?: string;
   score?: PublicScore;
   checkedAt: string;
@@ -74,8 +74,10 @@ function sessions(entry: Record<string, unknown>) {
         start: !end && start.slice(11, 16) === '00:00' ? start.slice(0, 10) : start,
         end,
       };
-      if (text(id) && Number.isFinite(score))
-        Object.assign(event, { id, score: { number: score } });
+      if (text(id)) {
+        event.id = id;
+        if (Number.isFinite(score)) event.score = { number: score };
+      }
       return { event, starts: Date.parse(start) };
     });
 }

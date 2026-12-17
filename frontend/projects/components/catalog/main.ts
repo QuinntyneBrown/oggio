@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { form, FormField as BindField } from '@angular/forms/signals';
 import {
+  EventGallery,
   Accordion,
   AddButton,
   Alert,
@@ -78,7 +79,8 @@ document.title = 'Oggio component catalog';
 @Component({
   selector: 'og-root',
   imports: [
-    Accordion,
+    EventGallery,
+  Accordion,
     AddButton,
     Alert,
     AccountAvatar,
