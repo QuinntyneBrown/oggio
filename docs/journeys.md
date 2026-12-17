@@ -1,11 +1,11 @@
 # Oggio User Journeys
 
-**17 December 2026 · 307 of 352 requirements implemented (87%).** The [L2 register](specs/L2.md) lists **0 gaps** and **30 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**17 December 2026 · 308 of 353 requirements implemented (87%).** The [L2 register](specs/L2.md) lists **0 gaps** and **30 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
 | [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 80/80 | 0 | 0 | 1 |
-| [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-354` | 8/8 | 0 | 0 | 0 |
+| [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-354` | 9/9 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 31/31 | 0 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 17/17 | 0 | 0 | 0 |
@@ -118,7 +118,7 @@ Oggio finds events that are alike in what they actually are, using vectors of ea
 
 ## Oggio Admin
 
-**8 of 8 implemented (100%).** This includes the separate Admin application and host.
+**9 of 9 implemented (100%).** This includes the separate Admin application and host.
 
 Editors and owners manage events, photos and [carousel drafts](#in-oggio-admin). Only owners manage access. The [admin walkthrough](admin.md), [offline mocks](mocks/README.md#oggio-admin) and [browser checks](test-plans/admin.md#automated-browser-coverage) cover the workflow from sign-in to the public Welcome screen. [Score review](#review-scores-in-oggio-admin) is planned.
 
