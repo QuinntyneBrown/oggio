@@ -48,6 +48,7 @@ A select cuts off a chosen name that does not fit, without a sign. On [Explore](
 |---|---|
 | Setup | The section panel takes 38% of the window, up to 520 px. It reaches that limit at 1368 px. |
 | Today | The lead pick spans eight of twelve columns and the side column spans four, with 32 px gutters. |
+| Ahead | The days span eight of twelve columns. The chosen day and “How sure?” share the other four. |
 
 `setupProgress` lists only the sections that apply, so one person sees five and a family with a partner and children sees seven. Each section is completed, current or upcoming. "5 of 7" beside the question is the number of the current section in that list. Below 992 px a progress bar based on the number of questions replaces both.
 

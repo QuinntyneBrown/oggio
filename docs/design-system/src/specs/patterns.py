@@ -75,14 +75,16 @@ def plan_row(day, time, until, title, who, place):
 
 
 def day(name, date, pick, level="", after=""):
+    cls = "day day--today" if name == "Today" else "day" if pick else "day day--none"
     if pick:
         body = f'<span class="day__pick">{pick}</span>'
     else:
         body = '<span class="day__pick day__pick--none">A day at home</span><span class="day__note">Nothing fits yet</span>'
     tags = (confidence(level) if level else "") + (f'<span class="tag">{after}</span>' if after else "")
-    tags = f'<span class="day__tags">{tags}</span>' if tags else ""
-    return (f'<li><div class="day__row"><span><span class="day__name">{name}</span><span class="day__date">{date}</span></span>'
-            f"<span>{body}{tags}</span></div></li>")
+    more = f'<span class="day__more"><a href="#">View outings<span class="sr-only"> for {name}, {date}</span></a></span>'
+    tags = f'<div class="day__foot"><span class="day__tags">{tags}</span>{more}</div>' if tags else ""
+    return (f'<li class="{cls}"><div><span class="day__name">{name}</span><span class="day__date">{date}</span></div>'
+            f'<div class="day__body">{body}{tags}</div></li>')
 
 
 def dialog(key, title, desc, footer, top="", body="", sm=True, role="alertdialog", stack=False):
@@ -482,7 +484,7 @@ ADMIN_ROWS = ('<link rel="stylesheet" href="../assets/admin.css"><div class="adm
 TABLES = {
     "slug": "tables",
     "name": "Data tables and lists",
-    "lead": "Oggio shows its data as lists: plan rows by week, a row per day ahead, and event and member rows in Admin.",
+    "lead": "Oggio shows its data as lists: plan rows by week, a card per day ahead, and event and member rows in Admin.",
     "overview": "<p>The family app has no data table. A family has a handful of plans and at most 30, so rows beat columns: no sorting, filtering, "
                 "selection or pagination.</p>"
                 "<p>The one long list is Find outings, which can hold hundreds of matches. It is a "
@@ -507,10 +509,10 @@ TABLES = {
                    + '<p class="hint" id="limit-{n}">You can keep up to 30 weekly plans.</p>'),
     "responsive": [
         "Rows keep one layout at every width; long titles and places truncate.",
-        "Day rows use a fixed day column and a fluid pick column; confidence and tags wrap.",
+        "Each day is a card: a fixed day column beside the pick on phones, the day above the pick from MD. Confidence and tags wrap.",
         "Admin rows move status and time under the title on narrow screens. Never hide a field that the wide columns show.",
         "A time without its column heading carries a label: “Last signed in: Yesterday”.",
-        "The month view puts the day panel beside the grid from 62rem and below it otherwise.",
+        "The month view puts the chosen day beside the grid from 62rem and below it otherwise.",
     ],
     "accessibility": "<ul><li>Use real lists: <code>ul</code> for plans, <code>ol</code> for days.</li>"
                      "<li>The day and time tile is <code>aria-hidden</code>; the meta line repeats it with the full day name in the mocks "

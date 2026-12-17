@@ -83,14 +83,11 @@
     white-space: nowrap;
   }
 }
-.cal__day[aria-pressed='true'] + .cal__pick {
-  background: var(--color-accent);
-  color: var(--color-fg-on-accent);
-}
 .cal__day:hover {
   border-color: var(--color-border-strong);
 }
-.cal__day[aria-pressed='true'] {
+.cal__day[aria-pressed='true'],
+.cal__day[aria-pressed='true'] + .cal__pick {
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-fg-on-accent);

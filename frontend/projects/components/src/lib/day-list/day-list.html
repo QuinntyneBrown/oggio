@@ -3,7 +3,7 @@
   <ol class="days" aria-hidden="true">
     @for (blank of blanks; track $index) {
       <li class="day" [class.day--today]="$first">
-        <div class="day__when"><og-skeleton width="5rem" /><og-skeleton width="3rem" /></div>
+        <div><og-skeleton width="5rem" /><og-skeleton width="3rem" /></div>
         <div class="day__body">
           <og-skeleton shape="title" width="80%" /><og-skeleton width="55%" />
         </div>
@@ -19,7 +19,7 @@
         [class.day--none]="!$first && !d.pick && !d.optionCount"
         [attr.aria-current]="$first ? 'date' : null"
       >
-        <div class="day__when">
+        <div>
           <span class="day__name">{{ d.name }}</span>
           <span class="day__date">{{ d.date }}</span>
         </div>

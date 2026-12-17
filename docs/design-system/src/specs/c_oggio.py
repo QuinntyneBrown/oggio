@@ -824,11 +824,11 @@ confidence_meter = {
     "variants": [
         {"html": ALL, "caption": "Three bars green, two ink, one faint.",
          "code": '<span class="confidence confidence--likely"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Likely</span>'},
-        {"title": "Explained", "html": EXPLAIN, "caption": "The \"How sure are we?\" dialog."},
+        {"title": "Explained", "html": EXPLAIN, "caption": "The \"How sure are we?\" dialog, and the \"How sure?\" panel beside the days on Ahead."},
     ],
     "sizes": {"na": "One size."},
     "states": {"na": "Not interactive; the level is a variant, not a state."},
-    "responsive": ["Never wraps.", "In <code>.explain</code> the meters take a fixed column so the sentences align."],
+    "responsive": ["Never wraps.", "In <code>.explain</code> the meters take a fixed column so the sentences align. In a panel narrower than 19rem each sentence goes under its meter."],
     "theming": "Verified uses success colours; Likely and Early use foreground greys, so both themes keep the order.",
     "a11y": a11y("Text with decorative bars; no <code>meter</code> role.", "The word carries the level; the bars are <code>aria-hidden</code>, so colour is never the only cue.",
                  [MUTED, ("Verified label", "--color-success-fg", "--color-bg-canvas", 4.5), ("Likely bars", "--color-fg-default", "--color-bg-canvas", 3),
@@ -844,105 +844,147 @@ confidence_meter = {
     ],
     "code": '<span class="confidence confidence--verified">…Verified</span>',
     "classes": [(".confidence", "Base."), (".confidence--verified / --likely / --early", "Level."), (".confidence__bars", "The three bars."),
-                (".legend", "Row of keys."), (".explain", "List explaining the levels.")],
+                (".legend", "Row of keys."), (".explain", "List explaining the levels."), (".sure / __title / __lead", "Panel around the list, from 768px.")],
     "sources": ["pages/ahead/default", "pages/today/default", "dialogs/how-sure/default"],
 }
 
 
 # ---------------------------------------------------------------- day list ----
-def day(name, date, title, tags="", note=""):
-    none = " day__pick--none" if note else ""
-    cls = "day day--none" if note else "day"
-    extra = f'<span class="day__note">{note}</span>' if note else f'<span class="day__tags">{tags}</span>'
-    return (f'<li class="{cls}"><div class="day__row"><span><span class="day__name">{name}</span><span class="day__date">{date}</span></span>'
-            f'<span><span class="day__pick{none}">{title}</span>{extra}</span></div></li>')
+def day_score(value):
+    mark_, word = ("favourite", "Family favourite") if value > 88 else ("worth", "Worth the trip")
+    return (f'<span class="score-badge">{S.mark(mark_)}<b><span class="sr-only">Oggio score </span>{value}'
+            f'<span class="sr-only">, {word}</span></b></span>')
+
+
+def day(name, date, title, tags="", note="", score=None, outings=0):
+    """One day's card: a title on its own means a day with nothing on."""
+    cls = "day day--today" if name == "Today" else "day" if tags else "day day--none"
+    hide = (f'<button class="ni-button day__hide" type="button" aria-label="Not interested: {title}" title="Not interested">{icon("more")}</button>'
+            if tags else "")
+    more = (f'<span class="day__more">{day_score(score) if score else ""}<a href="#">View {outings} outings'
+            f'<span class="sr-only"> for {name}, {date}</span>{icon("chevron-right")}</a></span>') if outings else ""
+    foot = f'<div class="day__foot"><span class="day__tags">{tags}</span>{more}</div>' if tags else ""
+    return (f'<li class="{cls}"><div><span class="day__name">{name}</span><span class="day__date">{date}</span></div>'
+            f'<div class="day__body"><span class="day__pick{"" if tags else " day__pick--none"}">{title}</span>{hide}'
+            f'<span class="day__note">{note}</span>{foot}</div></li>')
 
 
 def after(what):
     return f'<span class="tag">{icon("repeat")}{what}</span>'
 
 
-DAYS = [day("Today", "Sat 13", "Animal tales storytime, Rockcliffe Park branch", confidence("verified") + after("After Ballet")),
-        day("Tomorrow", "Sun 14", "Sunday songs and stories, Vanier branch", confidence("likely") + after("After Mass")),
+DAYS = [day("Today", "Sat 13", "Animal tales storytime, Rockcliffe Park branch", confidence("verified") + after("After Ballet"),
+            "Plus Dinosaur dig and Lego build at 2:00 PM", 91, 42),
+        day("Tomorrow", "Sun 14", "Sunday songs and stories, Vanier branch", confidence("likely") + after("After Mass"),
+            "Ada loves music, a 9-minute drive away.", 84, 41),
         day("Monday", "Mon 15", "A day at home", note="Nothing fits yet")]
 DAY_LIST = block(f'<ol class="days">{"".join(DAYS)}</ol>')
+
+
+def stacked(*days):
+    """The cards in one column, for a figure too narrow for the columns a wide window gives them."""
+    return block(f'<ol class="days" style="grid-template-columns: minmax(0, 1fr)">{"".join(days)}</ol>')
+
+
+BLANK = ('<li class="day"><div><div class="skeleton skeleton--text" style="width: 5rem"></div></div>'
+         '<div class="day__body"><div class="skeleton skeleton--title"></div><div class="skeleton skeleton--text" style="width: 55%"></div></div></li>')
 
 day_list = {
     "slug": "day-list",
     "name": "Day list",
     "group": "Oggio",
-    "lead": "Seven days in order, including quiet days. Today leads the list.",
+    "lead": "Seven days in order, one card each, including quiet days. Today leads the list.",
     "native": "Ordered list",
     "overview": "<p>Use for the next seven days on Ahead. Every day appears in order so a quiet day is visible, not missing.</p>",
     "anatomy": {
         "figure": DAY_LIST,
-        "callouts": [(8, 14), (45, 14), (26, 42), (43, 42)],
-        "parts": [("Day and date", "A fixed column."), ("Pick", "Title and place in the brand face."),
-                  ("Confidence", "How firm it is."), ("Tag", "The weekly plan it follows.")],
+        "callouts": [(18, 9), (30, 14), (57, 23), (15, 26), (48, 30)],
+        "parts": [("Day and date", "Beside the pick on phones, above it from 768px."), ("Pick", "Title and place in the brand face."),
+                  ("Line", "Today's other pick, or why this one fits."), ("Confidence and tag", "How firm it is, and the weekly plan it follows."),
+                  ("Score and outings", "The Oggio score, and the way to everything else that day. \"Not interested\" is the ⋯ in the corner.")],
     },
-    "variants": [{"html": DAY_LIST, "caption": "Verified, likely and a day at home.",
-                  "code": '<ol class="days">\n  <li class="day"><div class="day__row">\n    <span><span class="day__name">Today</span><span class="day__date">Sat 13</span></span>\n'
-                          '    <span><span class="day__pick">Animal tales storytime, Rockcliffe Park branch</span><span class="day__tags">…</span></span>\n  </div></li>\n</ol>'}],
+    "variants": [{"html": DAY_LIST + "<h4>Loading</h4>" + block(f'<ol class="days" aria-hidden="true">{BLANK * 3}</ol>'),
+                  "caption": "Verified, likely and a day at home. While the forecast loads, seven blank cards hold the places and a status line under them says what is happening.",
+                  "code": '<ol class="days">\n  <li class="day day--today">\n    <div><span class="day__name">Today</span><span class="day__date">Sat 13</span></div>\n    <div class="day__body">\n'
+                          '      <span class="day__pick">Animal tales storytime, Rockcliffe Park branch</span>\n      <button class="ni-button day__hide" type="button" aria-label="Not interested: …">⋯</button>\n'
+                          '      <span class="day__note">Plus Dinosaur dig and Lego build at 2:00 PM</span>\n'
+                          '      <div class="day__foot"><span class="day__tags">…</span><span class="day__more">…</span></div>\n    </div>\n  </li>\n</ol>'}],
+    "themes": stacked(*DAYS),
     "sizes": {"na": "One density."},
-    "states": {"na": "Rows are not interactive."},
-    "responsive": ["Phones show one card per day, with the date beside the pick. From MD, Today spans the full width with a larger title, and the next six days sit two to a row, or three from XL. Their confidence lines up at the foot of each card.", "Tags wrap under the title."],
-    "theming": "Each day is a card with a hairline. Today has an ink outline and a quiet day has a muted background.",
-    "a11y": a11y("An ordered list; each item reads day, date, pick, confidence.", "Text only, so no extra labels are needed. Icons are hidden.",
-                 [TEXT, MUTED, ("Tag text", "--color-fg-muted", "--color-bg-subtle", 4.5)]),
-    "content": ["Today, Tomorrow, then weekday names; dates as <code>Sat 13</code>.", "A quiet day reads \"A day at home\" and \"Nothing fits yet\"."],
+    "states": {"na": "The card is not interactive. Its button and links take their own states."},
+    "responsive": ["Phones show one card per day, with the date beside the pick. From MD, Today spans the full width with a larger title, and the next six days sit two to a row, or three from XL.",
+                   "Confidence, score and outings line up at the foot of each card. They share a line when it is wide enough."],
+    "theming": "Each day is a card with a hairline. Today has an ink outline. A day at home has the subtle fill at 60% and no hairline.",
+    "a11y": a11y("An ordered list; each item reads day, date, pick, line, confidence, score.",
+                 "\"View 42 outings\" and \"Not interested\" name their day or event in hidden text. Today's item has <code>aria-current=\"date\"</code>.",
+                 [ON_SURFACE, MUTED_SURFACE, ("Tag text", "--color-fg-muted", "--color-bg-subtle", 4.5)],
+                 keys=LINK_KEYS, focus="Not interested, the score, then View outings, day by day.",
+                 touch="Each control is at least 44px tall, also where it looks smaller."),
+    "content": ["Today, Tomorrow, then weekday names; dates as <code>Sat 13</code>.", "The line is one sentence: \"Plus {event} at {time}\" today, otherwise the reason.",
+                "A quiet day reads \"A day at home\" and \"Nothing fits yet\"."],
     "dos": [
-        (DAY_LIST, "Keep empty days in the sequence.",
-         block(f'<ol class="days">{DAYS[0]}{day("Friday", "Fri 19", "Family movie night, Main branch", confidence("early"))}</ol>'),
+        (stacked(*DAYS), "Keep empty days in the sequence.",
+         stacked(DAYS[0], day("Friday", "Fri 19", "Family movie night, Main branch", confidence("early"), "An 8-minute drive that fits your schedule.", 66, 33)),
          "Skipped days look like missing data."),
-        (block(f'<ol class="days">{DAYS[2]}</ol>'), "A calm, plain quiet day.",
-         block(f'<ol class="days">{day("Monday", "Mon 15", "ERROR: 0 results", note="No data")}</ol>'), "Nothing on is not an error."),
+        (stacked(DAYS[2]), "A calm, plain quiet day.",
+         stacked(day("Monday", "Mon 15", "ERROR: 0 results", note="No data")), "Nothing on is not an error."),
     ],
-    "code": '<ol class="days"><li class="day"><div class="day__row">…</div></li></ol>',
-    "classes": [(".days", "The list."), (".day__row / __name / __date", "Row and date column."), (".day__pick / --none / __note / __tags", "Pick column."),
+    "code": '<ol class="days"><li class="day"><div>…</div><div class="day__body">…</div></li></ol>',
+    "classes": [(".days", "The list."), (".day / --today / --none", "A card; today; a day at home."), (".day__name / __date", "The day."), (".day__body", "Everything about the pick."),
+                (".day__pick / --none / __note", "Title and line."), (".day__foot / __tags / __more", "Confidence and tag, then score and outings."), (".day__hide", "The ⋯ in the corner."),
                 (".heading-bar", "Puts the page title and the range switch on one row from MD."), (".range-bar", "Range switch row above the list."), (".month-intro", "Note above the month view.")],
-    "sources": ["pages/ahead/default"],
+    "sources": ["pages/ahead/default", "pages/ahead/loading", "pages/ahead/empty"],
 }
 
 
 # --------------------------------------------------------------- day panel ----
-def panel(date, title, level="", none=False, key="a"):
+def panel(date, title, level="", none=False, key="a", more=""):
     cls = " day-panel__pick--none" if none else ""
+    facts = f'<p class="day-panel__facts">{confidence(level)}{day_score(66)}</p>' if level else ""
     return block(f'<section class="day-panel" aria-labelledby="panel-{key}-{{n}}"><p class="day-panel__date" id="panel-{key}-{{n}}">{date}</p>'
-                 f'<p class="day-panel__pick{cls}">{title}</p>{confidence(level) if level else ""}</section>')
+                 f'<p class="day-panel__pick{cls}">{title}</p>{facts}{more}</section>')
 
 
-PANEL = panel("Friday 19 June", "Family movie night, Main branch", "early")
+DETAILS = ('<p class="day-panel__line">Main branch · 6:30 PM – 8:15 PM</p><p class="day-panel__line">8 min drive · Free</p>'
+           '<p class="day-panel__line">An 8-minute drive that fits your schedule.</p>'
+           f'<div class="day-panel__foot"><span class="verified verified--ask">{icon("info")}Check source</span>'
+           f'<a class="btn btn--sm" href="#">See the listing{icon("arrow-up-right")}</a></div>'
+           '<a class="btn btn--sm btn--block" href="#">Browse 33 outings on this day</a>')
+PANEL = panel("Friday 19 June", "Family movie night", "early", more=DETAILS)
 
 day_panel = {
     "slug": "day-panel",
     "name": "Day panel",
     "group": "Oggio",
-    "lead": "The details of the day selected in the month calendar.",
-    "native": "<code>&lt;section aria-live=\"polite\"&gt;</code>",
-    "overview": "<p>Use beside the month calendar. Choosing a day replaces the panel's content and it is announced.</p>",
+    "lead": "One card for the day chosen in the month grid.",
+    "native": "<code>&lt;section&gt;</code>",
+    "overview": "<p>Use with the month grid. Choosing a day replaces the card's content. The date, the title and the confidence are announced; the details wait to be read.</p>",
     "anatomy": {
         "figure": PANEL,
-        "callouts": [(8, 20), (60, 46), (20, 78)],
-        "parts": [("Date", "Heading of the section."), ("Pick", "Title and place."), ("Confidence", "Level for that day.")],
+        "callouts": [(27, 15), (39, 22), (33, 30), (48, 41), (28, 62), (70, 76)],
+        "parts": [("Date", "Names the section."), ("Pick", "The event's title."), ("Confidence and score", "How firm it is, and the Oggio score."),
+                  ("Details", "Place and time, travel and price, why it fits."), ("Listing", "When it was checked, and its source."), ("Browse", "Every other outing that day.")],
     },
     "variants": [{"html": PANEL + panel("Monday 15 June", "Nothing yet — we’ll keep looking.", none=True, key="b"), "caption": "With a pick, and without.",
-                  "code": '<section class="day-panel" aria-live="polite" aria-labelledby="day-panel-date">\n  <h2 class="day-panel__date" id="day-panel-date">Friday 19 June</h2>\n'
-                          '  <p class="day-panel__pick">Family movie night, Main branch</p>\n  <span class="confidence confidence--early">…</span>\n</section>'}],
-    "sizes": {"na": "One size; it fills its column."},
-    "states": {"na": "Not interactive; the calendar days hold the states."},
-    "responsive": ["Follows the calendar on phones and sits beside it in <code>.month-layout</code> when there is room."],
-    "theming": "A <code>--color-bg-subtle</code> block with no border.",
+                  "code": '<section class="day-panel" aria-label="Friday 19 June">\n  <div aria-live="polite">\n    <h2 class="day-panel__date">Friday 19 June</h2>\n'
+                          '    <h3 class="day-panel__pick">Family movie night</h3>\n    <p class="day-panel__facts">…</p>\n  </div>\n  <p class="day-panel__line">Main branch · 6:30 PM – 8:15 PM</p>\n  …\n</section>'}],
+    "sizes": {"na": "One size; it fills its column. Padding grows from 20px to 24px from 1200px."},
+    "states": {"na": "Not interactive; the days in the grid hold the states."},
+    "responsive": ["Under the grid on phones. From 768px it shares that row with the confidence key. From 992px both move beside the grid, in the side region of <code>.page-grid--month</code>."],
+    "theming": "A <code>--color-bg-surface</code> card with a hairline, like the days of the week.",
     "tokens": ["--color-fg-default"],
-    "a11y": a11y("A labelled region with <code>aria-live=\"polite\"</code>.", "The date heading names it.",
-                 [("Text on panel", "--color-fg-default", "--color-bg-subtle", 4.5), ("Muted text on panel", "--color-fg-muted", "--color-bg-subtle", 4.5)]),
-    "content": ["Date in full: \"Friday 19 June\".", "With no pick: \"Nothing yet — we’ll keep looking.\""],
+    "a11y": a11y("A labelled region. <code>aria-live=\"polite\"</code> is on the date, title and confidence alone.", "The date heading names it.",
+                 [ON_SURFACE, MUTED_SURFACE], keys=LINK_KEYS, focus="The score, the listing, Share, Not interested, then Browse.",
+                 touch="Each control is at least 44px tall."),
+    "content": ["Date in full: \"Friday 19 June\".", "With no pick: \"Nothing yet — we’ll keep looking.\"", "The day's second pick follows the first under a hairline, with the same facts."],
     "dos": [
         (panel("Monday 15 June", "Nothing yet — we’ll keep looking.", none=True), "Say there is nothing yet, kindly.",
          panel("Monday 15 June", ""), "A blank panel looks broken."),
-        (PANEL, "Show how sure the pick is.", panel("Friday 19 June", "Family movie night, Main branch"), "Without a level an early look reads as confirmed."),
+        (PANEL, "Show how sure the pick is.", panel("Friday 19 June", "Family movie night", more=DETAILS), "Without a level an early look reads as confirmed."),
     ],
-    "code": '<section class="day-panel" aria-live="polite" aria-labelledby="day-panel-date">…</section>',
-    "classes": [(".day-panel", "Container."), (".day-panel__date / __pick / __pick--none", "Content.")],
+    "code": '<section class="day-panel" aria-label="Friday 19 June">…</section>',
+    "classes": [(".day-panel", "Container."), (".day-panel__date / __pick / __pick--none", "The day and its event."), (".day-panel__facts", "Confidence, plan and score."),
+                (".day-panel__line", "One line of details."), (".day-panel__foot", "When it was checked, and the listing.")],
     "sources": ["pages/ahead/month"],
 }
 

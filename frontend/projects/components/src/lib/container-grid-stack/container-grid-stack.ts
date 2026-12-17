@@ -9,7 +9,14 @@ import { Component, input } from '@angular/core';
 })
 export class ContainerGridStack {
   readonly layout = input<
-    'container' | 'grid' | 'stack' | 'cluster' | 'sidebar-layout' | 'time-grid' | 'person-grid'
+    | 'container'
+    | 'grid'
+    | 'stack'
+    | 'cluster'
+    | 'sidebar-layout'
+    | 'today-grid'
+    | 'time-grid'
+    | 'person-grid'
   >('container');
   readonly narrow = input(false);
   readonly auto = input(false);

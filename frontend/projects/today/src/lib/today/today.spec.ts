@@ -78,7 +78,9 @@ it.each([undefined, null, -1, 1.5, '0'])(
     const { f, http } = render();
     http.expectOne('/api/today').flush({ date: '2026-07-11', picks: [], checkedCount });
     await f.whenStable();
-    expect(f.nativeElement.querySelector('[role="alert"]')?.textContent).toContain('Try again');
+    const page = f.nativeElement;
+    expect(page.querySelector('[role="alert"]')).not.toBeNull();
+    expect(page.querySelector('og-empty-state button')?.textContent).toContain('Try again');
     expect(f.nativeElement.textContent).not.toContain('We checked');
     http.expectNone('/api/forecast?days=7');
   },

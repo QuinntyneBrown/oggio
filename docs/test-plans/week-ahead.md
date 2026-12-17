@@ -27,12 +27,15 @@ The [API tests](../../backend/tests/Oggio.Tests/ForecastTests.cs) use a fixed cl
 | [L2-040](../specs/L2.md#l2-040-forecast-api) 1 | Seven and thirty return every consecutive local date, including empty days. |
 | L2-040 2 | Fourteen, zero, an empty value and a missing parameter return HTTP 400 with “Choose 7 or 30 days.” |
 | L2-040 3 | At 23:30 in Vancouver on March 8, 2025, the list starts on March 8 and continues across the clock change. |
-| [L2-041](../specs/L2.md#l2-041-next-7-days) 1 | Coming up opens on Next 7 days. The arrow keys switch ranges. Tab reaches How sure? |
+| [L2-041](../specs/L2.md#l2-041-next-7-days) 1 | Coming up opens on Next 7 days. The arrow keys switch ranges. Below 992 px Tab then reaches How sure? |
 | L2-041 2 | Today through Friday show the first pick and venue where available. After Ballet, After Mass and After Swimming use the pick’s plan title. |
-| L2-041 3 | A day at home shows Nothing fits yet without a meter. An entirely quiet week still shows all seven dates. |
+| L2-041 3 | A day at home shows Nothing fits yet without a meter. An entirely quiet week still shows all seven dates. View outings opens the search on that date, and Back to forecast returns to the same button. |
+| L2-041 5 | Today reads “Plus Splash morning at 11:00 AM”. The other days say why their pick fits, without the plan. |
+| L2-041 6 | While the forecast loads, seven blank cards hold the place of the days. |
 | [L2-043](../specs/L2.md#l2-043-confidence-meter-and-how-sure) 1 | Verified, Likely and Early look have three, two and one filled bars respectively. |
 | L2-043 2 | How sure? opens the introduction and all three explanations. Escape and Got it return focus. |
-| L2-043 3 | The sheet slides up at 320 px and centres at 768 and 1280 px. |
+| L2-043 3 | The sheet slides up at 320 px and centres at 768 px. |
+| L2-043 4 | The How sure? panel follows the days at 768 px and sits beside them at 1024 px, where the button goes away. A phone has the button only. |
 
 The [Angular test](../../frontend/projects/forecast/src/lib/forecast/forecast.spec.ts) switches ranges while loading, simulates a failed request and retries the active range.
 

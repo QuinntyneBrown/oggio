@@ -599,10 +599,10 @@ card = {
 
 
 # -------------------------------------------------------------------- panel ----
-KEY = ('<aside class="panel" aria-labelledby="sure-title"><h2 class="sure__title" id="sure-title">How sure are we?</h2>'
-        '<p class="sure__lead">Picks firm up as the day gets closer. Today’s are always checked that morning.</p></aside>')
-KEY_CODE = ('<aside ogPanel aria-labelledby="sure-title">\n  <h2 id="sure-title">How sure are we?</h2>\n'
-             '  <p>Picks firm up as the day gets closer.</p>\n</aside>')
+KEY = ('<section class="panel" aria-labelledby="sure-title"><h2 class="sure__title" id="sure-title">How sure?</h2>'
+        '<p class="sure__lead">Picks firm up as the day gets closer. Today’s are always checked that morning.</p></section>')
+KEY_CODE = ('<section ogPanel aria-labelledby="sure-title">\n  <h2 id="sure-title">How sure?</h2>\n'
+             '  <p>Picks firm up as the day gets closer.</p>\n</section>')
 
 
 def note(cls, text):
@@ -613,7 +613,7 @@ subtle_panel = {
     "slug": "panel", "name": "Panel", "group": "Containers",
     "lead": "A subtle rounded fill behind a landmark, with no border or shadow.",
     "native": "Native landmark, such as <code>&lt;aside&gt;</code>",
-    "overview": "<p>Use a panel to set a supporting region apart from the page: the outing search, the confidence key beside the week, "
+    "overview": "<p>Use a panel to set a supporting region apart from the page: the outing search, the confidence key beside the days, "
                 "“Your data” on Household and “Other answers” beside a setup question. The panel is drawn on the landmark itself, "
                 "so the element keeps its role, its accessible name and its heading. In the app it is the <code>ogPanel</code> attribute. "
                 "Use a <a href=\"card.html\">card</a> when an item needs a border and its own actions.</p>",
@@ -621,7 +621,7 @@ subtle_panel = {
                 "parts": [("Surface", "<code>--color-bg-subtle</code>, <code>--radius-xl</code>, no border or shadow."),
                           ("Heading", "The page’s own heading; it names the landmark."), ("Body", "Free content.")]},
     "variants": [
-        {"title": "Default", "html": KEY, "caption": "The confidence key: under the week from MD and beside it from LG.", "code": KEY_CODE},
+        {"title": "Default", "html": KEY, "caption": "The confidence key on Ahead: under the days from MD and beside them from LG.", "code": KEY_CODE},
         {"title": "From LG", "html": '<section class="panel panel--from-lg" aria-labelledby="data-title"><h2 class="sure__title" id="data-title">Your data</h2>'
                                      '<p class="sure__lead">There’s no account. Your answers are tied to this browser.</p></section>',
          "caption": "<code>from=\"lg\"</code>: plain page content below LG (62rem), a panel from LG. Narrow the window to see the fill go.",
