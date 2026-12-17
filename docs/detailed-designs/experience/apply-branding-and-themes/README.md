@@ -47,6 +47,26 @@ Every button style uses the `--text-button` token, which is DM Sans 600 at 15 px
 
 The system colour preference selects a complete palette unless the visitor picks one with the Appearance switch (L2-109). The app's names use `light-dark()`, and the design-system tokens change with `data-theme`. A choice sets one attribute: `data-theme="light"` or `"dark"` on the root overrides the preference, for both the design-system tokens and the app's own, and no attribute means Auto. `Appearance` holds the choice, sets the attribute and keeps Light or Dark in `localStorage['oggio.appearance']`. Deleting the household clears it. A small `appearance.js` in the document head applies a stored choice before first paint; it is a separate file because the content security policy (`script-src 'self'`) blocks inline scripts. `AppearanceSwitch` uses native radios, compact in the sidebar and setup panel and worded on Household. The logo's ring follows the colour of the letters, and its dot is hot pink in both themes. The icon retains the sun tile. The [component styles](../../../design-system/assets/components.css) supply pill controls and panel movement. The mock toolbar and theme shortcut serve review only; the switch in the mocks drives the same theme.
 
+### Messages
+
+`Alert` shows a message on a page or in a dialog. It is a soft box with 16 px corners and no edge. The `heading` input chooses between its two forms:
+
+| | One line | With a heading |
+|---|---|---|
+| Room | 12 px above and below, 16 px at the sides | 16 px all round |
+| Text | `--text-body-sm`, 14 px | `--text-body-compact`, 15 px, under a semibold heading |
+| Icon | 16 px, 8 px before the text | 20 px, 12 px before the text |
+| What can be done | Ends the line | Below the text |
+
+An action at the end of a line keeps its 44 px target. Negative margins of 12 px keep the box as tall as its words.
+
+| Tone | Colours | Icon | Role | Says |
+|---|---|---|---|---|
+| `danger` | `--color-danger-bg`, `--color-danger-fg` | Alert circle | `alert` | What failed, or what to correct |
+| `warning` | `--color-warning-bg`, `--color-warning-fg` | None | `status` | Whose answers a save will remove |
+
+The design has no amber. `--color-warning-bg` and `--color-warning-fg` are the violet wash and its text colour, so badges, notes and toasts that warn are violet too. In forced colours, where the wash disappears, each message has an outline.
+
 ### Pictures of the logo
 
 A link preview, a phone's home screen and the README cannot use the stylesheet. `node tools/brand-pictures.mjs` draws their pictures from `tokens.css` and the bundled typefaces, with the same mark as `BrandMark`. Run it after changing a brand colour or the mark.
@@ -108,9 +128,9 @@ With `prefers-reduced-motion: reduce`, `_system.scss` turns off every animation 
 | Add or change a plan | [default](../../../mocks/dialogs/plan-editor/default.html) |
 | Plan message | [success](../../../mocks/notifications/plan-toast/success.html) |
 
-**Implementation references** — [app.ts](../../../../frontend/projects/oggio/src/app/app.ts) · [tokens.css](../../../design-system/tokens/tokens.css) · [tokens.scss](../../../../frontend/projects/components/src/tokens.scss) · [appearance.ts](../../../../frontend/projects/components/src/lib/appearance/appearance.ts) · [header.ts](../../../../frontend/projects/components/src/lib/header/header.ts)
+**Implementation references** — [app.ts](../../../../frontend/projects/oggio/src/app/app.ts) · [tokens.css](../../../design-system/tokens/tokens.css) · [tokens.scss](../../../../frontend/projects/components/src/tokens.scss) · [appearance.ts](../../../../frontend/projects/components/src/lib/appearance/appearance.ts) · [header.ts](../../../../frontend/projects/components/src/lib/header/header.ts) · [alert.ts](../../../../frontend/projects/components/src/lib/alert/alert.ts)
 
-**Acceptance tests** — [branding.spec.ts](../../../../frontend/e2e/specs/branding.spec.ts) · [brand-pictures.spec.ts](../../../../frontend/e2e/specs/brand-pictures.spec.ts) · [question-heading.spec.ts](../../../../frontend/e2e/specs/question-heading.spec.ts) · [button-sizes.spec.ts](../../../../frontend/e2e/specs/button-sizes.spec.ts) · [admin-buttons.spec.ts](../../../../frontend/e2e/specs/admin-buttons.spec.ts) · [admin-type.spec.ts](../../../../frontend/e2e/specs/admin-type.spec.ts) · [dark-theme.spec.ts](../../../../frontend/e2e/specs/dark-theme.spec.ts) · [admin-dark.spec.ts](../../../../frontend/e2e/specs/admin-dark.spec.ts) · [motion.spec.ts](../../../../frontend/e2e/specs/motion.spec.ts) · [admin-motion.spec.ts](../../../../frontend/e2e/specs/admin-motion.spec.ts) · [appearance.spec.ts](../../../../frontend/e2e/specs/appearance.spec.ts)
+**Acceptance tests** — [branding.spec.ts](../../../../frontend/e2e/specs/branding.spec.ts) · [brand-pictures.spec.ts](../../../../frontend/e2e/specs/brand-pictures.spec.ts) · [question-heading.spec.ts](../../../../frontend/e2e/specs/question-heading.spec.ts) · [button-sizes.spec.ts](../../../../frontend/e2e/specs/button-sizes.spec.ts) · [messages.spec.ts](../../../../frontend/e2e/specs/messages.spec.ts) · [admin-messages.spec.ts](../../../../frontend/e2e/specs/admin-messages.spec.ts) · [admin-buttons.spec.ts](../../../../frontend/e2e/specs/admin-buttons.spec.ts) · [admin-type.spec.ts](../../../../frontend/e2e/specs/admin-type.spec.ts) · [dark-theme.spec.ts](../../../../frontend/e2e/specs/dark-theme.spec.ts) · [admin-dark.spec.ts](../../../../frontend/e2e/specs/admin-dark.spec.ts) · [motion.spec.ts](../../../../frontend/e2e/specs/motion.spec.ts) · [admin-motion.spec.ts](../../../../frontend/e2e/specs/admin-motion.spec.ts) · [appearance.spec.ts](../../../../frontend/e2e/specs/appearance.spec.ts)
 
 ### Contrast as drawn
 
@@ -141,6 +161,9 @@ Two kinds of line share the pale border colour in the light theme and part ways 
 2. Given headings, the wordmark and brand numerals, when rendered, then they use Fredoka 500/600. Body text uses DM Sans 400/500/600 with `font-display: swap`.
 3. Given a primary, accent, secondary, ghost or danger button, when rendered, then it is pill-shaped, at least 48 px tall (44 px for small and icon-only variants) and uses 15 px semibold text at every size.
 4. Given the question headings of setup, when rendered, then they are 28 px at XS, 32 px at SM, 40 px from MD and 44 px from XL. A long question wraps in full without covering its answers.
+5. Given the titles of Ahead, Household, Plans, Personalisation, My Account and Share, when rendered, then their line height is 1.25 and their letters have normal spacing. They are 32 px (30 px on My Account and Share), 42 px from MD (40 px on Share) and, on Ahead, Household, Plans and My Account, 52 px from XL. The section headings on these pages have normal letter spacing too.
+6. Given a message on a page or in a dialog, when rendered, then it is a soft box with corners of 16 px, no edge and no shadow: danger on danger-wash for a failure, sun-deep on sun-wash for a warning. One line has 12 px of room above and below it, 16 px at its sides, 14 px text and a 16 px icon, and what can be done about it ends the line. A message with a heading has 16 px of room all round, 15 px text under a semibold heading and a 20 px icon, and what can be done about it comes below. The notice that answers will be removed (L2-229 criterion 8) has no icon.
+7. Given any other warning, such as a label, a line under a button or a toast, when rendered, then it is in the same violet, with an icon or a label’s tint. Nothing is amber in either theme.
 
 </details>
 

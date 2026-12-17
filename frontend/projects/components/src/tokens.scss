@@ -43,7 +43,6 @@
   --leaf: light-dark(var(--palette-leaf), var(--palette-leaf-light));
   --leaf-wash: light-dark(var(--palette-leaf-wash), var(--palette-leaf-night));
   --success: var(--leaf);
-  --warning: light-dark(var(--palette-amber), var(--palette-amber-light));
   --error: light-dark(var(--palette-danger), var(--palette-danger-light));
   --danger-wash: light-dark(var(--palette-danger-wash), var(--palette-danger-night));
   --focus: var(--sun);

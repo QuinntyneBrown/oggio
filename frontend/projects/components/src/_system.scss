@@ -332,20 +332,41 @@ og-icon.og-ui {
       width: auto;
     }
   }
-  .alert .icon {
-    width: var(--space-5);
-    height: var(--space-5);
-    color: var(--alert-icon);
-    margin-top: 0.1rem;
+  .alert p {
+    max-width: none;
+  }
+  .alert > og-icon .icon {
+    width: var(--icon-size-sm);
+    height: var(--icon-size-sm);
+    margin-top: var(--space-0-5);
+  }
+  .alert:has(.alert__title) > og-icon .icon {
+    width: var(--icon-size-md);
+    height: var(--icon-size-md);
   }
   .alert__actions a:not(.btn),
   .alert__actions button:not(.btn) {
     color: inherit;
     font: var(--text-label);
   }
+  // A link at the end of a message is in the message's colour.
+  .alert__actions og-button.og-ui {
+    color: inherit;
+  }
+  .alert .alert__actions .btn--link {
+    --btn-fg: currentColor;
+    --btn-bg-hover: transparent;
+    --btn-height: var(--target-comfortable);
+    padding-inline: 0;
+    border: 0;
+    font: var(--text-label);
+    font-weight: var(--font-weight-semibold);
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
   .banner-slot .alert {
     border-radius: 0;
-    border-width: 0 0 var(--border-width-hairline);
   }
   .hint .icon {
     width: var(--icon-size-sm);

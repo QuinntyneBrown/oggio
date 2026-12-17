@@ -1,78 +1,81 @@
+// A soft box without an edge (L2-078): one line, or a heading with more under it.
 .alert {
-  --alert-bg: var(--color-info-bg);
-  --alert-fg: var(--color-info-fg);
-  --alert-border: var(--color-info-border);
-  --alert-icon: var(--color-info-icon);
   display: flex;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: var(--border-width-hairline) solid var(--alert-border);
-  border-left-width: var(--border-width-accent);
-  border-radius: var(--radius-md);
-  background: var(--alert-bg);
-  color: var(--alert-fg);
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-info-bg);
+  color: var(--color-info-fg);
+  font: var(--text-body-sm);
+  text-wrap: pretty;
 }
 .alert--success {
-  --alert-bg: var(--color-success-bg);
-  --alert-fg: var(--color-success-fg);
-  --alert-border: var(--color-success-border);
-  --alert-icon: var(--color-success-icon);
+  background: var(--color-success-bg);
+  color: var(--color-success-fg);
 }
 .alert--warning {
-  --alert-bg: var(--color-warning-bg);
-  --alert-fg: var(--color-warning-fg);
-  --alert-border: var(--color-warning-border);
-  --alert-icon: var(--color-warning-icon);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-fg);
 }
 .alert--danger {
-  --alert-bg: var(--color-danger-bg);
-  --alert-fg: var(--color-danger-fg);
-  --alert-border: var(--color-danger-border);
-  --alert-icon: var(--color-danger-icon);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-fg);
 }
 .alert__body {
   flex: 1;
+  min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.alert__text {
+  min-width: 0;
 }
 .alert__title {
-  font: var(--text-label);
+  font-weight: var(--font-weight-semibold);
 }
+// What can be done about one line ends it. A target takes no more room than the line.
 .alert__actions {
   display: flex;
+  flex: none;
+  align-items: flex-start;
   gap: var(--space-3);
-  margin-top: var(--space-1);
+  margin-block: calc(-1 * var(--space-3));
 }
 .alert__actions:empty {
   display: none;
 }
+.alert:has(.alert__title) {
+  gap: var(--space-3);
+  padding: var(--space-4);
+  font: var(--text-body-compact);
+
+  .alert__body {
+    display: block;
+  }
+  .alert__actions {
+    margin: var(--space-2) 0 0;
+  }
+}
 .alert .close {
-  background: none;
-  border: 0;
-  color: inherit;
-  cursor: pointer;
-  width: var(--target-comfortable);
-  height: var(--target-comfortable);
+  flex: none;
   display: grid;
   place-items: center;
+  width: var(--target-comfortable);
+  height: var(--target-comfortable);
+  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
+  border: 0;
   border-radius: var(--radius-sm);
-  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) 0 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
 }
 .alert .close:hover {
   background: color-mix(in srgb, currentColor 8%, transparent);
 }
-.banner {
-  border-radius: 0;
-  border-left-width: var(--border-width-hairline);
-  border-top: 0;
-  border-inline: 0;
-  justify-content: center;
-}
-.banner .alert__body {
-  flex: 0 1 auto;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-4);
-  flex-wrap: wrap;
+// High contrast drops the wash, so the box needs an edge there.
+@media (forced-colors: active) {
+  .alert {
+    border: var(--border-width-hairline) solid CanvasText;
+  }
 }

@@ -208,8 +208,8 @@ test('a clash explains the overlap and a started outing stays visible with retry
   await first.click();
   await expect(first).toBeDisabled();
   await expect(first).toHaveText('Clashes with your plans');
-  await expect(first).toHaveAccessibleDescription('It overlaps Lunch, 11:30 – 12:30.');
-  await expect(today.status).toContainText('That clashes with Lunch at 11:30.');
+  await expect(first).toHaveAccessibleDescription('It overlaps Lunch, 11:30 AM – 12:30 PM.');
+  await expect(today.status).toContainText('That clashes with Lunch at 11:30 AM.');
   const other = today.pick('Outdoor games');
   await today.planToggle('Outdoor games').click();
   await expect(other.getByRole('alert')).toHaveText('That one has started. Try another.');

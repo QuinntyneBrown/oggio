@@ -29,14 +29,15 @@ export class Alert {
       if (this.focusOnOpen()) this.message()?.nativeElement.focus();
     });
   }
-  protected icon = computed(
+  /** A warning is a quiet note about answers: the design gives it no icon. */
+  protected readonly icon = computed(
     () =>
       (
         ({
           info: 'info',
           success: 'check-circle',
           danger: 'alert-circle',
-          warning: 'alert-triangle',
+          warning: '',
         }) as const
       )[this.tone()],
   );

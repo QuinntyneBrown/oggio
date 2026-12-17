@@ -28,7 +28,7 @@ export class AdminCollectionPage extends AdminPage {
   readonly flag = this.main.locator('.page-heading .flag');
   readonly more = this.main.getByRole('button', { name: 'More actions' });
   readonly publishing = this.question.getByRole('button', { name: 'Publishing…' });
-  readonly stale = this.main.getByRole('status').filter({ hasText: 'changed this collection' });
+  readonly stale = this.main.getByRole('alert').filter({ hasText: 'changed this collection' });
   readonly leaving = this.page.getByRole('alertdialog', { name: 'Discard your changes?' });
 
   readonly hero = this.page.getByRole('region', { name: 'Hero image' });

@@ -11,6 +11,7 @@ import {
   signal,
 } from '@angular/core';
 import type { NotInterestedReason, NotInterestedReasons } from '@oggio/api';
+import { Alert } from '../alert/alert';
 import { Button } from '../button/button';
 import { Dialog } from '../dialog/dialog';
 import { Icon } from '../icon/icon';
@@ -79,7 +80,7 @@ export class NotInterestedButton {
 /** The sheet that asks why, and hides the event (L2-311). */
 @Component({
   selector: 'og-not-interested-sheet',
-  imports: [Button, Dialog],
+  imports: [Alert, Button, Dialog],
   host: { class: 'og-ui' },
   styleUrl: './not-interested.scss',
   templateUrl: './not-interested-sheet.html',

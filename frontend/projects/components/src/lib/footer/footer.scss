@@ -68,6 +68,7 @@
   max-height: 16dvh;
   overflow: auto;
   overflow-wrap: anywhere;
+  text-wrap: pretty;
   font: var(--text-label);
   color: var(--color-fg-muted);
 }

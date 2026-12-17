@@ -69,8 +69,8 @@ def register(g):
 
     def leaving(act):
         """What a smaller household takes with it, said before it is saved (L2-007, L2-229)."""
-        return (f'<div class="alert alert--warning" role="status">{icon("alert-triangle")}<div class="alert__body">{act} removes the saved answers for '
-                'your partner and children. We’ll keep their weekly plans under Everyone.</div></div>')
+        return (f'<div class="alert alert--warning" role="status"><div class="alert__body"><p>{act} removes the saved answers for '
+                'your partner and children. We’ll keep their weekly plans under Everyone.</p></div></div>')
 
     def about_body(name=YOU, home="family", name_error="", home_error="", disabled=False, note=""):
         f = field("first-name", "Your first name", name, placeholder="e.g. Maya", error=name_error, extra=" field--narrow",

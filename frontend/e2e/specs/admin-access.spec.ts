@@ -175,7 +175,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(signIn.alert).toContainText('Google sign-in didn’t finish');
     await check();
     await signIn.visit('expired');
-    await expect(signIn.status).toContainText('Your session ended');
+    await expect(signIn.alert).toContainText('Your session ended');
     await check();
     await signIn.visit('signed-out');
     await expect(signIn.status).toContainText('You’re signed out');
@@ -246,7 +246,7 @@ test('expires a session during an authenticated request and removes the private 
   api.session.me = null;
   await shell.navigate('Admins');
   await signIn.expectPath('/sign-in?state=expired');
-  await expect(signIn.status).toContainText('Your session ended');
+  await expect(signIn.alert).toContainText('Your session ended');
   await expect(shell.navigation).toHaveCount(0);
   await expect(shell.text('priya@example.org')).toHaveCount(0);
 });

@@ -1,7 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
-import { HouseholdRecordsClient, OutingsClient, SharingClient, type Pick } from '@oggio/api';
-import { Button, Icon, NotInterestedButton, PickCard, ShareLink } from '@oggio/components';
+import {
+  eventTime,
+  HouseholdRecordsClient,
+  OutingsClient,
+  SharingClient,
+  type Pick,
+} from '@oggio/api';
+import { Alert, Button, Icon, NotInterestedButton, PickCard, ShareLink } from '@oggio/components';
 import { REASONS } from '../reasons';
 
 export interface PickNotice {
@@ -18,7 +24,7 @@ interface Clash {
 
 @Component({
   selector: 'og-today-pick',
-  imports: [Button, Icon, NotInterestedButton, PickCard, ShareLink],
+  imports: [Alert, Button, Icon, NotInterestedButton, PickCard, ShareLink],
   templateUrl: './today-pick.html',
   styleUrl: './today-pick.scss',
 })
@@ -98,8 +104,9 @@ export class TodayPick {
       const clash: Clash | undefined =
         response?.status === 409 ? response.error?.clashesWith : undefined;
       if (clash) {
+        // A weekly plan answers with the time of day alone.
         const time = (value: string) =>
-          value.includes('T') ? value.slice(11, 16) : value.slice(0, 5);
+          eventTime(value.includes('T') ? value : '2026-01-01T' + value);
         const start = time(clash.start);
         this.clash.set({ title: clash.title, start, end: time(clash.end) });
         this.notice.emit({

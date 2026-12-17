@@ -63,6 +63,8 @@
 .adm-details .adm-alert, .dialog .adm-alert { margin-top: 0; }
 .adm-issue { flex-wrap: nowrap; gap: var(--space-1); }
 .adm-issue, .adm small.adm-issue { display: flex; color: var(--color-danger-fg); font: var(--text-overline); }
+/* Not a fault: plain ink, as the design's bar has it. */
+.adm-unsaved { color: var(--color-fg-default); font-weight: var(--font-weight-semibold); }
 .adm-back, .adm-public { min-height: var(--target-comfortable); gap: var(--space-1-5); width: fit-content; font: var(--text-label); font-weight: var(--font-weight-semibold); }
 .adm-back { color: var(--color-fg-muted); margin-bottom: var(--space-3); text-decoration: none; }
 .adm-public { color: var(--color-fg-accent); }
@@ -87,7 +89,7 @@
 .adm-entry__form h1 { font-size: var(--font-size-3xl); line-height: var(--line-height-tight); }
 .adm-entry__form > p:not(.adm-alert) { margin-top: var(--space-3); font: var(--text-body-compact); color: var(--color-fg-muted); }
 .adm-entry__form :is(.btn, .skeleton) { margin-top: var(--space-8); width: 100%; white-space: normal; line-height: var(--line-height-snug); }
-.adm-entry__form [role="status"] { width: 100%; }
+.adm-entry__form :is([role="status"], .adm-alert) { width: 100%; }
 .adm-entry__form small { margin-top: var(--space-6); }
 .adm-entry__form > .adm-flag { margin-bottom: var(--space-6); }
 .adm-entry__form small, .adm-entry footer { color: var(--color-fg-subtle); font: var(--text-body-sm); }
@@ -474,7 +476,8 @@
 .adm-editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10); margin-top: var(--space-6); align-items: start; }
 .adm-form { display: grid; gap: var(--space-6); min-width: 0; }
 .adm-form > .adm-alert, .adm-form > .adm-banner { margin-top: 0; }
-.adm-form .adm-alert .adm-text { margin-left: auto; color: inherit; text-decoration: underline; flex: none; white-space: nowrap; }
+.adm-form .adm-alert .adm-text { margin: calc(-1 * var(--space-3)) 0 calc(-1 * var(--space-3)) auto; padding: 0; color: inherit; text-decoration: underline; flex: none; white-space: nowrap; }
+.adm-form .adm-alert .adm-text:hover { background: none; text-decoration-thickness: 2px; }
 .adm-form .adm-keeps { display: flex; align-items: start; gap: var(--space-2); }
 .adm-form .adm-keeps .icon { flex: none; margin-top: var(--space-0-5); }
 .adm-form .field { position: relative; }
@@ -1313,8 +1316,6 @@
 .adm-found .adm-thumb { width: 3rem; height: 2.25rem; border-radius: var(--radius-md); }
 .adm-found .adm-summary { flex: 1; min-width: 0; }
 .adm-found .icon { flex: none; color: var(--color-fg-muted); }
-.adm-pending p:has(.icon) { display: flex; align-items: center; gap: var(--space-2); }
-.adm-pending p .icon { flex: none; color: var(--color-warning-fg); }
 /* Three buttons of different lengths: each keeps its label and the row wraps on a small phone */
 .adm-pending--wrap div { flex-wrap: wrap; }
 .adm-pending--wrap .btn { flex: 1 1 auto; }

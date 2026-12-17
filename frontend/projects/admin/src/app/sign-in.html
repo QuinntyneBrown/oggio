@@ -17,10 +17,8 @@
         </p>
       }
       @if (unavailable()) {
-        <og-alert tone="danger"
-          >Couldn’t check your account.
-          <og-button variant="link" (activated)="check()">Try again</og-button></og-alert
-        >
+        <og-alert tone="danger">Couldn’t check your account.</og-alert>
+        <og-button variant="secondary" [block]="true" (activated)="check()">Try again</og-button>
       } @else {
         <p class="sr-only" role="status">{{ waiting() ? 'Waiting for Google…' : '' }}</p>
         <og-button
@@ -55,13 +53,13 @@
           }
         </og-button>
         @if (session()?.configured === false) {
-          <og-alert tone="warning"
+          <og-alert tone="danger"
             >Google sign-in hasn’t been set up yet. Contact the Oggio team.</og-alert
           >
         } @else if (state === 'error') {
           <og-alert tone="danger">Google sign-in didn’t finish. Please try again.</og-alert>
         } @else if (state === 'expired') {
-          <og-alert>Your session ended. Sign in again to continue.</og-alert>
+          <og-alert tone="danger">Your session ended. Sign in again to continue.</og-alert>
         }
       }
       @if (state !== 'denied') {

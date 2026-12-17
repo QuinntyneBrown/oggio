@@ -389,7 +389,7 @@ test('ends the editing session if publication access expires', async ({ home, ap
   api.session.me = null;
   await home.publish.accept();
   await home.expectPath('/sign-in?state=expired');
-  await expect(home.status).toContainText('Your session ended');
+  await expect(home.alert).toContainText('Your session ended');
   await expect(home.publish.root).toHaveCount(0);
   expect(api.data.defaultId).toBe('seashore');
 });
