@@ -115,6 +115,7 @@ for (const width of [390, 768, 1280]) {
       await rows.open();
       await expect(rows.placeholders).toBeVisible();
       await expect(rows.text('Finding more for today…')).toBeVisible();
+      await expect(rows.status).toHaveCount(0);
       const blanks = [];
       for (const n of [0, 1, 2]) blanks.push(await box(rows.blank(n)));
       answer();

@@ -32,7 +32,10 @@
         </div>
       }
     </div>
-    <og-inline-message tone="pending" icon="loader">Finding more for today…</og-inline-message>
+    <!-- The group above already says it. -->
+    <og-inline-message tone="pending" icon="loader" [live]="false"
+      >Finding more for today…</og-inline-message
+    >
   </section>
 } @else if (rows().length) {
   <section aria-labelledby="browse-title">

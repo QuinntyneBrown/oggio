@@ -399,8 +399,9 @@ def page_error(title: str, text: str, actions: str) -> str:
       </div>'''
 
 
-def status(text: str) -> str:
-    return f'<p class="hint" role="status" style="margin-top: var(--space-4);">{icon("loader", "icon spin")}{text}</p>'
+def status(text: str, live: bool = True) -> str:
+    role = ' role="status"' if live else ""
+    return f'<p class="hint"{role} style="margin-top: var(--space-4);">{icon("loader", "icon spin")}{text}</p>'
 
 
 # --------------------------------------------------------------------------
@@ -1165,7 +1166,7 @@ def browse(state="default", omit=()):
         {BROWSE_T}
         <div aria-label="Finding more for today" aria-busy="true" role="group">
           <div class="browse__rows" aria-hidden="true">{carousel_skeleton(True, 5)}{carousel_skeleton()}{carousel_skeleton()}</div>
-          {status("Finding more for today…")}
+          {status("Finding more for today…", live=False)}
         </div>
       </section>'''
     if state == "error":
