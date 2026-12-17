@@ -109,6 +109,18 @@ async function checkScore(origin, azure) {
     throw Error('invalid event score response');
 }
 
+// The Toronto download has a separate cache. The public area list loads the
+// same PublicCalendarIndex that Today needs without creating a household.
+async function checkAreas(origin, azure) {
+  const { status, body } = await azure.get(origin + '/api/events/areas', 45000);
+  if (status !== 200) throw Error('area list status ' + status);
+  let areas;
+  try { areas = JSON.parse(body); }
+  catch { throw Error('invalid area list'); }
+  if (!Array.isArray(areas) || areas.some((area) => !area?.key || !Number.isInteger(area.count) || area.count < 0))
+    throw Error('invalid area list');
+}
+
 // An unreachable live app has no calendar to protect, and must not block its own fix.
 const calendar = (origin, azure) => azure.get(origin + path).then(({ status }) => status === 200, () => false);
 
@@ -123,6 +135,7 @@ async function check(origin, required, azure) {
         const { status } = await azure.get(origin + path);
         if (status === 200 || (status === 503 && !required)) {
           await checkScore(origin, azure);
+          await checkAreas(origin, azure);
           return;
         }
         problem = 'calendar status ' + status;
