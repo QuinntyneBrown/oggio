@@ -26,15 +26,19 @@ public sealed class AdminCollectionsController(AdminCollections collections) : C
 
     [HttpPut("{id:guid}")]
     public Task<ActionResult<CollectionDetail>> Save(Guid id, CollectionDetails details, CancellationToken token) =>
-        Save(id, details, publish: false, token);
+        Answer(() => collections.Save(id, details, token));
 
     [HttpPost("{id:guid}/publish")]
-    public Task<ActionResult<CollectionDetail>> Publish(Guid id, CollectionDetails details, CancellationToken token) =>
-        Save(id, details, publish: true, token);
+    public Task<ActionResult<CollectionDetail>> Publish(Guid id, PublishRequest request, CancellationToken token) =>
+        Answer(() => collections.Save(id, request, token));
 
-    private async Task<ActionResult<CollectionDetail>> Save(Guid id, CollectionDetails details, bool publish, CancellationToken token)
+    [HttpPost("{id:guid}/unschedule")]
+    public Task<ActionResult<CollectionDetail>> Unschedule(Guid id, CollectionVersion opened, CancellationToken token) =>
+        Answer(() => collections.Unschedule(id, opened.Version, token));
+
+    private async Task<ActionResult<CollectionDetail>> Answer(Func<Task<CollectionDetail>> change)
     {
-        try { return await collections.Save(id, details, publish, token); }
+        try { return await change(); }
         catch (CollectionFieldException broken)
         {
             return Problem(statusCode: 400, detail: broken.Message, extensions: new Dictionary<string, object?> { ["field"] = broken.Field });
