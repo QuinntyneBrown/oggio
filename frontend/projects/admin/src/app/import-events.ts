@@ -21,6 +21,10 @@ export class ImportEvents {
   protected readonly locked = computed(() =>
     ['transfer', 'checking', 'ready', 'lost'].includes(this.upload()?.phase() ?? ''),
   );
+  /** One card stands for a file on its way (L2-276). */
+  protected readonly flying = computed(() =>
+    ['transfer', 'checking', 'lost'].includes(this.upload()?.phase() ?? ''),
+  );
   /** L2-265: every fresh visit starts with drafts. */
   protected readonly destination = signal<'drafts' | 'live'>('drafts');
 }

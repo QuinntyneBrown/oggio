@@ -22,14 +22,14 @@ test('the numbered tray can clear pending choices without editing the carousel',
   await expect(carousels.picks).toHaveCount(0);
 });
 
-test('Choose event replaces only the home preview and explains unavailable covers', async ({
+test('Open picker replaces only the home preview and explains unavailable covers', async ({
   picker,
   home,
   api,
 }) => {
   await home.open();
   const live = api.data.defaultId;
-  await expect(home.button('Choose event')).toBeVisible();
+  await expect(home.opener).toBeVisible();
   await picker.start();
   await expect(picker.option('Lantern parade')).toBeDisabled();
   await expect(picker.dialog).toContainText('Needs a cover image');
@@ -272,7 +272,7 @@ for (const appearance of appearances.filter((theme) => theme.name !== 'Auto-dark
       await picker.fit(1280);
       await picker.capture('home-' + appearance.name);
       await carousels.escape();
-      await expect(home.button('Choose event')).toBeFocused();
+      await expect(home.opener).toBeFocused();
     },
   );
 }

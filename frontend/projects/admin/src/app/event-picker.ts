@@ -66,7 +66,9 @@ export class EventPicker {
   readonly note = input('');
   readonly added = output<PickedEvent[]>();
   private readonly api = inject(CarouselsApi);
-  private readonly trigger = viewChild.required<Button>('trigger');
+  private readonly trigger = viewChild<Button>('trigger');
+  /** On Home page the opener sits inside the search field. */
+  private readonly opener = viewChild<ElementRef<HTMLButtonElement>>('opener');
   protected readonly open = signal(false);
   protected readonly search = new EventSearch();
   protected readonly orders = [
@@ -159,7 +161,7 @@ export class EventPicker {
   );
 
   focus() {
-    this.trigger().focus();
+    (this.trigger() ?? this.opener()?.nativeElement)?.focus();
   }
   protected start() {
     this.pending.set([]);

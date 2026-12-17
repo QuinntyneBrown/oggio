@@ -4,7 +4,7 @@
     <p>The one event every visitor sees first, before they tell us about their family.</p>
   </div>
   <a href="https://oggio.ca/" class="text-action" target="_blank" rel="noopener noreferrer"
-    >Open oggio.ca <og-icon name="arrow-up-right"
+    >Open oggio.ca <og-icon name="external-link"
   /></a>
 </div>
 <og-load-state
@@ -45,35 +45,37 @@
       </div>
       @if (picked(); as row) {
         @let event = row.event;
-        <div class="preview" [class.phone]="phone()">
-          <header class="spread">
-            <og-brand-mark [wordmark]="true" />
-            @if (!phone()) {
+        <div class="preview">
+          <div class="card" [class.phone]="phone()">
+            <header class="spread">
+              <og-brand-mark [wordmark]="true" />
+              @if (!phone()) {
+                <span class="cta">Find events</span>
+              }
+            </header>
+            <div class="hero">
+              @if (row.cover; as cover) {
+                <img [src]="cover.src" [alt]="cover.alt" />
+              }
+              <span>Today’s pick</span>
+            </div>
+            <div class="info">
+              <span class="date"
+                >{{ event.day }}<strong>{{ event.date.split(' ')[0] }}</strong></span
+              >
+              <div>
+                <h3>{{ event.title }}</h3>
+                <p class="fine-icon">
+                  <span class="inline"><og-icon name="clock" />{{ event.time }}</span>
+                  <span class="inline"><og-icon name="map-pin" />{{ event.venue }}</span>
+                  <span class="inline"><og-icon name="ticket" />{{ event.cost }}</span>
+                </p>
+              </div>
+            </div>
+            @if (phone()) {
               <span class="cta">Find events</span>
             }
-          </header>
-          <div class="hero">
-            @if (row.cover; as cover) {
-              <img [src]="cover.src" [alt]="cover.alt" />
-            }
-            <span>Today’s pick</span>
           </div>
-          <div class="info">
-            <span class="date"
-              >{{ event.day }}<strong>{{ event.date.split(' ')[0] }}</strong></span
-            >
-            <div>
-              <h3>{{ event.title }}</h3>
-              <p class="fine-icon">
-                <span class="inline"><og-icon name="clock" />{{ event.time }}</span>
-                <span class="inline"><og-icon name="map-pin" />{{ event.venue }}</span>
-                <span class="inline"><og-icon name="ticket" />{{ event.cost }}</span>
-              </p>
-            </div>
-          </div>
-          @if (phone()) {
-            <span class="cta">Find events</span>
-          }
         </div>
       } @else {
         <p class="empty">Choose an event to see its preview.</p>
@@ -84,15 +86,17 @@
         <h2>Choose the event</h2>
         <span class="small muted">{{ ready() }} ready</span>
       </div>
-      <og-event-picker [homeRows]="list.rows()" (added)="preview($event[0].id)" />
-      <og-text-field
-        type="search"
-        icon="search"
-        label="Find an event"
-        placeholder="Find an event"
-        size="sm"
-        [(value)]="list.query"
-      />
+      <div class="find">
+        <og-text-field
+          type="search"
+          icon="search"
+          label="Find an event"
+          placeholder="Find an event"
+          size="sm"
+          [(value)]="list.query"
+        />
+        <og-event-picker [homeRows]="list.rows()" (added)="preview($event[0].id)" />
+      </div>
       <og-announcement [message]="found()" />
       <div role="radiogroup" aria-label="Home page event">
         <ul>
@@ -149,12 +153,16 @@
   </div>
   @if (changed()) {
     <div class="publish-bar">
-      <p>
-        <span class="muted">Replacing </span><strong>{{ list.home()?.event?.title }}</strong>
-      </p>
-      <div class="inline">
-        <og-button variant="ghost" size="sm" (activated)="discard()">Discard</og-button>
-        <og-button size="sm" (activated)="pending.set(picked() ?? null)">Put it live</og-button>
+      <div>
+        <p>
+          <span class="muted">Replacing </span><strong>{{ list.home()?.event?.title }}</strong>
+        </p>
+        <div class="choices">
+          <og-button variant="ghost" [block]="true" (activated)="discard()">Discard</og-button>
+          <og-button [block]="true" (activated)="pending.set(picked() ?? null)"
+            >Put it live</og-button
+          >
+        </div>
       </div>
     </div>
   }

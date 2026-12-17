@@ -1,4 +1,4 @@
-<a class="text-action" routerLink="/jobs">← Sources</a>
+<a class="text-action back" routerLink="/jobs"><og-icon name="arrow-left" />Sources</a>
 <div class="page-heading">
   <div>
     <h1 ogPageHeading>Import events</h1>
@@ -6,6 +6,16 @@
       Upload event files. Every file is accepted, and nothing is imported until you’ve checked it.
     </p>
   </div>
+  @if (options.hasValue()) {
+    <div class="actions">
+      <og-button variant="ghost" size="sm" (activated)="format.set(true)"
+        ><og-icon name="file-json" />Format</og-button
+      >
+      <a class="template" [href]="template" download="oggio-events-template.json"
+        ><og-icon name="download" />Download template</a
+      >
+    </div>
+  }
 </div>
 <og-load-state
   label="import options"
@@ -14,66 +24,64 @@
   (retry)="options.reload()"
 >
   @if (options.hasValue()) {
-    <div class="grid">
-      <section class="stack">
-        <div class="actions">
-          <og-button variant="ghost" size="sm" (activated)="format.set(true)">Format</og-button>
-          <a class="text-action" [href]="template" download="oggio-events-template.json"
-            >Download template</a
-          >
-        </div>
+    <div class="grid" [class.flying]="flying()">
+      <section>
         <og-import-upload [destination]="destination()" />
-        <fieldset [disabled]="locked()">
-          <legend>Imported events</legend>
-          <label>
-            <input
-              type="radio"
-              name="destination"
-              [checked]="destination() === 'drafts'"
-              (change)="destination.set('drafts')"
-            />
-            <span
-              ><strong>Arrive as drafts</strong
-              ><span class="small muted">Check them in Events before families see them.</span></span
-            >
-          </label>
-          <label>
-            <input
-              type="radio"
-              name="destination"
-              [disabled]="!options.value().live"
-              [checked]="destination() === 'live'"
-              (change)="destination.set('live')"
-            />
-            <span
-              ><strong>Go live straight away</strong
-              ><span class="small muted">{{
-                options.value().live
-                  ? 'For files from trusted organisers.'
-                  : 'Only owners can publish live events.'
-              }}</span></span
-            >
-          </label>
-        </fieldset>
+        @if (!flying()) {
+          <fieldset [disabled]="locked()">
+            <legend>Imported events</legend>
+            <label>
+              <input
+                type="radio"
+                name="destination"
+                [checked]="destination() === 'drafts'"
+                (change)="destination.set('drafts')"
+              />
+              <span
+                ><strong>Arrive as drafts</strong
+                ><span class="small muted">Check them in Events before families see them.</span></span
+              >
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="destination"
+                [disabled]="!options.value().live"
+                [checked]="destination() === 'live'"
+                (change)="destination.set('live')"
+              />
+              <span
+                ><strong>Go live straight away</strong
+                ><span class="small muted">{{
+                  options.value().live
+                    ? 'For files from trusted organisers.'
+                    : 'Only owners can publish live events.'
+                }}</span></span
+              >
+            </label>
+          </fieldset>
+        }
       </section>
-      <aside aria-labelledby="checks">
-        <h2 id="checks">What happens</h2>
-        <ul>
-          <li>
-            <og-icon name="check" /><span
-              ><strong>Every file is accepted</strong
-              ><span class="small muted">Any name or size, one file or many</span></span
-            >
-          </li>
-          <li>
-            <og-icon name="check" /><span
-              ><strong>Events are counted</strong
-              ><span class="small muted">From an array, or {{ '{ "events": […] }' }}</span></span
-            >
-          </li>
-        </ul>
-        <p class="small muted">Nothing is imported until you’ve seen the preview.</p>
-      </aside>
+      @if (!flying()) {
+        <aside aria-labelledby="checks">
+          <h2 id="checks">What happens</h2>
+          <ul>
+            <li>
+              <og-icon name="check-circle" /><span
+                ><strong>Every file is accepted</strong
+                ><span class="small muted">Any name or size, one file or many</span></span
+              >
+            </li>
+            <li>
+              <og-icon name="check-circle" /><span
+                ><strong>Events are counted</strong
+                ><span class="small muted">From an array, or {{ '{ "events": […] }' }}</span></span
+              >
+            </li>
+          </ul>
+          <p class="small muted">Nothing is imported until you’ve seen the preview.</p>
+        </aside>
+      }
     </div>
     <og-dialog heading="File format" [(open)]="format" size="lg">
       <p>
