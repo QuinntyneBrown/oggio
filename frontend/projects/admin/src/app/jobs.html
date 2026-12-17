@@ -202,15 +202,6 @@
         <p>Add a feed or an events page, and Oggio reads it on a schedule.</p>
       </div>
     }
-    <a class="films" routerLink="/jobs/films">
-      <span class="symbol"><og-icon name="ticket" /></span>
-      <span
-        ><strong>Films from TMDB</strong
-        ><small>Canadian theatres · {{ d.filmStatus ?? 'Not connected' }}</small></span
-      >
-      <span class="chip">Anywhere</span>
-      <og-icon name="chevron-right" />
-    </a>
     <details>
       <summary>Schedules and deployment</summary>
       @for (j of schedules(); track j.job) {
@@ -227,191 +218,217 @@
         }
       </details>
     </details>
-    <section class="stack" #list>
+    <section
+      class="stack list"
+      #list
+      [attr.aria-label]="search.dataset() === 'Sources' ? 'All sources' : heading()"
+    >
       <div class="line">
-        <h2>{{ search.dataset() === 'SourceRuns' ? 'Source attempts' : search.dataset() }}</h2>
-        <og-saved-searches [search]="search" namespace="jobs" [validate]="search.validate" />
+        <h2>{{ heading() }}</h2>
+        <og-saved-queries [search]="search" namespace="jobs" [validate]="validate" />
       </div>
-      <div class="line">
-        <div>
-          <button
-            [attr.aria-pressed]="search.dataset() === 'Sources'"
-            (click)="search.open('Sources')"
-          >
-            All sources
-          </button>
-          <button [attr.aria-pressed]="search.dataset() === 'Runs'" (click)="search.open('Runs')">
-            Runs
-          </button>
-          <button
-            [attr.aria-pressed]="search.dataset() === 'SourceRuns'"
-            (click)="search.open('SourceRuns')"
-          >
-            Source attempts
-          </button>
-        </div>
-        <div>
-          @for (mode of search.modes; track mode) {
-            <button [attr.aria-pressed]="search.mode() === mode" (click)="search.switch(mode)">
-              {{ mode }}
+      @if (search.dataset() === 'Sources') {
+        <div class="filters" role="group" aria-label="Status">
+          @for (f of filters(); track f.label) {
+            <button
+              type="button"
+              [attr.aria-pressed]="search.tab() === f.label"
+              (click)="search.tab.set(f.label); search.page.set(0)"
+            >
+              {{ f.label }} <span>{{ f.count }}</span>
             </button>
           }
         </div>
-      </div>
-      @if (search.mode() === 'Filters') {
-        @if (search.dataset() === 'Sources') {
-          <div>
-            @for (status of statuses(); track status) {
-              <button (click)="search.open('Sources'); search.add('status', '=', status)">
-                {{ status }}
-              </button>
-            }
-          </div>
-        }
-        <div class="line">
-          <select
-            aria-label="Field"
-            #key
-            [value]="search.field()"
-            (change)="search.field.set(key.value)"
-          >
-            @for (k of search.keys(); track k) {
-              <option [selected]="k === search.field()">{{ k }}</option>
-            }
-          </select>
-          <select aria-label="Operator" #op>
-            @for (o of search.ops(); track o) {
-              <option>{{ o }}</option>
-            }
-          </select>
-          <input
-            #value
-            aria-label="Value"
-            [placeholder]="search.type() ?? 'value'"
-            list="values"
-            (keydown.enter)="search.add(key.value, op.value, value.value)"
-          />
-          <datalist id="values">
-            @for (v of values(); track v) {
-              <option [value]="v"></option>
-            }
-          </datalist>
-          <button (click)="search.add(key.value, op.value, value.value)">＋ Filter</button>
-        </div>
-      } @else if (search.mode() === 'Ask') {
-        <og-ask-events
-          [validate]="search.validate"
-          example="Which sources failed twice this week?"
-          [instructions]="search.instructions"
-          (proposed)="search.draft.set($event); search.switch('Query')"
-        />
       } @else {
+        <p>
+          <button type="button" class="text-action" (click)="search.open('Sources')">
+            ← All sources
+          </button>
+        </p>
+      }
+      <div class="query" [class.wrong]="search.error()">
         <textarea
           #editor
           aria-label="Query"
-          rows="3"
+          rows="1"
           maxlength="2000"
+          spellcheck="false"
+          placeholder='Filter with a query, e.g. status = "Failed"'
+          [attr.aria-invalid]="!!search.error()"
+          [attr.aria-describedby]="search.error() ? 'mistake' : null"
           [value]="search.draft()"
           (input)="search.draft.set(editor.value)"
+          (keydown.enter)="$event.preventDefault(); apply()"
         ></textarea>
+        @if (search.draft()) {
+          <button type="button" class="clear" aria-label="Clear query" (click)="search.apply('')">
+            <og-icon name="x" />
+          </button>
+        }
+        <og-button variant="secondary" (activated)="apply()">Apply</og-button>
+      </div>
+      @if (search.error(); as e) {
+        <p id="mistake" role="alert">{{ e.message }}</p>
+      }
+      <details class="ways">
+        <summary>More ways to search</summary>
+        <div class="line">
+          <div role="group" aria-label="What to search">
+            @for (d of datasets; track d.id) {
+              <button
+                type="button"
+                [attr.aria-pressed]="search.dataset() === d.id"
+                (click)="search.open(d.id)"
+              >
+                {{ d.label }}
+              </button>
+            }
+          </div>
+          <div role="group" aria-label="How to search">
+            @for (mode of search.modes; track mode) {
+              <button
+                type="button"
+                [attr.aria-pressed]="search.mode() === mode"
+                (click)="search.switch(mode)"
+              >
+                {{ mode }}
+              </button>
+            }
+          </div>
+        </div>
+        @if (search.mode() === 'Filters') {
+          <div class="line">
+            <select
+              aria-label="Field"
+              #key
+              [value]="search.field()"
+              (change)="search.field.set(key.value)"
+            >
+              @for (k of search.keys(); track k) {
+                <option [selected]="k === search.field()">{{ k }}</option>
+              }
+            </select>
+            <select aria-label="Operator" #op>
+              @for (o of search.ops(); track o) {
+                <option>{{ o }}</option>
+              }
+            </select>
+            <input
+              #value
+              aria-label="Value"
+              [placeholder]="search.type() ?? 'value'"
+              list="values"
+              (keydown.enter)="search.add(key.value, op.value, value.value)"
+            />
+            <datalist id="values">
+              @for (v of values(); track v) {
+                <option [value]="v"></option>
+              }
+            </datalist>
+            <button type="button" (click)="search.add(key.value, op.value, value.value)">
+              Add filter
+            </button>
+          </div>
+        } @else {
+          <og-ask-events
+            [validate]="validate"
+            example="Which sources failed twice this week?"
+            [instructions]="search.instructions"
+            (proposed)="search.draft.set($event); editor.focus()"
+          />
+        }
+        <div class="line">
+          <label
+            >Sort by
+            <select #sort (change)="search.sort(sort.value)">
+              <option value="">Default</option>
+              @for (k of grouped() ? search.plan().columns : search.keys(); track k) {
+                <option [selected]="k === search.plan().order">{{ k }}</option>
+              }
+            </select></label
+          >
+          <button type="button" (click)="search.sort(sort.value)">
+            {{ search.plan().desc ? 'Descending' : 'Ascending' }}
+          </button>
+        </div>
         <details>
           <summary>Complete field or value</summary>
           @for (option of completions(); track option) {
-            <button (click)="complete(option)">{{ option }}</button>
+            <button type="button" (click)="complete(option)">{{ option }}</button>
           }
         </details>
-        @if (search.error(); as e) {
-          <p role="alert">{{ e.message }}</p>
-        }
-        <div class="line">
-          <details>
-            <summary>Example queries</summary>
-            @for (q of search.examples; track q) {
-              <button (click)="search.draft.set(q)">{{ q }}</button>
-            }
-          </details>
-          <og-button (activated)="apply()">Apply</og-button>
-        </div>
-      }
-      <div>
-        @for (t of search.plan().terms; track $index) {
-          <button (click)="search.remove($index)">{{ t }} ×</button>
-        }
-        @if (search.plan().summary) {
-          <code>{{ search.plan().summary }}</code>
-        }
-        @if (search.group()) {
-          <button (click)="search.group.set(null); search.page.set(0)">Back to groups</button>
-        }
-      </div>
-      <div class="line">
-        <strong role="status"
-          >{{ results().length }}
-          {{
-            grouped()
-              ? 'groups'
-              : search.dataset() === 'SourceRuns'
-                ? 'attempts'
-                : search.dataset().toLowerCase()
-          }}</strong
-        >
-        <label
-          >Sort by
-          <select #sort (change)="search.sort(sort.value)">
-            <option value="">Default</option>
-            @for (k of grouped() ? search.plan().columns : search.keys(); track k) {
-              <option [selected]="k === search.plan().order">{{ k }}</option>
-            }
-          </select></label
-        >
-        <button (click)="search.sort(sort.value)">
-          {{ search.plan().desc ? 'Descending' : 'Ascending' }}
-        </button>
-      </div>
-      @if (owner && search.dataset() === 'Sources' && !grouped()) {
-        <div class="line">
-          <button (click)="select(visible())">Select page ({{ visible().length }})</button>
-          <button (click)="select(results())">Select all matching ({{ results().length }})</button>
-          @if (selected().length) {
-            <button (click)="selected.set([])">Clear</button>
-            <og-button (activated)="review(selected())"
-              >Run selected ({{ selected().length }})</og-button
-            >
+        <details>
+          <summary>Example queries</summary>
+          @for (q of search.examples; track q) {
+            <button type="button" (click)="search.draft.set(q); editor.focus()">{{ q }}</button>
+          }
+        </details>
+        <details>
+          <summary>Fields and counts</summary>
+          <p>
+            Sources has one row per source, Runs one per run and SourceRuns one per source in a run.
+            Dates use ISO timestamps or ago(7d). History covers 90 days.
+          </p>
+          <p>
+            Checked counts distinct accepted occurrences per source. New, updated, unchanged and
+            removed compare complete snapshots by title, venue and start. Rejected counts expired
+            parsed items. Duplicates repeat an occurrence. Unique upcoming merges fresh sources.
+            Unknown means no reliable measurement.
+          </p>
+          <p>{{ search.keys().join(', ') }}</p>
+        </details>
+      </details>
+      @if (search.plan().terms.length || search.plan().summary || search.group()) {
+        <div class="chips">
+          @for (t of search.plan().terms; track $index) {
+            <button type="button" (click)="search.remove($index)">{{ t }} ×</button>
+          }
+          @if (search.plan().summary) {
+            <code>{{ search.plan().summary }}</code>
+          }
+          @if (search.group()) {
+            <button type="button" (click)="search.group.set(null); search.page.set(0)">
+              Back to groups
+            </button>
           }
         </div>
       }
-      @for (item of visible(); track item.row['id'] ?? $index) {
+      <p class="sr-only" role="status">
+        {{ results().length }}
+        {{
+          grouped()
+            ? 'groups'
+            : search.dataset() === 'SourceRuns'
+              ? 'attempts'
+              : search.dataset().toLowerCase()
+        }}
+      </p>
+      @if (listed(); as rows) {
+        <og-source-table
+          [rows]="rows"
+          [trends]="d.trends ?? {}"
+          [owner]="owner"
+          [selected]="selected()"
+          [now]="d.now"
+          [upcoming]="schedules()[0].next"
+          [daily]="daily()"
+          [films]="narrowed() ? null : (d.filmStatus ?? 'Not connected')"
+          (toggled)="toggle($event)"
+          (pageSelected)="selectPage($event)"
+          (ran)="review([$event])"
+        />
+        @if (owner && more()) {
+          <button type="button" class="text-action" (click)="select(results())">
+            Select all {{ results().length }} matching
+          </button>
+        }
+      }
+      @for (item of listed() ? [] : visible(); track item.row['id'] ?? $index) {
         @let r = item.row;
         @if (item.members) {
           <button class="card" (click)="search.group.set(item.members); search.page.set(0)">
             {{ summary(r) }} · View {{ item.members.length }} rows →
           </button>
-        } @else if (search.dataset() === 'Sources') {
-          <article class="source card">
-            @if (owner) {
-              <input
-                type="checkbox"
-                [attr.aria-label]="'Select ' + r['name'] + ' ' + r['id']"
-                [checked]="selected().includes(asId(r))"
-                (change)="toggle(asId(r))"
-              />
-            }
-            <a [routerLink]="['/jobs/sources', r['id']]"
-              ><strong>{{ r['name'] }}</strong
-              ><small>{{ r['region'] }} · {{ r['format'] }} · {{ r['id'] }}</small></a
-            >
-            <span
-              >Last {{ time(r['lastAttempt']) }}<small>Next {{ time(r['nextDue']) }}</small></span
-            >
-            <span
-              ><b [attr.data-status]="r['status']">{{ r['status'] }}</b
-              ><small>{{ r['skip'] ?? r['reason'] }}</small></span
-            >
-            <span>{{ r['upcoming'] ?? 'Unknown' }} upcoming</span>
-            @if (owner && r['enabled']) {
-              <button (click)="review([asId(r)])">▷ Run</button>
-            }
-          </article>
         } @else if (search.dataset() === 'Runs') {
           <article class="card">
             <a [routerLink]="['/jobs/runs', r['id']]">{{ r['job'] }} · {{ r['id'] }}</a>
@@ -435,8 +452,9 @@
             {{ r['added'] ?? 'Unknown' }} new</a
           >
         }
-      } @empty {
-        <p>
+      }
+      @if (!visible().length) {
+        <p class="none">
           {{
             search.dataset() === 'SourceRuns' && !attempts()
               ? 'Loading attempts…'
@@ -446,57 +464,73 @@
           }}
         </p>
       }
-      <div class="line">
-        <button
-          [disabled]="!search.page()"
-          (click)="search.page.set(search.page() - 1); list.scrollIntoView()"
-        >
-          Previous
-        </button>
-        Page {{ search.page() + 1
-        }}<button
-          [disabled]="(search.page() + 1) * 20 >= results().length"
-          (click)="search.page.set(search.page() + 1); list.scrollIntoView()"
-        >
-          Next
-        </button>
-      </div>
+      @if (results().length > 20) {
+        <div class="line">
+          <button
+            [disabled]="!search.page()"
+            (click)="search.page.set(search.page() - 1); list.scrollIntoView()"
+          >
+            Previous
+          </button>
+          Page {{ search.page() + 1
+          }}<button
+            [disabled]="(search.page() + 1) * 20 >= results().length"
+            (click)="search.page.set(search.page() + 1); list.scrollIntoView()"
+          >
+            Next
+          </button>
+        </div>
+      }
     </section>
+    @if (selected().length) {
+      <section class="save-bar" aria-label="Selected sources">
+        <div>
+          <p>
+            <strong>{{ selected().length }} selected</strong>
+            <button type="button" class="text-action" (click)="selected.set([])">Clear</button>
+          </p>
+          <div class="actions">
+            @if (failed().length; as n) {
+              <og-button variant="secondary" (activated)="review(failed())"
+                ><og-icon name="rotate-ccw" />Retry failed ({{ n }})</og-button
+              >
+            }
+            <og-button (activated)="review(selected())"
+              ><og-icon name="play" />Run selected</og-button
+            >
+          </div>
+        </div>
+      </section>
+    }
   }
   <div class="line">
     <button (click)="utc.set(!utc())">{{ utc() ? 'Show local time' : 'Show UTC' }}</button>
-    <details>
-      <summary>Fields and counts</summary>
-      <p>
-        Sources has one row per source, Runs one per run and SourceRuns one per source in a run.
-        Dates use ISO timestamps or ago(7d). History covers 90 days.
-      </p>
-      <p>
-        Checked counts distinct accepted occurrences per source. New, updated, unchanged and removed
-        compare complete snapshots by title, venue and start. Rejected counts expired parsed items.
-        Duplicates repeat an occurrence. Unique upcoming merges fresh sources. Unknown means no
-        reliable measurement.
-      </p>
-      <p>{{ search.keys().join(', ') }}</p>
-    </details>
   </div>
   <dialog #confirm aria-labelledby="review-title">
-    <h2 id="review-title">Review discovery</h2>
-    <p>{{ eligible() }} eligible · {{ pending().length - eligible() }} expected skips</p>
-    @for (s of pending(); track s.id) {
-      <p>
-        {{ s.name }} · {{ s.id }} · {{ s['skip'] ?? 'Eligible' }}
-        {{ s.nextDue ? time(s.nextDue) : '' }}
-      </p>
-    }
+    <h2 id="review-title">{{ question() }}</h2>
+    <p>
+      {{ eligible() }} due now
+      @if (pending().length - eligible(); as skips) {
+        · {{ skips }} expected to be skipped
+      }
+    </p>
+    <ul>
+      @for (s of pending(); track s.id) {
+        <li>
+          <strong>{{ s.name }}</strong><span
+            >{{ s['skip'] ?? s.host }} {{ s['skip'] && s.nextDue ? time(s.nextDue) : '' }}</span
+          >
+        </li>
+      }
+    </ul>
     @if (error()) {
       <p role="alert">{{ error() }}</p>
     }
-    <div class="line">
-      <button [disabled]="busy()" (click)="confirm.close()">Cancel</button>
-      <og-button [disabled]="busy() || !pending().length" (activated)="start()"
-        >Confirm run</og-button
+    <div class="actions">
+      <og-button variant="secondary" [disabled]="busy()" (activated)="confirm.close()"
+        >Cancel</og-button
       >
+      <og-button [disabled]="busy() || !pending().length" (activated)="start()">Run now</og-button>
     </div>
   </dialog>
 } @else if (!id) {

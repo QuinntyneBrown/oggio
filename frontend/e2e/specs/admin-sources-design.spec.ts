@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-353, L2-085, L2-087
+// Traces to: L2-353, L2-354, L2-085, L2-087
 // Description: Sources says how reading is going, charts it, and lists what needs a person, as designed at each width.
 import { dashboard, expect, sources as all, test } from '../fixtures/admin-sources';
 import { appearances } from '../fixtures/reflow';

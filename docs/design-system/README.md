@@ -162,7 +162,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Score swing notice](components/score-swing.html) | Oggio Admin | — | — | pages/admin-event-score/review |
 | [Section list](components/section-list.html) | Oggio Admin | Section | Default, Hover, Focus | pages/admin-collection/default, pages/admin-collection/sections, pages/admin-collection/dinosaurs |
 | [Source attention](components/source-attention.html) | Oggio Admin | — | — | pages/admin-sources/default, pages/admin-sources/healthy, pages/admin-sources/failed |
-| [Source card](components/source-card.html) | Oggio Admin | — | — | pages/admin-sources/default, pages/admin-sources/failed, pages/admin-sources/awaiting-approval |
+| [Source list](components/source-list.html) | Oggio Admin | — | — | pages/admin-sources/default, pages/admin-sources/failed, pages/admin-sources/awaiting-approval |
 | [Source wizard](components/source-wizard.html) | Oggio Admin | — | — | pages/admin-add-source/default, pages/admin-add-source/preview, pages/admin-add-source/mapping |
 | [Status flag](components/status-flag.html) | Oggio Admin | — | — | pages/admin-import/default, pages/admin-admins/default, pages/admin-sign-in/denied |
 | [Suggestion card](components/suggestion-card.html) | Oggio Admin | — | — | pages/admin-carousels/suggested, pages/admin-carousels/suggesting, pages/admin-carousel/suggested |
@@ -282,7 +282,7 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 **16 December 2026: Sources.** No token, style or existing page changed.
 
-- Three components added: [Source card](components/source-card.html), [Activity chart](components/activity-chart.html) and [Source wizard](components/source-wizard.html).
+- Four components added: [Source list](components/source-list.html), [Source attention](components/source-attention.html), [Activity chart](components/activity-chart.html) and [Source wizard](components/source-wizard.html).
 - `assets/admin.css` names their sections. Only comments were added.
 
 **16 December 2026: Admin shell pieces.** No token, style or existing page changed.

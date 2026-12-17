@@ -215,6 +215,14 @@ public class AdminJobsTests
                 Assert.All(read, r => Assert.Equal(sources[0].Format, r.GetProperty("format").GetString()));
                 Assert.Equal(2400, read.Single(r => r.GetProperty("day").GetString() == yesterday)
                     .GetProperty("count").GetInt32());
+                // L2-354 criterion 2: how the source's reads went, and the last seven of them.
+                var listed = data.GetProperty("sources")[0];
+                Assert.Equal((100, 1, 1, 2, 0), (listed.GetProperty("health").GetInt32(),
+                    listed.GetProperty("seconds").GetInt32(), listed.GetProperty("added").GetInt32(),
+                    listed.GetProperty("updated").GetInt32(), listed.GetProperty("rejected").GetInt32()));
+                Assert.Equal("Completed", listed.GetProperty("result").GetString());
+                Assert.Equal(Enumerable.Repeat(10, 7), data.GetProperty("trends").GetProperty(listed.GetProperty("id").GetString()!)
+                    .EnumerateArray().Select(x => x.GetInt32()));
             }
             if (samples.Count == 20) Console.WriteLine("Jobs p95 {0} {1} ms", path, samples.Order().ElementAt(18));
         }

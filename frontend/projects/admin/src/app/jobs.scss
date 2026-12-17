@@ -9,8 +9,7 @@
 :host {
   gap: 1.5rem;
 }
-.line,
-.source {
+.line {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -33,32 +32,11 @@ dialog {
 .card {
   gap: 0.65rem;
 }
-.source b[data-status='Healthy'] {
-  background: var(--color-success-bg);
-  color: var(--color-success-fg);
-}
-.source b[data-status='Failed'] {
-  background: var(--color-danger-bg);
-  color: var(--color-danger-fg);
-}
 .line div:has(> button),
 .stack > div:has(> button + button:not(:disabled)):not(.line) {
   display: flex;
   gap: 0.25rem;
   flex-wrap: wrap;
-}
-.source {
-  padding: 1rem;
-  border-radius: 1rem;
-}
-.source a {
-  flex: 1 0 9rem;
-  min-width: 0;
-}
-.source b {
-  background: var(--soft);
-  border-radius: 1rem;
-  padding: 0.25rem 0.5rem;
 }
 small {
   display: block;
@@ -131,15 +109,6 @@ code {
   color: var(--color-danger-fg);
 }
 @media (max-width: 40rem) {
-  .source a {
-    flex-basis: 75%;
-  }
-  .source span {
-    flex-basis: 60%;
-  }
-  .source {
-    gap: 1rem;
-  }
   .card {
     padding: 1rem;
   }
@@ -203,33 +172,150 @@ code {
   grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
-.films {
+// The list (L2-354).
+.list {
+  margin-top: 1rem;
+  gap: 0.75rem;
+}
+.list h2 {
+  font: 600 1.25rem/1.375 var(--brand);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.filters button,
+.save-bar .text-action,
+.list > .text-action,
+.list > p .text-action {
+  border: 0;
+  background: none;
+}
+.filters button {
+  min-height: 2.75rem;
+  padding-inline: 0.875rem;
+  border-radius: var(--pill);
+  color: var(--muted);
+  font: var(--secondary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.filters button:hover {
+  background: var(--soft);
+}
+.filters button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--on-action);
+}
+.filters span {
+  font: var(--caption);
+}
+.query {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem;
+  gap: 0.25rem;
+  padding: 0.125rem;
   border-radius: 1rem;
   background: var(--color-bg-surface);
-  box-shadow: 0 0 0 1px var(--line);
-  text-decoration: none;
-}
-.films .symbol {
-  width: 2.25rem;
-  height: 2.25rem;
-  margin: 0;
-  flex: none;
-  border-radius: 0.75rem;
+  box-shadow: 0 0 0 1px var(--color-border-strong);
   --icon-size: 1rem;
 }
-.films > span:nth-child(2) {
+.query:focus-within {
+  box-shadow: 0 0 0 2px var(--color-brand-accent);
+}
+.query.wrong {
+  box-shadow: 0 0 0 2px var(--color-danger-fg);
+}
+.query textarea {
   flex: 1;
-  min-width: 0;
+  field-sizing: content;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.875rem;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: 0.8125rem/1.5rem var(--mono, monospace);
+  resize: none;
 }
-.films small {
-  margin: 0;
+.query .clear {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  color: var(--muted);
 }
-.films > og-icon {
-  --icon-size: 1rem;
+.ways > * + * {
+  margin-top: 0.75rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.none {
+  padding: 1.5rem 1rem;
+  border-radius: 1rem;
+  background: var(--soft);
+  color: var(--muted);
+}
+dialog ul {
+  display: grid;
+  gap: 0.5rem;
+  max-height: 14rem;
+  margin: 1rem 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+dialog li {
+  display: grid;
+  line-height: 1.5;
+}
+dialog li span {
+  color: var(--muted);
+  font: var(--secondary);
+}
+dialog .actions {
+  justify-content: flex-end;
+}
+.save-bar {
+  position: fixed;
+  z-index: 3;
+  inset: auto 0 var(--tabs-height);
+  padding: 0.75rem 1.25rem;
+  border-top: var(--admin-line);
+  background: var(--paper);
+  font: var(--secondary);
+}
+.save-bar > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.save-bar p {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+:host:has(.save-bar) {
+  padding-bottom: 8rem;
+}
+@media (min-width: 48rem) {
+  .save-bar {
+    left: var(--rail);
+    padding-inline: 2.5rem;
+  }
+}
+@media (min-width: 62rem) {
+  .save-bar {
+    padding-inline: 3.5rem;
+  }
 }
 @media (min-width: 48rem) {
   .headline {

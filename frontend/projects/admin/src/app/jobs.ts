@@ -15,8 +15,9 @@ import { Button, Icon, Link, PageHeading } from '@oggio/components';
 import { AdminApi } from './admin-api';
 import { AskEvents } from './ask-events';
 import { LoadState } from './load-state';
-import { SavedSearches } from './saved-searches';
+import { SavedQueries } from './saved-queries';
 import { SourceAttention } from './source-attention';
+import { SourceTable } from './source-table';
 import { SourceTrend } from './source-trend';
 import {
   JobsApi,
@@ -26,8 +27,8 @@ import {
   type Source,
   type Run,
 } from './jobs-api';
-import { JobSearch } from './job-search';
-import { type Row, type Result, datasets, glossary, type Dataset } from './job-query';
+import { expand, JobSearch } from './job-search';
+import { compileJobs, datasets, glossary, type Dataset, type Result, type Row } from './job-query';
 
 @Service()
 class JobsState {
@@ -36,6 +37,14 @@ class JobsState {
   readonly selected = signal<string[]>([]);
   scroll = 0;
 }
+/** The filters over the list, and the statuses each lets through. */
+const tabs: Record<string, string[]> = {
+  Failing: ['Failed'],
+  'To check': ['Degraded', 'Stale', 'Empty', 'Never run'],
+  Healthy: ['Healthy'],
+  Paused: ['Paused'],
+  'Awaiting approval': ['Awaiting approval'],
+};
 const active = (r: Run) => ['Queued', 'Running'].includes(r.status);
 const needs = (s: Source) =>
   ['Failed', 'Stale', 'Empty', 'Never run', 'Degraded', 'Awaiting approval'].includes(s.status);
@@ -62,8 +71,9 @@ function next(cron: string | null, now: Date) {
     PageHeading,
     RouterLink,
     AskEvents,
-    SavedSearches,
+    SavedQueries,
     SourceAttention,
+    SourceTable,
     SourceTrend,
   ],
   templateUrl: './jobs.html',
@@ -149,7 +159,7 @@ export class Jobs {
       ? this.runs()
       : this.search.dataset() === 'SourceRuns'
         ? (this.attempts() ?? [])
-        : this.sources(),
+        : this.sources().filter((s) => tabs[this.search.tab()]?.includes(s.status) ?? true),
   );
   readonly results = computed<Result[]>(
     () => this.search.group()?.map((row) => ({ row })) ?? this.search.plan().run(this.rows()),
@@ -167,9 +177,56 @@ export class Jobs {
       ),
     ].slice(0, 80),
   );
-  readonly statuses = computed(() => [...new Set(this.sources().map((s) => s.status))]);
+  protected readonly validate = (query: string) => compileJobs(expand(query));
+  protected readonly datasets: { id: Dataset; label: string }[] = [
+    { id: 'Sources', label: 'Sources' },
+    { id: 'Runs', label: 'Runs' },
+    { id: 'SourceRuns', label: 'Source attempts' },
+  ];
+  protected readonly heading = computed(
+    () =>
+      ({ Sources: 'All sources', Runs: 'Runs', SourceRuns: 'Source attempts' })[
+        this.search.dataset()
+      ],
+  );
+  protected readonly filters = computed(() => [
+    { label: 'All', count: this.sources().length },
+    ...Object.entries(tabs).map(([label, statuses]) => ({
+      label,
+      count: this.sources().filter((s) => statuses.includes(s.status)).length,
+    })),
+  ]);
+  /** The sources on this page. Null when the query lists something else. */
+  protected readonly listed = computed(() =>
+    this.search.dataset() === 'Sources' && !this.search.plan().aggregated
+      ? this.visible().map((r) => r.row as Source)
+      : null,
+  );
+  /** Whether a filter, a query or a later page leaves the film feed out. */
+  protected readonly narrowed = computed(
+    () => this.search.tab() !== 'All' || !!this.search.plan().terms.length || !!this.search.page(),
+  );
+  /** Whether the whole page is selected and other pages hold more. */
+  protected readonly more = computed(() => {
+    const chosen = new Set(this.selected());
+    return (
+      !!this.listed()?.length &&
+      this.listed()!.every((s) => chosen.has(s.id)) &&
+      this.results().some((r) => !chosen.has(String(r.row['id'])))
+    );
+  });
+  protected readonly failed = computed(() =>
+    this.selected().filter((id) => this.byId().get(id)?.status === 'Failed'),
+  );
+  protected readonly daily = computed(
+    () => this.data()?.schedule?.split(' ')[1].split(',').length ?? 0,
+  );
+  protected readonly question = computed(() => {
+    const all = this.pending();
+    return `Run ${all.length === 1 ? all[0].name : `${all.length} sources`} now?`;
+  });
   readonly completions = computed(() => {
-    const draft = this.search.draft();
+    const draft = expand(this.search.draft());
     const dataset = (Object.keys(datasets) as Dataset[]).find((d) =>
       draft.toLowerCase().startsWith(d.toLowerCase()),
     );
@@ -268,6 +325,7 @@ export class Jobs {
     return this.sources().filter((s) => s.status === status).length;
   }
   seeAll() {
+    this.search.tab.set('All');
     this.search.apply('Sources | where NOT status IN ("Healthy", "Paused")');
   }
   time(value: unknown) {
@@ -303,6 +361,11 @@ export class Jobs {
   }
   select(rows: Result[]) {
     this.selected.update((s) => [...new Set([...s, ...rows.map((r) => String(r.row['id']))])]);
+  }
+  selectPage(on: boolean) {
+    const page = this.listed()!.map((s) => s.id);
+    if (on) this.selected.update((s) => [...new Set([...s, ...page])]);
+    else this.selected.update((s) => s.filter((id) => !page.includes(id)));
   }
   apply() {
     if (!this.search.apply()) {

@@ -13,7 +13,6 @@ test('first page and first query fit the run history budget', async ({ jobs }) =
     await jobs.open('/jobs');
     await expect(jobs.results).toHaveCount(20);
     dashboard.push(Date.now() - start);
-    await jobs.openQuery();
     const before = Date.now();
     await jobs.query('Sources | where status = "Failed"');
     await expect(jobs.results).toHaveCount(1);
@@ -30,7 +29,7 @@ test('first page and first query fit the run history budget', async ({ jobs }) =
 
 test('retry follows the new run on the same route and survives reload', async ({ jobs, retry }) => {
   await jobs.open('/jobs/runs/original');
-  await jobs.retryFailed('source0');
+  await jobs.retryFailed('City Library 0');
   await expect(jobs.title).toContainText('retry');
   await expect(jobs.progress).toContainText('Running');
   await jobs.reload();
@@ -52,7 +51,7 @@ test('select across pages, correct a query and review a retry by keyboard', asyn
   await expect(jobs.problem).toContainText('column');
   await expect(jobs.results).toHaveCount(1);
   await jobs.reviewSelected();
-  await expect(jobs.review).toContainText('source20');
+  await expect(jobs.review).toContainText('City Library 20');
   await jobs.escape();
   await jobs.saveAndReopen();
   await expect(jobs.results).toHaveCount(1);
