@@ -21,6 +21,27 @@
   right: calc(-1 * var(--space-2));
   bottom: calc(-1 * var(--space-2));
 }
+// Over a photo: a 36 px circle inside the same 44 px target.
+.dots--overlay {
+  padding: 0;
+  color: var(--color-fg-default);
+}
+.dots--overlay og-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-1);
+}
+.dots.dots--overlay:hover {
+  background: transparent;
+}
+.dots--overlay:hover og-icon {
+  background: var(--color-bg-subtle-hover);
+}
 .dots:hover {
   background: var(--color-bg-subtle);
   color: var(--color-fg-default);

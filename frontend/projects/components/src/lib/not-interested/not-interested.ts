@@ -23,7 +23,7 @@ export interface NotInterestedOpener {
 export const NOT_INTERESTED = new InjectionToken<NotInterestedOpener>('NOT_INTERESTED');
 
 /**
- * The "Not interested" control: a ⋯ button on a card or a labelled button on a page.
+ * The "Not interested" control: a ⋯ button on a card, the same over its photo, or a labelled button on a page.
  * It renders nothing where no household can hide events, such as Explore.
  */
 @Component({
@@ -45,6 +45,7 @@ export const NOT_INTERESTED = new InjectionToken<NotInterestedOpener>('NOT_INTER
         <button
           type="button"
           class="dots"
+          [class.dots--overlay]="variant() === 'overlay'"
           [attr.aria-label]="'Not interested: ' + title()"
           title="Not interested"
           (click)="open($event)"
@@ -58,7 +59,7 @@ export const NOT_INTERESTED = new InjectionToken<NotInterestedOpener>('NOT_INTER
 export class NotInterestedButton {
   readonly eventId = input.required<string>();
   readonly title = input.required<string>();
-  readonly variant = input<'icon' | 'label'>('icon');
+  readonly variant = input<'icon' | 'overlay' | 'label'>('icon');
   protected readonly opener = inject(NOT_INTERESTED, { optional: true });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 

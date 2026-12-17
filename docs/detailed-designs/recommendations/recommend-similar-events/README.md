@@ -1,6 +1,6 @@
 # Recommend similar events
 
-**Status:** Being built in [#544](https://github.com/QuinntyneBrown/oggio/issues/544). The endpoint answers visitors and households. The row on the page comes next.
+**Status:** Implemented ([#544](https://github.com/QuinntyneBrown/oggio/issues/544)).
 
 ## Overview
 
@@ -63,7 +63,7 @@ Both carry `Vary: Cookie`, so no cache gives one the other's answer. Any request
 
 `SimilarEventsRow` in `@oggio/components` draws the heading, count, scroll buttons and cards. `SimilarCard` draws one card. Neither knows about HTTP. The event page owns the request, and passes `loading`, `failed` or the items.
 
-The request starts when the event has loaded. A new event clears the old row first. When a household hides an event, the page removes that card at once and asks again quietly, so a new card can fill the end of the row and no placeholder shows.
+The request starts when the event has loaded. A new event clears the old row first. When a household hides an event, the page removes that card at once and asks again quietly, so a new card can fill the end of the row and no placeholder shows. If that request fails, the other cards stay. Focus moves to the row's heading, because the card's button has gone.
 
 | Outcome | What shows |
 |---|---|
@@ -74,7 +74,7 @@ The request starts when the event has loaded. A new event clears the old row fir
 
 ### Order of work
 
-The endpoint and engine come first, then the household's answer, caching and the measured response time. The row follows in place of "More like this nearby", with its loading, failed and empty states and Not interested. The server goes first so that a household never loses its own suggestions.
+The endpoint and engine come first, then the household's answer, caching and the measured response time. The row follows in place of "More like this nearby", with its loading, failed and empty states and Not interested. `EventPages` and the personal companion to an event no longer choose related events. The server goes first so that a household never loses its own suggestions.
 
 **Mocks** — [Visitor](../../../mocks/pages/event/default.html) · [Member](../../../mocks/pages/event/member.html) · [Short row](../../../mocks/pages/event/also-like-few.html) · [Long text](../../../mocks/pages/event/also-like-long.html) · [Loading](../../../mocks/pages/event/also-like-loading.html) · [Couldn’t load](../../../mocks/pages/event/also-like-error.html) · [Left out](../../../mocks/pages/event/also-like-none.html) · [Phone](../../../mocks/pages/event/phone.html)
 

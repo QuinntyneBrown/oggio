@@ -532,7 +532,7 @@ test('L2-307 an exact Too far limit returns to the next five-minute step on a ke
   expect(saves.at(-1)).toMatchObject({ travel: 25 });
 });
 
-test('L2-309 and L2-311 a shared event has a private row, hide and Undo for a member', async ({
+test('L2-309 and L2-311 a member hides a shared event and Undo brings it back', async ({
   page,
   api,
 }) => {
@@ -551,7 +551,6 @@ test('L2-309 and L2-311 a shared event has a private row, hide and Undo for a me
       json: {
         event: card(1),
         hidden,
-        related: hidden ? [] : [card(2), card(3), card(4)],
       },
     }),
   );
@@ -580,13 +579,14 @@ test('L2-309 and L2-311 a shared event has a private row, hide and Undo for a me
   await publicFacts(page);
   await page.route('**/api/events/0000000000000001/fit', (route) => route.fulfill({ status: 204 }));
   await page.goto('/e/swim-pool-0000000000000001');
-  await expect(page.getByRole('heading', { name: 'More like this nearby' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Not interested: Swim 2' })).toBeVisible();
   await page.getByRole('button', { name: 'Not interested: Swim 1' }).click();
   await page.getByRole('button', { name: 'Hide it' }).click();
   await expect(page.getByRole('button', { name: 'Bring back' })).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.getByRole('button', { name: 'Not interested: Swim 1' })).toBeVisible();
+  // The toast fades in, so its colours are measured once it has settled.
+  const toast = page.getByRole('status').filter({ hasText: 'Personalisation restored' });
+  await expect(toast).toHaveCSS('opacity', '1');
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 test.describe('visitors', () => {

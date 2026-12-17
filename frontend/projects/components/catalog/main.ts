@@ -78,6 +78,8 @@ import {
   FactList,
   PhotoGallery,
   ShareSheet,
+  SimilarEvents,
+  type SimilarEventCard,
   StatusBanner,
   type Fact,
   NOT_INTERESTED,
@@ -167,6 +169,7 @@ const catalogSheet = signal(false);
     FactList,
     PhotoGallery,
     ShareSheet,
+    SimilarEvents,
     StatusBanner,
     BindField,
     AppearanceSwitch,
@@ -201,6 +204,16 @@ class Catalog {
     { src: '/images/charlie-brown-christmas.jpg', alt: 'A low table set with a picture book' },
     { src: '/images/charlie-brown-christmas.jpg?2', alt: 'A soft play corner with a slide' },
   ];
+  readonly retried = signal(false);
+  readonly similar: SimilarEventCard[] = Array.from({ length: 8 }, (_, i) => ({
+    id: 'similar-' + i,
+    href: '#similar-' + i,
+    title: i ? 'Pyjama storytime ' + i : 'Saturday drop-in: build, paint and tell stories together',
+    reason: 'Also at Rockcliffe Park branch',
+    when: 'Wed 17 Jun · Ottawa',
+    cost: 'Free · ages 2–6',
+    photo: i % 2 ? '/images/charlie-brown-christmas.jpg' : undefined,
+  }));
   readonly facts: Fact[] = [
     { term: 'When', icon: 'clock', value: 'Sat 13 June · 11:00 AM – 11:45 AM' },
     { term: 'Where', icon: 'map-pin', value: 'Rockcliffe Park branch', note: '380 Springfield Rd' },

@@ -1,0 +1,107 @@
+// It runs to both edges of the page at every width, so the next card always shows.
+:host {
+  display: block;
+  min-width: 0;
+  --bleed: var(--layout-margin);
+}
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.names {
+  min-width: 0;
+}
+h2 {
+  margin: 0;
+  font: var(--text-h3);
+}
+h2:focus {
+  outline: none;
+}
+.names p {
+  margin: var(--space-0-5) 0 0;
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+}
+.nav {
+  display: none;
+  flex: none;
+  gap: var(--space-1-5);
+}
+button {
+  display: inline-grid;
+  place-items: center;
+  width: var(--target-comfortable);
+  height: var(--target-comfortable);
+  padding: 0;
+  border: var(--border-width-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  color: var(--color-fg-default);
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  background: var(--color-bg-subtle-hover);
+}
+button:disabled {
+  color: var(--color-fg-disabled);
+  cursor: default;
+}
+button:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+// An icon has no box of its own to turn.
+.back {
+  display: grid;
+  rotate: 180deg;
+}
+.track {
+  position: relative;
+  display: flex;
+  gap: var(--space-4);
+  margin: var(--space-3) calc(-1 * var(--bleed)) 0;
+  padding: var(--space-1) var(--bleed) var(--space-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--bleed);
+  scrollbar-width: none;
+  list-style: none;
+}
+div.track {
+  overflow: hidden;
+}
+.item {
+  flex: none;
+  width: var(--carousel-card-similar);
+  scroll-snap-align: start;
+}
+.failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-subtle);
+}
+.failed p {
+  margin: 0;
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+}
+@media (min-width: 36rem) {
+  .item {
+    width: var(--carousel-card-similar-sm);
+  }
+}
+@media (min-width: 48rem) {
+  .nav {
+    display: inline-flex;
+  }
+}

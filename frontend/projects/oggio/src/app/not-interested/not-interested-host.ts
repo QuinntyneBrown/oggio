@@ -23,12 +23,14 @@ export class NotInterested implements NotInterestedOpener {
   readonly undoFailed = signal(false);
   private eventId = '';
   private returnFocus?: HTMLElement;
+  private list?: HTMLElement | null;
 
   open(eventId: string, returnFocus: HTMLElement) {
     this.restored.set(false);
     this.toastOpen.set(false);
     this.eventId = eventId;
     this.returnFocus = returnFocus;
+    this.list = returnFocus.closest('section');
     this.reasons.set(undefined);
     this.error.set('');
     this.asked.set(true);
@@ -53,6 +55,10 @@ export class NotInterested implements NotInterestedOpener {
       this.toast.set(answer.message);
       this.undoFailed.set(false);
       this.toastOpen.set(true);
+      // The sheet gives focus back to the card's button. When the card has gone, so has the focus.
+      setTimeout(() => {
+        if (document.activeElement === document.body) this.closed();
+      });
     } catch {
       this.error.set('We couldn’t hide this. Try again.');
     } finally {
@@ -74,6 +80,8 @@ export class NotInterested implements NotInterestedOpener {
   closed() {
     const target = this.returnFocus;
     if (target?.isConnected) target.focus();
+    else if (this.list?.isConnected && this.list.querySelector('h2[tabindex]'))
+      this.list.querySelector<HTMLElement>('h2[tabindex]')!.focus({ preventScroll: true });
     else document.querySelector<HTMLElement>('main h1, main h2')?.focus();
   }
 }

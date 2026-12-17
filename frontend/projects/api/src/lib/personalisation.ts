@@ -60,7 +60,6 @@ interface EventCard {
 interface PersonalEvent {
   event: EventCard;
   hidden: boolean;
-  related: EventCard[];
 }
 
 interface Preview {

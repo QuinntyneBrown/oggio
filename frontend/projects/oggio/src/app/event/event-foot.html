@@ -1,0 +1,11 @@
+<footer class="event-foot">
+  <p class="event-foot__address">oggio.ca/e/{{ slug() }}</p>
+  @if (organiser()) {
+    <p>
+      Details from {{ organiser() }}.
+      @if (listing()) {
+        Check their site before you go.
+      }
+    </p>
+  }
+</footer>
