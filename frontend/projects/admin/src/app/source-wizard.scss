@@ -68,6 +68,8 @@ h1 {
   font: 600 0.875rem/1.3 var(--sans);
 }
 ol {
+  // Holds the hidden words of the steps, which would widen the page.
+  position: relative;
   display: flex;
   gap: 0.25rem;
   margin: 0;
@@ -142,6 +144,7 @@ h2:focus {
   outline: none;
 }
 .intro p {
+  max-width: none;
   margin-top: 0.5rem;
   color: var(--muted);
   line-height: 1.6;

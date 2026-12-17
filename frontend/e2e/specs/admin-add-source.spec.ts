@@ -45,11 +45,11 @@ test('an owner reads, previews, sets up and approves a source', async ({ wizard,
   await expect(wizard.row('Region')).toContainText('Needed');
   await expect(wizard.bar).toContainText('4 settings needed');
   await expect(wizard.button('Continue to approval')).toBeDisabled();
-  await wizard.fill(settings);
+  await wizard.set(settings);
   await expect(wizard.row('Region')).toContainText('Filled');
   await expect(wizard.bar).toContainText('All settings filled');
 
-  await wizard.fill({ 'Time zone': 'America/Vancouver' });
+  await wizard.set({ 'Time zone': 'America/Vancouver' });
   await expect(wizard.button('Continue to approval')).toBeDisabled();
   await wizard.choose('Check again');
   await expect(wizard.row('Time zone')).toContainText('Jun 14, 10:00 a.m.');
@@ -57,7 +57,7 @@ test('an owner reads, previews, sets up and approves a source', async ({ wizard,
   await expect(wizard.question).toHaveText('Approve Salt Bay Lido?');
   await expect(wizard.checks.first()).toContainText('24 events read');
   await expect(wizard.button('Approve and run now')).toBeDisabled();
-  await wizard.permission.check();
+  await wizard.allow();
   await wizard.choose('Approve for the next run');
   await wizard.expectPath('/jobs/sources/lido');
   expect(publisher.saved).toEqual(['approve Salt Bay Lido true']);
@@ -106,7 +106,7 @@ test('events without a place lead to the settings', async ({ wizard, publisher }
   await expect(wizard.button('Preview events')).toBeDisabled();
   await wizard.choose('Set the venue');
   delete publisher.replies[address];
-  await wizard.fill({ ...settings, Venue: 'Salt Bay Lido', Latitude: '43.6', Longitude: '-79.3' });
+  await wizard.set({ ...settings, Venue: 'Salt Bay Lido', Latitude: '43.6', Longitude: '-79.3' });
   await wizard.choose('Check again');
   await expect(wizard.row('Type of feed')).toContainText('24 events');
   await wizard.choose('Continue to approval');
@@ -164,7 +164,7 @@ for (const [width, columns] of [
     await wizard.choose('Review settings');
     await wizard.fit(width);
     await wizard.checkAccessibility();
-    await wizard.fill(settings);
+    await wizard.set(settings);
     await wizard.choose('Continue to approval');
     await wizard.fit(width);
     await wizard.checkAccessibility();

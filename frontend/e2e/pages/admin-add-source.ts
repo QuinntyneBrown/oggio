@@ -41,8 +41,11 @@ export class AddSourcePage extends AdminPage {
   field(name: string) {
     return this.page.getByLabel(name, { exact: true });
   }
-  async fill(values: Record<string, string>) {
+  async set(values: Record<string, string>) {
     for (const [name, value] of Object.entries(values)) await this.field(name).fill(value);
+  }
+  allow() {
+    return this.permission.check();
   }
   openHistory() {
     return this.page.getByText('History', { exact: true }).click();
