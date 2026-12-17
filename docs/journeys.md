@@ -108,9 +108,11 @@ A card on Explore gets its link after [#519](https://github.com/QuinntyneBrown/o
 
 **8 of 8 implemented (100%).** An event page ends with up to fifteen events like the one you are reading, best match first. Oggio picks them from the event itself, or from the event and your choices once you have set up your family. [Detailed design](detailed-designs/recommendations/recommend-similar-events/README.md) · [#544](https://github.com/QuinntyneBrown/oggio/issues/544)
 
+Oggio finds events that are alike in what they actually are, using vectors of each event's text, not a points system ([#584](https://github.com/QuinntyneBrown/oggio/issues/584)). A pottery class and a kids' craft fair appear together even though they share no activity tag.
+
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
-| [Find something similar](mocks/pages/event/default.html) | Swipe the row, or use the buttons beside it, at the end of any event. Each card says in a few words why it is there: "Also at Rockcliffe Park branch", "More animals in Kanata". Press one to open its page. | `L2-318`, `L2-319`, `L2-320`, `L2-344` | 100% |
+| [Find something similar](mocks/pages/event/default.html) | Swipe the row, or use the buttons beside it, at the end of any event. Each card says in a few words why it is there: "Also at Rockcliffe Park branch", "Same weekend", "Similar to Clay for little hands". Press one to open its page. | `L2-318`, `L2-319`, `L2-320`, `L2-344` | 100% |
 | [Keep reading while it loads](mocks/pages/event/also-like-loading.html) | The event shows first. If suggestions [fail to load](mocks/pages/event/also-like-error.html), press **Try again**. With [nothing similar](mocks/pages/event/also-like-none.html) nearby, the row is left out. | `L2-321`, `L2-323`, `L2-324` | 100% |
 | [Get suggestions for your family](mocks/pages/event/member.html) | See only events that fit your ages, plans and [personalisation](#personalisation). Press ⋯ on a card, then **Hide it**, and it leaves the row. | `L2-322` | 100% |
 

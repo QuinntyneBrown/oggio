@@ -69,6 +69,8 @@ public record JobRun(string Id, string Job, string Trigger, string Scope, string
     public SourceResult[] Results { get; init; } = [];
     public int? Upcoming { get; init; }
     public int? UniqueChecked { get; init; }
+    /// <summary>What the run's embedding step did (L2-318). Empty when the host cannot embed, or the step failed.</summary>
+    public Oggio.Application.Recommendations.EmbedReport? Embeddings { get; init; }
     public Scores.ScoreSummary? Scores { get; init; }
     public bool Active => Status is "Queued" or "Running";
     public int Failed => Scores?.Failed ?? Results.Count(r => r.Status is "Failed" or "Partial");

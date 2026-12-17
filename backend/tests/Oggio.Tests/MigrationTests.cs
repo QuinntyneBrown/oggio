@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-104, L2-171, L2-188, L2-194, L2-218, L2-291
+// Traces to: L2-104, L2-171, L2-188, L2-194, L2-218, L2-291, L2-318
 // Description: Verify migration coverage, additive push storage and repeatable SQL Server migrations.
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -27,6 +27,38 @@ public class MigrationTests
         Assert.Contains("[Endpoint] nvarchar(512)", script);
         Assert.DoesNotContain("DROP TABLE", script);
         Assert.DoesNotContain("ALTER TABLE", script);
+    }
+
+    // L2-318: Azure SQL keeps each event's vector in its native type, so it can compare them itself.
+    [Fact]
+    public void EventEmbeddingsAreNativeVectorsInSqlServer()
+    {
+        using var services = Services("Server=localhost;Database=OggioScript;Integrated Security=True");
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
+        var script = db.GetService<IMigrator>().GenerateScript("EventImageCommands", "EventEmbeddings",
+            MigrationsSqlGenerationOptions.Idempotent);
+        Assert.Contains("CREATE TABLE [EventEmbeddings]", script);
+        Assert.Contains("[Vector] vector(1536) NOT NULL", script);
+        Assert.Contains("[TextHash] nvarchar(64) NOT NULL", script);
+        Assert.DoesNotContain("ALTER TABLE", script);
+        Assert.DoesNotContain("DROP TABLE", script);
+    }
+
+    // L2-318 criterion 6: Azure SQL filters and orders by cosine distance itself, and returns only the nearest.
+    [Fact]
+    public void TheNearestEventsAreFoundInSqlServer()
+    {
+        using var services = Services("Server=localhost;Database=OggioScript;Integrated Security=True");
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
+        var sql = Oggio.Infrastructure.Recommendations.EventVectorStore.InSql(db, new float[1536],
+            new(DateTimeOffset.UnixEpoch, 43.65, -79.38, 25, 100)).ToQueryString();
+        Assert.Contains("VECTOR_DISTANCE('cosine', [e].[Vector], @", sql);
+        Assert.Contains("SELECT TOP(@", sql);
+        Assert.Contains("[e].[StartTicks] >", sql);
+        Assert.Contains("[e].[Latitude] >=", sql);
+        Assert.Matches(@"ORDER BY VECTOR_DISTANCE\('cosine'", sql);
     }
 
     [Fact]

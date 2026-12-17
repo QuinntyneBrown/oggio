@@ -156,10 +156,31 @@ public sealed partial class CollectionPages(EventPages events, TimeProvider cloc
         CancellationToken token)
     {
         if (wanted.Count == 0) return [];
+        var open = (await Open(listings, token)).Where(x => wanted.Contains(x.Id)).ToArray();
+        return await Described(open, photos, token);
+    }
+
+    /// <summary>The first events whose title holds these words, whatever their case and accents, that a collection can show (L2-328).</summary>
+    public async Task<(string Id, Listing Item, EventPhoto Photo)[]> Search(string words, HashSet<string> except, int most,
+        IListings listings, IEventPhotos photos, CancellationToken token)
+    {
+        var open = (await Open(listings, token)).Where(x => !except.Contains(x.Id) && Plain.IndexOf(x.Item.Title, words,
+            CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0).ToArray();
+        return [.. (await Described(open, photos, token)).Select(x => (x.Key, x.Value.Item, x.Value.Photo))
+            .OrderBy(x => x.Item.Start).ThenBy(x => x.Key, StringComparer.Ordinal).Take(most)];
+    }
+    private static readonly CompareInfo Plain = CultureInfo.InvariantCulture.CompareInfo;
+
+    private async Task<IEnumerable<(string Id, Listing Item)>> Open(IListings listings, CancellationToken token)
+    {
         var now = clock.GetUtcNow();
-        var open = (await events.Stored(listings, token)).Select(known => known.Item)
-            .Where(x => x.End > now && x.VerifiedAt != null && x.StartConflict == null)
-            .Select(x => (Id: Verification.EventId(x), Item: x)).Where(x => wanted.Contains(x.Id)).ToArray();
+        return (await events.Stored(listings, token)).Select(known => known.Item)
+            .Where(x => x.End > now && x.VerifiedAt != null && x.StartConflict == null).Select(x => (Verification.EventId(x), x));
+    }
+
+    private static async Task<Dictionary<string, (Listing Item, EventPhoto Photo)>> Described((string Id, Listing Item)[] open,
+        IEventPhotos photos, CancellationToken token)
+    {
         var described = await photos.For([.. open.Select(x => x.Id)], token);
         var found = new Dictionary<string, (Listing, EventPhoto)>();
         foreach (var (id, item) in open)

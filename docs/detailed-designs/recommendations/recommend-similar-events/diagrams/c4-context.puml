@@ -7,4 +7,6 @@ Person(member, "Household member")
 System(og, "Oggio", "Recommends up to fifteen events like\nthe one being read, and says why.")
 Rel(visitor, og, "Reads an event, opens a similar one")
 Rel(member, og, "Reads an event, opens or hides a similar one")
+System_Ext(aoai, "Azure OpenAI", "Turns public event text into vectors")
+Rel(og, aoai, "Event text only")
 @enduml

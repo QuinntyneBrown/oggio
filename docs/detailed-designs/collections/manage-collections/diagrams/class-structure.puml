@@ -67,6 +67,7 @@ class AdminCollections {
   +Heroes(): HeroChoice[]
   +Upload(image): HeroChoice
   +Photo(id): AdminPhoto?
+  +Search(words, except): CollectionEvent[]
 }
 class AdminCollectionsController {
   +List(): CollectionRow[]
@@ -76,7 +77,7 @@ class AdminCollectionsController {
   +Preview(id, draft): PageView
   +Heroes(): HeroChoice[]
   +Upload(file): HeroChoice
-  +Events(q): EventRow[]
+  +Search(body): CollectionEvent[]
 }
 class CollectionValidator {
   +Check(draft, book, catalogue): Problem[]

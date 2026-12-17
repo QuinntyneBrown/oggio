@@ -20,6 +20,8 @@ export type IconName =
   | 'repeat'
   | 'users'
   | 'arrow-left'
+  | 'arrow-up'
+  | 'arrow-down'
   | 'arrow-up-right'
   | 'external-link'
   | 'check'

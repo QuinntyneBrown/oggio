@@ -14,7 +14,9 @@ end box
 box "Backend — Oggio API and Domain" #ECFDF3
   participant "EventRecommendations\nController" as ctl
   participant "SimilarEvents" as svc
-  participant "SimilarEventsEngine" as eng
+  participant "VectorRecommendation\nEngine" as eng
+  participant "RecommendationCandidates" as cand
+  database "EventEmbeddings" as db
 end box
 n0 -> page : Open /e/{slug}
 page -> page : L2-294 Event facts
@@ -28,8 +30,16 @@ page -> row : L2-321 Failed, with Try again
 else Answered in the last 60 seconds
 svc --> ctl : L2-323 The kept answer
 else First request
-svc -> svc : Not started, within 25 km, certain.\nNot cancelled, sold out or scored under 60
-svc -> eng : L2-318 Recommend(seed, candidates, limit)
+svc -> eng : L2-318 Recommend(eventId, visitor filter, limit)
+eng -> cand : Seed and eligible events
+cand --> eng : Not started, within 25 km, certain, open.\nNot cancelled, sold out or scored under 60
+eng -> db : The seed's vector
+eng -> db : VECTOR_DISTANCE, the 100 nearest upcoming nearby
+db --> eng : Event IDs and distances
+eng -> eng : Eligible, similarity 0.35 or more.\nSoonest on ties, four per venue
+opt Fewer than 10
+eng -> db : The 300 nearest
+end
 eng --> svc : Ordered, with L2-319 reasons
 svc --> ctl : The answer, kept for 60 seconds
 end

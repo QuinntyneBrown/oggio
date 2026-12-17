@@ -100,8 +100,8 @@ function Invoke-Permissions([switch]$Check) {
     return
   }
 }
-function Start-Job-AndWait([string]$job, [int]$minutes) {
-  $run = az containerapp job start -g $group -n $job --query name -o tsv
+function Start-Job-AndWait([string]$job, [int]$minutes, [string[]]$override = @()) {
+  $run = az containerapp job start -g $group -n $job @override --query name -o tsv
   $end = (Get-Date).AddMinutes($minutes)
   do {
     Start-Sleep 5
@@ -137,4 +137,9 @@ gh variable set AZURE_CLIENT_ID --body $result.GITHUB_CLIENT_ID.value
 
 Write-Host 'Loading events from public sources…'
 Write-Host "Discovery: $(Start-Job-AndWait "discover-$suffix" 10)"
+# L2-318: a one-off pass that embeds every stored event, so "You may also like" has them all at once.
+# Each scheduled discovery run then embeds only what changed.
+Write-Host 'Embedding events for recommendations…'
+$discoveryImage = az containerapp job show -g $group -n "discover-$suffix" --query 'properties.template.containers[0].image' -o tsv
+Write-Host "Embeddings: $(Start-Job-AndWait "discover-$suffix" 10 @('--image', $discoveryImage, '--container-name', 'discovery', '--command', 'dotnet', '--args', '/job/Oggio.Discovery.dll --embed-events'))"
 Write-Host "Ready: $($result.OGGIO_ORIGIN.value)"

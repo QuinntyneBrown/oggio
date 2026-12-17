@@ -290,6 +290,19 @@ og-admin-root og-tabs .tabs .tab[aria-selected='true'] .badge--count {
 og-admin-root og-text-field .search .input {
   border-radius: var(--pill);
 }
+// The collection editor's tabs are parts of one page, so they read as headings. Events' are filters.
+og-admin-root og-collection og-tabs .tabs .tab {
+  font: var(--button);
+}
+og-admin-root og-collection og-tabs .tabs .tab[aria-selected='true'] {
+  color: var(--ink);
+}
+og-admin-root og-collection og-tabs .tabs .tab[aria-selected='true']::after {
+  background: var(--color-brand-accent);
+}
+og-admin-root og-collection-events-tab .add .search .input {
+  border-radius: var(--radius-md);
+}
 @media (width<26rem) {
   og-admin-root og-tabs .tab {
     gap: 0.25rem;

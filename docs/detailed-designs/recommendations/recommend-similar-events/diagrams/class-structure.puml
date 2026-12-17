@@ -12,18 +12,49 @@ skinparam class {
 title Class structure — Recommend similar events
 interface "IRecommendationEngine" as eng {
   +Model: string
-  +Recommend(seed, candidates, limit): Recommendation[]
+  +Recommend(eventId, filter, limit, token): Task<Recommendation[]>
 }
-class "SimilarEventsEngine" as v1 {
+class "RecommendationFilter" as filter {
+  +ScoreFloor: int?
+  +Fits: Func<events, events>?
+}
+class "VectorRecommendationEngine" as v2 {
+  +Model = "vector-events-v2"
+}
+class "OfflineRecommendationEngine" as v1 {
   +Model = "similar-events-v1"
+  +Rank(seed, candidates, limit): Recommendation[]
 }
-class "SimilarEvent" as ev {
-  +Item: Listing
-  +Id: string
-  +Activities: string[]
-  +Place: string?
-  +Day: DateOnly
-  +Score: int?
+class "RecommendationCandidates" as cand {
+  +Seed(eventId): SimilarEvent?
+  +Eligible(seed, filter): SimilarEvent[]
+  +Text(event): string
+}
+class "VectorRanking" as vr {
+  +Floor = 0.35
+  +Rank(seed, matches, limit): Recommendation[]
+}
+interface "IEventVectors" as vec {
+  +Find(eventId): float[]?
+  +Nearest(vector, query): Neighbour[]
+  +Stamps(): stamps by event ID
+  +Save(vectors)
+  +Remove(eventIds)
+}
+class "EventVectorStore" as store {
+  SQL: VECTOR_DISTANCE
+  SQLite: EventVectorCache
+}
+interface "IEmbeddings" as emb {
+  +Embed(texts): float[][]
+}
+class "AzureOpenAiEmbeddings" as aoai
+class "EventEmbedder" as embedder {
+  +Run(token): EmbedReport
+}
+class "EventText" as text {
+  +Of(event, details): string
+  +Hash(text): string
 }
 class "Recommendation" as rec {
   +Event: SimilarEvent
@@ -32,20 +63,23 @@ class "Recommendation" as rec {
   +Signals: string[]
 }
 class "SimilarEvents" as svc {
-  +ForVisitor(id, limit): RecommendationFile?
-  +ForHousehold(id, limit, family): RecommendationFile?
+  +ForVisitor(id, limit, engine): RecommendationFile?
+  +ForHousehold(id, limit, engine, fits): RecommendationFile?
 }
-class "EventPages" as pages {
-  +Event(shortId): Found?
-}
-class "EventRecommendationsController" as ctl {
-  +Get(id, limit): IActionResult
-}
+eng <|.. v2
 eng <|.. v1
-v1 ..> ev : compares
-v1 ..> rec : returns
-rec o-- ev
-svc o-- eng
-svc ..> pages : seed
-ctl ..> svc
+eng ..> filter
+v2 --> cand
+v1 --> cand
+v2 --> vec
+v2 --> emb : on demand
+v2 ..> vr
+vr ..> rec : returns
+vec <|.. store
+emb <|.. aoai
+embedder --> vec
+embedder --> emb
+embedder ..> text
+cand ..> text
+svc ..> eng
 @enduml

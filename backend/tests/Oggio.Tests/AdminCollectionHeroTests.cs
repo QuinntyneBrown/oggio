@@ -50,7 +50,7 @@ public sealed class AdminCollectionHeroTests : IAsyncLifetime
         (await (await admin.PostAsJsonAsync(Path, new { name })).Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
 
     private Task<HttpResponseMessage> Use(Guid id, int version, object? hero) =>
-        admin.PutAsJsonAsync($"{Path}/{id}", new { version, name = "Summer", tagline = "", intro = "", slug = "summer", hero });
+        admin.PutAsJsonAsync($"{Path}/{id}", new { version, name = "Summer", tagline = "", intro = "", slug = "summer", hero, eventIds = Array.Empty<string>() });
 
     private async Task<JsonElement> Used(Guid id, int version, object? hero)
     {

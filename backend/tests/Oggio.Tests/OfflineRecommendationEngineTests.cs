@@ -1,14 +1,14 @@
 // Acceptance Test
 // Traces to: L2-318, L2-319
 // Description: Fixed rules score how alike two events are, keep variety and say why. A fact nobody knows scores nothing.
+using Oggio.Application.Recommendations;
 using Oggio.Domain;
 
 namespace Oggio.Tests;
 
-public sealed class SimilarEventsEngineTests
+public sealed class OfflineRecommendationEngineTests
 {
     private static readonly DateOnly Saturday = new(2026, 12, 19);
-    private static readonly SimilarEventsEngine Engine = new();
 
     // Nothing in common with the seed below and nothing known, so every test adds the one fact it is about.
     private static SimilarEvent Event(string title = "Other", string venue = "Elsewhere", string? place = null, int days = 30,
@@ -24,7 +24,7 @@ public sealed class SimilarEventsEngineTests
     private static readonly SimilarEvent Seed = Event("Farm feeding time", "Riverdale Farm", "Toronto", 0, ["Animals"], "Family play", 5, 3, 10, "City farms");
 
     private static Recommendation One(SimilarEvent candidate, SimilarEvent? seed = null) =>
-        Assert.Single(Engine.Recommend(seed ?? Seed, [candidate], 15));
+        Assert.Single(OfflineRecommendationEngine.Rank(seed ?? Seed, [candidate], 15));
 
     [Fact]
     public void NothingInCommonAndNothingKnownScoresNothing()
@@ -32,7 +32,7 @@ public sealed class SimilarEventsEngineTests
         var only = One(Event());
         Assert.Equal((0, "You might like it"), (only.Score, only.Reason));
         Assert.Empty(only.Signals);
-        Assert.Equal("similar-events-v1", Engine.Model);
+        Assert.Equal("similar-events-v1", OfflineRecommendationEngine.Name);
     }
 
     // L2-318: each row of the table of signals.
@@ -109,12 +109,12 @@ public sealed class SimilarEventsEngineTests
             Event("Goat walk", "Other meadow", days: 2, interests: ["Animals"]),
             .. Enumerable.Range(0, 6).Select(n => Event("Barn " + n, "Barn", days: 20 + n, interests: ["Animals"]))
         ];
-        var row = Engine.Recommend(Seed, pool, 15);
+        var row = OfflineRecommendationEngine.Rank(Seed, pool, 15);
         Assert.Equal(["Goat walk/Meadow", "Goat walk/Other meadow", "Barn 0/Barn", "Barn 1/Barn", "Barn 2/Barn", "Barn 3/Barn", "Last/Elsewhere"],
             row.Select(x => $"{x.Event.Item.Title}/{x.Event.Item.Venue}"));
         Assert.Equal(best.Item.Start, row[0].Event.Item.Start);
         // Any order in gives the same order out.
-        Assert.Equal(row.Select(x => x.Event.Id), Engine.Recommend(Seed, pool.AsEnumerable().Reverse(), 15).Select(x => x.Event.Id));
-        Assert.Equal(3, Engine.Recommend(Seed, pool, 3).Length);
+        Assert.Equal(row.Select(x => x.Event.Id), OfflineRecommendationEngine.Rank(Seed, pool.AsEnumerable().Reverse(), 15).Select(x => x.Event.Id));
+        Assert.Equal(3, OfflineRecommendationEngine.Rank(Seed, pool, 3).Length);
     }
 }

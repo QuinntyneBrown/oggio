@@ -8,15 +8,27 @@ Container_Boundary(web, "Oggio web app") {
 }
 Container_Boundary(api, "Oggio API") {
   Component(ctl, "EventRecommendationsController", ".NET", "visitor or household, cache rules")
-  Component(svc, "SimilarEvents", ".NET", "candidates, limits, visitor answers")
-  Component(pages, "EventPages", ".NET", "every event by its short ID")
+  Component(today, "TodayCarouselsController", ".NET", "the saved-event row")
+  Component(svc, "SimilarEvents", ".NET", "limits, visitor answers")
+  Component(eng, "VectorRecommendationEngine", ".NET", "vector-events-v2")
+  Component(cand, "RecommendationCandidates", ".NET", "seed, eligible events")
   Component(rank, "Ranking", ".NET", "the household's one filter")
-  Component(eng, "IRecommendationEngine", ".NET", "similar-events-v1")
+  Component(vec, "EventVectorStore", "EF Core 10", "nearest vectors")
 }
+Container_Boundary(job, "Discovery job") {
+  Component(embedder, "EventEmbedder", ".NET", "changed text only, batches of 100")
+}
+ComponentDb(db, "EventEmbeddings", "Azure SQL VECTOR(1536)")
+System_Ext(aoai, "Azure OpenAI", "text-embedding-3-small")
 Rel(page, row, "Items or a state")
 Rel(page, ctl, "GET recommendations")
 Rel(ctl, svc, "Recommend")
-Rel(svc, pages, "Seed and stored events")
-Rel(svc, rank, "L2-322 Household candidates only")
-Rel(svc, eng, "L2-318 Seed, candidates, limit")
+Rel(svc, eng, "L2-318 Event ID, filter, limit")
+Rel(today, eng, "L2-244 Each save's ID")
+Rel(eng, cand, "Seed and eligible events")
+Rel(eng, rank, "L2-322 Household's rules on the nearest")
+Rel(eng, vec, "Nearest 100, then 300")
+Rel(vec, db, "VECTOR_DISTANCE")
+Rel(embedder, aoai, "Event text only", "HTTPS, managed identity")
+Rel(embedder, db, "Vectors and text hashes")
 @enduml

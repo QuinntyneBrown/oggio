@@ -5,10 +5,15 @@ title Container — Recommend similar events
 Person(person, "Visitor or household member")
 System_Boundary(og, "Oggio") {
   Container(web, "Oggio web app", "Angular", "Event page with\nYou may also like")
-  Container(api, "Oggio API", "ASP.NET Core", "Recommendation engine, events and\nvisitor answers in memory")
-  ContainerDb(db, "Database", "PostgreSQL", "Events, scores, details,\nhousehold records")
+  Container(api, "Oggio API", "ASP.NET Core", "Recommendation engine and\nvisitor answers in memory")
+  Container(job, "Discovery job", ".NET Container Apps job", "Stores events, then\nembeds changed ones")
+  ContainerDb(db, "Database", "Azure SQL", "Events, scores, details,\nevent vectors, household records")
 }
+System_Ext(aoai, "Azure OpenAI", "text-embedding-3-small")
 Rel(person, web, "Reads an event")
 Rel(web, api, "GET /api/events/{id}/recommendations", "JSON/HTTPS")
-Rel(api, db, "Events when they change,\na household for its own answer")
+Rel(api, db, "Nearest vectors,\na household for its own answer")
+Rel(job, db, "Events and vectors")
+Rel(job, aoai, "Event text", "HTTPS, managed identity")
+Rel(api, aoai, "An event with no vector", "HTTPS, managed identity")
 @enduml
