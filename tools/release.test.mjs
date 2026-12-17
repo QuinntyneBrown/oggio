@@ -21,9 +21,11 @@ test('ships commits in order, skips failures and never passes an unfinished comm
 });
 
 const unscored = { status: 200, body: '{"number":null,"sources":0,"factors":[]}' };
+const listed = { status: 200, body: '[{"key":"greater-toronto","name":"Greater Toronto","count":4}]' };
+const none = { status: 200, body: '[]' };
 
 // Records every change, with responses chosen by each test.
-function cloud({ schema = true, health = () => 'Healthy', calendar = () => 200, score = () => unscored, areas = () => ({ status: 200, body: '[]' }), fail } = {}) {
+function cloud({ schema = true, health = () => 'Healthy', score = () => unscored, areas = () => listed, fail } = {}) {
   const state = { traffic: 'old', discovery: 'image-old', actions: [] };
   const act = (name) => {
     state.actions.push(name);
@@ -44,8 +46,9 @@ function cloud({ schema = true, health = () => 'Healthy', calendar = () => 200, 
       const target = url.startsWith('https://new') ? 'new' : state.traffic;
       if (url.endsWith('/api/events/areas')) return areas(target, state);
       if (url.endsWith('/api/scores/' + '0'.repeat(64))) return score(target, state);
-      const body = url.endsWith('/health') ? health(target, state) : '';
-      return { status: url.endsWith('/health') ? (body ? 200 : 500) : calendar(target), body };
+      assert.ok(url.endsWith('/health'), url);
+      const body = health(target, state);
+      return { status: body ? 200 : 500, body };
     },
   };
 }
@@ -58,7 +61,7 @@ test('checks a revision before sending it traffic', async () => {
   assert.deepEqual(azure.state.actions, ['migrate', 'create', 'route new', 'discovery image-new', 'tidy']);
 });
 
-test('missing EventScores access blocks traffic even with healthy calendars and liveness', async () => {
+test('missing EventScores access blocks traffic even with healthy events and liveness', async () => {
   for (const failure of [{ status: 500 }, { status: 200, body: '<html>Oggio</html>' }, { status: 200, body: '{}' }]) {
     const azure = cloud({ score: () => failure });
     await assert.rejects(release(next, azure, quiet), /event score/);
@@ -79,7 +82,8 @@ test('an unhealthy revision leaves or returns both workloads to the previous ima
   for (const options of [
     { health: (target) => target !== 'new' && 'Healthy' },
     { health: (target, state) => state.traffic !== 'new' && 'Healthy' },
-    { calendar: (target) => (target === 'new' ? 503 : 200) },
+    { areas: (target) => (target === 'new' ? none : listed) },
+    { areas: (target, state) => (state.traffic === 'new' ? none : listed) },
     { fail: 'discovery image-new' },
   ]) {
     const azure = cloud(options);
@@ -108,10 +112,12 @@ test('a failed migration changes neither workload', async () => {
   assert.deepEqual(azure.state.actions, ['migrate']);
 });
 
-test('missing calendars on both versions do not block a fix', async () => {
-  const azure = cloud({ calendar: () => 503 });
-  await release(next, azure, quiet);
-  assert.equal(azure.state.traffic, 'new');
+test('a live site with no events, or none it can serve, does not block its fix', async () => {
+  for (const live of [none, { status: 500 }]) {
+    const azure = cloud({ areas: (target) => (target === 'new' ? none : live) });
+    await release(next, azure, quiet);
+    assert.equal(azure.state.traffic, 'new');
+  }
 });
 
 test('a rehearsal moves traffic, fails on purpose and restores both workloads', async () => {
@@ -141,10 +147,11 @@ test('warm Today’s shared listings before changing traffic and verify them aga
   const seen = [];
   const azure = cloud({ areas: (target, state) => {
     seen.push([target, state.traffic]);
-    return { status: 200, body: '[{"key":"greater-toronto","name":"Greater Toronto","count":4}]' };
+    return listed;
   } });
   await release(next, azure, quiet);
-  assert.deepEqual(seen, [['new', 'old'], ['new', 'new']]);
+  // The live site first, to know whether the new one must have events.
+  assert.deepEqual(seen, [['old', 'old'], ['new', 'old'], ['new', 'new']]);
   for (const failure of [{ status: 503 }, { status: 200, body: 'html' }, { status: 200, body: '{}' }]) {
     const broken = cloud({ areas: () => failure });
     await assert.rejects(release(next, broken, quiet), /area list/);

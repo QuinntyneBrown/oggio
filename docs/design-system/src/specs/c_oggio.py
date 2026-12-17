@@ -1203,7 +1203,7 @@ outing_list = {
                  motion="No motion of its own. Cards swap in as the page scrolls; nothing animates.",
                  touch="The listing link is at least 44px tall."),
     "content": ["Price reads \"Free\", \"$12\" or \"Check price\"; an unknown price is never shown as free.",
-                "An unlisted end reads \"· end unlisted\"; a date with no time reads \"Date only · check start time\".",
+                "An unlisted end reads \"· end unlisted\"; a date with no time reads \"Date only · check start time\". A time that may be wrong ends with \"· check start time\" or \"· check opening hours\".",
                 "The count above the list says how many: \"196 outings\". Never \"Show more (188 left)\"."],
     "dos": [
         (OUTINGS, "One list that scrolls to the last match.",

@@ -75,6 +75,21 @@ it('reads midnight with no end as a date with no time', () => {
   ]);
 });
 
+it('keeps what to check before going, and ignores words it does not know', () => {
+  const checks = ['opening hours', 'start time', 'the weather', 7, undefined];
+  const { events } = readAreaEvents({
+    ...file,
+    events: checks.map((check) => ({ ...swim, check })),
+  });
+  expect(events.map((event) => event.check)).toEqual([
+    'opening hours',
+    'start time',
+    undefined,
+    undefined,
+    undefined,
+  ]);
+});
+
 it('leaves out an event it cannot use and keeps the rest', () => {
   for (const broken of [
     { title: ' ' },

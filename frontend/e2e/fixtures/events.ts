@@ -17,6 +17,7 @@ export interface StoredEvent {
   minAge: number;
   maxAge: number;
   checkedAt: string;
+  check?: string;
   times: Time[];
 }
 

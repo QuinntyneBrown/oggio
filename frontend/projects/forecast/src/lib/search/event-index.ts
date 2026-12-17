@@ -9,8 +9,9 @@ export interface SearchEvent extends CalendarEvent {
   /** Travel time from home. Missing when there is no home to measure from. */
   minutes?: number;
   verifiedToday?: boolean;
-  /** When an event found by area was last checked. */
+  /** When an event found by area was last checked, and why its time may be wrong. */
   checkedAt?: string;
+  check?: string;
 }
 
 export interface SearchRequest {
