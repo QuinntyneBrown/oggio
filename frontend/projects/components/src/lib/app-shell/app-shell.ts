@@ -1,5 +1,5 @@
 import { Destination } from '../destination';
-import { Component, input } from '@angular/core';
+import { Component, DOCUMENT, ElementRef, effect, inject, input, viewChild } from '@angular/core';
 import { SkipLink } from '../skip-link/skip-link';
 import { SidebarNavigation } from '../sidebar-navigation/sidebar-navigation';
 import { BottomNavigation } from '../bottom-navigation/bottom-navigation';
@@ -46,4 +46,23 @@ export class AppShell {
   readonly accountHref = input('/account');
   /** The account page is open. It is not a tab, so no tab is current with it. */
   readonly accountCurrent = input(false);
+
+  private readonly header = viewChild<ElementRef<HTMLElement>>('header');
+
+  constructor() {
+    // The header stays pinned. What sticks below it reads its height from --og-header-height.
+    const root = inject(DOCUMENT).documentElement;
+    effect((onCleanup) => {
+      const header = this.header()?.nativeElement;
+      if (!header || typeof ResizeObserver === 'undefined') return;
+      const measure = new ResizeObserver(() =>
+        root.style.setProperty('--og-header-height', `${header.getBoundingClientRect().height}px`),
+      );
+      measure.observe(header);
+      onCleanup(() => {
+        measure.disconnect();
+        root.style.removeProperty('--og-header-height');
+      });
+    });
+  }
 }

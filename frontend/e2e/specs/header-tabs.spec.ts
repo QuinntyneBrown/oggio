@@ -1,6 +1,6 @@
 // Acceptance Test
 // Traces to: L2-075, L2-080, L2-082, L2-083, L2-238
-// Description: Every app page shares one header from 768 px and one bottom bar below, with the household line in the footer.
+// Description: Every app page shares one sticky header from 768 px and one bottom bar below, with the household line in the footer.
 import { signedIn } from '../fixtures/account';
 import { expect, test } from '../fixtures/app';
 
@@ -23,7 +23,7 @@ for (const path of pages) {
     await expect(header.getByRole('navigation', { name: 'Primary' })).toBeVisible();
     await expect(nav.brand).toHaveAccessibleName('Oggio, Today');
     await expect(header).toHaveCSS('border-bottom-width', '1px');
-    await expect(header).toHaveCSS('position', 'static');
+    await expect(header).toHaveCSS('position', 'sticky');
     const current = path === '/account' ? today.accountEntry : nav.root.locator('[aria-current]');
     await expect(current).toHaveAttribute('aria-current', 'page');
     await expect(nav.root.locator('[aria-current]')).toHaveCount(path === '/account' ? 0 : 1);
@@ -35,6 +35,12 @@ for (const path of pages) {
     const footer = page.getByRole('contentinfo');
     await expect(footer).toContainText(footerLine);
     await expect(footer.getByRole('radiogroup', { name: 'Appearance' })).toBeVisible();
+
+    // The header stays at the top while the page scrolls under it.
+    await page.setViewportSize({ width: 1280, height: 400 });
+    await page.mouse.wheel(0, 2000);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    expect((await header.boundingBox())!.y).toBe(0);
 
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(footer).toBeHidden();

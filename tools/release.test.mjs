@@ -23,7 +23,7 @@ test('ships commits in order, skips failures and never passes an unfinished comm
 const unscored = { status: 200, body: '{"number":null,"sources":0,"factors":[]}' };
 
 // Records every change, with responses chosen by each test.
-function cloud({ schema = true, health = () => 'Healthy', calendar = () => 200, score = () => unscored, fail } = {}) {
+function cloud({ schema = true, health = () => 'Healthy', calendar = () => 200, score = () => unscored, areas = () => ({ status: 200, body: '[]' }), fail } = {}) {
   const state = { traffic: 'old', discovery: 'image-old', actions: [] };
   const act = (name) => {
     state.actions.push(name);
@@ -42,6 +42,7 @@ function cloud({ schema = true, health = () => 'Healthy', calendar = () => 200, 
     tidy: async () => act('tidy'),
     get: async (url) => {
       const target = url.startsWith('https://new') ? 'new' : state.traffic;
+      if (url.endsWith('/api/events/areas')) return areas(target, state);
       if (url.endsWith('/api/scores/' + '0'.repeat(64))) return score(target, state);
       const body = url.endsWith('/health') ? health(target, state) : '';
       return { status: url.endsWith('/health') ? (body ? 200 : 500) : calendar(target), body };
@@ -134,4 +135,19 @@ test('a cold API can pass startup immediately without waiting for another readin
     type: 'Startup', httpGet: readiness.httpGet, periodSeconds: 2, failureThreshold: 10,
   }]);
   assert.deepEqual(apiProbes(probes), probes);
+});
+
+test('warm Today’s shared listings before changing traffic and verify them again after the switch', async () => {
+  const seen = [];
+  const azure = cloud({ areas: (target, state) => {
+    seen.push([target, state.traffic]);
+    return { status: 200, body: '[{"key":"greater-toronto","name":"Greater Toronto","count":4}]' };
+  } });
+  await release(next, azure, quiet);
+  assert.deepEqual(seen, [['new', 'old'], ['new', 'new']]);
+  for (const failure of [{ status: 503 }, { status: 200, body: 'html' }, { status: 200, body: '{}' }]) {
+    const broken = cloud({ areas: () => failure });
+    await assert.rejects(release(next, broken, quiet), /area list/);
+    assert.ok(!broken.state.actions.includes('route new'));
+  }
 });

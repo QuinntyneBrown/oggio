@@ -22,6 +22,7 @@
   og-header.setup {
     position: absolute;
     z-index: 1;
+    background: none;
     top: var(--space-10);
     right: calc(100% - min(38%, var(--layout-onboard-aside-max)) + var(--space-4));
   }

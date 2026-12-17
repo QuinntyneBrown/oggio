@@ -95,7 +95,7 @@ og-week-glance {
   og-week-glance {
     grid-column: span 4;
     position: sticky;
-    top: var(--space-8);
+    top: calc(var(--og-header-height, 0px) + var(--space-8));
   }
 }
 

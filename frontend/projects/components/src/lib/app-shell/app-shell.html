@@ -3,7 +3,7 @@
 }
 <div [class.app]="enabled()">
   @if (enabled()) {
-    <header class="page-header">
+    <header #header class="page-header">
       <div class="top-inner">
         <a class="home" [ogDestination]="home()">
           <og-brand-mark [wordmark]="true" size="lg" label="Oggio, Today" />

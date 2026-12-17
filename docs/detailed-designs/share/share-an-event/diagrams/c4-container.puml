@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Share an event
+Person(family, "Family member")
+Person(friend, "Recipient")
+System_Boundary(og, "Oggio") {
+  Container(web, "Family web app", "Angular", "Share buttons, Share page, stop page")
+  Container(api, "Oggio API", "ASP.NET Core", "Contacts, sharing and stop endpoints")
+  Container(job, "Share job", "Hosted service", "Claims queued emails, sends and erases them")
+  ContainerDb(db, "Oggio database", "SQL", "ShareContacts, Shares, ShareStops, events")
+}
+System_Ext(mail, "Mail provider")
+Rel(family, web, "Picks people, adds a note", "HTTPS")
+Rel(web, api, "Contacts and shares", "HTTPS")
+Rel(api, db, "Reads events, writes contacts and queue", "EF Core")
+Rel(job, db, "Claims, then clears personal data", "EF Core")
+Rel(job, mail, "One email per person", "SMTP")
+Rel(mail, friend, "Delivers")
+Rel(friend, web, "Opens a stop link", "HTTPS")
+@enduml

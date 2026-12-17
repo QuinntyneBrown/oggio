@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 255 of 283 requirements implemented (90%).** The [L2 register](specs/L2.md) lists **0 gaps** and **19 partial requirements**. The planned requirements cover [finding events](#find-events) and [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 255 of 291 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **19 partial requirements**. The planned requirements cover [finding events](#find-events), [sharing](#share-an-event) and [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -23,12 +23,14 @@
 | [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 2/12 | 3 | 0 | 0 |
 | [Canadian films](#canadian-films) | `L2-277–L2-280` | 4/4 | 0 | 0 | 0 |
 | [Find events](#find-events) | `L2-281–L2-284` | 1/4 | 1 | 0 | 0 |
+| [Share an event](#share-an-event) | `L2-285–L2-292` | 0/8 | 0 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
 ### What still needs to change
 
 - **Explore.** Search [every stored event](#find-events) in an area with one button.
+- **Share.** Email [an event](#share-an-event) to family and friends.
 - **Today.** Extend [Today’s responsive navigation](#swipeable-picks-top-navigation-and-todays-plans) to the other family pages. Add one-off plans, then account for their time when choosing picks and filling [carousels](#today-carousels).
 - **Scores and personalisation.** The [Oggio score](#oggio-score) now shows on family screens and has admin review tools. Families can save picks and record sitter dates. The [personal rows](#saved-event-sitter-and-weekend-carousels) still need to use those records. The weekend row can work independently.
 - **Accounts.** [Optional Google sign-in](#family-accounts-with-google) opens [My Account](#my-account-and-the-avatar). Add [messages](#email-and-notifications), [devices](#devices-and-remote-sign-out) and [data controls](#data-export-and-account-deletion).
@@ -63,6 +65,22 @@ The [discovery checks](test-plans/discovery.md) use simulated models. Search qua
 |---|---|---|---:|
 | [Find events in an area](mocks/pages/explore/results.html) | Open `/explore`, choose an area and press **Find events**. Everything coming up there shows on the same page, however far ahead. | `L2-281`, `L2-282`, `L2-284` | 33% |
 | [Search the events](mocks/pages/explore/filters.html) | Search by words or a date. Filter by day, time, activity or price and change the order. Each card says when the event was last checked. | `L2-283` | 0% |
+
+## Share an event
+
+**0 of 8 implemented (0%).** A signed-in family can email an event to people at home and to anyone else it adds. Each person gets their own email and needs no account. [Detailed design](detailed-designs/share/share-an-event/README.md) · [#532](https://github.com/QuinntyneBrown/oggio/issues/532)
+
+| Journey | What you will be able to do | Requirements | Completion |
+|---|---|---|---:|
+| [Start from an event](mocks/pages/today/default.html) | Press **Share** on Today, a film, a carousel card, Ahead or Explore. If you are signed out, sign in and come back to the same event. | `L2-285` | 0% |
+| [Share with your family](mocks/pages/share/default.html) | Add an email for anyone at home, if you like. It is saved for next time. Tick who should get this one. | `L2-286` | 0% |
+| [Share with other people](mocks/pages/share/adding.html) | Add a grandparent or friend. Save them for next time or use the address once. | `L2-287` | 0% |
+| [Send it](mocks/pages/share/sent.html) | Add a note and press **Share with 2 people**. Read who it went to. If it fails, your choices are still there. | `L2-288`, `L2-292` | 0% |
+| [Get the email](mocks/notifications/share-email/default.html) | See who sent it, their note, and when and where the event is. Open its listing, or oggio.ca. An event [without a listing](mocks/notifications/share-email/no-link.html) links only to oggio.ca. | `L2-289` | 0% |
+| [Stop the emails](mocks/pages/unsubscribe/share.html) | Stop emails from one family or from everyone on Oggio, without an account. | `L2-290` | 0% |
+| [Trust it with addresses](detailed-designs/share/share-an-event/README.md#stopping) | Contacts stay private to the account, come with **Download my data** and go when the account is deleted. Limits stop floods of email. | `L2-291` | 0% |
+
+Sharing stays hidden until the owner chooses a mail provider and sets Oggio’s mailing address.
 
 ## Oggio Admin
 

@@ -4,6 +4,7 @@ Magic Patterns has no Explore screen, so these pages are derived. They reuse Wel
 outing list. One area list and one button stand between a visitor and the results.
 """
 import score as S
+import share
 
 AREAS = ["Greater Toronto", "Hamilton & Burlington", "Ottawa & Gatineau", "Montréal & Laval", "Vancouver & Lower Mainland",
          "Calgary", "Fredericton", "Halifax & Dartmouth", "Kingston", "Kitchener, Waterloo & Guelph", "London & Middlesex",
@@ -88,7 +89,7 @@ def register(g):
             <p class="meta"><span>{icon("clock")}{when}</span></p>
             <p class="meta"><span>{icon("map-pin")}{where}</span></p>
             <p class="text-caption">{ages}</p>
-            <div class="event__foot"><p class="text-caption">Last checked {checked}</p>{listing(title, primary=False)}</div>
+            <div class="event__foot"><p class="text-caption">Last checked {checked}</p><span class="cluster">{share.button(g, title, small=True)}{listing(title, primary=False)}</span></div>
             {LICENCE}
           </article></li>'''
 
