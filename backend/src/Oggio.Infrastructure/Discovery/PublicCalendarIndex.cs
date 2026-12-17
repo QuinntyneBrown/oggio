@@ -116,7 +116,8 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
                 var changedAt = now;
                 calendar = new(listings, pending)
                 {
-                    Upcoming = different ? new(() => Upcoming(registry, feeds, changedAt)) : calendar.Upcoming
+                    Upcoming = different ? new(() => Upcoming(registry, feeds, changedAt)) : calendar.Upcoming,
+                    Ended = different ? new(() => Verification.Ended(feeds, changedAt)) : calendar.Ended
                 };
                 nextExpiry = feeds.Select(s => s.AsOf())
                     .Concat(feeds.Where(s => s.Details != null).SelectMany(s => s.Details!.Attempts.Values))

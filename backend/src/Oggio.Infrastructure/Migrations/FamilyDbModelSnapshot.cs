@@ -276,6 +276,34 @@ namespace Oggio.Infrastructure.Migrations
                     b.ToTable("EmailSends");
                 });
 
+            modelBuilder.Entity("Oggio.Infrastructure.EventDetailRow", b =>
+                {
+                    b.Property<string>("EventId")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Key")
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ChangedBy")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("ChangedTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("EventId", "Key");
+
+                    b.ToTable("EventDetails");
+                });
+
             modelBuilder.Entity("Oggio.Infrastructure.ExportRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -466,6 +494,26 @@ namespace Oggio.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("ImportRuns");
+                });
+
+            modelBuilder.Entity("Oggio.Infrastructure.KeptEventRow", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("EndedTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EndedTicks");
+
+                    b.ToTable("KeptEvents");
                 });
 
             modelBuilder.Entity("Oggio.Infrastructure.MailSlotRow", b =>
