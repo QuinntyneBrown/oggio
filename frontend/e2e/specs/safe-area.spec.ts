@@ -78,8 +78,14 @@ for (const inset of [0, 34]) {
 async function expectClear(screen: AppScreen, inset: number) {
   // Hold the message open: it waits while the pointer is over it.
   await screen.message.hover();
+  // It slides up into place.
+  await expect
+    .poll(async () => {
+      const box = (await screen.message.boundingBox())!;
+      return Math.round(height - (box.y + box.height));
+    })
+    .toBe(96 + inset);
   const message = (await screen.message.boundingBox())!;
-  expect(height - (message.y + message.height)).toBeCloseTo(96 + inset, 0);
   const clearance = await screen.page.evaluate(() =>
     parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom),
   );

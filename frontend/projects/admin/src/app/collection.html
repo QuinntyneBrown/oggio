@@ -27,6 +27,9 @@
             ><og-icon name="eye" />View page</og-link
           >
         }
+        @if (row.goesLiveAt) {
+          <og-menu label="More actions" [compact]="true" [items]="more" (chosen)="unschedule()" />
+        }
       </div>
     }
   </div>
@@ -206,8 +209,11 @@
     [events]="draft.events.length"
     [subscribers]="item()?.subscribers ?? null"
     [published]="item()?.status === 'published'"
+    [goesLiveAt]="item()?.goesLiveAt ?? null"
+    [problem]="timeProblem()"
+    (changed)="timeProblem.set('')"
     [busy]="task.busy()"
-    (confirmed)="publish()"
+    (confirmed)="publish($event)"
   />
 }
 <og-dialog

@@ -72,6 +72,8 @@ if (!builder.Environment.IsEnvironment("Testing"))
     builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Push.PushJob>());
     builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Email.ExportJob>());
     builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Share.ShareJob>());
+    if (builder.Configuration.GetValue<bool>("Collections:Enabled"))
+        builder.Services.AddHostedService(services => services.GetRequiredService<CollectionSchedule>());
 }
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
