@@ -204,6 +204,34 @@ everything** deletes your family's addresses and keeps the other people you
 saved. Deleting your account deletes them all, with anything still waiting to
 be sent. **Download my data** includes everyone you saved.
 
+### Collection email updates
+
+Anyone can sign up to hear when a collection gets new events. It needs no
+account and no household. This applies only where the operator has set up
+delivery: elsewhere no page offers a signup.
+
+| Where | Data and purpose |
+| --- | --- |
+| Server database, collection signups | Your email address, the collection, when you signed up and on which page, when the last confirmation email went, when you confirmed and when your last update went. |
+| Server database, collection emails | That a confirmation or an update was due to your address, on which day and whether it went. It holds none of the words. |
+
+Nothing but a confirmation email is sent until you confirm. An address that
+is not confirmed is deleted after 7 days. A confirmed one is kept, with the
+time and page of your confirmation as your consent, until you stop the emails
+or the Oggio team deletes the collection. No name, account, household, IP
+address or browser detail is kept with it. It is not part of an account's
+download, and deleting an account does not remove it.
+
+The mail provider receives your address and the text of each email, only to
+deliver it. Emails carry no tracking. Your address is never written to logs
+or sent to a language model.
+
+Every update has two links that work without signing in. **Unsubscribe from**
+the collection deletes your address for it at once. **Stop all Oggio emails**
+deletes it for every collection and keeps only a keyed hash of the address, so
+that Oggio does not write to you again. Encrypted backups keep a copy of a
+deleted address for up to 35 days and are used only to restore the service.
+
 ### Delete your account
 
 In **My Account → Your data**, choose **Delete account** and confirm. This
