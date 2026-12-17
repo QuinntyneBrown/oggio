@@ -465,5 +465,5 @@ The [form layout](design-system/components/form-layout.html), [slider](design-sy
 | Journey | Expected result | Requirements | Implemented |
 |---|---|---|---:|
 | [Connect a source](mocks/pages/admin-film-feed/no-key.html) | The owner connects TMDB from Sources or Add source, reviews the next 30 days, chooses a certificate and saves the release window. | `L2-277`, `L2-280` | 100% |
-| [Find a film](mocks/pages/today/films.html) | Luca chooses Films. A PG opening appears even without a nearby listing. A 14A film stays hidden while either child is under 14. | `L2-278` | 100% |
+| [Find a film](mocks/pages/today/films.html) | Luca chooses Films. Before TMDB connects, Oggio selections link to Alberta ratings. A PG opening appears even without a nearby listing. A 14A film stays hidden while either child is under 14. | `L2-278` | 100% |
 | [Choose a cinema](mocks/pages/film/default.html) | The family reads the running time and rating, then checks a cinema or follows an optional external search. Returning to Today leaves plans unchanged. | `L2-279` | 100% |

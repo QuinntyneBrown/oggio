@@ -16,8 +16,13 @@ public sealed class GetTodayHandler(IHouseholds homes, IListings listings, ITrav
         OutingDay Build(Household household) => Schedule.Build(household, events, travel, now, 1, catalog,
             awaitingCalendars: listings.AwaitingCalendars, merged: listings.IsMerged, mixed: mixed)[0];
         var today = Build(family);
-        if (FilmCatalogue.Interested(family) && await listings.Films(token) is { } catalogue)
-            today = today with { Films = catalogue.For(family, today.Date, now), FilmSearch = catalogue.Settings.Search };
+        if (FilmCatalogue.Interested(family))
+        {
+            // A connected feed owns publication even when paused, empty or stale.
+            var catalogue = await listings.Films(token);
+            var films = catalogue?.For(family, today.Date, now) ?? ReviewedFilms.For(family, today.Date);
+            today = today with { Films = films, FilmSearch = catalogue?.Settings.Search ?? (films.Length > 0) };
+        }
         // Only blame a full schedule when a recommendation would otherwise have survived.
         if (today.Picks.Length != 0 || today.CheckedCount == 0 || family.TodayPlansOn(today.Date).Length == 0) return today;
         return today with { PlansFilledDay = Build(family with { TodayPlans = [] }).Picks.Length != 0 };

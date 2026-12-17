@@ -26,7 +26,13 @@
       <og-link variant="primary" [external]="true" [href]="search()">Find showtimes</og-link>
     }
     <p>Check times and prices with the cinema.</p>
-    <og-film-credits />
+    @if (film.ratingSource) {
+      <og-link [external]="true" [href]="film.ratingSource"
+        >Alberta film rating and advisories</og-link
+      >
+    } @else {
+      <og-film-credits />
+    }
   } @else if (day.isLoading()) {
     <p role="status">Checking today’s films…</p>
   } @else {

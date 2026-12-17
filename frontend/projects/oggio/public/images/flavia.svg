@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="360" viewBox="0 0 240 360">
+  <rect width="240" height="360" fill="#173c39"/>
+  <path d="M0 0h240v125Q120 210 0 125Z" fill="#f2cd71"/>
+  <g text-anchor="middle" fill="#173c39" font-weight="bold">
+    <text x="120" y="70" font-family="Georgia,serif" font-size="59">Flavia</text>
+    <text x="120" y="101" font-family="sans-serif" font-size="18" letter-spacing="2">GIRL DETECTIVE</text>
+  </g>
+  <path d="M4 351Q15 192 145 193Q140 316 4 351M246 349Q229 237 166 254Q156 321 246 349" fill="#397566"/>
+  <path d="m129 245 76 76" stroke="#ee7652" stroke-linecap="round" stroke-width="24"/>
+  <circle cx="104" cy="220" r="66" fill="#fae8b8" stroke="#ee7652" stroke-width="12"/>
+  <path d="M87 179h34m-28 0v31l-23 38q-4 9 8 9h52q12 0 8-9l-23-38v-31" fill="none" stroke="#173c39" stroke-width="7"/>
+  <path d="M92 227h24l13 23H79Z" fill="#ee7652"/>
+  <circle cx="102" cy="212" r="4" fill="#ee7652"/>
+</svg>

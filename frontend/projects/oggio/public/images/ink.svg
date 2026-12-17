@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="360" viewBox="0 0 240 360">
+  <defs><pattern id="print" width="66" height="8" patternUnits="userSpaceOnUse"><path d="M0 3h60" stroke="#534d43" stroke-width="4"/></pattern></defs>
+  <rect width="240" height="360" fill="#e9dfc7"/>
+  <g transform="rotate(-12 120 180)">
+    <rect x="-45" y="12" width="330" height="336" fill="url(#print)"/>
+    <path d="M-30 94H270V266H-30Z" fill="#b62a1b"/>
+    <path d="M-30 102H270M-30 258H270" stroke="#e9dfc7" stroke-width="3"/>
+    <text x="120" y="224" text-anchor="middle" font-family="Georgia,serif" font-size="120" letter-spacing="-7" font-weight="bold" fill="#fff7dc">Ink</text>
+  </g>
+</svg>

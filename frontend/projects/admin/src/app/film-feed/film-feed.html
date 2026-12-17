@@ -125,7 +125,9 @@
     <aside aria-label="Film preview">
       <h2>Next 30 days</h2>
       @if (!data.suffix) {
-        <p>Connect TMDB to preview films.</p>
+        <p>
+          Connect TMDB to preview films. Connecting replaces Oggio’s reviewed releases on Today.
+        </p>
       } @else {
         <p aria-live="polite">
           {{ preview().length }} of {{ data.films.length }}

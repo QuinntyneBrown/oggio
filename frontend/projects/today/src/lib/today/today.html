@@ -48,7 +48,11 @@
             <og-film-summary [film]="film" /><og-icon name="chevron-right" />
           </a>
         }
-        <og-film-credits />
+        @if (result.films?.[0]?.ratingSource) {
+          <p>Selected by Oggio · Ratings from Alberta. Check local listings before you go.</p>
+        } @else {
+          <og-film-credits />
+        }
       </section>
     }
     @if (result.picks.length) {

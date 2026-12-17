@@ -52,3 +52,34 @@ for (const search of [true, false]) {
     },
   );
 }
+
+test('reviewed releases use local artwork and link to the provincial rating', async ({
+  page,
+  today,
+}) => {
+  const film = {
+    id: -33906,
+    title: 'Flavia Girl Detective',
+    release: '2026-12-04',
+    certificate: 'PG',
+    runtime: 96,
+    ratingSource: 'https://www.alberta.ca/search-movie-ratings.aspx?fid=33906',
+    poster: '/images/flavia.svg',
+  };
+  await page.route('**/api/today', (route) =>
+    route.fulfill({ json: { ...day, picks: [], films: [film], filmSearch: true } }),
+  );
+  await today.open();
+  const row = page.getByRole('link', { name: /Flavia/ });
+  await expect(row.locator('img')).toHaveJSProperty('naturalWidth', 240);
+  await expect(page.getByText(/Ratings from Alberta/)).toBeVisible();
+  await expect(page.getByAltText('TMDB')).toHaveCount(0);
+  await row.press('Enter');
+  await expect(page.getByRole('heading', { name: film.title })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Alberta film rating/ })).toHaveAttribute(
+    'href',
+    film.ratingSource,
+  );
+  await expect(page.getByAltText('TMDB')).toHaveCount(0);
+  expect(await today.accessibilityIssues()).toEqual([]);
+});
