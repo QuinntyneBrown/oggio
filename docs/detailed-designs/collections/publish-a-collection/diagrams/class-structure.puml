@@ -36,8 +36,8 @@ class CollectionFieldException {
 class AdminCollections {
   +Save(id, details): CollectionDetail
   +Unschedule(id, version): CollectionDetail
-  +Unpublish(id, admin): CollectionDetail
-  +Delete(id, admin): void
+  +Unpublish(id, version): CollectionDetail
+  +Delete(id, version): void
   +PublishDue(): int
 }
 class CollectionSchedule {
@@ -46,8 +46,8 @@ class CollectionSchedule {
 class AdminCollectionsController {
   +Publish(id, request): IActionResult
   +Unschedule(id, opened): IActionResult
-  +Unpublish(id): IActionResult
-  +Delete(id): IActionResult
+  +Unpublish(id, opened): IActionResult
+  +Delete(id, version): IActionResult
 }
 AdminCollectionsController ..> PublishRequest
 CollectionDetails <|-- PublishRequest

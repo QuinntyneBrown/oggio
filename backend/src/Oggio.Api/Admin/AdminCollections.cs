@@ -174,12 +174,8 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
         var time = publish?.GoesLiveAt is { } local ? Time(local) : (DateTimeOffset?)null;
         for (var attempt = 0; ; attempt++)
         {
-            var row = await Load(token) ?? throw new KeyNotFoundException();
-            var book = Book(row);
-            var index = book.Collections.FindIndex(item => item.Id == id);
-            if (index < 0) throw new KeyNotFoundException();
+            var (row, book, index) = await Opened(id, typed.Version, token);
             var item = book.Collections[index];
-            if (item.Version != typed.Version) throw new StaleCollectionException(item.History[^1]);
             var before = Words(item.Draft);
             var others = Others(item, book).ToArray();
             var showing = await pages.Showing([.. typed.EventIds!, .. item.Draft.Events.EventIds, .. Featured(typed.Sections ?? []), .. others.SelectMany(Shown)],
@@ -244,25 +240,63 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
         TimeZoneInfo.ConvertTime(time, Toronto).ToString("ddd d MMM, HH:mm", CultureInfo.InvariantCulture);
 
     /// <summary>Returns a scheduled collection to a draft, or its changes to waiting (L2-330 criterion 7).</summary>
-    internal async Task<CollectionDetail> Unschedule(Guid id, int version, CancellationToken token)
+    internal Task<CollectionDetail> Unschedule(Guid id, int version, CancellationToken token) =>
+        Change(id, version, "cancelled the schedule", item => item.GoesLiveAt == null ? null : item with { GoesLiveAt = null }, token);
+
+    /// <summary>Takes a page down. It stays a draft at the same address, with anything that waited (L2-330 criterion 9).</summary>
+    internal Task<CollectionDetail> Unpublish(Guid id, int version, CancellationToken token) =>
+        Change(id, version, "unpublished it", item => item.Live == null ? null : item with { Live = null, PublishedAt = null, GoesLiveAt = null }, token);
+
+    // A change to one collection besides its draft. None when there is nothing left to do.
+    private async Task<CollectionDetail> Change(Guid id, int version, string summary, Func<StoredCollection, StoredCollection?> change,
+        CancellationToken token)
     {
         for (var attempt = 0; ; attempt++)
         {
-            var row = await Load(token) ?? throw new KeyNotFoundException();
-            var book = Book(row);
-            var index = book.Collections.FindIndex(item => item.Id == id);
-            if (index < 0) throw new KeyNotFoundException();
+            var (row, book, index) = await Opened(id, version, token);
             var item = book.Collections[index];
-            if (item.Version != version) throw new StaleCollectionException(item.History[^1]);
-            if (item.GoesLiveAt == null) return await Detail(item, book, token);
-            book.Collections[index] = item = item with
+            if (change(item) is not { } next) return await Detail(item, book, token);
+            book.Collections[index] = item = next with
             {
                 Version = item.Version + 1,
-                GoesLiveAt = null,
-                History = [.. item.History, new("cancelled the schedule", directory.Me.Name, clock.GetUtcNow())]
+                History = [.. item.History, new(summary, directory.Me.Name, clock.GetUtcNow())]
             };
             if (await Store(row, book, attempt, token)) return await Detail(item, book, token);
         }
+    }
+
+    /// <summary>
+    /// Removes a collection and the pictures uploaded for it. An address families may have is never used again, and one
+    /// that was never published is let go (L2-330 criterion 10).
+    /// </summary>
+    internal async Task Delete(Guid id, int version, CancellationToken token)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            var (row, book, index) = await Opened(id, version, token);
+            var item = book.Collections[index];
+            book.Collections.RemoveAt(index);
+            foreach (var slug in book.Slugs.Where(known => known.Value == id).Select(known => known.Key).ToArray())
+                if (slug == item.UnpublishedSlug) book.Slugs.Remove(slug);
+                else book.Slugs[slug] = null;
+            // Any other hero is the cover of an event.
+            string[] gone = [.. new[] { item.Draft.Hero?.PhotoId, item.Live?.Hero?.PhotoId }.OfType<string>().Distinct()
+                .Where(photo => !book.Uses(photo) && book.Uploads.Remove(photo))];
+            var photos = gone.Select(photo => new AdminPhoto { Id = Guid.Parse(photo), Bytes = [], ContentType = "" }).ToArray();
+            db.AdminPhotos.RemoveRange(photos);
+            if (await Store(row, book, attempt, token)) return;
+            foreach (var photo in photos) db.Entry(photo).State = EntityState.Detached;
+        }
+    }
+
+    private async Task<(AdminDocument Row, CollectionBook Book, int Index)> Opened(Guid id, int version, CancellationToken token)
+    {
+        var row = await Load(token) ?? throw new KeyNotFoundException();
+        var book = Book(row);
+        var index = book.Collections.FindIndex(item => item.Id == id);
+        if (index < 0) throw new KeyNotFoundException();
+        if (book.Collections[index].Version != version) throw new StaleCollectionException(book.Collections[index].History[^1]);
+        return (row, book, index);
     }
 
     /// <summary>Publishes every collection whose time has come, and says how many (L2-330 criterion 7).</summary>

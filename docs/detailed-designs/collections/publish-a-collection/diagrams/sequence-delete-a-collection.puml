@@ -8,7 +8,7 @@ skinparam roundcorner 12
 skinparam maxMessageSize 240
 actor "Oggio team member" as a
 box "Frontend — Oggio Admin" #E0F2FE
-  participant "DeleteCollectionDialog" as d
+  participant "CollectionRetire" as d
   participant "CollectionsApi" as c
 end box
 box "Backend — Oggio API" #D1FADF
@@ -21,13 +21,13 @@ end box
 a -> d : More actions, Delete collection
 d --> a : "Delete {name}?" with what goes for good (L2-330 criterion 10)
 a -> d : Delete collection
-d -> c : delete(id)
-c -> ctl : DELETE api/admin/collections/{id}
-ctl -> st : Delete(id, admin)
+d -> c : remove(id, version)
+c -> ctl : DELETE api/admin/collections/{id}?version={version}
+ctl -> st : Delete(id, version)
 st -> db : Begin a transaction
-st -> db : Remove the collection, keep its slugs with no owner (L2-326 criterion 6)
-st -> db : Delete CollectionSubscriptions, waiting CollectionSends and CollectionMembers (L2-340 criterion 3)
-st -> db : Delete the hero photo unless another collection uses it
+st -> db : Remove the collection, keep the slugs families had with no owner (L2-326 criterion 6)
+st -> db : Once they exist, delete CollectionSubscriptions, waiting CollectionSends and CollectionMembers (L2-340 criterion 3)
+st -> db : Delete a hero uploaded for it unless another collection uses it
 st -> db : Commit
 alt saved
   ctl --> c : 204
