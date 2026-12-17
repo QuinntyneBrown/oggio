@@ -1,0 +1,117 @@
+<a class="text-action" routerLink="/jobs">← Sources</a>
+<div class="page-heading">
+  <div>
+    <h1 ogPageHeading>Import events</h1>
+    <p>
+      Upload a JSON file, check every row in a preview, then import. Rows with problems are listed
+      so you can fix and re-upload just those.
+    </p>
+  </div>
+</div>
+<og-load-state
+  label="import options"
+  [loading]="options.isLoading()"
+  [error]="options.error()"
+  (retry)="options.reload()"
+>
+  @if (options.hasValue()) {
+    <div class="grid">
+      <section class="stack">
+        <div class="actions">
+          <og-button variant="ghost" size="sm" (activated)="format.set(true)">Format</og-button>
+          <a class="text-action" [href]="template" download="oggio-events-template.json"
+            >Download template</a
+          >
+        </div>
+        <fieldset>
+          <legend>Imported events</legend>
+          <label>
+            <input
+              type="radio"
+              name="destination"
+              [checked]="destination() === 'drafts'"
+              (change)="destination.set('drafts')"
+            />
+            <span
+              ><strong>Arrive as drafts</strong
+              ><span class="small muted">Check them in Events before families see them.</span></span
+            >
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="destination"
+              [disabled]="!options.value().live"
+              [checked]="destination() === 'live'"
+              (change)="destination.set('live')"
+            />
+            <span
+              ><strong>Go live straight away</strong
+              ><span class="small muted">{{
+                options.value().live
+                  ? 'For files from trusted organisers.'
+                  : 'Only owners can publish live events.'
+              }}</span></span
+            >
+          </label>
+        </fieldset>
+      </section>
+      <aside aria-labelledby="checks">
+        <h2 id="checks">What we check</h2>
+        <ul>
+          <li>
+            <og-icon name="check" /><span
+              ><strong>A .json file</strong
+              ><span class="small muted"
+                >An array of events, or {{ '{ "events": […] }' }}</span
+              ></span
+            >
+          </li>
+          <li>
+            <og-icon name="check" /><span
+              ><strong>10 MB at most</strong
+              ><span class="small muted">and up to 5,000 events</span></span
+            >
+          </li>
+          <li>
+            <og-icon name="check" /><span
+              ><strong>Every row checked</strong
+              ><span class="small muted"
+                >Required fields, dates, ages, price, category, HTTPS links</span
+              ></span
+            >
+          </li>
+          <li>
+            <og-icon name="check" /><span
+              ><strong>Duplicates caught</strong
+              ><span class="small muted"
+                >Same title and start in the file. A matching externalId updates an event.</span
+              ></span
+            >
+          </li>
+        </ul>
+        <p class="small muted">Nothing is imported until you’ve seen the preview.</p>
+      </aside>
+    </div>
+    <og-dialog heading="File format" [(open)]="format" size="lg">
+      <p>
+        Use a JSON array or an object with an <code>events</code> array. Unknown fields are ignored.
+      </p>
+      <ul class="fields">
+        @for (field of options.value().fields; track field.name) {
+          <li>
+            <code>{{ field.name }}</code> · {{ field.type }} ·
+            {{ field.required ? 'required' : 'optional' }}
+            <p class="small muted">{{ field.note }}</p>
+          </li>
+        }
+      </ul>
+      <h3>Example</h3>
+      <pre>{{ options.value().example }}</pre>
+      <a actions class="text-action" [href]="template" download="oggio-events-template.json"
+        >Download template</a
+      >
+      <og-button actions (activated)="format.set(false)">Done</og-button>
+    </og-dialog>
+  }
+</og-load-state>

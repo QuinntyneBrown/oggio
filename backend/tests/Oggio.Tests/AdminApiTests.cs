@@ -21,7 +21,7 @@ namespace Oggio.Tests;
 
 public class AdminApiTests
 {
-    private const string Owner = "owner@example.org";
+    internal const string Owner = "owner@example.org";
     private const string Editor = "editor@example.org";
     private const string Admin = "https://admin.oggio.ca";
     private const string Public = "https://oggio.ca/api/home-pick";

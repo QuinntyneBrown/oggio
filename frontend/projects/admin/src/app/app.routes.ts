@@ -35,6 +35,11 @@ export const routes: Routes = [
             loadComponent: () => import('./jobs').then((m) => m.Jobs),
           },
           {
+            path: 'import',
+            title: 'Import events · Oggio Admin',
+            loadComponent: () => import('./import-events').then((m) => m.ImportEvents),
+          },
+          {
             path: 'runs/:id',
             title: 'Run · Oggio Admin',
             loadComponent: () => import('./jobs').then((m) => m.Jobs),

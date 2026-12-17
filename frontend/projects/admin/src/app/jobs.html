@@ -137,6 +137,7 @@
         <og-button variant="secondary" (activated)="refresh()"
           ><og-icon name="refresh" />Refresh</og-button
         >
+        <og-link href="/jobs/import" variant="secondary">Import events</og-link>
         @if (owner) {
           <og-button variant="secondary" (activated)="review(null)">▷ Run all</og-button>
           <og-link href="/jobs/new" variant="primary"><og-icon name="plus" />Add source</og-link>

@@ -522,6 +522,20 @@ export class AdminServer {
     if (method !== 'GET' && request.headers()['x-oggio-admin'] !== '1')
       return this.unexpected(route);
     if (resource === 'carousels') return this.carousels(route, id, action, imageId);
+    if (resource === 'jobs' && id === 'imports' && method === 'GET') {
+      const example = '[{ "title": "Rock pool rummage" }]';
+      if (action === 'template')
+        return route.fulfill({
+          body: example,
+          contentType: 'application/json',
+          headers: { 'Content-Disposition': 'attachment; filename=oggio-events-template.json' },
+        });
+      return json({
+        live: this.session.me.role === 'Owner',
+        fields: [{ name: 'title', type: 'String', required: true, note: 'Up to 120 characters.' }],
+        example,
+      });
+    }
     if (resource === 'jobs' && method === 'GET' && !id)
       return json({
         now: '2026-06-13T08:00:00Z',
