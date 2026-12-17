@@ -252,7 +252,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const save = process.argv.indexOf('--save');
   if (save > 0) writeFileSync(process.argv[save + 1], JSON.stringify(results));
   const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
-  const environment = at > 0 ? undefined : `isolated host, published Release build, ASP.NET Core server durations, ${sql ? "SQL Server 2022" : "SQLite file"}, ${platform()} ${arch()}, ${cpus()[0]?.model.trim()}, revision ${revision}`;
+  const environment = at > 0 ? undefined : `isolated host, published Release build, ASP.NET Core server durations, ${sql ? "SQL Server 2025" : "SQLite file"}, ${platform()} ${arch()}, ${cpus()[0]?.model.trim()}, revision ${revision}`;
   const result = evaluate(results);
   console.log(summary(result, environment));
   if (result.failures.length) {

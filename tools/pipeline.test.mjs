@@ -65,6 +65,11 @@ test('household journeys exercise the real API locally and in browser CI', () =>
   assert.match(workflow('verify'), /\.\/ci e2e -c e2e\/live\.config\.ts/);
 });
 
+test('every pull request checks the design index against the requirements, designs and mocks', () => {
+  const trace = read('tools/ci.mjs').split('async trace(log) {')[1].split('\n  },')[0];
+  for (const tool of ['trace', 'tracker', 'designs-check']) assert.ok(trace.includes(`tools/${tool}.mjs`), tool);
+});
+
 test('any failing check fails the run through the single required check', () => {
   const ci = workflow('ci');
   assert.match(ci, /needs: \[verify, main\]\n {4}if: always\(\)/);

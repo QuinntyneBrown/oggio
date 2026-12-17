@@ -6,7 +6,7 @@ The 95th percentile describes the server duration reached by 95 percent of a wor
 
 ## Description
 
-A GitHub-hosted Linux runner starts SQL Server 2022 on loopback with a fresh password. [The seeder](../../../../tools/latency-seed.cs) migrates a new database and writes 50 synthetic sources of 500 listings. The published Release API uses this database and the matching source registry. No deployed URL, existing database, real family or production secret is an input. The SQLite run stays available for local checks.
+A GitHub-hosted Linux runner starts SQL Server 2025 on loopback with a fresh password. [The seeder](../../../../tools/latency-seed.cs) migrates a new database and writes 50 synthetic sources of 500 listings. The published Release API uses this database and the matching source registry. No deployed URL, existing database, real family or production secret is an input. The SQLite run stays available for local checks.
 
 [The driver](../../../../tools/latency.mjs) creates ten households and a weekly plan for each through HTTP. It sends two warm-ups and twenty measured requests per household per operation, serially, with production rate limits. ASP.NET Core reports the elapsed milliseconds of each completed request through its JSON console provider. Only the benchmark process enables these events. The driver keeps durations from successful matching requests, discards warm-ups and excludes verification reads. Missing measurements, unexpected replies or failed persistence checks invalidate the run. The 190th sorted value of each distribution decides its own budget. Record the revision, host, counts and p95 in the [discovery plan](../../../test-plans/discovery.md#api-latency-on-an-isolated-host).
 
