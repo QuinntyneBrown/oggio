@@ -1,11 +1,13 @@
+import { EventFilters } from './event-filters';
 import { EventResult } from './event-result';
 import { AskEvents } from './ask-events';
-import { SavedSearches } from './saved-searches';
+import { SavedQueries } from './saved-queries';
 import { EventSearch } from './event-search';
 import {
   afterRenderEffect,
   Component,
   computed,
+  effect,
   type ElementRef,
   inject,
   input,
@@ -18,19 +20,20 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { eventRow } from './models';
-import { Alert, Announcement, Button, Dialog, Icon, TextField } from '@oggio/components';
+import { Announcement, Button, Dialog, Icon, TextField } from '@oggio/components';
 import { CarouselsApi, type PickedEvent } from './carousels-api';
 import { CarouselEvent } from './carousel-event';
 import { LoadState } from './load-state';
 import { eventsFound } from './catalogue';
+import type { Field } from './event-query';
 
 @Component({
   imports: [
-    SavedSearches,
+    SavedQueries,
     AskEvents,
+    EventFilters,
     EventResult,
     RouterLink,
-    Alert,
     Announcement,
     Button,
     CarouselEvent,
@@ -40,15 +43,13 @@ import { eventsFound } from './catalogue';
     TextField,
   ],
   selector: 'og-event-picker',
-  host: { '(window:resize)': 'resize()' },
-  styleUrl: './event-picker.scss',
+  styleUrls: ['./event-picker.scss', './event-rows.scss'],
   templateUrl: './event-picker.html',
 })
 export class EventPicker {
   readonly chosen = input<PickedEvent[]>([]);
   readonly homeRows = input<ReturnType<typeof eventRow>[]>();
   protected readonly home = computed(() => !!this.homeRows());
-  protected readonly heading = computed(() => (this.home() ? 'Choose event' : 'Add events'));
   protected readonly byId = computed(
     () => new Map(this.homeRows()?.map((row) => [row.event.id, row])),
   );
@@ -71,19 +72,90 @@ export class EventPicker {
   private readonly opener = viewChild<ElementRef<HTMLButtonElement>>('opener');
   protected readonly open = signal(false);
   protected readonly search = new EventSearch();
+  protected readonly modes = [
+    { name: 'Filters', icon: 'sliders' },
+    { name: 'Query', icon: 'code' },
+    { name: 'Ask', icon: 'sparkles' },
+  ] as const;
   protected readonly orders = [
-    'startTime ASC',
-    'startTime DESC',
-    'price ASC',
-    'price DESC',
-    'occasion DESC',
-    'score DESC',
-    'driveMinutes ASC',
-    'title ASC',
+    ['startTime ASC', 'Soonest first'],
+    ['startTime DESC', 'Latest first'],
+    ['score DESC', 'Highest score'],
+    ['price ASC', 'Lowest price'],
+    ['price DESC', 'Highest price'],
+    ['occasion DESC', 'Most memorable'],
+    ['driveMinutes ASC', 'Shortest drive'],
+    ['title ASC', 'Title A–Z'],
+  ] as const;
+  /** An order written by hand that Sort has no name for. */
+  protected readonly custom = computed(
+    () => !this.orders.some(([order]) => order === this.search.applied().order),
+  );
+  protected readonly columns = [
+    '',
+    '',
+    'Event',
+    'When',
+    'Travel',
+    'Ages',
+    'Price',
+    'Category',
+    'Score',
   ];
-  protected readonly wide = signal(matchMedia('(min-width: 992px)').matches);
-  protected resize() {
-    this.wide.set(matchMedia('(min-width: 992px)').matches);
+  protected readonly examples = [
+    'Free things for under-5s today',
+    'Art or music within 20 minutes, under $10',
+    'Best-rated events in Toronto',
+    'Evening events for older children',
+    'Verified events, closest first',
+  ];
+  protected readonly eligible = (item: PickedEvent) =>
+    this.home() ? this.byId().get(item.id)?.reason === '' : item.facts?.reason === null;
+  /** What the filters list. The last answer stays while the next one loads. */
+  protected readonly all = linkedSignal<PickedEvent[] | undefined, PickedEvent[]>({
+    source: () => (this.results.hasValue() ? this.results.value() : undefined),
+    computation: (found, last) => found ?? last?.value ?? [],
+  });
+  /** The day filters count from: the server's, or Toronto's by this clock. */
+  private readonly today = effect(() =>
+    this.search.today.set(
+      this.all()[0]?.facts?.checkedAt.slice(0, 10) ??
+        new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' }),
+    ),
+  );
+
+  /** Below LG the filters cover the results until they are put away. */
+  protected readonly sheet = signal(false);
+  private readonly rail = viewChild<ElementRef<HTMLElement>>('rail');
+  private readonly filters = viewChild<ElementRef<HTMLElement>>('filters');
+  protected openSheet() {
+    this.sheet.set(true);
+    const rail = this.rail()?.nativeElement;
+    // Shown by the next render, and focus cannot land on it before.
+    setTimeout(() => {
+      rail?.scrollIntoView({ block: 'start' });
+      rail?.focus({ preventScroll: true });
+    });
+  }
+  protected closeSheet() {
+    this.sheet.set(false);
+    setTimeout(() => this.filters()?.nativeElement.focus());
+  }
+  protected change(mode: 'Filters' | 'Query' | 'Ask') {
+    this.sheet.set(false);
+    this.search.switch(mode);
+    this.rail()?.nativeElement.scrollTo({ top: 0 });
+  }
+  private readonly editor = viewChild<ElementRef<HTMLTextAreaElement>>('editor');
+  protected insert(key: Field) {
+    const text = this.search.draft().trimEnd();
+    const joined = !text || /(^|[\s(])(AND|OR|NOT)$|\($/i.test(text);
+    this.search.edit((text + (joined ? ' ' : ' AND ') + key + ' ').trimStart());
+    this.editor()?.nativeElement.focus();
+  }
+  private readonly asking = viewChild<AskEvents>('asking');
+  protected try(example: string) {
+    this.asking()?.use(example);
   }
   addQualifying() {
     this.start();
@@ -99,13 +171,6 @@ export class EventPicker {
       editor.focus();
       editor.setSelectionRange(offset, offset + 1);
     }
-  }
-  /** What is wrong with the postal code, in words. */
-  protected readonly place = signal('');
-  protected near(input: HTMLInputElement) {
-    const ok = this.search.near(input.value);
-    this.place.set(ok ? '' : 'Enter a postal code, such as M5V 2T6.');
-    if (!ok) input.focus();
   }
   protected readonly limit = signal(false);
   protected readonly existing = computed(() => new Set(this.chosen().map((item) => item.id)));
@@ -132,21 +197,20 @@ export class EventPicker {
         untracked(this.chosen).map((item) => item.id),
       ),
   });
-  protected readonly results = resource({
-    params: () =>
+  /** Filters run on this device. Only other words or another postal code ask the server again. */
+  private readonly request = computed(
+    () =>
       this.open()
         ? { q: this.search.quick().trim(), from: this.search.applied().origin }
         : undefined,
+    { equal: (a, b) => a?.q === b?.q && a?.from === b?.from && !a === !b },
+  );
+  protected readonly results = resource({
+    params: () => this.request(),
     loader: ({ params }) => this.api.events(params.q, params.from),
   });
   protected readonly filtered = computed(() =>
-    this.results.hasValue()
-      ? this.search
-          .applied()
-          .run(this.results.value(), (item) =>
-            this.home() ? this.byId().get(item.id)?.reason === '' : item.facts?.reason === null,
-          )
-      : [],
+    this.results.hasValue() ? this.search.applied().run(this.results.value(), this.eligible) : [],
   );
   // A catalogue holds thousands of events. Render one page, as the Events screen does.
   protected readonly shown = linkedSignal({
@@ -166,11 +230,13 @@ export class EventPicker {
   protected start() {
     this.pending.set([]);
     this.limit.set(false);
-    this.place.set('');
+    this.sheet.set(false);
     this.search.switch('Filters');
     this.search.clear();
     this.open.set(true);
   }
+  protected readonly total = computed(() => this.chosen().length + this.pending().length);
+  protected readonly full = computed(() => !this.home() && this.total() >= 30);
   protected more() {
     this.shown.update((count) => count + 30);
   }

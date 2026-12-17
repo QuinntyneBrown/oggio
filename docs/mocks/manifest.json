@@ -1676,6 +1676,7 @@
       "states": [
         "default",
         "selected",
+        "filters",
         "suggesting",
         "ai-failed",
         "no-results",
@@ -1718,6 +1719,7 @@
       "states": [
         "default",
         "selected",
+        "filters",
         "no-results",
         "busy",
         "failed",

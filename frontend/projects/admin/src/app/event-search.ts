@@ -13,6 +13,63 @@ import {
 const dayBound = /^date (>=|<=) "(\d{4}-\d\d-\d\d)"$/;
 const hour = 'driveMinutes <= 60';
 
+/** The parts of a day Filters offers, as the query writes them. */
+export const times = {
+  Morning: 'startTime < "12:00"',
+  Afternoon: '(startTime >= "12:00" AND startTime < "17:00")',
+  Evening: 'startTime >= "17:00"',
+} as const;
+export type Time = keyof typeof times;
+const timeNames = Object.keys(times) as Time[];
+/** Every choice of times, with the one term that stands for it. */
+const timeTerms = [1, 2, 3, 4, 5, 6, 7].map((bits) => {
+  const names = timeNames.filter((_, index) => bits & (1 << index));
+  const term = names.map((name) => times[name]).join(' OR ');
+  return { names, term: names.length > 1 ? '(' + term + ')' : term };
+});
+
+/** The fields Filters offers as a list to tick. */
+export type ListField = 'category' | 'city' | 'venue' | 'organiser';
+const listed = /^(category|city|venue|organiser) (?:= ("(?:[^"\\]|\\.)*")|IN \((.*)\))$/s;
+function listedValues(term: string) {
+  const match = listed.exec(term);
+  if (!match) return null;
+  try {
+    const values: unknown = JSON.parse('[' + (match[2] ?? match[3]) + ']');
+    if (!Array.isArray(values) || values.some((value) => typeof value !== 'string')) return null;
+    return { field: match[1] as ListField, values: values as string[] };
+  } catch {
+    // Such as `IN (null)`, which the list cannot show. It stays a condition of its own.
+    return null;
+  }
+}
+
+const day = (from: string, add: number) => {
+  const date = new Date(from + 'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate() + add);
+  return date.toISOString().slice(0, 10);
+};
+/** The days each choice under Date covers, counted from today. */
+export function datePresets(today: string) {
+  const weekday = new Date(today + 'T00:00:00Z').getUTCDay();
+  // On a Sunday the weekend is already under way, so it is today alone.
+  const saturday = weekday === 0 ? today : day(today, 6 - weekday);
+  return [
+    { label: 'Any date', from: '', to: '' },
+    { label: 'Today', from: today, to: today },
+    { label: 'Tomorrow', from: day(today, 1), to: day(today, 1) },
+    { label: 'This weekend', from: saturday, to: weekday === 0 ? today : day(saturday, 1) },
+    { label: 'Next 7 days', from: today, to: day(today, 6) },
+    { label: 'Next 30 days', from: today, to: day(today, 29) },
+  ];
+}
+
+/** One removable criterion: what it says, and the search without it. */
+export interface Chip {
+  label: string;
+  remove: () => void;
+}
+
 export class EventSearch {
   readonly modes = ['Filters', 'Query', 'Ask'] as const;
   readonly mode = signal<'Filters' | 'Query' | 'Ask'>('Filters');
@@ -24,25 +81,172 @@ export class EventSearch {
   readonly value = signal('');
   readonly error = signal<QueryError | null>(null);
   readonly keys = keys;
-  readonly shortcuts = [
-    ['Eligible', 'eligible = true'],
-    ['Not eligible', 'eligible = false'],
-    ['Today', 'date = today'],
-    ['Free', 'price = 0'],
-    ['Under $20', 'price < 20'],
-    ['Verified', 'verified = true'],
-    ['Within 30 min', 'driveMinutes <= 30'],
-    ['Within 1 hour', hour],
-    ['Score 60+', 'score >= 60'],
-    ['Unrated', 'score = null'],
-  ] as const;
-  toggle(clause: string) {
+  /** Today in Toronto, as the server checked it. */
+  readonly today = signal('');
+  /** Swap the criteria one filter wrote for its new ones. An empty clause is left out. */
+  private swap(owned: (term: string) => boolean, ...clauses: string[]) {
     const { terms, order } = this.applied();
-    const key = clause.split(' ')[0];
-    const replacement = terms.filter(
-      (term) => !this.shortcuts.some(([, v]) => v.startsWith(key + ' ') && v === term),
+    // A changed filter keeps its place, so the others do not move under the pointer.
+    const found = terms.findIndex(owned);
+    const next = terms.filter((term) => !owned(term));
+    next.splice(found < 0 ? next.length : found, 0, ...clauses.filter((clause) => clause));
+    return this.update(next, order);
+  }
+  has(clause: string) {
+    return this.applied().terms.includes(clause);
+  }
+  /** `Today` follows the day a saved search is used. The other choices are written as dates. */
+  setDates(from: string, to: string) {
+    if (from && from === to && from === this.today())
+      this.swap((term) => dayBound.test(term) || term === 'date = today', 'date = today');
+    else this.range(from, to);
+  }
+  onDates(from: string, to: string) {
+    const days = this.days();
+    const today = this.has('date = today');
+    if (from && from === to && from === this.today() && today) return true;
+    return !today && days.from === from && days.to === to;
+  }
+  /** Turn one criterion on, or off again. */
+  toggle(clause: string) {
+    this.swap((term) => term === clause, this.has(clause) ? '' : clause);
+  }
+  /** The number after `field op`, or null when no criterion sets it. */
+  limit(field: Field, op: '<=' | '>=') {
+    const lead = field + ' ' + op + ' ';
+    const term = this.applied().terms.find(
+      (text) => text.startsWith(lead) && /^\d+$/.test(text.slice(lead.length)),
     );
-    this.update(terms.includes(clause) ? replacement : [...replacement, clause], order);
+    return term ? Number(term.slice(lead.length)) : null;
+  }
+  setLimit(field: Field, op: '<=' | '>=', value: number | null) {
+    const own = new RegExp('^' + field + ' ' + op + ' \\d+$');
+    this.swap((term) => own.test(term), value === null ? '' : field + ' ' + op + ' ' + value);
+  }
+  /** `true`, `false` or an empty string for every event. */
+  readonly eligible = computed(
+    () =>
+      this.applied()
+        .terms.find((term) => /^eligible = (true|false)$/.test(term))
+        ?.slice(11) ?? '',
+  );
+  setEligible(value: string) {
+    this.swap((term) => /^eligible = /.test(term), value && 'eligible = ' + value);
+  }
+  /** Free and the price limits take each other's place. */
+  readonly price = computed(() => (this.has('price = 0') ? 0 : this.limit('price', '<=')));
+  setPrice(value: number | null) {
+    this.swap(
+      (term) => term === 'price = 0' || /^price <= \d+$/.test(term),
+      value === null ? '' : value ? 'price <= ' + value : 'price = 0',
+    );
+  }
+  setScore(value: number | null) {
+    this.swap(
+      (term) => term === 'score = null' || /^score >= \d+$/.test(term),
+      value === null ? '' : 'score >= ' + value,
+    );
+  }
+  unrated() {
+    const on = this.has('score = null');
+    this.swap((term) => /^score (>= \d+|= null)$/.test(term), on ? '' : 'score = null');
+  }
+  readonly times = computed<readonly Time[]>(
+    () => timeTerms.find(({ term }) => this.has(term))?.names ?? [],
+  );
+  setTimes(names: readonly Time[]) {
+    const wanted = timeNames.filter((name) => names.includes(name));
+    this.swap(
+      (text) => timeTerms.some(({ term }) => term === text),
+      timeTerms.find((choice) => choice.names.join() === wanted.join())?.term ?? '',
+    );
+  }
+  toggleTime(name: Time) {
+    const on = this.times();
+    this.setTimes(on.includes(name) ? on.filter((item) => item !== name) : [...on, name]);
+  }
+  /** The ticked values of a list, as the query spells them. */
+  picked(field: ListField) {
+    return this.applied().terms.flatMap((term) => {
+      const list = listedValues(term);
+      return list?.field === field ? list.values : [];
+    });
+  }
+  pick(field: ListField, values: string[]) {
+    this.swap(
+      (term) => listedValues(term)?.field === field,
+      values.length ? condition(field, 'IN', values) : '',
+    );
+  }
+  toggleValue(field: ListField, value: string) {
+    const on = this.picked(field);
+    const rest = on.filter((item) => item.toLowerCase() !== value.toLowerCase());
+    this.pick(field, rest.length < on.length ? rest : [...on, value]);
+  }
+  /** What the search would find with one list left open, to count its choices. */
+  without(field: ListField) {
+    const { terms } = this.applied();
+    const rest = terms.filter((term) => listedValues(term)?.field !== field);
+    return rest.length === terms.length
+      ? this.applied()
+      : compile(this.compose(rest, this.applied().order));
+  }
+  /** The criteria in use, in plain words where a filter wrote them. */
+  readonly chips = computed<Chip[]>(() => {
+    const { terms } = this.applied();
+    const chips: Chip[] = [];
+    const drop = (label: string, ...gone: string[]) =>
+      chips.push({ label, remove: () => this.swap((term) => gone.includes(term)) });
+    const { from, to } = this.days();
+    const dates = terms.filter((term) => dayBound.test(term));
+    const ages = terms.filter((term) => /^(maxAge >=|minAge <=) \d+$/.test(term));
+    const [old, young] = [this.limit('maxAge', '>='), this.limit('minAge', '<=')];
+    for (const term of terms) {
+      const list = listedValues(term);
+      const count = /\d+$/.exec(term)?.[0] ?? '';
+      const time = timeTerms.find((choice) => choice.term === term);
+      if (dates.includes(term)) {
+        if (term === dates[0]) drop(this.dateLabel(from, to), ...dates);
+      } else if (ages.includes(term)) {
+        if (term === ages[0])
+          drop(
+            old !== null && young !== null
+              ? `Ages ${old}–${young}`
+              : old !== null
+                ? `Ages ${old} and up`
+                : `Ages up to ${young}`,
+            ...ages,
+          );
+      } else if (list)
+        for (const value of list.values)
+          chips.push({ label: value, remove: () => this.toggleValue(list.field, value) });
+      else if (time) drop(time.names.join(', '), term);
+      else if (term === 'eligible = true') drop('Eligible', term);
+      else if (term === 'eligible = false') drop('Not eligible', term);
+      else if (term === 'date = today') drop('Today', term);
+      else if (term === 'price = 0') drop('Free', term);
+      else if (term === 'score = null') drop('Not rated yet', term);
+      else if (term === 'verified = true') drop('Verified today', term);
+      else if (/^price <= \d+$/.test(term)) drop(`Up to $${count}`, term);
+      else if (/^score >= \d+$/.test(term)) drop(`Score ${count}+`, term);
+      else if (/^driveMinutes <= \d+$/.test(term)) drop(`Up to ${count} min away`, term);
+      else drop(term, term);
+    }
+    return chips;
+  });
+  private dateLabel(from: string, to: string) {
+    const preset =
+      this.today() &&
+      datePresets(this.today()).find((item) => item.from === from && item.to === to);
+    if (preset) return preset.label;
+    const said = (iso: string) =>
+      new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        timeZone: 'UTC',
+      });
+    if (from && to) return from === to ? said(from) : `${said(from)} – ${said(to)}`;
+    return from ? `From ${said(from)}` : `Until ${said(to)}`;
   }
   readonly operators = computed(() => operators(this.field()));
   readonly labels: Record<Field, string> = {
@@ -163,7 +367,11 @@ export class EventSearch {
   }
   add() {
     const { terms, order } = this.applied();
-    const clause = condition(this.field(), this.op(), this.value());
+    const clause = condition(
+      this.field(),
+      this.op(),
+      this.op() === 'IN' ? this.value().split(',') : this.value(),
+    );
     if (this.update([...terms, clause], order)) this.value.set('');
   }
   remove(index: number) {
@@ -188,7 +396,7 @@ export class EventSearch {
     const { terms, order } = this.applied();
     this.update(
       [
-        ...terms.filter((term) => !dayBound.test(term)),
+        ...terms.filter((term) => !dayBound.test(term) && term !== 'date = today'),
         ...(from ? ['date >= "' + from + '"'] : []),
         ...(to ? ['date <= "' + to + '"'] : []),
       ],
@@ -200,9 +408,7 @@ export class EventSearch {
     const code = postalCode(text);
     if (!code) return false;
     const { terms, order } = this.applied();
-    const rest = terms.filter(
-      (term) => !this.shortcuts.some(([, v]) => v.startsWith('driveMinutes ') && v === term),
-    );
+    const rest = terms.filter((term) => !/^driveMinutes <= \d+$/.test(term));
     return this.update([...rest, hour], order, code);
   }
   /** Measure drives from the sample household's home again. */

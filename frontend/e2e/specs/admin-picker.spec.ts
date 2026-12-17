@@ -158,20 +158,20 @@ test('one personal saved search across destinations keeps the cover rule', async
   await picker.act('Query');
   await picker.run('title ~ "Lantern" ORDER BY score DESC');
   await expect(picker.action('Saved searches')).toBeVisible();
-  await picker.act('Saved searches');
-  await picker.nameSearch('Lights');
   await picker.act('Save search');
+  await picker.nameSearch('Lights');
+  await picker.act('Save');
   await picker.act('Rename Lights');
   await expect(picker.searchName).toHaveValue('Lights');
   await picker.nameSearch('Parades');
-  await picker.act('Save name');
+  await picker.act('Save');
   await carousels.tick('Lantern parade');
   await expect(picker.tray).toContainText('1 of 30');
   await picker.act('Cancel');
   await home.open();
   await picker.start();
   await picker.act('Saved searches');
-  await picker.act('Use Parades');
+  await picker.use('Parades');
   await expect(picker.results).toHaveCount(1);
   await expect(picker.option('Lantern parade')).toBeDisabled();
   await picker.act('Cancel');
@@ -180,13 +180,13 @@ test('one personal saved search across destinations keeps the cover rule', async
   await home.open();
   await picker.start();
   await picker.act('Saved searches');
-  await expect(picker.dialog).toContainText('No saved searches');
+  await expect(picker.dialog).toContainText('None yet.');
   api.session.me = previous;
   await home.open();
   await picker.start();
   await picker.act('Saved searches');
   await picker.act('Delete Parades');
-  await expect(picker.dialog).toContainText('No saved searches');
+  await expect(picker.dialog).toContainText('None yet.');
 });
 
 test('Ask proposes the same search on device and waits for approval', async ({
@@ -308,7 +308,7 @@ test('the filter rail starts on Date and offers reversible shortcuts', async ({
   await picker.act('Eligible');
   await expect(picker.results).toHaveCount(1);
   await picker.act('Free');
-  await picker.act('Remove filter eligible = true');
+  await picker.act('Remove Eligible');
   await expect(picker.results).toHaveCount(4);
   await picker.act('Query');
   await expect(picker.query).toHaveValue('price = 0 ORDER BY startTime ASC');

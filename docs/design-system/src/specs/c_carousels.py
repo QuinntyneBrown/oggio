@@ -414,8 +414,8 @@ event_pick_list = {
     "lead": "The events of a hand-picked carousel in the order families see them, each with Move up, Move down and Remove.",
     "native": "<code>&lt;ol&gt;</code> of rows with icon buttons",
     "overview": "<p>Use in the carousel editor for a hand-picked carousel. The order of the list is the order on Today. A top-up panel sits above "
-                "it when the AI has found events that could fit: each waits with its reason until the admin adds or skips it. The Add events sheet "
-                'uses a numbered checkbox and a persistent tray. Choose event uses one radio choice and marks the live pick. Icon buttons follow <a href="button.html">Button</a>.</p>',
+                "it when the AI has found events that could fit: each waits with its reason until the admin adds or skips it. The shared picker "
+                'uses a numbered checkbox and a persistent tray. For the home page it uses one radio choice and marks the live pick. Icon buttons follow <a href="button.html">Button</a>.</p>',
     "anatomy": {
         "figure": adm(PICKS_THIN),
         "callouts": [(5, 50), (17, 38), (17, 62), (74, 50), (90, 50)],
@@ -425,13 +425,15 @@ event_pick_list = {
     },
     "variants": [
         {"html": adm(PICKS), "caption": "Five events. The first cannot move up and the last cannot move down.", "code": PICKS_CODE},
-        {"title": "Shared picker", "html": adm(part("dialogs/admin-carousel-events/selected", "picker-results")),
-         "caption": "Collapse filters below 992 px. Removing a chip changes matches without losing selections. Announce the count and explain exclusions beside the event."},
-        {"title": "Query suggestions", "html": adm(part("dialogs/admin-carousel-events/invalid", "picker-tools", 1)),
+        {"title": "Shared picker", "html": adm(part("dialogs/admin-carousel-events/selected", "pick-results")),
+         "caption": "A table from 1200px and cards below. Announce the count and explain exclusions beside the event. The number in the box is the order chosen."},
+        {"title": "Filters", "html": adm(part("dialogs/admin-carousel-events/default", "pick-rail")),
+         "caption": "A rail from 992px. Below that it opens over the results and ends in Show n events. Every control writes the query."},
+        {"title": "Query suggestions", "html": adm(part("dialogs/admin-carousel-events/invalid", "pick-ways")),
          "caption": "Field and value buttons insert text. Explain errors inline. Keep the last result until Apply validates the draft, including proposals from Ask."},
         {"title": "Selection tray", "html": adm(part("dialogs/admin-carousel-events/selected", "dialog__footer")),
          "caption": "Keep thumbnails and the total in view. Clear resets pending events. Cancel returns focus to the opener. Home allows a single preview."},
-        {"title": "Home readiness", "html": adm(part("dialogs/admin-home-events/default", "adm-checklist")),
+        {"title": "Home readiness", "html": adm(part("dialogs/admin-home-events/default", "pick-rows")),
          "caption": "Mark the live pick. Unavailable choices explain the missing cover or description and link to Events."},
         {"title": "Top-up waiting", "html": adm(TOPUP), "caption": "Events the AI found overnight. Nothing reaches families until Add."},
         {"title": "Started from a suggestion", "html": adm(PICKS_AI),
@@ -441,7 +443,7 @@ event_pick_list = {
     "states": {"note": "Forced with <code>data-state</code>. The buttons are ghost icon buttons.",
                "columns": [DEF, HOVER, FOCUS, DISABLED], "rows": [("Move down", adm(MOVE_STATE))]},
     "responsive": ["Below 576px the three buttons wrap under the text and keep to the right.", "From 576px a row is one line: photo, text, score, buttons.",
-                   "The title never wraps; the row never scrolls sideways.", "In the Add events sheet the list scrolls inside the sheet."],
+                   "The title never wraps; the row never scrolls sideways.", "The shared picker fills the window. From 992px its rail and its results scroll on their own."],
     "theming": "Rows sit on the page between hairlines. The top-up panel uses <code>--color-accent-subtle</code> in both themes.",
     "themes": adm(TOPUP + PICKS_THIN),
     "a11y": a11y("An ordered list labelled by the Events heading. The top-up is a <code>section</code> labelled by its own heading.",
@@ -466,7 +468,7 @@ event_pick_list = {
     "code": PICKS_CODE,
     "classes": [(".adm-picks", "The list. <code>&lt;ol&gt;</code> when order matters."), (".adm-thumb", "Photo."), (".adm-summary", "Title and day."),
                 (".adm-tools", "The buttons."), (".adm-topup", "Panel of events that wait."), (".adm-ai", "A reason line."),
-                (".adm-flag", "“Suggested by AI” on a row."), (".adm-checklist", "The same rows with checkboxes, in Add events.")],
+                (".adm-flag", "“Suggested by AI” on a row."), (".pick-rows", "Events to choose, in the shared picker."), (".pick-rail", "Filters, the query’s fields or examples to ask."), (".pick-pill", "One choice of a filter."), (".pick-tray", "What is chosen so far.")],
     "sources": ["pages/admin-carousel/default", "pages/admin-carousel/thin", "pages/admin-carousel/suggested",
                 "dialogs/admin-carousel-events/default", "dialogs/admin-carousel-events/selected"],
 }

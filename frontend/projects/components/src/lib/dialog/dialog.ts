@@ -31,6 +31,8 @@ export class Dialog {
   readonly stacked = input(false);
   /** Fills the height of the right edge, for one item of the list behind it. */
   readonly drawer = input(false);
+  /** Fills the window, for work that needs a page of its own but returns to the one behind it. */
+  readonly full = input(false);
   readonly size = input<'sm' | 'md' | 'lg'>('md');
   /** A question is always small. */
   protected readonly panel = computed(() => (this.confirmation() ? 'sm' : this.size()));

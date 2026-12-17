@@ -82,9 +82,9 @@ for (const kind of ['Hand-picked', 'Automatic', 'Personal']) {
       await carousels.openPicker();
       await picker.act('Query');
       await picker.run('title ~ "Swimming"');
-      await picker.act('Saved searches');
-      await picker.nameSearch('Pools');
       await picker.act('Save search');
+      await picker.nameSearch('Pools');
+      await picker.act('Save');
       await carousels.tick('Swimming');
       await carousels.apply(1);
       await expect(carousels.preview).toContainText('Swimming');
@@ -120,7 +120,7 @@ for (const kind of ['Hand-picked', 'Automatic', 'Personal']) {
       await shell.navigate('Home page');
       await picker.start();
       await picker.act('Saved searches');
-      await picker.act('Use Pools');
+      await picker.use('Pools');
       await expect(picker.option('Swimming')).toBeDisabled();
       await picker.act('Cancel');
       await expect(home.liveChoice).toContainText('Charlie Brown Christmas');
