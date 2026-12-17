@@ -4,8 +4,6 @@ notification preview (L2-182 to L2-196).
 Every specimen is lifted from a built mock with mockparts.part(). The push preview is derived from Today's copy; the Magic Patterns
 design does not draw it (see docs/mocks/README.md).
 """
-import re
-
 from mockparts import part
 
 RING = "A 2px <code>--color-focus-ring</code> outline with a 2px offset."
@@ -111,6 +109,8 @@ EM_TWO = part("notifications/morning-email/likely", "email")
 EM_SUNDAY = part("notifications/sunday-email/default", "email")
 EM_DATA = part("notifications/export-email/default", "email")
 EM_SHARE = part("notifications/share-email/default", "email")
+EM_WEEK = f'<div class="email">{part("notifications/sunday-email/default", "email__week")}</div>'
+EM_FOOT = f'<div class="email">{part("notifications/morning-email/default", "email__foot")}</div>'
 EMAIL_CODE = """<article class="email" aria-label="Morning email">
   <div class="email__inbox"><p><strong>Oggio</strong> &lt;picks@oggio.ca&gt;</p><p>To maya.rossi@gmail.com</p>
     <p class="email__subject">Today: Animal tales storytime</p><p>11:00 AM – 11:45 AM · Rockcliffe Park branch</p></div>
@@ -174,8 +174,8 @@ email_preview = {
     "content": ["The subject is the lead pick’s title only; no child’s name and no reason.", "The small print says why the family gets the email and how to stop it.",
                 "No email is sent on a day with no pick; there is no “nothing today” email."],
     "dos": [
-        (mail(EM_SUNDAY), "Show Ahead’s days as Ahead does, including “A day at home”.", mail(EM_SUNDAY.replace("A day at home", "")), "A blank day looks like a bug."),
-        (mail(EM_MORNING), "End with the reason and a way to stop.", mail(re.sub(r'<a href="#">Unsubscribe</a> · ', "", EM_MORNING)), "Every email must offer a way to stop."),
+        (block(EM_WEEK), "Show Ahead’s days as Ahead does, including “A day at home”.", block(EM_WEEK.replace("A day at home", "")), "A blank day looks like a bug."),
+        (mail(EM_FOOT), "End with the reason and a way to stop.", mail(EM_FOOT.replace('<a href="#">Unsubscribe</a> · ', "")), "Every email must offer a way to stop."),
     ],
     "code": EMAIL_CODE,
     "classes": [(".email / __inbox / __subject", "The email, and the lines a mail app shows above it."), (".email__card / __logo / __title / __lead", "Card, wordmark, heading, muted line."),

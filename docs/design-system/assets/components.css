@@ -1430,7 +1430,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .email__list { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .email__list > li { padding-block: var(--space-6); }
 .email__list > li + li { border-top: var(--border-width-hairline) solid var(--color-border-default); }
-.email__event { font: var(--font-weight-semibold) var(--font-size-landing-event) / 1.375 var(--font-family-brand); }
+.email .email__event { font: var(--font-weight-semibold) var(--font-size-landing-event) / 1.375 var(--font-family-brand); }
 .email__event a { color: inherit; text-decoration: none; }
 .email__event a:hover { text-decoration: underline; }
 .email__event + .email__lead { margin-top: var(--space-1); }
@@ -2188,7 +2188,7 @@ img[data-focus="bottom"] { object-position: 50% 100%; }
 .email__list--events { margin-top: var(--space-6); }
 .email__list--events > li { padding-block: var(--space-5); }
 .email__when { margin-top: var(--space-3); font: var(--text-overline); letter-spacing: 0.025em; color: var(--color-fg-accent); }
-.email__list--events .email__event { margin-top: var(--space-1); font-size: var(--font-size-xl); }
+.email .email__list--events .email__event { margin-top: var(--space-1); font-size: var(--font-size-xl); }
 .email__where { margin-top: var(--space-1); font: var(--text-body-compact); color: var(--color-fg-muted); }
 .email__more { margin-top: var(--space-2); padding-block: var(--space-1); font-size: var(--font-size-compact); }
 .email__list--events + .btn { margin-top: var(--space-2); }
