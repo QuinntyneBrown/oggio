@@ -41,8 +41,8 @@ public class SundayEmailTests
         foreach (var day in ahead)
         {
             var line = day.Picks.FirstOrDefault() is { } pick
-                ? $"{day.Date.DayOfWeek}, Dec {day.Date.Day}: {pick.Title}, {pick.Venue} ({day.Confidence})"
-                : $"{day.Date.DayOfWeek}, Dec {day.Date.Day}: A day at home";
+                ? $"{day.Date.DayOfWeek} {day.Date.Day} December: {pick.Title}, {pick.Venue} ({day.Confidence})"
+                : $"{day.Date.DayOfWeek} {day.Date.Day} December: A day at home";
             var found = mail.Text.IndexOf(line, at, StringComparison.Ordinal);
             Assert.True(found >= 0, line + "\n" + mail.Text);
             at = found + line.Length;

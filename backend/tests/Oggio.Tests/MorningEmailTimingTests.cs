@@ -93,7 +93,7 @@ public class MorningEmailTimingTests
         {
             Assert.Contains("One good thing today, Maya.", part);
             Assert.DoesNotContain("Two good things", part);
-            Assert.DoesNotMatch(@"Family swim \(", part);
+            Assert.DoesNotMatch("Likely|Early look|Verified", part);
         }
     }
 
@@ -105,40 +105,15 @@ public class MorningEmailTimingTests
         var pick = new Pick("Family swim", "2:00 PM – 3:00 PM", "Regent Park Aquatic Centre", 9, "9 min drive", "Free",
             "https://www.toronto.ca/community-people/family-swim", "Leo loves swimming.", false, confidence);
 
-        var mail = MorningEmail.Build("maya.rossi@example.test", "Maya", [pick], "https://oggio.ca", "https://oggio.ca/unsubscribe?t=x");
+        var mail = MorningEmail.Build("maya.rossi@example.test", "Maya", new(2026, 12, 18), [pick], "https://oggio.ca",
+            "https://oggio.ca/unsubscribe?t=x");
 
-        foreach (var part in new[] { mail.Text, System.Net.WebUtility.HtmlDecode(mail.Html) })
-        {
-            Assert.Contains($"Family swim ({confidence})", part);
-            Assert.DoesNotContain("Verified", part);
-        }
+        Assert.Contains($"Family swim ({confidence})\n", mail.Text);
+        // A small label in the HTML, so it needs no brackets.
+        Assert.Matches($"<h2[^>]*>Family swim <span[^>]*>{confidence}</span></h2>", mail.Html);
+        Assert.DoesNotContain("Verified", mail.Text + mail.Html);
         // The label stays out of the subject, which is the title alone.
         Assert.Equal("Today: Family swim", mail.Subject);
-    }
-
-    [Fact]
-    public async Task TheEmailReadsAtSixteenPixelsWithLargeButtonsAndEnoughContrastInBothThemes()
-    {
-        await using var morning = await new Morning().Start();
-        await morning.Listings("Family swim");
-        await morning.RunAt(At(18, 7, 0));
-        var html = Assert.Single(morning.Outbox.Sent).Html;
-
-        var parts = html.Split("@media (prefers-color-scheme:dark){");
-        Assert.Equal(2, parts.Length);
-        foreach (var theme in parts)
-        {
-            string Value(string rule, string property) =>
-                Regex.Match(theme, Regex.Escape(rule) + @"\{[^}]*?(?<![-\w])" + property + @":(#[0-9a-f]{6})").Groups[1].Value;
-            var page = Value("body", "background");
-            Assert.True(Contrast(Value("body", "color"), page) >= 4.5);
-            Assert.True(Contrast(Value("a", "color"), page) >= 4.5);
-            Assert.True(Contrast(Value(".foot", "color"), page) >= 4.5);
-            Assert.True(Contrast(Value(".button", "color"), Value(".button", "background")) >= 4.5);
-        }
-        Assert.Contains("min-height:44px", html);
-        Assert.All(Regex.Matches(html, @"font-size:(\d+)px"), size => Assert.True(int.Parse(size.Groups[1].Value) >= 16));
-        Assert.DoesNotMatch("<table|float:|position:", html);
     }
 
     /// <summary>Asked of the zone itself, because British Columbia's offset from Toronto depends on the zone data installed.</summary>
@@ -147,20 +122,5 @@ public class MorningEmailTimingTests
         var seven = MorningEmailJob.SendAt(new(2026, 12, day), new(7, 0), TimeZoneInfo.FindSystemTimeZoneById("America/Vancouver"));
         Assert.True(seven >= At(day, 9, 0));
         return seven;
-    }
-
-    private static double Contrast(string first, string second)
-    {
-        static double Light(string colour)
-        {
-            double Channel(int at)
-            {
-                var value = int.Parse(colour.AsSpan(at, 2), NumberStyles.HexNumber) / 255.0;
-                return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
-            }
-            return 0.2126 * Channel(1) + 0.7152 * Channel(3) + 0.0722 * Channel(5);
-        }
-        var (a, b) = (Light(first), Light(second));
-        return (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
     }
 }

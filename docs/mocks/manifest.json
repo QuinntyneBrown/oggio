@@ -2665,7 +2665,9 @@
       "kind": "notification",
       "title": "Morning email",
       "states": [
-        "default"
+        "default",
+        "one",
+        "likely"
       ],
       "opens_from": "account",
       "requirements": [

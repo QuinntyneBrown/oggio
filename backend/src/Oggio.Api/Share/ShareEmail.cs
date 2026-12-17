@@ -1,7 +1,6 @@
 using System.Text;
-using System.Text.Encodings.Web;
-using System.Text.Unicode;
 using Oggio.Api.Email;
+using static Oggio.Api.Email.Frame;
 
 namespace Oggio.Api.Share;
 
@@ -9,25 +8,9 @@ namespace Oggio.Api.Share;
 /// L2-289: one event from one family to one person, in HTML and plain text with the same content. It keeps the
 /// light design in every mail app, because the person reading it may never have seen Oggio.
 /// </summary>
-internal static class ShareEmail
+public static class ShareEmail
 {
     private const string About = "Oggio picks one good thing to do each day, chosen for your family and your plans.";
-    // The values of the design system's light theme. A mail app can't read its tokens.
-    private const string Style =
-        "body{margin:0;padding:16px;background:#f8f6ff;color:#002b80;font-family:Arial,sans-serif;font-size:16px;line-height:1.5}" +
-        "main{max-width:600px;margin:0 auto;padding:24px 20px;box-sizing:border-box;background:#ffffff;border:1px solid #e0daf3;border-radius:16px;overflow-wrap:anywhere}" +
-        "a{color:#002b80}h1{margin:0 0 16px;font-size:24px;line-height:1.25}h2{margin:16px 0 8px;font-size:20px;line-height:1.3}p{margin:0 0 12px}" +
-        ".mark{display:inline-block;margin-bottom:16px;font-size:28px;font-weight:bold;line-height:1;text-decoration:none}.mark span{color:#7e2ee9}" +
-        ".note{margin:0 0 16px;padding:12px 16px;border-radius:16px;background:#efebfc}.note span{display:block;color:#46557e;font-size:14px}" +
-        "img{display:block;width:100%;max-width:100%;height:auto;border:0;border-radius:16px}" +
-        "table{width:100%;margin:0 0 16px;border-collapse:collapse}th,td{padding:8px 0;border-top:1px solid #e0daf3;text-align:left;vertical-align:top}" +
-        "th{width:72px;color:#46557e;font-weight:normal}td{font-weight:bold}" +
-        ".button{display:block;min-height:48px;line-height:48px;border-radius:24px;background:#7e2ee9;color:#ffffff;font-weight:bold;text-align:center;text-decoration:none}" +
-        ".small{color:#46557e;font-size:14px}.center{margin-top:8px;text-align:center}.close{margin-top:16px;padding-top:12px;border-top:1px solid #e0daf3}" +
-        ".foot{max-width:600px;margin:0 auto;padding:16px 20px;box-sizing:border-box;overflow-wrap:anywhere}";
-
-    // Letters of every language stay readable in the source. Anything that could be markup is still escaped.
-    private static readonly HtmlEncoder Html = HtmlEncoder.Create(UnicodeRanges.All);
 
     /// <param name="sender">The first name, already fit for strangers to read.</param>
     /// <param name="one">The link that stops this sender.</param>
@@ -42,39 +25,33 @@ internal static class ShareEmail
         (string Label, string Value)[] facts = [("When", item.When), ("Where", item.Where), (item.FactLabel, item.Fact)];
 
         var text = new StringBuilder($"{hello}\n\n{heading}\n\n");
-        var body = new StringBuilder($"<main><a class=\"mark\" href=\"{E(site)}\">oggi<span>o</span></a><p>{E(hello)}</p><h1>{E(heading)}</h1>");
+        var rows = new StringBuilder(Row("0", Ink(E(hello), height: 1.5) + Title(heading, above: 8)));
         if (note != null)
         {
             text.Append($"“{note}”\n— {sender}\n\n");
-            body.Append($"<blockquote class=\"note\">“{E(note).Replace("&#xA;", "<br>")}”<span>— {E(sender)}</span></blockquote>");
+            rows.Append(Row("16px 0 0", Note(Ink($"“{E(note).Replace("&#xA;", "<br>")}”", 15) + Soft(E("— " + sender), 14, 1.5, above: 4))));
         }
-        if (item.Image != null) body.Append($"<img src=\"{E(site + item.Image)}\" alt=\"\" width=\"560\">");
+        // A mail app that knows no aspect-ratio shows the whole picture.
+        if (item.Image != null)
+            rows.Append(Row("28px 0 0", $"<img src=\"{E(site + item.Image)}\" alt=\"\" width=\"552\" style=\"display:block;width:100%;height:auto;" +
+                "aspect-ratio:16/9;object-fit:cover;border:0;border-radius:12px\">"));
         text.Append($"{item.Title}\n").AppendJoin("", facts.Select(x => $"{x.Label}: {x.Value}\n")).Append('\n');
-        body.Append($"<h2>{E(item.Title)}</h2><table>")
-            .AppendJoin("", facts.Select(x => $"<tr><th scope=\"row\">{E(x.Label)}</th><td>{E(x.Value)}</td></tr>")).Append("</table>");
+        var table = Facts(facts.Select(x => (Aside("span", x.Label, 15), E(x.Value))), width: 80, size: 15, room: 8);
+        rows.Append(Row(item.Image == null ? "28px 0 0" : "20px 0 0", Event(item.Title))).Append(Row(item.Link == null ? "12px 0 32px" : "12px 0 0", table));
         if (item.Link != null)
         {
             text.Append($"See the event: {item.Link}\n\n");
-            body.Append($"<a class=\"button\" href=\"{E(item.Link)}\">See the event</a><p class=\"small center\">{E(item.Link)}</p>");
+            // The page's own address, for reading. The button's also says who shared it.
+            rows.Append(Row("24px 0 0", Button("See the event", item.Link)))
+                .Append(Row("12px 0 32px", Soft(E(item.Link.Split('?')[0]), 12, 1.5, more: ";text-align:center;word-break:break-all")));
         }
         text.Append($"{About}\nFind yours at oggio.ca: {site}\n\n{why}\nStop emails from {sender}: {one}\nStop all Oggio emails: {all}\nOggio · {postal}\n");
-        body.Append($"<div class=\"close\"><p>{E(About)}</p><p><a href=\"{E(site)}\">Find yours at oggio.ca</a></p></div></main>")
-            .Append($"<p class=\"foot small\">{E(why)}<br><a href=\"{E(one)}\">Stop emails from {E(sender)}</a> · ")
-            .Append($"<a href=\"{E(all)}\">Stop all Oggio emails</a><br>Oggio · {E(postal)}</p>");
+        rows.Append(Row("24px 0 0", Ink(E(About), 15) + Ink($"<a href=\"{E(site)}\" style=\"display:inline-block;padding:8px 0;color:#6519c9;" +
+            "font-weight:600;text-decoration:underline\">Find yours at oggio.ca</a>", 15), line: true));
+        var foot = Small(E(why)) + Small($"{Link($"Stop emails from {sender}", one)} · {Link("Stop all Oggio emails", all)}", above: 4) +
+            Small(E($"Oggio · {postal}"), above: 12);
 
-        var preheader = OneLine($"{item.When} · {item.Where}");
-        var html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
-            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light only\">" +
-            $"<title>{E(heading)}</title><style>{Style}</style></head><body><div style=\"display:none\">{E(preheader)}</div>{body}</body></html>";
-        return new(to, OneLine($"{sender} shared: {item.Title}"), preheader, html, text.ToString(), new Dictionary<string, string>
-        {
-            ["List-Unsubscribe"] = $"<{one}>", ["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click",
-        })
-        { From = "hello@oggio.ca", FromName = $"{sender} via Oggio" };
+        return Frame.Build(to, $"{sender} shared: {item.Title}", $"{item.When} · {item.Where}", site, rows.ToString(), foot, text.ToString(),
+            dark: false, below: 16).WithStop(one) with { From = "hello@oggio.ca", FromName = $"{sender} via Oggio" };
     }
-
-    private static string E(string value) => Html.Encode(value);
-
-    // A listing's title must never add a header.
-    private static string OneLine(string value) => value.ReplaceLineEndings(" ");
 }

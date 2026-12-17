@@ -44,7 +44,8 @@ export class Events {
   protected readonly list = new EventList(
     this.run ? { run: this.run, ...(this.source ? { source: this.source } : {}) } : {},
   );
-  protected readonly filter = signal(0);
+  // A collection links to the events it leaves out for want of a picture.
+  protected readonly filter = signal(this.params.get('show') === 'needs-images' ? 1 : 0);
   protected readonly pending = signal<ReturnType<typeof eventRow> | null>(null);
   protected readonly filters = computed(() => {
     const rows = this.list.rows();

@@ -285,25 +285,32 @@ public class MorningEmailTests
                 Assert.Contains(words, mail.Text);
                 Assert.Contains(words, System.Net.WebUtility.HtmlDecode(mail.Html));
             }
-        foreach (var words in new[] { "See the details", "Plans can change. Open Oggio for the latest.", "Open Oggio", "https://oggio.ca/today",
-            "You get this because you turned on Oggio’s morning email.", "Unsubscribe" })
+        foreach (var words in new[] { "Friday 18 December", "See the details", "Plans can change. Open Oggio for the latest.", "Open Oggio",
+            "https://oggio.ca/today", "You get this because you turned on Oggio’s morning email.", "Unsubscribe", "Change in My Account",
+            "https://oggio.ca/account" })
         {
             Assert.Contains(words, mail.Text);
             Assert.Contains(words, System.Net.WebUtility.HtmlDecode(mail.Html));
         }
         Assert.DoesNotContain("<&>", mail.Html);
-        // Nothing to fetch and nothing rewritten: the only addresses are the listings, Oggio and the unsubscribe link.
-        Assert.DoesNotMatch("<img|<link|url\\(|@import|src=", mail.Html);
-        var links = Regex.Matches(mail.Html, "href=\"([^\"]+)\"").Select(m => System.Net.WebUtility.HtmlDecode(m.Groups[1].Value)).ToArray();
+        // The wordmark is all there is to fetch, from the same address for everyone. Nothing is rewritten: the only links are the
+        // listings, Oggio's own pages and the unsubscribe link.
+        Assert.DoesNotMatch("<link|url\\(|@import|srcset|background=", mail.Html);
+        string[] All(string attribute) =>
+            [.. Regex.Matches(mail.Html, attribute + "=\"([^\"]+)\"").Select(m => System.Net.WebUtility.HtmlDecode(m.Groups[1].Value))];
+        Assert.Equal(["https://oggio.ca/mail/logo.png", "https://oggio.ca/mail/logo-dark.png"], All("src"));
+        var links = All("href");
         var unsubscribe = mail.Headers["List-Unsubscribe"].Trim('<', '>');
-        Assert.All(links, link => Assert.Contains(link, today.Picks.Select(p => p.Url).Append("https://oggio.ca/today").Append(unsubscribe)));
+        Assert.All(links, link => Assert.Contains(link,
+            today.Picks.Select(p => p.Url).Concat(["https://oggio.ca", "https://oggio.ca/today", "https://oggio.ca/account", unsubscribe])));
         Assert.Contains(unsubscribe, links);
         Assert.Contains(unsubscribe, mail.Text);
         Assert.StartsWith("https://oggio.ca/unsubscribe?t=", unsubscribe);
         Assert.Equal("List-Unsubscribe=One-Click", mail.Headers["List-Unsubscribe-Post"]);
-        Assert.Contains("font-size:16px", mail.Html);
-        Assert.Contains("max-width:600px", mail.Html);
-        Assert.Contains("prefers-color-scheme:dark", mail.Html);
+        // An inbox fills what is left of its line from the body. It finds only blanks (L2-189 criterion 3).
+        var hidden = Regex.Match(System.Net.WebUtility.HtmlDecode(mail.Html), "<div style=\"display:none[^>]*>(.*?)</div>").Groups[1].Value;
+        Assert.StartsWith(mail.Preheader, hidden);
+        Assert.Matches("^[\\u2007\\uFEFF\\u034F ]{200,}$", hidden[mail.Preheader.Length..]);
 
         // The link in the email works without a session.
         using var mailApp = morning.Site.Browser();

@@ -21,12 +21,14 @@ test('selects only the checks that read a changed file', () => {
   for (const file of ['projects/components/src/lib/chip/chip.ts', 'projects/api/src/public-api.ts', 'projects/oggio/public/favicon.svg', 'angular.json'])
     assert.deepEqual(names('frontend/' + file), ['families', 'lint', ...units, ...browser], file);
   assert.deepEqual(names('frontend/e2e/specs/today.spec.ts'), ['lint', 'e2e']);
+  assert.deepEqual(names('frontend/e2e/references/emails/share-email/plain.html'), ['backend', 'lint', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Api/Admin/AdminCatalogue.cs'), ['backend', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Api/Controllers/HomePickController.cs'), ['backend', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Api/Controllers/AuthController.cs'), ['backend', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Api/Accounts/DeviceCity.cs'), ['backend', 'e2e']);
   assert.deepEqual(names('backend/tests/Oggio.Tests/AccountSite.cs'), ['backend', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Api/Program.cs'), ['backend', 'e2e']);
+  assert.deepEqual(names('backend/tests/Oggio.Tests/Fixtures/collection-rules.json'), ['backend', 'unit-admin']);
   assert.deepEqual(names('backend/src/Oggio.Infrastructure/Migrations/20261215105700_Admin.cs'), ['backend', 'tool', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Discovery/source-https.mjs'), ['backend', 'families']);
   assert.deepEqual(names('docs/sources.md', 'README.md', 'frontend/AGENTS.md'), []);

@@ -1,6 +1,7 @@
+using System.Globalization;
 using System.Text;
-using System.Text.Encodings.Web;
 using Oggio.Domain;
+using static Oggio.Api.Email.Frame;
 
 namespace Oggio.Api.Email;
 
@@ -10,27 +11,27 @@ public static class MorningEmail
     private const string Reason = "You get this because you turned on Oggio’s morning email.";
     private const string Closing = "Plans can change. Open Oggio for the latest.";
 
-    public static Mail Build(string to, string firstName, Pick[] picks, string site, string unsubscribe)
+    public static Mail Build(string to, string firstName, DateOnly date, Pick[] picks, string site, string unsubscribe)
     {
+        var day = date.ToString("dddd d MMMM", CultureInfo.InvariantCulture);
         var heading = $"{(picks.Length == 1 ? "One good thing" : "Two good things")} today, {firstName}.";
-        var preheader = $"{picks[0].When} · {picks[0].Venue}";
         var open = site + "/today";
-        var text = new StringBuilder(heading).Append("\n\n");
-        var body = new StringBuilder($"<h1>{E(heading)}</h1>");
-        foreach (var pick in picks)
+        var text = new StringBuilder($"{day}\n{heading}\n\n");
+        var rows = new StringBuilder(Row("0", Soft(E(day)) + Title(heading, above: 4)));
+        foreach (var (at, pick) in picks.Index())
         {
             // L2-189: anything short of Verified carries the word Today shows for it.
-            var title = pick.Confidence == "Verified" ? pick.Title : $"{pick.Title} ({pick.Confidence})";
+            var label = pick.Confidence == "Verified" ? null : pick.Confidence;
             var facts = $"{pick.When} · {pick.Travel} · {pick.Price}";
-            text.Append($"{title}\n{facts}\n{pick.Venue}\n{pick.Reason}\nSee the details: {pick.Url}\n\n");
-            body.Append($"<h2>{E(title)}</h2><p>{E(facts)}<br>{E(pick.Venue)}</p><p>{E(pick.Reason)}</p>")
-                .Append($"<p><a class=\"button\" href=\"{E(pick.Url)}\">See the details</a></p>");
+            text.Append($"{pick.Title}{(label == null ? "" : $" ({label})")}\n{facts}\n{pick.Venue}\n{pick.Reason}\nSee the details: {pick.Url}\n\n");
+            rows.Append(Row(at == 0 ? "32px 0 0" : "24px 0 0", Event(pick.Title, label) + Soft($"{E(facts)}<br>{E(pick.Venue)}", above: 4), line: at > 0))
+                .Append(Row("16px 0 0", Note(Ink(E(pick.Reason)))))
+                .Append(Row("16px 0 24px", Button("See the details", pick.Url, main: false, about: pick.Title)));
         }
-        text.Append($"{Closing}\nOpen Oggio: {open}\n\n{Reason}\nUnsubscribe: {unsubscribe}\n");
-        body.Append($"<p>{E(Closing)}</p><p><a class=\"button\" href=\"{E(open)}\">Open Oggio</a></p>")
-            .Append($"<p class=\"foot\">{E(Reason)} <a href=\"{E(unsubscribe)}\">Unsubscribe</a></p>");
-        return Frame.Mail(to, $"Today: {picks[0].Title}", preheader, body.ToString(), text.ToString(), unsubscribe);
+        text.Append($"{Closing}\nOpen Oggio: {open}\n\n{Reason}\nUnsubscribe: {unsubscribe}\nChange in My Account: {site}/account\n");
+        rows.Append(Row("24px 0 0", Soft(E(Closing)), line: true)).Append(Row("16px 0 0", Button("Open Oggio", open)));
+        var foot = Small(E(Reason)) + Small($"{Link("Unsubscribe", unsubscribe)} · {Link("Change in My Account", site + "/account")}", above: 4);
+        return Frame.Build(to, $"Today: {picks[0].Title}", $"{picks[0].When} · {picks[0].Venue}", site, rows.ToString(), foot, text.ToString())
+            .WithStop(unsubscribe);
     }
-
-    private static string E(string value) => HtmlEncoder.Default.Encode(value);
 }

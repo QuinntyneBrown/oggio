@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-079
+// Traces to: L2-079, L2-189
 // Description: The app icon is the design's, and every picture of the logo keeps the logo's own colours.
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
@@ -77,6 +77,27 @@ test('the link preview shows the mark with its hot pink dot', async ({ page, req
     }),
   ).toEqual({ size: [1200, 630], background: cream, logo: pink, ring: wash, dot: pink });
 });
+
+// A mail app that darkens the card by itself keeps the picture, so the dark letters have a white edge.
+for (const [name, letters, edge] of [
+  ['logo.png', ink, '#ffffff'],
+  ['logo-dark.png', cream, 'clear'],
+] as const) {
+  test(`the emails' ${name} has the logo's colours on a clear background`, async ({
+    page,
+    request,
+  }) => {
+    const picture = await (await request.get('/mail/' + name)).body();
+    expect(
+      await sample(page, picture, {
+        background: [2, 2],
+        letter: [166, 45],
+        dot: [187, 45],
+        edge: [213, 45],
+      }),
+    ).toEqual({ size: [216, 93], background: 'clear', letter: letters, dot: pink, edge });
+  });
+}
 
 for (const [name, letters] of [
   ['oggio.png', ink],

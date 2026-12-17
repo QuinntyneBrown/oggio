@@ -150,6 +150,24 @@ def wordmark(size: str = "", link: str | None = None) -> str:
     return f'<span class="{cls}" role="img" aria-label="Oggio">{inner}</span>'
 
 
+def email(label: str, subject: str, body: str, foot: tuple[str, ...], *, to: str, sender: str = "Oggio", address: str = "picks@oggio.ca",
+          preheader: str = "", logo: str = "", card: str = "", light: bool = False) -> str:
+    """An email as a mail app shows it: the lines of the inbox, the card that opens with the logo, and the small print (L2-189, L2-289)."""
+    logo = logo or f'<a class="email__logo" href="https://oggio.ca" aria-label="Oggio">{wordmark("lg")}</a>'
+    pre = f"<p>{preheader}</p>" if preheader else ""
+    return f'''<main id="main" class="preview-stage preview-stage--email"{' data-theme="light"' if light else ""}>
+  <h1 class="visually-hidden">{label}</h1>
+  <article class="email" aria-label="{label}">
+    <div class="email__inbox"><p><strong>{sender}</strong> &lt;{address}&gt;</p><p>To {to}</p><p class="email__subject">{subject}</p>{pre}</div>
+    <div class="email__card{f" {card}" if card else ""}">
+      {logo}
+      {body}
+    </div>
+    <div class="email__foot">{"".join(f"<p>{line}</p>" for line in foot)}</div>
+  </article>
+</main>'''
+
+
 def landscape() -> str:
     """The Angular app's landscape illustration, recoloured through tokens."""
     rays = "".join(

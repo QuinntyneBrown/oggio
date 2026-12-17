@@ -59,7 +59,8 @@ export const slots = (processors, bytes) =>
   Math.max(1, Math.min(Math.floor(processors / 2), Math.round(bytes / 2 ** 33)));
 const imageInputs = ['Dockerfile', '.dockerignore'];
 export const inputs = {
-  backend: ['backend/', 'global.json', '.editorconfig'],
+  // The backend tests hold each email to its file, and the browser checks open that file beside its mock.
+  backend: ['backend/', 'global.json', '.editorconfig', 'frontend/e2e/references/emails/'],
   // dotnet pack includes all three projects referenced transitively by Oggio.Cli.
   tool: [
     'backend/src/Oggio.Cli/',
@@ -112,7 +113,8 @@ export const inputs = {
   ],
   lint: ['frontend/', '.editorconfig'],
   unit: family,
-  'unit-admin': admin,
+  // The browser and the server read a collection's rule alike, so both test the same table.
+  'unit-admin': [...admin, 'backend/tests/Oggio.Tests/Fixtures/collection-rules.json'],
   build: [...family, ...legal],
   'build-admin': [...admin, ...legal],
   e2e: [

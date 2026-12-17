@@ -25,283 +25,280 @@
 <ul class="ds-toc"><li><a href="#overview">Overview</a></li><li><a href="#anatomy">Anatomy</a></li><li><a href="#variants">Variants</a></li><li><a href="#sizes">Sizes</a></li><li><a href="#states">States</a></li><li><a href="#responsive">Responsive behaviour</a></li><li><a href="#theming">Theming</a></li><li><a href="#accessibility">Accessibility</a></li><li><a href="#content">Content</a></li><li><a href="#do-dont">Do and don't</a></li><li><a href="#tokens">Tokens</a></li><li><a href="#code">Code</a></li><li><a href="#sources">Sources</a></li></ul>
 </header>
 <section class="ds-section" id="overview"><h2><a href="#overview">Overview</a></h2>
-<p>Use for the HTML email of a collection. The update leads with the hero, the collection’s name and a headline, then each new event with its day, place and a button, and ends with a word about Oggio and the unsubscribe link. The confirmation is the same frame with one button. Both stay light whatever the mail app’s theme, carry no tracking pixel or tracked link, and load pictures only from Oggio’s own host. It reuses the <a href="email-preview.html">email preview</a> frame (L2-335, L2-336, L2-337).</p>
+<p>Use for the HTML email of a collection. The update leads with the hero from edge to edge, the collection’s name and a headline, then each new event with its day, place and a link, and ends with a word about Oggio and the unsubscribe link. The confirmation is the same frame with one button. Both stay light whatever the mail app’s theme, carry no tracking pixel or tracked link, and load pictures only from Oggio’s own host. The frame is that of the <a href="email-preview.html">other emails</a> (L2-335, L2-336, L2-337).</p>
 </section>
 <section class="ds-section" id="anatomy"><h2><a href="#anatomy">Anatomy</a></h2>
-<div class="ds-anatomy"><figure class="ds-anatomy__figure"><div class="ds-block" data-theme="light" style="width: min(100%, 37.5rem)"><article class="email" aria-label="Collection email">
-    <dl class="email__meta"><div><dt>From</dt><dd>Oggio &lt;collections@oggio.ca&gt;</dd></div><div><dt>To</dt><dd>alex@example.com</dd></div>
-      <div><dt>Subject</dt><dd><strong>3 new in Summer by the Water</strong></dd></div><div><dt>Preview</dt><dd>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia.</dd></div></dl>
-    <div class="email__body"><div class="collection-mail">
-  <p class="collection-mail__top"><a href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a><a href="#">View in browser</a></p>
-  <a class="collection-mail__hero" href="#"><img src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></a>
-  <p class="collection-mail__name">Summer by the Water</p>
-  <h2 class="collection-mail__title">Three new ways to cool off</h2>
-  <p>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.</p>
-  <ul class="collection-mail__events"><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Beach day at Petrie Island">
-  <p class="collection-mail__when">SUN 14 JUN · 10:00 AM</p><h3>Beach day at Petrie Island</h3>
-  <p class="collection-mail__where">Petrie Island Beach · Free</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Beach day at Petrie Island</span></a></li><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Sandcastle contest">
-  <p class="collection-mail__when">SAT 20 JUN · 10:30 AM</p><h3>Sandcastle contest</h3>
-  <p class="collection-mail__where">Britannia Beach · Free</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Sandcastle contest</span></a></li><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Family kayak tour">
-  <p class="collection-mail__when">SUN 21 JUN · 9:30 AM</p><h3>Family kayak tour</h3>
-  <p class="collection-mail__where">Dow’s Lake Pavilion · $25</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Family kayak tour</span></a></li></ul>
-  <a class="btn btn--accent btn--lg btn--block" href="#">See all 18 in Summer by the Water</a>
-  <div class="collection-mail__oggio"><p>Want one good thing picked for your family every day?</p><a class="btn" href="#">Try Oggio, free</a></div>
-</div></div>
-    <p class="email__foot">You’re getting this because you signed up for Summer by the Water updates (every Thursday).<br><a href="#">Unsubscribe from Summer by the Water</a> · <a href="#">Stop all Oggio emails</a><br>Oggio · Mailing address from the deployment’s settings</p>
-  </article></div></figure><ol class="ds-anatomy__list"><li><div><b>Header lines</b><small>From, To, Subject and the preview text.</small></div></li><li><div><b>Top</b><small>The wordmark and “View in browser”.</small></div></li><li><div><b>Hero and headline</b><small>The collection’s picture, its name and the headline.</small></div></li><li><div><b>Events</b><small>Each new event: picture, day and time, title, place and price, and a button.</small></div></li><li><div><b>About Oggio</b><small>One line and “Try Oggio, free”.</small></div></li><li><div><b>Footer</b><small>Why they get it, Unsubscribe from {name}, Stop all Oggio emails, and the postal address.</small></div></li></ol></div>
+<div class="ds-anatomy"><figure class="ds-anatomy__figure"><div class="ds-block" data-theme="light" style="display: grid; justify-items: center; padding: var(--space-6) var(--space-3); background: var(--color-bg-subtle); color: var(--color-fg-default)"><article class="email" aria-label="Collection email">
+    <div class="email__inbox"><p><strong>Oggio</strong> &lt;collections@oggio.ca&gt;</p><p>To alex@example.com</p><p class="email__subject">3 new in Summer by the Water</p><p>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia.</p></div>
+    <div class="email__card email__card--update">
+      <div class="email__top"><a class="email__logo email__logo--collection" href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a><a href="#">View in browser</a></div>
+      <a class="email__hero" href="#"><img src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></a>
+  <p class="email__name">Summer by the Water</p>
+  <h2 class="email__title">Three new ways to cool off</h2>
+  <p class="email__lead">Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.</p>
+  <ul class="email__list email__list--events"><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Beach day at Petrie Island">
+  <p class="email__when">SUN 14 JUN · 10:00 AM</p><h3 class="email__event">Beach day at Petrie Island</h3>
+  <p class="email__where">Petrie Island Beach · Free</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Beach day at Petrie Island</span></a></li><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Sandcastle contest">
+  <p class="email__when">SAT 20 JUN · 10:30 AM</p><h3 class="email__event">Sandcastle contest</h3>
+  <p class="email__where">Britannia Beach · Free</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Sandcastle contest</span></a></li><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Family kayak tour">
+  <p class="email__when">SUN 21 JUN · 9:30 AM</p><h3 class="email__event">Family kayak tour</h3>
+  <p class="email__where">Dow’s Lake Pavilion · $25</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Family kayak tour</span></a></li></ul>
+  <a class="btn btn--accent btn--block" href="#">See all 18 in Summer by the Water</a>
+  <div class="email__about"><p>Want one good thing picked for your family every day?</p><a href="#">Try Oggio, free</a></div>
+    </div>
+    <div class="email__foot"><p>You’re getting this because you signed up for Summer by the Water updates (every Thursday).</p><p><a href="#">Unsubscribe from Summer by the Water</a> · <a href="#">Stop all Oggio emails</a></p><p>Oggio · Mailing address from the deployment’s settings</p></div>
+  </article></div></figure><ol class="ds-anatomy__list"><li><div><b>Header lines</b><small>From, To, Subject and the preview text.</small></div></li><li><div><b>Top</b><small>The wordmark and “View in browser”.</small></div></li><li><div><b>Hero and headline</b><small>The collection’s picture, its name and the headline.</small></div></li><li><div><b>Events</b><small>Each new event: picture, day and time, title, place and price, and a link.</small></div></li><li><div><b>About Oggio</b><small>One line and “Try Oggio, free”.</small></div></li><li><div><b>Footer</b><small>Why they get it, Unsubscribe from {name}, Stop all Oggio emails, and the postal address.</small></div></li></ol></div>
 </section>
 <section class="ds-section" id="variants"><h2><a href="#variants">Variants</a></h2>
-<h3>Update with a headline</h3><div class="ds-example"><div class="ds-example__canvas ds-example__canvas--canvas"><div class="ds-block" data-theme="light" style="width: min(100%, 37.5rem)"><article class="email" aria-label="Collection email">
-    <dl class="email__meta"><div><dt>From</dt><dd>Oggio &lt;collections@oggio.ca&gt;</dd></div><div><dt>To</dt><dd>alex@example.com</dd></div>
-      <div><dt>Subject</dt><dd><strong>3 new in Summer by the Water</strong></dd></div><div><dt>Preview</dt><dd>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia.</dd></div></dl>
-    <div class="email__body"><div class="collection-mail">
-  <p class="collection-mail__top"><a href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a><a href="#">View in browser</a></p>
-  <a class="collection-mail__hero" href="#"><img src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></a>
-  <p class="collection-mail__name">Summer by the Water</p>
-  <h2 class="collection-mail__title">Three new ways to cool off</h2>
-  <p>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.</p>
-  <ul class="collection-mail__events"><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Beach day at Petrie Island">
-  <p class="collection-mail__when">SUN 14 JUN · 10:00 AM</p><h3>Beach day at Petrie Island</h3>
-  <p class="collection-mail__where">Petrie Island Beach · Free</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Beach day at Petrie Island</span></a></li><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Sandcastle contest">
-  <p class="collection-mail__when">SAT 20 JUN · 10:30 AM</p><h3>Sandcastle contest</h3>
-  <p class="collection-mail__where">Britannia Beach · Free</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Sandcastle contest</span></a></li><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Family kayak tour">
-  <p class="collection-mail__when">SUN 21 JUN · 9:30 AM</p><h3>Family kayak tour</h3>
-  <p class="collection-mail__where">Dow’s Lake Pavilion · $25</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Family kayak tour</span></a></li></ul>
-  <a class="btn btn--accent btn--lg btn--block" href="#">See all 18 in Summer by the Water</a>
-  <div class="collection-mail__oggio"><p>Want one good thing picked for your family every day?</p><a class="btn" href="#">Try Oggio, free</a></div>
-</div></div>
-    <p class="email__foot">You’re getting this because you signed up for Summer by the Water updates (every Thursday).<br><a href="#">Unsubscribe from Summer by the Water</a> · <a href="#">Stop all Oggio emails</a><br>Oggio · Mailing address from the deployment’s settings</p>
+<h3>Update with a headline</h3><div class="ds-example"><div class="ds-example__canvas ds-example__canvas--canvas"><div class="ds-block" data-theme="light" style="display: grid; justify-items: center; padding: var(--space-6) var(--space-3); background: var(--color-bg-subtle); color: var(--color-fg-default)"><article class="email" aria-label="Collection email">
+    <div class="email__inbox"><p><strong>Oggio</strong> &lt;collections@oggio.ca&gt;</p><p>To alex@example.com</p><p class="email__subject">3 new in Summer by the Water</p><p>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia.</p></div>
+    <div class="email__card email__card--update">
+      <div class="email__top"><a class="email__logo email__logo--collection" href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a><a href="#">View in browser</a></div>
+      <a class="email__hero" href="#"><img src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></a>
+  <p class="email__name">Summer by the Water</p>
+  <h2 class="email__title">Three new ways to cool off</h2>
+  <p class="email__lead">Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.</p>
+  <ul class="email__list email__list--events"><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Beach day at Petrie Island">
+  <p class="email__when">SUN 14 JUN · 10:00 AM</p><h3 class="email__event">Beach day at Petrie Island</h3>
+  <p class="email__where">Petrie Island Beach · Free</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Beach day at Petrie Island</span></a></li><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Sandcastle contest">
+  <p class="email__when">SAT 20 JUN · 10:30 AM</p><h3 class="email__event">Sandcastle contest</h3>
+  <p class="email__where">Britannia Beach · Free</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Sandcastle contest</span></a></li><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Family kayak tour">
+  <p class="email__when">SUN 21 JUN · 9:30 AM</p><h3 class="email__event">Family kayak tour</h3>
+  <p class="email__where">Dow’s Lake Pavilion · $25</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Family kayak tour</span></a></li></ul>
+  <a class="btn btn--accent btn--block" href="#">See all 18 in Summer by the Water</a>
+  <div class="email__about"><p>Want one good thing picked for your family every day?</p><a href="#">Try Oggio, free</a></div>
+    </div>
+    <div class="email__foot"><p>You’re getting this because you signed up for Summer by the Water updates (every Thursday).</p><p><a href="#">Unsubscribe from Summer by the Water</a> · <a href="#">Stop all Oggio emails</a></p><p>Oggio · Mailing address from the deployment’s settings</p></div>
   </article></div></div><div class="ds-example__caption"><span>The team wrote a headline and intro for this week.</span></div><details class="ds-example__code"><summary>HTML</summary><pre><code>&lt;article class=&quot;email&quot; aria-label=&quot;Collection email&quot;&gt;
-  &lt;dl class=&quot;email__meta&quot;&gt;…From Oggio &amp;lt;collections@oggio.ca&amp;gt;, To, Subject “3 new in Summer by the Water”, Preview…&lt;/dl&gt;
-  &lt;div class=&quot;email__body&quot;&gt;&lt;div class=&quot;collection-mail&quot;&gt;
-    &lt;p class=&quot;collection-mail__top&quot;&gt;&lt;a href=&quot;https://oggio.ca&quot; aria-label=&quot;Oggio&quot;&gt;…wordmark…&lt;/a&gt;&lt;a href=&quot;https://oggio.ca/c/summer-by-the-water&quot;&gt;View in browser&lt;/a&gt;&lt;/p&gt;
-    &lt;a class=&quot;collection-mail__hero&quot; href=&quot;…&quot;&gt;&lt;img src=&quot;…&quot; alt=&quot;…&quot;&gt;&lt;/a&gt;
-    &lt;p class=&quot;collection-mail__name&quot;&gt;Summer by the Water&lt;/p&gt;
-    &lt;h2 class=&quot;collection-mail__title&quot;&gt;Three new ways to cool off&lt;/h2&gt;
-    &lt;p&gt;Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.&lt;/p&gt;
-    &lt;ul class=&quot;collection-mail__events&quot;&gt;&lt;li&gt;&lt;img src=&quot;…&quot; alt=&quot;&quot;&gt;&lt;p class=&quot;collection-mail__when&quot;&gt;SUN 14 JUN · 10:00 AM&lt;/p&gt;&lt;h3&gt;Beach day at Petrie Island&lt;/h3&gt;
-      &lt;p class=&quot;collection-mail__where&quot;&gt;Petrie Island Beach · Free&lt;/p&gt;&lt;a class=&quot;btn btn--primary&quot; href=&quot;…&quot;&gt;See the event&lt;/a&gt;&lt;/li&gt;…&lt;/ul&gt;
-    &lt;div class=&quot;collection-mail__oggio&quot;&gt;&lt;p&gt;Want one good thing picked for your family every day?&lt;/p&gt;&lt;a class=&quot;btn&quot; href=&quot;https://oggio.ca&quot;&gt;Try Oggio, free&lt;/a&gt;&lt;/div&gt;
-  &lt;/div&gt;&lt;/div&gt;
-  &lt;p class=&quot;email__foot&quot;&gt;You’re getting this because you signed up for Summer by the Water updates (every Thursday).&lt;br&gt;
-    &lt;a href=&quot;…/unsubscribe?t=…&quot;&gt;Unsubscribe from Summer by the Water&lt;/a&gt; · &lt;a href=&quot;…&quot;&gt;Stop all Oggio emails&lt;/a&gt;&lt;br&gt;Oggio · {postal address}&lt;/p&gt;
-&lt;/article&gt;</code></pre></details></div><h3>No headline written</h3><div class="ds-example"><div class="ds-example__canvas ds-example__canvas--canvas"><div class="ds-block" data-theme="light" style="width: min(100%, 37.5rem)"><article class="email" aria-label="Collection email">
-    <dl class="email__meta"><div><dt>From</dt><dd>Oggio &lt;collections@oggio.ca&gt;</dd></div><div><dt>To</dt><dd>alex@example.com</dd></div>
-      <div><dt>Subject</dt><dd><strong>3 new in Summer by the Water</strong></dd></div><div><dt>Preview</dt><dd>Beaches, splash pads and paddling around Ottawa.</dd></div></dl>
-    <div class="email__body"><div class="collection-mail">
-  <p class="collection-mail__top"><a href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a><a href="#">View in browser</a></p>
-  <a class="collection-mail__hero" href="#"><img src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></a>
-  <p class="collection-mail__name">Summer by the Water</p>
-  <h2 class="collection-mail__title">3 new in Summer by the Water</h2>
-  <p>Beaches, splash pads and paddling around Ottawa</p>
-  <ul class="collection-mail__events"><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Beach day at Petrie Island">
-  <p class="collection-mail__when">SUN 14 JUN · 10:00 AM</p><h3>Beach day at Petrie Island</h3>
-  <p class="collection-mail__where">Petrie Island Beach · Free</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Beach day at Petrie Island</span></a></li><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Sandcastle contest">
-  <p class="collection-mail__when">SAT 20 JUN · 10:30 AM</p><h3>Sandcastle contest</h3>
-  <p class="collection-mail__where">Britannia Beach · Free</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Sandcastle contest</span></a></li><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Family kayak tour">
-  <p class="collection-mail__when">SUN 21 JUN · 9:30 AM</p><h3>Family kayak tour</h3>
-  <p class="collection-mail__where">Dow’s Lake Pavilion · $25</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Family kayak tour</span></a></li></ul>
-  <a class="btn btn--accent btn--lg btn--block" href="#">See all 18 in Summer by the Water</a>
-  <div class="collection-mail__oggio"><p>Want one good thing picked for your family every day?</p><a class="btn" href="#">Try Oggio, free</a></div>
-</div></div>
-    <p class="email__foot">You’re getting this because you signed up for Summer by the Water updates (every Thursday).<br><a href="#">Unsubscribe from Summer by the Water</a> · <a href="#">Stop all Oggio emails</a><br>Oggio · Mailing address from the deployment’s settings</p>
-  </article></div></div><div class="ds-example__caption"><span>The subject “3 new in Summer by the Water” is the headline and the tagline is the intro.</span></div></div><h3>Confirmation</h3><div class="ds-example"><div class="ds-example__canvas ds-example__canvas--canvas"><div class="ds-block" data-theme="light" style="width: min(100%, 37.5rem)"><article class="email" aria-label="Collection email">
-    <dl class="email__meta"><div><dt>From</dt><dd>Oggio &lt;collections@oggio.ca&gt;</dd></div><div><dt>To</dt><dd>alex@example.com</dd></div>
-      <div><dt>Subject</dt><dd><strong>Confirm your Summer by the Water updates</strong></dd></div></dl>
-    <div class="email__body"><div class="collection-mail">
-  <p class="collection-mail__top"><a href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a></p>
-  <span class="collection-mail__hero"><img src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></span>
-  <h2 class="collection-mail__title">One tap and you’re in</h2>
-  <p>Someone — hopefully you — asked for Summer by the Water updates at this address. Confirm and we’ll email you every Thursday.</p>
-  <a class="btn btn--accent btn--lg btn--block" href="#">Confirm my email</a>
-  <p class="collection-mail__link">https://oggio.ca/c/summer-by-the-water/confirm?t=gK7Yw2…</p>
-</div></div>
-    <p class="email__foot">Didn’t sign up? Ignore this email and you won’t hear from us. The link works for 7 days.<br>Oggio · Mailing address from the deployment’s settings</p>
+  &lt;div class=&quot;email__inbox&quot;&gt;…From Oggio &amp;lt;collections@oggio.ca&amp;gt;, To, the subject “3 new in Summer by the Water” and the line beside it…&lt;/div&gt;
+  &lt;div class=&quot;email__card email__card--update&quot;&gt;
+    &lt;div class=&quot;email__top&quot;&gt;&lt;a class=&quot;email__logo email__logo--collection&quot; href=&quot;https://oggio.ca&quot; aria-label=&quot;Oggio&quot;&gt;…wordmark…&lt;/a&gt;
+      &lt;a href=&quot;https://oggio.ca/c/summer-by-the-water&quot;&gt;View in browser&lt;/a&gt;&lt;/div&gt;
+    &lt;a class=&quot;email__hero&quot; href=&quot;…&quot;&gt;&lt;img src=&quot;…&quot; alt=&quot;…&quot;&gt;&lt;/a&gt;
+    &lt;p class=&quot;email__name&quot;&gt;Summer by the Water&lt;/p&gt;
+    &lt;h2 class=&quot;email__title&quot;&gt;Three new ways to cool off&lt;/h2&gt;
+    &lt;p class=&quot;email__lead&quot;&gt;Petrie Island opens for the season, and there’s a sandcastle contest at Britannia.&lt;/p&gt;
+    &lt;ul class=&quot;email__list email__list--events&quot;&gt;&lt;li&gt;&lt;img class=&quot;email__photo&quot; src=&quot;…&quot; alt=&quot;…&quot;&gt;&lt;p class=&quot;email__when&quot;&gt;SUN 14 JUN · 10:00 AM&lt;/p&gt;
+      &lt;h3 class=&quot;email__event&quot;&gt;Beach day at Petrie Island&lt;/h3&gt;&lt;p class=&quot;email__where&quot;&gt;Petrie Island Beach · Free&lt;/p&gt;
+      &lt;a class=&quot;email__more&quot; href=&quot;…&quot;&gt;See the event&lt;/a&gt;&lt;/li&gt;…&lt;/ul&gt;
+    &lt;a class=&quot;btn btn--accent btn--block&quot; href=&quot;…&quot;&gt;See all 18 in Summer by the Water&lt;/a&gt;
+    &lt;div class=&quot;email__about&quot;&gt;&lt;p&gt;Want one good thing picked for your family every day?&lt;/p&gt;&lt;a href=&quot;https://oggio.ca&quot;&gt;Try Oggio, free&lt;/a&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;email__foot&quot;&gt;&lt;p&gt;You’re getting this because you signed up for Summer by the Water updates (every Thursday).&lt;/p&gt;
+    &lt;p&gt;&lt;a href=&quot;…/unsubscribe?t=…&quot;&gt;Unsubscribe from Summer by the Water&lt;/a&gt; · &lt;a href=&quot;…&quot;&gt;Stop all Oggio emails&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Oggio · {postal address}&lt;/p&gt;&lt;/div&gt;
+&lt;/article&gt;</code></pre></details></div><h3>No headline written</h3><div class="ds-example"><div class="ds-example__canvas ds-example__canvas--canvas"><div class="ds-block" data-theme="light" style="display: grid; justify-items: center; padding: var(--space-6) var(--space-3); background: var(--color-bg-subtle); color: var(--color-fg-default)"><article class="email" aria-label="Collection email">
+    <div class="email__inbox"><p><strong>Oggio</strong> &lt;collections@oggio.ca&gt;</p><p>To alex@example.com</p><p class="email__subject">3 new in Summer by the Water</p><p>Beaches, splash pads and paddling around Ottawa.</p></div>
+    <div class="email__card email__card--update">
+      <div class="email__top"><a class="email__logo email__logo--collection" href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a><a href="#">View in browser</a></div>
+      <a class="email__hero" href="#"><img src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></a>
+  <p class="email__name">Summer by the Water</p>
+  <h2 class="email__title">3 new in Summer by the Water</h2>
+  <p class="email__lead">Beaches, splash pads and paddling around Ottawa</p>
+  <ul class="email__list email__list--events"><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Beach day at Petrie Island">
+  <p class="email__when">SUN 14 JUN · 10:00 AM</p><h3 class="email__event">Beach day at Petrie Island</h3>
+  <p class="email__where">Petrie Island Beach · Free</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Beach day at Petrie Island</span></a></li><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Sandcastle contest">
+  <p class="email__when">SAT 20 JUN · 10:30 AM</p><h3 class="email__event">Sandcastle contest</h3>
+  <p class="email__where">Britannia Beach · Free</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Sandcastle contest</span></a></li><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Family kayak tour">
+  <p class="email__when">SUN 21 JUN · 9:30 AM</p><h3 class="email__event">Family kayak tour</h3>
+  <p class="email__where">Dow’s Lake Pavilion · $25</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Family kayak tour</span></a></li></ul>
+  <a class="btn btn--accent btn--block" href="#">See all 18 in Summer by the Water</a>
+  <div class="email__about"><p>Want one good thing picked for your family every day?</p><a href="#">Try Oggio, free</a></div>
+    </div>
+    <div class="email__foot"><p>You’re getting this because you signed up for Summer by the Water updates (every Thursday).</p><p><a href="#">Unsubscribe from Summer by the Water</a> · <a href="#">Stop all Oggio emails</a></p><p>Oggio · Mailing address from the deployment’s settings</p></div>
+  </article></div></div><div class="ds-example__caption"><span>The subject “3 new in Summer by the Water” is the headline and the tagline is the intro.</span></div></div><h3>Confirmation</h3><div class="ds-example"><div class="ds-example__canvas ds-example__canvas--canvas"><div class="ds-block" data-theme="light" style="display: grid; justify-items: center; padding: var(--space-6) var(--space-3); background: var(--color-bg-subtle); color: var(--color-fg-default)"><article class="email" aria-label="Collection email">
+    <div class="email__inbox"><p><strong>Oggio</strong> &lt;collections@oggio.ca&gt;</p><p>To alex@example.com</p><p class="email__subject">Confirm your Summer by the Water updates</p></div>
+    <div class="email__card">
+      <a class="email__logo email__logo--collection" href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a>
+      <h2 class="email__title">One tap and you’re in</h2>
+  <p class="email__lead">Someone — hopefully you — asked for <b>Summer by the Water</b> updates at this address. Confirm and we’ll email you every Thursday.</p>
+  <img class="email__photo email__photo--wide" src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom">
+  <a class="btn btn--accent btn--block" href="#">Confirm my email</a>
+  <p class="email__address">https://oggio.ca/c/summer-by-the-water/confirm?t=gK7Yw2…</p>
+  <p class="email__rules email__rules--small">Didn’t sign up? Ignore this email and you won’t hear from us. The link works for 7 days.</p>
+    </div>
+    <div class="email__foot"><p>Oggio · Mailing address from the deployment’s settings</p></div>
   </article></div></div><div class="ds-example__caption"><span>Sent at signup; the link works for 7 days. Nothing else is sent until it is used.</span></div></div>
 </section>
 <section class="ds-section" id="sizes" data-na="One column, at most 600px wide; the width of the mail app below that."><h2><a href="#sizes">Sizes</a></h2><p class="ds-na">One column, at most 600px wide; the width of the mail app below that.</p></section>
 <section class="ds-section" id="states" data-na="A message has no interactive states of its own; its buttons are the standard &lt;a href=&quot;button.html&quot;&gt;button&lt;/a&gt;."><h2><a href="#states">States</a></h2><p class="ds-na">A message has no interactive states of its own; its buttons are the standard <a href="button.html">button</a>.</p></section>
 <section class="ds-section" id="responsive"><h2><a href="#responsive">Responsive behaviour</a></h2>
-<ul><li>One column at every width; the body keeps 20px of side padding.</li><li>Pictures fill the column; long words and links wrap anywhere.</li></ul>
+<ul><li>One column at every width. The card keeps 24px at its sides, and 40px from SM (576px).</li><li>The hero fills the card’s width; other pictures fill the column. Long words and links wrap anywhere.</li></ul>
 </section>
 <section class="ds-section" id="theming"><h2><a href="#theming">Theming</a></h2>
-<p>Always light: the frame sets the light theme so mail apps that force a dark mode still keep 4.5:1.</p><div class="ds-themes"><div data-theme="light"><div class="ds-example__canvas"><div class="ds-block" data-theme="light" style="width: min(100%, 37.5rem)"><article class="email" aria-label="Collection email">
-    <dl class="email__meta"><div><dt>From</dt><dd>Oggio &lt;collections@oggio.ca&gt;</dd></div><div><dt>To</dt><dd>alex@example.com</dd></div>
-      <div><dt>Subject</dt><dd><strong>3 new in Summer by the Water</strong></dd></div><div><dt>Preview</dt><dd>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia.</dd></div></dl>
-    <div class="email__body"><div class="collection-mail">
-  <p class="collection-mail__top"><a href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a><a href="#">View in browser</a></p>
-  <a class="collection-mail__hero" href="#"><img src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></a>
-  <p class="collection-mail__name">Summer by the Water</p>
-  <h2 class="collection-mail__title">Three new ways to cool off</h2>
-  <p>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.</p>
-  <ul class="collection-mail__events"><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Beach day at Petrie Island">
-  <p class="collection-mail__when">SUN 14 JUN · 10:00 AM</p><h3>Beach day at Petrie Island</h3>
-  <p class="collection-mail__where">Petrie Island Beach · Free</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Beach day at Petrie Island</span></a></li><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Sandcastle contest">
-  <p class="collection-mail__when">SAT 20 JUN · 10:30 AM</p><h3>Sandcastle contest</h3>
-  <p class="collection-mail__where">Britannia Beach · Free</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Sandcastle contest</span></a></li><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Family kayak tour">
-  <p class="collection-mail__when">SUN 21 JUN · 9:30 AM</p><h3>Family kayak tour</h3>
-  <p class="collection-mail__where">Dow’s Lake Pavilion · $25</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Family kayak tour</span></a></li></ul>
-  <a class="btn btn--accent btn--lg btn--block" href="#">See all 18 in Summer by the Water</a>
-  <div class="collection-mail__oggio"><p>Want one good thing picked for your family every day?</p><a class="btn" href="#">Try Oggio, free</a></div>
-</div></div>
-    <p class="email__foot">You’re getting this because you signed up for Summer by the Water updates (every Thursday).<br><a href="#">Unsubscribe from Summer by the Water</a> · <a href="#">Stop all Oggio emails</a><br>Oggio · Mailing address from the deployment’s settings</p>
-  </article></div></div></div><div data-theme="dark"><div class="ds-example__canvas"><div class="ds-block" data-theme="light" style="width: min(100%, 37.5rem)"><article class="email" aria-label="Collection email">
-    <dl class="email__meta"><div><dt>From</dt><dd>Oggio &lt;collections@oggio.ca&gt;</dd></div><div><dt>To</dt><dd>alex@example.com</dd></div>
-      <div><dt>Subject</dt><dd><strong>3 new in Summer by the Water</strong></dd></div><div><dt>Preview</dt><dd>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia.</dd></div></dl>
-    <div class="email__body"><div class="collection-mail">
-  <p class="collection-mail__top"><a href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a><a href="#">View in browser</a></p>
-  <a class="collection-mail__hero" href="#"><img src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></a>
-  <p class="collection-mail__name">Summer by the Water</p>
-  <h2 class="collection-mail__title">Three new ways to cool off</h2>
-  <p>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.</p>
-  <ul class="collection-mail__events"><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Beach day at Petrie Island">
-  <p class="collection-mail__when">SUN 14 JUN · 10:00 AM</p><h3>Beach day at Petrie Island</h3>
-  <p class="collection-mail__where">Petrie Island Beach · Free</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Beach day at Petrie Island</span></a></li><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Sandcastle contest">
-  <p class="collection-mail__when">SAT 20 JUN · 10:30 AM</p><h3>Sandcastle contest</h3>
-  <p class="collection-mail__where">Britannia Beach · Free</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Sandcastle contest</span></a></li><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Family kayak tour">
-  <p class="collection-mail__when">SUN 21 JUN · 9:30 AM</p><h3>Family kayak tour</h3>
-  <p class="collection-mail__where">Dow’s Lake Pavilion · $25</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Family kayak tour</span></a></li></ul>
-  <a class="btn btn--accent btn--lg btn--block" href="#">See all 18 in Summer by the Water</a>
-  <div class="collection-mail__oggio"><p>Want one good thing picked for your family every day?</p><a class="btn" href="#">Try Oggio, free</a></div>
-</div></div>
-    <p class="email__foot">You’re getting this because you signed up for Summer by the Water updates (every Thursday).<br><a href="#">Unsubscribe from Summer by the Water</a> · <a href="#">Stop all Oggio emails</a><br>Oggio · Mailing address from the deployment’s settings</p>
+<p>Always light: the frame sets the light theme so mail apps that force a dark mode still keep 4.5:1.</p><div class="ds-themes"><div data-theme="light"><div class="ds-example__canvas"><div class="ds-block" data-theme="light" style="display: grid; justify-items: center; padding: var(--space-6) var(--space-3); background: var(--color-bg-subtle); color: var(--color-fg-default)"><article class="email" aria-label="Collection email">
+    <div class="email__inbox"><p><strong>Oggio</strong> &lt;collections@oggio.ca&gt;</p><p>To alex@example.com</p><p class="email__subject">3 new in Summer by the Water</p><p>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia.</p></div>
+    <div class="email__card email__card--update">
+      <div class="email__top"><a class="email__logo email__logo--collection" href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a><a href="#">View in browser</a></div>
+      <a class="email__hero" href="#"><img src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></a>
+  <p class="email__name">Summer by the Water</p>
+  <h2 class="email__title">Three new ways to cool off</h2>
+  <p class="email__lead">Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.</p>
+  <ul class="email__list email__list--events"><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Beach day at Petrie Island">
+  <p class="email__when">SUN 14 JUN · 10:00 AM</p><h3 class="email__event">Beach day at Petrie Island</h3>
+  <p class="email__where">Petrie Island Beach · Free</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Beach day at Petrie Island</span></a></li><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Sandcastle contest">
+  <p class="email__when">SAT 20 JUN · 10:30 AM</p><h3 class="email__event">Sandcastle contest</h3>
+  <p class="email__where">Britannia Beach · Free</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Sandcastle contest</span></a></li><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Family kayak tour">
+  <p class="email__when">SUN 21 JUN · 9:30 AM</p><h3 class="email__event">Family kayak tour</h3>
+  <p class="email__where">Dow’s Lake Pavilion · $25</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Family kayak tour</span></a></li></ul>
+  <a class="btn btn--accent btn--block" href="#">See all 18 in Summer by the Water</a>
+  <div class="email__about"><p>Want one good thing picked for your family every day?</p><a href="#">Try Oggio, free</a></div>
+    </div>
+    <div class="email__foot"><p>You’re getting this because you signed up for Summer by the Water updates (every Thursday).</p><p><a href="#">Unsubscribe from Summer by the Water</a> · <a href="#">Stop all Oggio emails</a></p><p>Oggio · Mailing address from the deployment’s settings</p></div>
+  </article></div></div></div><div data-theme="dark"><div class="ds-example__canvas"><div class="ds-block" data-theme="light" style="display: grid; justify-items: center; padding: var(--space-6) var(--space-3); background: var(--color-bg-subtle); color: var(--color-fg-default)"><article class="email" aria-label="Collection email">
+    <div class="email__inbox"><p><strong>Oggio</strong> &lt;collections@oggio.ca&gt;</p><p>To alex@example.com</p><p class="email__subject">3 new in Summer by the Water</p><p>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia.</p></div>
+    <div class="email__card email__card--update">
+      <div class="email__top"><a class="email__logo email__logo--collection" href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a><a href="#">View in browser</a></div>
+      <a class="email__hero" href="#"><img src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></a>
+  <p class="email__name">Summer by the Water</p>
+  <h2 class="email__title">Three new ways to cool off</h2>
+  <p class="email__lead">Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.</p>
+  <ul class="email__list email__list--events"><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Beach day at Petrie Island">
+  <p class="email__when">SUN 14 JUN · 10:00 AM</p><h3 class="email__event">Beach day at Petrie Island</h3>
+  <p class="email__where">Petrie Island Beach · Free</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Beach day at Petrie Island</span></a></li><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Sandcastle contest">
+  <p class="email__when">SAT 20 JUN · 10:30 AM</p><h3 class="email__event">Sandcastle contest</h3>
+  <p class="email__where">Britannia Beach · Free</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Sandcastle contest</span></a></li><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Family kayak tour">
+  <p class="email__when">SUN 21 JUN · 9:30 AM</p><h3 class="email__event">Family kayak tour</h3>
+  <p class="email__where">Dow’s Lake Pavilion · $25</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Family kayak tour</span></a></li></ul>
+  <a class="btn btn--accent btn--block" href="#">See all 18 in Summer by the Water</a>
+  <div class="email__about"><p>Want one good thing picked for your family every day?</p><a href="#">Try Oggio, free</a></div>
+    </div>
+    <div class="email__foot"><p>You’re getting this because you signed up for Summer by the Water updates (every Thursday).</p><p><a href="#">Unsubscribe from Summer by the Water</a> · <a href="#">Stop all Oggio emails</a></p><p>Oggio · Mailing address from the deployment’s settings</p></div>
   </article></div></div></div></div>
 </section>
 <section class="ds-section" id="accessibility"><h2><a href="#accessibility">Accessibility</a></h2>
-<h3>Role and pattern</h3><p>An <code>&lt;article&gt;</code> with a heading per event; the plain-text twin has the same order.</p><h3>Keyboard</h3><p>Not focusable and not interactive: there is no keyboard behaviour of its own.</p><h3>Focus</h3><p>Links and buttons use the mail app’s focus ring; targets are at least 44px tall.</p><h3>Labelling</h3><p>The hero carries the team’s alt text; event pictures have <code>alt=""</code> because the title follows. There is no tracking pixel and no tracked link.</p><h3>Contrast</h3><div class="ds-example__canvas ds-example__canvas--stack"><div class="ds-pair"><span>Body on the card</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface" data-min="4.5"></span></div><div class="ds-pair"><span>Day and time</span><span class="ds-pair__ratio" data-contrast="--color-fg-accent|--color-bg-surface" data-min="4.5"></span></div><div class="ds-pair"><span>Footer on the card</span><span class="ds-pair__ratio" data-contrast="--color-fg-muted|--color-bg-surface" data-min="4.5"></span></div></div><h3>Motion</h3><p>None.</p><h3>Touch</h3><p>Buttons are at least 44px tall.</p>
+<h3>Role and pattern</h3><p>An <code>&lt;article&gt;</code> with a heading per event; the plain-text twin has the same order.</p><h3>Keyboard</h3><p>Not focusable and not interactive: there is no keyboard behaviour of its own.</p><h3>Focus</h3><p>Links and buttons use the mail app’s focus ring.</p><h3>Labelling</h3><p>The hero carries the team’s alt text; each event’s picture has its own. There is no tracking pixel and no tracked link.</p><h3>Contrast</h3><div class="ds-example__canvas ds-example__canvas--stack"><div class="ds-pair"><span>Body on the card</span><span class="ds-pair__ratio" data-contrast="--color-fg-default|--color-bg-surface" data-min="4.5"></span></div><div class="ds-pair"><span>Day and time</span><span class="ds-pair__ratio" data-contrast="--color-fg-accent|--color-bg-surface" data-min="4.5"></span></div><div class="ds-pair"><span>Small print on the page</span><span class="ds-pair__ratio" data-contrast="--color-fg-muted|--color-bg-subtle" data-min="4.5"></span></div></div><h3>Motion</h3><p>None.</p><h3>Touch</h3><p>Buttons are 52px tall.</p>
 </section>
 <section class="ds-section" id="content"><h2><a href="#content">Content</a></h2>
 <ul><li>Subject: “{n} new in {name}” unless the team wrote a headline. Confirmation: “Confirm your {name} updates”.</li><li>From: “Oggio &lt;collections@oggio.ca&gt;”. The footer says why they get it and how often, and offers “Unsubscribe from {name}” and “Stop all Oggio emails”; neither needs a sign-in.</li><li>The day and time are written in capitals in the markup, because mail apps ignore <code>text-transform</code>.</li><li>No email goes out when nothing is new.</li></ul>
 </section>
 <section class="ds-section" id="do-dont"><h2><a href="#do-dont">Do and don't</a></h2>
-<div class="ds-dodont"><figure class="ds-do"><div class="ds-example__canvas"><div class="ds-block" data-theme="light" style="width: min(100%, 37.5rem)"><article class="email" aria-label="Collection email">
-    <dl class="email__meta"><div><dt>From</dt><dd>Oggio &lt;collections@oggio.ca&gt;</dd></div><div><dt>To</dt><dd>alex@example.com</dd></div>
-      <div><dt>Subject</dt><dd><strong>3 new in Summer by the Water</strong></dd></div><div><dt>Preview</dt><dd>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia.</dd></div></dl>
-    <div class="email__body"><div class="collection-mail">
-  <p class="collection-mail__top"><a href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a><a href="#">View in browser</a></p>
-  <a class="collection-mail__hero" href="#"><img src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></a>
-  <p class="collection-mail__name">Summer by the Water</p>
-  <h2 class="collection-mail__title">Three new ways to cool off</h2>
-  <p>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.</p>
-  <ul class="collection-mail__events"><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Beach day at Petrie Island">
-  <p class="collection-mail__when">SUN 14 JUN · 10:00 AM</p><h3>Beach day at Petrie Island</h3>
-  <p class="collection-mail__where">Petrie Island Beach · Free</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Beach day at Petrie Island</span></a></li><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Sandcastle contest">
-  <p class="collection-mail__when">SAT 20 JUN · 10:30 AM</p><h3>Sandcastle contest</h3>
-  <p class="collection-mail__where">Britannia Beach · Free</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Sandcastle contest</span></a></li><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Family kayak tour">
-  <p class="collection-mail__when">SUN 21 JUN · 9:30 AM</p><h3>Family kayak tour</h3>
-  <p class="collection-mail__where">Dow’s Lake Pavilion · $25</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Family kayak tour</span></a></li></ul>
-  <a class="btn btn--accent btn--lg btn--block" href="#">See all 18 in Summer by the Water</a>
-  <div class="collection-mail__oggio"><p>Want one good thing picked for your family every day?</p><a class="btn" href="#">Try Oggio, free</a></div>
-</div></div>
-    <p class="email__foot">You’re getting this because you signed up for Summer by the Water updates (every Thursday).<br><a href="#">Unsubscribe from Summer by the Water</a> · <a href="#">Stop all Oggio emails</a><br>Oggio · Mailing address from the deployment’s settings</p>
-  </article></div></div><figcaption>End with the reason and a way to stop.</figcaption></figure><figure class="ds-dont"><div class="ds-example__canvas"><div class="ds-block" data-theme="light" style="width: min(100%, 37.5rem)"><article class="email" aria-label="Collection email">
-    <dl class="email__meta"><div><dt>From</dt><dd>Oggio &lt;collections@oggio.ca&gt;</dd></div><div><dt>To</dt><dd>alex@example.com</dd></div>
-      <div><dt>Subject</dt><dd><strong>3 new in Summer by the Water</strong></dd></div><div><dt>Preview</dt><dd>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia.</dd></div></dl>
-    <div class="email__body"><div class="collection-mail">
-  <p class="collection-mail__top"><a href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a><a href="#">View in browser</a></p>
-  <a class="collection-mail__hero" href="#"><img src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></a>
-  <p class="collection-mail__name">Summer by the Water</p>
-  <h2 class="collection-mail__title">Three new ways to cool off</h2>
-  <p>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.</p>
-  <ul class="collection-mail__events"><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Beach day at Petrie Island">
-  <p class="collection-mail__when">SUN 14 JUN · 10:00 AM</p><h3>Beach day at Petrie Island</h3>
-  <p class="collection-mail__where">Petrie Island Beach · Free</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Beach day at Petrie Island</span></a></li><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Sandcastle contest">
-  <p class="collection-mail__when">SAT 20 JUN · 10:30 AM</p><h3>Sandcastle contest</h3>
-  <p class="collection-mail__where">Britannia Beach · Free</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Sandcastle contest</span></a></li><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Family kayak tour">
-  <p class="collection-mail__when">SUN 21 JUN · 9:30 AM</p><h3>Family kayak tour</h3>
-  <p class="collection-mail__where">Dow’s Lake Pavilion · $25</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Family kayak tour</span></a></li></ul>
-  <a class="btn btn--accent btn--lg btn--block" href="#">See all 18 in Summer by the Water</a>
-  <div class="collection-mail__oggio"><p>Want one good thing picked for your family every day?</p><a class="btn" href="#">Try Oggio, free</a></div>
-</div></div>
-    <p class="email__foot">You’re getting this because you signed up for Summer by the Water updates (every Thursday).<br>Oggio · Mailing address from the deployment’s settings</p>
-  </article></div></div><figcaption>Every email must offer a way to stop, in one step.</figcaption></figure><figure class="ds-do"><div class="ds-example__canvas"><div class="ds-block" data-theme="light" style="width: min(100%, 37.5rem)"><article class="email" aria-label="Collection email">
-    <dl class="email__meta"><div><dt>From</dt><dd>Oggio &lt;collections@oggio.ca&gt;</dd></div><div><dt>To</dt><dd>alex@example.com</dd></div>
-      <div><dt>Subject</dt><dd><strong>3 new in Summer by the Water</strong></dd></div><div><dt>Preview</dt><dd>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia.</dd></div></dl>
-    <div class="email__body"><div class="collection-mail">
-  <p class="collection-mail__top"><a href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a><a href="#">View in browser</a></p>
-  <a class="collection-mail__hero" href="#"><img src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></a>
-  <p class="collection-mail__name">Summer by the Water</p>
-  <h2 class="collection-mail__title">Three new ways to cool off</h2>
-  <p>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.</p>
-  <ul class="collection-mail__events"><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Beach day at Petrie Island">
-  <p class="collection-mail__when">SUN 14 JUN · 10:00 AM</p><h3>Beach day at Petrie Island</h3>
-  <p class="collection-mail__where">Petrie Island Beach · Free</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Beach day at Petrie Island</span></a></li><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Sandcastle contest">
-  <p class="collection-mail__when">SAT 20 JUN · 10:30 AM</p><h3>Sandcastle contest</h3>
-  <p class="collection-mail__where">Britannia Beach · Free</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Sandcastle contest</span></a></li><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Family kayak tour">
-  <p class="collection-mail__when">SUN 21 JUN · 9:30 AM</p><h3>Family kayak tour</h3>
-  <p class="collection-mail__where">Dow’s Lake Pavilion · $25</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Family kayak tour</span></a></li></ul>
-  <a class="btn btn--accent btn--lg btn--block" href="#">See all 18 in Summer by the Water</a>
-  <div class="collection-mail__oggio"><p>Want one good thing picked for your family every day?</p><a class="btn" href="#">Try Oggio, free</a></div>
-</div></div>
-    <p class="email__foot">You’re getting this because you signed up for Summer by the Water updates (every Thursday).<br><a href="#">Unsubscribe from Summer by the Water</a> · <a href="#">Stop all Oggio emails</a><br>Oggio · Mailing address from the deployment’s settings</p>
-  </article></div></div><figcaption>Lead each event with its day.</figcaption></figure><figure class="ds-dont"><div class="ds-example__canvas"><div class="ds-block" data-theme="light" style="width: min(100%, 37.5rem)"><article class="email" aria-label="Collection email">
-    <dl class="email__meta"><div><dt>From</dt><dd>Oggio &lt;collections@oggio.ca&gt;</dd></div><div><dt>To</dt><dd>alex@example.com</dd></div>
-      <div><dt>Subject</dt><dd><strong>3 new in Summer by the Water</strong></dd></div><div><dt>Preview</dt><dd>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia.</dd></div></dl>
-    <div class="email__body"><div class="collection-mail">
-  <p class="collection-mail__top"><a href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a><a href="#">View in browser</a></p>
-  <a class="collection-mail__hero" href="#"><img src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></a>
-  <p class="collection-mail__name">Summer by the Water</p>
-  <h2 class="collection-mail__title">Three new ways to cool off</h2>
-  <p>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.</p>
-  <ul class="collection-mail__events"><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Beach day at Petrie Island">
-  <p class="collection-mail__when">10:00 AM</p><h3>Beach day at Petrie Island</h3>
-  <p class="collection-mail__where">Petrie Island Beach · Free</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Beach day at Petrie Island</span></a></li><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Sandcastle contest">
-  <p class="collection-mail__when">SAT 20 JUN · 10:30 AM</p><h3>Sandcastle contest</h3>
-  <p class="collection-mail__where">Britannia Beach · Free</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Sandcastle contest</span></a></li><li><img src="../../mocks/assets/carousels/outdoors.jpg" alt="Family kayak tour">
-  <p class="collection-mail__when">SUN 21 JUN · 9:30 AM</p><h3>Family kayak tour</h3>
-  <p class="collection-mail__where">Dow’s Lake Pavilion · $25</p>
-  <a class="btn btn--primary" href="#">See the event<span class="visually-hidden">: Family kayak tour</span></a></li></ul>
-  <a class="btn btn--accent btn--lg btn--block" href="#">See all 18 in Summer by the Water</a>
-  <div class="collection-mail__oggio"><p>Want one good thing picked for your family every day?</p><a class="btn" href="#">Try Oggio, free</a></div>
-</div></div>
-    <p class="email__foot">You’re getting this because you signed up for Summer by the Water updates (every Thursday).<br><a href="#">Unsubscribe from Summer by the Water</a> · <a href="#">Stop all Oggio emails</a><br>Oggio · Mailing address from the deployment’s settings</p>
+<div class="ds-dodont"><figure class="ds-do"><div class="ds-example__canvas"><div class="ds-block" data-theme="light" style="display: grid; justify-items: center; padding: var(--space-6) var(--space-3); background: var(--color-bg-subtle); color: var(--color-fg-default)"><article class="email" aria-label="Collection email">
+    <div class="email__inbox"><p><strong>Oggio</strong> &lt;collections@oggio.ca&gt;</p><p>To alex@example.com</p><p class="email__subject">3 new in Summer by the Water</p><p>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia.</p></div>
+    <div class="email__card email__card--update">
+      <div class="email__top"><a class="email__logo email__logo--collection" href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a><a href="#">View in browser</a></div>
+      <a class="email__hero" href="#"><img src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></a>
+  <p class="email__name">Summer by the Water</p>
+  <h2 class="email__title">Three new ways to cool off</h2>
+  <p class="email__lead">Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.</p>
+  <ul class="email__list email__list--events"><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Beach day at Petrie Island">
+  <p class="email__when">SUN 14 JUN · 10:00 AM</p><h3 class="email__event">Beach day at Petrie Island</h3>
+  <p class="email__where">Petrie Island Beach · Free</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Beach day at Petrie Island</span></a></li><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Sandcastle contest">
+  <p class="email__when">SAT 20 JUN · 10:30 AM</p><h3 class="email__event">Sandcastle contest</h3>
+  <p class="email__where">Britannia Beach · Free</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Sandcastle contest</span></a></li><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Family kayak tour">
+  <p class="email__when">SUN 21 JUN · 9:30 AM</p><h3 class="email__event">Family kayak tour</h3>
+  <p class="email__where">Dow’s Lake Pavilion · $25</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Family kayak tour</span></a></li></ul>
+  <a class="btn btn--accent btn--block" href="#">See all 18 in Summer by the Water</a>
+  <div class="email__about"><p>Want one good thing picked for your family every day?</p><a href="#">Try Oggio, free</a></div>
+    </div>
+    <div class="email__foot"><p>You’re getting this because you signed up for Summer by the Water updates (every Thursday).</p><p><a href="#">Unsubscribe from Summer by the Water</a> · <a href="#">Stop all Oggio emails</a></p><p>Oggio · Mailing address from the deployment’s settings</p></div>
+  </article></div></div><figcaption>End with the reason and a way to stop.</figcaption></figure><figure class="ds-dont"><div class="ds-example__canvas"><div class="ds-block" data-theme="light" style="display: grid; justify-items: center; padding: var(--space-6) var(--space-3); background: var(--color-bg-subtle); color: var(--color-fg-default)"><article class="email" aria-label="Collection email">
+    <div class="email__inbox"><p><strong>Oggio</strong> &lt;collections@oggio.ca&gt;</p><p>To alex@example.com</p><p class="email__subject">3 new in Summer by the Water</p><p>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia.</p></div>
+    <div class="email__card email__card--update">
+      <div class="email__top"><a class="email__logo email__logo--collection" href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a><a href="#">View in browser</a></div>
+      <a class="email__hero" href="#"><img src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></a>
+  <p class="email__name">Summer by the Water</p>
+  <h2 class="email__title">Three new ways to cool off</h2>
+  <p class="email__lead">Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.</p>
+  <ul class="email__list email__list--events"><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Beach day at Petrie Island">
+  <p class="email__when">SUN 14 JUN · 10:00 AM</p><h3 class="email__event">Beach day at Petrie Island</h3>
+  <p class="email__where">Petrie Island Beach · Free</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Beach day at Petrie Island</span></a></li><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Sandcastle contest">
+  <p class="email__when">SAT 20 JUN · 10:30 AM</p><h3 class="email__event">Sandcastle contest</h3>
+  <p class="email__where">Britannia Beach · Free</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Sandcastle contest</span></a></li><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Family kayak tour">
+  <p class="email__when">SUN 21 JUN · 9:30 AM</p><h3 class="email__event">Family kayak tour</h3>
+  <p class="email__where">Dow’s Lake Pavilion · $25</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Family kayak tour</span></a></li></ul>
+  <a class="btn btn--accent btn--block" href="#">See all 18 in Summer by the Water</a>
+  <div class="email__about"><p>Want one good thing picked for your family every day?</p><a href="#">Try Oggio, free</a></div>
+    </div>
+    <div class="email__foot"><p>You’re getting this because you signed up for Summer by the Water updates (every Thursday).</p><p>Oggio · Mailing address from the deployment’s settings</p></div>
+  </article></div></div><figcaption>Every email must offer a way to stop, in one step.</figcaption></figure><figure class="ds-do"><div class="ds-example__canvas"><div class="ds-block" data-theme="light" style="display: grid; justify-items: center; padding: var(--space-6) var(--space-3); background: var(--color-bg-subtle); color: var(--color-fg-default)"><article class="email" aria-label="Collection email">
+    <div class="email__inbox"><p><strong>Oggio</strong> &lt;collections@oggio.ca&gt;</p><p>To alex@example.com</p><p class="email__subject">3 new in Summer by the Water</p><p>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia.</p></div>
+    <div class="email__card email__card--update">
+      <div class="email__top"><a class="email__logo email__logo--collection" href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a><a href="#">View in browser</a></div>
+      <a class="email__hero" href="#"><img src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></a>
+  <p class="email__name">Summer by the Water</p>
+  <h2 class="email__title">Three new ways to cool off</h2>
+  <p class="email__lead">Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.</p>
+  <ul class="email__list email__list--events"><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Beach day at Petrie Island">
+  <p class="email__when">SUN 14 JUN · 10:00 AM</p><h3 class="email__event">Beach day at Petrie Island</h3>
+  <p class="email__where">Petrie Island Beach · Free</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Beach day at Petrie Island</span></a></li><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Sandcastle contest">
+  <p class="email__when">SAT 20 JUN · 10:30 AM</p><h3 class="email__event">Sandcastle contest</h3>
+  <p class="email__where">Britannia Beach · Free</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Sandcastle contest</span></a></li><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Family kayak tour">
+  <p class="email__when">SUN 21 JUN · 9:30 AM</p><h3 class="email__event">Family kayak tour</h3>
+  <p class="email__where">Dow’s Lake Pavilion · $25</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Family kayak tour</span></a></li></ul>
+  <a class="btn btn--accent btn--block" href="#">See all 18 in Summer by the Water</a>
+  <div class="email__about"><p>Want one good thing picked for your family every day?</p><a href="#">Try Oggio, free</a></div>
+    </div>
+    <div class="email__foot"><p>You’re getting this because you signed up for Summer by the Water updates (every Thursday).</p><p><a href="#">Unsubscribe from Summer by the Water</a> · <a href="#">Stop all Oggio emails</a></p><p>Oggio · Mailing address from the deployment’s settings</p></div>
+  </article></div></div><figcaption>Lead each event with its day.</figcaption></figure><figure class="ds-dont"><div class="ds-example__canvas"><div class="ds-block" data-theme="light" style="display: grid; justify-items: center; padding: var(--space-6) var(--space-3); background: var(--color-bg-subtle); color: var(--color-fg-default)"><article class="email" aria-label="Collection email">
+    <div class="email__inbox"><p><strong>Oggio</strong> &lt;collections@oggio.ca&gt;</p><p>To alex@example.com</p><p class="email__subject">3 new in Summer by the Water</p><p>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia.</p></div>
+    <div class="email__card email__card--update">
+      <div class="email__top"><a class="email__logo email__logo--collection" href="https://oggio.ca" aria-label="Oggio"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span></a><a href="#">View in browser</a></div>
+      <a class="email__hero" href="#"><img src="../../mocks/assets/collections/summer.jpg" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></a>
+  <p class="email__name">Summer by the Water</p>
+  <h2 class="email__title">Three new ways to cool off</h2>
+  <p class="email__lead">Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.</p>
+  <ul class="email__list email__list--events"><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Beach day at Petrie Island">
+  <p class="email__when">10:00 AM</p><h3 class="email__event">Beach day at Petrie Island</h3>
+  <p class="email__where">Petrie Island Beach · Free</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Beach day at Petrie Island</span></a></li><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Sandcastle contest">
+  <p class="email__when">SAT 20 JUN · 10:30 AM</p><h3 class="email__event">Sandcastle contest</h3>
+  <p class="email__where">Britannia Beach · Free</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Sandcastle contest</span></a></li><li><img class="email__photo" src="../../mocks/assets/carousels/outdoors.jpg" alt="Family kayak tour">
+  <p class="email__when">SUN 21 JUN · 9:30 AM</p><h3 class="email__event">Family kayak tour</h3>
+  <p class="email__where">Dow’s Lake Pavilion · $25</p>
+  <a class="email__more" href="#">See the event<span class="visually-hidden">: Family kayak tour</span></a></li></ul>
+  <a class="btn btn--accent btn--block" href="#">See all 18 in Summer by the Water</a>
+  <div class="email__about"><p>Want one good thing picked for your family every day?</p><a href="#">Try Oggio, free</a></div>
+    </div>
+    <div class="email__foot"><p>You’re getting this because you signed up for Summer by the Water updates (every Thursday).</p><p><a href="#">Unsubscribe from Summer by the Water</a> · <a href="#">Stop all Oggio emails</a></p><p>Oggio · Mailing address from the deployment’s settings</p></div>
   </article></div></div><figcaption>An update is read days later; a time alone reads as today.</figcaption></figure></div>
 </section>
 <section class="ds-section" id="tokens"><h2><a href="#tokens">Tokens</a></h2>
-<div class="ds-table-wrap"><table class="ds-table"><thead><tr><th scope="col">Token</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead><tbody><tr><td><code>--color-bg-subtle</code></td><td><span class="ds-swatch-cell" data-theme="light"><i data-token="--color-bg-subtle" data-swatch></i><span data-token="--color-bg-subtle"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><i data-token="--color-bg-subtle" data-swatch></i><span data-token="--color-bg-subtle"></span></span></td></tr><tr><td><code>--color-fg-muted</code></td><td><span class="ds-swatch-cell" data-theme="light"><i data-token="--color-fg-muted" data-swatch></i><span data-token="--color-fg-muted"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><i data-token="--color-fg-muted" data-swatch></i><span data-token="--color-fg-muted"></span></span></td></tr><tr><td><code>--color-fg-link</code></td><td><span class="ds-swatch-cell" data-theme="light"><i data-token="--color-fg-link" data-swatch></i><span data-token="--color-fg-link"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><i data-token="--color-fg-link" data-swatch></i><span data-token="--color-fg-link"></span></span></td></tr><tr><td><code>--color-fg-accent</code></td><td><span class="ds-swatch-cell" data-theme="light"><i data-token="--color-fg-accent" data-swatch></i><span data-token="--color-fg-accent"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><i data-token="--color-fg-accent" data-swatch></i><span data-token="--color-fg-accent"></span></span></td></tr><tr><td><code>--text-h2</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--text-h2"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--text-h2"></span></span></td></tr><tr><td><code>--text-h3</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--text-h3"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--text-h3"></span></span></td></tr><tr><td><code>--text-body-sm</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--text-body-sm"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--text-body-sm"></span></span></td></tr><tr><td><code>--text-caption</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--text-caption"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--text-caption"></span></span></td></tr><tr><td><code>--text-overline</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--text-overline"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--text-overline"></span></span></td></tr><tr><td><code>--space-1</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-1"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-1"></span></span></td></tr><tr><td><code>--space-2</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-2"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-2"></span></span></td></tr><tr><td><code>--space-3</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-3"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-3"></span></span></td></tr><tr><td><code>--space-4</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-4"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-4"></span></span></td></tr><tr><td><code>--space-5</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-5"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-5"></span></span></td></tr><tr><td><code>--space-8</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-8"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-8"></span></span></td></tr><tr><td><code>--radius-lg</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--radius-lg"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--radius-lg"></span></span></td></tr></tbody></table></div>
+<div class="ds-table-wrap"><table class="ds-table"><thead><tr><th scope="col">Token</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead><tbody><tr><td><code>--font-size-compact</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--font-size-compact"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--font-size-compact"></span></span></td></tr><tr><td><code>--font-size-xl</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--font-size-xl"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--font-size-xl"></span></span></td></tr><tr><td><code>--font-weight-semibold</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--font-weight-semibold"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--font-weight-semibold"></span></span></td></tr><tr><td><code>--color-fg-muted</code></td><td><span class="ds-swatch-cell" data-theme="light"><i data-token="--color-fg-muted" data-swatch></i><span data-token="--color-fg-muted"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><i data-token="--color-fg-muted" data-swatch></i><span data-token="--color-fg-muted"></span></span></td></tr><tr><td><code>--color-fg-accent</code></td><td><span class="ds-swatch-cell" data-theme="light"><i data-token="--color-fg-accent" data-swatch></i><span data-token="--color-fg-accent"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><i data-token="--color-fg-accent" data-swatch></i><span data-token="--color-fg-accent"></span></span></td></tr><tr><td><code>--text-label</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--text-label"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--text-label"></span></span></td></tr><tr><td><code>--text-body-compact</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--text-body-compact"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--text-body-compact"></span></span></td></tr><tr><td><code>--text-overline</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--text-overline"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--text-overline"></span></span></td></tr><tr><td><code>--space-1</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-1"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-1"></span></span></td></tr><tr><td><code>--space-2</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-2"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-2"></span></span></td></tr><tr><td><code>--space-3</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-3"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-3"></span></span></td></tr><tr><td><code>--space-5</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-5"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-5"></span></span></td></tr><tr><td><code>--space-6</code></td><td><span class="ds-swatch-cell" data-theme="light"><span data-token="--space-6"></span></span></td><td><span class="ds-swatch-cell" data-theme="dark"><span data-token="--space-6"></span></span></td></tr></tbody></table></div>
 </section>
 <section class="ds-section" id="code"><h2><a href="#code">Code</a></h2>
 <pre><code>&lt;article class=&quot;email&quot; aria-label=&quot;Collection email&quot;&gt;
-  &lt;dl class=&quot;email__meta&quot;&gt;…From Oggio &amp;lt;collections@oggio.ca&amp;gt;, To, Subject “3 new in Summer by the Water”, Preview…&lt;/dl&gt;
-  &lt;div class=&quot;email__body&quot;&gt;&lt;div class=&quot;collection-mail&quot;&gt;
-    &lt;p class=&quot;collection-mail__top&quot;&gt;&lt;a href=&quot;https://oggio.ca&quot; aria-label=&quot;Oggio&quot;&gt;…wordmark…&lt;/a&gt;&lt;a href=&quot;https://oggio.ca/c/summer-by-the-water&quot;&gt;View in browser&lt;/a&gt;&lt;/p&gt;
-    &lt;a class=&quot;collection-mail__hero&quot; href=&quot;…&quot;&gt;&lt;img src=&quot;…&quot; alt=&quot;…&quot;&gt;&lt;/a&gt;
-    &lt;p class=&quot;collection-mail__name&quot;&gt;Summer by the Water&lt;/p&gt;
-    &lt;h2 class=&quot;collection-mail__title&quot;&gt;Three new ways to cool off&lt;/h2&gt;
-    &lt;p&gt;Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.&lt;/p&gt;
-    &lt;ul class=&quot;collection-mail__events&quot;&gt;&lt;li&gt;&lt;img src=&quot;…&quot; alt=&quot;&quot;&gt;&lt;p class=&quot;collection-mail__when&quot;&gt;SUN 14 JUN · 10:00 AM&lt;/p&gt;&lt;h3&gt;Beach day at Petrie Island&lt;/h3&gt;
-      &lt;p class=&quot;collection-mail__where&quot;&gt;Petrie Island Beach · Free&lt;/p&gt;&lt;a class=&quot;btn btn--primary&quot; href=&quot;…&quot;&gt;See the event&lt;/a&gt;&lt;/li&gt;…&lt;/ul&gt;
-    &lt;div class=&quot;collection-mail__oggio&quot;&gt;&lt;p&gt;Want one good thing picked for your family every day?&lt;/p&gt;&lt;a class=&quot;btn&quot; href=&quot;https://oggio.ca&quot;&gt;Try Oggio, free&lt;/a&gt;&lt;/div&gt;
-  &lt;/div&gt;&lt;/div&gt;
-  &lt;p class=&quot;email__foot&quot;&gt;You’re getting this because you signed up for Summer by the Water updates (every Thursday).&lt;br&gt;
-    &lt;a href=&quot;…/unsubscribe?t=…&quot;&gt;Unsubscribe from Summer by the Water&lt;/a&gt; · &lt;a href=&quot;…&quot;&gt;Stop all Oggio emails&lt;/a&gt;&lt;br&gt;Oggio · {postal address}&lt;/p&gt;
-&lt;/article&gt;</code></pre><div class="ds-table-wrap"><table class="ds-table"><thead><tr><th scope="col">Class / attribute</th><th scope="col">Effect</th></tr></thead><tbody><tr><td><code>.collection-mail</code></td><td>The body of either email.</td></tr><tr><td><code>.collection-mail__top / __hero / __name / __title</code></td><td>The head of the email.</td></tr><tr><td><code>.collection-mail__events / __when / __where</code></td><td>The new events.</td></tr><tr><td><code>.collection-mail__oggio</code></td><td>About Oggio.</td></tr><tr><td><code>.collection-mail__link</code></td><td>The confirmation link written out, under its button.</td></tr><tr><td><code>.email__foot</code></td><td>The shared footer.</td></tr></tbody></table></div>
+  &lt;div class=&quot;email__inbox&quot;&gt;…From Oggio &amp;lt;collections@oggio.ca&amp;gt;, To, the subject “3 new in Summer by the Water” and the line beside it…&lt;/div&gt;
+  &lt;div class=&quot;email__card email__card--update&quot;&gt;
+    &lt;div class=&quot;email__top&quot;&gt;&lt;a class=&quot;email__logo email__logo--collection&quot; href=&quot;https://oggio.ca&quot; aria-label=&quot;Oggio&quot;&gt;…wordmark…&lt;/a&gt;
+      &lt;a href=&quot;https://oggio.ca/c/summer-by-the-water&quot;&gt;View in browser&lt;/a&gt;&lt;/div&gt;
+    &lt;a class=&quot;email__hero&quot; href=&quot;…&quot;&gt;&lt;img src=&quot;…&quot; alt=&quot;…&quot;&gt;&lt;/a&gt;
+    &lt;p class=&quot;email__name&quot;&gt;Summer by the Water&lt;/p&gt;
+    &lt;h2 class=&quot;email__title&quot;&gt;Three new ways to cool off&lt;/h2&gt;
+    &lt;p class=&quot;email__lead&quot;&gt;Petrie Island opens for the season, and there’s a sandcastle contest at Britannia.&lt;/p&gt;
+    &lt;ul class=&quot;email__list email__list--events&quot;&gt;&lt;li&gt;&lt;img class=&quot;email__photo&quot; src=&quot;…&quot; alt=&quot;…&quot;&gt;&lt;p class=&quot;email__when&quot;&gt;SUN 14 JUN · 10:00 AM&lt;/p&gt;
+      &lt;h3 class=&quot;email__event&quot;&gt;Beach day at Petrie Island&lt;/h3&gt;&lt;p class=&quot;email__where&quot;&gt;Petrie Island Beach · Free&lt;/p&gt;
+      &lt;a class=&quot;email__more&quot; href=&quot;…&quot;&gt;See the event&lt;/a&gt;&lt;/li&gt;…&lt;/ul&gt;
+    &lt;a class=&quot;btn btn--accent btn--block&quot; href=&quot;…&quot;&gt;See all 18 in Summer by the Water&lt;/a&gt;
+    &lt;div class=&quot;email__about&quot;&gt;&lt;p&gt;Want one good thing picked for your family every day?&lt;/p&gt;&lt;a href=&quot;https://oggio.ca&quot;&gt;Try Oggio, free&lt;/a&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;email__foot&quot;&gt;&lt;p&gt;You’re getting this because you signed up for Summer by the Water updates (every Thursday).&lt;/p&gt;
+    &lt;p&gt;&lt;a href=&quot;…/unsubscribe?t=…&quot;&gt;Unsubscribe from Summer by the Water&lt;/a&gt; · &lt;a href=&quot;…&quot;&gt;Stop all Oggio emails&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Oggio · {postal address}&lt;/p&gt;&lt;/div&gt;
+&lt;/article&gt;</code></pre><div class="ds-table-wrap"><table class="ds-table"><thead><tr><th scope="col">Class / attribute</th><th scope="col">Effect</th></tr></thead><tbody><tr><td><code>.email__top / __hero / __name</code></td><td>The head of an update: logo and link, hero, the collection’s name.</td></tr><tr><td><code>.email__list--events / __when / __where / __more</code></td><td>The new events.</td></tr><tr><td><code>.email__photo--wide</code></td><td>The confirmation’s picture.</td></tr><tr><td><code>.email__rules--small</code></td><td>The rules under the confirmation’s button.</td></tr><tr><td><code>.email__card / __title / __about / __foot</code></td><td>Shared with the other emails.</td></tr></tbody></table></div>
 </section>
 <section class="ds-section" id="sources"><h2><a href="#sources">Sources</a></h2>
 <p>Mocks it was extracted from:</p><ul><li><a href="../../mocks/notifications/collection-email/default.html">notifications/collection-email/default</a></li><li><a href="../../mocks/notifications/collection-email/generated.html">notifications/collection-email/generated</a></li><li><a href="../../mocks/notifications/collection-email/confirm.html">notifications/collection-email/confirm</a></li></ul><p>Drift fixed during extraction: none.</p>

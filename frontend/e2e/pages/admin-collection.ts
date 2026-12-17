@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 import { AdminPage } from './admin';
 
 /** The editor of one collection, at `/collections/:id`. */
@@ -43,6 +44,12 @@ export class AdminCollectionPage extends AdminPage {
   readonly events = this.main.getByRole('list', { name: 'Events in this collection' });
   readonly rows = this.events.getByRole('listitem');
   readonly titles = this.rows.locator('strong');
+  readonly how = this.main.getByRole('radiogroup', { name: 'How events are chosen' });
+  readonly rule = this.main.getByRole('textbox', { name: 'Rule' });
+  readonly ruleError = this.main.locator('[data-field="rule"] [role="alert"]');
+  /** What the rule found, or why it found nothing. */
+  readonly found = this.main.locator('og-collection-events-tab [role="status"].note');
+  readonly pictures = this.main.getByRole('link', { name: /have no picture/ });
   readonly search = this.main.getByRole('searchbox', { name: 'Add an event' });
   readonly offers = this.main.getByRole('list', { name: 'Events to add' }).getByRole('button');
 
@@ -89,6 +96,23 @@ export class AdminCollectionPage extends AdminPage {
   }
   control(name: string) {
     return this.events.getByRole('button', { name, exact: true });
+  }
+  chooseBy(way: 'By a rule' | 'Hand-picked') {
+    return this.how.getByRole('radio', { name: way }).check();
+  }
+  writeRule(text: string) {
+    return this.rule.fill(text);
+  }
+  openPictures() {
+    return this.pictures.press('Enter');
+  }
+  /** The link leads to Events, with "Needs images" chosen. */
+  async showsNeedsImages() {
+    await expect(this.page).toHaveURL(/\/events\?show=needs-images$/);
+    await expect(this.main.getByRole('tab', { name: /Needs images/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   }
   /** Presses Enter on a button, as a keyboard user does. */
   enter(name: string) {
@@ -264,17 +288,19 @@ export class AdminCollectionPage extends AdminPage {
       .locator('button, label:has(input[type="radio"]), input:not([type="radio"])')
       .evaluateAll((controls) =>
         controls
-          .filter((item) => item.checkVisibility() && item.getBoundingClientRect().height < 43.9)
+          // A press anywhere on a radio button's label chooses it.
+          .filter((item) => item.checkVisibility())
+          .filter((item) => (item.closest('label') ?? item).getBoundingClientRect().height < 43.9)
           .map((item) => item.textContent?.trim() || item.getAttribute('aria-label')),
       );
   }
   smallTargets() {
-    return this.main
-      .locator('a, button, input, select, textarea')
-      .evaluateAll((controls) =>
-        controls
-          .filter((item) => item.checkVisibility() && item.getBoundingClientRect().height < 43.9)
-          .map((item) => item.textContent?.trim() || item.getAttribute('aria-label')),
-      );
+    return this.main.locator('a, button, input, select, textarea').evaluateAll((controls) =>
+      controls
+        // A press anywhere on a radio button's label chooses it.
+        .filter((item) => item.checkVisibility())
+        .filter((item) => (item.closest('label') ?? item).getBoundingClientRect().height < 43.9)
+        .map((item) => item.textContent?.trim() || item.getAttribute('aria-label')),
+    );
   }
 }

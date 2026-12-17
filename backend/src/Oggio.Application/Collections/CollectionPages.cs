@@ -40,17 +40,16 @@ public sealed record CollectionAnswer(CollectionFile? File, string? MovedTo)
 }
 
 /// <summary>The scoped services one answer is built from.</summary>
-public sealed record CollectionSources(ICollectionStore Store, IListings Listings, IEventPhotos Photos);
+public sealed record CollectionSources(ICollectionStore Store, EventSources Events);
 
 /// <summary>
 /// Published collections for anyone (L2-332, L2-333, L2-342), built from the live version and never the draft. Each
 /// request asks the store for one revision, so a publish shows at once. A built page is reused for a minute. Do not
 /// retain the scoped services.
 /// </summary>
-public sealed partial class CollectionPages(EventPages events, TimeProvider clock)
+public sealed partial class CollectionPages(CollectionEvents events, TimeProvider clock)
 {
     public static readonly TimeSpan AnswerFor = TimeSpan.FromSeconds(60);
-    public const int MostPicked = 100;
     /// <summary>The widths the hero is served at.</summary>
     public static readonly int[] Widths = [640, 1280, 2400];
     private static readonly TimeZoneInfo Toronto = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
@@ -116,15 +115,12 @@ public sealed partial class CollectionPages(EventPages events, TimeProvider cloc
     private async Task<CollectionFile> Build(StoredCollection item, CollectionBook book, CollectionSources sources, CancellationToken token)
     {
         var live = item.Live!;
-        var wanted = live.Sections.Where(s => s.Kind == "featured").Select(s => s.EventId).ToHashSet();
         var others = live.Sections.Where(s => s.Kind == "carousel" && s.Source != "self")
             .Select(s => Guid.TryParse(s.Source, out var id) ? Live(book, id) : null).OfType<StoredCollection>().DistinctBy(x => x.Id).ToArray();
-        foreach (var id in others.Append(item).SelectMany(x => Picked(x.Live!))) wanted.Add(id);
+        var open = await events.Read(sources.Events, token);
+        var rows = new Dictionary<string, CollectionEntry[]> { ["self"] = (await open.Of(live.Events, token)).Events };
+        foreach (var other in others) rows[other.Id.ToString()] = (await open.Of(other.Live!.Events, token)).Events;
 
-        var cards = (await Showing(wanted, sources.Listings, sources.Photos, token))
-            .ToDictionary(x => x.Key, x => Card(x.Key, x.Value.Item, x.Value.Photo));
-
-        CollectionCard[] Events(CollectionDraft from) => [.. Picked(from).Select(id => cards.GetValueOrDefault(id)).OfType<CollectionCard>()];
         CollectionBlock? Block(CollectionSection section)
         {
             switch (section.Kind)
@@ -132,10 +128,10 @@ public sealed partial class CollectionPages(EventPages events, TimeProvider cloc
                 case "text":
                     return Paragraphs(section.Text) is { Length: > 0 } text ? new("text") { Heading = section.Heading, Paragraphs = text } : null;
                 case "featured":
-                    return cards.TryGetValue(section.EventId, out var card) ? new("featured") { Event = card, Why = section.Why } : null;
+                    return open.Showing([section.EventId]) is [var chosen] ? new("featured") { Event = Card(chosen), Why = section.Why } : null;
                 case "carousel":
-                    var from = section.Source == "self" ? live : others.FirstOrDefault(x => x.Id.ToString() == section.Source)?.Live;
-                    return from != null && Events(from) is { Length: > 0 } row ? new("carousel") { Title = section.Title, Events = [.. row.Take(section.Limit)] } : null;
+                    return rows.GetValueOrDefault(section.Source) is { Length: > 0 } row
+                        ? new("carousel") { Title = section.Title, Events = [.. row.Take(section.Limit).Select(Card)] } : null;
                 // A signup waits for email updates (L2-335).
                 default:
                     return null;
@@ -143,7 +139,7 @@ public sealed partial class CollectionPages(EventPages events, TimeProvider cloc
         }
 
         var hero = live.Hero!;
-        var view = new CollectionView(live.Slug, live.Name, live.Tagline, Paragraphs(live.Intro), Events(live).Length,
+        var view = new CollectionView(live.Slug, live.Name, live.Tagline, Paragraphs(live.Intro), rows["self"].Length,
             TimeZoneInfo.ConvertTime(item.PublishedAt!.Value, Toronto).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             new([.. Widths.Select(width => new CollectionPicture(Crop(hero, width.ToString(CultureInfo.InvariantCulture)), width))], hero.Alt, hero.Focus),
             new(Crop(hero, "og")), [.. live.Sections.Select(Block).OfType<CollectionBlock>()]);
@@ -151,50 +147,13 @@ public sealed partial class CollectionPages(EventPages events, TimeProvider cloc
         return new(view, bytes, Convert.ToHexString(SHA256.HashData(bytes))[..32]);
     }
 
-    /// <summary>The events of these a collection can show: published, not ended, with a described picture (L2-328).</summary>
-    public async Task<Dictionary<string, (Listing Item, EventPhoto Photo)>> Showing(HashSet<string> wanted, IListings listings, IEventPhotos photos,
-        CancellationToken token)
+    private static CollectionCard Card(CollectionEntry entry)
     {
-        if (wanted.Count == 0) return [];
-        var open = (await Open(listings, token)).Where(x => wanted.Contains(x.Id)).ToArray();
-        return await Described(open, photos, token);
+        var (id, item, start, photo) = entry;
+        return new(EventAddress.Short(id), EventAddress.Slug(item.Title, item.Venue, id), item.Title, start, item.Venue, item.Price,
+            item.MinAge > 0 || item.MaxAge < 99 ? new(item.MinAge, item.MaxAge) : null,
+            new($"/api/events/{EventAddress.Short(id)}/photos/{photo.Src}", photo.Alt), EventPages.Link(item.Url));
     }
-
-    /// <summary>The first events whose title holds these words, whatever their case and accents, that a collection can show (L2-328).</summary>
-    public async Task<(string Id, Listing Item, EventPhoto Photo)[]> Search(string words, HashSet<string> except, int most,
-        IListings listings, IEventPhotos photos, CancellationToken token)
-    {
-        var open = (await Open(listings, token)).Where(x => !except.Contains(x.Id) && Plain.IndexOf(x.Item.Title, words,
-            CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0).ToArray();
-        return [.. (await Described(open, photos, token)).Select(x => (x.Key, x.Value.Item, x.Value.Photo))
-            .OrderBy(x => x.Item.Start).ThenBy(x => x.Key, StringComparer.Ordinal).Take(most)];
-    }
-    private static readonly CompareInfo Plain = CultureInfo.InvariantCulture.CompareInfo;
-
-    private async Task<IEnumerable<(string Id, Listing Item)>> Open(IListings listings, CancellationToken token)
-    {
-        var now = clock.GetUtcNow();
-        return (await events.Stored(listings, token)).Select(known => known.Item)
-            .Where(x => x.End > now && x.VerifiedAt != null && x.StartConflict == null).Select(x => (Verification.EventId(x), x));
-    }
-
-    private static async Task<Dictionary<string, (Listing Item, EventPhoto Photo)>> Described((string Id, Listing Item)[] open,
-        IEventPhotos photos, CancellationToken token)
-    {
-        var described = await photos.For([.. open.Select(x => x.Id)], token);
-        var found = new Dictionary<string, (Listing, EventPhoto)>();
-        foreach (var (id, item) in open)
-            if (described.TryGetValue(id, out var own) && own.Length > 0) found[id] = (item, own[0]);
-        return found;
-    }
-
-    private CollectionCard Card(string id, Listing item, EventPhoto photo) => new(EventAddress.Short(id),
-        EventAddress.Slug(item.Title, item.Venue, id), item.Title, TimeZoneInfo.ConvertTime(item.Start, events.Near(item).Zone), item.Venue, item.Price,
-        item.MinAge > 0 || item.MaxAge < 99 ? new(item.MinAge, item.MaxAge) : null,
-        new($"/api/events/{EventAddress.Short(id)}/photos/{photo.Src}", photo.Alt), EventPages.Link(item.Url));
-
-    private static IEnumerable<string> Picked(CollectionDraft draft) =>
-        draft.Events.Mode == "picked" ? draft.Events.EventIds.Distinct().Take(MostPicked) : [];
 
     // A blank line starts a paragraph (L2-326).
     private static string[] Paragraphs(string text) =>

@@ -24,8 +24,8 @@ def register(g):
     screen, add, icon, P, note = g["screen"], g["add"], g["icon"], g["P"], g["note"]
     app, ACCOUNT, page_error = g["app"], g["ACCOUNT"], g["page_error"]
     account_avatar, account_entry, account_link = g["account_avatar"], g["account_entry"], g["account_link"]
-    mark, app_icon, wordmark, welcome, N = g["mark"], g["app_icon"], g["wordmark"], g["welcome"], g["N"]
-    PICK, DINO, WEEK, CONF, confidence = g["PICK_STORY"], g["PICK_DINO"], g["WEEK"], g["CONF_LABEL"], g["confidence"]
+    app_icon, email, welcome, N = g["app_icon"], g["email"], g["welcome"], g["N"]
+    PICK, DINO, CONF = g["PICK_STORY"], g["PICK_DINO"], g["CONF_LABEL"]
     toast, toast_region, RENDER, SCREENS = g["toast"], g["toast_region"], g["RENDER"], g["SCREENS"]
     D, dialog, failed = g["D"], g["dialog"], g["failed"]
     import auth
@@ -344,8 +344,57 @@ def register(g):
         dialog("Delete your Oggio account?", "", dfoot(retry=True), under=app("account", body()), close_href=DCLOSE, desc=DEL, sm=True, alert=True,
                top=failed("Couldn’t delete your account. Please try again.", "Nothing was deleted.")))
 
-    # ---- Derived previews: not drawn in Magic Patterns (L2-189 to L2-192) ---------------------------------------
+    # ---- The emails an account gets: the design's Account Emails (L2-189, L2-190, L2-214) -------------------------
     NA_PREVIEW = {k: "A message the family receives; it has no outcome of its own." for k in ("info", "success", "warning", "danger")}
+
+    def foot(kind, to="default"):
+        return (f"You get this because you turned on Oggio’s {kind}.",
+                f'<a href="{P("unsubscribe", to)}">Unsubscribe</a> · <a href="{P("account")}">Change in My Account</a>')
+
+    def button(to, text):
+        return f'<a class="btn btn--accent btn--block" href="{to}">{text}</a>'
+
+    def label(level):
+        return f'<span class="email__label">{CONF[level]}</span>'
+
+    def morning(*picks, level="verified"):
+        sure = "" if level == "verified" else " " + label(level)
+        items = "".join(f'''<li>
+        <h3 class="email__event">{pk["title"]}{sure}</h3>
+        <p class="email__lead">{pk["when"]} · {pk["travel"]} · {pk["price"]}<br>{pk["where"]}</p>
+        <p class="email__note">{pk["why"]}</p>
+        <a class="btn btn--block" href="https://www.biblioottawalibrary.ca/" target="_blank" rel="noopener noreferrer">See the details<span class="visually-hidden">: {pk["title"]} (opens in a new tab)</span></a>
+      </li>''' for pk in picks)
+        return email("Morning email", f"Today: {picks[0]['title']}", f'''<p class="email__lead">{g["DATE_XS"]}</p>
+      <h2 class="email__title">{"One good thing" if len(picks) == 1 else "Two good things"} today, Maya.</h2>
+      <ul class="email__list">{items}</ul>
+      <div class="email__close"><p class="email__lead">Plans can change. Open Oggio for the latest.</p>{button(P("today"), "Open Oggio")}</div>''',
+                     foot("morning email"), to=EMAIL, preheader=f"{picks[0]['when']} · {picks[0]['where']}")
+
+    screen("morning-email", "notification", "Morning email", ["default", "one", "likely"], opens_from="account", reqs="L2-183 L2-184 L2-189 L2-192 L2-193 L2-194", na=NA_PREVIEW)
+    add("morning-email", "default", "The email sent at the chosen time on a day with picks: the date, the heading, each pick with its reason, then Open Oggio. Compare light and dark.",
+        morning(PICK, DINO))
+    add("morning-email", "one", "One pick: the heading says one good thing.", morning(PICK))
+    add("morning-email", "likely", "Picks that are not verified carry a label in words, as on Today.", morning(PICK, DINO, level="likely"))
+
+    WEEK2 = [("Monday", "15 June"), ("Tuesday", "16 June", "Lego builders", "St-Laurent branch", "likely"),
+             ("Wednesday", "17 June", "Pyjama storytime", "Rockcliffe Park branch", "likely"), ("Thursday", "18 June"),
+             ("Friday", "19 June", "Family movie night", "Main branch", "early"), ("Saturday", "20 June", "Dinosaur dig and Lego build", "Main branch", "early"),
+             ("Sunday", "21 June", "Sunday songs and stories", "Vanier branch", "early")]
+
+    def day_row(name, date, title="", place="", level=""):
+        pick = (f'<span>{title}</span><span class="email__place">{place}</span> {label(level)}' if title else
+                '<span class="email__home">A day at home</span>')
+        return f'<tr><th scope="row">{name}<span>{date}</span></th><td>{pick}</td></tr>'
+
+    screen("sunday-email", "notification", "Sunday look-ahead email", ["default"], opens_from="account", reqs="L2-186 L2-190 L2-192 L2-193 L2-194", na=NA_PREVIEW)
+    add("sunday-email", "default", "The Sunday 6:00 PM email: the seven days of Ahead with the top pick of each and how sure Oggio is, with no reasons, then See the week.",
+        email("Sunday look-ahead email", "Your week ahead: 5 good days", f'''<h2 class="email__title">Your week ahead.</h2>
+      <p class="email__lead">The best bet for each day, Monday to Sunday. Picks firm up as the day gets closer.</p>
+      <table class="email__week"><tbody>{"".join(day_row(*d) for d in WEEK2)}</tbody></table>
+      {button(P("ahead"), "See the week")}''', foot("Sunday look-ahead", "sunday"), to=EMAIL, preheader="The best bet for each day"))
+
+    # ---- Derived: the push notification is not drawn in Magic Patterns (L2-191) --------------------------------------
     DERIVED = "Derived from Today and Ahead copy; the Magic Patterns design does not draw it. Open to change."
 
     def stage(inner, caption):
@@ -354,55 +403,6 @@ def register(g):
   {inner}
   <p class="preview-stage__caption">{DERIVED}</p>
 </main>'''
-
-    def meta(subject, when):
-        return (f'<dl class="email__meta"><div><dt>From</dt><dd>Oggio &lt;picks@oggio.ca&gt;</dd></div><div><dt>To</dt><dd>{EMAIL}</dd></div>'
-                f'<div><dt>Date</dt><dd>{when}</dd></div><div><dt>Subject</dt><dd><strong>{subject}</strong></dd></div></dl>')
-
-    def pick_block(pk, level):
-        return (f'<section class="email__pick" aria-label="{pk["title"]}"><h3 class="email__pick-title">{pk["title"]}{confidence(level)}</h3>'
-                f'<p class="email__facts">{pk["when"]} · {pk["travel"]} · {pk["price"]}<br>{pk["where"]}</p>'
-                f'<p class="why">{mark()}<span>{pk["why"]}</span></p>'
-                f'<div class="email__actions"><a class="btn btn--secondary" href="https://www.biblioottawalibrary.ca/" target="_blank" rel="noopener noreferrer">See the details<span class="visually-hidden"> (opens in a new tab)</span></a></div></section>')
-
-    def foot(kind):
-        return (f'<p class="email__foot">You get this because you turned on Oggio’s {kind}. <a href="{P("unsubscribe")}">Unsubscribe</a> · '
-                f'<a href="{P("account")}">Change in My Account</a></p>')
-
-    screen("morning-email", "notification", "Morning email", ["default"], opens_from="account", reqs="L2-183 L2-184 L2-189 L2-192 L2-193 L2-194", na=NA_PREVIEW)
-    add("morning-email", "default", "Derived: the email sent at the chosen time on a day with picks. Subject, heading, up to two picks with their reason, then Open Oggio and an unsubscribe link.",
-        stage(f'''<article class="email" aria-label="Morning email">
-    {meta("Today: Animal tales storytime", "Saturday 13 June, 7:00 AM")}
-    <div class="email__body">
-      {wordmark()}
-      <div><h2 class="email__title">Two good things today, Maya.</h2><p class="email__lead">Saturday 13 June · Ottawa</p></div>
-      {pick_block(PICK, "verified")}
-      {pick_block(DINO, "verified")}
-      <p class="email__lead">Plans can change. Open Oggio for the latest.</p>
-      <div class="email__actions"><a class="btn btn--primary btn--lg" href="{P("today")}">Open Oggio</a></div>
-    </div>
-    {foot("morning email")}
-  </article>''', "Morning email"))
-
-    WEEK2 = [("Monday", "Mon 15", None, None), ("Tuesday", "Tue 16", "Lego builders, St-Laurent branch", "likely"),
-             ("Wednesday", "Wed 17", "Pyjama storytime, Rockcliffe Park branch", "likely"), ("Thursday", "Thu 18", None, None),
-             ("Friday", "Fri 19", "Family movie night, Main branch", "early"), ("Saturday", "Sat 20", "Dinosaur dig and Lego build, Main branch", "early"),
-             ("Sunday", "Sun 21", "Sunday songs and stories, Vanier branch", "early")]
-    days = "".join(
-        f'<li><span class="email__day">{n}<small>{d}</small></span><span class="email__pickline{"" if t else " email__pickline--none"}">'
-        f'<span>{t or "A day at home"}</span>{confidence(c) if c else ""}</span></li>' for n, d, t, c in WEEK2)
-    screen("sunday-email", "notification", "Sunday look-ahead email", ["default"], opens_from="account", reqs="L2-186 L2-190 L2-192 L2-193 L2-194", na=NA_PREVIEW)
-    add("sunday-email", "default", "Derived: the Sunday 6:00 PM email. The seven days of Ahead with the top pick of each, no reasons, then See the week and an unsubscribe link.",
-        stage(f'''<article class="email" aria-label="Sunday look-ahead email">
-    {meta("Your week ahead: 5 good days", "Sunday 14 June, 6:00 PM")}
-    <div class="email__body">
-      {wordmark()}
-      <div><h2 class="email__title">Your week ahead.</h2><p class="email__lead">The best bet for each day, Monday to Sunday. Picks firm up as the day gets closer.</p></div>
-      <ol class="email__days">{days}</ol>
-      <div class="email__actions"><a class="btn btn--primary btn--lg" href="{P("ahead")}">See the week</a></div>
-    </div>
-    {foot("Sunday look-ahead")}
-  </article>''', "Sunday look-ahead email"))
 
     def push(title, body_, when):
         return (f'<div class="push-notification" role="group" aria-label="Notification">{app_icon()}'
@@ -434,19 +434,16 @@ def register(g):
         welcome('<h1 class="welcome__title">This link has expired</h1><p class="welcome__lead">Sign in to change your emails in My Account.</p>',
                 f'<a class="btn btn--primary btn--lg btn--block" href="{P("sign-in")}">Sign in</a>', sample=False))
 
-    # ---- The export email and its download page: derived (L2-214) ----------------------------------------------------
+    # ---- The email with the family's data, and its download page, which is derived (L2-214) -------------------------
+    WHAT = "It has everything you’ve told us, the plans you’ve added and the picks we’ve made, in one file."
     screen("export-email", "notification", "Export email", ["default"], opens_from="account", reqs="L2-213 L2-214 L2-193", na=NA_PREVIEW)
-    add("export-email", "default", "Derived: the email that carries the link to the file, sent to the Google email within the hour. It holds no data, no unsubscribe link and no tracking.",
-        stage(f'''<article class="email" aria-label="Export email">
-    {meta("Your Oggio data is ready", "Saturday 13 June, 9:51 AM").replace("picks@oggio.ca", "account@oggio.ca")}
-    <div class="email__body">
-      {wordmark()}
-      <div><h2 class="email__title">Your file is ready, Maya.</h2><p class="email__lead">It has everything you’ve told us, the plans you’ve added and the picks we’ve made, in one file.</p></div>
-      <div class="email__actions"><a class="btn btn--primary btn--lg" href="{P("export-download")}">Get my file</a></div>
-      <p class="email__lead">The link works once, for 7 days, and only when you’re signed in to Oggio as {EMAIL}. Didn’t ask for this? Ignore this email. Nothing was shared.</p>
-    </div>
-    <p class="email__foot">You get this because you asked for your data in My Account. <a href="{P("account")}">Open My Account</a></p>
-  </article>''', "Export email"))
+    add("export-email", "default", "The email that carries the link to the file, sent to the Google email within the hour. It holds no data, no unsubscribe link and no tracking.",
+        email("Export email", "Your Oggio data is ready", f'''<h2 class="email__title">Your file is ready, Maya.</h2>
+      <p class="email__lead">{WHAT}</p>
+      {button(P("export-download"), "Get my file")}
+      <p class="email__lead email__rules">The link works once, for 7 days, and only when you’re signed in to Oggio as {EMAIL}. Didn’t ask for this? Ignore this email. Nothing was shared.</p>''',
+              ("You get this because you asked for your data in My Account.", f'<a href="{P("account")}">Open My Account</a>'),
+              to=EMAIL, address="account@oggio.ca", preheader=WHAT))
 
     screen("export-download", "page", "Download your data", ["default", "signed-out", "downloading", "done", "error"], route="/account/export", opens_from="export-email",
            reqs="L2-214 L2-221 L2-078 L2-085", na={"loading": "The page has nothing to load: the link is checked when the button is activated.", "empty": "No collection."})

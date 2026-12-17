@@ -16,7 +16,7 @@ OGGIO_EXPORT_INBOX=1 dotnet test backend/tests/Oggio.Tests -c Release \
 
 On 16 December 2026 all 20 fictional families received a single message from `account@oggio.ca`. The 19th fastest receipt took 60.22 seconds (p95). The slowest took 60.25 seconds. Each message held the same link in HTML and plain text. All 20 owners opened the right gzip file. All 20 replays returned 404.
 
-The check runs the application in process against isolated SQLite storage with simulated sign-ins. It starts the regular one-minute export worker and sends through the SMTP client. A monotonic stopwatch measures from each request through the first observation of its message, polling the inbox every 250 ms. The fixture advances its clock between sign-in groups and between download groups, outside measurement, because all clients share one address. The timing includes the worker wait. Production mail stays off pending the [relay and sender checks](../../deployment.md#family-emails).
+The check runs the application in process against isolated SQLite storage with simulated sign-ins. It starts the regular one-minute export worker and sends through the SMTP client. A monotonic stopwatch measures from each request through the first observation of its message, polling the inbox every 250 ms. The fixture advances its clock between sign-in groups and between download groups, outside measurement, because all clients share one address. The timing includes the worker wait. Follow the [relay and sender checks](../../deployment.md#family-emails) before turning exports on in production.
 
 ## Coverage
 
@@ -29,11 +29,11 @@ The check runs the application in process against isolated SQLite storage with s
 
 ## From the email to one completed download
 
-On 16 December 2026 the expanded inbox check passed with 20 messages (p95 60.24 seconds, maximum 60.30 seconds). Each signed-in owner read file details without consuming the link, downloaded the matching file and received 404 on replay.
+On 16 December 2026 the expanded inbox check passed with 20 messages (p95 60.24 seconds, maximum 60.30 seconds). Each signed-in owner read file details without consuming the link, downloaded the matching file and received 404 on replay. It passed again on 17 December 2026, when the email took the look of its [design](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=aQ8ubYwBrzPzDynCHkE7CT) (p95 and maximum 60.38 seconds).
 
 | L2-214 criteria | Evidence |
 | --- | --- |
-| 1–2 | The inbox check above verifies the display name and addresses, exact copy, subject, untracked fragment link, single button, account link and absence of a tracking pixel, file data or unsubscribe controls. [Email and audit tests](../../../backend/tests/Oggio.Tests/ExportTests.cs) check the token stays out of application records. |
+| 1–2 | The inbox check above verifies the display name and addresses, exact copy, subject, untracked fragment link, single button, account link, the wordmark as the only picture, and absence of a tracking pixel, file data or unsubscribe controls. [Browser checks](../../../frontend/e2e/specs/emails.spec.ts) hold its look to the [mock](../../mocks/notifications/export-email/default.html). [Email and audit tests](../../../backend/tests/Oggio.Tests/ExportTests.cs) check the token stays out of application records. |
 | 3–5 | [Browser checks](../../../frontend/e2e/specs/export-download.spec.ts) open the link, remove the fragment, wait for an explicit action, use the keyboard to sign in, clear tab storage on return and reject a ten-minute-old attempt. The same page covers both themes, axe and 320 px reflow. |
 | 6–7 | [Server checks](../../../backend/tests/Oggio.Tests/ExportTests.cs) exercise concurrent posts, the attachment headers, cleanup and indistinguishable 404s for wrong-owner, unknown, expired and used tokens. |
 | 8 | `CuttingTheCompressedTransferBeforeItsLastByteAllowsOneRetry` fails the write of the final gzip trailer byte outside compression. The claim clears and the file and hash survive. Exactly one retry succeeds. Completion measures what the server sent. A browser closing after that point cannot restore the link. |

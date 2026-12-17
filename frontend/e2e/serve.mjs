@@ -52,7 +52,7 @@ function serve(port, app) {
       return res.writeHead(302, { Location: '/images/charlie-brown-christmas.jpg' }).end();
     }
     const ext = extname(path);
-    const directory = path.match(/^\/(media\/|images\/|gemma\/)/)?.[1] ?? '';
+    const directory = path.match(/^\/(media\/|images\/|gemma\/|mail\/)/)?.[1] ?? '';
     const auth = app === 'oggio' && ['/sign-in', '/sign-up'].includes(path);
     const file = ext ? directory + basename(path) : auth ? 'auth.html' : 'index.html';
     try {

@@ -153,12 +153,22 @@
                 [events]="draft.events"
                 (eventsChange)="setEvents($event)"
                 [problem]="problems().events ?? ''"
+                [mode]="draft.mode"
+                (modeChange)="setMode($event)"
+                [rule]="draft.rule"
+                (ruleChange)="type('rule', $event)"
+                [ruleProblem]="draft.mode === 'rule' ? (problems().rule ?? chosen().problem) : ''"
+                [match]="chosen()"
+                [finding]="match.isLoading()"
+                [failed]="draft.mode === 'rule' && !!match.error()"
+                (retry)="match.reload()"
               />
             }
           </div>
           <div class="side">
             <og-collection-preview
               [draft]="draft"
+              [chosen]="chosen()"
               [others]="detail()?.others ?? []"
               [emailsOff]="item()?.subscribers === null"
             />
@@ -209,7 +219,7 @@
     [(open)]="asking"
     [name]="draft.name.trim()"
     [slug]="draft.slug"
-    [events]="draft.events.length"
+    [events]="chosen().count"
     [subscribers]="item()?.subscribers ?? null"
     [published]="item()?.status === 'published'"
     [goesLiveAt]="item()?.goesLiveAt ?? null"

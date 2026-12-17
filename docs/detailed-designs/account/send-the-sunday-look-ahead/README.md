@@ -7,7 +7,7 @@ On Sunday at 18:00 in the household's time zone, a family that turned on "Sunday
 **look-ahead** — the Sunday email built from Ahead's seven days
 **best bet** — the top pick of one day, with its confidence label, or "A day at home"
 
-The switch is saved like the other two, as [Schedule the morning email](../schedule-the-morning-email/README.md) describes. Ahead itself is specified in L2-041; the email is derived from it and is not in the Magic Patterns design.
+The switch is saved like the other two, as [Schedule the morning email](../schedule-the-morning-email/README.md) describes. Ahead itself is specified in L2-041. The [Sunday Email](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=wAerntYs4DgNpdYGJtRrjJ) is the design of the message.
 
 ## Description
 
@@ -21,7 +21,7 @@ Every minute, `MorningEmailJob` checks for a Sunday due at 18:00 in the househol
 
 The job claims the unique account, Sunday kind and local Sunday date before calling `SmtpMailSender`. A temporary refusal can retry for up to 30 minutes. The job suppresses repeats after an accepted or uncertain handoff. It checks the current consent again before sending (L2-186, L2-190, L2-194).
 
-The email shares the safeguards of the morning email: only the Google address, no tracking pixel, no remote image, 16 px text, 44 px buttons, and a plain-text twin.
+The email is drawn on [the card every email shares](../schedule-the-morning-email/README.md#the-card). The week is a real table, with each row named by its day and date. It shares the safeguards of the morning email: only the Google address, no tracking pixel, no picture but the wordmark, and a plain-text twin.
 
 | Case | Result |
 |---|---|
@@ -32,7 +32,7 @@ The email shares the safeguards of the morning email: only the Google address, n
 
 **Acceptance tests** — [Sunday delivery and the received message](../../../test-plans/sunday-email/README.md).
 
-**Mocks** — [Sunday look-ahead on](../../../mocks/pages/account/default.html) · [Saved](../../../mocks/notifications/account-toast/success.html) · [Look-ahead email, derived](../../../mocks/notifications/sunday-email/default.html) · [Unsubscribe from the look-ahead, derived](../../../mocks/pages/unsubscribe/sunday.html)
+**Mocks** — [Sunday look-ahead on](../../../mocks/pages/account/default.html) · [Saved](../../../mocks/notifications/account-toast/success.html) · [Look-ahead email](../../../mocks/notifications/sunday-email/default.html) · [Unsubscribe from the look-ahead, derived](../../../mocks/pages/unsubscribe/sunday.html)
 
 **Design system** — [Preference row](../../../design-system/components/pref-row.html) · [Email preview](../../../design-system/components/email-preview.html)
 
