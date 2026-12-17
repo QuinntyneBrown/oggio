@@ -20,9 +20,8 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 | Film: a list of cinemas nearby | Left out | Oggio has no cinema data and makes no claim about one |
 | Film: streaming services | Left out | Streaming is outside L1-031 |
 | British places, dates and certificates | Canadian ones | Oggio serves families in Canada |
-| Household: Personalisation is the last row of the answers | A section beside the answers, between Appearance and Your data | L2-305 criterion 2 places it there |
-| Ahead: "How sure?" goes away from 992 pixels | It stays | L2-041 criterion 1 asks for it, and the 30-day view has no panel |
-| Ahead: no way to see every outing | A "Browse outings" button above the days | L2-041 criterion 4 |
+| Personalisation: "Needs", quieter times, film certificates, "Where you watch" and streaming services | Left out | No event carries these facts, so the controls would change nothing (see the decisions in [L2](specs/L2.md)) |
+| Choices 32 to 40 pixels tall | At least 44 pixels to press. The Love, Like and Never track is drawn at the design's size inside that | L2-316 |
 
 ## Still to match
 
@@ -36,4 +35,4 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 | # | Date | Screens | What changed |
 |---|---|---|---|
 | 1 | 17 December 2026 | Film, Coming to theatres, film rows on Today | Film was one narrow column. It now has the design's bar (Today, Not interested, Share), a large poster beside the title, the certificate in a box, and "Where to watch" as a panel: beside the film from 992 pixels and below it on smaller screens. "Find showtimes" uses the accent colour. Coming to theatres has no screen in the design, so it uses the design's film row in one, two or three columns. It had lost the app's tabs and has them back. |
-| 2 | 17 December 2026 | Ahead, Household, Plans, My Account | On phones Ahead's title was squashed under the logo and the days were plain rows. The title has its space back and each day is a card. From 768 pixels the title and the 7 or 30 day switch share a row, the days sit two to a row, and the "How sure are we?" panel follows them. The panel moves beside the week from 992 pixels, and the days sit three to a row from 1200. "Browse outings" is a small button, not a slab across the page. The titles of all four pages grow to 52 pixels from 1200. On Household and Plans the line under the title is 18 pixels from 768. |
+| 2 | 17 December 2026 | Personalisation | It had lost the app's tabs and has them back, with Household selected. Love, the chosen cards and the travel slider were navy and are now the design's violet, loved activities have its tint, and Never is grey. "What you’ll see" sits beside the form from 992 pixels (it was 1200), with square pictures, one link for each suggestion and the count "left out" behind an arrow. The title, text sizes, gaps and margins follow the design. "Saved" shows from the start. The mock had drifted in the same ways and changed with the page. |

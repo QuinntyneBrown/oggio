@@ -1,7 +1,6 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { afterNextRender, Component, computed, inject, Injector, signal } from '@angular/core';
 import {
-  ACTIVITY_HINTS,
   travelStep,
   PersonalisationClient,
   type Activity,
@@ -12,7 +11,9 @@ import {
 } from '@oggio/api';
 import { Button, Destination, Dialog, Icon, PageHeading, Skeleton } from '@oggio/components';
 
+import { Activities } from './activities';
 import { Preview } from './preview';
+import { radioArrows } from './radio-arrows';
 
 type Status = 'idle' | 'saving' | 'saved' | 'failed';
 
@@ -20,7 +21,7 @@ type Status = 'idle' | 'saving' | 'saved' | 'failed';
 @Component({
   selector: 'og-personalisation',
   host: { class: 'og-ui' },
-  imports: [Button, Destination, Dialog, Icon, PageHeading, Preview, Skeleton],
+  imports: [Activities, Button, Destination, Dialog, Icon, PageHeading, Preview, Skeleton],
   templateUrl: './personalisation.html',
   styleUrl: './personalisation.scss',
 })
@@ -33,12 +34,6 @@ export class PersonalisationPage {
   protected readonly confirmReset = signal(false);
   protected readonly resetting = signal(false);
   protected readonly announcement = signal('');
-  protected readonly hints = ACTIVITY_HINTS;
-  protected readonly levels: { id: Level; label: string }[] = [
-    { id: 'love', label: 'Love' },
-    { id: 'like', label: 'Like' },
-    { id: 'never', label: 'Never' },
-  ];
   protected readonly modes = [
     {
       id: 'mix',
@@ -103,12 +98,8 @@ export class PersonalisationPage {
     );
   }
 
-  protected levelOf(activity: Activity): Level {
-    return this.view()?.level[activity] ?? 'neutral';
-  }
-
   protected setLevel(activity: Activity, level: Level) {
-    const current = this.levelOf(activity);
+    const current = this.view()?.level[activity] ?? 'neutral';
     const next = current === level ? 'neutral' : level;
     this.change((v) => ({ level: { ...v.level, [activity]: next } }));
   }
@@ -138,22 +129,7 @@ export class PersonalisationPage {
     this.change((v) => ({ mutedOrganisers: v.mutedOrganisers.filter((o) => o !== organiser) }));
   }
 
-  /** Arrow keys move through a radio group of buttons, as native radios do (L2-316). */
-  protected arrows(event: KeyboardEvent) {
-    const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'];
-    if (!keys.includes(event.key)) return;
-    const group = (event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>(
-      '[role="radio"]',
-    );
-    const items = [...group];
-    const at = items.indexOf(document.activeElement as HTMLElement);
-    if (at < 0) return;
-    event.preventDefault();
-    const step = keys.indexOf(event.key) < 2 ? 1 : -1;
-    const next = items[(at + step + items.length) % items.length];
-    next.focus();
-    next.click();
-  }
+  protected readonly arrows = radioArrows;
 
   protected change(patch: (v: Personalisation) => Partial<PersonalisationChoices>) {
     const v = this.view();

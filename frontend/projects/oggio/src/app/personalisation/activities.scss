@@ -1,0 +1,175 @@
+:host {
+  display: block;
+}
+.pick,
+.level {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.activities {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.activities.only {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.activity {
+  padding: 0.875rem;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+.activity.love {
+  border-color: color-mix(in srgb, var(--color-brand-accent) 30%, transparent);
+  background: color-mix(in srgb, var(--color-accent-subtle) 60%, transparent);
+}
+.activity.never {
+  background: color-mix(in srgb, var(--color-bg-subtle) 60%, transparent);
+}
+.activity.never .activity-name {
+  color: var(--color-fg-muted);
+  text-decoration: line-through;
+}
+.activity-name,
+.activity-hint {
+  display: block;
+  margin: 0;
+}
+.activity-name {
+  font: var(--text-body-compact);
+  font-weight: var(--font-weight-semibold);
+}
+.activity-hint {
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-xs);
+}
+// Each level takes a press over 44 px. The track and the chosen level are drawn inside that.
+.levels {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-block: calc(var(--space-3) - 3px) -3px;
+  padding-inline: 3px;
+}
+.levels::before,
+.level::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-radius: var(--radius-full);
+}
+.levels::before {
+  inset: 3px 0;
+  border: 1px solid var(--color-border-default);
+  background: var(--color-bg-subtle);
+}
+.level {
+  position: relative;
+  min-block-size: var(--target-comfortable);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-fg-muted);
+  font: var(--text-overline);
+}
+.level::before {
+  inset: 6px 0;
+}
+.level:hover {
+  color: var(--color-fg-default);
+}
+.level[aria-checked='true'] {
+  color: var(--color-fg-inverse);
+}
+.level[aria-checked='true']::before {
+  background: var(--color-fg-default);
+}
+.level.love[aria-checked='true'] {
+  color: var(--color-fg-on-brand-accent);
+}
+.level.love[aria-checked='true']::before {
+  background: var(--color-brand-accent);
+}
+.level.never[aria-checked='true']::before {
+  background: var(--color-fg-muted);
+}
+.pick {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0.875rem;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  text-align: start;
+}
+.pick:hover {
+  background: var(--color-bg-subtle);
+}
+.pick.on {
+  border-color: var(--color-fg-default);
+  background: var(--color-fg-default);
+  color: var(--color-fg-inverse);
+}
+.pick.on .activity-name {
+  font: var(--text-body-compact);
+  font-weight: var(--font-weight-semibold);
+}
+.activity-hint {
+  color: inherit;
+  opacity: 0.8;
+}
+.box {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 20px;
+  block-size: 20px;
+  margin-top: 2px;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  --icon-size: var(--icon-size-xs);
+}
+.pick.on .box {
+  border-color: var(--color-brand-accent);
+  background: var(--color-brand-accent);
+  color: var(--color-fg-on-brand-accent);
+}
+.warning {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-subtle);
+  color: var(--color-fg-accent);
+  font-size: var(--font-size-sm);
+}
+.pick:focus-visible,
+.level:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+@media (min-width: 36rem) {
+  .activities.mix {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .activities.only {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 75rem) {
+  .activities.mix {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .activities.only {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

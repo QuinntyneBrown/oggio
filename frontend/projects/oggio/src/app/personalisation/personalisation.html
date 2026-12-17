@@ -19,11 +19,13 @@
           @case ('saving') {
             Saving…
           }
-          @case ('saved') {
-            <og-icon name="check" />Saved
-          }
           @case ('failed') {
             Couldn’t save. <og-button variant="link" (activated)="retry()">Try again</og-button>
+          }
+          @default {
+            @if (view()) {
+              <og-icon name="check" />Saved
+            }
           }
         }
       </p>
@@ -63,72 +65,11 @@
               always shows.
             </p>
 
-            @if (v.mode === 'mix') {
-              <ul class="activities mix">
-                @for (a of v.activities; track a.id) {
-                  @let level = levelOf(a.id);
-                  <li
-                    class="activity"
-                    [class.love]="level === 'love'"
-                    [class.never]="level === 'never'"
-                  >
-                    <p class="activity-name">{{ a.label }}</p>
-                    <p class="activity-hint">{{ hints[a.id] }}</p>
-                    <div
-                      class="levels"
-                      role="radiogroup"
-                      [attr.aria-label]="a.label + ': how much'"
-                      (keydown)="arrows($event)"
-                    >
-                      @for (l of levels; track l.id; let i = $index) {
-                        <button
-                          type="button"
-                          role="radio"
-                          [class]="'level ' + l.id"
-                          [attr.aria-checked]="level === l.id"
-                          [attr.tabindex]="
-                            level === l.id || (level === 'neutral' && i === 0) ? 0 : -1
-                          "
-                          (click)="setLevel(a.id, l.id)"
-                        >
-                          {{ l.label }}
-                        </button>
-                      }
-                    </div>
-                  </li>
-                }
-              </ul>
-            } @else {
-              <ul class="activities only">
-                @for (a of v.activities; track a.id) {
-                  @let on = v.only.includes(a.id);
-                  <li>
-                    <button
-                      type="button"
-                      class="pick"
-                      [class.on]="on"
-                      [attr.aria-pressed]="on"
-                      (click)="toggleOnly(a.id)"
-                    >
-                      <span class="box" aria-hidden="true">
-                        @if (on) {
-                          <og-icon name="check" />
-                        }
-                      </span>
-                      <span>
-                        <span class="activity-name">{{ a.label }}</span>
-                        <span class="activity-hint">{{ hints[a.id] }}</span>
-                      </span>
-                    </button>
-                  </li>
-                }
-              </ul>
-              @if (v.only.length === 0) {
-                <p class="warning" role="alert">
-                  Choose at least one activity, or only the featured pick will show.
-                </p>
-              }
-            }
+            <og-activities
+              [view]="v"
+              (leveled)="setLevel($event.activity, $event.level)"
+              (toggled)="toggleOnly($event)"
+            />
           </section>
 
           <section aria-labelledby="limits" class="limits">
@@ -264,9 +205,9 @@
                 }
               </ul>
             }
-            <og-button variant="danger-quiet" (activated)="confirmReset.set(true)"
-              >Start personalisation again</og-button
-            >
+            <button type="button" class="again" (click)="confirmReset.set(true)">
+              Start personalisation again
+            </button>
           </section>
         </div>
 
