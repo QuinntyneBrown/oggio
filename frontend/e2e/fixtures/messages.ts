@@ -1,6 +1,6 @@
 import { expect, type Locator } from '@playwright/test';
 
-/** One line, or a heading with more under it (L2-078 criterion 5). */
+/** One line, or a heading with more under it (L2-078 criterion 6). */
 const sizes = {
   line: { padding: '12px 16px', gap: '8px', text: '14px', icon: 16 },
   heading: { padding: '16px', gap: '12px', text: '15px', icon: 20 },

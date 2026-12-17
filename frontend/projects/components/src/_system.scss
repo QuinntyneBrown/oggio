@@ -332,6 +332,9 @@ og-icon.og-ui {
       width: auto;
     }
   }
+  .alert p {
+    max-width: none;
+  }
   .alert > og-icon .icon {
     width: var(--icon-size-sm);
     height: var(--icon-size-sm);

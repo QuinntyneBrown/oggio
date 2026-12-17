@@ -25,6 +25,10 @@ export async function openMock(page: Page, name: string, theme: 'light' | 'dark'
  */
 export function looks(page: Page, ...areas: string[]): Promise<Part[]> {
   return page.evaluate(async (areas) => {
+    // What follows a resize, such as the height the header passes on, is in place a frame later.
+    const frame = () => new Promise((done) => requestAnimationFrame(done));
+    await frame();
+    await frame();
     await document.fonts.ready;
     await Promise.allSettled(document.getAnimations().map((change) => change.finished));
     const parts: Part[] = [];

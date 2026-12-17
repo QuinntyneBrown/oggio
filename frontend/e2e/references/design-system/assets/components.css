@@ -783,6 +783,7 @@ body:has(.landing__foot) .toast-region { bottom: calc(var(--layout-toast-offset-
 .alert--danger { background: var(--color-danger-bg); color: var(--color-danger-fg); }
 .alert > .icon { flex: none; width: var(--icon-size-sm); height: var(--icon-size-sm); margin-top: var(--space-0-5); }
 .alert__body { flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: var(--space-2); }
+.alert p { max-width: none; }
 .alert__title { font-weight: var(--font-weight-semibold); }
 /* What can be done about one line ends it. A target takes no more room than the line. */
 .alert__actions { display: flex; flex: none; align-items: center; gap: var(--space-3); margin-block: calc(-1 * var(--space-3)); }
