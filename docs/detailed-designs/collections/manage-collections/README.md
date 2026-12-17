@@ -1,6 +1,6 @@
 # Manage collections
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The collections document and the hero’s crops are built, because the public page reads them. Nothing in Oggio Admin exists yet.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The collections document and the hero’s crops are built, because the public page reads them. In Oggio Admin, the list, creating a collection and the navigation change are built behind `Collections:Enabled`. The editor is next.
 
 ## Overview
 
@@ -42,11 +42,13 @@ Records bind with unknown members disallowed, as `CarouselDraft` does, so an une
 
 `CollectionsPage` reads `GET api/admin/collections`. Each `CollectionRow` carries the ID, slug, name, tagline, status, the scheduled time, hero photo and focus, the number of events and how they are chosen, the number of confirmed subscribers or emails off, and who edited it last and when. Rows come most recently edited first (L2-325 criterion 5). One document read and one grouped count of `CollectionSubscriptions` produce the list.
 
+The number of events comes from `CollectionPages.Showing`, the rule the public page uses, so the two never disagree. Until email updates exist, every row says "Emails off".
+
 The filters and the search run in the browser. The search compares names in lower case after Unicode NFD with combining marks removed, so case and accents are ignored (L2-325 criterion 4). "Copy link" writes `https://oggio.ca/c/{slug}` with the Clipboard API and announces "Link copied · oggio.ca/c/{slug}" politely. "View page" shows only on a published row.
 
 ### Creating a collection
 
-`NewCollectionDialog` asks for a name and shows the address as it is typed. The browser's `slugFrom` and the server's `CollectionSlugs.From` apply the same steps: lower case, accents removed through NFD, each run of other characters replaced by one `-`, no `-` at either end, at most 60 characters (L2-326 criterion 3). A name whose slug would be shorter than 3 characters is `<TO SUPPLY>`.
+`NewCollectionDialog` asks for a name and shows the address as it is typed. The browser's `slugFrom` and the server's `CollectionSlugs.From` apply the same steps: lower case, accents removed through NFD, each run of other characters replaced by one `-`, no `-` at either end, at most 60 characters (L2-326 criterion 3). A name whose slug would be shorter than 3 characters is refused with "Use at least 3 letters or numbers."
 
 `POST api/admin/collections` with the name creates a draft and answers 201 with its ID and slug. The draft has the two sections of L2-329 criterion 10 and email updates on (L2-339 criterion 1). A slug that `Slugs` already holds answers 409, and the dialog shows "oggio.ca/c/{slug} is taken. Choose another name." The button reads "Creating…" and stays disabled until the answer, so nothing is sent twice (L2-325 criterion 8).
 
@@ -101,6 +103,7 @@ Each change appends a `CollectionChange` with the time, the admin's name or "Sch
 | Outcome | Result |
 |---|---|
 | Created or saved | 201 or 200 with the detail and the new `Version` |
+| A name that cannot be used | 400 with the reason, which the dialog shows under Name |
 | A field breaks a rule, or an unknown field | 400 ProblemDetails that names the field |
 | A slug that is taken | 409 on create, 400 naming Link on save |
 | Another admin saved first | 409 with their name and the time |
@@ -148,7 +151,7 @@ The work ships in thin slices behind `Collections:Enabled`, which hides Collecti
 | [`L2-343`](../../../specs/L2.md#l2-343-collection-layout-and-accessibility) | `L1-037`, `L1-020` | Collection pages and screens shall work at 320 px and 200 % zoom, by keyboard and screen reader, in both themes, with no axe findings. |
 
 <details>
-<summary>L2-325: Collections in Oggio Admin · Planned</summary>
+<summary>L2-325: Collections in Oggio Admin · Partial</summary>
 
 Mocks: [all](../../../mocks/pages/admin-collections/default.html), [published](../../../mocks/pages/admin-collections/published.html), [scheduled](../../../mocks/pages/admin-collections/scheduled.html), [drafts](../../../mocks/pages/admin-collections/drafts.html), [no match](../../../mocks/pages/admin-collections/no-match.html), [link copied](../../../mocks/pages/admin-collections/copied.html), [loading](../../../mocks/pages/admin-collections/loading.html), [empty](../../../mocks/pages/admin-collections/empty.html), [failed](../../../mocks/pages/admin-collections/error.html), [More on a phone](../../../mocks/pages/admin-collections/more.html), [New collection](../../../mocks/dialogs/admin-new-collection/default.html), [creating](../../../mocks/dialogs/admin-new-collection/busy.html), [link taken](../../../mocks/dialogs/admin-new-collection/invalid.html).
 
@@ -169,14 +172,14 @@ Building this changes [L2-114](../../../specs/L2.md#l2-114-admin-navigation-and-
 </details>
 
 <details>
-<summary>L2-326: Details and address · Planned</summary>
+<summary>L2-326: Details and address · Partial</summary>
 
 Mocks: [details](../../../mocks/pages/admin-collection/default.html), [a new collection](../../../mocks/pages/admin-collection/new.html), [a changed link](../../../mocks/pages/admin-collection/unsaved.html), [missing details](../../../mocks/pages/admin-collection/invalid.html).
 
 **Acceptance Criteria:**
 1. Given the editor (`/collections/{id}`), when it renders, then it shows "Collections" to go back, the name, the status, "{n} events · {n} subscribers · edited {when} by {name}" ("emails off" in place of subscribers when they are off), "Copy link", "View page" ("Preview" until it is published) and "More actions". Three tabs follow: "Page", "Events · {n}" and "Email updates".
 2. Given the Page tab, when it renders, then "Details" holds Name (1 to 60 characters after trimming), Tagline ("One line under the name", up to 100), Introduction (up to 600, plain text, a blank line starts a paragraph) and Link (`oggio.ca/c/` and the slug).
-3. Given a new collection, when it is created, then its slug is made from the name: lower case, accents removed, every run of other characters replaced by one `-`, no `-` at either end, at most 60 characters. Given the slug is taken, then the name is refused (L2-325 criterion 8).
+3. Given a new collection, when it is created, then its slug is made from the name: lower case, accents removed, every run of other characters replaced by one `-`, no `-` at either end, at most 60 characters. Given the slug is taken, then the name is refused (L2-325 criterion 8). Given the slug would be shorter than 3 characters, then the name is refused with "Use at least 3 letters or numbers."
 4. Given the Link field, when it is edited, then only `a-z`, `0-9` and `-` are kept, and the slug is 3 to 60 characters that start and end with a letter or digit. Given another collection has ever used it, then "That link is taken. Choose another." shows.
 5. Given a published collection, when its Link field renders, then it says "Changing it keeps the old link working as a redirect." Once the change is published, the old address answers 301 to the new one (L2-333 criterion 3).
 6. Given any slug a collection has had since it was first published, when another collection asks for it, then it is refused, even after that collection is deleted.
@@ -222,7 +225,7 @@ Mocks: [sections](../../../mocks/pages/admin-collection/default.html), [editing 
 </details>
 
 <details>
-<summary>L2-341: Collection security, audit and concurrency · Planned</summary>
+<summary>L2-341: Collection security, audit and concurrency · Partial</summary>
 
 Mocks: [someone else saved](../../../mocks/pages/admin-collection/stale.html), [history](../../../mocks/pages/admin-collection/default.html).
 
@@ -238,7 +241,7 @@ Mocks: [someone else saved](../../../mocks/pages/admin-collection/stale.html), [
 </details>
 
 <details>
-<summary>L2-343: Collection layout and accessibility · Planned</summary>
+<summary>L2-343: Collection layout and accessibility · Partial</summary>
 
 Mocks: [the page](../../../mocks/pages/collection/default.html), [the editor](../../../mocks/pages/admin-collection/default.html), [More on a phone](../../../mocks/pages/admin-collections/more.html).
 

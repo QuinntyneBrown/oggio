@@ -8,6 +8,8 @@ Editors and owners can open **Events**, **Sources**, **Carousels**, **Home page*
 
 ## Description
 
+With `Collections:Enabled` set, **Collections** joins after Carousels. A phone's bar then holds Events, Carousels, Collections, Home page and **More**, a menu with Sources and Admins. [Manage collections](../../collections/manage-collections/README.md#navigation) describes it. Without the setting the five destinations above stay as they are.
+
 `Shell` renders once for the signed-in routes. `routerLinkActive` marks one link with `aria-current="page"`. Events stays current on `/events/:id/images`. [Sources](../../../admin-sources.md) stays current on `/jobs` and `/jobs/runs/:id`. Carousels stays current on the list at `/carousels`, the new draft at `/carousels/new` and the saved draft at `/carousels/:id`. Direct links, Back and Forward use the same routes. An unknown path opens Events. A missing draft offers a link back to Carousels.
 
 The layout changes at 48rem (768 px).

@@ -23,6 +23,8 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 | Personalisation: "Needs", quieter times, film certificates, "Where you watch" and streaming services | Left out | No event carries these facts, so the controls would change nothing (see the decisions in [L2](specs/L2.md)) |
 | Collection page: the count on the hero in violet | Cream, like the rest of the text | Violet on ink is hard to read, and L2-343 asks for a contrast of 4.5:1 |
 | Collection page: rows with no scroll buttons or listing link | Both are there | L2-343 criterion 5 and L2-300 |
+| Collections in Oggio Admin: six tabs on a phone | Five, with Sources and Admins under More | Six do not fit at 320 px (L2-325 criterion 2) |
+| Collections in Oggio Admin: buttons, filters and search 36 to 40 px high | 44 px | L2-343 criterion 7 |
 | Choices 32 to 40 pixels tall | At least 44 pixels to press. The Love, Like and Never track is drawn at the design's size inside that | L2-316 |
 | Household: Personalisation is the last row of the answers | A section beside the answers, between Appearance and Your data | L2-305 criterion 2 places it there |
 | Ahead: "How sure?" goes away from 992 pixels | It stays | L2-041 criterion 1 asks for it, and the 30-day view has no panel |
@@ -43,7 +45,8 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 | Film | The wide picture above the title | A backdrop image in the film catalogue |
 | Film | The star rating beside the genres | The TMDB score in the film catalogue |
 | Collection | "Get updates" and the signup box | Email updates for collections (L2-335 to L2-340) |
-| Collection | Any published collection to show | The Admin editor, which publishes them (L2-325 to L2-331) |
+| Collection | Any published collection to show | The Admin editor, which publishes them (L2-326 to L2-331) |
+| Collections in Oggio Admin | The editor behind "Edit" | Details, hero, events, sections and publishing (L2-326 to L2-331) |
 
 ## Log
 
@@ -58,3 +61,4 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 | 7 | 17 December 2026 | Event page | "Maya shared this with you" was a bare line under everything else and is now a banner above the photo. The title, summary, facts and actions have the design's spacing, and "Not interested" comes after the actions. The lines between sections are gone, section titles are 24 pixels, and the score box shows the score at its usual size. Links that had no colour of their own, such as "Back", were the browser's default blue on any page and now take the colour of the text around them. |
 | 8 | 17 December 2026 | Share, Unavailable | Unavailable was a split screen with a smiling sun. It is now the design's single centred column, with the kite caught in a tree redrawn in Oggio's colours. On Share the title is 40 pixels from 768, the event's time and place are readable, and "Add email" sits beside each name on phones too. Ticked boxes are violet everywhere. The email preview matches the design, and the page after sending has "Back". |
 | 9 | 17 December 2026 | Collection | The server now fills the page: a published collection opens with its real events and pictures, an old address moves to the new one, and a shared link shows the collection’s own picture, name and tagline. On phones the hero was soft, because the browser chose a file for the screen’s width and the page then cropped it. It now asks for a larger one. |
+| 10 | 17 December 2026 | Collections in Oggio Admin | The page did not exist in the app. It now has the design’s violet "New collection", filled filter pills, search at the right, and cards with a rounded, inset picture, the status beside the name and the actions at the right, or under the text below 992 px. "New collection" shows the address as the name is typed. The mock had drifted: a navy button as wide as a phone, underlined tabs, and pictures to the edge of the card and across the top on a phone. It now follows the design too. |

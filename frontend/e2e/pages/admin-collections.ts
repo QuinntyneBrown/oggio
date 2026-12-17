@@ -32,7 +32,7 @@ export class AdminCollectionsPage extends AdminPage {
   filter(label: string) {
     return this.filters.getByRole('button', { name: new RegExp('^' + label) });
   }
-  show(label: string) {
+  chooseStatus(label: string) {
     return this.filter(label).click();
   }
   openMore() {
@@ -77,7 +77,7 @@ export class AdminCollectionsPage extends AdminPage {
   start() {
     return this.create.first().click();
   }
-  type(name: string) {
+  enterName(name: string) {
     return this.name.fill(name);
   }
   submit() {

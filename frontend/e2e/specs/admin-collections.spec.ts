@@ -3,6 +3,7 @@
 // Description: Find a collection, copy its link, make a new one from a name, and reach every destination on a phone.
 import { expect, test } from '../fixtures/admin';
 import { sampleCollections } from '../fixtures/admin-collections';
+import { appearances } from '../fixtures/reflow';
 
 test.beforeEach(({ api }) => {
   api.session.collections = true;
@@ -61,11 +62,11 @@ test('narrows the list by status and by name (L2-325 criterion 4)', async ({
     'Draft 1',
   ]);
   await expect(collections.filter('All')).toHaveAttribute('aria-pressed', 'true');
-  await collections.show('Draft');
+  await collections.chooseStatus('Draft');
   await expect(collections.names).toHaveText(['Dinosaur Days']);
   await collections.find('ete');
   await expect(collections.text('No collections match.')).toBeVisible();
-  await collections.show('All');
+  await collections.chooseStatus('All');
   await expect(collections.names).toHaveText(['Été en famille']);
   await collections.find('  SUMMER ');
   await expect(collections.names).toHaveText(['Summer by the Water']);
@@ -104,22 +105,22 @@ test('makes a draft from a name and opens it (L2-325 criteria 7 and 8)', async (
   await expect(collections.name).toBeFocused();
   await collections.submit();
   await expect(collections.dialog).toContainText('Enter a name.');
-  await collections.type('  Été à la plage & more! ');
+  await collections.enterName('  Été à la plage & more! ');
   await expect(collections.dialog).toContainText(
     'Its page will be at oggio.ca/c/ete-a-la-plage-more. It stays a draft until you publish.',
   );
   await collections.checkAccessibility();
-  await collections.type('A!');
+  await collections.enterName('A!');
   await collections.submit();
   await expect(collections.dialog).toContainText('Use at least 3 letters or numbers.');
-  await collections.type('Dinosaur Days');
+  await collections.enterName('Dinosaur Days');
   await expect(collections.dialog).not.toContainText('Use at least 3 letters or numbers.');
   await collections.submit();
   await expect(collections.dialog).toContainText(
     'oggio.ca/c/dinosaur-days is taken. Choose another name.',
   );
   await expect(collections.name).toHaveValue('Dinosaur Days');
-  await collections.type('Rainy Day Rescues');
+  await collections.enterName('Rainy Day Rescues');
   await expect(collections.dialog).not.toContainText('is taken');
 
   const release = await api.hold('collections');
@@ -140,14 +141,14 @@ test('leaves without making anything, and keeps the name when the server fails (
   await shell.open('/collections');
   for (const leave of [() => collections.act('Cancel'), () => collections.escape()]) {
     await collections.start();
-    await collections.type('Rainy');
+    await collections.enterName('Rainy');
     await leave();
     await expect(collections.dialog).toBeHidden();
     await expect(collections.create).toBeFocused();
   }
   await collections.start();
   await expect(collections.name).toHaveValue('');
-  await collections.type('Rainy Day Rescues');
+  await collections.enterName('Rainy Day Rescues');
   await api.failNext('collections');
   await collections.submit();
   await expect(collections.failure).toBeVisible();
@@ -249,8 +250,8 @@ test('keeps the three actions of a row on one line of a phone', async ({ shell, 
 });
 
 for (const width of [320, 768, 1280]) {
-  for (const appearance of ['light', 'dark'] as const) {
-    test(`fits ${width}px in the ${appearance} theme (L2-343 criteria 1, 7 and 8)`, async ({
+  for (const appearance of appearances) {
+    test(`fits ${width}px in ${appearance.name} (L2-343 criteria 1, 7 and 8)`, async ({
       shell,
       collections,
     }) => {
