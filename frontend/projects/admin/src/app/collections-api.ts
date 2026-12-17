@@ -45,6 +45,14 @@ export interface CollectionEvent {
   activity: string;
   photo: string;
 }
+/** What a rule chooses now (L2-328 criteria 7 and 8). */
+export interface RuleMatch {
+  count: number;
+  /** The first hundred, enough to start a hand-picked list from. */
+  events: CollectionEvent[];
+  /** How many more match but have no described picture. */
+  noPicture: number;
+}
 /** One block of the page under the hero. Each kind uses its own members (L2-329). */
 export interface CollectionSection {
   kind: 'carousel' | 'text' | 'featured' | 'signup';
@@ -69,8 +77,11 @@ export interface CollectionChoice {
 export interface CollectionDetail {
   row: CollectionRow;
   draft: CollectionWords;
-  /** The draft's events that families could see now, in order. */
+  /** The draft's events that families could see now, in order. A rule's are the first hundred. */
   events: CollectionEvent[];
+  /** The rule, or the one last used while the events are hand-picked. */
+  rule: string;
+  noPicture: number;
   sections: CollectionSection[];
   /** The featured events that families could see now. */
   featured: CollectionEvent[];
@@ -85,6 +96,8 @@ export interface CollectionDetail {
 }
 export type CollectionSave = CollectionWords & {
   version: number;
+  mode: CollectionRow['mode'];
+  rule: string;
   eventIds: string[];
   sections: CollectionSection[];
 };
@@ -146,6 +159,10 @@ export class CollectionsApi {
     return firstValueFrom(
       this.http.post<CollectionEvent[]>(root + '/events/search', { q, except }, { headers }),
     );
+  }
+  /** The events a rule chooses, before it is saved. */
+  match(rule: string) {
+    return firstValueFrom(this.http.post<RuleMatch>(root + '/events/match', { rule }, { headers }));
   }
   create(name: string) {
     return firstValueFrom(this.http.post<CollectionRow>(root, { name }, { headers }));

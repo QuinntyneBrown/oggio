@@ -34,6 +34,7 @@ import {
   detailProblems,
   editedWhen,
   publishProblems,
+  ruleProblem,
   slugTyped,
   type EditedSection,
   type Problems,
@@ -48,23 +49,51 @@ import {
   CollectionsApi,
   type CollectionDetail,
   type CollectionEvent,
+  type CollectionRow,
   type CollectionWords,
   type HeroImage,
+  type RuleMatch,
 } from './collections-api';
 import { CopyLink } from './copy-link';
 import { Feedback } from './feedback';
 import { LoadState } from './load-state';
 import { scoreTime } from './score-time';
 
+/** What a rule found, or why it cannot be read. */
+interface Chosen extends RuleMatch {
+  problem: string;
+}
 interface Picked {
+  mode: CollectionRow['mode'];
+  rule: string;
+  /** The hand-picked events. */
   events: readonly CollectionEvent[];
   sections: readonly EditedSection[];
 }
+
+const nothing: Chosen = { count: 0, events: [], noPicture: 0, problem: '' };
+const opened = ({ row, events, noPicture }: CollectionDetail): Chosen => ({
+  count: row.events,
+  events,
+  noPicture,
+  problem: '',
+});
 
 function without(problems: Problems, ...groups: string[]): Problems {
   return Object.fromEntries(
     Object.entries(problems).filter(([field]) => !groups.includes(field.split('.')[0])),
   );
+}
+
+/** The draft as it is compared: the rule or the list, whichever chooses its events. */
+function facts(draft: (CollectionWords & Picked) | undefined) {
+  if (!draft) return '';
+  const rule = draft.mode === 'rule';
+  return JSON.stringify({
+    ...draft,
+    rule: rule ? draft.rule.trim() : '',
+    events: rule ? [] : draft.events,
+  });
 }
 
 /** The editor of one collection: its page, its events, its draft and its history (L2-326 to L2-330, L2-341). */
@@ -129,7 +158,9 @@ export class Collection {
     return (
       detail && {
         ...detail.draft,
-        events: detail.events,
+        mode: detail.row.mode,
+        rule: detail.rule,
+        events: detail.row.mode === 'picked' ? detail.events : [],
         sections: detail.sections.map((section) => {
           const event = detail.featured.find(({ id }) => id === section.eventId);
           return event ? { ...section, event } : section;
@@ -138,13 +169,60 @@ export class Collection {
     );
   });
   protected readonly values = linkedSignal(() => this.saved());
-  protected readonly dirty = computed(
-    () => JSON.stringify(this.values()) !== JSON.stringify(this.saved()),
-  );
+  protected readonly dirty = computed(() => facts(this.values()) !== facts(this.saved()));
+  private readonly rule = computed(() => {
+    const draft = this.values();
+    return draft?.mode === 'rule' ? draft.rule.trim() : null;
+  });
+  /** What the rule finds, worked out once typing pauses. A saved one came with its events. */
+  protected readonly match = resource({
+    params: () => {
+      const rule = this.rule();
+      const detail = this.detail();
+      return rule === null || !detail ? undefined : { rule, detail };
+    },
+    loader: async ({ params: { rule, detail }, abortSignal }): Promise<Chosen> => {
+      if (detail.row.mode === 'rule' && rule === detail.rule) return opened(detail);
+      if (!rule) return nothing;
+      await new Promise((done) => setTimeout(done, 400));
+      const problem = ruleProblem(rule);
+      if (problem || abortSignal.aborted) return { ...nothing, problem };
+      try {
+        return { ...(await this.api.match(rule)), problem };
+      } catch (error) {
+        const refusal = error instanceof HttpErrorResponse ? error.error : null;
+        if (refusal?.field !== 'rule') throw error;
+        return { ...nothing, problem: refusal.detail };
+      }
+    },
+  });
+  /** The last answer stays while the next is worked out, and while the rule has an error. */
+  private readonly found = linkedSignal<Chosen | undefined, Chosen | undefined>({
+    source: () => (this.match.hasValue() ? this.match.value() : undefined),
+    computation: (now, before) =>
+      now?.problem && before?.value
+        ? { ...before.value, problem: now.problem }
+        : (now ?? before?.value),
+  });
+  /** The events the collection would have now, whichever way they are chosen. */
+  protected readonly chosen = computed<Chosen>(() => {
+    const draft = this.values();
+    if (draft?.mode === 'picked')
+      return { ...nothing, count: draft.events.length, events: [...draft.events] };
+    const detail = this.detail();
+    const found = this.found() ?? (detail?.row.mode === 'rule' ? opened(detail) : nothing);
+    // An error belongs to the rule before, when this one got no answer.
+    return this.match.error() ? { ...found, problem: '' } : found;
+  });
+  /** The rule as it was when a hand-picked list was left for it. */
+  private readonly left = linkedSignal<unknown, string | null>({
+    source: this.saved,
+    computation: () => null,
+  });
   protected readonly tab = signal(0);
   protected readonly tabs = computed(() => [
     { label: 'Page' },
-    { label: 'Events · ' + (this.values()?.events.length ?? 0) },
+    { label: 'Events · ' + this.chosen().count },
   ]);
   /** What stopped the last save, by field. */
   private readonly refused = linkedSignal<unknown, Problems>({
@@ -155,7 +233,9 @@ export class Collection {
   private readonly publishing = linkedSignal({ source: this.detail, computation: () => false });
   private readonly needs = computed<Problems>(() => {
     const draft = this.values();
-    return this.publishing() && draft ? publishProblems(draft, this.detail()?.others ?? []) : {};
+    return this.publishing() && draft
+      ? publishProblems({ ...draft, events: this.chosen().events }, this.detail()?.others ?? [])
+      : {};
   });
   protected readonly problems = computed<Problems>(() => ({ ...this.needs(), ...this.refused() }));
   /** What to fix before publishing, each with where it is. */
@@ -217,13 +297,23 @@ export class Collection {
     });
   }
 
-  protected type(field: Exclude<keyof CollectionWords, 'hero'>, words: string) {
+  protected type(field: Exclude<keyof CollectionWords, 'hero'> | 'rule', words: string) {
     this.values.update((values) => values && { ...values, [field]: words });
     this.refused.update((all) => without(all, field));
   }
   protected setEvents(events: readonly CollectionEvent[]) {
     this.values.update((values) => values && { ...values, events });
     this.refused.update((all) => without(all, 'events'));
+  }
+  /** A list starts with the rule's events, unless the rule is as it was when the list was left for it. */
+  protected setMode(mode: CollectionRow['mode']) {
+    const draft = this.values();
+    if (!draft) return;
+    const kept = draft.rule === this.left();
+    const events = mode === 'rule' || kept ? draft.events : this.chosen().events;
+    if (mode === 'rule') this.left.set(draft.rule);
+    this.values.set({ ...draft, mode, events });
+    this.refused.update((all) => without(all, 'events', 'rule'));
   }
   protected setSections(sections: readonly EditedSection[]) {
     this.values.update((values) => values && { ...values, sections });
@@ -321,7 +411,9 @@ export class Collection {
           intro: typed.intro.trim(),
           slug: typed.slug,
           hero: typed.hero && { ...typed.hero, alt: typed.hero.alt.trim() },
-          eventIds: typed.events.map((event) => event.id),
+          mode: typed.mode,
+          rule: typed.rule.trim(),
+          eventIds: typed.mode === 'picked' ? typed.events.map((event) => event.id) : [],
           sections: typed.sections.map((section) => ({ ...section, event: undefined })),
         };
         const saved = publish
@@ -364,7 +456,7 @@ export class Collection {
   }
   /** Opens the tab and section that hold a field, then goes to it. An alert about events takes focus itself. */
   protected goTo(field: string) {
-    this.tab.set(field === 'events' ? 1 : 0);
+    this.tab.set(field === 'events' || field === 'rule' ? 1 : 0);
     const [, at, part] = field.split('.');
     if (part) this.afterRender(() => this.sections()?.show(+at, part));
     else
@@ -384,6 +476,7 @@ export class Collection {
   }
   protected discard() {
     this.values.set(this.saved());
+    this.left.set(null);
     this.refused.set({});
     this.publishing.set(false);
     this.focusHeading();
