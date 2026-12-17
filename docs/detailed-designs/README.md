@@ -2,7 +2,7 @@
 
 Oggio recommends up to two local outings for a household. The browser collects answers and weekly plans. A separate job reads public events from approved sources. The API combines the two inputs at request time. Anyone can also [search every stored event](explore/find-events/README.md) without a household.
 
-The 135 feature designs cover 38 high-level requirements, 352 detailed requirements and 735 mock states across 91 screens. The [Oggio score](recommendations/compute-the-oggio-score/README.md) describes the public event verdict. [Household ranking](recommendations/score-and-rank-candidates/README.md) determines how well an outing fits a particular family.
+The 135 feature designs cover 38 high-level requirements, 352 detailed requirements and 738 mock states across 91 screens. The [Oggio score](recommendations/compute-the-oggio-score/README.md) describes the public event verdict. [Household ranking](recommendations/score-and-rank-candidates/README.md) determines how well an outing fits a particular family.
 
 [High-level requirements](../specs/L1.md) · [Detailed requirements](../specs/L2.md) · [Mock gallery](../mocks/index.html) · [Requirements matrix](#requirements-matrix) · [Mock coverage](#mock-coverage)
 
