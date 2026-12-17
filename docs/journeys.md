@@ -431,7 +431,7 @@ Operators use [`og`](detailed-designs/cli/README.md) to copy events from local S
 
 **0 of 12 implemented (0%).** These [planned requirements](specs/L2.md#l2-265-enter-through-sources) describe the browser workflow in Sources. The offline mocks use sample data.
 
-The design system documents the [file upload](design-system/components/file-upload.html), [import progress](design-system/components/import-progress.html), [import stats](design-system/components/import-stats.html), [import table](design-system/components/import-table.html), [import checks](design-system/components/import-checks.html) and the [importing pattern](design-system/patterns/imports.html).
+The design system documents the [file upload](design-system/components/file-upload.html), [import progress](design-system/components/import-progress.html), [import stats](design-system/components/import-stats.html), [import table](design-system/components/import-table.html), [import checks](design-system/components/import-checks.html) and the [importing pattern](design-system/patterns/imports.html), including its file format help.
 It also documents the Admin [logo](design-system/components/admin-logo.html), [account menu](design-system/components/account-menu.html), [status flag](design-system/components/status-flag.html) and [back link](design-system/components/back-link-admin.html).
 For Sources it documents the [source card](design-system/components/source-card.html), [activity chart](design-system/components/activity-chart.html) and [source wizard](design-system/components/source-wizard.html).
 For event images it documents the [image gallery](design-system/components/image-gallery.html) and [image details](design-system/components/image-details.html).

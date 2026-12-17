@@ -239,6 +239,7 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 - One pattern added: [Importing events](patterns/imports.html). The dialog, notification, table, feedback and empty-state patterns now cite the import mocks.
 - `assets/admin.css` names its import sections. Only comments were added.
 - “With errors” and “Duplicate” use the status flag's neutral style.
+- [Importing events](patterns/imports.html) also shows the file format help.
 
 **15 December 2026: grouped onboarding components.** No token changed value. The one-question mocks were replaced by seven grouped screens, so every `sources` link to `setup-name`, `setup-home`, `setup-partner-*`, `setup-child-*`, `setup-cars` and `setup-travel` now points to `setup-about`, `setup-partner`, `setup-children`, `setup-driving` or `household-edit`.
 
