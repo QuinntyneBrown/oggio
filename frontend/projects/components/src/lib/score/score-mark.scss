@@ -16,18 +16,15 @@
 }
 .mark__ring {
   fill: none;
-  stroke: var(--ink);
+  stroke: var(--color-brand-ring);
   stroke-width: 17;
 }
 .mark__dot {
-  fill: var(--sun);
+  fill: var(--color-brand-dot);
 }
 .mark--favourite .mark__ring {
-  fill: light-dark(var(--sun), var(--palette-sun-light));
-  stroke: light-dark(var(--sun), var(--palette-sun-light));
-}
-.mark--favourite .mark__dot {
-  fill: light-dark(var(--palette-white), var(--palette-night-900));
+  fill: var(--color-brand-accent);
+  stroke: var(--color-brand-accent);
 }
 .mark--skip .mark__ring,
 .mark--new .mark__ring {

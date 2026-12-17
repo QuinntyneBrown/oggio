@@ -70,10 +70,10 @@ export async function expectTheme(screen: Screen, theme: 'light' | 'dark') {
   await expectLogo(screen, theme);
 }
 
-/** The ring is ink by day and cream by night. The dot is always the brand violet. */
+/** The ring follows the letters, which are navy by day and pale by night. The dot is always hot pink. */
 export async function expectLogo(screen: Screen, theme: 'light' | 'dark') {
-  const ring = theme === 'dark' ? 'rgb(248, 246, 255)' : 'rgb(0, 43, 128)';
+  const ring = theme === 'dark' ? 'rgb(245, 242, 255)' : 'rgb(0, 43, 128)';
   let logos: { ring: string; dot: string }[] = [];
   await expect.poll(async () => (logos = await screen.logos()).length).toBeGreaterThan(0);
-  for (const logo of logos) expect(logo).toEqual({ ring, dot: 'rgb(126, 46, 233)' });
+  for (const logo of logos) expect(logo).toEqual({ ring, dot: 'rgb(255, 93, 216)' });
 }

@@ -335,7 +335,7 @@ def index_page() -> str:
     ]
     body = "\n".join(section(i, t, b) for i, t, b in blocks)
     lead = ("The visual and interaction language of Oggio: one good thing to do today, picked for your family. "
-            "Cream paper, ink actions, a sun-coloured dot; light and dark, WCAG 2.2 AA.")
+            "Navy ink on pale lilac, a violet accent and one hot pink dot; light and dark, WCAG 2.2 AA.")
     page = shell("Home", lead, "Design system", "Oggio design system", lead, "", [(i, t) for i, t, _ in blocks], body, depth=0)
     return page.replace('href="../mocks/index.html">docs/mocks</a></span>', 'href="../mocks/index.html">docs/mocks</a></span>')
 

@@ -53,15 +53,11 @@ input {
 .appearance--compact {
   display: inline-flex;
   align-self: flex-start;
-  background: var(--color-bg-surface);
 }
 .appearance--compact .appearance__option {
   flex: none;
   width: var(--target-comfortable);
   padding: 0;
-}
-.appearance--compact .appearance__option:has(input:checked) {
-  background: var(--color-bg-subtle);
 }
 // The worded form fills its column, and stops growing from SM.
 @media (min-width: 36rem) {
