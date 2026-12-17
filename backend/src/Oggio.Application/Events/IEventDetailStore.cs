@@ -9,12 +9,16 @@ public sealed record EventPhoto(string Src, string Alt);
 public interface IEventPhotos
 {
     Task<EventPhoto[]> For(string eventId, CancellationToken token);
+    /// <summary>The same for several events, read once. An event without photos is absent.</summary>
+    Task<IReadOnlyDictionary<string, EventPhoto[]>> For(string[] eventIds, CancellationToken token);
 }
 
 /// <summary>No photos: the answer where Oggio Admin is not set up.</summary>
 public sealed class NoEventPhotos : IEventPhotos
 {
     public Task<EventPhoto[]> For(string eventId, CancellationToken token) => Task.FromResult<EventPhoto[]>([]);
+    public Task<IReadOnlyDictionary<string, EventPhoto[]>> For(string[] eventIds, CancellationToken token) =>
+        Task.FromResult<IReadOnlyDictionary<string, EventPhoto[]>>(new Dictionary<string, EventPhoto[]>());
 }
 
 /// <summary>The scoped services one answer is built from.</summary>
