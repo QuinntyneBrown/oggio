@@ -121,10 +121,10 @@ public sealed record Personalisation
                 next = next.Without(kinds);
                 break;
             case "far":
-                newTravel = Math.Min(travel, Math.Max(5, (minutes - 5) / 5 * 5));
+                newTravel = Math.Min(travel, Math.Max(5, minutes - 5));
                 break;
             case "price" when item.Price is > 0 and var price:
-                next = next with { PriceMax = Prices.OfType<int>().Where(p => p < price).DefaultIfEmpty(0).Max() };
+                next = next with { PriceMax = LowerPrice(price) };
                 break;
             case "organiser":
                 next = next with { MutedOrganisers = [.. MutedOrganisers.Append(organiser).Distinct().TakeLast(MutedLimit)] };
@@ -164,6 +164,9 @@ public sealed record Personalisation
         return reason == "activity" ? next.Without(["films"]) : next;
     }
 
+    private int LowerPrice(decimal price) =>
+        (int)Math.Clamp(decimal.Floor(price - 1), 0, PriceMax ?? int.MaxValue);
+
     public sealed record ReasonChoice(string Id, string Label, string Effect);
 
     /// <summary>L2-311: the reasons the sheet offers for one event, in order.</summary>
@@ -177,12 +180,12 @@ public sealed record Personalisation
             list.Add(new("activity", "Not into " + activity,
                 Mode == "only" ? $"Takes {activity} out of your activities" : $"Stops suggesting {activity}"));
         if (minutes > 5)
-            list.Add(new("far", $"Too far ({minutes} min)", $"Keeps suggestions under {Math.Max(5, (minutes - 5) / 5 * 5)} min"));
+            list.Add(new("far", $"Too far ({minutes} min)", $"Keeps trips to {Math.Max(5, minutes - 5)} min or less"));
         if (item.Price is > 0 and var price)
         {
-            var below = Prices.OfType<int>().Where(p => p < price).DefaultIfEmpty(0).Max();
+            var below = LowerPrice(price);
             list.Add(new("price", Detail(item, minutes, "price"),
-                below == 0 ? "Free events only" : $"Keeps suggestions under ${below}"));
+                below == 0 ? "Free events only" : $"Keeps suggestions at ${below} or less"));
         }
         list.Add(new("age", $"Not right for our ages ({Ages(item)})", "Hides this and learns from it"));
         list.Add(new("organiser", "Not " + organiser, $"Mutes everything from {organiser}"));
@@ -202,12 +205,12 @@ public sealed record Personalisation
     };
 
     /// <summary>L2-305: the reason a stored choice is invalid, or null when it is valid.</summary>
-    public string? Problem()
+    public string? Problem(int? savedPrice = null)
     {
         if (Mode is not ("mix" or "only")) return "Choose a mix or only some activities.";
         if (Level.Any(x => !Activities.Contains(x.Key) || !Levels.Contains(x.Value))) return "Choose an option.";
         if (Only.Any(a => !Activities.Contains(a)) || Only.Distinct().Count() != Only.Length) return "Choose an option.";
-        if (!Prices.Contains(PriceMax)) return "Choose a price.";
+        if (!Prices.Contains(PriceMax) && PriceMax != savedPrice) return "Choose a price.";
         if (TimesOfDay.Any(t => !Times.Contains(t)) || TimesOfDay.Distinct().Count() != TimesOfDay.Length)
             return "Choose a time of day.";
         if (Setting is not ("any" or "indoor" or "outdoor")) return "Choose indoors, outdoors or either.";

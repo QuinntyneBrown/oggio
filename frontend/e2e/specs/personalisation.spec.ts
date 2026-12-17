@@ -481,3 +481,35 @@ test('L2-309 an empty Ahead and a missing carousel link to Personalisation', asy
     );
   }
 });
+
+test('L2-307 the saved travel limit follows the family back to Household', async ({
+  page,
+  api,
+}) => {
+  void api;
+  await serve(page, { ...fresh, priceMax: 11 });
+  await page.goto('/personalisation');
+  const slider = page.getByRole('slider');
+  await slider.press('ArrowRight');
+  await expect(page.getByRole('status')).toHaveText('Saved');
+  await expect(page.getByRole('button', { name: 'Up to $11' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.getByRole('main').getByRole('link', { name: 'Household' }).click();
+  await expect(page.getByText(/One car · up to 30 min/)).toBeVisible();
+});
+
+test('L2-307 an exact Too far limit returns to the next five-minute step on a key press', async ({
+  page,
+  api,
+}) => {
+  void api;
+  const saves = await serve(page, { ...fresh, travel: 22 });
+  await page.goto('/personalisation');
+  const slider = page.getByRole('slider');
+  await expect(slider).toHaveValue('22');
+  await slider.press('ArrowRight');
+  await expect(page.getByRole('status')).toHaveText('Saved');
+  expect(saves.at(-1)).toMatchObject({ travel: 25 });
+});

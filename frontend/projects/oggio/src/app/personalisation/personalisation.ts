@@ -1,6 +1,7 @@
 import { afterNextRender, Component, computed, inject, Injector, signal } from '@angular/core';
 import {
   ACTIVITY_HINTS,
+  travelStep,
   PersonalisationClient,
   type Activity,
   type Level,
@@ -49,13 +50,20 @@ export class PersonalisationPage {
       note: 'Pick films, and all you’ll see is films.',
     },
   ] as const;
-  protected readonly prices = [
+  private readonly tiers = [
     { value: 0, label: 'Free only' },
     { value: 5, label: 'Up to $5' },
     { value: 10, label: 'Up to $10' },
     { value: 20, label: 'Up to $20' },
     { value: null, label: 'Any' },
   ];
+  protected readonly prices = computed(() => {
+    const price = this.view()?.priceMax;
+    if (price == null || this.tiers.some((tier) => tier.value === price)) return this.tiers;
+    return [...this.tiers, { value: price, label: 'Up to $' + price }].sort(
+      (a, b) => (a.value ?? Infinity) - (b.value ?? Infinity),
+    );
+  });
   protected readonly times: TimeOfDay[] = ['morning', 'afternoon', 'evening'];
   protected readonly settings = [
     { value: 'any', label: 'Either' },
@@ -114,7 +122,7 @@ export class PersonalisationPage {
 
   protected setTravel(event: Event) {
     const minutes = Number((event.target as HTMLInputElement).value);
-    this.change(() => ({ travel: minutes }));
+    this.change((v) => ({ travel: travelStep(v.travel, minutes) }));
   }
 
   protected unmute(organiser: string) {

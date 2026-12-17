@@ -90,11 +90,11 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
         };
         if (input.Level?.Any(x => !Personalisation.Activities.Contains(x.Key) || !Personalisation.Levels.Contains(x.Value)) == true)
             return Invalid("Choose an option.");
-        if (next.Problem() is { } problem) return Invalid(problem);
-        if (input.Travel is { } minutes && (minutes is < 5 or > 60 || minutes % 5 != 0))
+        if (next.Problem(current.PriceMax) is { } problem) return Invalid(problem);
+        if (input.Travel is { } minutes && minutes != family.TravelLimit() && (minutes is < 5 or > 60 || minutes % 5 != 0))
             return Invalid("Choose a travel time from 5 to 60 minutes.");
         var answers = WithTravel(family, input.Travel);
-        family = family with { Personalisation = next, Answers = answers, Undo = null };
+        family = family with { Personalisation = next, Answers = answers, Undo = null, Today = null };
         await homes.Save(id, family, token);
         return Body(family);
     }
@@ -151,7 +151,7 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
             if (await FindFilm(family, filmId, now, token) is not { } film) return NotFound();
             family = family with
             {
-                Undo = new(family.Personal, family.Answer("travel")),
+                Today = null, Undo = new(family.Personal, family.Answer("travel"), family.Today),
                 Personalisation = family.Personal.NotInterestedInFilm(filmId, film.Title, reason, now),
             };
             await homes.Save(id, family, token);
@@ -161,10 +161,12 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
         if (item == null) return NotFound();
         var walk = family.Answer("cars") == "None";
         var minutes = travel.Minutes(family.ReadyHome(), item, walk);
+        if (!family.Personal.ReasonsFor(item, minutes).Any(choice => choice.Id == reason))
+            return Invalid("Choose a reason.");
         var (next, limit) = family.Personal.NotInterested(eventId, item, minutes, family.TravelLimit(), reason, now);
         family = family with
         {
-            Undo = new(family.Personal, family.Answer("travel")),
+            Today = null, Undo = new(family.Personal, family.Answer("travel"), family.Today),
             Personalisation = next,
             Answers = WithTravel(family, limit),
         };
@@ -189,7 +191,7 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
         var answers = new Dictionary<string, string[]>(family.Answers);
         if (undo.Travel is { } travelAnswer) answers["travel"] = [travelAnswer];
         else answers.Remove("travel");
-        family = family with { Personalisation = undo.Before, Answers = answers, Undo = null };
+        family = family with { Personalisation = undo.Before, Answers = answers, Undo = null, Today = undo.Today };
         await homes.Save(id, family, token);
         return Body(family);
     }
@@ -206,7 +208,7 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
             {
                 Hidden = [.. personal.Hidden.Where(h => !string.Equals(h.Id, eventId, StringComparison.OrdinalIgnoreCase))]
             },
-            Undo = null
+            Undo = null, Today = null
         };
         await homes.Save(id, family, token);
         return Body(family);
@@ -218,7 +220,7 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
     public async Task<ActionResult<View>> StartAgain(CancellationToken token)
     {
         var (id, family) = await Open(token);
-        family = family with { Personalisation = null, Undo = null };
+        family = family with { Personalisation = null, Undo = null, Today = null };
         await homes.Save(id, family, token);
         return Body(family);
     }

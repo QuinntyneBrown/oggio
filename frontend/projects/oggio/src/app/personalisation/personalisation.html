@@ -143,7 +143,7 @@
                 type="range"
                 min="5"
                 max="60"
-                step="5"
+                [step]="v.travel % 5 ? 1 : 5"
                 [value]="v.travel"
                 [attr.aria-valuetext]="v.travel + ' minutes'"
                 (change)="setTravel($event)"
@@ -152,7 +152,7 @@
             <div class="row" role="group" aria-labelledby="price-label">
               <p class="row-head" id="price-label">Price per child</p>
               <div class="pills">
-                @for (p of prices; track p.label) {
+                @for (p of prices(); track p.label) {
                   <button
                     type="button"
                     class="pill"

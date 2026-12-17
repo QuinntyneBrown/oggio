@@ -238,7 +238,7 @@ public class PersonalisationTests
                 Assert.Equal("Farm", view.GetProperty("mutedOrganisers")[0].GetString());
                 break;
             case "price":
-                Assert.Equal(10, view.GetProperty("priceMax").GetInt32());
+                Assert.Equal(11, view.GetProperty("priceMax").GetInt32());
                 break;
         }
     }
@@ -284,9 +284,36 @@ public class PersonalisationTests
     public void TooFarLowersTheLimitBelowTheEvent()
     {
         var (next, travel) = Personalisation.Default.NotInterested("x", Swim, 27, 30, "far", Now);
-        Assert.Equal(20, travel);
+        Assert.Equal(22, travel);
         Assert.Equal("Too far (27 min)", next.Hidden[0].Detail);
         Assert.Equal(5, Personalisation.Default.NotInterested("x", Swim, 6, 30, "far", Now).Travel);
+    }
+
+    [Fact]
+    public async Task LearnedLimitsSurviveOtherChangesAndCannotBeRaisedByHidingSomething()
+    {
+        await using var host = new FamilyHost(new FakeListings(Farm));
+        using var browser = await Open(host);
+        var hide = new { eventId = TodayPlan.EventIdOf(Farm), reason = "price" };
+        (await browser.PostAsJsonAsync(Url + "/not-interested", hide)).EnsureSuccessStatusCode();
+        (await browser.PutAsJsonAsync(Url, Body(priceMax: 11, setting: "indoor"))).EnsureSuccessStatusCode();
+        (await browser.PutAsJsonAsync(Url, Body(priceMax: 5))).EnsureSuccessStatusCode();
+        (await browser.PostAsJsonAsync(Url + "/not-interested", hide)).EnsureSuccessStatusCode();
+        var result = await browser.GetFromJsonAsync<JsonElement>(Url);
+        Assert.Equal(5, result.GetProperty("priceMax").GetInt32());
+    }
+
+    [Fact]
+    public async Task PersonalisationTravelOverridesAnEarlierRetainedSelection()
+    {
+        var outing = Farm with { Latitude = 45.46 };
+        await using var host = new FamilyHost(new FakeListings(outing));
+        using var browser = await Open(host);
+        (await browser.PutAsJsonAsync("/api/steps/driving?returnToHousehold=true", new { cars = 1, minutes = 25 })).EnsureSuccessStatusCode();
+        Assert.NotNull(host.Store.Families.Values.Single().Today);
+        Assert.Contains("Farm feeding", await Titles(browser));
+        (await browser.PutAsJsonAsync(Url, Body(travel: 5))).EnsureSuccessStatusCode();
+        Assert.Empty(await Titles(browser));
     }
 
     [Fact]
