@@ -125,7 +125,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     page,
   }) => {
     await account(page);
-    await page.emulateMedia({ colorScheme });
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 360, height: 780 });
     await page.goto('/account');
     await open(page).click();

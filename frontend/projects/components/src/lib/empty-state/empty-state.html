@@ -6,10 +6,12 @@
   @if (quiet()) {
     <og-brand-mark [muted]="true" aria-hidden="true" />
   } @else if (!card()) {
-    <div class="empty__icon"><og-icon [name]="error() ? 'alert-circle' : 'calendar'" /></div>
+    <div class="empty__icon">
+      <og-icon [name]="icon() ?? (error() ? 'alert-circle' : 'calendar')" />
+    </div>
   }
   <!-- The alert is the words alone, so it doesn't read out the buttons. -->
-  <div class="empty__words" [attr.role]="error() ? 'alert' : null">
+  <div class="empty__words" [attr.role]="error() || alert() ? 'alert' : null">
     @if (quiet()) {
       <h1 ogPageHeading>{{ heading() }}</h1>
     } @else {

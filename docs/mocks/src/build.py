@@ -1139,7 +1139,7 @@ def carousel(slug, *, preview=False):
     if more:
         cards += (f'<li class="carousel__more"><a href="{link}"><span class="carousel__more-icon">{icon("chevron-right")}</span>'
                   f'<span>See all {count}<span class="visually-hidden"> in {title}</span></span></a></li>')
-    return f'''<section class="carousel{" carousel--wide" if wide else ""}" aria-labelledby="c-{slug}">
+    return f'''<section class="carousel carousel--today{" carousel--wide" if wide else ""}" aria-labelledby="c-{slug}">
           <div class="carousel__head">
             <div><h3 class="carousel__title" id="c-{slug}">{title}</h3>{f'<p class="carousel__note">{sub}</p>' if sub else ""}</div>
             <div class="carousel__tools">{every}<span class="carousel__nav">
@@ -1151,10 +1151,10 @@ def carousel(slug, *, preview=False):
         </section>'''
 
 
-def carousel_skeleton(wide=False, n=6):
+def carousel_skeleton(wide=False, n=7):
     cards = ('<li><span class="skeleton skeleton--card"></span><span class="skeleton skeleton--text" style="width: 60%;"></span>'
-             '<span class="skeleton skeleton--text"></span></li>') * n
-    return (f'<div class="carousel{" carousel--wide" if wide else ""}"><span class="skeleton skeleton--title"></span>'
+             '<span class="skeleton skeleton--text" style="width: 80%;"></span></li>') * n
+    return (f'<div class="carousel carousel--today{" carousel--wide" if wide else ""}"><span class="skeleton skeleton--title"></span>'
             f'<ul class="carousel__track">{cards}</ul></div>')
 
 
@@ -1166,7 +1166,7 @@ def browse(state="default", omit=()):
         return f'''<section class="browse" aria-labelledby="browse-title">
         {BROWSE_T}
         <div aria-label="Finding more for today" aria-busy="true" role="group">
-          <div class="browse__rows" aria-hidden="true">{carousel_skeleton(True, 4)}{carousel_skeleton()}{carousel_skeleton()}</div>
+          <div class="browse__rows" aria-hidden="true">{carousel_skeleton(True, 5)}{carousel_skeleton()}{carousel_skeleton()}</div>
           {status("Finding more for today…")}
         </div>
       </section>'''
@@ -1193,8 +1193,13 @@ def browse(state="default", omit=()):
       </section>'''
 
 
+def coming():
+    """The way to the films still to open (L2-317). It follows the picks, or the quiet day."""
+    return f'<a class="today-coming" href="{P("films")}">See what’s coming to theatres</a>'
+
+
 def today_page(title, inner, more=""):
-    return app("today", f'''      <div class="page page--wide">
+    return app("today", f'''      <div class="page page--wide page--today">
         {title}
         {inner}
 {("        " + more) if more else ""}
@@ -1208,11 +1213,11 @@ CLASH = ("Pottery drop-in", "1:00 PM – 2:15 PM")
 
 def today_two(carousels="default", *, s1="idle", s2="idle", scroll_to=None, omit=(), **kw):
     return today_page(TWO_T, pick_strip(pick_card(PICK_STORY, 1, state=s1, **kw), pick_card(PICK_DINO, 2, state=s2, clash=CLASH),
-                                        scroll_to=scroll_to), browse(carousels, omit) if carousels else "")
+                                        scroll_to=scroll_to) + coming(), browse(carousels, omit) if carousels else "")
 
 
 def today_one(p, carousels="", **kw):
-    return today_page(ONE_T, pick_strip(pick_card(p, 1, **kw)), browse(carousels) if carousels else "")
+    return today_page(ONE_T, pick_strip(pick_card(p, 1, **kw)) + coming(), browse(carousels) if carousels else "")
 
 
 TODAY_DEFAULT = today_two()
@@ -1260,6 +1265,7 @@ add("today", "empty", "Nothing qualifies: the real number checked, an honest qui
         </div>
         <a style="display:inline-flex;align-items:center;min-height:var(--target-comfortable);color:var(--color-accent);font-weight:var(--font-weight-semibold);text-decoration:underline;text-underline-offset:.2em" href="{P("personalisation")}">Change personalisation</a>
       </section>
+      {coming()}
       </div>'''))
 
 # L2-309: personalisation left out everything that would have been picked.
@@ -1271,6 +1277,7 @@ add("today", "personalised", "Personalisation left out every listing that would 
         <p>We checked 14 listings within a 25-minute drive. Your personalisation leaves them all out. A slow day at home is a fine plan, {YOU}.</p>
         <a class="btn btn--link" href="{P("personalisation")}">Change personalisation</a>
       </section>
+      {coming()}
       </div>'''))
 add("today", "loading", "Placeholder blocks shaped like the pick strip while today is checked.", today_page(
     '<h1 class="visually-hidden">Today</h1>',

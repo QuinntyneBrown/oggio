@@ -1,8 +1,17 @@
 @if (source.error()) {
   <section aria-labelledby="browse-title">
     <h2 id="browse-title">Everything else on today</h2>
-    <p role="alert">We couldn’t load the rest of today.</p>
-    <og-button variant="secondary" (activated)="source.reload()">Try again</og-button>
+    <og-empty-state
+      [compact]="true"
+      [alert]="true"
+      icon="wifi-off"
+      heading="We couldn’t load the rest of today."
+      message="Your picks above are fine."
+    >
+      <og-button variant="secondary" (activated)="source.reload()">
+        <og-icon name="refresh" />Try again
+      </og-button>
+    </og-empty-state>
   </section>
 } @else if (!value()) {
   <section aria-labelledby="browse-title">
@@ -10,15 +19,20 @@
     <div class="rows" role="group" aria-busy="true" aria-label="Finding more for today">
       @for (size of ['wide', 'standard', 'standard']; track $index) {
         <div class="placeholder" [class.wide]="size === 'wide'">
-          <og-skeleton shape="title" />
+          <og-skeleton shape="title" width="10rem" />
           <div class="cards">
-            @for (card of [1, 2, 3, 4]; track card) {
-              <og-skeleton shape="rect" />
+            @for (card of [1, 2, 3, 4, 5, 6, 7]; track card) {
+              <div>
+                <og-skeleton shape="card" />
+                <og-skeleton width="60%" />
+                <og-skeleton width="80%" />
+              </div>
             }
           </div>
         </div>
       }
     </div>
+    <og-inline-message tone="pending" icon="loader">Finding more for today…</og-inline-message>
   </section>
 } @else if (rows().length) {
   <section aria-labelledby="browse-title">

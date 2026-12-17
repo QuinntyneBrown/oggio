@@ -13,7 +13,7 @@
 }
 .head {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
 }
@@ -26,17 +26,21 @@ h3 {
   text-overflow: ellipsis;
   white-space: nowrap;
   font: var(--text-h4);
+  font-size: 1.1875rem;
 }
 p {
   margin: var(--space-0-5) 0 0;
   font: var(--text-caption);
+  font-size: var(--font-size-tab);
   color: var(--color-fg-muted);
 }
+// As tall as the title, so "All" and the buttons are level with it and not its note.
 .tools {
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1-5);
+  height: var(--space-6);
 }
 .all {
   display: inline-flex;
@@ -53,23 +57,36 @@ p {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+// The last circle ends where the cards do.
 .nav {
   display: none;
-  gap: var(--space-1-5);
+  margin-right: calc(-1 * var(--space-1-5));
 }
+// A 32px circle inside a 44px target.
 button {
+  position: relative;
+  isolation: isolate;
   display: inline-grid;
   place-items: center;
-  width: var(--control-height-sm);
-  height: var(--control-height-sm);
+  width: var(--target-comfortable);
+  height: var(--target-comfortable);
   padding: 0;
-  border: var(--border-width-hairline) solid var(--color-border-control);
+  border: 0;
   border-radius: var(--radius-full);
-  background: var(--color-bg-surface);
+  background: none;
   color: var(--color-fg-default);
   cursor: pointer;
 }
-button:hover:not(:disabled) {
+button::before {
+  position: absolute;
+  z-index: -1;
+  inset: var(--space-1-5);
+  border: var(--border-width-hairline) solid var(--color-border-control);
+  border-radius: inherit;
+  background: var(--color-bg-surface);
+  content: '';
+}
+button:hover:not(:disabled)::before {
   background: var(--color-bg-subtle-hover);
 }
 button:disabled {
@@ -86,7 +103,7 @@ ul {
   display: flex;
   gap: var(--space-3);
   margin: var(--space-2) calc(-1 * var(--bleed)) 0;
-  padding: var(--space-1) var(--bleed) var(--space-2);
+  padding: var(--space-1) var(--bleed);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
@@ -108,8 +125,7 @@ li {
   gap: var(--space-2);
   align-items: center;
   justify-content: center;
-  aspect-ratio: var(--card-ratio, var(--carousel-ratio));
-  height: calc(var(--card) * 0.75);
+  aspect-ratio: var(--carousel-ratio);
   padding: var(--space-2);
   border: var(--border-width-hairline) dashed var(--color-border-strong);
   border-radius: var(--radius-lg);
@@ -126,14 +142,11 @@ li {
   display: grid;
   flex: none;
   place-items: center;
-  width: var(--space-10);
-  height: var(--space-10);
+  width: var(--size-avatar-rail);
+  height: var(--size-avatar-rail);
   border-radius: var(--radius-full);
   background: var(--color-bg-inverse);
   color: var(--color-fg-inverse);
-}
-:host(.wide) .more a {
-  height: calc(var(--card) * 10 / 16);
 }
 @media (min-width: 36rem) {
   :host {
@@ -143,6 +156,9 @@ li {
     --card: var(--carousel-card-wide-sm);
     --end: calc(var(--carousel-card-end) + var(--space-5));
   }
+  :host(.wide) .more a {
+    aspect-ratio: var(--art-ratio);
+  }
 }
 @media (min-width: 48rem) {
   :host {
@@ -150,5 +166,11 @@ li {
   }
   .nav {
     display: inline-flex;
+  }
+  .names {
+    padding-top: var(--space-1);
+  }
+  .tools {
+    height: var(--space-8);
   }
 }

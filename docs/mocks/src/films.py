@@ -20,7 +20,7 @@ def register(screen, add, page, P, why, icon, share):
     add("today", "films", "A film opens on a day with no local picks.",
         page('<h1 class="page-title">Today in theatres</h1>', f'''<section class="film-list">
         <h2>Out today, wherever you watch</h2><a class="film-row" href="{P("film")}">{card} {icon("chevron-right")}</a>{credit}</section>
-        <p><a href="{P("films")}">See what’s coming to theatres</a></p>'''))
+        <a class="today-coming" href="{P("films")}">See what’s coming to theatres</a>'''))
     ahead(screen, add, page, P, icon)
     hide = (f'<button class="btn btn--ghost btn--sm" type="button" data-mock-href="../../dialogs/not-interested/default.html">'
             f'{icon("eye-off")}Not interested<span class="visually-hidden">: The Lighthouse Fox</span></button>')
