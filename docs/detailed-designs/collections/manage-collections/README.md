@@ -1,6 +1,6 @@
 # Manage collections
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The collections document and the hero’s crops are built, because the public page reads them. In Oggio Admin, the list, creating a collection, the Page and Events tabs, the Details group, the hero, the history and the navigation change are built behind `Collections:Enabled`. [Hand-picked events](../choose-collection-events/README.md) are built too. So are page sections and the page preview.
+**Status:** Implemented, behind `Collections:Enabled`, tracked in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The Collections list, the editor’s details, hero, sections and history are built.
 
 ## Overview
 
@@ -159,7 +159,7 @@ The work ships in thin slices behind `Collections:Enabled`, which hides Collecti
 | [`L2-343`](../../../specs/L2.md#l2-343-collection-layout-and-accessibility) | `L1-037`, `L1-020` | Collection pages and screens shall work at 320 px and 200 % zoom, by keyboard and screen reader, in both themes, with no axe findings. |
 
 <details>
-<summary>L2-325: Collections in Oggio Admin · Partial</summary>
+<summary>L2-325: Collections in Oggio Admin · Implemented</summary>
 
 Mocks: [all](../../../mocks/pages/admin-collections/default.html), [published](../../../mocks/pages/admin-collections/published.html), [scheduled](../../../mocks/pages/admin-collections/scheduled.html), [drafts](../../../mocks/pages/admin-collections/drafts.html), [no match](../../../mocks/pages/admin-collections/no-match.html), [link copied](../../../mocks/pages/admin-collections/copied.html), [loading](../../../mocks/pages/admin-collections/loading.html), [empty](../../../mocks/pages/admin-collections/empty.html), [failed](../../../mocks/pages/admin-collections/error.html), [More on a phone](../../../mocks/pages/admin-collections/more.html), [New collection](../../../mocks/dialogs/admin-new-collection/default.html), [creating](../../../mocks/dialogs/admin-new-collection/busy.html), [link taken](../../../mocks/dialogs/admin-new-collection/invalid.html).
 
@@ -180,7 +180,7 @@ Building this changes [L2-114](../../../specs/L2.md#l2-114-admin-navigation-and-
 </details>
 
 <details>
-<summary>L2-326: Details and address · Partial</summary>
+<summary>L2-326: Details and address · Implemented</summary>
 
 Mocks: [details](../../../mocks/pages/admin-collection/default.html), [a new collection](../../../mocks/pages/admin-collection/new.html), [a changed link](../../../mocks/pages/admin-collection/unsaved.html), [missing details](../../../mocks/pages/admin-collection/invalid.html).
 
@@ -196,7 +196,7 @@ Mocks: [details](../../../mocks/pages/admin-collection/default.html), [a new col
 </details>
 
 <details>
-<summary>L2-327: Hero image · Partial</summary>
+<summary>L2-327: Hero image · Implemented</summary>
 
 Mocks: [the hero](../../../mocks/pages/admin-collection/default.html), [Hero image](../../../mocks/dialogs/admin-collection-hero/default.html), [uploaded](../../../mocks/dialogs/admin-collection-hero/uploaded.html), [uploading](../../../mocks/dialogs/admin-collection-hero/busy.html), [too small](../../../mocks/dialogs/admin-collection-hero/invalid.html), [no alt text](../../../mocks/pages/admin-collection/invalid.html).
 
@@ -213,7 +213,7 @@ Mocks: [the hero](../../../mocks/pages/admin-collection/default.html), [Hero ima
 </details>
 
 <details>
-<summary>L2-329: Page sections · Partial</summary>
+<summary>L2-329: Page sections · Implemented</summary>
 
 Mocks: [sections](../../../mocks/pages/admin-collection/default.html), [editing and adding sections](../../../mocks/pages/admin-collection/sections.html), [a new collection](../../../mocks/pages/admin-collection/new.html).
 
@@ -233,7 +233,7 @@ Mocks: [sections](../../../mocks/pages/admin-collection/default.html), [editing 
 </details>
 
 <details>
-<summary>L2-341: Collection security, audit and concurrency · Partial</summary>
+<summary>L2-341: Collection security, audit and concurrency · Implemented</summary>
 
 Mocks: [someone else saved](../../../mocks/pages/admin-collection/stale.html), [history](../../../mocks/pages/admin-collection/default.html).
 
@@ -249,7 +249,7 @@ Mocks: [someone else saved](../../../mocks/pages/admin-collection/stale.html), [
 </details>
 
 <details>
-<summary>L2-343: Collection layout and accessibility · Partial</summary>
+<summary>L2-343: Collection layout and accessibility · Implemented</summary>
 
 Mocks: [the page](../../../mocks/pages/collection/default.html), [the editor](../../../mocks/pages/admin-collection/default.html), [More on a phone](../../../mocks/pages/admin-collections/more.html).
 

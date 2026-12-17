@@ -1,6 +1,6 @@
 # Publish a collection
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The bar with Discard and Save draft, the question before leaving and the loading, failed and missing states are built. So is publishing now or at a time, with the list of what is missing, the schedule job, "Cancel schedule", unpublishing and deleting. What unpublishing and deleting do to subscribers and to carousels on Today comes with those features.
+**Status:** Implemented, behind `Collections:Enabled`, tracked in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). Saving, publishing now or at a time, unpublishing and deleting are built.
 
 ## Overview
 
@@ -91,7 +91,7 @@ A save, publish, unpublish or delete that fails, or gets no answer, leaves every
 | [`L2-330`](../../../specs/L2.md#l2-330-save-publish-schedule-and-retire) | `L1-037` | Changes shall stay in a draft until they are published, now or at a scheduled time, and a collection shall be unpublished or deleted only after a confirmation. |
 
 <details>
-<summary>L2-330: Save, publish, schedule and retire · Partial</summary>
+<summary>L2-330: Save, publish, schedule and retire · Implemented</summary>
 
 Mocks: [unsaved](../../../mocks/pages/admin-collection/unsaved.html), [saved but not published](../../../mocks/pages/admin-collection/unpublished.html), [missing details](../../../mocks/pages/admin-collection/invalid.html), [someone else saved](../../../mocks/pages/admin-collection/stale.html), [scheduled](../../../mocks/pages/admin-collection/scheduled.html), [changes scheduled](../../../mocks/pages/admin-collection/changes-scheduled.html), [More actions](../../../mocks/pages/admin-collection/menu.html), [publish](../../../mocks/dialogs/admin-publish-collection/default.html), [schedule](../../../mocks/dialogs/admin-publish-collection/schedule.html), [publishing](../../../mocks/dialogs/admin-publish-collection/busy.html), [a time in the past](../../../mocks/dialogs/admin-publish-collection/invalid.html), [unpublish](../../../mocks/dialogs/admin-unpublish-collection/default.html), [delete](../../../mocks/dialogs/admin-delete-collection/default.html), [messages](../../../mocks/notifications/admin-collection-notice/success.html).
 

@@ -113,6 +113,10 @@ export class AdminCollectionPage extends AdminPage {
     await this.page.evaluate(() => scrollTo(0, 600));
     return this.preview.evaluate((box) => Math.round(box.getBoundingClientRect().top));
   }
+  readonly panel = this.main.getByRole('tabpanel');
+  tapKey(key: string) {
+    return this.page.keyboard.press(key);
+  }
   showTab(name: RegExp) {
     return this.tabs.filter({ hasText: name }).click();
   }
