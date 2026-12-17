@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 250 of 263 requirements implemented (95%).** The [L2 register](specs/L2.md) lists **0 gaps** and **13 partial requirements**. There are no planned requirements. Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 250 of 275 requirements implemented (91%).** The [L2 register](specs/L2.md) lists **0 gaps** and **13 partial requirements**. The 12 planned requirements cover [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -20,6 +20,7 @@
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 3/4 | 1 | 0 | 0 |
 | [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 5/5 | 0 | 0 | 0 |
 | [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 12/12 | 0 | 0 | 0 |
+| [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 0/12 | 0 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -425,3 +426,14 @@ Operators use [`og`](detailed-designs/cli/README.md) to copy events from local S
 | [Recover and retry](detailed-designs/cli/import-events/README.md) | Cancellation, storage failure or a concurrent source change before commit rolls back the transfer. If the commit outcome is unknown, follow the suggested retry command. Each retry compares again and skips unchanged records. | `L2-259`, `L2-262` | 100% | 0 |
 | [Check results or automate a transfer](detailed-designs/cli/import-events/README.md) | Compare proposed and committed counts. Follow progress on standard error or capture one `--json` summary on standard output. Use exit codes to distinguish success, exclusions, invalid input or conflicts, access failures and operational failures. | `L2-260`, `L2-263` | 100% | 0 |
 | [Check what families see](detailed-designs/cli/show-imported-events/README.md) | After cache expiry, check attribution, verification, duplicates and freshness in discovery. Import preserves each listing’s age. A successful full refresh replaces that source’s listings. A failed refresh keeps them until normal expiry. | `L2-264` | 100% | 0 |
+
+## Admin event imports
+
+**0 of 12 implemented (0%).** These [planned requirements](specs/L2.md#l2-265-enter-through-sources) describe the browser workflow in Sources. The offline mocks use sample data.
+
+| Journey | Expected result | Requirements | Implemented |
+|---|---|---|---:|
+| [Upload a file](mocks/pages/admin-import/default.html) | Choose a destination, download the template, select or drop a file and monitor or cancel the upload. | `L2-265–L2-268`, `L2-276` | 0% |
+| [Review rows](mocks/pages/admin-import/preview.html) | Inspect validation errors, duplicates and updates before confirming. | `L2-269–L2-271` | 0% |
+| [Correct rejected events](mocks/pages/admin-import/success.html) | Reconcile the totals, download just the rejected rows and upload corrections. | `L2-272` | 0% |
+| [Find an earlier upload](mocks/pages/admin-import/selected.html) | Search and page through history, retry a failed upload or undo a specific import. | `L2-273–L2-275` | 0% |
