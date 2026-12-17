@@ -28,10 +28,9 @@ page -> row : L2-321 Failed, with Try again
 else Answered in the last 60 seconds
 svc --> ctl : L2-323 The kept answer
 else First request
-svc -> svc : Not started, within 25 km, certain
+svc -> svc : Not started, within 25 km, certain.\nNot cancelled, sold out or scored under 60
 svc -> eng : L2-318 Recommend(seed, candidates, limit)
 eng --> svc : Ordered, with L2-319 reasons
-svc -> svc : Leave out cancelled, sold out, under 60
 svc --> ctl : The answer, kept for 60 seconds
 end
 ctl --> page : 200, public, max-age=60

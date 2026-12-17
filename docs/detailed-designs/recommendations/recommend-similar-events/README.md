@@ -1,6 +1,6 @@
 # Recommend similar events
 
-**Status:** Planned in [#544](https://github.com/QuinntyneBrown/oggio/issues/544).
+**Status:** Being built in [#544](https://github.com/QuinntyneBrown/oggio/issues/544). The endpoint answers a visitor. The row on the page comes next.
 
 ## Overview
 
@@ -44,7 +44,7 @@ It adds up the points in [L2-318](../../../specs/L2.md#l2-318-similar-events-eng
 
 `SimilarEvents` gives the engine only events it may recommend: not started, within 25 km, with a certain start, and not another session of the seed. It prepares each stored event once, when the index changes: its ID, activity, place and local day. A request then compares prepared values.
 
-After the engine has ordered them, events are dropped as they are taken if staff marked them cancelled or sold out, if registration has closed, or if their Oggio score is under 60. Scores are read once, for the best 400 before scores count. A score can add at most 18 points, so a lower event cannot reach the row.
+It also leaves out events that staff marked cancelled or sold out, those with closed registration, and those with an Oggio score under 60. Details come from `EventDetailsCache`. Scores are read with the prepared events, and again every five minutes, as on Explore. If they cannot be read, the last ones stay in use.
 
 ### A visitor and a household
 
