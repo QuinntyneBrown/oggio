@@ -19,16 +19,16 @@ def levels(name="Films", chosen="like", state=""):
     opts = "".join(f'<button class="level-picker__option level-picker__option--{v}" type="button" role="radio" '
                    f'aria-checked="{"true" if v == chosen else "false"}" {state if v == "love" else ""}>{v.title()}</button>'
                    for v in ("love", "like", "never"))
-    return f'<div class="level-picker" role="radiogroup" aria-label="{name}">{opts}</div>'
+    return f'<div class="level-picker" role="radiogroup" aria-label="{name}: how much">{opts}</div>'
 
 
-def card(name="Films", hint="New releases and family screenings", chosen="like", state=""):
+def card(name="Films", hint="In cinemas", chosen="like", state=""):
     mod = {"love": " activity-card--love", "never": " activity-card--never"}.get(chosen, "")
     return (f'<div class="activity-card{mod}"><p class="activity-card__name">{name}</p>'
             f'<p class="activity-card__hint">{hint}</p>{levels(name, chosen, state)}</div>')
 
 
-def toggle(name="Films", hint="New releases and family screenings", pressed=True, state=""):
+def toggle(name="Films", hint="In cinemas", pressed=True, state=""):
     return (f'<button class="activity-toggle" type="button" aria-pressed="{"true" if pressed else "false"}" {state}>'
             f'<span class="activity-toggle__box">{icon("check") if pressed else ""}</span>'
             f'<span><span class="activity-card__name">{name}</span><span class="activity-card__hint">{hint}</span></span></button>')
@@ -83,8 +83,9 @@ level_picker = {
                "rows": [("Level", levels("Films", "like", "{s}"))]},
     "responsive": ["The grid is one column below 36rem, two from 36rem and three from 75rem.", "The levels stay one row of three equal parts."],
     "theming": "Chosen fill is <code>--color-fg-default</code> on <code>--color-fg-inverse</code>; Love uses <code>--color-accent</code>. Both flip in dark theme.",
-    "a11y": a11y("<code>radiogroup</code> named by the activity; each option is a <code>radio</code> with <code>aria-checked</code>.",
-                 "The group's name is the activity, so a screen reader hears \"Films, Like, radio button, checked\".",
+    "a11y": a11y("One <code>radiogroup</code> per activity; each option is a <code>radio</code> with <code>aria-checked</code>.",
+                 "The group's name is \"{activity}: how much\" through <code>aria-label</code>, so a screen reader hears "
+                 "\"Films: how much, Like, radio button, checked\".",
                  [ON_SURFACE, MUTED_SURFACE, RING_PAGE],
                  keys=[("<kbd>Tab</kbd>", "Moves to the chosen level of the next activity."),
                        ("<kbd>←</kbd> <kbd>→</kbd>", "Chooses the previous or next level."),
@@ -99,7 +100,7 @@ level_picker = {
          "Don't pitch the activity; a family can't choose a level without knowing what it covers."),
     ],
     "code": '<div class="activity-card"><p class="activity-card__name">Films</p><p class="activity-card__hint">…</p>\n'
-            '  <div class="level-picker" role="radiogroup" aria-label="Films">\n'
+            '  <div class="level-picker" role="radiogroup" aria-label="Films: how much">\n'
             '    <button class="level-picker__option level-picker__option--love" role="radio" aria-checked="false">Love</button>…\n  </div>\n</div>',
     "classes": [(".level-picker", "Pill track of three options."), (".level-picker__option", "One level; <code>--love</code> fills with the accent."),
                 (".activity-grid", "<code>--mix</code> or <code>--only</code> grid of cards."), (".activity-card", "<code>--love</code>, <code>--never</code>."),
@@ -143,10 +144,10 @@ not_interested = {
                  keys=BUTTON_KEYS, focus=RING + " Focus returns to the button when the sheet closes.",
                  touch="The ⋯ button is 36px with the card's padding around it, so the target clears 24px with spacing (WCAG 2.5.8)."),
     "content": ["Reasons name the thing: \"Not into animals\", \"Too far (27 min)\", \"Not Riverdale Farm\".",
-                "Effects say what changes: \"Keeps suggestions under 20 min\".",
+                "Effects say what changes: \"Keeps trips to 22 min or less\".",
                 "Toasts confirm in past tense: \"Hidden. We won’t suggest it again.\""],
     "dos": [
-        (box(reason("Too far (27 min)", "Keeps suggestions under 20 min", True)), "Say what the reason will change.",
+        (box(reason("Too far (27 min)", "Keeps trips to 22 min or less", True)), "Say what the reason will change.",
          box(reason("Too far", "", True)), "Don't leave the family guessing what a reason does."),
         (box(reason("Not into animals", "Stops suggesting animals", True)), "Keep each reason short and in the family's words.",
          box(reason("Set Animals to Never", "Stops suggesting animals", True)),
