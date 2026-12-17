@@ -1,0 +1,79 @@
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Net.Http.Headers;
+using Oggio.Application.Collections;
+using Oggio.Infrastructure.Images;
+
+namespace Oggio.Api.Controllers;
+
+/// <summary>Published collections for anyone: the facts, the document a link opens and the hero's crops.</summary>
+[ApiController]
+public sealed class CollectionsController(IMediator bus) : ControllerBase
+{
+    private void Shared(TimeSpan keep) =>
+        Response.GetTypedHeaders().CacheControl = new CacheControlHeaderValue { Public = true, MaxAge = keep };
+
+    private static EntityTagHeaderValue Tag(string value) => new('"' + value + '"', isWeak: true);
+
+    // Kept for a minute only, so a collection that returns to an old slug never leaves a browser in a loop.
+    private RedirectResult Moved(string address)
+    {
+        Shared(TimeSpan.FromMinutes(1));
+        return RedirectPermanent(address + Request.QueryString);
+    }
+
+    [HttpGet("/api/collections/{slug}")]
+    public async Task<IActionResult> One(string slug, CancellationToken token)
+    {
+        var answer = await bus.Send(new GetCollection(slug), token);
+        if (answer.MovedTo is { } current) return Moved("/api/collections/" + current);
+        if (answer.File is not { } file) return NotFound();
+        Shared(TimeSpan.FromMinutes(1));
+        return File(file.Bytes, "application/json", fileDownloadName: null, lastModified: null, entityTag: Tag(file.Tag));
+    }
+
+    /// <summary>The family app's document, naming the collection for link previews and search (L2-334).</summary>
+    [HttpGet("/c/{slug}"), HttpHead("/c/{slug}")]
+    public async Task<IActionResult> Document(string slug, [FromServices] AppShell shell, CancellationToken token)
+    {
+        var answer = await bus.Send(new GetCollection(slug), token);
+        if (answer.MovedTo is { } current) return Moved("/c/" + current);
+        var (html, tag) = answer.File?.View is { } view
+            ? shell.Write(new(view.Name + " · Oggio", view.Tagline, $"{shell.Site}/c/{view.Slug}", shell.Site + view.Share.Photo, view.Hero.Alt))
+            : shell.Missing();
+        if (answer.File != null) Shared(TimeSpan.FromMinutes(1));
+        else
+        {
+            // Published a moment later, it shows at once.
+            Response.Headers.CacheControl = "no-cache";
+            Response.StatusCode = StatusCodes.Status404NotFound;
+        }
+        return File(System.Text.Encoding.UTF8.GetBytes(html), "text/html; charset=utf-8", lastModified: null, entityTag: Tag(tag));
+    }
+
+    /// <summary>A crop of a published collection's hero (L2-327 criterion 8). A photo never changes under its ID.</summary>
+    [HttpGet("/images/collections/{photo:guid}/{focus}/{size}.jpg"), HttpHead("/images/collections/{photo:guid}/{focus}/{size}.jpg")]
+    public async Task<IActionResult> Hero(Guid photo, string focus, string size, [FromServices] CollectionPages pages,
+        [FromServices] ICollectionStore store, [FromServices] IMemoryCache cache, CancellationToken token)
+    {
+        if (!HeroCrop.Known(focus, size) || !await pages.Uses(photo.ToString("N"), store, token)) return NotFound();
+        var key = (nameof(HeroCrop), photo, focus, size);
+        if (!cache.TryGetValue(key, out byte[]? crop))
+        {
+            await PhotoEncoder.Decoder.WaitAsync(token);
+            try
+            {
+                if (!cache.TryGetValue(key, out crop))
+                {
+                    if (await store.Photo(photo, token) is not { } bytes) return NotFound();
+                    crop = HeroCrop.Render(bytes, focus, size);
+                    cache.Set(key, crop, new MemoryCacheEntryOptions { SlidingExpiration = TimeSpan.FromMinutes(30) });
+                }
+            }
+            finally { PhotoEncoder.Decoder.Release(); }
+        }
+        Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+        return File(crop!, "image/jpeg");
+    }
+}

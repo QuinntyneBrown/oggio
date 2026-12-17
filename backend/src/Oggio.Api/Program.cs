@@ -31,6 +31,7 @@ builder.Services.AddSingleton<CreationLimiter>();
 builder.Services.AddSingleton<WriteLimiter>();
 builder.Services.AddSingleton<ReadLimiter>();
 builder.Services.AddSingleton<EventPageLimiter>();
+builder.Services.AddSingleton<AppShell>();
 builder.Services.AddSingleton<EventDocument>();
 builder.Services.AddSingleton<DeliveryLimits>();
 builder.Services.AddResponseCompression(options =>

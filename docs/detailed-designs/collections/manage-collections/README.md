@@ -1,6 +1,6 @@
 # Manage collections
 
-**Status:** Planned in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The specification, mocks and design system pages exist. No code exists yet.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The collections document and the hero’s crops are built, because the public page reads them. Nothing in Oggio Admin exists yet.
 
 ## Overview
 
@@ -62,7 +62,7 @@ The filters and the search run in the browser. The search compares names in lowe
 
 An upload goes to `POST api/admin/collections/heroes`. `HeroUpload` accepts one landscape JPEG or PNG of at least 2400 × 1000 px, up to 8 MiB and 24 megapixels. It decodes the file, re-encodes it and drops its metadata, as `PhotoUpload.Read` does for event photos, and stores an `AdminPhoto`. A refusal names the broken rule and the actual size, and the current hero stays (L2-327 criteria 3 and 4).
 
-`HeroImages` serves the crops at `GET /images/collections/{photo}/{focus}/{size}.jpg`. The sizes are the widths 640, 1280 and 2400 at 21:9, `og` at 1200 × 630 and `email` at 1200 × 600 (L2-327 criterion 8). Every crop is a JPEG, so link previews and mail apps can read it. Each crop is rendered once, kept in memory and answered with `Cache-Control: public, max-age=31536000, immutable`, because a photo never changes under its ID.
+`CollectionsController` serves the crops of published heroes, rendered by `HeroCrop`, at `GET /images/collections/{photo}/{focus}/{size}.jpg`. The sizes are the widths 640, 1280 and 2400 at 21:9, `og` at 1200 × 630 and `email` at 1200 × 600 (L2-327 criterion 8). Every crop is a JPEG, so link previews and mail apps can read it. Each crop is rendered once, kept in memory while it is in use and answered with `Cache-Control: public, max-age=31536000, immutable`, because a photo never changes under its ID.
 
 **Page sections** is `SectionList`: the sections in order, each with its kind, a summary, a button that opens it in place and says whether it is open, "Move up", "Move down" and "Remove" (L2-329 criteria 1 and 2). One section is open at a time. "Add section" offers the four kinds, adds the new one last and opens it. A collection holds 1 to 12 sections and at most one signup, so the signup kind is unavailable while one exists (L2-329 criterion 3).
 
@@ -113,7 +113,7 @@ Every collection screen works at 320 px and at 200 % zoom without sideways scrol
 
 ### Order of work
 
-The work ships in thin slices behind `Collections:Enabled`, which hides Collections in Oggio Admin and makes the public collection paths answer 404 while it is off.
+The work ships in thin slices behind `Collections:Enabled`, which hides Collections in Oggio Admin while it is off. The public paths need no switch: they answer 404 until a collection is published.
 
 1. The `collections` document, the list, creating a collection and the Details group, with the navigation change.
 2. The hero: upload, library, focus and the crops.
@@ -122,7 +122,7 @@ The work ships in thin slices behind `Collections:Enabled`, which hides Collecti
 5. [Carousels from collections](../fill-carousels-from-collections/README.md).
 6. [Signup and confirmation](../subscribe-to-collection-updates/README.md), then [updates and stopping](../send-collection-updates/README.md), with the change to PRIVACY.md.
 
-**Proposed design elements** — `AdminCollections`, `CollectionBook`, `StoredCollection`, `CollectionDraft`, `CollectionSection`, `HeroImage`, `CollectionChange`, `CollectionSlugs`, `CollectionValidator`, `HeroUpload`, `HeroImages`, `AdminCollectionsController`, `CollectionsPage`, `NewCollectionDialog`, `CollectionEditor`, `HeroSheet`, `SectionList`, `PagePreview`, `MoreTab`.
+**Proposed design elements** — `AdminCollections`, `CollectionBook`, `StoredCollection`, `CollectionDraft`, `CollectionSection`, `HeroImage`, `CollectionChange`, `CollectionSlugs`, `CollectionValidator`, `HeroUpload`, `HeroCrop`, `AdminCollectionsController`, `CollectionsPage`, `NewCollectionDialog`, `CollectionEditor`, `HeroSheet`, `SectionList`, `PagePreview`, `MoreTab`.
 
 | Mock | States |
 |---|---|

@@ -16,7 +16,7 @@ import { PageHeading } from '../page-heading/page-heading';
       <img
         [src]="picture.src"
         [srcset]="picture.srcset"
-        sizes="100vw"
+        sizes="(min-width: 62rem) 100vw, (min-width: 36rem) 132vw, 175vw"
         [alt]="picture.alt"
         [class]="picture.focus"
         fetchpriority="high"

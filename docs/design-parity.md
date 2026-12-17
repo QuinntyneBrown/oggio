@@ -43,7 +43,7 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 | Film | The wide picture above the title | A backdrop image in the film catalogue |
 | Film | The star rating beside the genres | The TMDB score in the film catalogue |
 | Collection | "Get updates" and the signup box | Email updates for collections (L2-335 to L2-340) |
-| Collection | Any published collection to show | The public API and the Admin editor (L2-325 to L2-331) |
+| Collection | Any published collection to show | The Admin editor, which publishes them (L2-325 to L2-331) |
 
 ## Log
 
@@ -57,3 +57,4 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 | 6 | 17 December 2026 | Collection | The page did not exist in the app. It now has the design’s slim header, the picture from edge to edge with the name on a band across it, the introduction with Share beside it, "Our pick" in seven and five columns, rows of 240 and 260 pixel cards, text sections and the footer, with type, spacing and columns measured from the design at four widths. It also shows loading, failed, not available and nothing coming up. The mock had drifted: a solid card over the picture (cream in dark), a boxed pick, small titles, larger cards and a plain "Get updates". It now follows the design too. |
 | 7 | 17 December 2026 | Event page | "Maya shared this with you" was a bare line under everything else and is now a banner above the photo. The title, summary, facts and actions have the design's spacing, and "Not interested" comes after the actions. The lines between sections are gone, section titles are 24 pixels, and the score box shows the score at its usual size. Links that had no colour of their own, such as "Back", were the browser's default blue on any page and now take the colour of the text around them. |
 | 8 | 17 December 2026 | Share, Unavailable | Unavailable was a split screen with a smiling sun. It is now the design's single centred column, with the kite caught in a tree redrawn in Oggio's colours. On Share the title is 40 pixels from 768, the event's time and place are readable, and "Add email" sits beside each name on phones too. Ticked boxes are violet everywhere. The email preview matches the design, and the page after sending has "Back". |
+| 9 | 17 December 2026 | Collection | The server now fills the page: a published collection opens with its real events and pictures, an old address moves to the new one, and a shared link shows the collection’s own picture, name and tagline. On phones the hero was soft, because the browser chose a file for the screen’s width and the page then cropped it. It now asks for a larger one. |

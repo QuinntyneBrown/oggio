@@ -1,0 +1,47 @@
+namespace Oggio.Application.Collections;
+
+/// <summary>The hero's photo, its words and the edge every crop keeps in view (L2-327).</summary>
+public sealed record HeroImage(string PhotoId, string Alt, string Focus);
+
+/// <summary>How a collection's events are chosen (L2-328). Only a hand-picked list has any so far.</summary>
+public sealed record EventChoice(string Mode, string[] EventIds);
+
+/// <summary>One block of the page under the hero. Each kind uses its own members (L2-329).</summary>
+public sealed record CollectionSection(string Kind)
+{
+    public string Title { get; init; } = "";
+    /// <summary>A carousel's events: <c>self</c> or another collection's ID.</summary>
+    public string Source { get; init; } = "self";
+    public int Limit { get; init; } = 12;
+    public string Heading { get; init; } = "";
+    public string Text { get; init; } = "";
+    public string EventId { get; init; } = "";
+    public string Why { get; init; } = "";
+}
+
+/// <summary>Everything the team writes about a collection. A draft and the live version have the same shape.</summary>
+public sealed record CollectionDraft(string Name, string Tagline, string Intro, string Slug, HeroImage? Hero,
+    EventChoice Events, CollectionSection[] Sections);
+
+public sealed record StoredCollection(Guid Id, CollectionDraft Draft)
+{
+    /// <summary>What families see, set by the last publish. None while it is a draft.</summary>
+    public CollectionDraft? Live { get; init; }
+    public DateTimeOffset? PublishedAt { get; init; }
+}
+
+/// <summary>The "collections" admin document.</summary>
+public sealed class CollectionBook
+{
+    public List<StoredCollection> Collections { get; init; } = [];
+    /// <summary>Every slug in use or ever published. One whose collection was deleted has no owner.</summary>
+    public Dictionary<string, Guid?> Slugs { get; init; } = [];
+}
+
+public interface ICollectionStore
+{
+    /// <summary>Changes with every save. Null before the first.</summary>
+    Task<Guid?> Revision(CancellationToken token);
+    Task<CollectionBook> Read(CancellationToken token);
+    Task<byte[]?> Photo(Guid id, CancellationToken token);
+}
