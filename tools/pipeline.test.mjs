@@ -40,8 +40,9 @@ test('the routes besides Welcome and Today load their code only when visited', (
   // NotInterested is not a page. The shell already holds it, for every page's one sheet (L2-311).
   assert.match(read('frontend/projects/oggio/src/app/app.ts'), /from '\.\/not-interested\/not-interested-host'/);
   assert.deepEqual(eager.map(([, name]) => name).sort(), ['NotInterested', 'Today', 'Welcome']);
-  const lazy = [...routes.matchAll(/loadComponent: \(\) => import\('([^']+)'\)/g)].map((m) => m[1]);
-  for (const feature of ['@oggio/forecast', '@oggio/commitments', '@oggio/onboarding', './explore/explore', './household/household'])
+  const lazy = [...routes.matchAll(/load(?:Component|Children): \(\) => import\('([^']+)'\)/g)].map((m) => m[1]);
+  // Setup's own file brings Privacy with it, so no other page downloads that dialog.
+  for (const feature of ['@oggio/forecast', '@oggio/commitments', './setup-group/setup.routes', './explore/explore', './household/household'])
     assert.ok(lazy.includes(feature), `${feature} is lazy`);
   assert.doesNotMatch(routes, /import \{[^}]*\} from '@oggio\/(forecast|commitments|onboarding)'/);
 });

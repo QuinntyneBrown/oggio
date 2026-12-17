@@ -8,7 +8,7 @@ A bundle budget sets warning and error sizes for assets delivered to the browser
 
 The production target in `angular.json` checks the initial build at 500 kB and 1 MB. It checks each component stylesheet at 4 kB and 8 kB. The build reports warnings at the lower boundaries and fails above the upper boundaries.
 
-`app.routes.ts` loads features dynamically. The reason provider imports the local implementation when invoked. A browser trace verifies these requests against the production build.
+`app.routes.ts` loads features dynamically. [Setup's routes](../../../../frontend/projects/oggio/src/app/setup-group/setup.routes.ts) have a file of their own, which brings Privacy and its dialog with the first question. The reason provider imports the local implementation when invoked. A browser trace verifies these requests against the production build. A [check of the real configuration](../../../../tools/pipeline.test.mjs) allows only Welcome and Today in the first download, and it runs whenever a file it reads changes.
 
 **Implementation references** — [ci](../../../../ci) · [angular.json](../../../../frontend/angular.json) · [playwright.config.ts](../../../../frontend/playwright.config.ts) · [reasons.ts](../../../../frontend/projects/today/src/lib/reasons.ts)
 
