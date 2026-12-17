@@ -10,6 +10,57 @@ export class AdminImport extends AdminPage {
   readonly live = this.page.getByRole('radio', { name: /Go live straight away/ });
   readonly template = this.page.getByRole('link', { name: 'Download template' }).first();
 
+  readonly picker = this.page.getByLabel('Choose a file');
+  readonly zone = this.page.getByRole('heading', { name: 'Drop a JSON file here' });
+  readonly problem = this.page.getByRole('alert');
+  readonly progress = this.page.getByRole('progressbar');
+  readonly cancelButton = this.button('Cancel');
+  readonly retryButton = this.button('Retry');
+  readonly again = this.button('Choose another file');
+  readonly found = this.page.getByRole('heading', { name: / found$/ });
+  readonly cancelled = this.text('Upload cancelled. Nothing was imported.');
+
+  choose(name: string, bytes: number | string) {
+    const buffer = typeof bytes === 'string' ? Buffer.from(bytes) : Buffer.alloc(bytes, ' ');
+    return this.picker.setInputFiles({ name, mimeType: 'application/json', buffer });
+  }
+  drop(...names: string[]) {
+    const files = names.map((name) => ({
+      name,
+      mimeType: 'application/json',
+      buffer: Buffer.from('[{}]'),
+    }));
+    return this.zone.drop({ files });
+  }
+  cancel() {
+    return this.cancelButton.click();
+  }
+  retry() {
+    return this.retryButton.click();
+  }
+  chooseAnother() {
+    return this.again.click();
+  }
+  /** Lose the connection for the next part, as a dropped network does. */
+  dropNextPart() {
+    return this.page.route('**/imports/*/parts/*', (route) => route.abort('connectionfailed'), {
+      times: 1,
+    });
+  }
+  /** Keep the next part waiting until the returned function is called. */
+  async holdNextPart() {
+    let release!: () => void;
+    const wait = new Promise<void>((done) => (release = done));
+    await this.page.route(
+      '**/imports/*/parts/*',
+      async (route) => {
+        await wait;
+        await route.fallback();
+      },
+      { times: 1 },
+    );
+    return release;
+  }
   openFromSources() {
     return this.importLink.click();
   }

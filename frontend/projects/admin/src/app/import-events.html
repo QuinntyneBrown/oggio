@@ -23,7 +23,8 @@
             >Download template</a
           >
         </div>
-        <fieldset>
+        <og-import-upload [destination]="destination()" />
+        <fieldset [disabled]="locked()">
           <legend>Imported events</legend>
           <label>
             <input

@@ -1,0 +1,73 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.drop,
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 2rem 1.25rem;
+  text-align: center;
+  background: var(--paper);
+  border: var(--admin-line);
+  border-radius: 1.25rem;
+}
+h2:focus {
+  outline: none;
+}
+.drop {
+  border-style: dashed;
+}
+.over {
+  border-color: var(--focus);
+  background: var(--soft);
+}
+.picker {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 1.5rem;
+  border-radius: var(--pill);
+  background: var(--ink);
+  color: var(--on-action);
+  font-weight: 600;
+  cursor: pointer;
+}
+.picker:focus-within {
+  outline: var(--ring) solid var(--focus);
+  outline-offset: 0.15rem;
+}
+.picker:has(:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+progress {
+  width: 100%;
+  accent-color: var(--admin-accent);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.problem,
+.notice {
+  padding: 0.75rem 1rem;
+  border: var(--admin-line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.problem {
+  border-color: currentColor;
+  color: var(--admin-accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  progress:indeterminate {
+    animation: none;
+  }
+}
