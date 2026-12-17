@@ -57,6 +57,9 @@ export class PlanEditor {
   get panel() {
     return this.page.locator('dialog[role="dialog"] .dialog__panel');
   }
+  get actions() {
+    return this.form.locator('.actions');
+  }
   get trash() {
     return this.remove.locator('og-icon[name="trash"] svg');
   }

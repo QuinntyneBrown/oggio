@@ -1,15 +1,11 @@
-section {
-  border-top: var(--border-width-hairline) solid var(--color-border-default);
-  padding-top: var(--space-6);
-}
 h2 {
   font: var(--text-h3);
 }
 p {
-  max-width: 58ch;
-  margin-top: var(--space-2);
+  max-width: 36rem;
+  margin-top: var(--space-1);
   color: var(--color-fg-muted);
-  font: var(--text-body-sm);
+  font: var(--text-body-compact);
 }
 p[role='alert'] {
   color: var(--color-danger-fg);
@@ -21,10 +17,11 @@ form {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  margin-top: var(--space-4);
+  margin-top: var(--space-5);
   gap: var(--space-4);
 }
 og-form-field {
+  display: block;
   flex: 0 1 20rem;
   min-width: 0;
 }

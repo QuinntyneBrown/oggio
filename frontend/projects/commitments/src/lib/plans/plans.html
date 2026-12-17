@@ -70,44 +70,64 @@
       @if (full()) {
         <p id="plan-limit">You can keep up to 30 weekly plans.</p>
       }
-      <div class="layout">
-        <div class="column">
-          @if (today().length) {
-            <section aria-labelledby="today-title">
-              <h2 class="group-title" id="today-title">Today</h2>
-              <ul class="today-rows" aria-labelledby="today-title">
-                @for (item of today(); track item.id) {
-                  <li>
-                    <og-today-plan-row
-                      [title]="item.title"
-                      [start]="time(item.start)"
-                      [end]="time(item.end)"
-                      [venue]="item.venue"
-                      [disabled]="busy()"
-                      (remove)="removeToday(item)"
-                    />
-                  </li>
-                }
-              </ul>
-            </section>
-            <h2 class="group-title">Every week</h2>
-          }
-          <ng-container [ngTemplateOutlet]="list" />
-          @if (loaded()) {
-            <og-sitter-date />
-          }
-        </div>
-        @if (loaded()) {
-          <og-week-glance [plans]="items()" />
+      @if (!loaded()) {
+        @if (busy()) {
+          <div class="waiting">
+            <ul class="blank" aria-hidden="true">
+              @for (row of [1, 2, 3]; track row) {
+                <li>
+                  <og-skeleton shape="row" width="var(--space-12)" height="var(--space-12)" />
+                  <div><og-skeleton width="40%" /><og-skeleton width="60%" /></div>
+                </li>
+              }
+            </ul>
+            <og-inline-message tone="pending" icon="loader">Loading your plans…</og-inline-message>
+          </div>
+        } @else {
+          <og-empty-state
+            [error]="true"
+            heading="We couldn’t load your plans."
+            message="They’re safe, and picks still work around them. Try again in a moment."
+          >
+            <og-button (activated)="load()"><og-icon name="refresh" />Try again</og-button>
+          </og-empty-state>
         }
-      </div>
+      } @else {
+        <div class="layout">
+          <div class="column">
+            @if (today().length) {
+              <section aria-labelledby="today-title">
+                <h2 class="group-title" id="today-title">Today</h2>
+                <ul class="today-rows" aria-labelledby="today-title">
+                  @for (item of today(); track item.id) {
+                    <li>
+                      <og-today-plan-row
+                        [title]="item.title"
+                        [start]="time(item.start)"
+                        [end]="time(item.end)"
+                        [venue]="item.venue"
+                        [disabled]="busy()"
+                        (remove)="removeToday(item)"
+                      />
+                    </li>
+                  }
+                </ul>
+              </section>
+              <h2 class="group-title">Every week</h2>
+            }
+            <ng-container [ngTemplateOutlet]="list" />
+          </div>
+          <og-week-glance [plans]="items()" />
+          <og-sitter-date />
+        </div>
+      }
     </div>
   </main>
 }
 
 <ng-template #list>
   @if (!loaded() && busy()) {
-    <og-inline-message tone="pending">Loading your plans…</og-inline-message>
+    <og-inline-message tone="pending" icon="loader">Loading your plans…</og-inline-message>
   } @else if (loaded()) {
     @if (items().length) {
       <og-list>
@@ -136,11 +156,7 @@
         [card]="true"
         heading="No regular plans"
         message="Add lessons, clubs or services and we'll pick around them, travel included."
-      >
-        <og-button variant="secondary" [disabled]="busy()" (activated)="edit()">
-          <og-icon name="plus" />Add a plan
-        </og-button>
-      </og-empty-state>
+      />
     }
     @if (setup && full()) {
       <p id="plan-limit">You can keep up to 30 weekly plans.</p>

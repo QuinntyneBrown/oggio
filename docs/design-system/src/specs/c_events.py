@@ -417,7 +417,7 @@ share_sheet = {
         {"title": "Clipboard blocked", "html": block(LINK_BLOCKED, "22rem"), "caption": "The sheet stays open, the link is selected and the keys to copy it show under it."},
         {"title": "Other ways", "html": block(WAYS, "22rem"), "caption": "“More” shows only on a device with its own share menu."},
     ],
-    "sizes": {"na": "One size: the dialog’s default panel, 448px wide from MD and the full width below."},
+    "sizes": {"na": "One size: the dialog’s default panel, 512px wide from MD and the full width below."},
     "states": {"note": "Forced with <code>data-state</code>. Copy is a <a href=\"button.html\">button</a> and the link a read-only <a href=\"text-field.html\">text field</a>, each with its own states.",
                "columns": [DEF, HOVER, FOCUS], "rows": [("Tile", WAY)]},
     "responsive": ["Below MD it is a bottom sheet with its content clear of the safe area; from MD it is centred.",

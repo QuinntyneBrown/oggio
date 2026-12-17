@@ -7,10 +7,34 @@ import { expect, test } from '../fixtures/pages';
 import { mockPlans, swimming } from '../fixtures/plans';
 
 const week: Commitment[] = [
-  { ...swimming, id: 'sat', name: 'Ballet', who: 'Maya', day: 'Saturday', start: '09:00', end: '10:00' },
+  {
+    ...swimming,
+    id: 'sat',
+    name: 'Ballet',
+    who: 'Maya',
+    day: 'Saturday',
+    start: '09:00',
+    end: '10:00',
+  },
   swimming,
-  { ...swimming, id: 'early', name: 'Rowing', who: 'Luca', day: 'Monday', start: '06:00', end: '09:00' },
-  { ...swimming, id: 'late', name: 'Choir', who: 'Luca', day: 'Friday', start: '21:00', end: '22:00' },
+  {
+    ...swimming,
+    id: 'early',
+    name: 'Rowing',
+    who: 'Luca',
+    day: 'Monday',
+    start: '06:00',
+    end: '09:00',
+  },
+  {
+    ...swimming,
+    id: 'late',
+    name: 'Choir',
+    who: 'Luca',
+    day: 'Friday',
+    start: '21:00',
+    end: '22:00',
+  },
 ];
 
 test('puts the heading, subline and Add on one row and orders the week Monday first', async ({
@@ -49,9 +73,7 @@ for (const [width, beside] of [
     await plans.open();
     await expect(plans.weekHeading).toBeVisible();
     await expect(
-      plans.text(
-        'Shaded time is kept clear, with time either side for travel. Each plan is listed on the left.',
-      ),
+      plans.text('Shaded time is kept clear, with time either side for travel.'),
     ).toBeVisible();
     await expect(plans.weekDays).toHaveText(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
     await expect(plans.week.locator('.week-glance__axis span')).toHaveText([

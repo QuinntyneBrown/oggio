@@ -716,7 +716,7 @@ body:has(.landing__foot) .toast-region { bottom: calc(var(--layout-toast-offset-
 .dialog { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; place-items: end center; padding: 0; }
 @media (min-width: 48rem) { .dialog { place-items: center; padding: var(--space-6); } }
 .dialog__panel { width: 100%; max-width: var(--layout-welcome-max); max-height: 92dvh; overflow: auto; display: flex; flex-direction: column; background: var(--color-bg-surface-raised); color: var(--color-fg-default); border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: var(--shadow-4); animation: slide-up var(--duration-slow) var(--ease-enter); }
-@media (min-width: 48rem) { .dialog__panel { border-radius: var(--radius-xl); max-width: var(--layout-dialog-max); animation-name: scale-in; } }
+@media (min-width: 48rem) { .dialog__panel { border-radius: var(--radius-xl); animation-name: scale-in; } }
 .dialog__panel--sm { max-width: var(--layout-narrow); }
 .dialog__panel--lg { max-width: var(--layout-dialog-lg); }
 .dialog__header { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-5) var(--space-5) var(--space-2); }
@@ -728,6 +728,10 @@ body:has(.landing__foot) .toast-region { bottom: calc(var(--layout-toast-offset-
 .dialog__footer .btn { width: 100%; }
 .dialog__footer--stack { flex-direction: column; }
 @media (min-width: 48rem) { .dialog__footer:not(.dialog__footer--stack) { flex-direction: row; justify-content: flex-end; } .dialog__footer:not(.dialog__footer--stack) .btn { width: auto; } }
+/* A yes or no question is a small card in the middle of any screen, with no line above its buttons. */
+.dialog[role="alertdialog"] { place-items: center; padding: var(--space-5); }
+.dialog[role="alertdialog"] .dialog__panel { max-width: var(--layout-narrow); border-radius: var(--radius-xl); animation-name: scale-in; }
+.dialog[role="alertdialog"] .dialog__footer { padding-top: var(--space-2); border-top: 0; }
 .dialog__icon { display: grid; place-items: center; width: var(--space-10); height: var(--space-10); border-radius: var(--radius-full); flex: none; }
 .dialog__icon--danger { background: var(--color-danger-bg); color: var(--color-danger-icon); }
 .dialog__icon--info { background: var(--color-info-bg); color: var(--color-info-icon); }
@@ -781,9 +785,9 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .toast[data-state="leaving"] { animation: fade-out var(--duration-base) var(--ease-exit) forwards; }
 .toast .icon { width: var(--space-5); height: var(--space-5); margin-top: 0.1rem; }
 .toast--info .icon { color: var(--toast-fg); }
-.toast--success .icon { color: var(--color-toast-success-icon); }
-.toast--warning .icon { color: var(--color-toast-warning-icon); }
-.toast--danger .icon { color: var(--color-toast-danger-icon); }
+.toast--success > .icon { color: var(--color-toast-success-icon); }
+.toast--warning > .icon { color: var(--color-toast-warning-icon); }
+.toast--danger > .icon { color: var(--color-toast-danger-icon); }
 .toast__body { flex: 1; min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: var(--space-0-5); }
 .toast__title { font: var(--text-label); }
 .toast__text { font: var(--text-body-sm); }
@@ -1041,7 +1045,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .rows { margin: var(--space-6) 0 0; padding: 0; list-style: none; border-block: var(--border-width-hairline) solid var(--color-border-default); }
 .rows > li + li { border-top: var(--border-width-hairline) solid var(--color-border-default); }
 .plan-row { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) 0; }
-.plan-row__when { display: flex; flex-direction: column; align-items: center; justify-content: center; width: var(--space-14); height: var(--space-14); flex: none; border-radius: var(--radius-lg); background: var(--color-bg-subtle); }
+.plan-row__when { display: flex; flex-direction: column; align-items: center; justify-content: center; width: var(--space-12); height: var(--space-12); flex: none; border-radius: var(--radius-lg); background: var(--color-bg-subtle); }
 .plan-row__day { font: var(--text-overline); text-transform: uppercase; color: var(--color-fg-muted); }
 .plan-row__time { font: var(--font-weight-semibold) var(--font-size-sm) / 1 var(--font-family-brand); }
 .plan-row__body { flex: 1; min-width: 0; }
@@ -1069,25 +1073,38 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .data-section .btn { margin-top: var(--space-5); }
 
 /* == component: plans layout ===================================================
-   The Plans page (L2-232): the list, then "Your week at a glance" from MD; from LG the glance sits beside the list, 8 columns and 4. */
+   The Plans page (L2-232): the list, then "Your week at a glance" from MD, then Evenings for two; from LG the glance sits beside both, 8 columns and 4. */
+.plans-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10); margin-top: var(--space-6); }
+.plans-layout .rows { margin-top: 0; }
+@media (min-width: 48rem) { .plans-layout { margin-top: var(--space-8); } }
 @media (min-width: 62rem) {
   .page--plans { max-width: var(--layout-content-wide); }
-  .plans-layout { display: grid; grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr)); column-gap: var(--layout-gutter); align-items: start; }
-  .plans-layout > .plans-main { grid-column: span 8; }
-  .plans-layout > .week-glance { grid-column: span 4; position: sticky; top: var(--space-8); margin-top: var(--space-6); }
+  .plans-layout { grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr)); grid-template-rows: auto 1fr; column-gap: var(--layout-gutter); align-items: start; }
+  .plans-layout > .plans-main, .plans-layout > .evenings { grid-column: 1 / span 8; }
+  .plans-layout > .week-glance { grid-area: 1 / 9 / span 2 / span 4; position: sticky; top: var(--space-8); }
 }
-.plans-main > .rows:first-child { margin-top: var(--space-6); }
+.plans-main .page-error { margin-top: var(--space-4); }
+@media (min-width: 48rem) { .plans-main .page-error { margin-top: var(--space-2); } }
+.plans-main .section-label { margin-bottom: var(--space-3); }
+.plans-main .rows + .section-label, .plans-main section + .section-label { margin-top: var(--space-8); }
+.evenings h2 { font: var(--text-h3); }
+.evenings p { max-width: 36rem; margin-top: var(--space-1); font: var(--text-body-compact); color: var(--color-fg-muted); }
+.evenings p[role="alert"], .evenings p[role="status"] { margin-top: var(--space-2); color: var(--color-danger-fg); }
+.evenings p[role="status"] { color: var(--color-success-fg); }
+.evenings__form { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4); margin-top: var(--space-5); }
+.evenings__form .field { flex: 0 1 20rem; min-width: 0; }
+@media (min-width: 48rem) { .evenings__form .btn { margin-top: calc(var(--space-6) + var(--space-1)); } }
 .from-sm { display: none; }
 @media (min-width: 40rem) { .from-sm { display: inline; } }
 
 /* == component: week-glance ================================================== */
 /* The week as seven strips from 08:00 to 20:00. A block is a plan; the paler shading either side is the time kept clear for travel. Drawn from MD. */
-.week-glance { display: none; margin-top: var(--space-8); padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-subtle); }
+.week-glance { display: none; padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-subtle); }
 @media (min-width: 48rem) { .week-glance { display: block; } }
 @media (min-width: 75rem) { .week-glance { padding: var(--space-6); } }
 .week-glance__title { font: var(--text-h3); }
 .week-glance__lead { margin-top: var(--space-1); font: var(--text-body-sm); color: var(--color-fg-muted); }
-.week-glance__chart { display: grid; grid-template-columns: var(--space-10) minmax(0, 1fr); align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-5); }
+.week-glance__chart { display: grid; grid-template-columns: var(--space-10) minmax(0, 1fr); align-items: center; gap: calc(var(--space-2) + var(--space-0-5)) var(--space-3); margin-top: var(--space-5); }
 .week-glance__axis { display: flex; justify-content: space-between; font: var(--text-caption); color: var(--color-fg-subtle); }
 .week-glance__day { font: var(--text-label); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); }
 .week-glance__track { position: relative; height: var(--space-8); border-radius: var(--radius-md); background: var(--color-bg-surface); box-shadow: 0 0 0 var(--border-width-hairline) var(--color-border-default); overflow: hidden; }
@@ -1098,16 +1115,18 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 
 /* == component: plan-fields ================================================== */
 /* The six answers of one plan, in one order in the sheet and in the pane (L2-235). */
-.plan-fields { display: flex; flex-direction: column; gap: var(--space-4); container-type: inline-size; }
+.plan-fields { display: flex; flex-direction: column; gap: var(--space-5); container-type: inline-size; }
 .plan-fields__when { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2); }
 @media (min-width: 40rem) { .plan-fields__when { gap: var(--space-3); } }
-.plan-fields__when .input, .plan-fields__when .select { padding-inline: var(--space-2); font-size: var(--font-size-sm); }
-.plan-fields__when .select { padding-right: var(--space-8); }
+.plan-fields__when .input[type="time"] { padding-inline: var(--space-3) var(--space-2); }
 @container (width < 28rem) {
   .plan-fields__when .input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
+  .plan-fields__when .input[type="time"], .plan-fields__when .select { padding-inline: var(--space-2); }
+  .plan-fields__when .select { padding-right: var(--space-6); background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%; }
 }
-@container (width < 23rem) {
-  .plan-fields__when .input, .plan-fields__when .select { padding-inline: var(--space-1); font-size: var(--font-size-xs); }
+/* A 320px phone has no room for the larger text. */
+@container (width < 19rem) {
+  .plan-fields__when .input[type="time"], .plan-fields__when .select { padding-inline: var(--space-1); font-size: var(--font-size-xs); }
   .plan-fields__when .select { padding-right: var(--space-5); background-position: calc(100% - 10px) 50%, calc(100% - 5px) 50%; }
 }
 .dialog__panel:has(.plan-fields) .btn[aria-busy="true"], .plan-pane .btn[aria-busy="true"] { color: var(--btn-fg); opacity: 1; cursor: progress; }

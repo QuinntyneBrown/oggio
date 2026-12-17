@@ -122,9 +122,9 @@ SKELETON_ROW = ('<li class="plan-row"><span class="skeleton skeleton--row" style
                 '<span class="skeleton skeleton--text" style="width: 70%"></span></span></li>')
 
 
-def empty_card(title, text, action):
+def empty_card(title, text, action=""):
     return (f'<div class="empty-card"><h4 class="empty-card__title">{title}</h4><p>{text}</p>'
-            f'{btn(action)}</div>')
+            f'{btn(action) if action else ""}</div>')
 
 
 def page_error(title, text, actions):
@@ -278,10 +278,10 @@ EMPTY = {
         ["A page failed to load", f"{link('error-page', 'Page error')}"],
         ["The whole app failed to load", f"The unavailable page, on the {link('welcome-screen', 'welcome layout')}"],
     ]) + f"<p>The centred {link('empty-state', 'empty state')} is in the core set; no mock uses it yet.</p>",
-    "structure": "<p>The page heading and its primary action stay; the empty card takes the list’s place.</p>"
+    "structure": "<p>The page heading and its primary action stay; the empty card takes the list’s place. The card has a button only when the heading does not already offer the same one.</p>"
                  + ex('<div class="page-head"><div><p class="page-title">Every week</p><p class="page-sub">Picks always leave room for these.</p></div>'
                       + btn('Add<span class="visually-hidden"> a weekly plan</span>', "btn--primary") + "</div>"
-                      + empty_card("No regular plans", "Add lessons, clubs or services and we’ll pick around them, travel included.", "Add a plan")),
+                      + empty_card("No regular plans", "Add lessons, clubs or services and we’ll pick around them, travel included.")),
     "states": "<h3>Quiet day</h3>"
               + ex('<div class="quiet-day"><h4 class="page-title">Nothing worth going out for today.</h4>'
                    "<p>We checked 14 listings within a 25-minute drive. None suited Leo and Ada around Ada’s Ballet. A slow day at home is a fine plan, Maya.</p>"
@@ -504,7 +504,7 @@ TABLES = {
                  + "<h3>Admin rows</h3><p>An event always says Published or Draft. A member always shows a last sign-in or invitation time. "
                    "Resize the window to compare the stacked and column layouts.</p>" + ex(ADMIN_ROWS),
     "states": "<h3>Loading</h3>" + ex(f'<ul class="rows" aria-hidden="true">{SKELETON_ROW * 2}</ul><p class="hint">{SPIN}Loading your plans…</p>')
-              + "<h3>Empty</h3>" + ex(empty_card("No regular plans", "Add lessons, clubs or services and we’ll pick around them.", "Add a plan"))
+              + "<h3>Empty</h3>" + ex(empty_card("No regular plans", "Add lessons, clubs or services and we’ll pick around them."))
               + "<h3>At the limit</h3><p>Add is disabled and the reason is written beside it.</p>"
               + ex(btn("Add", "btn--primary", 'disabled aria-describedby="limit-{n}"')
                    + '<p class="hint" id="limit-{n}">You can keep up to 30 weekly plans.</p>'),
