@@ -282,7 +282,7 @@ COMPONENTS = [
                              + inp('type="text" inputmode="decimal" aria-describedby="f{n}-u"', "p") + '<span class="addon" id="f{n}-u">CAD</span></div>', suffix="p")
                      + field("Activity", inp('type="text" maxlength="60" value="Ballet" aria-describedby="f{n}-c"', "c"),
                              '<span class="field__counter" id="f{n}-c">6 / 60</span>', suffix="c"),
-             "caption": "<code>.search</code> places a leading icon; <code>.input-group</code> joins addons. The counter needs script."},
+             "caption": "<code>.search</code> places a leading icon; <code>.input-group</code> joins addons, such as the start of an address; <code>og-text-field</code> takes it as <code>prefix</code>. The counter needs script."},
         ],
         "sizes": {"note": "Small 44px, default 48px, large 56px.",
                   "html": field("Small", inp('type="text"', "a", "input input--sm"), suffix="a") + field("Default", inp('type="text"', "b"), suffix="b")

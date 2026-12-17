@@ -12,7 +12,7 @@ skinparam class {
 title Class structure — Manage collections
 class CollectionBook {
   +Items: List<StoredCollection>
-  +Slugs: Dictionary<string, Guid>
+  +Slugs: Dictionary<string, Guid?>
 }
 class StoredCollection {
   +Id: Guid
@@ -21,8 +21,7 @@ class StoredCollection {
   +GoesLiveAt: DateTimeOffset?
   +PublishedAt: DateTimeOffset?
   +Version: int
-  +EditedAt: DateTimeOffset
-  +EditedBy: string
+  +UnpublishedSlug: string?
   +History: List<CollectionChange>
 }
 class CollectionDraft {
@@ -53,7 +52,7 @@ class CollectionSection {
 }
 class CollectionChange {
   +At: DateTimeOffset
-  +By: string
+  +Actor: string
   +Summary: string
 }
 class EventChoice
@@ -62,7 +61,7 @@ class AdminCollections {
   +List(): CollectionRow[]
   +Create(name, admin): StoredCollection
   +Read(id): CollectionDetail
-  +Save(id, draft, version, admin): CollectionDetail
+  +Save(id, details): CollectionDetail
 }
 class AdminCollectionsController {
   +List(): CollectionRow[]
@@ -79,8 +78,7 @@ class CollectionValidator {
 }
 class CollectionSlugs {
   {static} +From(name): string
-  {static} +Valid(slug): bool
-  {static} +Free(slug, id, book): bool
+  {static} +Problem(slug): string?
 }
 class HeroUpload {
   +Read(file): AdminPhoto
@@ -101,7 +99,7 @@ AdminCollectionsController ..> HeroUpload
 AdminCollections --> CollectionBook : one AdminDocument
 CollectionValidator ..> CollectionSlugs
 HeroImages ..> HeroImage
-note bottom of CollectionBook : A deleted collection's slugs stay in Slugs with Guid.Empty and are never reused
+note bottom of CollectionBook : A deleted collection's slugs stay in Slugs without an owner and are never reused
 note right of EventChoice : Choose collection events
 note right of EmailSettings : Send collection updates
 @enduml

@@ -2,7 +2,7 @@
 // Traces to: L2-325, L2-326
 // Description: The address shown while a name is typed is the one the server makes, and edits read in plain words.
 import { describe, expect, it } from 'vitest';
-import { editedWhen, nameProblem, slugFrom } from './collection-words';
+import { detailProblems, editedWhen, nameProblem, slugFrom, slugTyped } from './collection-words';
 
 describe('slugFrom', () => {
   it.each([
@@ -24,6 +24,30 @@ describe('nameProblem', () => {
     ['A!', 'Use at least 3 letters or numbers.'],
     ['Zoo', ''],
   ])('answers "%s" with "%s"', (name, problem) => expect(nameProblem(name)).toBe(problem));
+});
+
+describe('slugTyped', () => {
+  it.each([
+    ['Été 2027!', 'ete2027'],
+    ['rainy-day-', 'rainy-day-'],
+    ['a/b_c', 'abc'],
+  ])('keeps only what an address can hold of %s', (typed, slug) =>
+    expect(slugTyped(typed)).toBe(slug),
+  );
+});
+
+describe('detailProblems', () => {
+  const details = { name: 'Summer', tagline: '', intro: '', slug: 'summer' };
+  it.each([
+    [{}, {}],
+    [{ name: ' ' }, { name: 'Enter a name.' }],
+    [{ slug: 'ab' }, { slug: 'Use 3 to 60 characters.' }],
+    [{ slug: 'a'.repeat(61) }, { slug: 'Use 3 to 60 characters.' }],
+    [{ slug: 'summer-' }, { slug: 'Start and end with a letter or number.' }],
+    [{ slug: '-summer' }, { slug: 'Start and end with a letter or number.' }],
+  ])('answers %j with %j', (change, problems) =>
+    expect(detailProblems({ ...details, ...change })).toEqual(problems),
+  );
 });
 
 describe('editedWhen', () => {
