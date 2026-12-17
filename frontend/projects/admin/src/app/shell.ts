@@ -1,7 +1,8 @@
-import { Component, ElementRef, inject, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, viewChild } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AppearanceSwitch, Avatar, BrandMark, Icon, SkipLink, Alert } from '@oggio/components';
+import { Alert, AppearanceSwitch, Avatar, BrandMark, Icon, SkipLink } from '@oggio/components';
 import { Action, AdminApi } from './admin-api';
+import { MoreTab, type AdminDestination } from './more-tab';
 
 @Component({
   selector: 'og-admin-shell',
@@ -10,6 +11,7 @@ import { Action, AdminApi } from './admin-api';
     Avatar,
     BrandMark,
     Icon,
+    MoreTab,
     SkipLink,
     Alert,
     RouterLink,
@@ -25,13 +27,20 @@ export class Shell {
   private readonly api = inject(AdminApi);
   protected readonly session = this.api.session;
   protected readonly task = new Action();
-  protected readonly links = [
-    { path: '/events', label: 'Events', icon: 'images' },
-    { path: '/jobs', label: 'Sources', icon: 'refresh' },
-    { path: '/carousels', label: 'Carousels', icon: 'grid' },
-    { path: '/home-page', label: 'Home page', icon: 'home' },
-    { path: '/admins', label: 'Admins', icon: 'users' },
-  ] as const;
+  /** A phone's bar has room for five tabs. With six destinations, those marked `more` move into a menu. */
+  protected readonly links = computed<readonly AdminDestination[]>(() => {
+    const collections = !!this.session()?.collections;
+    return [
+      { path: '/events', label: 'Events', icon: 'images' },
+      { path: '/jobs', label: 'Sources', icon: 'refresh', more: collections },
+      { path: '/carousels', label: 'Carousels', icon: 'grid' },
+      ...(collections
+        ? [{ path: '/collections', label: 'Collections', icon: 'layers' as const }]
+        : []),
+      { path: '/home-page', label: 'Home page', icon: 'home' },
+      { path: '/admins', label: 'Admins', icon: 'users', more: collections },
+    ];
+  });
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly account = viewChild<ElementRef<HTMLButtonElement>>('account');
   private readonly outlet = viewChild.required(RouterOutlet);

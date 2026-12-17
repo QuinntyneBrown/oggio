@@ -1,0 +1,110 @@
+<div class="page-heading">
+  <div>
+    <h1 ogPageHeading>Collections</h1>
+    <p>
+      Themed sets of events with their own page and email list. Use them to fill carousels on Today.
+    </p>
+  </div>
+  <og-button class="create" variant="accent" (activated)="dialog().start()"
+    ><og-icon name="plus" />New collection</og-button
+  >
+</div>
+<og-load-state
+  label="collections"
+  [loading]="source.isLoading()"
+  [error]="source.error()"
+  (retry)="source.reload()"
+>
+  @if (rows().length) {
+    <div class="tools">
+      <div class="filters" role="group" aria-label="Show">
+        @for (item of filters(); track item.label) {
+          <button
+            type="button"
+            [attr.aria-pressed]="status() === item.status"
+            (click)="status.set(item.status)"
+          >
+            {{ item.label }} <span>{{ item.count }}</span>
+          </button>
+        }
+      </div>
+      <div class="find">
+        <og-text-field
+          type="search"
+          icon="search"
+          label="Find a collection"
+          placeholder="Find a collection"
+          autocomplete="off"
+          [(value)]="words"
+        />
+      </div>
+    </div>
+    <!-- Always present, so a list that empties is announced. -->
+    <p class="none" role="status">{{ shown().length ? '' : 'No collections match.' }}</p>
+    <ul>
+      @for (row of shown(); track row.id) {
+        <li>
+          <a
+            class="art"
+            [routerLink]="['/collections', row.id]"
+            tabindex="-1"
+            [attr.aria-label]="'Edit ' + row.name"
+          >
+            @if (row.hero; as hero) {
+              <img [src]="hero.src" alt="" loading="lazy" [attr.data-focus]="hero.focus" />
+            } @else {
+              <og-icon name="image-off" />
+            }
+          </a>
+          <div class="about">
+            <div class="name">
+              <h2>
+                <a [routerLink]="['/collections', row.id]">{{ row.name }}</a>
+              </h2>
+              <span class="flag" [class]="row.status">{{ row.state }}</span>
+            </div>
+            @if (row.tagline) {
+              <p class="tagline">{{ row.tagline }}</p>
+            }
+            <p class="facts">
+              <span
+                ><b>{{ row.total }}</b> {{ row.chosen }}</span
+              >
+              <span><og-icon name="mail" />{{ row.readers }}</span>
+              <span>Edited {{ row.edited }}</span>
+            </p>
+          </div>
+          <div class="actions">
+            <og-copy-link [name]="row.name" [address]="row.address" [feedback]="feedback" />
+            @if (row.status === 'published') {
+              <og-link
+                [href]="row.link"
+                [external]="true"
+                [arrow]="false"
+                variant="secondary"
+                size="sm"
+                ><og-icon name="external-link" />View page<span class="sr-only">
+                  of {{ row.name }}</span
+                ></og-link
+              >
+            }
+            <og-link [href]="'/collections/' + row.id" variant="primary" size="sm"
+              >Edit<span class="sr-only"> {{ row.name }}</span></og-link
+            >
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="empty">
+      <span class="symbol"><og-icon name="layers" /></span>
+      <h2>No collections yet</h2>
+      <p>Make a themed set of events with its own page.</p>
+      <og-button variant="primary" (activated)="dialog().start()"
+        ><og-icon name="plus" />New collection</og-button
+      >
+    </div>
+  }
+</og-load-state>
+<og-new-collection (created)="open($event)" />
+<og-feedback #feedback />

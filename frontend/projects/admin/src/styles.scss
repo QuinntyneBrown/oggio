@@ -286,3 +286,33 @@ og-admin-root og-text-field .search .input {
     font-size: 0.8rem;
   }
 }
+// A collection's status, beside its name.
+.flag {
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--pill);
+  background: var(--soft);
+  color: var(--muted);
+  font: var(--caption);
+  font-weight: 600;
+}
+.flag.published {
+  background: var(--leaf-wash);
+  color: var(--success);
+}
+.flag.scheduled {
+  background: var(--color-accent-subtle);
+  color: var(--color-fg-accent);
+}
+// Three actions share one line of a phone, and the search fills its row.
+og-collections .actions .btn.btn--sm {
+  gap: 0.375rem;
+  padding-inline: 0.75rem;
+}
+og-collections .actions .btn.btn--sm.btn--primary {
+  padding-inline: 1rem;
+}
+og-collections .tools .search,
+og-collections .tools .input {
+  width: 100%;
+  max-width: none;
+}

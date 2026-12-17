@@ -1,0 +1,92 @@
+import type { Route } from '@playwright/test';
+import type { CollectionRow } from '../../projects/admin/src/app/collections-api';
+
+const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
+
+/** The five collections of the mocks, newest edit first. */
+export function sampleCollections(now = Date.now()): CollectionRow[] {
+  const ago = (minutes: number) => new Date(now - minutes * 60_000).toISOString();
+  const day = 24 * 60;
+  const row = (n: number, rest: Partial<CollectionRow>): CollectionRow => ({
+    id: id(n),
+    slug: 'summer-by-the-water',
+    name: 'Summer by the Water',
+    tagline: 'Beaches, splash pads and paddling around Ottawa',
+    status: 'published',
+    goesLiveAt: null,
+    hero: { src: '/api/admin/photos/s1', focus: 'bottom' },
+    events: 18,
+    mode: 'rule',
+    subscribers: 1284,
+    editedAt: ago(30),
+    editedBy: 'Priya Shah',
+    ...rest,
+  });
+  return [
+    row(1, {}),
+    row(2, {
+      slug: 'ete-en-famille',
+      name: 'Été en famille',
+      tagline: 'Gentle outings for babies, toddlers and preschoolers',
+      status: 'scheduled',
+      goesLiveAt: '2027-06-14T11:00:00Z',
+      hero: { src: '/api/admin/photos/p1', focus: 'middle' },
+      events: 6,
+      mode: 'picked',
+      subscribers: 0,
+      editedAt: ago(3 * 60),
+      editedBy: 'Ellie Marsh',
+    }),
+    row(3, {
+      slug: 'dinosaur-days',
+      name: 'Dinosaur Days',
+      tagline: '',
+      status: 'draft',
+      hero: null,
+      events: 1,
+      mode: 'picked',
+      subscribers: null,
+      editedAt: ago(40 * day),
+      editedBy: 'Tom Okafor',
+    }),
+  ];
+}
+
+/** Answers `/api/admin/collections` from `rows`, as the server does. */
+export class CollectionServer {
+  rows: CollectionRow[] = [];
+  readonly created: string[] = [];
+
+  answer(route: Route, key: string | undefined, me: string) {
+    const request = route.request();
+    if (request.method() === 'POST') {
+      const { name } = request.postDataJSON() as { name: string };
+      this.created.push(name);
+      const slug = name.toLowerCase().replaceAll(' ', '-');
+      if (this.rows.some((row) => row.slug === slug))
+        return route.fulfill({
+          status: 409,
+          json: { detail: `oggio.ca/c/${slug} is taken. Choose another name.` },
+        });
+      const made: CollectionRow = {
+        id: id(9),
+        slug,
+        name,
+        tagline: '',
+        status: 'draft',
+        goesLiveAt: null,
+        hero: null,
+        events: 0,
+        mode: 'picked',
+        subscribers: null,
+        editedAt: new Date().toISOString(),
+        editedBy: me,
+      };
+      this.rows.unshift(made);
+      return route.fulfill({ status: 201, json: made });
+    }
+    if (!key) return route.fulfill({ json: { rows: this.rows } });
+    const found = this.rows.find((row) => row.id === key);
+    return found ? route.fulfill({ json: found }) : route.fulfill({ status: 404 });
+  }
+}

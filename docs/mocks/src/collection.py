@@ -288,7 +288,7 @@ def register_admin(k):
         return flag("Draft", "adm-muted")
 
     def emails_line(c):
-        return f'{icon("mail", "icon icon--sm")}{c["subs"]} subscribers' if c["emails"] else f'{icon("bell-off", "icon icon--sm")}Emails off'
+        return f'{icon("mail", "icon icon--sm")}{c["subs"]} subscribers' if c["emails"] else f'{icon("mail", "icon icon--sm")}Emails off'
 
     # ---- the list (L2-325) ----------------------------------------------------------------------------------------
     def row(key, status=None):
