@@ -1,0 +1,138 @@
+// The design's type and space, in the order of the page.
+h2 {
+  color: var(--muted);
+  font: var(--secondary);
+  font-weight: 600;
+}
+p {
+  margin: 0;
+}
+strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.page {
+  overflow: hidden;
+  margin-top: 0.5rem;
+  border: var(--admin-line);
+  border-radius: 1.5rem;
+  background: var(--color-bg-canvas);
+}
+.address {
+  padding: 0.375rem 0.75rem;
+  border-bottom: var(--admin-line);
+  background: var(--soft);
+  color: var(--muted);
+  font:
+    400 0.6875rem/1.5 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.hero {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--soft);
+}
+img {
+  display: block;
+  object-fit: cover;
+}
+.hero img {
+  width: 100%;
+  height: 100%;
+}
+[data-focus='top'] {
+  object-position: 50% 0%;
+}
+[data-focus='bottom'] {
+  object-position: 50% 100%;
+}
+// The page's own band: ink over the picture in both themes.
+.band {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  padding: 0.75rem;
+  background: color-mix(in srgb, var(--palette-ink) 75%, transparent);
+  color: var(--palette-cream);
+  font: var(--caption);
+  overflow-wrap: anywhere;
+}
+.band strong {
+  font: 600 1.125rem/1.25 var(--brand);
+}
+ul {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.75rem;
+  list-style: none;
+}
+li {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+  font: var(--caption);
+}
+li p,
+small {
+  color: var(--muted);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+li p strong {
+  color: var(--ink);
+}
+.thumbs {
+  display: flex;
+  overflow: hidden;
+  gap: 0.375rem;
+}
+.thumbs img {
+  flex: none;
+  width: 4rem;
+  height: 3rem;
+  border-radius: 0.375rem;
+}
+.featured {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: var(--admin-line);
+  border-radius: 0.75rem;
+  background: var(--paper);
+}
+.featured img {
+  width: 3.5rem;
+  height: 2.5rem;
+  border-radius: 0.375rem;
+}
+.featured strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.text {
+  gap: 0;
+}
+.text small {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.signup {
+  padding: 0.625rem;
+  border-radius: 0.75rem;
+  background: var(--ink);
+  color: var(--on-action);
+}
+.field {
+  height: 1.5rem;
+  border-radius: 0.375rem;
+  background: color-mix(in srgb, currentcolor 15%, transparent);
+}

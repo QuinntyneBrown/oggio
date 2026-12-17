@@ -40,8 +40,11 @@ public sealed record CollectionWords(string Name, string Tagline, string Intro, 
 /// <summary>An image the team can use as a hero, with its description (L2-327 criterion 2).</summary>
 public sealed record HeroChoice(string PhotoId, string Alt);
 
-/// <summary>A collection a carousel can show: any other that is published or scheduled (L2-329 criterion 4).</summary>
-public sealed record CollectionChoice(Guid Id, string Name);
+/// <summary>
+/// A collection a carousel can show: any other that is published or scheduled (L2-329 criterion 4). <c>Events</c> counts
+/// those families would see, and <c>Photos</c> are the first few for the preview.
+/// </summary>
+public sealed record CollectionChoice(Guid Id, string Name, int Events, string[] Photos);
 
 /// <summary>
 /// One collection as its editor opens it. <c>Events</c> and <c>Featured</c> are those of its events that families could
@@ -76,6 +79,8 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
     private const int LongestSearch = 100;
     private const int MostCovers = 24;
     private const int MostOffered = 6;
+    private const int MostPreviewed = 5;
+    private const string PhotoPath = "/api/admin/photos/";
     private static readonly TimeSpan UnusedFor = TimeSpan.FromDays(1);
 
     // The document appears with the first collection.
@@ -101,25 +106,33 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
     private async Task<CollectionDetail> Detail(StoredCollection item, CollectionBook book, CancellationToken token)
     {
         var draft = item.Draft;
-        var showing = await pages.Showing([.. draft.Events.EventIds, .. Featured(draft.Sections)], listings, photos, token);
+        var others = Others(item, book).OrderBy(other => other.Draft.Name, StringComparer.InvariantCultureIgnoreCase).ToArray();
+        var showing = await pages.Showing([.. draft.Events.EventIds, .. Featured(draft.Sections), .. others.SelectMany(Shown)], listings, photos, token);
+        CollectionChoice Choice(StoredCollection other)
+        {
+            string[] shown = [.. Shown(other).Where(showing.ContainsKey)];
+            return new(other.Id, other.Draft.Name, shown.Length, [.. shown.Take(MostPreviewed).Select(id => PhotoPath + showing[id].Photo.Src)]);
+        }
         CollectionEvent[] Events(IEnumerable<string> ids) =>
             [.. ids.Where(showing.ContainsKey).Select(id => Event(id, showing[id].Item, showing[id].Photo))];
         return new(Row(item, [.. showing.Keys]), Words(draft), Events(draft.Events.EventIds), draft.Sections, Events(Featured(draft.Sections)),
-            [.. Others(item, book).OrderBy(other => other.Name, StringComparer.InvariantCultureIgnoreCase)], item.Version, [.. item.History.AsEnumerable().Reverse()]);
+            [.. others.Select(Choice)], item.Version, [.. item.History.AsEnumerable().Reverse()]);
     }
 
     private static IEnumerable<string> Featured(IEnumerable<CollectionSection?> sections) =>
         sections.Where(section => section?.Kind == "featured").Select(section => section!.EventId ?? "").Distinct();
 
-    private static IEnumerable<CollectionChoice> Others(StoredCollection item, CollectionBook book) =>
-        book.Collections.Where(other => other.Id != item.Id && (other.Live != null || other.GoesLiveAt != null))
-            .Select(other => new CollectionChoice(other.Id, other.Draft.Name));
+    private static IEnumerable<StoredCollection> Others(StoredCollection item, CollectionBook book) =>
+        book.Collections.Where(other => other.Id != item.Id && (other.Live != null || other.GoesLiveAt != null));
+
+    // The published events, or those a scheduled collection will open with.
+    private static IEnumerable<string> Shown(StoredCollection other) => (other.Live ?? other.Draft).Events.EventIds.Distinct();
 
     private static CollectionEvent Event(string id, Listing item, EventPhoto photo)
     {
         var shown = AdminEvent.From(item);
         return new(id, item.Title, $"{shown.Day} {shown.Date}", item.Venue, item.Interests.FirstOrDefault() ?? item.Category ?? "",
-            "/api/admin/photos/" + photo.Src);
+            PhotoPath + photo.Src);
     }
 
     /// <summary>Up to six events that can join the list, by title and soonest first (L2-328 criterion 6).</summary>
@@ -331,7 +344,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
         var last = item.History[^1];
         return new(item.Id, item.Live?.Slug ?? draft.Slug, draft.Name, draft.Tagline,
             item.Live != null ? "published" : item.GoesLiveAt != null ? "scheduled" : "draft", item.GoesLiveAt,
-            draft.Hero is { } hero ? new("/api/admin/photos/" + hero.PhotoId, hero.Focus) : null,
+            draft.Hero is { } hero ? new(PhotoPath + hero.PhotoId, hero.Focus) : null,
             draft.Events.EventIds.Count(showing.Contains), draft.Events.Mode, null, last.At, last.Actor);
     }
 }

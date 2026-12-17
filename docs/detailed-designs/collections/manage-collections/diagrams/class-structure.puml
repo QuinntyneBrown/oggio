@@ -73,7 +73,6 @@ class AdminCollectionsController {
   +Create(body): IActionResult
   +Read(id): CollectionDetail
   +Save(id, body): IActionResult
-  +Preview(id, draft): PageView
   +Heroes(): HeroChoice[]
   +Upload(file): HeroChoice
   +Search(body): CollectionEvent[]

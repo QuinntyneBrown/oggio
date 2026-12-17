@@ -38,6 +38,13 @@ h1 {
 .form > * {
   min-width: 0;
 }
+.side {
+  display: grid;
+  gap: 2rem;
+}
+.side > * {
+  min-width: 0;
+}
 .details {
   display: grid;
   gap: 1rem;
@@ -101,6 +108,10 @@ h1 {
   .layout {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: 2rem;
+  }
+  .side {
+    position: sticky;
+    top: 1.5rem;
   }
   .save-bar {
     padding-inline: 3.5rem;

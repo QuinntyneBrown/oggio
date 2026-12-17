@@ -39,8 +39,28 @@ export class AdminCollectionPage extends AdminPage {
   readonly addSection = this.sections.getByRole('button', { name: 'Add section' });
   readonly kinds = this.sections.getByRole('group', { name: 'Add section' }).getByRole('button');
 
+  readonly preview = this.page.getByRole('region', { name: 'Page preview' });
+  readonly previewBlocks = this.preview.getByRole('listitem');
+  readonly previewHero = this.preview.locator('.hero img');
+
   readonly announced = this.main.locator('og-announcement [role="status"]');
 
+  /** The pictures of one block of the preview. */
+  thumbs(name: string) {
+    return this.previewBlocks.filter({ hasText: name }).locator('img');
+  }
+  /** Where the preview sits against the form: beside it, or under it. */
+  async previewPlace() {
+    const [form, preview] = await Promise.all([
+      this.main.locator('.form').boundingBox(),
+      this.preview.boundingBox(),
+    ]);
+    return preview!.x >= form!.x + form!.width ? 'beside' : 'under';
+  }
+  async previewInView() {
+    await this.page.evaluate(() => scrollTo(0, 600));
+    return this.preview.evaluate((box) => Math.round(box.getBoundingClientRect().top));
+  }
   showTab(name: RegExp) {
     return this.tabs.filter({ hasText: name }).click();
   }

@@ -150,6 +150,27 @@ public sealed class AdminCollectionSectionsTests : IAsyncLifetime
         await Saved(2, Carousel(""), Text("", ""), Featured("", ""), new { kind = "signup", heading = (string?)null, text = (string?)null });
     }
 
+    // L2-329 criterion 11. The editor draws a carousel of another collection from this.
+    [Fact]
+    public async Task AnotherCollectionComesWithTheEventsItWouldShow()
+    {
+        var free = await Create("Free This Summer");
+        var soon = await Create("Rainy Days");
+        EventChoice both = new("picked", [Id(Plain), Id(Tonight)]);
+        // Families see the published version, so a newer draft does not count.
+        await Place(free, item => item with { Live = item.Draft with { Events = both }, PublishedAt = Now });
+        await Place(soon, item => item with { Draft = item.Draft with { Events = both }, GoesLiveAt = Now.AddDays(2) });
+
+        var others = (await admin.GetFromJsonAsync<JsonElement>($"{Path}/{collection}")).GetProperty("others");
+        Assert.Equal(2, others.GetArrayLength());
+        foreach (var other in others.EnumerateArray())
+        {
+            // The one with no picture is never shown.
+            Assert.Equal(1, other.GetProperty("events").GetInt32());
+            Assert.Equal(["/api/admin/photos/" + Photo], other.GetProperty("photos").EnumerateArray().Select(x => x.GetString()));
+        }
+    }
+
     // L2-329 criterion 4.
     [Fact]
     public async Task ACarouselCanShowAnotherCollectionFamiliesCanReach()

@@ -131,16 +131,23 @@
               />
             }
           </div>
-          <section aria-labelledby="history-title">
-            <h2 id="history-title">History</h2>
-            <ol class="history">
-              @for (line of history(); track $index) {
-                <li>
-                  <strong>{{ line.actor }} {{ line.summary }}</strong> · {{ line.when }}
-                </li>
-              }
-            </ol>
-          </section>
+          <div class="side">
+            <og-collection-preview
+              [draft]="draft"
+              [others]="detail()?.others ?? []"
+              [emailsOff]="item()?.subscribers === null"
+            />
+            <section aria-labelledby="history-title">
+              <h2 id="history-title">History</h2>
+              <ol class="history">
+                @for (line of history(); track $index) {
+                  <li>
+                    <strong>{{ line.actor }} {{ line.summary }}</strong> · {{ line.when }}
+                  </li>
+                }
+              </ol>
+            </section>
+          </div>
         </div></og-tabs
       >
     }

@@ -151,7 +151,12 @@ export class CollectionServer {
       featured: pickable.filter((x) => featured.includes(x.id) && !this.ended.includes(x.id)),
       others: this.rows
         .filter((other) => other.id !== row.id && other.status !== 'draft')
-        .map(({ id, name }) => ({ id, name })),
+        .map(({ id, name, events }) => ({
+          id,
+          name,
+          events,
+          photos: pickable.slice(0, Math.min(events, 5)).map((event) => event.photo),
+        })),
     };
   }
 

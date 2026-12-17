@@ -1,6 +1,6 @@
 # Manage collections
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The collections document and the hero’s crops are built, because the public page reads them. In Oggio Admin, the list, creating a collection, the Page and Events tabs, the Details group, the hero, the history and the navigation change are built behind `Collections:Enabled`. [Hand-picked events](../choose-collection-events/README.md) are built too. Page sections are built, apart from carousels of a query. The preview is next.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The collections document and the hero’s crops are built, because the public page reads them. In Oggio Admin, the list, creating a collection, the Page and Events tabs, the Details group, the hero, the history and the navigation change are built behind `Collections:Enabled`. [Hand-picked events](../choose-collection-events/README.md) are built too. Page sections and the page preview are built, apart from carousels of a query.
 
 ## Overview
 
@@ -78,13 +78,15 @@ After a move, focus stays on the same button of the moved row. After a removal, 
 
 ### Page preview
 
-From LG, `PagePreview` sits beside the form. It shows `oggio.ca/c/{slug}`, the hero with the name and tagline, and each section in miniature (L2-329 criterion 11). Text, order and the hero follow the draft's signals directly, so an edit appears within 100 ms (L2-342 criterion 5). The events of carousels and the featured event come from `POST api/admin/collections/{id}/preview`, which fills the unsaved draft's sections from the catalogue with a 400 ms debounce.
+From LG, `CollectionPreview` sits beside the form on every tab and stays in view while the form scrolls. Below LG it follows the form, before the history. It shows `oggio.ca/c/{slug}`, the hero with the name and tagline, and each section in miniature (L2-329 criterion 11).
+
+It is drawn in the browser from the draft's signals alone, so an edit appears at once (L2-342 criterion 5) and nothing is sent. The editor already holds the collection's own events and its featured events. For a carousel of another collection, each `CollectionChoice` in `Others` carries how many events families would see and the pictures of the first five. These are the published version's events, or the draft's for a scheduled collection. Carousels of a query will need an answer from the server, and come with [rules](../choose-collection-events/README.md).
 
 ### Versions, history and checks
 
 `PUT api/admin/collections/{id}` saves the draft with the `Version` the editor loaded. So far it takes `CollectionDetails` (the name, tagline, introduction, address, hero, picked events, sections and version). The hero, the events and the sections must be sent, with `null` for no hero and an empty list for no events, so a page opened before a release cannot remove them by leaving them out. The server checks them in `AdminCollections` and leaves the rest of the draft as it is. A save that changes nothing adds nothing to the history. The server repeats every browser rule and adds its own: the slug and its uniqueness, events that can be shown, and collections that are published or scheduled (L2-341 criterion 2). The static class `CollectionSections` checks each section and names the problem by place and field, such as `sections.2.title`, so the editor opens that section and goes to the field. It keeps only the members of the section's own kind. A source or featured event that was in the draft already stays allowed after it is unpublished or ends, so it never blocks other work. A draft may lack a section's words or event, as it may lack a tagline. Publishing checks for them.
 
-`CollectionDetail` also carries the featured events that can be shown now and the other published and scheduled collections, for "Shows". The save can pass the usual 16 KiB of a request, so `BodyLimit` gives this one address 64 KiB (L2-093).
+`CollectionDetail` also carries the featured events that can be shown now and the other published and scheduled collections, for "Shows" and the preview. The save can pass the usual 16 KiB of a request, so `BodyLimit` gives this one address 64 KiB (L2-093).
 
 A `Version` older than the stored one answers 409 with the name of the last actor and the time, and nothing changes. The editor then shows "{name} changed this collection {2 minutes} ago." with "Reload", and keeps the second admin's values on screen until that admin chooses (L2-341 criterion 5).
 
@@ -100,7 +102,6 @@ Each change appends a `CollectionChange` with the time, the admin's name or "Sch
 | `POST api/admin/collections` | Creates a draft from a name |
 | `GET api/admin/collections/{id}` | The draft, the live status, counts, history and `Version` |
 | `PUT api/admin/collections/{id}` | Saves the draft |
-| `POST api/admin/collections/{id}/preview` | Fills the unsaved draft's sections for the preview |
 | `GET api/admin/collections/heroes` | The hero library |
 | `POST api/admin/collections/heroes` | Checks and stores an uploaded hero |
 | `POST api/admin/collections/events/search` | Published, upcoming events with a picture |
@@ -132,7 +133,7 @@ The work ships in thin slices behind `Collections:Enabled`, which hides Collecti
 5. [Carousels from collections](../fill-carousels-from-collections/README.md).
 6. [Signup and confirmation](../subscribe-to-collection-updates/README.md), then [updates and stopping](../send-collection-updates/README.md), with the change to PRIVACY.md.
 
-**Proposed design elements** — `AdminCollections`, `CollectionBook`, `StoredCollection`, `CollectionDraft`, `CollectionSection`, `HeroImage`, `CollectionChange`, `CollectionSlugs`, `HeroUpload`, `HeroCrop`, `AdminCollectionsController`, `CollectionsPage`, `NewCollectionDialog`, `CollectionEditor`, `CollectionHero`, `HeroSheet`, `CollectionSections`, `CollectionSectionFields`, `EventFinder`, `PagePreview`, `MoreTab`.
+**Proposed design elements** — `AdminCollections`, `CollectionBook`, `StoredCollection`, `CollectionDraft`, `CollectionSection`, `HeroImage`, `CollectionChange`, `CollectionSlugs`, `HeroUpload`, `HeroCrop`, `AdminCollectionsController`, `CollectionsPage`, `NewCollectionDialog`, `CollectionEditor`, `CollectionHero`, `HeroSheet`, `CollectionSections`, `CollectionSectionFields`, `EventFinder`, `CollectionPreview`, `MoreTab`.
 
 | Mock | States |
 |---|---|
@@ -227,7 +228,7 @@ Mocks: [sections](../../../mocks/pages/admin-collection/default.html), [editing 
 8. Given an email signup section, when it is open, then it holds Heading (1 to 60 characters) and Text (1 to 200). While email updates are off, it reads "Email updates are off — turn them on in Email updates".
 9. Given a section with nothing to show, when the page is built, then it is left out: an empty carousel, a featured event that has ended, a carousel of a collection that is not published, or a signup while email updates are off.
 10. Given a new collection, when it is created, then it has two sections: a carousel "Everything in this collection" of its own events, up to 30, and an email signup "Get updates" with "We’ll email you when new events are added." A draft can be saved while a section still lacks its words or its event. Publishing needs them all (L2-330 criterion 4).
-11. Given LG and wider, when the editor renders, then "Page preview" sits beside the form. It shows the address `oggio.ca/c/{slug}`, the hero with the name and tagline, and each section in miniature, and it follows every edit before it is saved.
+11. Given LG and wider, when the editor renders, then "Page preview" sits beside the form. It stays in view while the form scrolls, on every tab. Below LG it follows the form, before History. It shows the address `oggio.ca/c/{slug}`, the hero with the name and tagline, and each section in miniature, and it follows every edit before it is saved. A carousel reads "{title} · {n}" over the pictures of its first five events, or "No events". A featured event that has ended, and a signup while email updates are off, are left out, as on the page. A scheduled collection shows the events it will open with.
 
 </details>
 

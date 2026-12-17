@@ -60,7 +60,7 @@
 .adm-alert .icon { margin-top: var(--space-0-5); }
 .adm-alert a { color: inherit; }
 .adm-details .adm-alert, .dialog .adm-alert { margin-top: 0; }
-.adm-issue { gap: var(--space-1); }
+.adm-issue { flex-wrap: nowrap; gap: var(--space-1); }
 .adm-issue, .adm small.adm-issue { color: var(--color-danger-fg); font: var(--text-overline); }
 .adm-back, .adm-public { min-height: var(--target-comfortable); gap: var(--space-1-5); width: fit-content; font: var(--text-label); font-weight: var(--font-weight-semibold); }
 .adm-back { color: var(--color-fg-muted); margin-bottom: var(--space-3); text-decoration: none; }
@@ -831,25 +831,28 @@
 /* == component: page-preview == the page in miniature beside the editor, following every edit (L2-329 criterion 11) */
 .adm-editor--collection .adm-previewbox { padding: 0; border-radius: 0; background: none; }
 .adm-mini { margin-top: var(--space-2); overflow: hidden; border: var(--admin-line); border-radius: var(--radius-xl); background: var(--color-bg-canvas); }
-.adm-mini__url { display: flex; align-items: center; gap: var(--space-1-5); padding: var(--space-2) var(--space-3); border-bottom: var(--admin-line); background: var(--color-bg-surface);
-  font: var(--text-code); color: var(--color-fg-muted); }
-.adm-mini__url .icon { flex: none; }
+.adm .adm-mini__url { padding: var(--space-1-5) var(--space-3); border-bottom: var(--admin-line); background: var(--color-bg-subtle); color: var(--color-fg-muted);
+  font: var(--font-weight-regular) var(--font-size-2xs) / var(--line-height-normal) var(--font-family-mono); overflow-wrap: anywhere; }
 .adm-mini__hero { position: relative; aspect-ratio: 16 / 9; background: var(--color-bg-subtle); }
 .adm-mini__hero img, .adm-mini__noart { display: block; width: 100%; height: 100%; object-fit: cover; }
-.adm-mini__band { position: absolute; inset: auto 0 0; display: grid; gap: var(--space-0-5); padding: var(--space-2) var(--space-3); background: var(--color-bg-inverse); color: var(--color-fg-inverse); }
-.adm .adm-mini__band small { color: inherit; font: var(--text-overline); }
-.adm-mini__band b { font: var(--font-weight-semibold) var(--font-size-md) / var(--line-height-snug) var(--font-family-brand); }
+/* The page's own band: ink over the picture in both themes. */
+.adm-mini__band { position: absolute; inset: auto 0 0; display: grid; padding: var(--space-3); background: color-mix(in srgb, var(--palette-ink) 75%, transparent); color: var(--palette-cream); overflow-wrap: anywhere; }
+.adm-mini__band b { font: var(--font-weight-semibold) var(--font-size-lg) / var(--line-height-snug) var(--font-family-brand); }
 .adm-mini__band span { font: var(--text-caption); }
-.adm .adm-mini__sections { display: grid; gap: var(--space-3); margin: 0; padding: var(--space-3); }
-.adm-mini__sections li { display: grid; gap: var(--space-1); min-width: 0; font: var(--text-caption); }
-.adm-mini__thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); }
-.adm-mini__thumbs img, .adm-mini__pick img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); }
-.adm .adm-mini__pick { grid-template-columns: var(--space-16) minmax(0, 1fr); align-items: center; gap: var(--space-2); }
-.adm-mini__pick span { display: grid; }
-.adm .adm-mini__pick small { color: var(--color-fg-accent); font: var(--text-overline); }
-.adm .adm-mini__text small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-.adm-mini__signup { padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--color-bg-inverse); color: var(--color-fg-inverse); }
-.adm .adm-mini__signup small { color: inherit; }
+.adm .adm-mini__sections { display: grid; gap: var(--space-4); margin: 0; padding: var(--space-3); }
+.adm-mini__sections li { display: grid; gap: var(--space-1-5); min-width: 0; font: var(--text-caption); }
+.adm .adm-mini__sections p { margin: 0; color: var(--color-fg-muted); font: inherit; overflow-wrap: anywhere; }
+.adm-mini__sections b { color: var(--color-fg-default); font-weight: var(--font-weight-semibold); overflow-wrap: anywhere; }
+.adm-mini__thumbs { display: flex; gap: var(--space-1-5); overflow: hidden; }
+.adm-mini__thumbs img { flex: none; width: var(--space-16); height: var(--space-12); object-fit: cover; border-radius: var(--radius-sm); }
+.adm .adm-mini__pick { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-2); padding: var(--space-2); border: var(--admin-line); border-radius: var(--radius-md); background: var(--color-bg-surface); }
+.adm-mini__pick img { width: var(--space-14); height: var(--space-10); object-fit: cover; border-radius: var(--radius-sm); }
+.adm-mini__pick b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.adm .adm-mini__text { gap: 0; }
+.adm .adm-mini__text small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.adm-mini__signup { padding: calc(var(--space-2) + var(--space-0-5)); border-radius: var(--radius-md); background: var(--color-bg-inverse); color: var(--color-fg-inverse); }
+.adm .adm-mini__signup b { color: inherit; }
+.adm-mini__field { height: var(--space-6); border-radius: var(--radius-sm); background: color-mix(in srgb, currentcolor 15%, transparent); }
 
 /* == component: source-panel == the collections a carousel takes its events from, how they combine and the order families see (L2-331) */
 .adm-source { display: grid; gap: var(--space-2); }
