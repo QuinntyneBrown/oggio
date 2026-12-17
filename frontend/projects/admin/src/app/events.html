@@ -7,6 +7,9 @@
     }
     @if (list.source.hasValue()) {
       <p>{{ filters()[0].count }} events · {{ filters()[1].count }} need image work</p>
+    } @else {
+      <!-- Holds the line, so the page does not move when the numbers come. -->
+      <p aria-hidden="true">&nbsp;</p>
     }
   </div>
   <og-text-field
@@ -21,6 +24,7 @@
 <og-tabs [items]="filters()" [(selected)]="filter" label="Filter">
   <og-load-state
     [loading]="list.source.isLoading()"
+    [pictures]="true"
     [error]="list.source.error()"
     (retry)="list.source.reload()"
   >
@@ -76,12 +80,14 @@
               <a class="score" [routerLink]="['/events', event.id, 'score']">
                 <og-score-badge [score]="row.score.number" />
                 @if (row.score.proposed !== null) {
-                  <span class="issue"
-                    ><span class="sr-only">Score review: </span>{{ row.score.number ?? 'New' }} →
+                  <span class="issue inline fine-icon"
+                    ><og-icon name="alert-triangle" /><span class="sr-only">Score review: </span>{{ row.score.number ?? 'New' }} →
                     {{ row.score.proposed }}</span
                   >
                 } @else if (row.score.overridden) {
-                  <span class="overridden">Overridden</span>
+                  <span class="overridden inline fine-icon"
+                    ><og-icon name="user-check" />Overridden</span
+                  >
                 }
               </a>
             </div>
@@ -95,7 +101,7 @@
               }
             </div>
             <div class="wide">
-              <span class="chip" [class.live]="event.published" [class.neutral]="!event.published"
+              <span class="state inline" [class.live]="event.published"
                 ><span class="dot"></span>{{ event.published ? 'Published' : 'Draft' }}</span
               >
             </div>

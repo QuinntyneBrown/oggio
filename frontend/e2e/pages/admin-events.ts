@@ -8,6 +8,8 @@ export class AdminEventsPage extends AdminPage {
   readonly rows = this.main.getByRole('tabpanel').getByRole('listitem');
   readonly columns = this.main.locator('.columns');
   readonly searchBox = this.main.getByRole('searchbox', { name: 'Search events' });
+  /** The rows that stand in for events while they load. */
+  readonly blanks = this.main.locator('.blank');
   readonly more = this.button('Show more events');
   readonly empty = this.heading('No events yet');
   readonly manage = this.page.getByRole('menuitem', { name: 'Manage images' });
@@ -22,6 +24,9 @@ export class AdminEventsPage extends AdminPage {
   }
   cover(title: string) {
     return this.row(title).locator('img');
+  }
+  picture(title: string) {
+    return this.row(title).locator('.thumbnail');
   }
   homeMarker(title: string) {
     return this.row(title).getByText('Home', { exact: true });

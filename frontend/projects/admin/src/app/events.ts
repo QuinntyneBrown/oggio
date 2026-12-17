@@ -48,12 +48,14 @@ export class Events {
   protected readonly pending = signal<ReturnType<typeof eventRow> | null>(null);
   protected readonly filters = computed(() => {
     const rows = this.list.rows();
-    return [
+    const tabs = [
       { label: 'All', count: rows.length },
       { label: 'Needs images', count: rows.filter((row) => row.issue).length },
       { label: 'Score review', count: rows.filter((row) => row.score.proposed !== null).length },
       { label: 'Drafts', count: rows.filter((row) => !row.event.published).length },
     ];
+    // Until the list is here, a count of 0 would be a guess.
+    return this.list.source.hasValue() ? tabs : tabs.map(({ label }) => ({ label }));
   });
   protected readonly results = computed(() => {
     const rows = this.list.matches();
