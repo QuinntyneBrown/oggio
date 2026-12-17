@@ -1,0 +1,72 @@
+@startuml
+title Class structure — Add pictures to events
+skinparam classAttributeIconSize 0
+
+class Catalogue {
+ DefaultId : string
+ Edits : Dictionary<string, AdminEvent>
+ Deleted : List<DeletedImage>
+}
+class AdminEvent {
+ Id, Title, Venue : string
+ CoverId : string?
+ Images : EventImage[]
+ Cover : EventImage?
+ {static} From(Listing) : AdminEvent
+}
+class EventImage {
+ Id, Src, Alt, Size, Dims : string
+ UploadedBy, UploadedAt : string
+ Origin : file | listing | generated
+ SourceUrl, Model, Prompt, Hash : string?
+}
+class DeletedImage {
+ EventId : string
+ Image : EventImage
+ Actor : string
+ Until : DateTimeOffset
+}
+class EncodedPhoto {
+ Bytes : byte[]
+ ContentType : string
+ Width, Height : int
+ Hash : string
+}
+class PhotoEncoder <<static>> {
+ UploadWidth = 1600
+ WebWidth = 1024
+ Encode(byte[], int) : EncodedPhoto
+}
+class ImageStore <<static>> {
+ Events(connection, production, now)
+ Read(connection, transaction, production) : CatalogueCopy
+ Save(connection, production, Catalogue, expected, photos) : bool
+}
+class CatalogueCopy {
+ State : Catalogue
+ Version : Guid
+}
+class ListingImages {
+ Find(Listing) : (FoundImage?, string? skip)
+}
+class NanoBanana {
+ Model = gemini-2.5-flash-image
+ PricePerImage = 0.039
+ {static} Prompt(title, venue, category, template)
+ Generate(prompt) : GeneratedImage
+}
+class ImageRequest {
+ Event, Source : string
+ File, Alt, Template : string?
+ Cover : bool
+}
+
+Catalogue "1" *-- "*" AdminEvent
+Catalogue "1" *-- "*" DeletedImage
+AdminEvent "1" *-- "*" EventImage
+CatalogueCopy --> Catalogue
+ImageStore ..> CatalogueCopy
+PhotoEncoder ..> EncodedPhoto
+ImageRequest ..> ListingImages : listing
+ImageRequest ..> NanoBanana : generated
+@enduml

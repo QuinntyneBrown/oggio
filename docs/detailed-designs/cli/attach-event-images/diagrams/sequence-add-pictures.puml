@@ -1,0 +1,33 @@
+@startuml
+title Add pictures in a batch — Add pictures to events
+actor Operator
+participant "EventImages" as cmd
+participant "ListingImages\nor NanoBanana" as source
+participant "PhotoEncoder" as enc
+participant "ImageStore" as store
+database "Selected database" as db
+
+Operator -> cmd : og events images fetch --missing-only --limit 50 (L2-345)
+cmd -> store : Events() and Read() (L2-345)
+store -> db : feeds and catalogue with its version
+cmd -> cmd : upcoming events without a described cover, soonest first
+loop each event
+ cmd -> source : find or generate a picture (L2-348, L2-349)
+ source --> cmd : bytes, alt, source address or prompt
+ cmd -> enc : Encode(bytes, 1024 px) (L2-346)
+ enc --> cmd : encoded photo and hash, or the broken rule
+ cmd -> cmd : unchanged when the hash is already on the event
+end
+alt --dry-run
+ cmd --> Operator : what would be added and the cost (L2-349)
+else save
+ cmd -> store : Save(merged catalogue, expected version, photos) (L2-350)
+ store -> db : add photos, update catalogue if the version is unchanged
+ alt Oggio Admin saved in between
+  store --> cmd : false
+  cmd -> store : Read() again, merge again (up to 3 times)
+ end
+ store --> cmd : saved
+ cmd --> Operator : added, unchanged, skipped and failed (L2-345)
+end
+@enduml

@@ -12,4 +12,8 @@ public sealed record CliEnvironment(Func<string, string?> Configuration)
     // Production connections are built here from a checked server name. Tests stand in another server.
     public Func<SqlConnectionStringBuilder, DbConnection> Production { get; init; } =
         builder => new SqlConnection(builder.ConnectionString);
+    // Listing pages, pictures and Nano Banana. Tests answer these themselves.
+    public Func<HttpClient> Http { get; init; } = () =>
+        new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(90) };
+    public Func<TimeSpan, CancellationToken, Task> Pause { get; init; } = Task.Delay;
 }

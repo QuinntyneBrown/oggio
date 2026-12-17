@@ -7,57 +7,10 @@ using Oggio.Infrastructure;
 
 namespace Oggio.Api;
 
-public sealed record EventImage(string Id, string Src, string Alt, string Size, string Dims,
-    string UploadedBy, string UploadedAt);
-public sealed record AdminEvent(string Id, string Title, string Venue, string Day, string Date, string IsoDate,
-    string Time, string Organiser, string Cost, bool Published, string? CoverId, EventImage[] Images)
-{
-    // All sources in the server registry use the Toronto time zone. Their
-    // imported timestamps may use UTC or an explicit offset.
-    private static readonly TimeZoneInfo Zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
-    internal EventImage? Cover => Images.FirstOrDefault(image => image.Id == CoverId && image.Alt.Length > 0);
-
-    internal static readonly DateTimeOffset OriginalStart = new(2026, 12, 19, 14, 0, 0, TimeSpan.FromHours(-5));
-    internal static readonly AdminEvent Original = new("charlie-brown-christmas", "Charlie Brown Christmas",
-        "Hugh’s Room Live, Toronto", "Sat", "19 Dec", "2026-12-19", "2:00 PM – 3:30 PM",
-        "Hugh’s Room Live", "From $16.37", true, "original",
-        [new("original", "/images/charlie-brown-christmas.jpg",
-            "A jazz trio performing A Charlie Brown Christmas for a multicultural Toronto family audience at Hugh’s Room Live",
-            "799 KB", "1344 × 756", "Oggio", "15 Dec")]);
-
-    internal static AdminEvent From(Listing item)
-    {
-        // Keep the discovery identity stable across feed refreshes and ordering changes.
-        var id = Verification.EventId(item);
-        var format = CultureInfo.InvariantCulture;
-        var local = TimeZoneInfo.ConvertTime(item.Start, Zone);
-        var clock = local.ToString("h:mm tt", format);
-        if (!item.UnknownEnd) clock += " – " + TimeZoneInfo.ConvertTime(item.End, Zone).ToString("h:mm tt", format);
-        var cost = item.Price switch
-        {
-            null => "Check price",
-            0 => "Free",
-            _ => "From $" + item.Price.Value.ToString("0.00", format)
-        };
-        return new(id, item.Title, item.Venue, local.ToString("ddd", format),
-            local.ToString("d MMM", format), local.ToString("yyyy-MM-dd", format), clock,
-            item.Provider ?? new Uri(item.Url).Host, cost, item.VerifiedAt != null && item.StartConflict == null, null, []);
-    }
-}
-
 public record EventList(AdminEvent[] Events, string DefaultId)
 {
     public IReadOnlyDictionary<string, ListedScore> Scores { get; init; } = new Dictionary<string, ListedScore>();
 }
-internal record DeletedImage(string EventId, EventImage Image, int Index, bool Cover, string Actor, DateTimeOffset Until);
-
-internal sealed class Catalogue
-{
-    public string DefaultId { get; set; } = AdminEvent.Original.Id;
-    public Dictionary<string, AdminEvent> Edits { get; init; } = new();
-    public List<DeletedImage> Deleted { get; init; } = [];
-}
-
 public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider clock, IScores scores, Catalog catalog, ITravel travel)
 {
     private AdminDocument row = null!;

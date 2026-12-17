@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Add pictures to events
+
+Person(operator, "Operator", "Runs og on Windows or macOS with a Microsoft Entra sign-in")
+System(og, "og", "Adds, checks and removes event pictures")
+System(oggio, "Oggio", "Admin catalogue and photos in SQLite or Azure SQL")
+System_Ext(organiser, "Organiser's listing", "The event's own public page and the picture it names")
+System_Ext(gemini, "Gemini API", "Nano Banana image model, used only with GEMINI_API_KEY")
+Person(editor, "Admin editor", "Reviews pictures in Event Images")
+
+Rel(operator, og, "set, fetch, generate, apply, remove")
+Rel(og, oggio, "Reads events and the catalogue; saves photos", "L2-350, L2-351")
+Rel(og, organiser, "Reads robots.txt, the page and its picture", "HTTPS, L2-348")
+Rel(og, gemini, "Prompt from public facts", "HTTPS, L2-349")
+Rel(editor, oggio, "Sees where each picture came from", "L2-116")
+@enduml
