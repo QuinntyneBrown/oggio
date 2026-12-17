@@ -1,0 +1,18 @@
+[banner] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--layout-margin);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-fg);
+  font: var(--text-body-sm);
+}
+og-icon {
+  flex: none;
+}
+p {
+  flex: 1 1 12rem;
+  max-width: none;
+  font-weight: var(--font-weight-semibold);
+}

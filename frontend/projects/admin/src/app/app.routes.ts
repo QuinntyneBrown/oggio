@@ -33,6 +33,19 @@ export const routes: Routes = [
     loadComponent: () => import('./sign-in').then((m) => m.SignIn),
   },
   {
+    // Drawn as the family app draws it, so it has none of Admin's navigation.
+    path: 'collections/:id/preview',
+    canActivate: [requireAdmin],
+    children: [
+      {
+        path: '',
+        title: 'Preview · Oggio Admin',
+        canActivate: [requireCollections],
+        loadComponent: () => import('./collection-draft').then((m) => m.CollectionDraft),
+      },
+    ],
+  },
+  {
     path: '',
     canActivate: [requireAdmin],
     loadComponent: () => import('./shell').then((m) => m.Shell),

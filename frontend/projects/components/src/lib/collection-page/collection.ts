@@ -40,7 +40,8 @@ export interface CollectionContent {
   address: string;
   /** "13 June". */
   updated: string;
-  hero: CollectionHeroImage;
+  /** None yet, in the preview of a draft. */
+  hero: CollectionHeroImage | null;
   sections: readonly CollectionSection[];
 }
 

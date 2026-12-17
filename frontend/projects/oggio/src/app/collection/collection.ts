@@ -4,62 +4,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
-import {
-  collectionAddress,
-  eventDay,
-  eventDayLong,
-  eventDayShort,
-  eventPrice,
-  eventTime,
-  FAMILY,
-  type CollectionCard,
-  type CollectionView,
-} from '@oggio/api';
-import {
-  CollectionPage,
-  eventCount,
-  ShareSheet,
-  Toast,
-  type CollectionContent,
-  type CollectionEvent,
-  type CollectionSection,
-} from '@oggio/components';
-
-/** "All ages", "Ages 6+" or "Ages 4–10". */
-function ages(range: CollectionCard['ages']) {
-  if (!range || (range.min <= 0 && range.max >= 99)) return 'All ages';
-  return `Ages ${range.min}${range.max >= 99 ? '+' : '–' + range.max}`;
-}
-
-function card(event: CollectionCard): CollectionEvent {
-  const time = eventTime(event.start);
-  const facts = [event.venue, eventPrice(event.price, false), ages(event.ages)];
-  return {
-    id: event.id,
-    href: '/e/' + event.slug,
-    title: event.title,
-    when: `${eventDayShort(event.start)} · ${time}`,
-    venue: event.venue,
-    where: facts.join(' · '),
-    name: [event.title, eventDayLong(event.start), time, ...facts].join(', '),
-    photo: event.photo?.src,
-    listing: /^https?:\/\//i.test(event.url ?? '') ? event.url : undefined,
-  };
-}
-
-/** A kind this version does not know is left out, so the page can gain sections before every tab reloads. */
-function section(item: CollectionView['sections'][number]): CollectionSection[] {
-  switch (item.kind) {
-    case 'carousel':
-      return [{ ...item, events: item.events.map(card) }];
-    case 'featured':
-      return [{ ...item, event: card(item.event) }];
-    case 'text':
-      return [item];
-    default:
-      return [];
-  }
-}
+import { collectionAddress, collectionContent, FAMILY, type CollectionView } from '@oggio/api';
+import { CollectionPage, eventCount, ShareSheet, Toast } from '@oggio/components';
 
 /** A collection's public page (L2-332 to L2-334). Anyone may open it. */
 @Component({
@@ -112,25 +58,9 @@ export class CollectionRoute {
   protected readonly copied = signal(false);
   protected readonly address = computed(() => collectionAddress(this.view()?.slug ?? ''));
   protected readonly count = computed(() => eventCount(this.view()?.count ?? 0));
-  protected readonly content = computed<CollectionContent | undefined>(() => {
+  protected readonly content = computed(() => {
     const view = this.view();
-    if (!view) return undefined;
-    const { images, alt, focus } = view.hero;
-    return {
-      name: view.name,
-      tagline: view.tagline,
-      intro: view.intro,
-      count: view.count,
-      address: this.address().replace('https://', ''),
-      updated: eventDay(view.updatedOn).split(' ').slice(1).join(' '),
-      hero: {
-        src: images.at(-1)?.src ?? '',
-        srcset: images.map(({ src, width }) => `${src} ${width}w`).join(', '),
-        alt,
-        focus,
-      },
-      sections: view.sections.flatMap(section),
-    };
+    return view && collectionContent(view);
   });
 
   constructor() {

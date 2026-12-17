@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
+import type { CollectionDraftView } from '@oggio/api';
 import { firstValueFrom } from 'rxjs';
 
 export interface CollectionRow {
@@ -117,6 +118,12 @@ export class CollectionsApi {
   }
   get(id: string) {
     return firstValueFrom(this.http.get<CollectionDetail>(root + '/' + encodeURIComponent(id)));
+  }
+  /** The saved draft as families would see it. */
+  preview(id: string) {
+    return firstValueFrom(
+      this.http.get<CollectionDraftView>(root + '/' + encodeURIComponent(id) + '/page'),
+    );
   }
   save(id: string, details: CollectionSave) {
     return firstValueFrom(
