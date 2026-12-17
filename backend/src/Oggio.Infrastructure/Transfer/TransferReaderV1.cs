@@ -171,15 +171,7 @@ public sealed class TransferReaderV1
             }
             if (item.VerifiedAt is { } verified) observed.Add((index, nameof(item.VerifiedAt), verified));
             if (item.DetailCheckedAt is { } detail) observed.Add((index, nameof(item.DetailCheckedAt), detail));
-            if (!passed) continue;
-            sink?.Listing(feed, index, item);
-            if (value.TryGetProperty("Details", out var details) && details.ValueKind == JsonValueKind.Object)
-            {
-                var fields = details.Deserialize<Dictionary<string, string>>()!;
-                if (fields.Any(pair => string.IsNullOrWhiteSpace(pair.Value) || !EventFields.Valid(pair.Key, pair.Value)))
-                    Report($"{at}.Details", "invalid_detail");
-                else sink?.Details(feed, index, fields);
-            }
+            if (passed) sink?.Listing(feed, index, item);
         }
         json.Next(out _);
     }

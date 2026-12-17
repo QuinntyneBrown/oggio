@@ -4,25 +4,6 @@ import { PublishDialog } from './admin-publish';
 type Filter = 'All' | 'Needs images' | 'Score review' | 'Drafts';
 
 export class AdminEventsPage extends AdminPage {
-  readonly summary = this.page.getByRole('textbox', { name: /Summary/ });
-  readonly saveDetails = this.button('Save details');
-  async editDetails(title: string) {
-    await this.openMenu(title);
-    await this.page.getByRole('menuitem', { name: 'Edit details' }).click();
-  }
-  setSummary(value: string) {
-    return this.summary.fill(value);
-  }
-  sellOut() {
-    return this.page.getByRole('combobox', { name: /Status/ }).selectOption('sold-out');
-  }
-  submitDetails() {
-    return this.saveDetails.click();
-  }
-  leaveDetails(discard: boolean) {
-    this.page.once('dialog', (dialog) => (discard ? dialog.accept() : dialog.dismiss()));
-    return this.page.getByRole('link', { name: /← Events/ }).click();
-  }
   readonly publish = new PublishDialog(this.confirmation);
   readonly rows = this.main.getByRole('tabpanel').getByRole('listitem');
   readonly columns = this.main.locator('.columns');
@@ -95,6 +76,9 @@ export class AdminEventsPage extends AdminPage {
   }
   scoreAction() {
     return this.page.getByRole('menuitem', { name: 'Score and override' }).click();
+  }
+  detailsAction() {
+    return this.page.getByRole('menuitem', { name: 'Details' }).click();
   }
   openGallery(title: string) {
     return this.row(title).locator('a[href$="/images"]').click();

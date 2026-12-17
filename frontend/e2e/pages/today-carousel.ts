@@ -3,7 +3,7 @@ import { TodayCarouselsPage } from './today-carousels';
 /** One carousel's own page. */
 export class TodayCarouselPage extends TodayCarouselsPage {
   readonly pending = this.page.getByRole('region', { name: 'Finding events' });
-  readonly events = this.main.getByRole('list').locator('og-carousel-card a[href^="/e/"]');
+  readonly events = this.main.getByRole('list').locator('a.card');
   readonly back = this.main.getByRole('link', { name: 'Today', exact: true });
   readonly backToToday = this.link('Back to Today');
 

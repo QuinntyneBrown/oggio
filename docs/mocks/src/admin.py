@@ -285,7 +285,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         put = modal("set-home", "from-events" if event == DINO else event.key) if not event.blocked and not is_live else ""
         actions = button(i("images") + "Manage images", images_link(event), "adm-option")
         actions += button(i("gauge") + "Score and override", score_link(event), "adm-option")
-        actions += button(i("images") + "Edit details", path("event-details"), "adm-option")
+        actions += button(i("pencil") + "Details", path("event-details"), "adm-option")
         actions += button(i("home") + ("Already on the home page" if is_live else "Put on the home page"), put, "adm-option")
         if event.blocked:
             actions += f'<p>{event.blocked}.</p>'
@@ -506,7 +506,8 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         badges = flag(i("home") + "On the home page") if home_event else flag("Draft", "adm-muted") if ev.draft else ""
         here = ' aria-current="page"'
         tabs = "".join(f'<a href="{target}"{here if name == tab else ""}>{label}</a>'
-                       for name, label, target in (("images", "Images", images_link(ev)), ("score", "Score", score_link(ev))))
+                       for name, label, target in (("images", "Images", images_link(ev)), ("score", "Score", score_link(ev)),
+                                                    ("details", "Details", path("event-details"))))
         return (f'<a class="adm-back" href="{path("events")}">{i("arrow-left")}Events</a>'
                 + summary(escape(ev.title), f'{ev.day} · {ev.time} · {escape(ev.venue)}', action, badges)
                 + f'<nav class="adm-filters" aria-label="Event">{tabs}</nav>')
@@ -919,3 +920,6 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
     import carousels
     from types import SimpleNamespace
     carousels.register(SimpleNamespace(**{**globals(), **locals()}))
+    # Event details (L1-034) reuse it too.
+    import events
+    events.register_admin(SimpleNamespace(**{**globals(), **locals()}))

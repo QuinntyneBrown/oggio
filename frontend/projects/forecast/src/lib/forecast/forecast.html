@@ -1,7 +1,13 @@
 <main class="forecast">
   <h1 #title ogPageHeading>Coming up</h1>
 
-  <og-tabs [segmented]="true" label="Forecast period" [items]="ranges" [(selected)]="range">
+  <og-tabs
+    [panelTabStop]="!browse() || awaiting()"
+    [segmented]="true"
+    label="Forecast period"
+    [items]="ranges"
+    [(selected)]="range"
+  >
     <og-button
       tabActions
       variant="ghost"
@@ -105,12 +111,27 @@
                       <p>{{ item.venue }} · {{ item.when }}</p>
                       <p>{{ item.minutes }} min {{ item.travel }} · {{ item.price }}</p>
                       <p><span class="sr-only">Why it fits: </span>{{ item.reason }}</p>
-                      <og-listing-source [pick]="item" [compact]="true" />
+                      <og-listing-source [pick]="item" [compact]="true">
+                        @if (sharing.address('event', item.id); as address) {
+                          <og-share-link [href]="address" [title]="item.title" />
+                        }
+                      </og-listing-source>
+                      @if (item.id) {
+                        <og-not-interested
+                          variant="label"
+                          [eventId]="item.id"
+                          [title]="item.title"
+                        />
+                      }
                     </article>
                   }
                 </og-day-panel>
                 @if (day.picks[1]; as alternative) {
-                  <og-event-card [pick]="alternative" />
+                  <og-event-card [pick]="alternative">
+                    @if (sharing.address('event', alternative.id); as address) {
+                      <og-share-link share [href]="address" [title]="alternative.title" />
+                    }
+                  </og-event-card>
                 }
                 @if (day.optionCount) {
                   <og-button
@@ -141,6 +162,7 @@
         "
       >
         <og-link variant="primary" href="/explore">Find events</og-link>
+        <og-link variant="secondary" href="/personalisation">Change personalisation</og-link>
         <og-link variant="secondary" href="/household">Review your household</og-link>
       </og-empty-state>
     }

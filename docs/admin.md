@@ -163,15 +163,3 @@ The tests use temporary SQLite databases and simulate Google's external HTTP
 responses. They do not contact Google, send email or change the live site.
 
 See the [Playwright coverage and run commands](test-plans/admin.md#automated-browser-coverage) for the admin screens and local API journeys.
-
-## Event pages
-
-In Events, open the actions for an event and choose **Edit details**. Use the optional fields for public information only. Clear a field and save to withdraw it. An empty status removes the staff banner. Use Event images to choose a cover and add alt text. If someone else saves first, copy your pending changes, reload and check the current values before reapplying them.
-
-The Event ID at the top identifies the occurrence. Owners can upload a CLI export or a JSON array of objects with `eventId` and `details` through Import events. Choose the live destination and then **Import missing event details**. Checking the file alone leaves the catalogue unchanged. Only matching published events receive missing fields. Existing edits and fields explicitly cleared by staff win. Draft uploads never publish details.
-
-```json
-[{"eventId":"replace-with-the-ID-from-Events","details":{"summary":"Read together in English and French.","goodToKnow":"Caregivers stay with children."}}]
-```
-
-See [field names and limits](specs/L2.md#l2-304-event-metadata-store).

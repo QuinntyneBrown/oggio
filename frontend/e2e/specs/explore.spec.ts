@@ -295,8 +295,9 @@ test('an unavailable account service leaves Explore working', async ({ explore, 
   await expect(page).toHaveURL('/explore');
   await explore.findIn('Greater Toronto');
   await expect(explore.search.outcome).toHaveText('7 events');
-  // Opening Today asks for the household and the picks together. Explore asks for neither.
-  expect(requests.sort()).toEqual(['/api/household', '/api/today']);
+  // Opening Today asks for the household and the picks together. Explore asks for neither,
+  // only whether events can be shared, and it works without an answer.
+  expect(requests.sort()).toEqual(['/api/household', '/api/share', '/api/today']);
 });
 
 test('scrolls through 25,000 events over two years and searches them all', async ({

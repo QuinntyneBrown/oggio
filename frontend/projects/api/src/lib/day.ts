@@ -8,6 +8,8 @@ export interface Day {
   optionCount?: number;
   awaitingSources?: boolean;
   plansFilledDay?: boolean;
+  /** Personalisation left out every outing that would otherwise have been picked. */
+  personalisationFilteredDay?: boolean;
   recheckAfterSeconds?: number | null;
   travelLimit?: number;
   travelMode?: 'walk' | 'drive';
@@ -25,4 +27,6 @@ export interface FilmRelease {
   ratingSource?: string | null;
   overview: string;
   genres: string;
+  /** Canada has no date yet, so this is the United States one. */
+  expected?: boolean;
 }

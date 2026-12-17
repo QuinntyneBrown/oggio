@@ -36,15 +36,14 @@ export function validTimes(start: unknown, end: unknown) {
 export function validFacts(item: Omit<PublicEvent, 'start' | 'end'>): boolean {
   const link = typeof item?.url === 'string' ? URL.parse(item.url) : null;
   return (
-    (item?.url === '' ||
-      (!!link &&
-        link.protocol === 'https:' &&
-        !link.port &&
-        /\.[a-z]{2,}\.?$/i.test(link.hostname) &&
-        !/\.(?:local|internal|localhost|test|invalid)\.?$/i.test(link.hostname) &&
-        item.url.length <= 2048 &&
-        !link.username &&
-        !link.password)) &&
+    !!link &&
+    link.protocol === 'https:' &&
+    !link.port &&
+    /\.[a-z]{2,}\.?$/i.test(link.hostname) &&
+    !/\.(?:local|internal|localhost|test|invalid)\.?$/i.test(link.hostname) &&
+    item.url.length <= 2048 &&
+    !link.username &&
+    !link.password &&
     typeof item.title === 'string' &&
     !!item.title.trim() &&
     item.title.length <= 240 &&

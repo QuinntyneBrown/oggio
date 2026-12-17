@@ -79,27 +79,26 @@ test('tabbing scrolls each card into view and can return to the first', async ({
   await expect(add).toHaveCount(2);
   await add.first().focus();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Event details for Splash morning' })).toBeFocused();
-  await page.keyboard.press('Tab');
   await expect(today.listing('Splash morning')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(today.saveEvent('Splash morning')).toBeFocused();
+  await page.keyboard.press('Tab');
+  const hide = page.getByRole('button', { name: 'Not interested: Splash morning' });
+  await expect(hide).toBeFocused();
+  // Each title opens the event's page, so it is the card's first stop (L2-300).
+  await page.keyboard.press('Tab');
+  await expect(today.link('Outdoor games')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(add.last()).toBeFocused();
   await expect
     .poll(async () => (await today.pick('Outdoor games').boundingBox())!.x)
     .toBeCloseTo(20, 0);
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Event details for Outdoor games' })).toBeFocused();
-  await page.keyboard.press('Tab');
   await expect(today.listing('Outdoor games')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(today.saveEvent('Outdoor games')).toBeFocused();
-  await page.keyboard.press('Shift+Tab');
-  await page.keyboard.press('Shift+Tab');
-  await page.keyboard.press('Shift+Tab');
-  await page.keyboard.press('Shift+Tab');
-  await expect(today.saveEvent('Splash morning')).toBeFocused();
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Shift+Tab');
+  await expect(hide).toBeFocused();
   await expect
     .poll(async () => (await today.pick('Splash morning').boundingBox())!.x)
     .toBeCloseTo(20, 0);

@@ -10,11 +10,7 @@ IF OBJECT_ID('dbo.TransferFeeds') IS NOT NULL
   GRANT SELECT ON dbo.TransferFeeds TO oggio_transfer_reader
 IF OBJECT_ID('dbo.TransferSourceDirectory') IS NOT NULL
   GRANT SELECT ON dbo.TransferSourceDirectory TO oggio_transfer_reader
-IF OBJECT_ID('dbo.TransferEventDetails') IS NOT NULL
-  GRANT SELECT ON dbo.TransferEventDetails TO oggio_transfer_reader
-IF OBJECT_ID('dbo.AddEventDetail') IS NOT NULL
-  GRANT EXECUTE ON dbo.AddEventDetail TO oggio_transfer_writer
--- Writers change production through procedures only.
+-- Writers change production through this procedure alone.
 IF OBJECT_ID('dbo.ApplyEventImport') IS NOT NULL
   GRANT EXECUTE ON dbo.ApplyEventImport TO oggio_transfer_writer
 -- An export reads one consistent view of the feeds. Azure SQL enables this by default.

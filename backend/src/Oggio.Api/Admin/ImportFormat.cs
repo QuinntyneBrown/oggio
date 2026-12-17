@@ -15,8 +15,6 @@ public static class ImportFormat
 
     public static readonly Field[] Fields =
     [
-        new("eventId", "String", false, "Oggio event ID from Event details. Required to import details."),
-        new("details", "Object", false, "Optional public fields. Live imports fill missing fields only."),
         new("externalId", "String", false, "Your ID. A match in this source updates the event."),
         new("title", "String", true, "Up to 120 characters."),
         new("start", "ISO date-time", true, "Include the offset, e.g. 2025-06-21T10:00:00+01:00."),
@@ -39,8 +37,6 @@ public static class ImportFormat
     {
         new
         {
-            eventId = "replace-with-the-oggio-event-id",
-            details = new { summary = "Explore rock pools with a local guide." },
             externalId = "my-org-2025-06-21-rockpools",
             title = "Rock pool rummage",
             start = "2025-06-21T10:00:00+01:00",

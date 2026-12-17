@@ -40,8 +40,8 @@ test('opens from the count or the last card with every event in order', async ({
     await expect(row.main).toContainText('Nothing to pay at the door');
     await expect(row.main).toContainText('22 events today');
     await expect(row.events).toHaveCount(22);
-    await expect(row.events.first()).toHaveAttribute('href', '/e/p0');
-    await expect(row.events.last()).toHaveAttribute('href', '/e/p21');
+    await expect(row.events.first()).toHaveAttribute('href', '/e/outing-p0-main-library-p0');
+    await expect(row.events.last()).toHaveAttribute('href', '/e/outing-p21-main-library-p21');
     await expect(row.nav.tab('Today')).toHaveAttribute('aria-current', 'page');
     await expect(page).toHaveTitle('Free today · Oggio');
     await row.back.click();

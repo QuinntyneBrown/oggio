@@ -12,7 +12,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import { EventScore, Icon, ListingSource } from '@oggio/components';
+import { SharingClient } from '@oggio/api';
+import { Destination, eventLink, EventScore, Icon, ListingSource, NotInterestedButton, ShareLink } from '@oggio/components';
 import { dateLabel } from '../search/date-label';
 import type { SearchEvent } from '../search/event-index';
 
@@ -48,7 +49,7 @@ function cost(price: number | null) {
  * the scrollbar covers the whole list.
  */
 @Component({
-  imports: [EventScore, Icon, ListingSource],
+  imports: [Destination, EventScore, Icon, ListingSource, NotInterestedButton, ShareLink],
   selector: 'og-search-results',
   styleUrl: './search-results.scss',
   templateUrl: './search-results.html',
@@ -63,6 +64,7 @@ export class SearchResults {
   readonly today = input.required<string>();
   readonly travel = input<string>();
 
+  protected readonly sharing = inject(SharingClient);
   private readonly document = inject(DOCUMENT);
   private readonly list = viewChild.required<ElementRef<HTMLOListElement>>('list');
   /** Number of grid columns, from the list's width. */
@@ -168,10 +170,12 @@ export class SearchResults {
       checked: item.checkedAt ? dateLabel(item.checkedAt, this.today(), 'MMM d') : '',
       when: dated ? 'Date only · check start time' : clock(item.start) + end + doubt,
       price: cost(item.price),
+      page: eventLink(item.title, item.venue, item.id),
     };
   }
 
   constructor() {
+    void this.sharing.check();
     // Measure what was rendered and where the list now sits.
     afterRenderEffect({
       read: () => {
@@ -212,6 +216,8 @@ export class SearchResults {
 
   private measure() {
     const list = this.list().nativeElement;
+    // The list keeps its measurements while it waits behind the Share page.
+    if (!list.isConnected) return;
     const view = this.document.defaultView;
     const styles = view?.getComputedStyle(list);
     const gap = parseFloat(styles?.rowGap ?? '') || this.gap();
@@ -260,6 +266,8 @@ interface Entry {
   checked: string;
   when: string;
   price: string;
+  /** The event's own page, when the event has an id (L2-300). */
+  page: string | null;
   spacer?: undefined;
 }
 type Block = Entry | { key: string; spacer: number };

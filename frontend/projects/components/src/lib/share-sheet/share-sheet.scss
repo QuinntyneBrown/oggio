@@ -1,0 +1,88 @@
+.share-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  padding-bottom: max(env(safe-area-inset-bottom), var(--space-2));
+}
+.share-sheet__preview {
+  border: var(--border-width-hairline) solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  overflow: hidden;
+}
+.share-sheet__preview img {
+  width: 100%;
+  aspect-ratio: 1.91 / 1;
+  object-fit: cover;
+}
+.share-sheet__preview p {
+  max-width: none;
+  padding-inline: var(--space-4);
+  overflow-wrap: anywhere;
+}
+.share-sheet__preview p:last-child {
+  padding-bottom: var(--space-3);
+}
+.share-sheet__site {
+  padding-top: var(--space-3);
+  font: var(--text-caption);
+  color: var(--color-fg-muted);
+}
+.share-sheet__title {
+  font: var(--text-h4);
+}
+.share-sheet__line {
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+}
+.share-sheet__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.share-sheet__link og-text-field {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+.share-sheet__link og-button {
+  display: block;
+  flex: none;
+}
+.share-sheet__blocked {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  font: var(--text-body-sm);
+  color: var(--color-danger-fg);
+}
+.share-sheet__ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.share-sheet__way {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--space-20);
+  padding: var(--space-3) var(--space-2);
+  border: var(--border-width-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  color: var(--color-fg-default);
+  font: var(--text-label);
+  text-decoration: none;
+  cursor: pointer;
+}
+.share-sheet__way:hover {
+  background: var(--color-bg-subtle);
+  color: var(--color-fg-default);
+}

@@ -74,10 +74,7 @@ internal static class AccountSession
         {
             var path = context.Request.Path;
             // With accounts switched off no cookie of theirs is honoured and their tables are never read.
-            // Public event and sender responses cannot renew a session or carry Set-Cookie.
-            var publicEvent = path.StartsWithSegments("/api/event-pages") &&
-                !path.Value!.TrimEnd('/').EndsWith("/member", StringComparison.OrdinalIgnoreCase);
-            if (!publicEvent && path.StartsWithSegments("/api") && !path.StartsWithSegments("/api/admin") && !SigningOut(context.Request) &&
+            if (path.StartsWithSegments("/api") && !path.StartsWithSegments("/api/admin") && !SigningOut(context.Request) &&
                 context.RequestServices.GetRequiredService<GoogleSignIn>().Configured)
             {
                 var signedIn = await Resume(context);

@@ -1,15 +1,25 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import type { FilmRelease } from '@oggio/api';
+import { Icon } from '../icon/icon';
 
 @Component({
   selector: 'og-film-summary',
+  imports: [Icon],
   styleUrl: './film-summary.scss',
   templateUrl: './film-summary.html',
 })
 export class FilmSummary {
   readonly film = input.required<FilmRelease>();
   readonly detail = input(false);
+  /** The film has not opened yet. */
+  readonly coming = input(false);
+  protected readonly opening = computed(() =>
+    !this.coming() ? 'In theatres ·' : this.film().expected ? 'Expected' : 'Opens',
+  );
+  protected readonly facts = computed(() =>
+    [this.film().certificate || 'Not yet rated', this.duration()].filter(Boolean).join(' · '),
+  );
   protected readonly date = computed(() =>
     new Intl.DateTimeFormat('en-GB', {
       day: 'numeric',

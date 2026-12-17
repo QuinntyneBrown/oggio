@@ -1,0 +1,56 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Edit event details
+class AdminEventDetailsController {
+  +Read(eventId): EventDetailsView
+  +Save(eventId, request): EventDetailsView
+}
+class SaveDetails {
+  +Version: string
+  +Details: Dictionary<string, JsonElement>
+}
+class EventDetailsView {
+  +Title: string
+  +When: string
+  +Venue: string
+  +Address: string
+  +Version: string
+  +ChangedBy: string?
+  +ChangedAt: DateTimeOffset?
+  +Details: Dictionary<string, JsonElement>
+}
+class DetailKeys <<static>> {
+  +Check(key, value): string?
+  +Read(rows): EventDetails
+}
+class EventDetailStore {
+  +Read(eventId): EventDetailRow[]
+  +Replace(eventId, details, version, actor)
+}
+class EventDetailRow {
+  +EventId: string
+  +Key: string
+  +Value: string
+  +ChangedBy: string
+  +ChangedAt: DateTimeOffset
+}
+class EventDetailsCache {
+  +For(eventId): EventDetails?
+}
+AdminEventDetailsController ..> SaveDetails
+AdminEventDetailsController ..> EventDetailsView
+AdminEventDetailsController --> DetailKeys
+AdminEventDetailsController --> EventDetailStore
+EventDetailStore --> EventDetailRow
+EventDetailsCache ..> EventDetailRow
+EventDetailsCache --> DetailKeys
+@enduml

@@ -1,16 +1,10 @@
 namespace Oggio.Domain;
 
-public record OriginalOccurrence(string Title, DateTimeOffset Start, string Venue);
-
 public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, string Venue, double Latitude,
     double Longitude, string Url, decimal? Price, int MinAge, int MaxAge, string[] Interests,
     DateTimeOffset? VerifiedAt, int Sources = 1, bool UnknownEnd = false, string? ImagePath = null,
     string? Category = null, string? Audience = null, bool ChildRequired = false, string? Provider = null)
 {
-    // A publisher corrected the same occurrence. This stays inside the stored snapshot.
-    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public OriginalOccurrence? OriginalOccurrence { get; init; }
-
     // When a later read first found this occurrence. A source's first read leaves it empty (L2-141).
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? FirstSeen { get; init; }

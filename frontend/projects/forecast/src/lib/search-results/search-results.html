@@ -21,10 +21,13 @@
           <div class="date-cost">
             <time [attr.datetime]="item.start">{{ block.day }}</time>
             <span [class.free]="item.price === 0">{{ block.price }}</span>
+            @if (travel() && item.id) {
+              <og-not-interested [eventId]="item.id" [title]="item.title" />
+            }
           </div>
           <h3>
-            @if (item.id) {
-              <a [href]="'/e/' + item.id">{{ item.title }}</a>
+            @if (block.page; as href) {
+              <a class="event-link" [ogDestination]="href">{{ item.title }}</a>
             } @else {
               {{ item.title }}
             }
@@ -38,12 +41,11 @@
             }
           </p>
           <div class="listing">
-            <og-listing-source
-              [pick]="item"
-              [linkedTitle]="true"
-              [checked]="block.checked"
-              [compact]="true"
-            />
+            <og-listing-source [pick]="item" [checked]="block.checked" [compact]="true">
+              @if (sharing.address('event', item.id); as address) {
+                <og-share-link [href]="address" [title]="item.title" />
+              }
+            </og-listing-source>
           </div>
         </article>
       </li>

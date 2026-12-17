@@ -75,6 +75,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Account avatar](components/account-avatar.html) | Oggio | — | — | pages/account/default, pages/account/with-photo, pages/account/loading |
 | [Account entry](components/account-entry.html) | Oggio | Phone link | Default, Hover, Focus | pages/account/default, pages/today/signed-in, pages/today/default |
 | [Account header](components/account-header.html) | Oggio | — | — | pages/account/default, pages/account/loading |
+| [Action bar](components/action-bar.html) | Oggio | Share | Default, Hover, Focus | pages/event/phone, pages/event/sold-out, pages/event/member |
 | [Add button](components/add-button.html) | Oggio | Add | Default, Hover, Focus, Disabled | core set |
 | [App shell](components/app-shell.html) | Oggio | — | — | pages/today/default, pages/today/signed-in, pages/household/default |
 | [Auth page](components/auth-page.html) | Oggio | — | — | pages/sign-up/default, pages/sign-up/signing-in, pages/sign-in/cancelled |
@@ -93,17 +94,17 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Email preview](components/email-preview.html) | Oggio | — | — | notifications/morning-email/default, notifications/sunday-email/default |
 | [Event card](components/event-card.html) | Oggio | Event card | Default, Hover, Focus | pages/today/default, pages/today/edge, pages/today-carousel/default |
 | [Event carousel](components/event-carousel.html) | Oggio | Scroll button, Event card | Default, Hover, Focus, Disabled | pages/today/default, pages/today/no-saved, pages/today/no-weekend |
-| [Event share sheet](components/event-share-sheet.html) | Oggio | Event share sheet | Default | dialogs/event-share/default |
-| [Fact list](components/fact-list.html) | Oggio | Fact list | Default | pages/event/default |
-| [Link preview card](components/link-preview.html) | Oggio | Link preview card | Default | dialogs/event-share/default |
+| [Event panel](components/event-panel.html) | Oggio | — | — | pages/event/default, pages/event/member, pages/event/bare |
+| [Fact list](components/fact-list.html) | Oggio | — | — | pages/event/default, pages/event/bare, pages/event/edge |
+| [Level picker](components/level-picker.html) | Oggio | Level | Default, Hover, Focus | pages/personalisation/default, pages/personalisation/films-only |
 | [Next card](components/next-card.html) | Oggio | Link | Default, Hover, Focus | pages/today/empty |
+| [Not interested](components/not-interested.html) | Oggio | ⋯ | Default, Hover, Focus | dialogs/not-interested/default, dialogs/not-interested/reason, pages/personalisation/default |
 | [Oggio score](components/oggio-score.html) | Oggio | — | — | pages/score-concept/default, pages/admin-events/default, pages/admin-events/review |
 | [Onboarding shell](components/onboarding-shell.html) | Oggio | Back | Default, Hover, Focus | pages/setup-about/default, pages/setup-partner/default, pages/setup-plans/default |
 | [Option card](components/option-card.html) | Oggio | Option | Default, Hover, Focus, Selected, Disabled | pages/setup-about/default, pages/setup-children/default, pages/setup-children/limit |
 | [Outing list](components/outing-list.html) | Oggio | Card | Default, Hover, Focus | pages/ahead/outings, pages/ahead/outings-scrolled, pages/explore/results |
 | [Person fields](components/person-fields.html) | Oggio | — | — | pages/setup-partner/default, pages/setup-children/default, pages/household-edit/partner |
-| [Phone action bar](components/phone-action-bar.html) | Oggio | Phone action bar | Default | pages/event/phone-action-bar |
-| [Photo gallery](components/photo-gallery.html) | Oggio | Photo gallery | Default | pages/event/default |
+| [Photo gallery](components/photo-gallery.html) | Oggio | Thumbnail, Chosen thumbnail | Default, Hover, Focus | pages/event/default, pages/event/one-photo, pages/event/past |
 | [Pick card](components/pick-card.html) | Oggio | — | — | pages/today/default, pages/today/sample, pages/today/edge |
 | [Pick summary](components/pick-summary.html) | Oggio | — | — | pages/today/default, pages/welcome/default |
 | [Pick swiper](components/pick-swiper.html) | Oggio | — | — | pages/today/default, pages/today/second, pages/today/one |
@@ -116,7 +117,10 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Row link](components/row-link.html) | Oggio | Row | Default, Hover, Focus | pages/household/default, pages/household/edge |
 | [Score breakdown](components/score-breakdown.html) | Oggio | — | — | pages/score-concept/default, pages/score-concept/overridden, pages/score-concept/new |
 | [Settings section](components/settings-section.html) | Oggio | — | — | pages/account/default, pages/account/loading |
-| [Status banner](components/status-banner.html) | Oggio | Status banner | Default | pages/event/sold-out |
+| [Share sheet](components/share-sheet.html) | Oggio | Tile | Default, Hover, Focus | dialogs/event-share/default, dialogs/event-share/copied, dialogs/event-share/blocked |
+| [Similar event card](components/similar-card.html) | Oggio | Card, Not interested | Default, Hover, Focus | pages/event/default, pages/event/member, pages/event/also-like-long |
+| [Similar events](components/similar-events.html) | Oggio | Scroll button | Default, Hover, Focus, Disabled | pages/event/default, pages/event/member, pages/event/also-like-few |
+| [Status banner](components/status-banner.html) | Oggio | — | — | pages/event/sold-out, pages/event/cancelled, pages/event/past |
 | [Status pill](components/status-pill.html) | Oggio | — | — | pages/setup-location/located, pages/welcome/deleted |
 | [Week at a glance](components/week-glance.html) | Oggio | — | — | pages/plans/default, pages/plans/limit |
 | [Welcome screen](components/welcome-screen.html) | Oggio | — | — | pages/welcome/default, pages/welcome/resume, pages/welcome/deleted |
@@ -203,6 +207,18 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | none | The two dark blocks differed: the system-preference block missed brand, solid-status and shadow overrides. | Identical blocks. |
 
 ## Changelog
+
+**17 December 2026: You may also like.** Two tokens added, `--carousel-card-similar` and `--carousel-card-similar-sm`, for the width of its cards (L1-036).
+
+- Two components added from the [event mocks](../mocks/pages/event/default.html): [Similar events](components/similar-events.html), the row, and [Similar event card](components/similar-card.html).
+- The row is the [Event carousel](components/event-carousel.html) with `.carousel--similar`. It replaces “More like this nearby”, so `.event-more__grid` and `.event-mini` are gone.
+
+**17 December 2026: event pages.** No token changed. Six components added from the [event mocks](../mocks/README.md#event-pages) (L1-034).
+
+- [Photo gallery](components/photo-gallery.html), [Fact list](components/fact-list.html), [Status banner](components/status-banner.html), [Action bar](components/action-bar.html), [Event panel](components/event-panel.html) and [Share sheet](components/share-sheet.html).
+- [Event card](components/event-card.html) is now one link to the event page, with the organiser’s listing and Share beside it. `.event-link` makes a card’s title that link on a pick, an outing and an Explore result.
+- The page layout is the `layout: event page` section of `components.css`. The Admin details page reuses the carousel editor’s form and adds `.adm-fieldset` to `admin.css`.
+- Icons added: ban, bus, message-circle and more-horizontal.
 
 **16 December 2026: remaining product styles.** No token or style changed and no page moved.
 

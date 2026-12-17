@@ -83,8 +83,6 @@
   --palette-illo-lime: #e3ffab;
 
   /* ---------- Primitives: typography ----------------------------------- */
-  --art-event-cover: 16 / 10;
-  --size-event-thumb: 6rem;
   --font-family-brand: "Fredoka", ui-rounded, "SF Pro Rounded", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
   --font-family-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-family-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
@@ -380,6 +378,8 @@
   --carousel-card-sm: 10.75rem;      /* 172px  standard card from SM */
   --carousel-card-wide: 15.5rem;     /* 248px  wide event card */
   --carousel-card-wide-sm: 17.5rem;  /* 280px  wide card from SM */
+  --carousel-card-similar: 15rem;    /* 240px  card of You may also like */
+  --carousel-card-similar-sm: 16.25rem;  /* 260px  the same from SM */
   --carousel-card-end: 7.5rem;       /* 120px  the "See all" card */
   --carousel-ratio: 4 / 3;           /* standard card image; wide cards use --art-ratio */
 

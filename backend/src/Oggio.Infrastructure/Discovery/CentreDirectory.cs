@@ -21,7 +21,7 @@ public sealed partial class CentreAdapter
                     s.Venues.GetValueOrDefault(venue)?.Street != null && s.Url.Host != source.Url.Host)
                 .Select(s => s.Url.AbsoluteUri).ToHashSet(StringComparer.Ordinal);
             if (boards.Count == 0) continue;
-            var candidates = listings.Where(e => e.Url != "" && e.Venue == venue && (e.MaxAge == 0 || e.MaxAge == maximum) && e is { MinAge: 0,
+            var candidates = listings.Where(e => e.Venue == venue && (e.MaxAge == 0 || e.MaxAge == maximum) && e is { MinAge: 0,
                 ChildRequired: true, Price: 0, UnknownEnd: false, StartConflict: null, OrganizerUrl: null,
                 Corroboration: null, Sources: 1 }).ToArray();
             var directory = candidates.Where(e => e.Category == "Early years play" &&

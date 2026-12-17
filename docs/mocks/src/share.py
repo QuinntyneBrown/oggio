@@ -86,8 +86,10 @@ def register(g):
         heading = "p" if preview else "h2"
         said = f'<blockquote class="share-mail__note">“{esc(text)}”{"" if preview else "<span>— Maya</span>"}</blockquote>' if text else ""
         picture = f'<img class="share-mail__photo" src="{IMAGE}" alt="">' if image else ""
-        link = "https://oggio.ca/e/" + ("film-42" if event is FILM else "animal-tales-storytime-916c11c7bf009a42")
-        go = (f'<span class="btn btn--accent btn--sm">See the event{icon("arrow-up-right")}</span>' if preview else
+        link = "https://www.biblioottawalibrary.ca/"
+        go = ""
+        if listing:
+            go = (f'<span class="btn btn--accent btn--sm">See the event{icon("arrow-up-right")}</span>' if preview else
                   f'<a class="btn btn--accent btn--lg btn--block" href="{link}">See the event</a><p class="share-mail__address">{link}</p>')
         facts = (f'<p class="text-caption">{event["when"]} · {event["where"]}</p>' if preview else
                  "".join(["<dl class=\"share-mail__facts\">", *(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in
@@ -155,7 +157,7 @@ def register(g):
            reqs="L2-285 L2-286 L2-287 L2-288 L2-290 L2-291 L2-292 L2-078 L2-080 L2-085 L2-086 L2-087 L2-088 L2-089")
     add("share", "default", "Luca and Nonna Rosa are chosen, with a note. The preview beside the form shows the email.", page(),
         note("Nobody is chosen when the page opens (L2-286). This shows it after two people were ticked.", "bottom: 6rem; right: 1rem;"))
-    add("share", "film", "A film links to its Oggio page.", page(event=FILM, listing=False))
+    add("share", "film", "A film has no listing, so the email carries only the oggio.ca link.", page(event=FILM, listing=False))
     add("share", "loading", "The event and the people are on their way.", app("today", f'''      <div class="page page--wide">
         <a class="back-link" href="{P("today")}">{icon("arrow-left")}Back</a>
         <h1 class="page-title" tabindex="-1">Share this</h1>
@@ -180,7 +182,7 @@ def register(g):
     add("share", "sent", "Done: who it went to and what they will get.",
         outcome("Shared with Luca and Nonna Rosa", LINE.format(STORY["title"], "the event and to "), BACK + MORE))
     add("share", "sent-film", "Done for a film, which has no listing to link to.",
-        outcome("Shared with Luca", LINE.format(FILM["title"], "the event and to "), BACK + MORE))
+        outcome("Shared with Luca", LINE.format(FILM["title"], ""), BACK + MORE))
 
     def problem(title, text):
         return f'<div class="alert alert--danger form-summary" role="alert">{icon("alert-circle")}<div class="alert__body"><p class="alert__title">{title}</p><p>{text}</p></div></div>'
@@ -206,9 +208,9 @@ def register(g):
       Oggio · Mailing address from the deployment’s settings</p>
   </article>
 </main>'''
-    add("share-email", "default", "The designed email: the sender, the note, the event and its Oggio page, then oggio.ca.", email(STORY),
+    add("share-email", "default", "The designed email: the sender, the note, the event and its listing, then oggio.ca.", email(STORY),
         note("Light in both themes, as designed (L2-289).", "top: 1rem; right: 1rem;"))
-    add("share-email", "no-link", "A film has its own event page even without a listing.", email(FILM, image=False, listing=False))
+    add("share-email", "no-link", "An event without a listing: oggio.ca is the only link to visit.", email(FILM, image=False, listing=False))
     add("share-email", "plain", "No note, and no picture that Oggio hosts.", email(STORY, text="", image=False))
 
     # ---- Stopping the emails -----------------------------------------------------------------------------------------

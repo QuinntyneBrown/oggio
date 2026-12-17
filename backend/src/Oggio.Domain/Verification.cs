@@ -20,9 +20,7 @@ public static class Verification
     // The public occurrence ID is shared by discovery, editorial decisions and event scores.
     public static string EventId(Listing item)
     {
-        var (title, start, venue) = item.OriginalOccurrence is { } original
-            ? (Normalize(original.Title), original.Start, Normalize(original.Venue))
-            : Key(item);
+        var (title, start, venue) = Key(item);
         var identity = FormattableString.Invariant($"{title}\n{start.UtcTicks}\n{venue}");
         return Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identity)));
     }
@@ -61,7 +59,7 @@ public static class Verification
         {
             var host = new Uri(s.Source).Host;
             // An imported listing carries its own page evidence and audience limit.
-            return s.Listings.Where(x => !x.HoursUncertain && (s.Details == null || Uri.TryCreate(x.Url, UriKind.Absolute, out var pageUrl) && s.Details.Fresh(pageUrl, now)) &&
+            return s.Listings.Where(x => !x.HoursUncertain && (s.Details == null || s.Details.Fresh(new Uri(x.Url), now)) &&
                     (x.DetailCheckedAt is not { } page || Fresh(page, now)) && !(x.AudienceUntil <= now))
                 .Select(x => (Host: host, Item: x.VerifiedAt != null && x.NeedsAvailabilityCheck(now)
                     ? x with { VerifiedAt = null } : x));
@@ -86,6 +84,14 @@ public static class Verification
                 .ThenBy(x => x.Item.Url, StringComparer.Ordinal).First();
             return new KnownEvent(Combine(latest.Item, group.Select(x => (x.Host, x.Item))), latest.At);
         }).ToArray();
+
+    /// <summary>How long a finished event keeps its page (L2-298).</summary>
+    public static readonly TimeSpan KeptFor = TimeSpan.FromDays(30);
+
+    /// <summary>Stored events that ended within <see cref="KeptFor"/> of now. Their pages say they have finished.</summary>
+    public static KnownEvent[] Ended(IEnumerable<FeedSnapshot> feeds, DateTimeOffset now) =>
+        feeds.SelectMany(s => s.Listings.Where(x => x.End <= now && x.End > now - KeptFor).Select(x => new KnownEvent(x, s.AsOf())))
+            .GroupBy(x => Key(x.Item)).Select(group => group.OrderByDescending(x => x.CheckedAt).First()).ToArray();
 
     private static Listing Combine(Listing best, IEnumerable<(string Host, Listing Item)> copies)
     {

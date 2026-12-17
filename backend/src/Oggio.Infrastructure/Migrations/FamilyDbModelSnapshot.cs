@@ -283,19 +283,20 @@ namespace Oggio.Infrastructure.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Key")
-                        .HasMaxLength(40)
+                        .HasMaxLength(32)
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("History")
+                    b.Property<string>("ChangedBy")
                         .IsRequired()
+                        .HasMaxLength(64)
                         .HasColumnType("TEXT");
+
+                    b.Property<long>("ChangedTicks")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Value")
                         .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<Guid>("Version")
-                        .IsConcurrencyToken()
+                        .HasMaxLength(4000)
                         .HasColumnType("TEXT");
 
                     b.HasKey("EventId", "Key");
@@ -493,6 +494,26 @@ namespace Oggio.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("ImportRuns");
+                });
+
+            modelBuilder.Entity("Oggio.Infrastructure.KeptEventRow", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("EndedTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EndedTicks");
+
+                    b.ToTable("KeptEvents");
                 });
 
             modelBuilder.Entity("Oggio.Infrastructure.MailSlotRow", b =>

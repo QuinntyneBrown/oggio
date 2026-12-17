@@ -82,9 +82,9 @@ export class Events {
     this.filter.set(0);
   }
   protected choose(row: ReturnType<typeof eventRow>, action: number) {
-    if (action === 3) this.pending.set(row);
-    else
-      void this.router.navigate(['/events', row.event.id, ['images', 'score', 'details'][action]]);
+    const view = (['images', 'score', 'details'] as const)[action];
+    if (view) void this.router.navigate(['/events', row.event.id, view]);
+    else this.pending.set(row);
   }
   protected updated() {
     this.feedback().show(

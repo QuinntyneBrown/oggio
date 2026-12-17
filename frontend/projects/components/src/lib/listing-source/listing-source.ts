@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import type { Pick as OutingPick } from '@oggio/api';
 type Source = Pick<OutingPick, 'title' | 'url' | 'audience' | 'provider' | 'ages'> &
-  Partial<Pick<OutingPick, 'verifiedToday' | 'id'>>;
+  Partial<Pick<OutingPick, 'verifiedToday'>>;
 
 function sourceLink(url: string) {
   if (!/^https?:\/\//i.test(url)) return null;
@@ -35,7 +35,6 @@ export class ListingSource {
   readonly pick = input.required<Source>();
   readonly action = input('See the listing');
   readonly compact = input(false);
-  readonly linkedTitle = input(false);
   /** When an event nobody verified was last checked. Shown in place of the verified mark. */
   readonly checked = input('');
   readonly mode = input<'default' | 'pick' | 'licence'>('default');

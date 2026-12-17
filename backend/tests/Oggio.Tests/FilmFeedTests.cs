@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-277, L2-278, L2-280
+// Traces to: L2-277, L2-278, L2-280, L2-317
 // Description: Connect as staff, publish a real snapshot to Today, change filters and survive an outage.
 using System.Net;
 using System.Net.Http.Json;
@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Oggio.Api;
 using Oggio.Application;
+using Oggio.Application.Outings;
 using Oggio.Domain;
 using Oggio.Infrastructure;
 using Oggio.Infrastructure.Discovery;
@@ -90,12 +91,17 @@ public class FilmFeedTests
         Assert.Equal("Fox", film.Title);
         Assert.NotEmpty(await family.GetByteArrayAsync(film.Poster));
         Assert.Equal(4, tmdb.Lists);
+        async Task<Film[]> Coming() => (await family.GetFromJsonAsync<ComingFilms>("/api/films"))!.Films;
+        Assert.Equal(["Summer Heroes", "Far Planet"], (await Coming()).Select(f => f.Title));
+        Assert.Equal(HttpStatusCode.Unauthorized, (await host.CreateClient(new() { BaseAddress = new Uri("https://oggio.ca") })
+            .GetAsync("/api/films")).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync(Path, new FilmSettings("bad"))).StatusCode);
         (await admin.PutAsJsonAsync(Path, new FilmSettings("PG"))).EnsureSuccessStatusCode();
         Assert.Empty(await Today());
         (await admin.PutAsJsonAsync(Path, new FilmSettings(Window: "whole-run"))).EnsureSuccessStatusCode();
         (await admin.PutAsJsonAsync(Path, new FilmSettings(Enabled: false))).EnsureSuccessStatusCode();
         Assert.Empty(await Today());
+        Assert.Empty(await Coming());
         (await admin.PutAsJsonAsync(Path, new FilmSettings(Window: "whole-run"))).EnsureSuccessStatusCode();
         tmdb.Fail = true;
         Assert.Equal(HttpStatusCode.BadGateway, (await admin.PostAsync(Path + "/run", null)).StatusCode);
@@ -110,5 +116,14 @@ public class FilmFeedTests
         var requests = tmdb.Lists;
         Assert.True(await scheduled.Refresh(null, true, default));
         Assert.Equal(requests, tmdb.Lists);
+        // A snapshot from a version that looked one month ahead is refreshed without waiting a day.
+        await using var upgrade = host.Services.CreateAsyncScope();
+        var store = upgrade.ServiceProvider.GetRequiredService<FamilyDb>();
+        var row = await store.AdminDocuments.SingleAsync(d => d.Id == FeedStore.FilmKey);
+        row.Data = JsonSerializer.Serialize(JsonSerializer.Deserialize<FilmCatalogue>(row.Data)! with { Days = 0 });
+        await store.SaveChangesAsync();
+        host.Clock.Advance(TimeSpan.FromHours(1));
+        Assert.True(await upgrade.ServiceProvider.GetRequiredService<FilmFeed>().Refresh(null, true, default));
+        Assert.True(tmdb.Lists > requests);
     }
 }

@@ -37,9 +37,7 @@
     }
   </div>
   @if (share(); as address) {
-    <og-link variant="secondary" size="sm" [href]="address"
-      ><og-icon name="share" />Share<span class="sr-only"> {{ item.title }}</span></og-link
-    >
+    <og-share-link [href]="address" [title]="item.title" />
   }
   @if (item.id) {
     @if (saveState() === 'failed') {
@@ -55,6 +53,7 @@
       >{{ saveLabel() }}</og-button
     >
     <span class="sr-only" role="status">{{ saveState() === 'saved' ? 'Event saved' : '' }}</span>
+    <og-not-interested variant="label" [eventId]="item.id" [title]="item.title" />
   }
   @if (canRephrase()) {
     <p class="sr-only" role="status">{{ rephrasing() ? 'Rephrasing…' : '' }}</p>

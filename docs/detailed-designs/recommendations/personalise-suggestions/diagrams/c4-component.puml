@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Personalise suggestions
+Container_Boundary(api, "Oggio API") {
+  Component(ctl, "PersonalisationController", ".NET", "page, reasons, hide, undo, bring back")
+  Component(per, "Personalisation", ".NET", "choices, Allows, Boost, NotInterested")
+  Component(hh, "Household", ".NET", "answers, Personalisation, Undo")
+  Component(sch, "Schedule", ".NET", "candidates for a day")
+  Component(rk, "Ranking", ".NET", "Evaluate: the one filter")
+  Component(film, "FilmCatalogue", ".NET", "films only when wanted")
+}
+Rel(ctl, per, "Validate and apply")
+Rel(ctl, hh, "Save with Undo")
+Rel(sch, rk, "Evaluate candidates")
+Rel(rk, per, "Allows and Boost")
+Rel(film, per, "WantsFilms")
+@enduml

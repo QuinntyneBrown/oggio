@@ -1,0 +1,24 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Edit event details
+Container_Boundary(admin, "Oggio Admin app") {
+  Component(list, "Events page", "Angular component", "Menu: Images, Details, Score")
+  Component(page, "EventDetailsPage", "Angular component", "One optional field per known key")
+  Component(client, "AdminApi", "Angular service", "Reads and saves")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AdminEventDetailsController", "ASP.NET Core controller", "Read and replace")
+  Component(keys, "DetailKeys", "C#", "Shapes and limits of known keys")
+  Component(store, "EventDetailStore", "C#", "Rows and revision")
+  Component(cache, "EventDetailsCache", "C# singleton", "Read by the public event page")
+}
+ComponentDb(db, "Oggio database", "SQL")
+Rel(list, page, "Opens for one event")
+Rel(page, client, "Reads and saves")
+Rel(client, ctrl, "Requests", "HTTPS, admin host")
+Rel(ctrl, keys, "Validates every key")
+Rel(ctrl, store, "Replaces the set")
+Rel(store, db, "EventDetails, revision")
+Rel(cache, db, "Checks the revision every 30 s")
+@enduml

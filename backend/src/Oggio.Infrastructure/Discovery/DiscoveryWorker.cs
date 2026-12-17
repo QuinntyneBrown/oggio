@@ -54,7 +54,17 @@ public sealed class DiscoveryWorker(IServiceScopeFactory scopes, TimeProvider cl
         }
         else
         {
-            if (trigger == "Scheduled") await history.Cleanup(token);
+            if (trigger == "Scheduled")
+            {
+                await history.Cleanup(token);
+                // L2-304: details of events whose page has expired. A failure here never stops discovery.
+                try
+                {
+                    if (services.GetService<EventDetailStore>() is { } details && services.GetService<IListings>() is { } listings)
+                        await details.Erase(listings, token);
+                }
+                catch (Exception) when (!token.IsCancellationRequested) { }
+            }
             var queued = await history.Queue(new JobRun(Guid.NewGuid().ToString("N"), "Discovery", trigger,
                 includeManaged ? "All" : "Selected", entries.Select(e => e.Id).ToArray(), null, clock.GetUtcNow())
             {

@@ -15,7 +15,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { ACCOUNTS, FAMILY } from '@oggio/api';
-import { AccountAvatar, Alert, Button, Icon, PageHeading, Skeleton } from '@oggio/components';
+import { AccountAvatar, Alert, Button, Icon, PageHeading, RowLink, Skeleton } from '@oggio/components';
 import { googleArrival } from '../auth/google-trip';
 import { Devices } from './devices';
 import { MorningPick } from './morning-pick';
@@ -32,6 +32,7 @@ import { YourData } from './your-data';
     MorningPick,
     NgTemplateOutlet,
     PageHeading,
+    RowLink,
     Skeleton,
     YourData,
   ],
@@ -57,6 +58,7 @@ export class AccountPage {
   private paused = false;
   private request = 0;
 
+  protected readonly ready = computed(() => this.family.state()?.next === null);
   protected readonly account = this.accounts.account;
   /** The read failed with something other than a signed-out answer (L2-177). */
   protected readonly failed = signal(false);

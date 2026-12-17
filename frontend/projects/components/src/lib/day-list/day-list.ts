@@ -1,3 +1,4 @@
+import { NotInterestedButton } from '../not-interested/not-interested';
 import { Component, input, output } from '@angular/core';
 import { EventScore } from '../event-score/event-score';
 import { ConfidenceMeter } from '../confidence-meter/confidence-meter';
@@ -7,7 +8,7 @@ import type { DayPreview } from '../confidence-meter/confidence-meter';
   styleUrl: './day-list.scss',
   selector: 'og-day-list',
   host: { class: 'og-ui' },
-  imports: [EventScore, ConfidenceMeter, Icon],
+  imports: [NotInterestedButton, EventScore, ConfidenceMeter, Icon],
   templateUrl: './day-list.html',
 })
 export class DayList {

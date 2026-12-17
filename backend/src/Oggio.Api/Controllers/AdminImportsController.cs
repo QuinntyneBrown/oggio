@@ -7,9 +7,7 @@ using Oggio.Infrastructure;
 
 namespace Oggio.Api.Controllers;
 
-using System.Text.Json;
-
-// Checking never publishes. Only owners can apply details to existing live events.
+// L2-265 to L2-268: Sources, Import events. Editors may import drafts only. Nothing here writes an event.
 [ApiController, Authorize, AdminWrites, Route("api/admin/jobs/imports")]
 public sealed class AdminImportsController(AdminDirectory directory, FamilyDb db, TimeProvider clock) : ControllerBase
 {
@@ -108,44 +106,6 @@ public sealed class AdminImportsController(AdminDirectory directory, FamilyDb db
         }
         run.Status = "Checked";
         return await Save(run, token);
-    }
-
-    [HttpPost("{id:length(32)}/details")]
-    public async Task<IActionResult> Details(string id, [FromServices] AdminCatalogue catalogue, CancellationToken token)
-    {
-        if (await Find(id, token) is not { } run) return NotFound();
-        if (!Owner || run.Destination != "live") return Forbid();
-        if (run.Status != "Checked" || run.Rows == null || run.Length > ImportFile.ReadLimit) return Conflict();
-        using var bytes = new MemoryStream(run.Length);
-        await foreach (var part in db.ImportParts.AsNoTracking().Where(x => x.RunId == id).OrderBy(x => x.Start)
-            .Select(x => x.Bytes).AsAsyncEnumerable().WithCancellation(token))
-            bytes.Write(part);
-        if (bytes.Length != run.Length) return Conflict();
-        Dictionary<string, Dictionary<string, string>> updates;
-        try { updates = ImportFile.Details(bytes.ToArray()); }
-        catch (JsonException) { return BadRequest(); }
-        await catalogue.Load(token);
-        var published = (await catalogue.List(token)).Events.Where(x => x.Published).Select(x => x.Id).ToHashSet();
-        var ids = updates.Keys.Where(published.Contains).ToArray();
-        var known = (await db.EventDetails.Where(row => ids.Contains(row.EventId)).ToListAsync(token)).ToLookup(x => x.EventId);
-        var added = 0;
-        foreach (var eventId in ids)
-        {
-            var existing = known[eventId].ToArray();
-            var version = Guid.NewGuid();
-            var missing = updates[eventId].Where(x => existing.All(row => row.Key != x.Key)).ToArray();
-            if (missing.Length == 0) continue;
-            foreach (var row in existing) row.Version = version;
-            foreach (var (key, value) in missing)
-            {
-                db.EventDetails.Add(new() { EventId = eventId, Key = key, Value = JsonSerializer.Serialize(value),
-                    Version = version, History = JsonSerializer.Serialize(new { directory.Me.Id, At = clock.GetUtcNow(), Import = id }) + "\n" });
-                added++;
-            }
-        }
-        try { await db.SaveChangesAsync(token); }
-        catch (DbUpdateException) { return Conflict(); }
-        return Ok(new { added });
     }
 
     [HttpPost("{id:length(32)}/cancel")]

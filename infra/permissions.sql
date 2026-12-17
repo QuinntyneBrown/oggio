@@ -34,12 +34,18 @@ BEGIN
   GRANT SELECT ON dbo.EventScores TO [oggio-api]
   GRANT SELECT, INSERT, UPDATE ON dbo.EventScores TO [oggio-job]
 END
+IF OBJECT_ID('dbo.KeptEvents') IS NOT NULL
+BEGIN
+  -- Only a refresh keeps or erases a finished event. Event pages read them (L2-298).
+  GRANT SELECT ON dbo.KeptEvents TO [oggio-api]
+  GRANT SELECT, INSERT, DELETE ON dbo.KeptEvents TO [oggio-job]
+END
 IF OBJECT_ID('dbo.EventDetails') IS NOT NULL
 BEGIN
-  GRANT SELECT, INSERT, UPDATE ON dbo.EventDetails TO [oggio-api]
-  GRANT SELECT, INSERT, UPDATE ON dbo.EventDetails TO [oggio-job]
+  -- Staff add optional details in Oggio Admin. Event pages read them (L2-304).
+  GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.EventDetails TO [oggio-api]
+  GRANT SELECT, DELETE ON dbo.EventDetails TO [oggio-job]
 END
-
 IF OBJECT_ID('dbo.AdminDocuments') IS NOT NULL
 BEGIN
   GRANT SELECT, INSERT, UPDATE ON dbo.AdminDocuments TO [oggio-api]

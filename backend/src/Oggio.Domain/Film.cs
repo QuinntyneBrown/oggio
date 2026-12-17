@@ -4,7 +4,7 @@ namespace Oggio.Domain;
 
 // Date-only releases never become timed Listings, even internally.
 public sealed record Film(int Id, string Title, string Certificate, int Runtime, DateOnly Release,
-    string Poster, string Genres, string Overview, string? RatingSource = null)
+    string Poster, string Genres, string Overview, string? RatingSource = null, bool Expected = false)
 {
     public static int Rank(string? certificate) => certificate switch
     {
@@ -33,23 +33,46 @@ public sealed record FilmSettings(string Ceiling = "14A", string Window = "relea
     public Film[] Match(IEnumerable<Film> releases, Household family, DateOnly day)
     {
         if (!Enabled || !Valid || !FilmCatalogue.Interested(family)) return [];
-        var youngest = family.Answers.Where(a => a.Key.StartsWith("child", StringComparison.Ordinal)
-            && a.Key.EndsWith("-age", StringComparison.Ordinal))
-            .Select(a => int.Parse(a.Value[0], CultureInfo.InvariantCulture)).DefaultIfEmpty(18).Min();
-        var ceiling = Math.Min(Film.Rank(Ceiling), youngest >= 18 ? 3 : youngest >= 14 ? 2 : 1);
+        var ceiling = CeilingFor(family, out _);
         return [.. releases.Where(f => Film.Rank(f.Certificate) is var rank && rank >= 0 && rank <= ceiling
             && f.On(day, Window)).OrderByDescending(f => f.Release)];
     }
+
+    /// <summary>L2-317: films that open after today. Most have no Canadian rating until shortly before they open.</summary>
+    public Film[] Ahead(IEnumerable<Film> releases, Household family, DateOnly day)
+    {
+        if (!Enabled || !Valid) return [];
+        var ceiling = CeilingFor(family, out var youngest);
+        return [.. releases.Where(f => f.Release > day && !family.Personal.HidesFilm(f.Id)
+            && (f.Certificate == "" ? youngest >= 14 || !f.Genres.Contains("Horror", StringComparison.OrdinalIgnoreCase)
+                : Film.Rank(f.Certificate) is var rank && rank >= 0 && rank <= ceiling))
+            .OrderBy(f => f.Release).ThenBy(f => f.Title, StringComparer.Ordinal)];
+    }
+
+    private int CeilingFor(Household family, out int youngest)
+    {
+        youngest = family.Answers.Where(a => a.Key.StartsWith("child", StringComparison.Ordinal)
+            && a.Key.EndsWith("-age", StringComparison.Ordinal))
+            .Select(a => int.Parse(a.Value[0], CultureInfo.InvariantCulture)).DefaultIfEmpty(18).Min();
+        return Math.Min(Film.Rank(Ceiling), youngest >= 18 ? 3 : youngest >= 14 ? 2 : 1);
+    }
 }
 
-public sealed record FilmCatalogue(DateTimeOffset CheckedAt, FilmSettings Settings, Film[] Releases)
+/// <param name="Days">How far ahead this snapshot looked. Older snapshots have no value.</param>
+public sealed record FilmCatalogue(DateTimeOffset CheckedAt, FilmSettings Settings, Film[] Releases, int Days = 0)
 {
-    public static bool Interested(Household family) => family.Answers.Any(a =>
-        a.Key.EndsWith("-interests", StringComparison.Ordinal) && a.Value.Contains("Films"));
+    /// <summary>How many days ahead Oggio looks for films.</summary>
+    public const int Horizon = 365;
 
-    public Film[] For(Household family, DateOnly day, DateTimeOffset now)
-    {
-        if (now < CheckedAt || now - CheckedAt >= TimeSpan.FromHours(48)) return [];
-        return Settings.Match(Releases, family, day);
-    }
+    // L2-306: choosing Films on Personalisation counts as interest, and turning it off removes films.
+    public static bool Interested(Household family) => family.Personal.WantsFilms && (family.Personal.AsksForFilms ||
+        family.Answers.Any(a => a.Key.EndsWith("-interests", StringComparison.Ordinal) && a.Value.Contains("Films")));
+
+    private bool Fresh(DateTimeOffset now) => now >= CheckedAt && now - CheckedAt < TimeSpan.FromHours(48);
+
+    public Film[] For(Household family, DateOnly day, DateTimeOffset now) =>
+        Fresh(now) ? Settings.Match(Releases, family, day) : [];
+
+    public Film[] Ahead(Household family, DateOnly day, DateTimeOffset now) =>
+        Fresh(now) ? Settings.Ahead(Releases, family, day) : [];
 }

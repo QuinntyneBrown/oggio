@@ -1,0 +1,33 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Open an event page
+Container_Boundary(web, "Family web app") {
+  Component(link, "EventLink", "TypeScript", "Builds /e/{slug} for every card")
+  Component(page, "EventPage", "Angular component", "Facts, sections, states")
+  Component(sheet, "ShareSheet", "Angular component", "Copy, WhatsApp, email, device menu")
+  Component(client, "EventPagesClient", "Angular service", "Public facts and fit")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(doc, "EventDocument", "Endpoint", "index.html with the event's tags; sitemap")
+  Component(ctrl, "EventsController", "ASP.NET Core controller", "Facts, calendar file, fit")
+  Component(pages, "EventPages", "C# singleton", "Short ID to event, other dates, related")
+  Component(details, "EventDetailsCache", "C# singleton", "Every detail, in memory")
+  Component(kept, "KeptEvents", "C# singleton", "Events that ended or left, 30 days")
+  Component(fit, "GetEventFit", "MediatR handler", "Reason and travel for one household")
+}
+ComponentDb(db, "Oggio database", "SQL")
+Rel(link, page, "Opens")
+Rel(page, sheet, "Opens")
+Rel(page, client, "Reads")
+Rel(client, ctrl, "Requests", "HTTPS")
+Rel(doc, pages, "Looks up")
+Rel(ctrl, pages, "Looks up")
+Rel(ctrl, fit, "Household cookie only")
+Rel(pages, details, "Joins")
+Rel(pages, kept, "Falls back to")
+Rel(pages, db, "Events, scores, photos")
+Rel(details, db, "EventDetails")
+Rel(kept, db, "KeptEvents")
+Rel(fit, pages, "Finds the event")
+@enduml

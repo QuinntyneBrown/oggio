@@ -25,6 +25,8 @@ import { uniqueId } from '../unique-id';
 export class EventCarousel {
   readonly carousel = input.required<TodayCarousel>();
   readonly today = input.required<string>();
+  /** Where each event's Share button goes. */
+  readonly share = input<(id: string) => string | null>(() => null);
   /** Its own page is being opened. */
   readonly opened = output<void>();
   protected readonly id = uniqueId();

@@ -30,6 +30,8 @@ builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<CreationLimiter>();
 builder.Services.AddSingleton<WriteLimiter>();
 builder.Services.AddSingleton<ReadLimiter>();
+builder.Services.AddSingleton<EventPageLimiter>();
+builder.Services.AddSingleton<EventDocument>();
 builder.Services.AddSingleton<DeliveryLimits>();
 builder.Services.AddResponseCompression(options =>
 {
@@ -101,8 +103,7 @@ app.Use(async (context, next) =>
         context.Request.Path.StartsWithSegments("/api/unsubscribe");
     // L2-198: a device is named from its user agent, which is never recorded itself.
     System.Diagnostics.Activity.Current?.SetTag("user_agent.original", null);
-    if (account || unsubscribe || context.Request.Path.StartsWithSegments("/auth/google/callback") ||
-        context.Request.Path.StartsWithSegments("/e") || context.Request.Path.StartsWithSegments("/api/event-pages"))
+    if (account || unsubscribe || context.Request.Path.StartsWithSegments("/auth/google/callback"))
         System.Diagnostics.Activity.Current?.SetTag("url.query", null);
     context.Response.OnStarting(() =>
     {
@@ -145,6 +146,7 @@ app.UseBodyLimit();
 app.UseAccountSession();
 WriteLimiter.Use(app);
 ReadLimiter.Use(app);
+EventPageLimiter.Use(app);
 DeliveryLimits.Use(app);
 app.UseAdminHost();
 app.UseRouting();

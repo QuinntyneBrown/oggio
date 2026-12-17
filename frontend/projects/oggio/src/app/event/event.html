@@ -1,214 +1,236 @@
-<og-header>
-  @if (member()) {
-    <a href="/today">← Today</a>
-  } @else {
-    <a href="/sign-in">Sign in</a><a class="primary" href="/sign-up">Get your picks</a>
-  }
-</og-header>
-<main>
-  @if (page(); as p) {
-    @let d = p.details;
-    @if (sharer()) {
-      <p class="banner">{{ sharer() }} shared this with you</p>
-    }
-    @if (p.status) {
-      <strong class="banner">{{ banners[p.status] }}</strong>
-    }
-    <div class="grid">
-      @if (p.photos.length) {
-        <og-event-gallery [photos]="p.photos" />
-      }
-      <div class="overview">
-        @if (p.category || p.area) {
-          <p class="eyebrow">
-            {{ p.category }}
-            @if (p.category && p.area) {
-              ·
-            }
-            {{ p.area }}
-          </p>
-        }
-        <h1>{{ p.title }}</h1>
-        @if (d['summary']) {
-          <p class="lead">{{ d['summary'] }}</p>
-        }
-
-        <dl>
-          <dt>When</dt>
-          <dd>{{ p.when }}</dd>
-          <dt>Where</dt>
-          <dd>{{ p.venue }}</dd>
-          @if (d['ages'] || p.ages) {
-            <dt>Ages</dt>
-            <dd>{{ d['ages'] || p.ages }}</dd>
-          }
-          @if (p.price != null || d['priceNote']) {
-            <dt>Price</dt>
-            <dd>
-              @if (p.price != null) {
-                {{ p.price === 0 ? 'Free' : (p.price | currency: 'CAD' : 'symbol-narrow') }}
-              }
-              {{ d['priceNote'] }}
-            </dd>
-          }
-          @if (p.score != null) {
-            <dt>Oggio score</dt>
-            <dd>{{ p.score }} / 100</dd>
-          }
-        </dl>
-        @if (p.checkedAt) {
-          <small>Last confirmed {{ p.checkedAt | date: 'mediumDate' }}</small>
-        }
-        <div class="tools">
-          <div class="actions">
-            @if (p.url) {
-              <a class="primary" [href]="p.url" target="_blank" rel="noopener noreferrer"
-                >{{
-                  p.price === 0 || p.status || (p.price == null && !d['priceNote'])
-                    ? 'See it'
-                    : 'Book'
-                }}
-                on the organiser's site</a
-              >
-            }
-            <button (click)="notice.set(''); sheet.showModal()">
-              <og-icon name="share" />Share
-            </button>
-          </div>
-          @if (p.start && !p.status) {
-            <button (click)="calendar(p)"><og-icon name="calendar" />Add to calendar</button>
-          }
-          @if (p.kind === 'event') {
-            <a
-              [href]="
-                'https://www.google.com/maps/dir/?api=1&destination=' +
-                encode(p.venue + ' ' + (p.area || ''))
-              "
-              ><og-icon name="map-pin" />Directions</a
-            >
-          }
-        </div>
-      </div>
-    </div>
-    <article class="grid">
-      <div>
-        @for (key of ['about', 'goodToKnow']; track key) {
-          @if (d[key]) {
-            <section>
-              <h2>{{ key === 'about' ? 'About' : 'Good to know' }}</h2>
-              <p>{{ d[key] }}</p>
-            </section>
-          }
-        }
-        @if (member()?.minutes != null || d['car'] || d['bus'] || d['bike']) {
-          <section>
-            <h2>Getting there</h2>
-            @if (member()?.minutes != null) {
-              <p>{{ member()?.minutes }} min {{ member()?.mode }} from home</p>
-            }
-            @for (t of transport; track t[0]) {
-              @if (d[t[0]]) {
-                <p>
-                  <b>{{ t[1] }}</b> · {{ d[t[0]] }}
-                </p>
-              }
-            }
-          </section>
-        }
-        @if (p.dates.length) {
-          <section>
-            <h2>Other dates</h2>
-            @for (x of p.dates; track x.slug) {
-              <a [href]="'/e/' + x.slug">{{ x.when }}</a>
-            }
-          </section>
-        }
-      </div>
-      <div>
-        @if (member(); as m) {
-          @if (m.interests?.length || m.minutes != null || d['ages'] || p.ages || p.category) {
-            <section class="fit">
-              <h2>Why it fits your family</h2>
-              @if (m.interests?.length) {
-                <p>Matches your interests in {{ m.interests?.join(', ') }}.</p>
-              }
-              @if (m.minutes != null) {
-                <p>A {{ m.minutes }} minute {{ m.mode }} from home.</p>
-              } @else {
-                @if (d['ages'] || p.ages || p.category) {
-                  <p>{{ d['ages'] || p.ages || p.category }}</p>
-                }
-              }
-            </section>
-          }
-        } @else {
-          <section class="invite">
-            <h2>Find your family’s next outing</h2>
-            <p>Get one or two local picks that fit your interests and schedule.</p>
-            <a href="/sign-up" class="primary">Get your picks</a>
-          </section>
-        }
-        @if (p.score != null) {
-          <section>
-            <h2>The Oggio score</h2>
-            <og-event-score [score]="{ number: p.score }" [eventId]="p.id" [word]="true" />
-          </section>
-        }
-        @if (d['organiser']) {
-          <section>
-            <h2>Organiser</h2>
-            {{ d['organiser'] }}
-          </section>
-        }
-      </div>
-    </article>
-    @if (p.nearby.length) {
-      <section>
-        <h2>More like this nearby</h2>
-        <div class="cards">
-          @for (x of p.nearby; track x.slug) {
-            <a [href]="'/e/' + x.slug"
-              ><strong>{{ x.title }}</strong
-              >{{ x.when }}<br />{{ x.venue }}</a
-            >
-          }
-        </div>
-      </section>
-    }
-    <dialog #sheet aria-labelledby="share-title">
-      <button class="close" (click)="sheet.close()" aria-label="Close">×</button>
-      <h2 id="share-title">Share this event</h2>
-      <div class="preview">
-        @if (p.photos.length) {
-          <img [src]="p.photos[0].src" alt="" />
-        }
-        <strong>{{ p.title }}</strong>
-        <p>{{ d['summary'] || p.when }}</p>
-        oggio.ca
-      </div>
-      <div class="copy">
-        <input #url readonly aria-label="Event link" [value]="address(p)" /><button
-          (click)="copy(p, url)"
+@let item = event();
+@let shell = member();
+@if (!shell) {
+  <og-skip-link target="event" />
+  <header class="top">
+    <div class="top__inner">
+      <a class="top__home" ogDestination="/">
+        <og-brand-mark [wordmark]="true" size="lg" label="Oggio, Welcome" />
+      </a>
+      <span class="top__end">
+        <span class="top__signin"
+          ><og-link href="/sign-in" variant="ghost" size="sm">Sign in</og-link></span
         >
-          Copy
-        </button>
-      </div>
-      <p role="status" class="notice">{{ notice() }}</p>
-      <a [href]="'https://wa.me/?text=' + encode(p.title + ' ' + address(p))">WhatsApp</a>
-      <a
-        [href]="
-          member()?.available
-            ? '/share/' + p.kind + '/' + p.id
-            : 'mailto:?subject=' + encode(p.title) + '&body=' + encode(address(p))
-        "
-        >Email</a
-      >
-      <button (click)="more(p, url)">More</button>
-    </dialog>
-  } @else {
-    <div role="status">
-      <h1>{{ state() }}</h1>
+        <og-link href="/" variant="primary" size="sm">Get your picks</og-link>
+      </span>
     </div>
-    <a href="/explore">Browse events</a>
+  </header>
+}
+<main id="event" tabindex="-1" [class.visitor]="!shell" [class.shell]="shell">
+  <div
+    class="event-page"
+    [class.event-page--bar]="!wide() && !!item && hasAction()"
+    [attr.aria-busy]="source.isLoading() && !item ? 'true' : null"
+  >
+    @if (missing()) {
+      <div class="event-missing">
+        <og-brand-mark [muted]="true" size="lg" aria-hidden="true" />
+        <h1 #heading class="event-missing__title" tabindex="-1">We can’t find that event</h1>
+        <p>
+          The link may be mistyped, or the organiser took the event down. Events stay here for a
+          month after they finish.
+        </p>
+        @if (shell) {
+          <og-link href="/today" variant="primary">Back to today</og-link>
+        } @else {
+          <og-link href="/explore" variant="primary">See what’s on near you</og-link>
+        }
+      </div>
+    } @else if (failed()) {
+      <div class="event-error" role="alert">
+        <span class="event-error__icon"><og-icon name="alert-triangle" /></span>
+        <h1 #heading class="event-error__title" tabindex="-1">We couldn’t open this event.</h1>
+        <og-button (activated)="source.reload()"><og-icon name="refresh" />Try again</og-button>
+      </div>
+    } @else if (item) {
+      @if (shell) {
+        <a class="back-link" href="/today" (click)="back($event)"
+          ><og-icon name="arrow-left" />Back</a
+        >
+      }
+      @if (state(); as status) {
+        <og-status-banner [tone]="status.tone" [heading]="status.heading">{{
+          status.next
+        }}</og-status-banner>
+      }
+      <div class="event-hero" [class.event-hero--no-photo]="!item.photos?.length">
+        @if (item.photos?.length) {
+          <div class="event-hero__photos">
+            <og-photo-gallery [photos]="item.photos!" [muted]="muted()" />
+          </div>
+        }
+        <div class="event-hero__facts">
+          @if (kicker()) {
+            <p class="event-kicker">{{ kicker() }}</p>
+          }
+          <h1
+            #heading
+            class="event-title"
+            [class.event-title--off]="item.status === 'cancelled'"
+            tabindex="-1"
+          >
+            {{ item.title }}
+          </h1>
+          @if (item.details?.summary; as summary) {
+            <p class="event-summary">{{ summary }}</p>
+          }
+          <og-fact-list [facts]="facts()" />
+          @if (item.score; as score) {
+            <p class="event-trust">
+              <span class="event-trust__score"
+                ><og-score-badge [score]="score.number" /><span class="event-trust__word">{{
+                  verdict().word
+                }}</span></span
+              >
+              @if (checked()) {
+                <span class="verified"><og-icon name="badge-check" />{{ checked() }}</span>
+              }
+            </p>
+          }
+          @if (own(); as mine) {
+            <div class="event-own">
+              @if (mine.hidden) {
+                <p>Hidden from your suggestions.</p>
+                <og-button
+                  variant="secondary"
+                  [loading]="restoring()"
+                  (activated)="bringBack(mine.event.id)"
+                  >Bring back</og-button
+                >
+                @if (restoreFailed()) {
+                  <p role="alert">Couldn’t bring this back. Try again.</p>
+                }
+              } @else {
+                <og-not-interested
+                  variant="label"
+                  [eventId]="mine.event.id"
+                  [title]="mine.event.title"
+                />
+              }
+            </div>
+          }
+          <div class="event-actions">
+            @if (wide() && hasAction()) {
+              <div class="event-actions__main"><ng-container [ngTemplateOutlet]="main" /></div>
+            }
+            <div class="event-actions__row" [class.event-actions__row--three]="wide()">
+              @if (wide() || !hasAction()) {
+                <span class="event-actions__share"
+                  ><og-button variant="secondary" [block]="true" (activated)="sharing.set(true)"
+                    ><og-icon name="share" />Share</og-button
+                  ></span
+                >
+              }
+              @if (item.status === 'past') {
+                <og-button variant="secondary" [block]="true" [disabled]="true"
+                  ><og-icon name="calendar-plus" />{{
+                    wide() ? 'Calendar' : 'Add to calendar'
+                  }}</og-button
+                >
+              } @else {
+                <og-link
+                  variant="secondary"
+                  [block]="true"
+                  [reload]="true"
+                  [download]="true"
+                  [href]="calendar()"
+                  ><og-icon name="calendar-plus" />{{
+                    wide() ? 'Calendar' : 'Add to calendar'
+                  }}</og-link
+                >
+              }
+              @if (maps()) {
+                <og-link
+                  variant="secondary"
+                  [block]="true"
+                  [external]="true"
+                  [arrow]="false"
+                  [href]="maps()"
+                  ><og-icon name="map-pin" />Directions</og-link
+                >
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+      @let about = item.details?.about ?? [];
+      @let good = item.details?.goodToKnow ?? [];
+      @let sections = !!(about.length || good.length || ways().length || dates().length);
+      @let panels = !shell || !!fit() || !!item.score || !!organiser();
+      @if (sections || panels) {
+        <div class="event-detail" [class.event-detail--solo]="!sections">
+          @if (sections) {
+            <og-event-sections
+              class="event-detail__main"
+              [about]="about"
+              [good]="good"
+              [ways]="ways()"
+              [dates]="dates()"
+              [maps]="maps()"
+            />
+          }
+          @if (panels) {
+            <og-event-panels
+              class="event-detail__side"
+              [solo]="!sections"
+              [visitor]="!shell"
+              [fit]="fit()"
+              [score]="item.score"
+              [organiser]="item.details?.organiser ?? ''"
+              [listing]="item.url ?? ''"
+              [host]="host()"
+            />
+          }
+        </div>
+      }
+      <og-event-more
+        [related]="related()"
+        [slug]="item.slug"
+        [organiser]="organiser()"
+        [listing]="!!item.url"
+      />
+    } @else {
+      <div class="event-hero" aria-hidden="true">
+        <div class="event-hero__photos"><og-skeleton shape="art" /></div>
+        <div class="event-hero__facts">
+          <og-skeleton width="40%" />
+          <og-skeleton shape="title" width="85%" />
+          <og-skeleton /><og-skeleton width="70%" /> <og-skeleton shape="row" /><og-skeleton
+            shape="row"
+          /><og-skeleton shape="row" />
+        </div>
+      </div>
+      <h1 #heading class="visually-hidden" tabindex="-1">Event</h1>
+      <p class="event-opening" role="status"><og-icon name="loader" />Opening…</p>
+    }
+  </div>
+  @if (item && !wide() && hasAction()) {
+    <og-action-bar [aboveTabs]="shell" (share)="sharing.set(true)">
+      <ng-container [ngTemplateOutlet]="main" />
+    </og-action-bar>
+  }
+  <ng-template #main>
+    @if (state(); as status) {
+      <span class="event-off">{{ status.off }}</span>
+    } @else if (item?.url; as listing) {
+      <og-link variant="accent" [block]="true" [external]="true" [href]="listing">{{
+        actionLabel()
+      }}</og-link>
+    }
+  </ng-template>
+  @if (item) {
+    @if (sender.hasValue() && sender.value()?.name) {
+      <p>{{ sender.value()?.name }} shared this with you</p>
+    }
+    <og-share-sheet
+      [(open)]="sharing"
+      [url]="address()"
+      [title]="item.title"
+      [line]="shareLine()"
+      [text]="shareText()"
+      [photo]="item.photos?.[0]?.src ?? null"
+      (copied)="copied.set(true)"
+    />
+    <og-toast [(open)]="copied" tone="success">Link copied</og-toast>
   }
 </main>

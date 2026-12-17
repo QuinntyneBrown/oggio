@@ -64,19 +64,18 @@ public sealed class FeedStore(FamilyDb db, PublicEventIndex index) : IFeedStore,
     }
     public async Task Put(FeedSnapshot snapshot, CancellationToken token)
     {
+        var data = JsonSerializer.Serialize(snapshot);
         var id = Id(snapshot.Source);
         var row = Row(id, token);
         // An import changed this source while it was being fetched. The next pass reads it again.
         if (observed.TryGetValue(id, out var seen) && row?.Revision != seen)
             throw new DbUpdateConcurrencyException("The source changed during the refresh.");
-        if (row != null && Decode(row) is { } previous)
-            snapshot = PreservePages(previous, snapshot);
-        var data = JsonSerializer.Serialize(snapshot);
         if (row == null)
         {
             row = new FeedRow { Id = id, Data = data };
             db.Add(row);
         }
+        else await Keep(row, snapshot, token);
         row.Data = data;
         row.Revision = Guid.NewGuid();
         row.CheckedAt = snapshot.CheckedAt;
@@ -90,33 +89,37 @@ public sealed class FeedStore(FamilyDb db, PublicEventIndex index) : IFeedStore,
         await db.SaveChangesAsync(token);
         observed[id] = row.Revision;
     }
-
-    private static FeedSnapshot PreservePages(FeedSnapshot previous, FeedSnapshot next)
+    // L2-298: an event this refresh no longer lists keeps its last facts for 30 days, so that its page can say it
+    // has finished. The same pass erases the ones whose time is up.
+    private async Task Keep(FeedRow row, FeedSnapshot snapshot, CancellationToken token)
     {
-        // Shared calendars often reuse a URL. Only a one-to-one page at the same venue
-        // can identify an edited session, and a new run must never inherit a finished ID.
-        static (string, string) Page(Listing item) => (item.Url, item.Venue);
-        var before = previous.Listings.ToLookup(Page);
-        var after = next.Listings.ToLookup(Page);
-        var exact = previous.Listings.ToLookup(Verification.Key);
-        var current = next.Listings.Select(item =>
-        {
-            var prior = exact[Verification.Key(item)].FirstOrDefault();
-            if (prior != null) return prior.OriginalOccurrence == null ? item : item with { OriginalOccurrence = prior.OriginalOccurrence };
-            var key = Page(item);
-            if (item.Url.Length == 0 || item.Url == Verification.AdminSource || before[key].Count() != 1 || after[key].Count() != 1)
-                return item;
-            var old = before[key].First();
-            if (old.End <= next.CheckedAt || item.End <= next.CheckedAt) return item;
-            return item with { OriginalOccurrence = old.OriginalOccurrence ?? new(old.Title, old.Start, old.Venue) };
-        }).ToArray();
-        var live = current.Select(Verification.Key).ToHashSet();
-        var retired = previous.Listings.Where(x => x.End <= next.CheckedAt)
-            .Select(x => new KnownEvent(x, previous.AsOf())).Concat(previous.Retired ?? [])
-            .Where(x => next.CheckedAt < x.Item.End.AddMonths(1) && !live.Contains(Verification.Key(x.Item)))
-            .DistinctBy(x => Verification.Key(x.Item)).ToArray();
-        return next with { Listings = current, Retired = retired.Length == 0 ? null : retired };
+        var now = snapshot.CheckedAt;
+        var expired = (now - Verification.KeptFor).UtcTicks;
+        await db.KeptEvents.Where(kept => kept.EndedTicks <= expired).ExecuteDeleteAsync(token);
+        if (row.Data == "null" || Decode(row) is not { } former) return;
+        var listed = snapshot.Listings.Select(Verification.Key).ToHashSet();
+        var gone = former.Listings.Where(item => !listed.Contains(Verification.Key(item)) && item.End > now - Verification.KeptFor)
+            .DistinctBy(Verification.EventId).ToDictionary(Verification.EventId);
+        if (gone.Count == 0) return;
+        var known = await db.KeptEvents.Where(kept => gone.Keys.Contains(kept.Id)).Select(kept => kept.Id).ToListAsync(token);
+        foreach (var (eventId, item) in gone.ExceptBy(known, pair => pair.Key))
+            db.KeptEvents.Add(new()
+            {
+                Id = eventId, Data = JsonSerializer.Serialize(new KnownEvent(item, former.AsOf())),
+                EndedTicks = (item.End < now ? item.End : now).UtcTicks
+            });
     }
+
+    public async Task<(KnownEvent Event, DateTimeOffset EndedAt)?> Kept(string shortId, CancellationToken token)
+    {
+        // The short ID is a prefix of the key, so this is a seek.
+        var next = shortId[..^1] + (char)(shortId[^1] + 1);
+        var row = await db.KeptEvents.AsNoTracking().Where(kept => kept.Id.CompareTo(shortId) >= 0 && kept.Id.CompareTo(next) < 0)
+            .OrderBy(kept => kept.Id).FirstOrDefaultAsync(token);
+        return row == null || JsonSerializer.Deserialize<KnownEvent>(row.Data, ReadOptions) is not { } kept ? null
+            : (kept, new DateTimeOffset(row.EndedTicks, TimeSpan.Zero));
+    }
+
     // A complete publisher response replaces what was imported. A partial one covers only the
     // occurrences it observed at least as recently as they were imported.
     private static void Retire(FeedRow row, FeedSnapshot snapshot)
@@ -129,8 +132,7 @@ public sealed class FeedStore(FamilyDb db, PublicEventIndex index) : IFeedStore,
         }
         if (EffectiveFeed.Imported(row) is not { } blocks) return;
         var covered = snapshot.Listings.DistinctBy(Verification.Key).ToDictionary(Verification.Key, item =>
-            Uri.TryCreate(item.Url, UriKind.Absolute, out var url) &&
-            snapshot.Details!.Attempts.TryGetValue(snapshot.Details.Key(url), out var at) ? at : snapshot.CheckedAt);
+            snapshot.Details!.Attempts.TryGetValue(snapshot.Details.Key(new Uri(item.Url)), out var at) ? at : snapshot.CheckedAt);
         var kept = blocks.Select(block => block with
         {
             Listings = block.Listings.Where(item =>

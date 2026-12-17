@@ -38,6 +38,13 @@ public static class DataServices
         services.AddSingleton(s => new PublicEventIndex(s.GetRequiredService<TimeProvider>(),
             s.GetRequiredService<Registry>(), refreshingLocally));
         services.AddSingleton<Oggio.Application.Areas.AreaEvents>();
+        services.AddSingleton<Oggio.Application.Events.EventPages>();
+        services.AddSingleton<Oggio.Application.Events.EventDetailsCache>();
+        services.AddSingleton<Oggio.Domain.IRecommendationEngine, Oggio.Domain.SimilarEventsEngine>();
+        services.AddSingleton<Oggio.Application.Recommendations.SimilarEvents>();
+        Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddSingleton<Oggio.Application.Events.IEventPhotos, Oggio.Application.Events.NoEventPhotos>(services);
+        services.AddScoped<EventDetailStore>();
+        services.AddScoped<Oggio.Application.Events.IEventDetailStore>(s => s.GetRequiredService<EventDetailStore>());
         services.AddScoped<IFeedStore, FeedStore>();
         services.AddScoped<SourceMonitor>();
         services.AddScoped<JobHistory>();

@@ -4,7 +4,7 @@ namespace Oggio.Application.Outings;
 
 // Reviewed Canadian openings, independent of TMDB. See docs/sources.md for the
 // release evidence. Negative provincial IDs cannot collide with TMDB links.
-internal static class ReviewedFilms
+public static class ReviewedFilms
 {
     private const string Alberta = "https://www.alberta.ca/search-movie-ratings.aspx?fid=";
     private static readonly FilmSettings Settings = new(Window: "whole-run");
@@ -19,4 +19,5 @@ internal static class ReviewedFilms
     ];
 
     public static Film[] For(Household family, DateOnly day) => Settings.Match(Openings, family, day);
+    public static Film[] Ahead(Household family, DateOnly day) => Settings.Ahead(Openings, family, day);
 }

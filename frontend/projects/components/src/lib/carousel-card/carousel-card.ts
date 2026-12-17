@@ -1,13 +1,21 @@
-import { Component, computed, input, linkedSignal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import type { CarouselEvent } from '@oggio/api';
+import { eventLink } from '../event-link';
+import { Destination } from '../destination';
+import { ShareLink } from '../share-link/share-link';
 import { Landscape } from '../landscape/landscape';
+import { NOT_INTERESTED, NotInterestedButton } from '../not-interested/not-interested';
 import { ScoreMark } from '../score/score-mark';
 import { scoreVerdict } from '../score/verdict';
 
-/** One event of a carousel. The listing is a separate action. */
+/**
+ * One event of a carousel. The whole card is one link to the event's page. The organiser's listing,
+ * Share and "Not interested" each have their own control beside the card, never inside it (L2-300, L2-311).
+ */
 @Component({
   selector: 'og-carousel-card',
-  imports: [Landscape, ScoreMark],
+  imports: [Destination, Landscape, NotInterestedButton, ScoreMark, ShareLink],
+  host: { '[class.hideable]': 'hideable' },
   styleUrl: './carousel-card.scss',
   templateUrl: './carousel-card.html',
 })
@@ -15,9 +23,16 @@ export class CarouselCard {
   readonly event = input.required<CarouselEvent>();
   /** The household's date, so an event on another day leads with its weekday. */
   readonly today = input.required<string>();
+  protected readonly hideable = !!inject(NOT_INTERESTED, { optional: true });
+  /** The event's Share page, when it can be shared. */
+  readonly share = input<string | null>(null);
   protected readonly url = computed(() =>
     /^https?:\/\//i.test(this.event().url) ? this.event().url : null,
   );
+  protected readonly page = computed(() => {
+    const { title, venue, id } = this.event();
+    return eventLink(title, venue, id) ?? '';
+  });
   protected readonly image = linkedSignal(() => {
     const path = this.event().imagePath;
     return path?.startsWith('/images/') ? path : null;

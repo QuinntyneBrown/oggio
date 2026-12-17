@@ -103,7 +103,6 @@
             [steps]="['Name', 'Interests']"
           />
           <h2>Content</h2>
-          <og-event-gallery [photos]="[{ src: '/og-image.png', alt: 'Oggio family outings' }]" />
           <og-card><og-accordion heading="Details">More information</og-accordion></og-card>
           <aside ogPanel aria-label="About picks">Picks firm up as the day gets closer.</aside>
           <og-divider />
@@ -140,6 +139,10 @@
             ></og-dialog
           >
           <og-toast [(open)]="toast" tone="success">Saved</og-toast>
+          <h2>Not interested</h2>
+          <og-not-interested eventId="e1" title="Farm feeding time" />
+          <og-not-interested variant="label" eventId="e1" title="Farm feeding time" />
+          <og-not-interested-sheet [(open)]="sheet" [reasons]="reasons" (hide)="sheet.set(false)" />
           <h2>Family plans</h2>
           <og-pick-card [pick]="pick" /><og-pick-summary [pick]="pick" />
           <og-next-card title="Storytime" reason="It’s close by." href="#main" />
@@ -154,6 +157,19 @@
               overview: '',
               runtime: 94,
             }"
+          /><og-film-summary
+            [coming]="true"
+            [film]="{
+              id: 2,
+              title: 'Summer Heroes',
+              certificate: '',
+              release: '2027-07-02',
+              poster: '',
+              genres: 'Action, Adventure',
+              overview: '',
+              runtime: 0,
+              expected: true,
+            }"
           /><og-film-credits /> <og-day-list [days]="days" /><og-day-panel
             [day]="days[0]"
           /><og-coming-up [days]="days" />
@@ -165,7 +181,32 @@
               { day: 'Tuesday', start: '16:00', end: '17:00', name: 'Swimming', who: 'Leo' },
             ]"
           />
-          <og-row-link label="Interests" value="Swimming" href="#main" /> </og-container-grid-stack
+          <og-row-link label="Interests" value="Swimming" href="#main" />
+          <h2>Event page</h2>
+          <og-photo-gallery [photos]="photos" />
+          <og-fact-list [facts]="facts" />
+          <og-status-banner tone="sold" heading="Sold out."
+            >The organiser may release more places.</og-status-banner
+          >
+          <og-status-banner tone="cancelled" heading="This event was cancelled."
+            >We keep the page so shared links still work.</og-status-banner
+          >
+          <og-status-banner heading="This event has ended."
+            >It ran on Sat 13 June.</og-status-banner
+          >
+          <og-action-bar [fixed]="false" (share)="sharing.set(true)"
+            ><og-link variant="accent" href="https://example.org" [block]="true"
+              >See the listing</og-link
+            ></og-action-bar
+          >
+          <og-share-sheet
+            [(open)]="sharing"
+            url="https://oggio.ca/e/animal-tales-3f9a1c2b4d5e6f70"
+            title="Animal tales storytime"
+            line="Sat 13 June · 11:00 AM · Free"
+            text="Animal tales storytime · Sat 13 June, 11:00 AM"
+            emailHref="mailto:?subject=Animal%20tales%20storytime"
+          /> </og-container-grid-stack
       ></og-container-grid-stack>
     </main>
     <og-footer>Oggio</og-footer>

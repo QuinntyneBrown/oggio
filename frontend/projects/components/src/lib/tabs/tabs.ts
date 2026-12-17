@@ -14,6 +14,8 @@ export class Tabs {
   readonly label = input.required<string>();
   readonly selected = model(0);
   readonly segmented = input(false);
+  /** Leave the panel out of the tab order when its first child is already a control. */
+  readonly panelTabStop = input(true);
   protected readonly id = uniqueId();
   protected readonly active = computed(() => {
     const index = this.selected();

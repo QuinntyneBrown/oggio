@@ -41,7 +41,7 @@ public sealed record AdminEvent(string Id, string Title, string Venue, string Da
         };
         return new(id, item.Title, item.Venue, local.ToString("ddd", format),
             local.ToString("d MMM", format), local.ToString("yyyy-MM-dd", format), clock,
-            item.Provider ?? (item.Url == "" ? "" : new Uri(item.Url).Host), cost, item.VerifiedAt != null && item.StartConflict == null, null, []);
+            item.Provider ?? new Uri(item.Url).Host, cost, item.VerifiedAt != null && item.StartConflict == null, null, []);
     }
 }
 
@@ -70,8 +70,6 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
         row = await db.AdminDocuments.SingleAsync(doc => doc.Id == "catalogue", token);
         state = JsonSerializer.Deserialize<Catalogue>(row.Data)!;
     }
-
-    internal AdminEvent? Edited(string id) => state.Edits.GetValueOrDefault(id);
 
     private AdminEvent WithImages(AdminEvent current) =>
         state.Edits.TryGetValue(current.Id, out var edited)
@@ -161,6 +159,10 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
         inventory = null;
         return await List(token);
     }
+
+    /// <summary>The photos of one event that have alt text, cover first. Only these are public (L2-294).</summary>
+    internal EventImage[] Described(string eventId) => state.Edits.GetValueOrDefault(eventId) is not { } item ? []
+        : [.. item.Images.Where(image => image.Alt.Length > 0).OrderByDescending(image => image.Id == item.CoverId)];
 
     internal Task<AdminPhoto?> Photo(Guid id, bool homeOnly, CancellationToken token)
     {

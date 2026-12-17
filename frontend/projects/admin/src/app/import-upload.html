@@ -62,20 +62,10 @@
             <li>
               <strong>{{ result.name }}</strong>
               {{ result.rows === null ? result.note : count(result.rows) + ' found' }}
-              @if (result.live && result.rows) {
-                <og-button
-                  variant="secondary"
-                  [disabled]="applying()"
-                  (activated)="applyDetails(result.id)"
-                  >Import missing event details</og-button
-                >
-              }
             </li>
           }
         </ul>
-        <p class="small muted" role="status">
-          {{ detailStatus() || 'Nothing has been imported. The row preview isn’t available yet.' }}
-        </p>
+        <p class="small muted">Nothing has been imported. The row preview isn’t available yet.</p>
         <og-button variant="secondary" (activated)="startOver()">Choose more files</og-button>
       }
       @case ('lost') {

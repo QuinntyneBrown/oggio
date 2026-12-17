@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Personalise suggestions
+Person(person, "Household member")
+System(og, "Oggio", "Keeps the household's activities, limits\nand hidden events, and applies them\nto every suggestion.")
+Rel(person, og, "Choose activities and limits, hide an event")
+@enduml

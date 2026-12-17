@@ -6,7 +6,7 @@ An event carousel is a labelled region with a heading, an optional note and one 
 
 A carousel has one of two sizes. A standard carousel uses 4:3 images on cards 148 px wide, or 172 px from SM. A wide carousel uses 16:10 images on cards 248 px wide, or 280 px from SM. The Oggio team chooses the size per carousel.
 
-The card opens the Oggio event page. Its separate organiser link is optional. It shows the image, the start time, the travel time, the price, the title and the venue. A free event carries a "Free" label on the image. An event with an Oggio score carries the small score mark.
+An event card is one link to the original listing. It shows the image, the start time, the travel time, the price, the title and the venue. A free event carries a "Free" label on the image. An event with an Oggio score carries the small score mark.
 
 The same carousel and card render in the Oggio Admin preview (L2-144), where the card is not a link.
 
@@ -22,9 +22,9 @@ The scroll buttons render from MD. `EventCarousel.scrollBy(direction)` moves the
 
 A card that receives keyboard focus scrolls into view through `scroll-margin-inline` on the item, which keeps the focus ring inside the track padding.
 
-`CarouselCard` (`og-carousel-card`) takes one `CarouselEvent` and renders an event link and an optional sibling organiser link with `target="_blank"` and `rel="noopener noreferrer"`. `listingUrl` from the existing listing design accepts only `http:` and `https:` URLs. The image has an empty `alt`, `loading="lazy"`, `decoding="async"` and a fixed aspect ratio. An image error swaps the frame to the `Illustration` component.
+`CarouselCard` (`og-carousel-card`) takes one `CarouselEvent` and renders one `<a>` with `target="_blank"` and `rel="noopener noreferrer"`. `listingUrl` from the existing listing design accepts only `http:` and `https:` URLs. The image has an empty `alt`, `loading="lazy"`, `decoding="async"` and a fixed aspect ratio. An image error swaps the frame to the `Illustration` component.
 
-`cardName(event)` builds the accessible name: "{title}, {start}, {n}-minute drive, {price}, {venue}", then the score in the words of L2-125. Only the organiser link announces a new tab. A walking household reads "{n}-minute walk". `cardLine(event)` builds the visible line and omits the price of a free event.
+`cardName(event)` builds the accessible name: "{title}, {start}, {n}-minute drive, {price}, {venue}", the score in the words of L2-125, then "(opens in a new tab)". A walking household reads "{n}-minute walk". `cardLine(event)` builds the visible line and omits the price of a free event.
 
 The API sends the Oggio score as `score: number | null` and `scoreNew: boolean`; a new event shows "New" in place of a number. The score design (L2-120 to L2-134) has no detailed design yet. The score mark component is `<TO SUPPLY>` by that design; `CarouselCard` reserves the top-right corner of the image for it.
 
@@ -67,7 +67,7 @@ The API sends the Oggio score as `score: number | null` and `scoreNew: boolean`;
 3. Given an event with a listing image (L2-033), when its card renders, then that image fills the frame, cropped from its centre, with empty `alt` and lazy loading. Without one, the brand illustration shows.
 4. Given a household that travels on foot, when a card renders, then the travel time is the walking time and its accessible text says "walk".
 5. Given an event with an Oggio score, when its card renders, then the small mark and number, or "New", show on the top-right corner of the image as in L2-125 criterion 2.
-6. Apply the two-link rules in L2-300. Keep Share beside both links.
+6. Given any card, when it renders, then the whole card is one `<a>` to the listing's http(s) URL with `target="_blank"` and `rel="noopener noreferrer"` (L2-039). Its accessible name is "{title}, {start}, {n}-minute drive, {price}, {venue}", then the score as L2-125 words it, then "(opens in a new tab)". Its target is at least 44 × 44 px.
 7. Given a title or venue too long for its space, when the card renders, then the text is cut with an ellipsis and the full text is in the accessible name.
 8. Given a source that needs credit (L2-061), when its events appear in carousels, then the licence line shows once under the section rather than on every card.
 9. Given an event that does not start today, as in the weekend carousel (L2-246), when its card renders, then the start in criterion 1 leads with the short weekday: "Sat 9:00 AM · 17 min · $35", "Sun 4:00 PM · 16 min". Its accessible name says the full weekday ("Saturday 9:00 AM"). An event that starts today shows no day, as before.
@@ -78,7 +78,7 @@ The API sends the Oggio score as `score: number | null` and `scoreNew: boolean`;
 
 ### System context
 
-A household member scrolls a carousel and opens the event on Oggio or its original listing.
+A household member scrolls a carousel and opens a listing on the organiser's site.
 
 ![System context — Scroll an event carousel](diagrams/c4-context.png)
 
@@ -108,6 +108,6 @@ A scroll button moves the track by 80% of its width and honours the reduced-moti
 
 ### Behaviour — Tab to a card and open it
 
-Focus brings a card fully into view. The event opens in the same tab. Only the original listing opens in a new tab without a referrer.
+Focus brings a card fully into view. Activation opens the listing in a new tab without a referrer.
 
 ![Behaviour — Tab to a card and open it — Scroll an event carousel](diagrams/sequence-open-a-card.png)

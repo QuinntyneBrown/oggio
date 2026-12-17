@@ -24,7 +24,7 @@ export class TodayReturn {
       if (event instanceof Scroll) this.scrolled();
       if (
         event instanceof NavigationEnd &&
-        !/^\/today(\/carousels\/[^/?#]+)?([?#]|$)/.test(event.urlAfterRedirects)
+        !/^\/(today(\/carousels\/[^/?#]+)?|share\/.+)([?#]|$)/.test(event.urlAfterRedirects)
       )
         this.left = undefined;
     });

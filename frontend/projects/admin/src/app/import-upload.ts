@@ -43,9 +43,9 @@ export class ImportUpload {
   protected readonly file = signal<File | null>(null);
   /** Chosen files not yet sent, in the order they were chosen. */
   private queue: File[] = [];
-  protected readonly results = signal<
-    { id: string; live: boolean; name: string; rows: number | null; note: string | null }[]
-  >([]);
+  protected readonly results = signal<{ name: string; rows: number | null; note: string | null }[]>(
+    [],
+  );
   protected readonly sent = signal(0);
   protected readonly percent = computed(() => {
     const size = this.file()?.size;
@@ -110,7 +110,6 @@ export class ImportUpload {
   protected choose(files: FileList | null | undefined) {
     if (!files?.length || !this.online()) return;
     this.queue = Array.from(files);
-    this.detailStatus.set('');
     this.results.set([]);
     this.next();
   }
@@ -156,16 +155,7 @@ export class ImportUpload {
         run = await this.api.check(run.id, this.stop);
         if (stale()) return;
       }
-      this.results.update((done) => [
-        ...done,
-        {
-          id: run.id,
-          live: this.reservation!.destination === 'live',
-          name: file.name,
-          rows: run.rows,
-          note: run.note,
-        },
-      ]);
+      this.results.update((done) => [...done, { name: file.name, rows: run.rows, note: run.note }]);
       if (this.queue.length) return this.next();
       this.show('ready');
     } catch (error) {
@@ -174,26 +164,6 @@ export class ImportUpload {
         error instanceof HttpErrorResponse && (error.status === 0 || error.status >= 500);
       if (!lost) return this.refuse(failure(error));
       this.show('lost');
-    }
-  }
-
-  protected readonly detailStatus = signal('');
-  protected readonly applying = signal(false);
-  protected async applyDetails(id: string) {
-    if (this.applying()) return;
-    this.applying.set(true);
-    this.detailStatus.set('Checking event details…');
-    try {
-      const { added } = await this.api.applyDetails(id);
-      this.detailStatus.set(
-        added
-          ? 'Added ' + added + ' fields to live events.'
-          : 'No missing fields matched live events.',
-      );
-    } catch {
-      this.detailStatus.set('Could not import details. Check the file and try again.');
-    } finally {
-      this.applying.set(false);
     }
   }
 

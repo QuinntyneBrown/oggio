@@ -19,6 +19,8 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
     if (m.location().url === baseURL + '/api/household' && m.text().includes('401')) return;
+    if (m.location().url === baseURL + '/api/today/carousels/gone' && m.text().includes('404'))
+      return;
     // The share tests answer with the refusals the page explains.
     if (m.location().url.includes('/api/share') && /status of (400|409|410|429|503)/.test(m.text()))
       return;

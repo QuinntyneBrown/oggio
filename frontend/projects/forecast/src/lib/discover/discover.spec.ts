@@ -4,8 +4,18 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { OutingsClient, type DiscoveryEvent, type DiscoveryWindow } from '@oggio/api';
+import {
+  OutingsClient,
+  SharingClient,
+  type DiscoveryEvent,
+  type DiscoveryWindow,
+} from '@oggio/api';
 import { Discover } from './discover';
+
+const sharingOff = {
+  provide: SharingClient,
+  useValue: { check: () => Promise.resolve(false), address: () => null },
+};
 
 const entry: DiscoveryEvent = {
   title: 'School choir',
@@ -43,7 +53,9 @@ const outings: DiscoveryWindow = {
 };
 
 function start() {
-  TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+  TestBed.configureTestingModule({
+    providers: [provideHttpClient(), provideHttpClientTesting(), sharingOff],
+  });
   const view = TestBed.createComponent(Discover);
   view.componentRef.setInput(
     'listings',

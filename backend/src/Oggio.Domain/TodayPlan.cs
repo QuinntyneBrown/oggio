@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 namespace Oggio.Domain;
 
 // A one-off plan made from a pick. It holds the listing's public facts and the one-way trip, and
@@ -7,8 +9,13 @@ public sealed record TodayPlan(Guid Id, string Title, string Venue, DateOnly Dat
 {
     public const int Limit = 5;
 
-    // Preserve the existing uppercase plan format and use the same occurrence as the event page.
-    public static string EventIdOf(Listing item) => Verification.EventId(item).ToUpperInvariant();
+    // Names one occurrence the way duplicate feeds are merged: by title, start and venue.
+    public static string EventIdOf(Listing item)
+    {
+        var (title, start, venue) = Verification.Key(item);
+        var key = FormattableString.Invariant($"{title}\n{start.UtcTicks}\n{venue}");
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key)));
+    }
 
     // The family leaves home before the plan and is back after it. Another trip must fit outside both legs.
     public bool Overlaps(DateTimeOffset leave, DateTimeOffset back) =>

@@ -1,0 +1,47 @@
+@startuml
+title UML sequence behaviour — Hide an event
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Household member" as n0
+box "Frontend — Oggio web app" #EFF8FF
+  participant "og-not-interested" as btn
+  participant "NotInterested" as svc
+  participant "PersonalisationClient" as cli
+end box
+box "Backend — Oggio API and Domain" #ECFDF3
+  participant "PersonalisationController" as ctl
+  participant "Personalisation" as per
+  participant "Household" as hh
+end box
+n0 -> btn : Press ⋯ on a card
+btn -> svc : open(eventId, returnFocus)
+svc -> cli : reasons(eventId)
+cli -> ctl : GET reasons/{eventId}
+ctl -> per : ReasonsFor(item, minutes)
+ctl --> svc : title, time, choices
+n0 -> svc : L2-311 Choose a reason, Hide it
+svc -> cli : notInterested(eventId, reason)
+cli -> ctl : POST not-interested
+ctl -> per : NotInterested(...)
+per --> ctl : next, travel
+ctl -> hh : Save with Undo = before
+ctl --> cli : message, personalisation
+cli -> cli : revision + 1
+note right of cli : Today, carousels and Ahead reload
+svc --> n0 : L2-312 Toast with Undo
+alt Undo pressed
+svc -> cli : undo()
+cli -> ctl : POST undo
+alt Undo still matches
+ctl -> hh : Restore Before and travel
+ctl --> cli : personalisation
+else anything changed since
+ctl --> cli : 409
+svc --> n0 : Couldn't undo. Your latest change is kept.
+end
+end
+@enduml

@@ -113,7 +113,7 @@ test('keeps the picks usable and still while rows load, fail and retry', async (
   expect(calls).toBe(2);
 });
 
-test('L2-300 draws separate event and listing links with its time, travel, price and score', async ({
+test('draws each card as one link with its time, travel, price and score', async ({
   page,
   rows,
 }) => {
@@ -126,11 +126,13 @@ test('L2-300 draws separate event and listing links with its time, travel, price
   await expect(picnic).toHaveAccessibleName(
     'Storytelling picnic in the park with the Ottawa Public Library, 4:00 PM, 12-minute drive, $6, Main Library, Oggio score 90, Family favourite',
   );
-  await expect(picnic).toHaveAttribute('href', /^\/e\/.+/);
-  const listing = rows
-    .items('This afternoon')
-    .first()
-    .getByRole('link', { name: /Original listing for Storytelling/ });
+  // The card opens the event's page here. The organiser's listing has its own link (L2-300).
+  await expect(picnic).toHaveAttribute(
+    'href',
+    '/e/storytelling-picnic-in-the-park-with-the-ottawa-public-library-main-library-picnic',
+  );
+  await expect(picnic).not.toHaveAttribute('target');
+  const listing = rows.organiser('Storytelling picnic in the park with the Ottawa Public Library');
   await expect(listing).toHaveAttribute('href', 'https://example.org/picnic');
   await expect(listing).toHaveAttribute('target', '_blank');
   await expect(listing).toHaveAttribute('rel', 'noopener noreferrer');
@@ -199,13 +201,22 @@ test('takes the keyboard through a row and brings each card into view', async ({
   await expect(rows.cards('Free today').first()).toBeFocused();
   await rows.focusCard('Free today', 9);
   await expect(rows.cards('Free today').nth(9)).toBeInViewport({ ratio: 1 });
+  // The organiser's listing follows its card (L2-300 criterion 2).
   await page.keyboard.press('Tab');
   await expect(
     rows
       .items('Free today')
       .nth(9)
-      .getByRole('link', { name: /Original listing/ }),
+      .getByRole('link', { name: /on the organiser’s site/ }),
   ).toBeFocused();
+  // Each card is followed by its "Not interested" button (L2-311).
+  await page.keyboard.press('Tab');
+  const hide = rows
+    .items('Free today')
+    .nth(9)
+    .getByRole('button', { name: /^Not interested: / });
+  await expect(hide).toBeFocused();
+  await expect(hide).toBeInViewport({ ratio: 1 });
   await page.keyboard.press('Tab');
   await expect(rows.seeAll('Free today')).toBeFocused();
   await expect(rows.seeAll('Free today')).toBeInViewport({ ratio: 1 });

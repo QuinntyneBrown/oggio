@@ -72,12 +72,6 @@ export const routes: Routes = [
         loadComponent: () => import('./events').then((m) => m.Events),
       },
       {
-        path: 'events/:id/details',
-        title: 'Event details · Oggio Admin',
-        canDeactivate: [(page: import('./event-details').EventDetails) => page.leave()],
-        loadComponent: () => import('./event-details').then((m) => m.EventDetails),
-      },
-      {
         path: 'events/:id/images',
         title: 'Event images · Oggio Admin',
         loadComponent: () => import('./images').then((m) => m.Images),
@@ -86,6 +80,12 @@ export const routes: Routes = [
         path: 'events/:id/score',
         title: 'Event score · Oggio Admin',
         loadComponent: () => import('./score').then((m) => m.Score),
+      },
+      {
+        path: 'events/:id/details',
+        title: 'Event details · Oggio Admin',
+        canDeactivate: [keepChanges],
+        loadComponent: () => import('./details').then((m) => m.Details),
       },
       {
         path: 'carousels',

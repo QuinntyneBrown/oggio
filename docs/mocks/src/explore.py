@@ -3,6 +3,7 @@
 Magic Patterns has no Explore screen, so these pages are derived. They reuse Welcome's header, the standard fields and the
 outing list. One area list and one button stand between a visitor and the results.
 """
+import events
 import score as S
 import share
 
@@ -86,12 +87,12 @@ def register(g):
         free = ' class="event__free"' if price == "Free" else ""
         return f'''<li aria-posinset="{n}" aria-setsize="{total}"><article class="event" aria-label="{esc(title)}">
             <p class="event__when"><time>{day}</time><span{free}>{price}</span></p>
-            <h3 class="event__title">{title}</h3>
+            <h3 class="event__title">{events.title_link(g, title)}</h3>
             <p>{S.badge(score, tier, small=True)}</p>
             <p class="meta"><span>{icon("clock")}{when}</span></p>
             <p class="meta"><span>{icon("map-pin")}{where}</span></p>
             <p class="text-caption">{ages}</p>
-            <div class="event__foot"><p class="text-caption">Last checked {checked}</p><span class="cluster">{share.button(g, title, small=True)}{listing(title, primary=False)}</span></div>
+            <div class="event__foot"><p class="text-caption">Last checked {checked}</p><span class="cluster">{listing(title, primary=False)}{share.button(g, title, small=True)}</span></div>
             {LICENCE}
           </article></li>'''
 

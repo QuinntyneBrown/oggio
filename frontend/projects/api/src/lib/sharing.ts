@@ -47,7 +47,7 @@ export interface ShareRequest {
 const patience = 15_000;
 
 /** The share page of an event, or null for one that can't be shared, such as a sample. */
-export function shareAddress(kind: ShareKind, id: string | number | undefined) {
+function shareAddress(kind: ShareKind, id: string | number | undefined) {
   const known = kind === 'event' ? /^([\da-f]{16}|[\da-f]{64})$/i : /^-?\d{1,10}$/;
   return known.test(String(id)) ? `/share/${kind}/${id}` : null;
 }
@@ -61,14 +61,19 @@ export class SharingClient {
   /** Whether to offer Share. False until the server says otherwise. */
   readonly available = this.on.asReadonly();
 
+  /** Where an event's Share button goes, or null for no button. */
+  address(kind: ShareKind, id: string | number | undefined) {
+    return this.on() ? shareAddress(kind, id) : null;
+  }
+
   /** Asks once for each visit. A failed read is asked again by the next screen. */
   check() {
     return (this.asking ??= firstValueFrom(
       this.http.get<{ available: boolean }>('/api/share').pipe(timeout(patience)),
     ).then(
       ({ available }) => {
-        this.on.set(available);
-        return available;
+        this.on.set(available === true);
+        return this.on();
       },
       () => {
         this.asking = undefined;

@@ -47,7 +47,7 @@ public sealed partial class ShareEvents(IListings listings, ShareEventIndex inde
         kind == Film ? FindFilm(id, token) : FindEvent(id, token);
 
     /// <summary>Share links always open the Oggio occurrence, even without an organiser listing.</summary>
-    public static string LinkTo(Listing item) => "https://oggio.ca/e/" + EventPage.Slug(item);
+    public static string LinkTo(Listing item) => "https://oggio.ca/e/" + EventAddress.Slug(item.Title, item.Venue, Verification.EventId(item));
 
     private async Task<SharedEventResult> FindEvent(string id, CancellationToken token)
     {

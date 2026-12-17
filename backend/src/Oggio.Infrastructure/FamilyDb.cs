@@ -10,7 +10,6 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
     public DbSet<TransferSourceRow> TransferSources => Set<TransferSourceRow>();
     public DbSet<ScoreRow> EventScores => Set<ScoreRow>();
     public DbSet<AdminDocument> AdminDocuments => Set<AdminDocument>();
-    public DbSet<EventDetailRow> EventDetails => Set<EventDetailRow>();
     public DbSet<AdminPhoto> AdminPhotos => Set<AdminPhoto>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
     public DbSet<AccountRow> Accounts => Set<AccountRow>();
@@ -26,6 +25,8 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
     public DbSet<HouseholdKeyRow> HouseholdKeys => Set<HouseholdKeyRow>();
     public DbSet<ImportRun> ImportRuns => Set<ImportRun>();
     public DbSet<ImportPart> ImportParts => Set<ImportPart>();
+    public DbSet<KeptEventRow> KeptEvents => Set<KeptEventRow>();
+    public DbSet<EventDetailRow> EventDetails => Set<EventDetailRow>();
     public DbSet<ShareContactRow> ShareContacts => Set<ShareContactRow>();
     public DbSet<ShareRow> Shares => Set<ShareRow>();
     public DbSet<ShareStopRow> ShareStops => Set<ShareStopRow>();
@@ -115,6 +116,15 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
         part.HasKey(x => new { x.RunId, x.Start });
         part.Property(x => x.RunId).HasMaxLength(32);
         part.HasOne<ImportRun>().WithMany().HasForeignKey(x => x.RunId).OnDelete(DeleteBehavior.Cascade);
+        var kept = model.Entity<KeptEventRow>();
+        kept.Property(x => x.Id).HasMaxLength(64);
+        kept.HasIndex(x => x.EndedTicks);
+        var detail = model.Entity<EventDetailRow>();
+        detail.HasKey(x => new { x.EventId, x.Key });
+        detail.Property(x => x.EventId).HasMaxLength(64);
+        detail.Property(x => x.Key).HasMaxLength(32);
+        detail.Property(x => x.Value).HasMaxLength(4000);
+        detail.Property(x => x.ChangedBy).HasMaxLength(64);
         var contact = model.Entity<ShareContactRow>();
         contact.Property(x => x.Member).HasMaxLength(16);
         contact.Property(x => x.Name).HasMaxLength(60);

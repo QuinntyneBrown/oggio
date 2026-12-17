@@ -21,6 +21,8 @@ public sealed record TodaySelection(DateOnly Date, string Zone, string Mode, int
         Date == DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, TimeZoneInfo.FindSystemTimeZoneById(Zone)).DateTime);
 }
 
+public sealed record PersonalisationUndo(Personalisation Before, string? Travel, TodaySelection? Today = null);
+
 public record Household(Dictionary<string, string[]> Answers, Place? Home = null)
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -38,6 +40,13 @@ public record Household(Dictionary<string, string[]> Answers, Place? Home = null
     // Remember only a removed ID and its local date for repeat deletes on the same day.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Dictionary<Guid, DateOnly>? RemovedTodayPlans { get; init; }
+    // L2-305 to L2-315: what this household wants suggested. Null until they first change it.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Personalisation? Personalisation { get; init; }
+    // L2-312: the personalisation and travel answer from before the last "Not interested", for Undo.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public PersonalisationUndo? Undo { get; init; }
+    public Personalisation Personal => Personalisation ?? Personalisation.Default;
     public TodayPlan[] TodayPlansOn(DateOnly date) => [.. TodayPlans.Where(plan => plan.Date == date)];
     public Place ReadyHome() => Home is not null && ResumeKey is null
         ? Home

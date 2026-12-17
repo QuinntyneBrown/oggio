@@ -16,24 +16,6 @@ public sealed class TransferWriter : IDisposable
         json.WriteStartArray("feeds");
     }
 
-    private readonly Dictionary<string, Dictionary<string, string>> details = [];
-
-    public void ReadDetails(System.Data.Common.DbTransaction transaction, bool production)
-    {
-        using var command = transaction.Connection!.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText = "SELECT EventId, [Key], [Value] FROM " + (production ? "dbo.TransferEventDetails" : "EventDetails");
-        using var reader = command.ExecuteReader();
-        while (reader.Read())
-        {
-            var id = reader.GetString(0);
-            var fields = EventFields.Fields([new() { EventId = id, Key = reader.GetString(1), Value = reader.GetString(2) }]);
-            if (fields.Count == 0) continue;
-            if (!details.TryGetValue(id, out var values)) details[id] = values = [];
-            values.Add(reader.GetString(1), fields.Values.Single());
-        }
-    }
-
     public void Write(ImportedBlock block, string? format)
     {
         json.WriteStartObject();
@@ -44,13 +26,7 @@ public sealed class TransferWriter : IDisposable
         json.WriteStartArray("Listings");
         foreach (var listing in block.Listings)
         {
-            if (details.Count > 0 && details.TryGetValue(Domain.Verification.EventId(listing), out var fields))
-            {
-                var node = JsonSerializer.SerializeToNode(listing with { OriginalOccurrence = null })!;
-                node["Details"] = JsonSerializer.SerializeToNode(fields);
-                node.WriteTo(json);
-            }
-            else JsonSerializer.Serialize(json, listing.OriginalOccurrence == null ? listing : listing with { OriginalOccurrence = null });
+            JsonSerializer.Serialize(json, listing);
             Listings++;
             if (json.BytesPending > 64 * 1024) json.Flush();
         }

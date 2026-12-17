@@ -12,7 +12,11 @@ export class TodayCarouselsPage extends TodayPage {
     return this.page.getByRole('region', { name: title, exact: true });
   }
   cards(title: string) {
-    return this.row(title).getByRole('list').locator('og-carousel-card a[href^="/e/"]');
+    return this.row(title).getByRole('list').locator('a.card');
+  }
+  /** The link beside a card that opens the organiser's own listing (L2-300). */
+  organiser(title: string) {
+    return this.link(title + ' on the organiser’s site (opens in a new tab)');
   }
   items(title: string) {
     return this.row(title).getByRole('listitem');
@@ -75,8 +79,9 @@ export class TodayCarouselsPage extends TodayPage {
       .first()
       .evaluate((card) => card.getBoundingClientRect().width);
   }
+  /** Where the pick sits on the page. Clicking a control below it may scroll the window. */
   top(title: string) {
-    return this.pick(title).evaluate((card) => card.getBoundingClientRect().top);
+    return this.pick(title).evaluate((card) => card.getBoundingClientRect().top + scrollY);
   }
   expectNoSidewaysScroll() {
     return expect

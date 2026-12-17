@@ -10,6 +10,8 @@ import {
   SharingClient,
 } from '@oggio/api';
 import { Today } from '@oggio/today';
+import { NOT_INTERESTED } from '@oggio/components';
+import { NotInterested } from './not-interested/not-interested-host';
 import type { AccountPage } from './account/account';
 import { Welcome } from './welcome/welcome';
 import { backendForToday, startToday } from './today-head-start';
@@ -104,6 +106,19 @@ const signedIn: CanActivateFn = async () => {
   await family.restore().catch(() => undefined);
   return true;
 };
+/**
+ * L2-296: anyone may open an event. A browser that holds a household is shown its shell, so the
+ * household is read first. A failed read leaves the visitor's view.
+ */
+const anyone: CanActivateFn = async () => {
+  await inject(FAMILY)
+    .restore()
+    .catch(() => undefined);
+  return true;
+};
+
+/** L2-311: "Not interested" shows only on a household's own suggestions. */
+const hideable = [{ provide: NOT_INTERESTED, useExisting: NotInterested }];
 /** L2-285: a share address opens for a signed-in browser while sharing is on. It needs no household. */
 const canShare: CanActivateFn = async (_, { url }) => {
   const router = inject(Router);
@@ -121,7 +136,6 @@ const canShare: CanActivateFn = async (_, { url }) => {
   return true;
 };
 export const routes: Routes = [
-  { path: 'e/:slug', loadComponent: () => import('./event/event').then((m) => m.EventPage) },
   {
     path: '',
     pathMatch: 'full',
@@ -134,6 +148,13 @@ export const routes: Routes = [
     path: 'explore',
     title: 'Find local events · Oggio',
     loadComponent: () => import('./explore/explore').then((m) => m.Explore),
+  },
+  {
+    // L2-293: an event's public page. Its title is the event's own, set once the facts arrive.
+    path: 'e/:slug',
+    canActivate: [anyone],
+    providers: hideable,
+    loadComponent: () => import('./event/event').then((m) => m.EventPage),
   },
   {
     path: 'unavailable',
@@ -203,10 +224,19 @@ export const routes: Routes = [
     canActivateChild: [resume],
     loadChildren: () => import('./household/edit.routes').then((m) => m.editRoutes),
   },
+  {
+    path: 'personalisation',
+    providers: hideable,
+    title: 'Personalisation · Oggio',
+    canActivate: [resume],
+    loadComponent: () =>
+      import('./personalisation/personalisation').then((m) => m.PersonalisationPage),
+  },
   { path: 'forecast', pathMatch: 'full', redirectTo: 'ahead' },
   { path: 'commitments', pathMatch: 'full', redirectTo: 'plans' },
   {
     path: 'ahead',
+    providers: hideable,
     title: 'Ahead · Oggio',
     canActivate: [resume],
     loadComponent: () => import('@oggio/forecast').then((m) => m.Forecast),
@@ -253,19 +283,28 @@ export const routes: Routes = [
   },
   {
     path: 'today',
+    providers: hideable,
     title: 'Today · Oggio',
     canActivate: [resume],
     // Returning households land here every day, so it ships in the main bundle like Welcome.
     component: Today,
   },
   {
+    path: 'films',
+    title: 'Coming to theatres · Oggio',
+    canActivate: [resume],
+    loadComponent: () => import('./films/films').then((m) => m.Films),
+  },
+  {
     path: 'today/films/:id',
     title: 'Film · Oggio',
+    providers: hideable,
     canActivate: [resume],
     loadComponent: () => import('./film/film').then((m) => m.Film),
   },
   {
     path: 'today/carousels/:slug',
+    providers: hideable,
     title: 'Today · Oggio',
     canActivate: [resume],
     loadComponent: () => import('./today-carousel/today-carousel').then((m) => m.TodayCarouselPage),
