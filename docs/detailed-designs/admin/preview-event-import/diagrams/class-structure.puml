@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide empty members
+title Class structure — Preview an event import
+
+class PreviewPlanner {
+  +build(run: ImportRun, entries: JsonElement[]): ImportPlan
+}
+class RowValidator {
+  +validate(entry: JsonElement): RowIssue[]
+}
+class ImportPlan {
+  +Guid version
+  +string sourceId
+  +string destination
+  +int ready
+  +int updates
+  +page(filter: PreviewQuery): PlannedRow[]
+}
+class PlannedRow {
+  +int originalRow
+  +string disposition
+  +string targetId
+  +Guid targetVersion
+  +int matchingRow
+}
+class RowIssue {
+  +string field
+  +string reason
+  +string correction
+}
+PreviewPlanner ..> RowValidator : validates first
+PreviewPlanner ..> ImportPlan : builds
+ImportPlan "1" *-- "1..5000" PlannedRow
+PlannedRow "1" *-- "0..*" RowIssue
+RowValidator ..> RowIssue : returns
+@enduml

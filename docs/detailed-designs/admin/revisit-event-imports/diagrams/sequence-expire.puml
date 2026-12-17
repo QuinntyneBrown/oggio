@@ -1,0 +1,46 @@
+@startuml
+title UML sequence behaviour — Expire detail and preserve audit counts
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 210
+hide footbox
+actor "Editor or owner" as staff
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "ImportHistory" as page
+  participant "ImportsApi" as client
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminImportsController" as api
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "ImportRetention" as expiry
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "FamilyDb" as db
+end box
+
+expiry -> db : Delete expired bytes, plans, reports and snapshots (L2-274)
+db --> expiry : Audit headers retained
+staff -> page : Open earlier result
+page -> client : Select run
+client -> api : GET /{runId}
+api -> expiry : Check cutoff after access check
+expiry -> db : Read run time and original totals
+db --> expiry : Audit entry
+expiry --> api : Expired, no detail actions
+api --> client : Counts and metadata
+client --> page : Hide retry, downloads and undo
+page --> staff : Explain expiry (L2-274)
+@enduml

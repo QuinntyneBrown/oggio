@@ -1,0 +1,9 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Correct rejected events
+
+Person(staff, "Editor or owner", "Repairs rejected event records")
+System(oggio, "Oggio", "Explains row outcomes and returns editable rejected events")
+Rel(staff, oggio, "Reviews a result and corrects errors")
+@enduml

@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Undo an event import
+
+Person(staff, "Owner", "Reviews the effects of undo")
+System_Boundary(oggio, "Oggio") {
+  Container(web, "Oggio Admin", "Angular", "Undo dialog and receipt")
+  Container(api, "Oggio API", "ASP.NET Core", "Checks versions and restores prior state")
+  ContainerDb(db, "FamilyDb", "Azure SQL or SQLite", "Run snapshots, revisions and receipts")
+}
+Rel(staff, web, "Keeps or reverses one run", "HTTPS")
+Rel(web, api, "Requests undo by run ID", "HTTPS")
+Rel(api, db, "Reverses all changes in one transaction", "EF Core")
+@enduml

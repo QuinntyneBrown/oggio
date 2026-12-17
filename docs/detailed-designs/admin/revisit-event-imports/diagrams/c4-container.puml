@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Revisit event imports
+
+Person(staff, "Editor or owner", "Finds a previous upload")
+System_Boundary(oggio, "Oggio") {
+  Container(web, "Oggio Admin", "Angular", "Search, paging and earlier results")
+  Container(api, "Oggio API", "ASP.NET Core", "Scopes queries and links retry attempts")
+  ContainerDb(db, "FamilyDb", "Azure SQL or SQLite", "Audit entries and time-limited run detail")
+}
+Rel(staff, web, "Searches history or retries an attempt", "HTTPS")
+Rel(web, api, "Queries history or requests retry", "HTTPS")
+Rel(api, db, "Reads audit data and expires detail", "EF Core")
+@enduml

@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Upload an event file
+
+Container(web, "Oggio Admin", "Angular", "File picker, guide and progress")
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AdminImportsController", "ASP.NET Core MVC", "Checks access and dispatches requests")
+  Component(guide, "ImportFormat", "C#", "Supplies field rules and example")
+  Component(upload, "UploadHandler", "C#", "Checks the file and coordinates transfer")
+  Component(run, "ImportRun", "C#", "Tracks offsets, phase and cancellation")
+}
+ContainerDb(db, "FamilyDb", "Azure SQL or SQLite", "Private attempts and file parts")
+Rel(web, ctrl, "Requests options and uploads bytes", "HTTPS")
+Rel(ctrl, guide, "Reads format")
+Rel(ctrl, upload, "Reserves, transfers or stops")
+Rel(upload, run, "Checks transition")
+Rel(upload, db, "Persists run and bytes")
+@enduml

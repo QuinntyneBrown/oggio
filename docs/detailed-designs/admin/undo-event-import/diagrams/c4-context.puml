@@ -1,0 +1,9 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Undo an event import
+
+Person(staff, "Owner", "Reviews the effects of undo")
+System(oggio, "Oggio", "Reverses one retained import without overwriting later edits")
+Rel(staff, oggio, "Keeps or reverses one run")
+@enduml

@@ -1,0 +1,61 @@
+@startuml
+title UML sequence behaviour — Open Sources and choose a destination
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 210
+hide footbox
+actor "Editor or owner" as staff
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "ImportEvents" as page
+  participant "ImportsApi" as client
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminImportsController" as api
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "ImportFormat" as guide
+  participant "AdminDirectory" as directory
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "FamilyDb" as db
+end box
+
+staff -> page : Open /jobs/import (L2-265)
+page -> client : Load options
+client -> api : GET /options
+api -> directory : Check current membership
+directory -> db : Read member
+db --> directory : Current role or absent
+directory --> api : Admission decision
+alt Denied
+  api --> client : 401 or 403
+  client --> page : Clear private state
+  page --> staff : Sign-in or account switch (L2-265)
+else Admitted
+  api -> guide : Read rules and example
+  guide --> api : Format contract
+  api --> client : Destinations and guide
+  client --> page : Default to drafts (L2-265)
+  page --> staff : Sources current, live only for eligible owner
+  opt Format or Download template
+    staff -> page : Open guide or download (L2-266)
+    page --> staff : Same UTF-8 example, restore focus (L2-276)
+  end
+  opt Try with a sample file
+    staff -> page : Choose sample
+    page --> staff : Local preview without confirmation (L2-266)
+  end
+end
+@enduml

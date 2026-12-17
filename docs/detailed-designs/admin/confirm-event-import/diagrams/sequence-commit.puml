@@ -1,0 +1,64 @@
+@startuml
+title UML sequence behaviour — Apply one ready row
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 210
+hide footbox
+actor "Editor or owner" as staff
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "ImportEvents" as page
+  participant "ImportsApi" as client
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminImportsController" as api
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "ImportWorker" as worker
+  participant "ImportWriter" as writer
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "FamilyDb" as db
+  participant "PublicCalendarIndex" as index
+end box
+
+worker -> db : Claim confirmed run and generation
+db --> worker : Pending ready rows across all pages
+loop While eligible work remains
+  worker -> writer : Apply next original row (L2-271)
+  writer -> db : Lock run and target, check generation and authority
+  db --> writer : Stop flag, current identity, version and prior change
+  alt Already committed
+    writer --> worker : Skip recorded change
+  else Stop requested or plan changed
+    writer -> db : Close run with unprocessed count
+    writer --> worker : Stop before next write
+  else Eligible
+    writer -> writer : Preserve draft and live boundaries (L2-271)
+    writer -> db : Commit event, snapshot, unique change and counters
+    db --> writer : Durable result
+    opt Public listing changed
+      writer -> index : Invalidate after commit
+    end
+    writer --> worker : Committed once
+  end
+end
+page -> client : Poll current run
+client -> api : GET /{runId}
+api -> db : Read status
+db --> api : Committed and ready counts
+api --> client : Progress or result
+client --> page : Counts
+page --> staff : Announce phase or completion
+@enduml

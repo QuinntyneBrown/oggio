@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Confirm an event import
+
+Container(web, "Oggio Admin", "Angular", "Confirmation and row progress")
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AdminImportsController", "ASP.NET Core MVC", "Checks access and dispatches requests")
+  Component(confirm, "ConfirmImportHandler", "C#", "Revalidates the plan and claims confirmation")
+  Component(worker, "ImportWorker", "C#", "Resumes confirmed work at row boundaries")
+  Component(writer, "ImportWriter", "C#", "Stores private or eligible live revisions")
+  Component(index, "PublicCalendarIndex", "C#", "Reloads changed public sources")
+}
+ContainerDb(db, "FamilyDb", "Azure SQL or SQLite", "Event revisions, changes and run status")
+Rel(web, ctrl, "Confirms, polls and cancels", "HTTPS")
+Rel(ctrl, confirm, "Confirms or requests stop")
+Rel(confirm, db, "Transitions the run")
+Rel(worker, db, "Claims durable work")
+Rel(worker, writer, "Applies one row")
+Rel(writer, db, "Commits change and counts")
+Rel(writer, index, "Invalidates after commit")
+@enduml

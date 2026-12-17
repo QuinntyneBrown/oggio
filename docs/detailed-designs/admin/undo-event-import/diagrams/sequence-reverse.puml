@@ -1,0 +1,65 @@
+@startuml
+title UML sequence behaviour — Reverse one import atomically
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 210
+hide footbox
+actor "Owner" as staff
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "UndoImport" as page
+  participant "ImportsApi" as client
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminImportsController" as api
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "UndoImportHandler" as undo
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "FamilyDb" as db
+  participant "PublicCalendarIndex" as index
+end box
+
+staff -> page : Confirm or retry
+page -> client : Undo selected run
+client -> api : POST /{runId}/undo
+api -> undo : Verify current owner, source and write checks
+undo -> db : Lock run and look up receipt
+db --> undo : Run and any recorded outcome
+alt Receipt exists
+  undo --> api : Return original receipt (L2-275)
+else First reversal
+  undo -> db : Check deadline, all snapshots and target versions
+  db --> undo : Complete evidence or conflict
+  alt Expired, missing or changed
+    undo -> db : Roll back every change
+    undo --> api : Explain conflict (L2-275)
+  else Unchanged targets
+    undo -> db : Remove creations and restore previous publication state
+    undo -> db : Mark Undone, save receipt and advance revision
+    alt Transaction committed
+      db --> undo : Counts preserved
+      undo -> index : Invalidate affected listings (L2-275)
+      undo --> api : Removed and restored totals
+    else Conditional write failed or transient error
+      db --> undo : Rolled back
+      undo --> api : Conflict or retryable failure
+    end
+  end
+end
+api --> client : Authorised outcome
+client --> page : Receipt or error
+page --> staff : Refresh summary or retain error and eligible Retry
+@enduml

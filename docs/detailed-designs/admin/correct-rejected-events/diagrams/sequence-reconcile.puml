@@ -1,0 +1,52 @@
+@startuml
+title UML sequence behaviour — Reconcile counts and issues
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 210
+hide footbox
+actor "Editor or owner" as staff
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "ImportResult" as page
+  participant "ImportsApi" as client
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminImportsController" as api
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "ResultReader" as reader
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "FamilyDb" as db
+end box
+
+staff -> page : Open finished or stopped run
+page -> client : Load run ID
+client -> api : GET /{runId}
+api -> reader : Check access and read result
+reader -> db : Read committed changes, skips and rejections
+db --> reader : Counts and retained detail
+reader -> reader : Count distinct original rows (L2-272)
+reader -> reader : Separate updates and unprocessed rows
+reader --> api : Summary, issues and match references
+api --> client : Authorised result
+client --> page : Reconciled totals
+page --> staff : Added, Skipped, Rejected and any remainder
+opt Retained errors
+  page --> staff : Every field issue and correction (L2-272)
+end
+opt Skipped rows
+  page --> staff : Separate duplicate references
+end
+@enduml

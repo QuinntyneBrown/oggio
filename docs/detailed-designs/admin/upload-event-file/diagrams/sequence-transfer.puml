@@ -1,0 +1,71 @@
+@startuml
+title UML sequence behaviour — Select and check a file
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 210
+hide footbox
+actor "Editor or owner" as staff
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "ImportEvents" as page
+  participant "ImportsApi" as client
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminImportsController" as api
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "UploadHandler" as handler
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "FamilyDb" as db
+end box
+
+staff -> page : Drop or choose a file (L2-266)
+alt Picker dismissed
+  page --> staff : Unchanged selection
+else Wrong count, extension or size
+  page --> staff : Focus linked error, no request (L2-267)
+else Valid selection
+  page -> client : Reserve with request ID
+  client -> api : POST /
+  api -> handler : Check role, source and metadata
+  handler -> db : Insert or recover run
+  db --> handler : Run ID
+  handler --> api : Accepted attempt
+  api --> client : Run ID and offset
+  loop Through declared length
+    client -> api : PUT part at offset
+    api -> handler : Recheck access and state
+    handler -> db : Append contiguous bytes
+    db --> handler : Accepted count
+    handler --> api : Offset
+    api --> client : Acknowledged bytes
+    client --> page : Update labelled progress (L2-268)
+  end
+  page --> staff : Announce checking at 100% (L2-268)
+  page -> client : Check file
+  client -> api : POST /{runId}/check
+  api -> handler : Verify length, UTF-8, shape and count (L2-267)
+  alt File invalid
+    handler -> db : Record failure
+    handler --> api : Correction and location if known
+  else Valid file
+    handler -> handler : Invoke row planner
+    handler --> api : Preview reference
+  end
+  api --> client : Check result
+  client --> page : Current selection only
+  page --> staff : Focus error or open preview
+end
+@enduml

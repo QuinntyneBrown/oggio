@@ -1,0 +1,56 @@
+@startuml
+title UML sequence behaviour — Stop at a row boundary
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 210
+hide footbox
+actor "Editor or owner" as staff
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "ImportEvents" as page
+  participant "ImportsApi" as client
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminImportsController" as api
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "ConfirmImportHandler" as handler
+  participant "ImportWorker" as worker
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "FamilyDb" as db
+end box
+
+staff -> page : Cancel at four of nine (L2-271)
+page -> client : Request stop
+client -> api : POST /{runId}/cancel
+api -> handler : Authorise stop
+handler -> db : Set stop flag under run lock
+db --> handler : Active or already finished
+handler --> api : Current state
+api --> client : Stop requested or finished
+client --> page : Continue status checks
+opt Active run
+  worker -> db : Check stop before next row
+  db --> worker : Stop requested
+  worker -> db : Preserve commits and record unprocessed count (L2-271)
+end
+page -> client : Resolve final counts
+client -> api : GET /{runId}
+api -> db : Read terminal result
+db --> api : Durable totals
+api --> client : Completed or Cancelled
+client --> page : Summary
+page --> staff : Separate committed and unprocessed rows
+@enduml

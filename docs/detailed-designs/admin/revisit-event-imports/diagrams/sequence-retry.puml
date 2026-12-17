@@ -1,0 +1,62 @@
+@startuml
+title UML sequence behaviour — Retry an unsuccessful run
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 210
+hide footbox
+actor "Editor or owner" as staff
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "ImportHistory" as page
+  participant "ImportsApi" as client
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminImportsController" as api
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "RetryHandler" as retry
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "FamilyDb" as db
+end box
+
+staff -> page : Retry (L2-273)
+alt Failed history read or download
+  page -> client : Reuse query or report identity
+  client -> api : Repeat authorised GET only
+  api --> client : Requested page or attachment
+  client --> page : Restored result
+  page --> staff : Same history or report
+else Confirmed failure or stop
+  page -> client : Original run and request ID
+  client -> api : POST /{runId}/retry
+  api -> retry : Check permissions and resolve prior outcome
+  retry -> db : Read retained file and committed rows
+  db --> retry : Eligibility and remaining input
+  alt Expired, invalid or unavailable
+    retry --> api : Replacement required
+  else Eligible
+    retry -> db : Link child with eligible rows only (L2-273)
+    db --> retry : Child ID
+    retry --> api : Reuse retained bytes or request same local File
+  end
+  api --> client : Retry decision
+  opt Child created
+    client -> api : Transfer if needed and revalidate
+    api --> client : Fresh preview
+  end
+  client --> page : Preview or replacement
+  page --> staff : Await explicit choice (L2-273)
+end
+@enduml

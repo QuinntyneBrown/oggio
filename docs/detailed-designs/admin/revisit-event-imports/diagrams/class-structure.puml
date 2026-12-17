@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide empty members
+title Class structure — Revisit event imports
+
+class ImportHistory {
+  +Guid selectedRunId
+  +select(id: Guid): void
+}
+class HistoryQuery {
+  +string search
+  +string status
+  +int page
+}
+class HistoryReader {
+  +search(query: HistoryQuery): HistoryPage
+}
+class ImportRun {
+  +Guid runId
+  +Guid parentRunId
+  +string filename
+  +string uploader
+  +DateTimeOffset acceptedAt
+  +string status
+}
+class RetryHandler {
+  +retry(id: Guid, requestId: Guid): ImportRun
+}
+class ImportRetention {
+  +available(run: ImportRun, now: DateTimeOffset): bool
+  +purge(now: DateTimeOffset): int
+}
+ImportHistory *-- HistoryQuery : preserves
+HistoryReader ..> HistoryQuery : applies
+HistoryReader --> ImportRun : reads
+ImportRun "0..1" <-- "0..*" ImportRun : parent
+RetryHandler ..> ImportRun : creates child
+RetryHandler ..> ImportRetention : checks
+HistoryReader ..> ImportRetention : checks
+@enduml

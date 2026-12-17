@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Confirm an event import
+
+Person(staff, "Editor or owner", "Confirms a real preview")
+System_Boundary(oggio, "Oggio") {
+  Container(web, "Oggio Admin", "Angular", "Confirmation and row progress")
+  Container(api, "Oggio API", "ASP.NET Core", "Rechecks the plan and commits ready rows")
+  ContainerDb(db, "FamilyDb", "Azure SQL or SQLite", "Event revisions, changes and run status")
+}
+Rel(staff, web, "Confirms or stops an import", "HTTPS")
+Rel(web, api, "Confirms, polls and cancels", "HTTPS")
+Rel(api, db, "Commits one event and receipt together", "EF Core")
+@enduml

@@ -1,0 +1,9 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Confirm an event import
+
+Person(staff, "Editor or owner", "Confirms a real preview")
+System(oggio, "Oggio", "Applies reviewed changes and records durable progress")
+Rel(staff, oggio, "Confirms or stops an import")
+@enduml

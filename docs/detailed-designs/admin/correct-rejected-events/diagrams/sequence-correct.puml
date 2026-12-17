@@ -1,0 +1,62 @@
+@startuml
+title UML sequence behaviour — Download and correct rejected rows
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 210
+hide footbox
+actor "Editor or owner" as staff
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "ImportResult" as page
+  participant "ImportsApi" as client
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminImportsController" as api
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "ReportWriter" as report
+  participant "UploadHandler" as upload
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "FamilyDb" as db
+end box
+
+staff -> page : Select Rejected JSON or Error report CSV
+page -> client : Run ID and format
+client -> api : GET report for this run
+api -> report : Verify access and expiry
+report -> db : Read only retained rejected rows in order
+db --> report : Original values and field issues
+alt JSON
+  report -> report : Emit one editable value per rejected row (L2-272)
+else CSV
+  report -> report : Neutralise formulas and quote one line per issue (L2-272)
+end
+report --> api : Attachment
+api --> client : No-store download
+client --> page : File
+page --> staff : Save report
+opt Upload corrected rows
+  staff -> page : Choose repaired file
+  page -> client : Start new selection
+  client -> api : Reserve, transfer and check
+  api -> upload : Validate as a new attempt (L2-272)
+  upload -> db : Save new plan, preserve previous result
+  db --> upload : New run ID
+  upload --> api : Preview
+  api --> client : New plan
+  client --> page : Await explicit confirmation
+  page --> staff : Review corrected rows
+end
+@enduml

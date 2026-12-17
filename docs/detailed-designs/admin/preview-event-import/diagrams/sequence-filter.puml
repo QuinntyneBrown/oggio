@@ -1,0 +1,58 @@
+@startuml
+title UML sequence behaviour — Filter and page the preview
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 210
+hide footbox
+actor "Editor or owner" as staff
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "ImportPreview" as page
+  participant "ImportsApi" as client
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminImportsController" as api
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "ImportPlan" as plan
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "FamilyDb" as db
+end box
+
+staff -> page : Select tab, search or page (L2-269)
+page -> client : Reset to page one on filter change
+client -> api : GET /{runId}/preview with query
+api -> db : Read authorised plan
+db --> api : Versioned rows
+api -> plan : Intersect status and search before paging
+plan --> api : Up to ten rows plus totals
+api --> client : Original numbers and notes
+client --> page : Current view
+alt No matches
+  page --> staff : Offer Clear filters (L2-269)
+else Matches
+  page --> staff : Display rows and whole-file totals
+end
+opt Choose a different file
+  staff -> page : Replace file
+  page -> client : Discard pending plan
+  client -> api : POST /{runId}/cancel
+  api -> db : Cancel pending run and clear staged rows
+  db --> api : Cancelled
+  api --> client : Zero writes
+  client --> page : Selection reset
+  page --> staff : Fresh picker (L2-269)
+end
+@enduml

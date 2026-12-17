@@ -1,0 +1,9 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Revisit event imports
+
+Person(staff, "Editor or owner", "Finds a previous upload")
+System(oggio, "Oggio", "Keeps an audit trail and rechecks eligible retries")
+Rel(staff, oggio, "Searches history or retries an attempt")
+@enduml
