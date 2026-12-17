@@ -37,6 +37,38 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
         return Body(family);
     }
 
+    public sealed record Suggestion(string Title, string Detail, string? Image);
+    public sealed record Group(string Reason, int Count);
+    public sealed record PreviewView(int Count, Suggestion[] Suggestions, Group[] Excluded);
+
+    // L2-316. Send the actual picks, but only aggregate reasons for otherwise eligible events.
+    [HttpGet("preview")]
+    public async Task<PreviewView> Preview([FromServices] MediatR.ISender bus, [FromServices] Catalog catalog,
+        CancellationToken token)
+    {
+        var (id, family) = await Open(token);
+        var today = await bus.Send(new GetToday(id), token);
+        var now = clock.GetUtcNow();
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(family.ReadyHome().Zone);
+        var baseline = family with { Answers = WithTravel(family, 60), Personalisation = null };
+        var options = Schedule.Options(baseline, await listings.Read(token), travel, now, 1, catalog, listings.IsMerged).Single();
+        var limit = family.TravelLimit();
+        var personal = family.Personal;
+        var reasons = options.Eligible.Select(x => x.Minutes > limit ? "Too far" :
+            personal.Exclusion(x.Event, TimeZoneInfo.ConvertTime(x.Event.Start, zone).Hour, TodayPlan.EventIdOf(x.Event)));
+        if (FilmCatalogue.Interested(baseline) || FilmCatalogue.Interested(family))
+        {
+            var audience = FilmCatalogue.Interested(baseline) ? baseline : family;
+            var films = (await listings.Films(token))?.For(audience, today.Date, now) ?? ReviewedFilms.For(audience, today.Date);
+            reasons = reasons.Concat(films.Select(f => personal.FilmExclusion(f.Id)));
+        }
+        var suggestions = today.Picks.Select(p => new Suggestion(p.Title, $"{p.When} · {p.Venue}", p.ImagePath))
+            .Concat(today.Films.Select(f => new Suggestion(f.Title, $"In cinemas · {f.Certificate}", f.Poster)));
+        return new(today.Picks.Length + today.Films.Length, [.. suggestions.Take(6)],
+            [.. reasons.OfType<string>().CountBy(reason => reason).OrderByDescending(g => g.Value)
+                .ThenBy(g => g.Key, StringComparer.Ordinal).Select(g => new Group(g.Key, g.Value))]);
+    }
+
     // Save as you go (L2-305). Hidden events are kept; muted organisers can only be taken away here.
     [HttpPut]
     public async Task<ActionResult<View>> Save(Input input, CancellationToken token)

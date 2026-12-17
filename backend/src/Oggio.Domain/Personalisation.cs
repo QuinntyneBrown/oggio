@@ -70,22 +70,30 @@ public sealed record Personalisation
     public bool Wants(string activity) => Mode == "only" ? Only.Contains(activity) : LevelOf(activity) != "never";
 
     /// <summary>L2-309: whether an event may be suggested. <paramref name="hour"/> is its local start hour.</summary>
-    public bool Allows(Listing item, int hour, string id)
+    public bool Allows(Listing item, int hour, string id) => Exclusion(item, hour, id) == null;
+
+    // The private preview counts the first matching reason once per occurrence.
+    public string? Exclusion(Listing item, int hour, string id)
     {
-        if (Hidden.Any(h => string.Equals(h.Id, id, StringComparison.OrdinalIgnoreCase))) return false;
+        if (Hidden.Any(h => string.Equals(h.Id, id, StringComparison.OrdinalIgnoreCase))) return "Hidden";
         var kinds = ActivitiesOf(item);
-        if (Mode == "only" ? !kinds.Any(Only.Contains) : kinds.Length > 0 && kinds.All(k => LevelOf(k) == "never"))
-            return false;
-        if (MutedOrganisers.Contains(OrganiserOf(item))) return false;
-        if (PriceMax is { } max && item.Price is { } price && price > max) return false;
-        if (!TimesOfDay.Contains(TimeOfDay(hour))) return false;
+        if (Mode == "only" && !kinds.Any(Only.Contains)) return "Outside your chosen activities";
+        if (Mode == "mix" && kinds.Length > 0 && kinds.All(k => LevelOf(k) == "never"))
+            return Label(kinds[0]) + " set to Never";
+        if (MutedOrganisers.Contains(OrganiserOf(item))) return "Muted organiser";
+        if (PriceMax is { } max && item.Price is { } price && price > max) return "Over your price";
+        if (!TimesOfDay.Contains(TimeOfDay(hour))) return "Outside your times";
         return Setting switch
         {
-            "indoor" => IsIndoor(item),
-            "outdoor" => !IsIndoor(item),
-            _ => true
+            "indoor" when !IsIndoor(item) => "Outdoors",
+            "outdoor" when IsIndoor(item) => "Indoors",
+            _ => null
         };
     }
+
+    public string? FilmExclusion(int id) => HidesFilm(id) ? "Hidden"
+        : !WantsFilms ? Mode == "only" ? "Outside your chosen activities" : "Films set to Never"
+        : Setting == "outdoor" ? "Indoors" : null;
 
     /// <summary>L2-306, L2-308: points added to an event's score.</summary>
     public double Boost(Listing item)

@@ -47,7 +47,7 @@ Mocks: [default](../../../mocks/pages/personalisation/default.html), [films only
 
 **Acceptance Criteria:**
 1. Given a household that has finished setup, when it opens `/personalisation`, then the page shows a "Household" back link, the heading "Personalisation", the line "What you’re into decides your For You row and every suggestion. Changes save as you make them." and the sections "What you’re into", "Your limits", "Something new?" and "Not interested", in that order.
-2. Given Household, when it renders, then a "Personalisation" section has a "Personalisation" link to the page.
+2. Given a completed household, when Household or My Account opens, then a Personalisation link opens the same page.
 3. Given any control on the page is changed, when the change is made, then it is saved with `PUT /api/personalisation` without a Save button. While saving the status reads "Saving…", then "Saved" with a check, announced politely.
 4. Given a save fails, when the API answers with an error or not at all, then the status reads "Couldn’t save. Try again." with a "Try again" button that resends the latest choices, and the controls keep what was chosen.
 5. Given the page is loading, when the household has not answered yet, then each section shows a placeholder of its own height and no control can be used.
@@ -101,11 +101,12 @@ The activity catalogue is exactly: Films, Nature, Animals, Arts & crafts, Books 
 <summary>L2-309: Filtering every suggestion · Implemented</summary>
 
 **Acceptance Criteria:**
-1. Given a household's personalisation, when Today's picks, any Today carousel (automatic, editorial or personal), a carousel's own page, Ahead, the weekend row or the morning email are built, then every rule in L2-306 to L2-308 and every hidden event and muted organiser in L2-311 is applied before ranking, in one place on the server.
+1. Given a household's personalisation, when Today's picks, any Today carousel (automatic, editorial or personal), a carousel's own page, Ahead, the weekend row, related event suggestions, the morning email or push notifications are built, then every rule in L2-306 to L2-308 and every hidden event and muted organiser in L2-311 is applied before ranking, in one place on the server.
 2. Given a pick kept from earlier today (L2-034), when the household then hides it or excludes its activity, then it no longer shows.
 3. Given a carousel has fewer than three events left, when Today renders, then the carousel is left out, as with any thin carousel.
 4. Given Today has no picks left because of personalisation, when it renders, then it says "Nothing fits your personalisation today." with a "Change personalisation" link. Personalisation is to blame only when the same day without it would have had a pick; `GET /api/today` then has `personalisationFilteredDay: true`. [Mock](../../../mocks/pages/today/personalised.html).
 5. Given Explore's area search, which has no household, when it is used, then personalisation changes nothing.
+6. Given no suggestions remain, when Today, Ahead, a film or a carousel shows its empty state, then a Change personalisation link opens the settings.
 
 </details>
 
@@ -124,11 +125,11 @@ The activity catalogue is exactly: Films, Nature, Animals, Arts & crafts, Books 
 Mocks: [sheet](../../../mocks/dialogs/not-interested/default.html), [reason chosen](../../../mocks/dialogs/not-interested/reason.html), [hiding](../../../mocks/dialogs/not-interested/busy.html), [hide failed](../../../mocks/dialogs/not-interested/invalid.html).
 
 **Acceptance Criteria:**
-1. Given a household, when an event card renders in a Today carousel or on a carousel's own page, then it has a 36 px "⋯" button named "Not interested: {title}". Today's picks, Ahead's day panel and a film's own page have a labelled "Not interested" button with an eye-off icon. A visitor without a household sees neither.
+1. Given a household, when an event card renders in a Today carousel or on a carousel's own page, then it has a 36 px "⋯" button named "Not interested: {title}". Today’s film cards, Ahead’s week, alternatives and household search also offer ⋯. Today’s picks, Ahead’s day panel, an event page and a film’s own page have a labelled "Not interested" button with an eye-off icon. A visitor without a household sees neither.
 2. Given the button is pressed, when the sheet opens, then its title is "Not interested?", it shows the event's image, title and time, and a radio group with the legend "Tell us why, and we’ll get it right next time" offering, in order: "Just not this one" ("Hides this only"), "Not into {activity}" ("Stops suggesting {activity}", or "Takes {activity} out of your activities" under "Only"), "Too far ({n} min)" when the trip is over 5 minutes, "Too expensive (${price})" when it has a price, "Not right for our ages ({ages})" ("Hides this and learns from it") and "Not {organiser}" ("Mutes everything from {organiser}"). "Just not this one" is chosen when it opens.
 3. Given "Hide it", when it is pressed, then `POST /api/personalisation/not-interested` with the event ID and reason hides the event at once wherever it shows, and adds it to the top of the hidden list with the reason's label and the time.
 4. Given "Not into {activity}", when applied, then that activity becomes Never in the mix, or leaves the chosen activities under "Only".
-5. Given "Too far", when applied, then the household's travel limit becomes the largest multiple of 5 below the trip, and at least 5.
+5. Given "Too far", when applied, then the household's travel limit becomes five minutes below the trip, rounded down to a multiple of 5, and at least 5.
 6. Given "Too expensive", when applied, then the price limit becomes the largest of 0, 5, 10 and 20 below the price.
 7. Given "Not {organiser}", when applied, then every event from that organiser is left out. The organiser is the event's provider, or its venue when it has none.
 8. Given "Cancel", Escape or the backdrop, when used, then the sheet closes, nothing changes and focus returns to the button that opened it.
@@ -188,7 +189,7 @@ Mocks: [dialog](../../../mocks/pages/personalisation/reset.html).
 <summary>L2-316: Personalisation layout and accessibility · Implemented</summary>
 
 **Acceptance Criteria:**
-1. Given XL, when the page renders, then the form takes two thirds and a live preview, "Suggested today", of today's picks with their times and venues takes the rest. It refreshes after each save. Below XL the preview is left out.
+1. Given any viewport, when the page opens or a save succeeds, then “What you’ll see” shows the unchanged featured pick, the number of suggestions, up to six of today’s picks and films, and expandable counts grouped by exclusion reason. On XL the preview sits beside the form. On narrower screens it follows the form. Only the private, uncached preview returns counts. It never returns excluded event records.
 2. Given 320 px or 200% zoom, when the page renders, then nothing scrolls sideways. Activity cards are one column on XS, two on SM and three on XL in the mix, and two, three and four under "Only".
 3. Given the keyboard, when it is used, then every radio group moves with the arrow keys, every toggle is a button with `aria-pressed` and focus is always visible.
 4. Given both themes and every state, when axe runs, then it finds nothing. Every target is at least 44 px tall, except the 36 px "⋯" button, which has 24 px of space around it.

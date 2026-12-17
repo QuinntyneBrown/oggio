@@ -197,6 +197,7 @@ def register(g):
         <div class="account__grid">
           <div class="account__sections">
           {signin(loading)}
+          {"" if loading else f'<a class="settings__action" href="{P("personalisation")}">Personalisation</a>'}
           {morning(loading, variant)}
           {devices("loading" if loading else dev_variant, others)}
           </div>
