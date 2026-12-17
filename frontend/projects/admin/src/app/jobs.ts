@@ -36,7 +36,6 @@ class JobsState {
   readonly selected = signal<string[]>([]);
   scroll = 0;
 }
-const day = 86400000;
 const active = (r: Run) => ['Queued', 'Running'].includes(r.status);
 const needs = (s: Source) =>
   ['Failed', 'Stale', 'Empty', 'Never run', 'Degraded', 'Awaiting approval'].includes(s.status);

@@ -39,7 +39,7 @@ test('the chart totals 14 days, splits them by type and switches measure', async
   await sources.byType.uncheck();
   await expect(sources.segments).toHaveCount(1);
   await expect(sources.legend).toHaveCount(0);
-  await sources.range(7).click();
+  await sources.show(7);
   await expect(sources.range(7)).toHaveAttribute('aria-pressed', 'true');
   await expect(sources.bars).toHaveCount(7);
   await expect(sources.chart).toContainText('700 events read');
@@ -68,10 +68,10 @@ test('failures come first, then sources to check, then approvals', async ({ sour
   await expect(sources.problem('The Dome')).toContainText('Publisher unavailable');
   await expect(sources.problem('The Dome')).toContainText('2 runs in a row');
   await expect(sources.problem('City Farm')).toContainText('Not read yet');
-  await sources.retry('The Dome').click();
+  await sources.askToRetry('The Dome');
   await expect(sources.review).toContainText('The Dome');
   await sources.escape();
-  await sources.button('See all 6').click();
+  await sources.seeAll(6);
   await expect(sources.results).toHaveCount(6);
 });
 
@@ -170,6 +170,6 @@ test('a failed load keeps the title and offers another try', async ({ sources, b
   await expect(sources.heading('Couldn’t load sources.')).toBeVisible();
   await expect(sources.title).toHaveText('Sources');
   broken.on = false;
-  await sources.retryLoad.click();
+  await sources.loadAgain();
   await expect(sources.bars).toHaveCount(14);
 });

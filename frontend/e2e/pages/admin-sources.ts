@@ -19,7 +19,6 @@ export class SourcesPage extends AdminPage {
   readonly problems = this.attention.getByRole('listitem');
   readonly problemNames = this.problems.getByRole('link').filter({ hasNotText: 'Review' });
   readonly review = this.page.getByRole('dialog', { name: 'Review discovery' });
-  readonly retryLoad = this.button('Try again');
   readonly results = this.page.getByRole('article');
 
   action(name: string) {
@@ -31,6 +30,18 @@ export class SourcesPage extends AdminPage {
   /** The fill of each mark. */
   colours(marks: Locator) {
     return marks.evaluateAll((all) => all.map((mark) => getComputedStyle(mark).backgroundColor));
+  }
+  show(days: 7 | 14) {
+    return this.range(days).click();
+  }
+  askToRetry(name: string) {
+    return this.retry(name).click();
+  }
+  seeAll(count: number) {
+    return this.button(`See all ${count}`).click();
+  }
+  loadAgain() {
+    return this.button('Try again').click();
   }
   showNumbers() {
     return this.chart.getByText('Every day’s numbers').click();
