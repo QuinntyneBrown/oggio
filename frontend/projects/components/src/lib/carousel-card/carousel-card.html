@@ -37,3 +37,8 @@
     </a>
   </span>
 }
+<!-- It sits over the picture but outside the card's link, so each is its own stop (L2-285). -->
+@if (share(); as address) {
+  <span class="share"><og-share-link [round]="true" [href]="address" [title]="item.title" /></span>
+}
+<og-not-interested class="menu" [eventId]="item.id" [title]="item.title" />

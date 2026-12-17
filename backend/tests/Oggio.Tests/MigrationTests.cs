@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-104, L2-171, L2-188, L2-194, L2-218
+// Traces to: L2-104, L2-171, L2-188, L2-194, L2-218, L2-291
 // Description: Verify migration coverage, additive push storage and repeatable SQL Server migrations.
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -40,6 +40,26 @@ public class MigrationTests
         Assert.Contains("CREATE TABLE [MailSlots]", script);
         Assert.Contains("[UsedAtTicks] bigint", script);
         Assert.Contains("INSERT INTO [MailSlots]", script);
+        Assert.DoesNotContain("ALTER TABLE", script);
+        Assert.DoesNotContain("DROP TABLE", script);
+    }
+
+    [Fact]
+    public void SharesAddThreeTablesToSqlServerAndChangeNoOther()
+    {
+        using var services = Services("Server=localhost;Database=OggioScript;Integrated Security=True");
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
+        var script = db.GetService<IMigrator>().GenerateScript("ImportUploads", "Shares",
+            MigrationsSqlGenerationOptions.Idempotent);
+        foreach (var table in new[] { "ShareContacts", "Shares", "ShareStops" })
+            Assert.Contains($"CREATE TABLE [{table}]", script);
+        // L2-291.7: contacts and queued emails cannot outlive their account.
+        Assert.Contains("[FK_ShareContacts_Accounts_AccountId] FOREIGN KEY ([AccountId]) REFERENCES [Accounts] ([Id]) ON DELETE CASCADE", script);
+        Assert.Contains("[FK_Shares_Accounts_AccountId] FOREIGN KEY ([AccountId]) REFERENCES [Accounts] ([Id]) ON DELETE CASCADE", script);
+        // L2-290.7: a stop for every sender outlives them all, and holds no address.
+        Assert.DoesNotContain("FK_ShareStops", script);
+        Assert.Contains("[AddressHash] nvarchar(64) NOT NULL", script);
         Assert.DoesNotContain("ALTER TABLE", script);
         Assert.DoesNotContain("DROP TABLE", script);
     }
@@ -91,7 +111,7 @@ public class MigrationTests
             await db.SaveChangesAsync();
             Assert.Equal(run + 1, await db.Feeds.CountAsync());
         }
-        // A large calendar must not take seconds to read, even on a fast machine.
+        // A large feed must not take seconds to read, even on a fast machine.
         await using (var scope = services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();

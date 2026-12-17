@@ -1,0 +1,22 @@
+:host {
+  display: contents;
+}
+a {
+  display: grid;
+  place-items: center;
+  width: var(--target-comfortable);
+  height: var(--target-comfortable);
+  border-radius: var(--radius-full);
+  color: var(--color-fg-default);
+  --icon-size: var(--icon-size-sm);
+}
+span:not(.sr-only) {
+  display: grid;
+  padding: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-1);
+}
+a:hover > span {
+  background: var(--color-bg-subtle-hover);
+}

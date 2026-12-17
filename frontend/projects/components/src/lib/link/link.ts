@@ -19,7 +19,7 @@ export class Link {
   /** Styles the link as a button of this variant, at the button's default size and as wide as its label. */
   readonly variant = input<'primary' | 'secondary' | 'accent' | 'ghost' | null>(null);
   /** The height of a button-styled link. */
-  readonly size = input<'sm' | 'lg'>('lg');
+  readonly size = input<'sm' | 'md' | 'lg'>('md');
   /** A button-styled link that fills its row. */
   readonly block = input(false);
   /** Saves the destination as a file instead of opening it. */

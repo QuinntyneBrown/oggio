@@ -10,7 +10,7 @@ actor "Operator" as op
 participant "og" as og
 database "Oggio database" as db
 box "Backend — Oggio API" #D1FADF
-  participant "PublicCalendarIndex" as index
+  participant "PublicEventIndex" as index
   participant "Verification" as rules
   participant "AreaEvents" as files
 end box

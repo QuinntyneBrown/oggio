@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import type { SearchEvent } from '../search/event-index';
 import { SearchResults } from './search-results';
 
-const base = {
+const base: Omit<SearchEvent, 'title'> = {
   venue: 'Hall',
   url: 'https://arts.example/event',
   start: '2026-12-24T18:30:00-05:00',
@@ -15,12 +15,11 @@ const base = {
   category: 'Music',
   interests: [],
   audience: 'All ages',
-  minAge: null,
-  maxAge: null,
+  minAge: 0,
+  maxAge: 120,
   provider: 'Library',
   verifiedToday: false,
-  confidence: 'Likely',
-} as unknown as SearchEvent;
+};
 const events = Array.from({ length: 200 }, (_, i) => ({ ...base, title: 'Outing ' + i }));
 const ids = events.map((_, i) => i);
 
@@ -28,7 +27,8 @@ function start(count = 200) {
   const view = TestBed.createComponent(SearchResults);
   view.componentRef.setInput('events', events);
   view.componentRef.setInput('ids', ids.slice(0, count));
-  view.componentRef.setInput('search', {});
+  view.componentRef.setInput('label', 'Outing results');
+  view.componentRef.setInput('today', '2026-12-23');
   view.componentRef.setInput('travel', 'drive');
   const host: HTMLElement = view.nativeElement;
   const list = () => host.querySelector('ol')!;
@@ -43,11 +43,14 @@ function start(count = 200) {
 }
 
 /** jsdom has no layout: give every card a height and place the list as if the page scrolled. */
-function layout(list: HTMLElement, top: number) {
+type RowHeight = (position: number) => number;
+function layout(list: HTMLElement, top: number, height: RowHeight = () => 300) {
   vi.spyOn(list, 'getBoundingClientRect').mockReturnValue({ top } as DOMRect);
-  vi.spyOn(HTMLLIElement.prototype, 'getBoundingClientRect').mockReturnValue({
-    height: 300,
-  } as DOMRect);
+  vi.spyOn(HTMLLIElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+    this: HTMLLIElement,
+  ) {
+    return { height: height(Number(this.dataset['position'])) } as DOMRect;
+  });
 }
 
 // Run frame callbacks at once, so these tests never wait on a real (or faked) animation frame.
@@ -108,6 +111,17 @@ it('moves the window as the page scrolls and reaches the last outing', async () 
   await settle(view, 'scroll');
   expect(titles().at(-1)).toBe('Outing 199');
   expect(list().lastElementChild?.classList.contains('spacer')).toBe(false);
+});
+
+it('does not move the page when cards further down are taller', async () => {
+  const { view, list, titles, spacers } = start();
+  layout(list(), 0, (position) => (position > 50 ? 340 : 300));
+  await view.whenStable();
+  vi.mocked(list().getBoundingClientRect).mockReturnValue({ top: -316 * 100 } as DOMRect);
+  await settle(view, 'scroll');
+  await settle(view, 'scroll');
+  // Nobody has seen the rows above, so they keep the height first assumed for them.
+  expect(spacers()[0]).toBe(316 * Number(titles()[0].split(' ')[1]) - 16);
 });
 
 it('keeps a focused card in the page when it scrolls away', async () => {

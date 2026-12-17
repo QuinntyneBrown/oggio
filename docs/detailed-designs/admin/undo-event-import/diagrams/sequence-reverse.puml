@@ -29,7 +29,7 @@ box "Backend — Oggio Application and Domain" #ECFDF3
 end box
 box "Backend — Oggio Infrastructure" #FFF4E5
   database "FamilyDb" as db
-  participant "PublicCalendarIndex" as index
+  participant "PublicEventIndex" as index
 end box
 
 staff -> page : Confirm or retry

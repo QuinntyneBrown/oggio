@@ -48,7 +48,7 @@ test('follows the picks with a counted, ordered set of rows', async ({ page, row
   await expect(rows.row('This afternoon')).toContainText('Starts between noon and 5');
   await expect(rows.section).toContainText('That’s today.');
   await expect(rows.weekAhead).toHaveAttribute('href', '/ahead');
-  await expect(rows.section.getByText('Via OttRec')).toHaveCount(1);
+  await expect(rows.section.getByText('Via 613cal')).toHaveCount(1);
   await expect(rows.status.filter({ hasText: '64 more events' })).toHaveCount(1);
   expect(await rows.accessibilityIssues()).toEqual([]);
   await rows.weekAhead.click();
@@ -209,6 +209,14 @@ test('takes the keyboard through a row and brings each card into view', async ({
       .nth(9)
       .getByRole('link', { name: /on the organiser’s site/ }),
   ).toBeFocused();
+  // Each card is followed by its "Not interested" button (L2-311).
+  await page.keyboard.press('Tab');
+  const hide = rows
+    .items('Free today')
+    .nth(9)
+    .getByRole('button', { name: /^Not interested: / });
+  await expect(hide).toBeFocused();
+  await expect(hide).toBeInViewport({ ratio: 1 });
   await page.keyboard.press('Tab');
   await expect(rows.seeAll('Free today')).toBeFocused();
   await expect(rows.seeAll('Free today')).toBeInViewport({ ratio: 1 });

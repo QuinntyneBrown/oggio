@@ -109,6 +109,9 @@ ICONS = {
     "minus": '<path d="M5 12h14"/>',
     "calendar-plus": '<path d="M8 2v4M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18M16 19h6M19 16v6"/>',
     "calendar-clock": '<path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4M8 2v4M3 10h5"/><circle cx="16" cy="16" r="6"/><path d="M16 14v2l1 1"/>',
+    "more": '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+    "eye-off": '<path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.2"/><path d="M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m2 2 20 20"/>',
+    "rotate-ccw": '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
     "share": '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
     "send": '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
     "mail": '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
@@ -868,9 +871,9 @@ add("setup-plans", "error", "A change to a weekly plan fails. Previously saved p
 # ---- Today (L2-032 – L2-039, L2-048, L2-052, L2-061, L2-062, L2-073, L2-074) ----------------------
 screen("today", "page", "Today", ["default", "second", "one", "picks-only", "adding", "added", "clash", "add-failed", "carousels-loading",
                                   "carousels-error", "empty", "loading", "error", "sample", "rephrasing", "rephrased", "edge", "no-saved", "no-weekend",
-                                  "saving", "saved", "save-failed", "films"],
+                                  "saving", "saved", "save-failed", "films", "personalised"],
        route="/today", reqs="L2-278 L2-279 L2-244 L2-245 L2-246 L2-247 L2-011 L2-032 L2-033 L2-034 L2-035 L2-036 L2-236 L2-237 L2-240 L2-241 L2-243 L2-037 L2-039 L2-048 L2-052 L2-061 L2-062 L2-073 L2-074 L2-084 "
-                            "L2-125 L2-135 L2-136 L2-137 L2-139 " + R_APP)
+                            "L2-125 L2-135 L2-136 L2-137 L2-139 L2-309 L2-311 " + R_APP)
 
 
 def meta(p):
@@ -921,6 +924,12 @@ def save_event(p, status):
             f'{label}<span class="visually-hidden"> for {esc(p["title"])}</span></button>')
 
 
+def not_interested(p):
+    """Opens the Not interested sheet (L2-311)."""
+    return (f'<button class="btn btn--ghost btn--sm" type="button" data-mock-href="{D("not-interested")}">{icon("eye-off")}Not interested'
+            f'<span class="visually-hidden">: {esc(p["title"])}</span></button>')
+
+
 def pick_card(p, n, *, state="idle", rephrase="idle", why_text=None, why_extra="", sample=False, clash=None, save="idle"):
     """One card of the swipeable strip (L2-236, L2-237)."""
     check = (f'<span class="verified verified--sample">{icon("info")}Sample only</span>' if sample else
@@ -939,7 +948,7 @@ def pick_card(p, n, *, state="idle", rephrase="idle", why_text=None, why_extra="
             <p class="pick-card__facts"><span>{p.get("ages", "All ages")}</span>{check}</p>
             <div class="pick-card__foot">
               {add_plan(p, state, clash)}
-              <div class="pick-card__links">{link}{"" if sample else share.button(globals(), p["title"], small=True) + save_event(p, save)}{reph}</div>
+              <div class="pick-card__links">{link}{"" if sample else share.button(globals(), p["title"], small=True) + save_event(p, save) + not_interested(p)}{reph}</div>
             </div>
           </div>
         </article>'''
@@ -1229,11 +1238,26 @@ add("today", "empty", "Nothing qualifies: the real number checked, an honest qui
         {mark("mark--muted")}
         <h1 class="page-title">Nothing worth going out for today.</h1>
         <p>We checked 14 listings within a 25-minute drive. None suited Leo and Ada around Ada’s Ballet. A slow day at home is a fine plan, {YOU}.</p>
-        <a class="next-card" href="{P("ahead")}">
+        <div style="display:flex;align-items:center;gap:var(--space-2)">
+        <a class="next-card" style="flex:1;min-width:0" href="{P("ahead")}">
           {art("art--thumb art--sm", "leaf")}
           <span class="next-card__text"><span class="next-card__kicker">Tomorrow looks good</span><span class="next-card__title">{TOMORROW["title"]}</span><span class="next-card__why">{TOMORROW["why"]}</span></span>
           {icon("chevron-right")}
         </a>
+        <button type="button" data-mock-href="{D("not-interested")}" aria-label="Not interested: {TOMORROW["title"]}" style="margin-top:var(--space-10);display:inline-flex;flex:none;align-items:center;justify-content:center;width:var(--target-comfortable);height:var(--target-comfortable);background:transparent;border:0;color:var(--color-fg-muted)">{icon("more")}</button>
+        </div>
+        <a style="display:inline-flex;align-items:center;min-height:var(--target-comfortable);color:var(--color-accent);font-weight:var(--font-weight-semibold);text-decoration:underline;text-underline-offset:.2em" href="{P("personalisation")}">Change personalisation</a>
+      </section>
+      </div>'''))
+
+# L2-309: personalisation left out everything that would have been picked.
+add("today", "personalised", "Personalisation left out every listing that would have suited; a link leads to it.", today_page(
+    "", f'''<div>
+      <section class="quiet-day" style="margin-top: var(--space-10);">
+        {mark("mark--muted")}
+        <h1 class="page-title">Nothing fits your personalisation today.</h1>
+        <p>We checked 14 listings within a 25-minute drive. Your personalisation leaves them all out. A slow day at home is a fine plan, {YOU}.</p>
+        <a class="btn btn--link" href="{P("personalisation")}">Change personalisation</a>
       </section>
       </div>'''))
 add("today", "loading", "Placeholder blocks shaped like the pick strip while today is checked.", today_page(
@@ -1432,7 +1456,7 @@ def outing_card(o, n, total):
             <p class="meta"><span>{icon("clock")}{when}</span></p>
             <p class="meta"><span>{icon("map-pin")}{where}</span></p>
             <p class="text-caption">{ages}</p>
-            <div class="event__foot"><p class="verified">{icon("badge-check")}Verified today</p><span class="cluster">{share.button(globals(), title, small=True)}{listing(title, primary=False)}</span></div>
+            <div class="event__foot"><p class="verified">{icon("badge-check")}Verified today</p><span class="cluster">{listing(title, primary=False)}{share.button(globals(), title, small=True)}</span></div>
             {LICENCE}
           </article></li>'''
 
@@ -1630,6 +1654,11 @@ def household_page(groups, household=HOUSEHOLD_LINE, toast_html=""):
               <h2 id="appearance">Appearance</h2>
               <p>Auto follows this device’s setting.</p>
               {appearance()}
+            </section>
+            <section class="appearance-section" aria-labelledby="personalisation">
+              <h2 id="personalisation">Personalisation</h2>
+              <p>Choose the activities, limits and surprises Oggio suggests.</p>
+              <a class="row-link" href="{P("personalisation")}"><span class="row-link__text"><span class="row-link__label">Personalisation</span><span class="row-link__value">What you’re into</span></span>{icon("chevron-right")}</a>
             </section>
             <section class="data-section" aria-labelledby="data">
               <h2 id="data">Your data</h2>
@@ -1864,6 +1893,8 @@ def main() -> None:
     account.register(globals())
     share.register(globals())
     events.register(globals())
+    import personalisation
+    personalisation.register(globals())
     for sub in FOLDER.values():
         folder = ROOT / sub
         if folder.exists():

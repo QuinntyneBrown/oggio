@@ -354,6 +354,7 @@ test('every control is a 44 px target, reached in page order', async ({ account,
   const controls = {
     'My account': account.accountEntry,
     'Manage on Google (opens in a new tab)': account.manage,
+    'Personalisation What you’re into': page.getByRole('link', { name: 'Personalisation' }),
     'Sign out': account.signOut,
   };
   for (const [name, control] of Object.entries(controls)) {

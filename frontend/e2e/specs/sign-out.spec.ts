@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-159, L2-171, L2-172, L2-175, L2-177, L2-179
+// Traces to: L2-159, L2-171, L2-172, L2-175, L2-177, L2-179, L2-305
 // Description: Verify the protected first read, keyboard sign-out and cleanup on a shared browser.
 import type { Page } from '@playwright/test';
 import { maya, signedIn } from '../fixtures/account';
@@ -72,7 +72,12 @@ for (const key of ['Enter', 'Space']) {
       await page.keyboard.press('Enter');
       await page.keyboard.press('Space');
       await page.keyboard.press('Shift+Tab');
+      const preferences = page.getByRole('link', { name: 'Personalisation' });
+      await expect(preferences).toBeFocused();
+      await page.keyboard.press('Shift+Tab');
       await expect(account.manage).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(preferences).toBeFocused();
       await page.keyboard.press('Tab');
       await expect(account.signOut).toBeFocused();
       pending.release();

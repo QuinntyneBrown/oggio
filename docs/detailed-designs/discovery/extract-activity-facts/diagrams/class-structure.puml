@@ -25,7 +25,7 @@ class "Program" as njob {
   +sources: Source[]
   +Run(args: string[]): Task
 }
-CalendarAdapter ..|> nad
+IcalAdapter ..|> nad
 FeedAdapter ..|> nad
 SchemaAdapter ..|> nad
 TorontoAdapter ..|> nad

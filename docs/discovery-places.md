@@ -1,8 +1,8 @@
-# Cities in the calendar directory
+# Cities in the place catalog
 
 The [place catalog](../backend/src/Oggio.Infrastructure/catalog.json) resolves a city on the server without calling a geocoding service. The following additions use official place names and representative points from Natural Resources Canada’s [Canadian Geographical Names Database](https://open.canada.ca/data/dataset/e27c6eba-3c5d-4051-9db2-082dc6411c2c), retrieved 14 December 2026. Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada/).
 
-Each identifier below links to the [GeoNames service](https://natural-resources.canada.ca/maps-tools-publications/maps/geographical-names-canada/geoname-service-api). Select the province for the relevant calendar, prefer populated places over geographic regions, and round both coordinates to two decimal places. The time zone follows the local calendar. A city point is approximate and can be some distance from downtown. A device location usually gives a better travel estimate. A place in this list can have public leads even when there are no listings that fit a household schedule.
+Each identifier below links to the [GeoNames service](https://natural-resources.canada.ca/maps-tools-publications/maps/geographical-names-canada/geoname-service-api). Select the right province, prefer populated places over geographic regions, and round both coordinates to two decimal places. The time zone is the place’s own. A city point is approximate and can be some distance from downtown. A device location usually gives a better travel estimate. A place in this list can have events on Explore even when none of them fit a household’s schedule.
 
 For Mississauga we also match the first three characters of a Canadian
 postal code against 23 local postal areas. The points come from the
@@ -11,7 +11,7 @@ rounded to two decimals ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0
 This is an estimate for a neighbourhood. Walking distances can vary substantially
 within a single area. Neither the postal code nor a household address goes to event sites.
 
-| Place | CGNDB record | Calendar time zone |
+| Place | CGNDB record | Time zone |
 | --- | --- | --- |
 | Abbotsford | [JABNO](https://geogratis.gc.ca/services/geoname/en/geonames/JABNO) | America/Vancouver |
 | Ailsa Craig | [FABYS](https://geogratis.gc.ca/services/geoname/en/geonames/FABYS) | America/Toronto |

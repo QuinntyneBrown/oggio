@@ -85,12 +85,12 @@ function occurrence(item) {
   return { ...session(item), branch, url: item.url };
 }
 
-// An optional inventory comes from the same merged calendar, before the
+// An optional inventory comes from the same merged events, before the
 // household filters. It never gives a family credit for an ineligible option.
-function calendarIndex(search) {
+function eventIndex(search) {
   if (search.inventory == null) return null;
   if (!Array.isArray(search.inventory) || search.inventory.length !== search.listings)
-    throw Error('Incomplete calendar inventory');
+    throw Error('Incomplete event inventory');
   const titles = new Map();
   for (const item of search.inventory) {
     const data = occurrence(item);
@@ -100,7 +100,7 @@ function calendarIndex(search) {
   return titles;
 }
 
-// These are not calendar entries. Count a held schedule only when all
+// These are not stored events. Count a held schedule only when all
 // four facts agree, including the published finish, with no venue aliases.
 function pendingIndex(search) {
   if (search.pendingAudience == null) return null;
@@ -131,7 +131,7 @@ function coverage(titles, { title, venue, start, end }, url) {
 // Evaluate only after discovery. No reference, URL or event name is passed to an importer.
 export function compare(search, references) {
   if (search.all !== true) throw Error('Use the full --families --all output');
-  const inventory = calendarIndex(search);
+  const inventory = eventIndex(search);
   const pending = pendingIndex(search);
   const families = byId(search.families);
   const truth = byId(references.flatMap(file => file.families));
@@ -149,7 +149,7 @@ export function compare(search, references) {
       if (inventory && !inventory.get(facts.title)?.some(o => o.venue === facts.venue &&
           o.start === facts.start && o.end === facts.end && o.branch === facts.branch &&
           (o.branch == null || o.url === facts.url)))
-        throw Error('Calendar inventory differs from family result for ' + id);
+        throw Error('Event inventory differs from family result for ' + id);
       return { ...facts, rank: index + 1, featured: selected.has(index), organizer: candidate.organizerUrl };
     });
     const seen = new Set();
@@ -173,10 +173,10 @@ export function compare(search, references) {
       if (found) shared.matched++;
       if (found || original) shared.confirmed++;
       sessions.set(key, shared);
-      const calendar = inventory && coverage(inventory, requested, expected.url);
+      const listed = inventory && coverage(inventory, requested, expected.url);
       return {
-        ...(inventory && { calendar }),
-        ...(calendar !== 'exact' && calendar !== 'publisher' &&
+        ...(inventory && { listed }),
+        ...(listed !== 'exact' && listed !== 'publisher' &&
           pending?.has(JSON.stringify(requested)) && { pendingAudience: true }),
         status: found ? 'exact' : at.length ? 'end' : same.length ? 'start' : 'absent',
         ...(!found && !original && at.length === 1 && at[0].end == null ? { unconfirmedEndRank: at[0].rank } : {}),
@@ -192,7 +192,7 @@ export function compare(search, references) {
   const confirmed = check => exact(check) || check.originalRank != null;
   const all = results.flatMap(row => row.checks);
   const unique = [...sessions.values()];
-  const inCalendar = check => check.calendar === 'exact' || check.calendar === 'publisher';
+  const isListed = check => check.listed === 'exact' || check.listed === 'publisher';
   return {
     asOf: search.asOf, candidates: families.size, assessed: truth.size,
     primary: count(checks => exact(checks[0])), primaryFirst: count(checks => checks[0].rank === 1),
@@ -211,11 +211,11 @@ export function compare(search, references) {
       uniqueForEveryFamily: unique.filter(s => s.confirmed === s.requested).length,
     },
     organizerOnly: all.filter(c => c.organizerRank != null).length,
-    ...(inventory && { calendar: {
-      exact: all.filter(c => c.calendar === 'exact').length,
-      originalOnly: all.filter(c => c.calendar === 'publisher').length,
-      confirmed: all.filter(inCalendar).length,
-      filtered: all.filter(c => inCalendar(c) && !confirmed(c)).length,
+    ...(inventory && { listed: {
+      exact: all.filter(c => c.listed === 'exact').length,
+      originalOnly: all.filter(c => c.listed === 'publisher').length,
+      confirmed: all.filter(isListed).length,
+      filtered: all.filter(c => isListed(c) && !confirmed(c)).length,
       ...(pending && { pendingAudience: all.filter(c => c.pendingAudience).length }),
     } }),
     results,

@@ -24,6 +24,9 @@
                 ><og-icon [name]="d.warning ? 'alert-triangle' : 'repeat'" />{{ d.tag }}</span
               >
             }
+            @if (d.eventId && d.pick) {
+              <og-not-interested [eventId]="d.eventId" [title]="d.pick" />
+            }
           </span>
           @if (d.isoDate && d.optionCount) {
             <button type="button" class="more" (click)="browse.emit(d.isoDate)">

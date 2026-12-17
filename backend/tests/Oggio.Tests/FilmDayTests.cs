@@ -1,6 +1,6 @@
 // Acceptance Test
 // Traces to: L2-278
-// Description: A family can choose Films and see an opening without any local calendars.
+// Description: A family can choose Films and see an opening without any local sources.
 using System.Net.Http.Json;
 using Oggio.Application;
 using Oggio.Domain;

@@ -520,8 +520,8 @@ segmented = {
                 "parts": [("Track", "Fully rounded, subtle background."), ("Current segment", "Raised surface with a small shadow."), ("Other segment", "Muted label.")]},
     "variants": [
         {"title": "Links", "html": SEG, "code": SEG.replace(" {n}", "")},
-        {"title": "Tabs", "html": '<div class="seg" role="tablist" aria-label="View {n}"><button class="seg__item" type="button" role="tab" aria-selected="true">List</button>'
-                                  '<button class="seg__item" type="button" role="tab" aria-selected="false" tabindex="-1">Calendar</button></div>'},
+        {"title": "Tabs", "html": '<div class="seg" role="tablist" aria-label="View {n}"><button class="seg__item" type="button" role="tab" aria-selected="true">Week</button>'
+                                  '<button class="seg__item" type="button" role="tab" aria-selected="false" tabindex="-1">Month</button></div>'},
     ],
     "sizes": {"na": "One size; segments are <code>--control-height-sm</code> (44px) tall."},
     "states": {"note": "Active has no style of its own. There is no disabled style, so do not disable a segment.",

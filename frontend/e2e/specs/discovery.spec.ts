@@ -1,6 +1,6 @@
 // Acceptance Test
-// Traces to: L2-040, L2-041, L2-042, L2-062, L2-073, L2-074, L2-086, L2-088, L2-112
-// Description: Search only calendar facts on this device, with optional local model assistance.
+// Traces to: L2-040, L2-041, L2-042, L2-062, L2-072, L2-073, L2-074, L2-086, L2-088, L2-112, L2-311
+// Description: Search only listed facts on this device, with optional local model assistance.
 import { expect, type Page } from '@playwright/test';
 import type { DiscoveryEvent, DiscoveryWindow } from '@oggio/api';
 import { test } from '../fixtures/app';
@@ -91,7 +91,7 @@ for (const width of [320, 390, 768, 1280]) {
       await expect(page.getByRole('article')).toContainText('6:00 pm · end unlisted');
       await expect(page.getByRole('article')).toContainText('Check price');
       if (width < 768) await ahead.button('Filters').click();
-      await expect(page.getByRole('combobox', { name: 'Day' })).toHaveValue('2026-07-12');
+      await expect(ahead.search.day).toHaveValue('2026-07-12');
       expect(await ahead.unlabelledFields()).toEqual([]);
       await ahead.button('Free only').click();
       await expect(page.getByRole('status')).toContainText('Nothing matches');
@@ -240,7 +240,7 @@ test('refreshes the household date after midnight without destroying active sear
   await expect(ahead.heading(evening.title)).toBeVisible();
   await page.clock.setFixedTime(new Date('2026-07-11T12:00:08Z'));
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect(page.getByRole('status')).toContainText('2026-07-13');
+  await expect(page.getByRole('status')).toContainText('Mon, Jul 13');
   await expect(page.getByRole('searchbox')).toHaveValue('tomorrow');
   expect(reads).toBe(2);
   expect(week).toBe(1);
@@ -250,330 +250,63 @@ test('refreshes the household date after midnight without destroying active sear
   expect(week).toBe(2);
 });
 
-test('requires activation and sends only public region choices to calendar APIs', async ({
-  ahead,
-  page,
-}) => {
-  const outgoing: string[] = [];
-  const requestLinks: (string | undefined)[] = [];
-  await page.route('https://data.calgary.ca/**', async (r) => {
-    const headers = await r.request().allHeaders();
-    outgoing.push(decodeURIComponent(r.request().url()));
-    requestLinks.push(headers['cookie'], headers['referer']);
-    return r.fulfill({
-      headers: { 'access-control-allow-origin': '*' },
-      json: [
-        {
-          title: 'Learn to skate',
-          address: 'Central Square',
-          more_info_url: 'https://venue.example/learn',
-          all_dates: 'Jul 12 2026 6 - 8 p.m.',
-        },
-      ],
-    });
-  });
-  await page.route('https://query.artsdata.ca/**', async (r) => {
-    const headers = await r.request().allHeaders();
-    outgoing.push(decodeURIComponent(r.request().url()));
-    requestLinks.push(headers['cookie'], headers['referer']);
-    return r.fulfill({
-      headers: { 'access-control-allow-origin': '*' },
-      json: {
-        results: {
-          bindings: [
-            {
-              name: { value: 'Live orchestra' },
-              url: { value: 'https://venue.example/concert' },
-              venue: { value: 'West Hall' },
-              city: { value: 'Calgary' },
-              start: { value: '2026-07-12T19:15:00-06:00' },
-            },
-          ],
-        },
-      },
-    });
+test('searching in Ahead contacts only Oggio', async ({ ahead, page }) => {
+  const elsewhere: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.hostname !== '127.0.0.1' && url.hostname !== 'localhost') elsewhere.push(url.href);
   });
   await setup(page);
   await ahead.button('Browse 10 outings').click();
-  await page.getByRole('searchbox').fill('my very private request');
-  await ahead.button('More calendars').click();
-  const box = page.getByRole('region', { name: 'Public calendars' });
-  await box.getByRole('combobox', { name: 'Area' }).selectOption({ label: 'Calgary' });
-  await expect(box).toContainText('IP address');
-  expect(outgoing).toHaveLength(0);
-  await ahead.button('Check calendars').click();
-  await expect(ahead.heading('Find outings')).toBeFocused();
-  await expect(
-    page.locator('og-discover header').getByText('Calgary', { exact: true }),
-  ).toBeVisible();
-  await page.getByRole('searchbox').fill('');
-  await expect(ahead.heading('Live orchestra')).toBeVisible();
-  await expect(page.getByRole('article').filter({ hasText: 'Live orchestra' })).toContainText(
-    '7:15 pm',
-  );
-  const city = page.getByRole('article').filter({ hasText: 'Learn to skate' });
-  await expect(city).toContainText('6:00 pm – 8:00 pm');
-  await expect(
-    city.getByRole('link', { name: 'Open Government Licence – City of Calgary' }),
-  ).toBeVisible();
-  await expect(page.locator('og-search-results')).not.toContainText(/min walk|Verified today/);
-  await expect(page.getByRole('link', { name: 'Artsdata', exact: true })).toBeVisible();
-  expect(outgoing).toHaveLength(2);
-  expect(outgoing.join(' ')).toContain('Calgary');
-  expect(outgoing.join(' ')).toContain('data.calgary.ca/resource/n625-9k5x.json');
-  expect(outgoing.join(' ')).not.toMatch(/my very private request|Ada|43\.65|-79\.38|Toronto/);
-  expect(requestLinks).toEqual([undefined, undefined, undefined, undefined]);
-  await ahead.button('My schedule').click();
   await expect(ahead.heading(session.title)).toBeVisible();
+  await page.getByRole('searchbox').fill('my very private request');
+  await expect(page.getByText(/Nothing matches/)).toBeVisible();
+  expect(elsewhere).toEqual([]);
 });
 
-test('opens saved structured events without executing scripts, requesting assets or uploading the file', async ({
-  ahead,
-  page,
-}) => {
-  const requests = await setup(page);
-  await ahead.button('Browse 10 outings').click();
-  await ahead.button('More calendars').click();
-  await page.getByText('Open a calendar file', { exact: true }).click();
-  const outside: string[] = [];
-  page.on('request', (request) => {
-    const url = new URL(request.url());
-    if (url.hostname !== '127.0.0.1' || request.method() !== 'GET') outside.push(url.hostname);
-  });
-  const worker = page.waitForEvent('worker', (w) => w.url().includes('worker'));
-  const event = {
-    '@type': 'TheaterEvent',
-    name: 'Outdoor play',
-    startDate: evening.start,
-    location: { name: 'River park' },
-    url: 'https://theatre.example/play',
-  };
-  const html =
-    '<img src="https://other.example/image"><script>throw Error()</script><script type="application/ld+json">' +
-    JSON.stringify(event) +
-    '</script>';
-  await page.getByLabel('Calendar files', { exact: true }).setInputFiles([
-    { name: 'listing.html', mimeType: 'text/html', buffer: Buffer.from(html) },
-    { name: 'same.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(event)) },
-    { name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from('{') },
-  ]);
-  await worker;
-  await expect(page.locator('og-discover header')).toContainText('1 file had no readable events');
-  expect(outside).toEqual([]);
-  await expect(page.getByRole('article')).toHaveCount(1);
-  await expect(ahead.heading('Outdoor play')).toBeVisible();
-  await expect(page.getByRole('link', { name: /See the listing/ })).toHaveAttribute(
-    'href',
-    event.url,
-  );
-  await expect(page.getByRole('article')).not.toContainText('Verified today');
-  expect(requests).toEqual(['?days=7']);
-});
-
-test('offers more calendars on an empty week without connecting and updates when a feed arrives', async ({
-  ahead,
-  page,
-}) => {
-  const outgoing: string[] = [];
-  page.on('request', (req) => {
-    const url = new URL(req.url());
-    if (url.protocol === 'https:') outgoing.push(url.hostname);
-  });
+test('a week waiting for its first events fills in when they arrive', async ({ ahead, page }) => {
   let reads = 0;
   await page.route('**/api/forecast?days=7', (r) =>
     r.fulfill({
       json: [
-        {
-          ...day,
-          picks: [],
-          checkedCount: 0,
-          optionCount: 0,
-          awaitingCalendars: true,
-          recheckAfterSeconds: 20,
-        },
+        reads++ === 0
+          ? {
+              ...day,
+              picks: [],
+              checkedCount: 0,
+              optionCount: 0,
+              awaitingSources: true,
+              recheckAfterSeconds: 20,
+            }
+          : { ...day, optionCount: 10 },
       ],
     }),
   );
-  await page.route('**/api/discovery?days=7', (r) =>
-    r.fulfill({
-      json:
-        reads++ === 0
-          ? { ...listings, checkedCount: 0, events: [], awaitingCalendars: true }
-          : listings,
-    }),
-  );
   await page.goto('/ahead');
-  await expect(page.getByRole('status')).toContainText('update automatically');
-  await ahead.button('Find outings').click();
-  const menu = page.getByRole('region', { name: 'Public calendars' });
-  await expect(menu).toBeVisible();
-  await menu.getByRole('combobox', { name: 'Area' }).selectOption({ label: 'Edmonton' });
-  await expect(menu).toContainText('City of Edmonton');
-  await expect(ahead.button('Check calendars')).toBeEnabled();
-  await expect(page.locator('og-discover header')).toContainText('update automatically');
+  await expect(page.getByRole('status')).toHaveText(
+    'Getting the latest events. This page will update automatically.',
+  );
+  // It is too early to say that nothing fits, and there is nothing to browse yet.
+  await expect(ahead.heading('Nothing nearby fits yet')).toHaveCount(0);
+  await expect(ahead.button('Find outings')).toHaveCount(0);
   await page.clock.setFixedTime(new Date('2026-07-11T12:00:21Z'));
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect(ahead.heading(session.title)).toBeVisible();
-  await expect(menu.getByRole('combobox', { name: 'Area' })).toHaveValue('Edmonton');
-  await expect(page.locator('og-discover header')).not.toContainText('update automatically');
+  await expect(ahead.button('Browse 10 outings')).toBeVisible();
+  await expect(page.getByText(/update automatically/)).toHaveCount(0);
   expect(reads).toBe(2);
-  expect(outgoing).toEqual([]);
 });
 
-test('allows an early stop during an all-category search and keeps the partial listing actionable', async ({
-  ahead,
-  page,
-}) => {
-  const domains: string[] = [];
-  await page.clock.setFixedTime(new Date(listings.asOf));
-  await page.route('**/calendars/*-v1.json', (route) =>
-    route.fulfill({
-      json: { version: 1, asOf: listings.asOf, count: 0, events: [] },
-    }),
-  );
-  await page.route('**/toronto-v1.json', (route) =>
-    route.fulfill({
-      json: {
-        version: 1,
-        asOf: listings.asOf,
-        count: 1,
-        events: [
-          {
-            details: {
-              title: 'Leisure skate',
-              provider: 'Toronto recreation',
-              venue: 'Arena',
-              url: 'https://www.toronto.ca/arena',
-              audience: 'All ages',
-              minAge: 0,
-              maxAge: 120,
-              price: 0,
-            },
-            times: [[session.start, session.end]],
-          },
-        ],
-      },
-    }),
-  );
-  await page.route('https://query.artsdata.ca/**', (r) =>
-    r.fulfill({
-      headers: { 'access-control-allow-origin': '*' },
-      json: { results: { bindings: [] } },
-    }),
-  );
-  await page.route('https://staging.toronto.togather.foundation/**', (r) => {
-    domains.push(new URL(r.request().url()).searchParams.get('domain') ?? '');
-    return r.fulfill({
-      headers: { 'access-control-allow-origin': '*' },
-      json: {
-        items: [
-          {
-            '@type': 'Event',
-            'sel:licenseStatus': 'cc0',
-            license: 'https://creativecommons.org/publicdomain/zero/1.0/',
-            url: 'https://venue.example/show',
-            startDate: '2026-07-11T15:00:00-04:00',
-            name: 'Live in the park',
-            location: { name: 'The park', address: { addressLocality: 'Toronto' } },
-          },
-        ],
-        next_cursor: 'cursor',
-      },
-    });
-  });
+test('a search left with no outings leads to Find events', async ({ ahead, page }) => {
   await setup(page);
-  await ahead.button('Browse 10 outings').click();
-  await ahead.button('More calendars').click();
-  const box = page.getByRole('region', { name: 'Public calendars' });
-  await box.getByRole('combobox', { name: 'Area' }).selectOption({ label: 'Greater Toronto' });
-  await box.getByRole('combobox', { name: 'Calendar', exact: true }).selectOption('all');
-  await expect(box).toContainText('seven categories');
-  await expect(box).toContainText(
-    'Toronto recreation and library, Brampton Library, Oakville Public Library and Ajax Public Library',
+  await page.route('**/api/discovery**', (r) =>
+    r.fulfill({ json: { ...listings, checkedCount: 0, events: [] } }),
   );
-  await ahead.button('Check calendars').click();
-  await expect(box.getByRole('status')).toContainText('2 listings found');
-  await ahead.button('View results so far').click();
-  await expect(ahead.heading('Leisure skate')).toBeVisible();
-  await expect(ahead.heading('Live in the park')).toBeVisible();
-  await expect(page.locator('og-discover header')).toContainText('partial list');
-  await expect(
-    page
-      .getByRole('article', { name: 'Live in the park' })
-      .getByRole('link', { name: /See the listing/ }),
-  ).toHaveAttribute('href', 'https://venue.example/show');
-  expect(domains).toEqual(['music']);
-  await ahead.button('My schedule').click();
-  await expect(ahead.heading(session.title)).toBeVisible();
-});
-
-test('loads one more public page on request, preserving the search and earlier listings', async ({
-  ahead,
-  page,
-}) => {
-  await page.clock.setFixedTime(new Date(listings.asOf));
-  const cursors: (string | null)[] = [];
-  let artsRequests = 0;
-  await page.route('https://query.artsdata.ca/**', (route) => {
-    artsRequests++;
-    return route.fulfill({
-      headers: { 'access-control-allow-origin': '*' },
-      json: { results: { bindings: [] } },
-    });
-  });
-  await page.route('https://staging.toronto.togather.foundation/**', (route) => {
-    const request = route.request();
-    const url = new URL(request.url());
-    expect(url.pathname).toBe('/api/v1/events');
-    expect(url.search).not.toContain('garden');
-    expect(request.headers()['cookie']).toBeUndefined();
-    expect(request.headers()['referer']).toBeUndefined();
-    const cursor = url.searchParams.get('after');
-    cursors.push(cursor);
-    return route.fulfill({
-      headers: { 'access-control-allow-origin': '*' },
-      json: {
-        items: [
-          {
-            '@type': 'Event',
-            'sel:licenseStatus': 'cc0',
-            license: 'https://creativecommons.org/publicdomain/zero/1.0/',
-            url: 'https://venue.example/show',
-            startDate: '2026-07-11T15:00:00-04:00',
-            name: cursor ? 'Garden concert' : 'Garden party',
-            location: { name: 'The park', address: { addressLocality: 'Toronto' } },
-          },
-        ],
-        next_cursor: cursor ? null : 'more/2&x=y',
-      },
-    });
-  });
-  const calls = await setup(page);
   await ahead.button('Browse 10 outings').click();
-  await ahead.button('More calendars').click();
-  const picker = page.getByRole('region', { name: 'Public calendars' });
-  await picker.getByRole('combobox', { name: 'Area' }).selectOption({ label: 'Greater Toronto' });
-  await picker.getByRole('combobox', { name: 'Calendar', exact: true }).selectOption('music');
-  await ahead.button('Check calendars').click();
-  await expect(ahead.heading('Garden party')).toBeVisible();
-  const search = page.getByRole('searchbox');
-  await search.fill('garden');
-  const more = ahead.button('Check next Togather page');
-  await more.click();
-  await ahead.button('Stop checking').click();
-  await expect(ahead.heading('Garden party')).toBeVisible();
-  expect(cursors).toEqual([null]);
-  await page.clock.setFixedTime(new Date(Date.parse(listings.asOf) + 11_000));
-  await more.press('Enter');
-  await expect(ahead.heading('Garden concert')).toBeVisible();
-  await expect(ahead.heading('Garden party')).toBeVisible();
-  await expect(ahead.heading('Find outings')).toBeFocused();
-  await expect(page.locator('og-discover header')).toContainText('Added 1 listing.');
-  await expect(more).toHaveCount(0);
-  await expect(search).toHaveValue('garden');
-  expect(cursors).toEqual([null, 'more/2&x=y']);
-  expect(artsRequests).toBe(1);
-  expect(calls).toEqual(['?days=7']);
+  await expect(
+    page.getByText('No nearby outings fit your plans and 25 min walk yet.'),
+  ).toBeVisible();
+  await expect(ahead.link('Find events')).toHaveAttribute('href', '/explore');
+  expect(await ahead.accessibilityIssues()).toEqual([]);
 });
 
 test('builds a different outing each day from local matches with no extra API requests', async ({
@@ -615,6 +348,8 @@ test('builds a different outing each day from local matches with no extra API re
 
 // Traces to: L2-110, L2-111
 test('orders outings by price or occasion on this device', async ({ ahead, page }) => {
+  // Only the cards near the screen are in the page, so make room for all three.
+  await page.setViewportSize({ width: 390, height: 1800 });
   const calls = await setup(page);
   await page.route(
     '**/api/discovery?days=7',
@@ -647,9 +382,9 @@ test('orders outings by price or occasion on this device', async ({ ahead, page 
   await ahead.button('Filters').click();
   const sort = page.getByRole('combobox', { name: 'Sort by' });
   const titles = page.getByRole('article').getByRole('heading');
-  await sort.selectOption({ label: 'Highest Price' });
+  await sort.selectOption({ label: 'Highest price' });
   await expect(titles).toHaveText(['Afternoon concert', 'Leisure swim', 'Garden workshop']);
-  await sort.selectOption({ label: 'Lowest Price' });
+  await sort.selectOption({ label: 'Lowest price' });
   await expect(titles).toHaveText(['Garden workshop', 'Leisure swim', 'Afternoon concert']);
   await sort.selectOption({ label: 'Memorable' });
   await expect(titles).toHaveText(['Afternoon concert', 'Garden workshop', 'Leisure swim']);
@@ -697,4 +432,35 @@ test('scrolls a long period as one virtual list and keeps a focused card while s
   await expect(second).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   expect(await ahead.accessibilityIssues()).toEqual([]);
+});
+
+test('L2-311 hiding an Ahead search result refreshes the open list', async ({ page, api }) => {
+  void api;
+  await setup(page);
+  let hidden = false;
+  await page.route('**/api/discovery**', (route) =>
+    route.fulfill({
+      json: { ...listings, events: hidden ? [evening] : [{ ...session, id: 'garden' }, evening] },
+    }),
+  );
+  await page.route('**/api/personalisation/reasons/garden', (route) =>
+    route.fulfill({
+      json: {
+        ...session,
+        choices: [{ id: 'once', label: 'Just not this one', effect: 'Hides this only' }],
+      },
+    }),
+  );
+  await page.route('**/api/personalisation/not-interested', (route) => {
+    hidden = true;
+    return route.fulfill({ json: { message: 'Hidden. We won’t suggest it again.' } });
+  });
+  await page.goto('/ahead');
+  await page.getByRole('button', { name: 'Browse 10 outings' }).click();
+  await page
+    .getByRole('button', { name: 'Not interested: Garden workshop' })
+    .click({ timeout: 3000 });
+  await page.getByRole('button', { name: 'Hide it' }).click();
+  await expect(results(page)).not.toContainText('Garden workshop');
+  await expect(results(page)).toContainText('Piano concert');
 });

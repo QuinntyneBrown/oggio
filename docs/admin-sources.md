@@ -2,17 +2,17 @@
 
 Open **Sources** at `/jobs` on the Admin host. Editors can inspect the latest stored health report, follow a run, open its matching events and save personal queries. Owners can also queue discovery, inspect a public URL and maintain reviewed sources. Admin session validation and the custom write header apply to every request.
 
-The [offline dashboard](mocks/pages/admin-sources/default.html) and [offline wizard](mocks/pages/admin-add-source/default.html) use invented calendars. The [gallery](mocks/index.html) includes loading, empty, failed, running and awaiting-approval states. Its actions simulate navigation only.
+The [offline dashboard](mocks/pages/admin-sources/default.html) and [offline wizard](mocks/pages/admin-add-source/default.html) use invented sources. The [gallery](mocks/index.html) includes loading, empty, failed, running and awaiting-approval states. Its actions simulate navigation only.
 
 ## Reading the numbers
 
-- **Sources** has one row per configured calendar. It distinguishes the last attempt, the publication or check time of the latest usable data and the estimated next due time. The worker decides whether a request is due using the current snapshot and mapping. Freshness still expires after 48 hours.
-- **Runs** has one row per execution. Its checked and change counts sum source results. Two calendars listing the same occurrence count twice here. Unique checked uses the public occurrence ID across successful reads. Unique upcoming uses the merged inventory at completion, including retained fresh data. Historical counts do not shrink when live events expire.
+- **Sources** has one row per configured source. It distinguishes the last attempt, the publication or check time of the latest usable data and the estimated next due time. The worker decides whether a request is due using the current snapshot and mapping. Freshness still expires after 48 hours.
+- **Runs** has one row per execution. Its checked and change counts sum source results. Two sources listing the same occurrence count twice here. Unique checked uses the public occurrence ID across successful reads. Unique upcoming uses the merged inventory at completion, including retained fresh data. Historical counts do not shrink when live events expire.
 - **SourceRuns** has one row per reported source outcome. Checked counts distinct unexpired parsed occurrences. Added, updated, unchanged and removed compare complete snapshots using normalized title, venue and UTC start. Removed includes expirations. Verification and first-seen timestamps do not count as content changes. Failed, skipped or incomplete reads have no removal count. Duplicates and expired parsed records are counted before verification when available. Legacy adapters that discard malformed entries internally cannot report those discards. Unknown metrics remain null.
-- A run with a successful calendar and an unavailable one is **Partial**, even if the platform reports success. The worker reports progress after each calendar. An accepted request without a worker start fails after three minutes. A running record without an end times out after eight minutes. Azure execution reconciliation runs every two minutes while an API replica is active and resumes at startup. It uses execution names and terminal outcomes, including executions that returned no worker record. Platform history can be incomplete after a long period at zero replicas.
+- A run with a successful source and an unavailable one is **Partial**, even if the platform reports success. The worker reports progress after each source. An accepted request without a worker start fails after three minutes. A running record without an end times out after eight minutes. Azure execution reconciliation runs every two minutes while an API replica is active and resumes at startup. It uses execution names and terminal outcomes, including executions that returned no worker record. Platform history can be incomplete after a long period at zero replicas.
 - Matching events links intersect the historical occurrence IDs with the current Admin inventory. Expired events can leave the results. The run detail and counts remain available.
 
-For a retry, open the run and choose **Retry failed**. Check the exact calendar IDs and expected skips before confirming. A request that overlaps active discovery follows the existing run. Manual requests leave the scheduled template and cadence intact. Stopping the browser does not cancel a queued or running job.
+For a retry, open the run and choose **Retry failed**. Check the exact source IDs and expected skips before confirming. A request that overlaps active discovery follows the existing run. Manual requests leave the scheduled template and cadence intact. Stopping the browser does not cancel a queued or running job.
 
 ## Queries
 
@@ -28,9 +28,9 @@ SourceRuns
 
 Choose a group to inspect its contributing attempts. Dates accept ISO timestamps or relative windows. Daily bins are UTC. Use the UTC toggle to compare a schedule against local times across daylight-saving changes.
 
-## Adding and managing a calendar
+## Adding and managing a source
 
-1. Enter a direct public HTTPS calendar or events page. Save draft persists a pending entry. Read calendar sends an explicit request to Oggio, which checks the destination at connection time and honours robots rules. Redirects are refused. Select a candidate link and read it separately.
+1. Enter a direct public HTTPS feed or events page. Save draft persists a pending entry. Read events sends an explicit request to Oggio, which checks the destination at connection time and honours robots rules. Redirects are refused. Select a candidate link and read it separately.
 2. Inspect detected iCalendar, RSS or Atom, or HTML with JSON-LD events. Check samples and rejected counts. Unsupported pages need a direct feed or a new adapter. A valid but empty feed cannot establish a working mapping.
 3. Set the IANA time zone, region and attribution. Supply an exact venue and coordinates if the publisher omits them. Verify parsed dates against the publisher and revalidate after edits.
 4. Confirm hosted use, scope, attribution and permission. Approval re-reads the feed. Run just that source or leave it until the next scheduled check. An edit saved as a draft or a rollback disables the entry and requires new approval. Resume rechecks the saved mapping. Competing writes must reopen the latest revision.
@@ -73,9 +73,9 @@ For release validation, use a staging Admin owner and a controlled public feed. 
 
 Before the first successful connection, Today can show [reviewed releases](sources.md#oggio-selections-before-connection) with Alberta ratings. They expire individually after three weeks. Connect TMDB for automatic updates. Choose **Every day for three weeks** to keep recent releases visible between opening days.
 
-1. Confirm the [TMDB usage rights](licenses/tmdb.md). As an owner, open **Sources → Films from TMDB** or **Add source → Films from TMDB**. A calendar URL and venue mapping are unnecessary.
+1. Confirm the [TMDB usage rights](licenses/tmdb.md). As an owner, open **Sources → Films from TMDB** or **Add source → Films from TMDB**. A source address and venue mapping are unnecessary.
 2. Enter a TMDB API read access token and choose **Connect**. This runs a first Canadian cinema refresh and enables eligible results immediately. The token is protected with ASP.NET Data Protection. Only its final four characters return to the browser. Keep the database and key ring private. Replace a token here before revoking the old one.
 3. Review the next 30 dates from Toronto’s current date. The preview shows titles under the selected certificate ceiling before household filtering. Select the release window and optional search link, then save. Clear **Enable film feed** and save to suspend both automatic refresh and family recommendations. Owners can still run a manual preview refresh.
-4. **Run now** refreshes this feed alone. The API checks every 15 minutes for a daily refresh and retries failures after an hour. Calendar job totals and Run all apply to calendars only. Check the last successful run if the feed is empty. A failure leaves the previous data available to families for at most 48 hours from that success.
+4. **Run now** refreshes this feed alone. The API checks every 15 minutes for a daily refresh and retries failures after an hour. Run totals and **Run all** cover event sources, not films. Check the last successful run if the feed is empty. A failure leaves the previous data available to families for at most 48 hours from that success.
 
 The [film acceptance checks](test-plans/films.md) show the family and admin screens with fictional data.

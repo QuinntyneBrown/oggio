@@ -54,7 +54,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(document.heading('Optional family accounts')).toBeVisible();
       await expect(document.heading('Delete a household')).toBeVisible();
       await expect(document.heading('Planned for accounts')).toBeVisible();
-      await expect(document.dataTables).toHaveCount(2);
+      await expect(document.heading('Share an event (planned)')).toBeVisible();
+      // What is stored, the pending export, and sharing.
+      await expect(document.dataTables).toHaveCount(3);
       // Deleting a household is three steps in order.
       await expect(document.steps).toHaveCount(3);
       await expect(document.bullets).toHaveCount(0);

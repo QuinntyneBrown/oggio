@@ -10,7 +10,7 @@ PG · 1h 34m<br>Playing at theatres near you</span>'''
 
 def register(screen, add, page, P, why, share):
     screen("film", "page", "Film", ["default", "loading", "empty", "error", "no-search"],
-           route="/today/films/:id", opens_from="today", reqs="L2-278 L2-279 L2-285")
+           route="/today/films/:id", opens_from="today", reqs="L2-278 L2-279 L2-285 L2-311")
     add("today", "films", "A film opens on a day with no local picks.",
         page('<h1 class="page-title">Today in theatres</h1>', f'''<section class="film-list">
         <h2>Out today, wherever you watch</h2><a class="film-row" href="{P("film")}">{card} ›</a>{credit}</section>'''))
@@ -27,6 +27,7 @@ def register(screen, add, page, P, why, share):
         {why("Your family chose Films and this rating fits everyone.")}
         <p>Films are outside your travel limit. You choose where to watch.</p>
         <p>{share("The Lighthouse Fox")}</p>
+        <p><button class="btn btn--ghost btn--sm" type="button" data-mock-href="../../dialogs/not-interested/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.2"/><path d="M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m2 2 20 20"/></svg>Not interested<span class="visually-hidden">: The Lighthouse Fox</span></button></p>
         <h2>Where to watch</h2>{search if state == 'default' else ''}
         <p>Check times and prices with the cinema.</p>{credit}</article>'''))
     for state, message in [("loading", "Checking today’s films…"), ("empty", "This film is no longer on Today."),

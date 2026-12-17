@@ -15,7 +15,7 @@ skinparam package {
   FontColor #101828
   BackgroundColor #F9FAFB
 }
-actor "Calendar maintainer" as n0
+actor "Source maintainer" as n0
 box "Backend — Oggio Infrastructure" #FFF4E5
   participant "IEventAdapter" as nad
   participant "Facts" as nft

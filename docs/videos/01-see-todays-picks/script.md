@@ -2,13 +2,13 @@
 
 ## The journey
 
-It’s Saturday morning in Ottawa. Maya has a few minutes before taking Ada to ballet. Is there something the family can do together after class? When she opens Oggio, the first screen should already answer that question. In this walkthrough, follow one suggestion from the calendar where it was published to the card Maya sees. Along the way, look for the decisions that keep a promising event off the screen when it would be impossible to attend.
+It’s Saturday morning in Ottawa. Maya has a few minutes before taking Ada to ballet. Is there something the family can do together after class? When she opens Oggio, the first screen should already answer that question. In this walkthrough, follow one suggestion from the page where it was published to the card Maya sees. Along the way, look for the decisions that keep a promising event off the screen when it would be impossible to attend.
 
 Here’s the day we’re designing for. Ada is five and loves animals. Leo is eight and likes dinosaurs and Lego. The household has one car and is happy to drive up to twenty five minutes. Ballet ends at ten. Animal tales storytime at the Rockcliffe Park branch starts at eleven. Maya can see it’s free and just six minutes away. She can check the original listing before telling the children they’re going.
 
 ## The experience
 
-Start with the phone. Read the date as a day on the household’s calendar, even if the browser happens to be in another time zone. The heading says, “Two good things today, Maya.” The most useful option gets the space immediately below it. The illustration catches your eye, then the row of icons answers three practical questions. When does it run? How long will it take to get there? How much does it cost?
+Start with the phone. Read the date in the household’s own time zone, even if the browser happens to be in another. The heading says, “Two good things today, Maya.” The most useful option gets the space immediately below it. The illustration catches your eye, then the row of icons answers three practical questions. When does it run? How long will it take to get there? How much does it cost?
 
 Scroll down to “Also good today.” The afternoon dinosaur dig and Lego build gives Maya another option if the morning gets busy. It has a smaller thumbnail, and the time, travel and price share a line. It still needs its reason, verification and source. Now imagine only one event qualifies. Change the heading to “One good thing today, Maya.” Remove the entire second section. Don’t leave an empty space suggesting there’s more to load.
 
@@ -20,7 +20,7 @@ Below the details, keep the title and venue together. A screen reader should int
 
 ## Implementation
 
-Trace the request from the Today view through the outings client to the Today handler. A separate job has already collected the calendar entries. On first sighting, a listing can appear in a forecast. For Today, look for a later check that agrees on title, venue, start and end. An unchanged response from the publisher can confirm the stored facts too. If the end changes, clear verification until the new details are confirmed. Use the household’s local date to decide whether that check counts today.
+Trace the request from the Today view through the outings client to the Today handler. A separate job has already collected the events. On first sighting, a listing can appear in a forecast. For Today, look for a later check that agrees on title, venue, start and end. An unchanged response from the publisher can confirm the stored facts too. If the end changes, clear verification until the new details are confirmed. Use the household’s local date to decide whether that check counts today.
 
 Before scoring, check the local start date, a valid end, enough time to depart, the travel limit, every child’s age and the whole trip against buffered plans. For surviving events start at fifty. Add twenty four per matching interest, up to three. Subtract thirty times the share of the travel limit used. Free adds twelve. Unknown price adds zero. Paid events lose a third of the price, capped at twenty points. Freshness starts at twelve and drops by a point every four hours until it reaches zero.
 

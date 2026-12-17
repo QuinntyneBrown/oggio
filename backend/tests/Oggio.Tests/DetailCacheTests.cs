@@ -10,17 +10,17 @@ namespace Oggio.Tests;
 public class DetailCacheTests
 {
     private static readonly DateTimeOffset Now = new(2031, 2, 2, 16, 0, 0, TimeSpan.Zero);
-    private static readonly Source Board = CalendarIndexTests.Calendar;
-    private sealed record Card(Uri Page, string Published) : CalendarLink(Page, null, true)
+    private static readonly Source Board = LinkIndexTests.Site;
+    private sealed record Card(Uri Page, string Published) : EventLink(Page, null, true)
     {
         public override bool PublishesSchedule() => true;
     }
 
-    private sealed class Publisher : ICalendarIndex, IFetcher, IEventAdapter
+    private sealed class Publisher : ILinkIndex, IFetcher, IEventAdapter
     {
         public string Format => Board.Format;
         public Card[] Links = [new(new(Board.Url, "/events/one"), "First edition")];
-        public CalendarLink? Menu;
+        public EventLink? Menu;
         public DateTimeOffset Start = Now.AddHours(30);
         public string? Tag = "\"edition\"";
         public DateTimeOffset? Modified = Now.AddDays(-1);
@@ -31,9 +31,9 @@ public class DetailCacheTests
         public readonly List<FeedSnapshot?> Previous = [];
         public int Parses;
 
-        public CalendarLink[] Details(Source source, string html, Uri? origin = null) =>
+        public EventLink[] Details(Source source, string html, Uri? origin = null) =>
             Menu == null ? Links : [.. Links, Menu];
-        public Uri? Article(CalendarGuide guide, string html) => null;
+        public Uri? Article(SourceGuide guide, string html) => null;
         public Uri? Category(Source source, string html, DateOnly first) => null;
         public Task<Download?> Read(Source source, FeedSnapshot? previous, CancellationToken token)
         {
@@ -86,7 +86,7 @@ public class DetailCacheTests
     [Fact]
     public void ADateOrMenuTitleAloneDoesNotEstablishASchedule()
     {
-        var link = new CalendarLink(new(Board.Url, "/events/dinner"), new(2032, 2, 29), false);
+        var link = new EventLink(new(Board.Url, "/events/dinner"), new(2032, 2, 29), false);
         Assert.False(link.PublishesSchedule());
         Assert.False((link with { MenuTitle = "Family Dinner" }).PublishesSchedule());
         Assert.True((link with { Slot = new("Family Dinner", Now.AddDays(6)) }).PublishesSchedule());
@@ -220,7 +220,7 @@ public class DetailCacheTests
             Assert.Equal(1, store.Latest!.Details!.SkippedEmpty);
         }
         if (reason is "edited" or "changed after pause") pages.Menu = pages.Menu with { MenuTitle = "SESSION SUMMER" };
-        if (reason == "mapping") source = source with { Terms = "https://calendar.example/revised" };
+        if (reason == "mapping") source = source with { Terms = "https://events.example/revised" };
         clock.Advance(TimeSpan.FromHours(2));
         await Run(source);
         Assert.Equal(3, pages.Visits.Count(uri => uri == MenuPage));
@@ -301,7 +301,7 @@ public class DetailCacheTests
         if (change == "index") pages.Links = [new(url, "Another edition")];
         if (change == "query") pages.Links = [new(new Uri(url, "?other=1"), "First edition")];
         clock.Advance(TimeSpan.FromHours(change == "expiry" ? 48 : change == "policy" ? 1 : 2));
-        await Run(change == "policy" ? Board with { Terms = "https://calendar.example/new" } : null);
+        await Run(change == "policy" ? Board with { Terms = "https://events.example/new" } : null);
         Assert.Equal(2, pages.Parses);
         Assert.All(pages.Previous, Assert.Null);
         if (change == "policy") Assert.Null(Assert.Single(store.Latest!.Listings).VerifiedAt);
@@ -421,7 +421,7 @@ public class DetailCacheTests
         pages.Start = Now.AddDays(5);
         await Run();
         var far = pages.Links.Single();
-        // A newly discovered session elsewhere keeps this calendar due.
+        // A newly discovered session elsewhere keeps this source due.
         var next = new Card(new(Board.Url, "/events/next"), "Tomorrow");
         pages.Links = [far, next];
         pages.Start = Now.AddHours(25);
@@ -460,7 +460,7 @@ public class DetailCacheTests
         store.Latest = saved with { Details = checks };
         if (reason == "change") pages.Links[0] = pages.Links[0] with { Published = "Revised" };
         clock.Advance(TimeSpan.FromHours(2));
-        await Run(reason == "mapping" ? Board with { Terms = "https://calendar.example.org/new" } : Board);
+        await Run(reason == "mapping" ? Board with { Terms = "https://events.example.org/new" } : Board);
         Assert.Equal(2, pages.Visits.Count);
         Assert.Equal(0, store.Latest!.Details!.Reused);
     }

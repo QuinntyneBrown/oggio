@@ -147,7 +147,7 @@ public static partial class Onboarding
                     answers["cars"] = [driving.Cars switch { 0 => "None", 1 => "One", _ => "Two or more" }];
                 else errors["cars"] = [choose];
                 if (driving.Minutes is int minutes && (minutes is >= 5 and <= 60 && minutes % 5 == 0 ||
-                    minutes == 120 && family.TravelLimit() == 120))
+                    minutes == family.TravelLimit() && (minutes is >= 5 and <= 60 or 120)))
                     answers["travel"] = [minutes.ToString(CultureInfo.InvariantCulture)];
                 else errors["minutes"] = [choose];
                 break;

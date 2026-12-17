@@ -74,7 +74,7 @@ for (const size of reflowSizes) {
         const loaded = await hold(page, '**/api/discovery**');
         await ahead.open();
         await ahead.button('Browse 40 outings').press('Enter');
-        await expect(ahead.text('Checking calendars…')).toBeVisible();
+        await expect(ahead.text('Getting the latest events…')).toBeVisible();
         expect(await ahead.colourScheme()).toBe(theme);
         const ways = { 'Back to forecast': ahead.button('Back to forecast') };
         await expectReflow(ahead, 'Loading', ways);
@@ -88,7 +88,6 @@ for (const size of reflowSizes) {
         await expect(search.box).toBeVisible();
         const closed = {
           ...ways,
-          'More calendars': ahead.button('More calendars'),
           search: search.box,
           Filters: search.filters,
         };
@@ -98,6 +97,7 @@ for (const size of reflowSizes) {
         await search.filters.press('Enter');
         const open = {
           ...closed,
+          Day: search.day,
           'each choice': search.choices,
           'Free only': ahead.button('Free only'),
           'Within 15 min': ahead.button('Within 15 min'),
@@ -106,7 +106,7 @@ for (const size of reflowSizes) {
         await expectReflow(ahead, 'Open filters', open);
         expect(await search.cutChoices(), 'every filter and order').toEqual([]);
         await search.sort.selectOption('price-high');
-        await search.day.selectOption({ index: 3 });
+        await search.day.fill('2026-07-13');
         await search.time.selectOption('morning');
         await expect(search.outcome).toContainText('Nothing matches');
         await expectReflow(ahead, 'No matches', open);

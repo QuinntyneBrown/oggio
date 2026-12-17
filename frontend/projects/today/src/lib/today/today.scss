@@ -82,19 +82,53 @@ h1 {
     font: var(--text-h3);
     margin-bottom: var(--space-2);
   }
+  .film {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    border-top: 1px solid var(--color-border-default);
+  }
   a {
+    min-width: 0;
+    flex: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
     text-decoration: none;
     padding-block: var(--space-3);
-    border-top: 1px solid var(--color-border-default);
   }
-  a:last-of-type {
+  .film:last-of-type {
     border-bottom: 1px solid var(--color-border-default);
   }
   a:hover {
     text-decoration: underline;
+  }
+}
+
+// L2-309: the way out when personalisation leaves nothing today.
+.change {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-comfortable);
+  color: var(--action);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.tomorrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  og-next-card {
+    display: block;
+    flex: 1;
+    min-width: 0;
+  }
+  og-not-interested {
+    display: flex;
+    margin-top: var(--space-10);
   }
 }

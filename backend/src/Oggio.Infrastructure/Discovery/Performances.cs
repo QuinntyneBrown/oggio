@@ -29,7 +29,7 @@ public sealed partial class LocalProgramAdapter
 
     private Listing[] Performances(Source source, IDocument page)
     {
-        if (CalendarIndex.Restricted(page) || page.QuerySelectorAll("main") is not [var main] ||
+        if (LinkIndex.Restricted(page) || page.QuerySelectorAll("main") is not [var main] ||
             page.QuerySelectorAll("link[rel=canonical]") is not [var canonical] ||
             !Uri.TryCreate(canonical.GetAttribute("href"), UriKind.Absolute, out var current) || current != source.Url ||
             main.QuerySelectorAll("h1") is not [var name] || name.Closest("section") is not { } banner) return [];

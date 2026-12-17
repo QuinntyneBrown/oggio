@@ -246,6 +246,9 @@ public sealed partial class AccountStore(FamilyDb db, TimeProvider clock)
                            where a.HouseholdId == household
                            select s.Id;
             await db.PushSubscriptions.Where(p => sessions.Contains(p.SessionId)).ExecuteDeleteAsync(ct);
+            // L2-291: the family's addresses go with it. Other people stay with the account.
+            await db.ShareContacts.Where(c => c.Member != null &&
+                db.Accounts.Any(a => a.Id == c.AccountId && a.HouseholdId == household)).ExecuteDeleteAsync(ct);
             await db.Accounts.Where(x => x.HouseholdId == household)
                 .ExecuteUpdateAsync(set => set.SetProperty(x => x.HouseholdId, (string?)null), ct);
             await db.HouseholdKeys.Where(x => x.HouseholdId == household).ExecuteDeleteAsync(ct);

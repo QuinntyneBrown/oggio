@@ -34,7 +34,7 @@ public static class Schedule
         saved?.Events.FirstOrDefault(p => p.Start == item.Start && p.Key == OccurrenceKey(item))?.Minutes;
 
     private static OutingDay Retain(Household family, TodaySelection saved, Listing[] events, ITravel travel,
-        DateTimeOffset now, bool awaitingCalendars)
+        DateTimeOffset now, bool awaitingSources)
     {
         var walk = saved.Mode == "walk";
         var home = family.ReadyHome() with { Zone = saved.Zone };
@@ -55,8 +55,8 @@ public static class Schedule
         // Preserve the pre-edit choice order within each group, with reservations first.
         var picks = Ranking.Describe(today, [.. available.OrderByDescending(p => p.TodayPlanId.HasValue)]);
         return new(saved.Date, picks, saved.CheckedCount, saved.Limit, saved.Mode,
-            PlanLabel(family, saved.Date), saved.OptionCount, RecheckAfter(saved.Zone, now, available, picks, awaitingCalendars),
-            awaitingCalendars);
+            PlanLabel(family, saved.Date), saved.OptionCount, RecheckAfter(saved.Zone, now, available, picks, awaitingSources),
+            awaitingSources);
     }
 
     private static string? PlanLabel(Household family, DateOnly date)
@@ -66,7 +66,7 @@ public static class Schedule
     }
 
     public static OutingDay[] Build(Household family, Listing[] events, ITravel travel, DateTimeOffset now, int days, Catalog? catalog = null,
-        bool awaitingCalendars = false, bool merged = false, IReadOnlySet<string>? mixed = null)
+        bool awaitingSources = false, bool merged = false, IReadOnlySet<string>? mixed = null)
     {
         var recent = new Queue<string>();
         var mode = family.Answer("cars") == "None" ? "walk" : "drive";
@@ -74,21 +74,21 @@ public static class Schedule
         return Options(family, events, travel, now, days, catalog, merged).Select((day, index) =>
         {
             var retained = index == 0 && ActiveSelection(family, day.Date, now) is { } saved
-                ? Retain(family, saved, events, travel, now, awaitingCalendars) : null;
+                ? Retain(family, saved, events, travel, now, awaitingSources) : null;
             var picks = retained?.Picks ?? Ranking.Recommend(family, day.Eligible, recent, mixed);
             // Across a rolling week, lead with a qualifying activity not already featured.
             recent.Enqueue(picks.FirstOrDefault()?.Title ?? "");
             if (recent.Count > 6) recent.Dequeue();
             return retained ?? new OutingDay(day.Date, picks, day.CheckedCount, limit, mode,
                 PlanLabel(family, day.Date), day.Eligible.Length,
-                index == 0 ? RecheckAfter(family.ReadyHome().Zone, now, day.Eligible, picks, awaitingCalendars) : null,
-                index == 0 && awaitingCalendars);
+                index == 0 ? RecheckAfter(family.ReadyHome().Zone, now, day.Eligible, picks, awaitingSources) : null,
+                index == 0 && awaitingSources);
         }).ToArray();
     }
 
     // Send a relative deadline. Neither a traveller's device zone nor an inaccurate wall clock
     // should cause the forecast to show yesterday as today. Account for 23- and 25-hour days.
-    private static int RecheckAfter(string zoneName, DateTimeOffset now, RankedOuting[] eligible, Pick[] picks, bool awaitingCalendars)
+    private static int RecheckAfter(string zoneName, DateTimeOffset now, RankedOuting[] eligible, Pick[] picks, bool awaitingSources)
     {
         var zone = TimeZoneInfo.FindSystemTimeZoneById(zoneName);
         var tomorrow = TimeZoneInfo.ConvertTime(now, zone).Date.AddDays(1);
@@ -100,7 +100,7 @@ public static class Schedule
             var leave = option.Event.Start.AddMinutes(-option.Minutes);
             if (leave < next) next = leave;
         }
-        return Math.Clamp((int)(next - now).TotalSeconds + 1, 1, awaitingCalendars ? 20 : 7200);
+        return Math.Clamp((int)(next - now).TotalSeconds + 1, 1, awaitingSources ? 20 : 7200);
     }
 
     internal static Dictionary<Guid, int> Buffers(Household family, ITravel travel, TodaySelection? saved = null)

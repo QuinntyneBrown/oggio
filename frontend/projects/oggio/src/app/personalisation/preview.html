@@ -1,0 +1,59 @@
+<aside aria-labelledby="preview-title">
+  <h2 id="preview-title">What you’ll see</h2>
+  <div class="featured">
+    <img [src]="featured().image" alt="" width="48" height="48" />
+    <div>
+      <small>Featured pick · always shows</small><strong>{{ featured().title }}</strong>
+    </div>
+  </div>
+  <div aria-live="polite" [attr.aria-busy]="data.isLoading()">
+    @if (data.error()) {
+      <p>We couldn’t load the preview.</p>
+      <og-button variant="link" (activated)="data.reload()">Retry preview</og-button>
+    } @else if (data.hasValue()) {
+      @let result = data.value();
+      <h3>{{ result.count }} {{ result.count === 1 ? 'suggestion' : 'suggestions' }} for you</h3>
+      @if (result.count) {
+        <ol>
+          @for (item of result.suggestions; track item.id ?? $index) {
+            <li>
+              @if (item.image) {
+                <img [src]="item.image" alt="" width="44" height="44" />
+              }
+              <div class="summary">
+                @if (destination(item.id); as href) {
+                  <a [ogDestination]="href">{{ item.title }}</a>
+                } @else {
+                  <strong>{{ item.title }}</strong>
+                }
+                <small>{{ item.detail }}</small>
+              </div>
+              @if (item.id) {
+                <og-not-interested [eventId]="item.id" [title]="item.title" />
+              }
+            </li>
+          }
+        </ol>
+        @if (result.count > result.suggestions.length) {
+          <p>And {{ result.count - result.suggestions.length }} more</p>
+        }
+      } @else {
+        <p>Nothing fits all of these at once. Loosen a limit or add an activity.</p>
+      }
+      @if (leftOut()) {
+        <details>
+          <summary>{{ leftOut() }} left out</summary>
+          <ul>
+            @for (group of result.excluded; track group.reason) {
+              <li>
+                {{ group.reason }} <strong>{{ group.count }}</strong>
+              </li>
+            }
+          </ul>
+        </details>
+      }
+    } @else {
+      <og-skeleton shape="rect" />
+    }
+  </div>
+</aside>

@@ -31,10 +31,10 @@ public sealed partial class LocalVenueAdapter
         return key.Contains(' ') && (label == location || initials.Length >= 2 && label == initials) ? key : null;
     }
 
-    public bool MayNeedCompanion(CalendarLink link) => link is Run { Times.Length: 0 } run &&
+    public bool MayNeedCompanion(EventLink link) => link is Run { Times.Length: 0 } run &&
         run.Card.Has("exhibition") && ExhibitionKey(run.Card.Title, run.Card.Venue) != null;
 
-    public async Task<Listing[]> Sessions(Source detail, CalendarLink link, string content, Func<Uri, Task<string>> read)
+    public async Task<Listing[]> Sessions(Source detail, EventLink link, string content, Func<Uri, Task<string>> read)
     {
         var items = Sessions(detail, link, content).ToArray();
         if (items.Length == 0 || !MayNeedCompanion(link) ||
@@ -59,14 +59,14 @@ public sealed partial class LocalVenueAdapter
         })];
     }
 
-    private static Exhibition? ExhibitionCard(CompanionCalendar policy, string html, string key, string venue,
+    private static Exhibition? ExhibitionCard(CompanionSource policy, string html, string key, string venue,
         DateOnly first, DateOnly last, string official)
     {
-        using var page = CalendarIndex.Canonical(html, policy.Url);
+        using var page = LinkIndex.Canonical(html, policy.Url);
         if (page.QuerySelectorAll("main h1") is not [var heading] || WordsIn(heading) != venue) return null;
         var dates = FormattableString.Invariant($"{first:MMM d, yyyy} – {last:MMM d, yyyy}");
         var matches = new List<Exhibition>();
-        foreach (var (url, _, anchor) in CalendarIndex.Links(page, policy.Url, policy.Url, policy.DetailPath))
+        foreach (var (url, _, anchor) in LinkIndex.Links(page, policy.Url, policy.Url, policy.DetailPath))
         {
             if (url.Query.Length != 0 || anchor.ParentElement?.LocalName != "h3" ||
                 anchor.Closest("article.listing .listing-body") is not { } body || UnavailableIn(body) ||
@@ -84,9 +84,9 @@ public sealed partial class LocalVenueAdapter
         return matches is [var hit] ? hit : null;
     }
 
-    private static bool ConfirmsExhibition(CompanionCalendar policy, Exhibition card, string html)
+    private static bool ConfirmsExhibition(CompanionSource policy, Exhibition card, string html)
     {
-        using var doc = CalendarIndex.Canonical(html, card.Page);
+        using var doc = LinkIndex.Canonical(html, card.Page);
         if (SchemaAdapter.Scheduled(doc).ToArray() is not [var entry] || entry.Name != card.Title ||
             entry.Data["url"]?.ToString() != card.Page.AbsoluteUri ||
             entry.Data["eventStatus"]?.ToString() != "https://schema.org/EventScheduled" ||
@@ -105,7 +105,7 @@ public sealed partial class LocalVenueAdapter
             link.GetAttribute("href") != policy.Url.AbsolutePath ||
             string.Concat(fee.ChildNodes.OfType<IText>().Select(t => t.Data)).Trim() != card.Fee) return false;
         // This is an identity comparison against a URL already verified on
-        // the primary calendar. No request to the organizer is made.
+        // the primary source. No request to the organizer is made.
         var references = doc.QuerySelectorAll("main a[href]").Where(a =>
             WordsIn(a) == "Original organizer listing" && a.Closest("[hidden], [aria-hidden=true], del") == null);
         return references.ToArray() is [var reference] && reference.GetAttribute("href") == card.Official;

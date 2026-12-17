@@ -1,5 +1,5 @@
 {
-  "SchoolCalendars": [
+  "SchoolYears": [
     {
       "Region": "Ontario",
       "Url": "https://www.ontario.ca/page/school-year-calendars",
@@ -511,7 +511,7 @@
           "Topic": "events",
           "Approved": true,
           "Terms": "https://www.ttc.ca/transparency-and-accountability/policies/web-site-terms-and-conditions-of-use",
-          "Calendar": "https://www.toronto.ca/explore-enjoy/history-art-culture/exhibits-events/"
+          "EventPage": "https://www.toronto.ca/explore-enjoy/history-art-culture/exhibits-events/"
         },
         "FamilyAdmission": {
           "Royal Ontario Museum": "https://www.rom.on.ca/visit/visit-kids"
@@ -768,7 +768,7 @@
         "Terms": "https://www.mississauga.ca/home/privacy-and-terms/",
         "Approved": true,
         "ArticlePrefix": "/whats-happening-in-mississauga-",
-        "VenueCalendar": {
+        "VenueSource": {
           "Venue": "Celebration Square",
           "Street": "300 City Centre Dr",
           "Url": "https://www.mississauga.ca/arts-and-culture/locations/celebration-square/",

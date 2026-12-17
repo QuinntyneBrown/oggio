@@ -39,31 +39,20 @@ location is stored with that plan.
 
 ## Who receives the information
 
-The discovery job reads [public calendars](docs/sources.md) independently
-of household requests. The API matches listings to the household. Opening
-a listing takes you to the publisher’s website, where its own privacy
-practices apply.
+The discovery job reads [event listings](docs/sources.md) from publishers
+independently of household requests. The API matches listings to the
+household. Opening a listing takes you to the publisher’s website, where
+its own privacy practices apply.
 
 In Ahead, the browser asks Oggio for a 7 or 30 day window of matching
-events. It searches those results locally. The public page at `/explore`
-doesn't require a household. The Toronto city file and separate files for
-Ajax, Brampton, Cambridge, Hamilton, Middlesex County, Oakville and
-Waterloo libraries contain public facts.
-The browser can cache these files and requests them without cookies.
+events. On `/explore`, it asks Oggio for every upcoming event in the area
+you choose. Explore doesn't require a household. Its answer is the same for
+everyone, and Oggio doesn't add the area to your household. Your browser
+can keep the answer for a minute.
 
-**Check calendars** can connect your browser directly to the sites named
-beside the button. **Check next Togather page** requests one more page from
-Togather using its page token. Those sites see your IP address, the site's origin and
-the requested calendar, which can identify the selected area, category
-or dates. The requests omit cookies and the referring page. Oggio sends
-no household answers, coordinates, search text or files to them. Opening
-a link, including a link to save a Has Things calendar, is a separate
-visit to that site.
-
-Saved files are parsed in the browser. Oggio doesn't upload them, execute
-embedded scripts, or follow links while importing. Searches and imported
-events live in memory. Close the tab to release them. Downloads and any
-pages you open may appear in your browser history.
+Searches and filters run on your device over the events it already has.
+What you type isn't sent to Oggio or anyone else. Pages you open may appear
+in your browser history.
 
 **Ask on-device AI** gives the local model your typed query, the date
 range and limited data such as topic counts, times, prices and travel
@@ -190,11 +179,37 @@ answers, plans, saved events, sitter dates, the picks Oggio stored, email and no
 settings and your signed-in devices. It holds no cookie, token, hash, push
 address or address of any device, and nothing about another family.
 
+### Share an event (planned)
+
+Planned: **Share** appears only where the operator has set it up. When you are
+signed in, you can email an event to your family and to other people.
+
+| Where | Data and purpose |
+| --- | --- |
+| Server database, saved people | The email address you add for someone in your household, and the name and email of anyone else you save. You can save up to 50 other people. Adding an address is always your choice. |
+| Server database, shares | While an email waits to go: the person's name and address, your note and which event it is. The name, address and note are erased as soon as it is sent or has failed. The rest is deleted after 30 days. |
+| Server database, people who stopped | A keyed hash of the address of anyone who asks for no more of these emails. It can't be read back as an address. |
+
+You may save an address for a child in your household. Do so only if you are
+their parent or guardian and want them to get these emails.
+
+Each person gets their own email with your first name, your note and the
+event. Nobody sees who else you shared with. The mail provider receives
+the address and the text of the email. Contacts and notes are never written
+to logs or sent to a language model.
+
+Change or remove an address on the Share page. When someone leaves your
+household, their address is deleted with them. **Household → Delete
+everything** deletes your family's addresses and keeps the other people you
+saved. Deleting your account deletes them all, with anything still waiting to
+be sent. **Download my data** includes everyone you saved.
+
 ### Delete your account
 
 In **My Account → Your data**, choose **Delete account** and confirm. This
 erases the account, its sessions and devices, notification settings, any
-pending export, and the household with its answers and plans, at once and
+pending export, the people you saved for sharing, and the household with its
+answers and plans, at once and
 permanently. There is no undo and no grace period. You are signed out
 everywhere. Your Google account is not touched. Encrypted backups keep a copy
 for up to 35 days and are used only to restore the service. An account deleted

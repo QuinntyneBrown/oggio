@@ -31,7 +31,7 @@ ntimer -> njob : L2-100 Run current registry
 loop each source
 njob -> nrh : Refresh
 nrh -> npfetch : Apply host delay and read fixture
-npfetch --> nrh : Calendar
+npfetch --> nrh : Response
 nrh --> njob : Check result
 end
 njob --> ntimer : Exit code and duration

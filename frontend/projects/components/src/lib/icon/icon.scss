@@ -1,6 +1,7 @@
+// A page sizes one icon by setting --icon-size on it. The host itself has no box.
 .icon {
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--icon-size, var(--space-5));
+  height: var(--icon-size, var(--space-5));
   fill: none;
   stroke: currentColor;
   stroke-width: 2;

@@ -2,6 +2,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  ElementRef,
   inject,
   Injector,
   linkedSignal,
@@ -9,8 +10,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { Discover } from '../discover/discover';
-import { DecimalPipe, formatDate } from '@angular/common';
-import { OutingsClient, type Day } from '@oggio/api';
+import { DecimalPipe, formatDate, NgTemplateOutlet } from '@angular/common';
+import { OutingsClient, SharingClient, type Day } from '@oggio/api';
 import {
   Button,
   ConfidenceMeter,
@@ -21,6 +22,7 @@ import {
   DayPanel,
   type DayPreview,
   Dialog,
+  EmptyState,
   EventCard,
   Icon,
   InlineMessage,
@@ -28,8 +30,10 @@ import {
   ListingSource,
   PageHeading,
   Panel,
+  ShareLink,
   Tabs,
   type ConfidenceLevel,
+  NotInterestedButton,
 } from '@oggio/components';
 
 function preview(day: Day, index: number): DayPreview {
@@ -52,9 +56,13 @@ function preview(day: Day, index: number): DayPreview {
   selector: 'og-forecast',
   imports: [
     Discover,
+    NotInterestedButton,
     DecimalPipe,
+    EmptyState,
+    NgTemplateOutlet,
     PageHeading,
     Panel,
+    ShareLink,
     ContainerGridStack,
     DatePicker,
     DayPanel,
@@ -86,6 +94,7 @@ export class Forecast {
     },
     { level: 'early', text: 'An early look from listings further out. Expect it to change.' },
   ];
+  protected readonly sharing = inject(SharingClient);
   protected readonly range = signal(0);
   protected readonly browsing = linkedSignal<number, string | null>({
     source: this.range,
@@ -107,6 +116,9 @@ export class Forecast {
     this.week().reduce((sum, d) => sum + (d.optionCount ?? 0), 0),
   );
   protected readonly empty = computed(() => this.week().every((day) => !day.pick));
+  protected readonly awaiting = computed(
+    () => this.days.hasValue() && !!this.days.value()[0]?.awaitingSources,
+  );
   protected readonly month = computed(() =>
     (this.days.hasValue() ? this.days.value() : []).map((day) => {
       const date = formatDate(day.date, 'EEEE d MMMM', 'en');
@@ -137,11 +149,19 @@ export class Forecast {
       .join(' to ');
   });
   protected readonly explaining = signal(false);
-  private readonly browse = viewChild<Button>('browse');
+  protected readonly browse = viewChild<Button>('browse');
+  private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
   private readonly injector = inject(Injector);
+
+  constructor() {
+    void this.sharing.check();
+  }
 
   protected closeSearch() {
     this.browsing.set(null);
-    afterNextRender(() => this.browse()?.focus(), { injector: this.injector });
+    // The last outing can leave while the search is open, and its button with it.
+    afterNextRender(() => (this.browse() ?? this.title().nativeElement).focus(), {
+      injector: this.injector,
+    });
   }
 }

@@ -13,10 +13,10 @@ internal static class FamilyReport
 {
     public static async Task<int> School(string[] args, IServiceProvider services)
     {
-        var approved = services.GetRequiredService<Registry>().SchoolCalendars.Where(s => s.Approved).ToArray();
+        var approved = services.GetRequiredService<Registry>().SchoolYears.Where(s => s.Approved).ToArray();
         if (args is not [var region, var release] || !TimeOnly.TryParseExact(release, "HH:mm",
             CultureInfo.InvariantCulture, DateTimeStyles.None, out var time) ||
-            approved.FirstOrDefault(s => s.Region.Equals(region, StringComparison.OrdinalIgnoreCase)) is not { } calendar)
+            approved.FirstOrDefault(s => s.Region.Equals(region, StringComparison.OrdinalIgnoreCase)) is not { } school)
         {
             Console.Error.WriteLine("Use --school-release <region> HH:mm. Regions include " +
                 string.Join(", ", approved.Select(s => s.Region)) + ".");
@@ -25,13 +25,13 @@ internal static class FamilyReport
         try
         {
             using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
-            var plan = await SchoolHolidays.Read(services.GetRequiredService<IFetcher>(), calendar, time, limit.Token);
+            var plan = await SchoolHolidays.Read(services.GetRequiredService<IFetcher>(), school, time, limit.Token);
             Console.WriteLine(plan.Json());
             return 0;
         }
         catch (Exception error) when (error is IOException or InvalidDataException or HttpRequestException or OperationCanceledException)
         {
-            Console.Error.WriteLine("Could not verify school holidays. Check the published calendar at " + calendar.Url);
+            Console.Error.WriteLine("Could not verify school holidays. Check the published dates at " + school.Url);
             return 1;
         }
     }
@@ -98,12 +98,12 @@ internal static class FamilyReport
 
         if (!await services.GetRequiredService<FamilyDb>().Database.CanConnectAsync())
         {
-            Console.Error.WriteLine("No local calendar yet. Run ingest first.");
+            Console.Error.WriteLine("No local events yet. Run ingest first.");
             return 1;
         }
         var store = services.GetRequiredService<IListings>();
-        var calendar = inventory ? await store.ReadInventory(default) : new(await store.Read(default), []);
-        var listings = calendar.Listings;
+        var events = inventory ? await store.ReadInventory(default) : new(await store.Read(default), []);
+        var listings = events.Listings;
         var now = DateTimeOffset.UtcNow;
         FamilyResult[] Search(Listing[] items) => FamilySearch.Find(queries, items, walks ?? travel, now, catalog, days, availability);
         FamilyResult[] results;
@@ -117,7 +117,7 @@ internal static class FamilyReport
         {
             asOf = now, days, all, backupMinutes, listings = listings.Length,
             recheckPlans = plan ? await FamilyRechecks.Read(
-                CalendarReach.Select(services.GetRequiredService<Registry>().Sources, queries),
+                SourceReach.Select(services.GetRequiredService<Registry>().Sources, queries),
                 services.GetRequiredService<IFeedStore>(), catalog, now, results, Search, default) : null,
             // Keep the pre-filter evidence on the same read and clock as the
             // family results. A publisher venue needs its exact event URL.
@@ -126,7 +126,7 @@ internal static class FamilyReport
                 e.Title, e.Venue, e.Start, end = e.UnknownEnd ? (DateTimeOffset?)null : e.End,
                 e.PublisherVenue, url = e.PublisherVenue == null ? null : e.Url
             }) : null,
-            pendingAudience = inventory ? calendar.PendingAudience.Where(e => e.Start >= now) : null,
+            pendingAudience = inventory ? events.PendingAudience.Where(e => e.Start >= now) : null,
             localOrigins = queries.Count(q => q.LocalOrigin),
             walkingMap = walks == null ? null : new
             {

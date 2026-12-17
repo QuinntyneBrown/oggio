@@ -62,25 +62,33 @@ public sealed class AreaEvents(Catalog catalog, TimeProvider clock) : IDisposabl
             var known = await scores.Read(here.Select(e => e.Id), token);
             var zone = TimeZoneInfo.FindSystemTimeZoneById(found.Area.Zone);
             DateTimeOffset Local(DateTimeOffset instant) => TimeZoneInfo.ConvertTime(instant, zone);
-            // A full ID does not compress, so only a session with a score names itself, and briefly.
-            object?[] Session(Listing item, string id) => known.GetValueOrDefault(id)?.Number is { } number
-                ? [Local(item.Start), item.UnknownEnd ? null : Local(item.End), id[..Verification.ShortId], number]
-                : [Local(item.Start), item.UnknownEnd ? null : Local(item.End)];
+            // Every session can be shared, so each names itself. A full ID does not compress, so it is a short one.
+            object?[] Session(Listing item, string id)
+            {
+                object?[] facts = [Local(item.Start), item.UnknownEnd ? null : Local(item.End), id[..Verification.ShortId]];
+                return known.GetValueOrDefault(id)?.Number is { } number ? [.. facts, number] : facts;
+            }
             return new
             {
                 found.Area.Key, found.Area.Name, TimeZone = found.Area.Zone, AsOf = Local(now), Count = here.Length,
                 // Sessions of one activity share its title, link, venue and audience.
                 Events = here.GroupBy(e => (e.Item.Title, e.Item.Venue, e.Item.Url, e.Item.Price, e.Item.Category, e.Item.Audience,
-                    e.Item.Provider, e.Item.MinAge, e.Item.MaxAge, e.CheckedAt, Interests: string.Join('\n', e.Item.Interests)))
+                    e.Item.Provider, e.Item.MinAge, e.Item.MaxAge, e.CheckedAt, Interests: string.Join('\n', e.Item.Interests),
+                    Check: Doubtful(e.Item)))
                     .Select(group => new
                     {
                         group.Key.Title, group.Key.Venue, group.Key.Url, group.Key.Price, group.Key.Category, group.First().Item.Interests,
                         group.Key.Audience, group.Key.Provider, group.Key.MinAge, group.Key.MaxAge, CheckedAt = Local(group.Key.CheckedAt),
+                        group.Key.Check,
                         Times = group.Select(e => Session(e.Item, e.Id))
                     })
             };
         }, token);
     }
+
+    // What a visitor should check before going (L2-062): the sources disagree, or a holiday may close the venue.
+    private static string? Doubtful(Listing item) =>
+        item.StartConflict != null ? "start time" : item.HoursUncertain ? "opening hours" : null;
 
     // Many events share a venue, so measure each position once.
     private static Func<(double Latitude, double Longitude), bool> Near(Place[] places)

@@ -8,7 +8,7 @@ Imagine Maya lending a tablet to Luca so he can check whether there's time for a
 
 ## The experience
 
-In the Household mock, scroll past the rows for people, faith, location and travel. Under Your data, read the whole statement. “There's no account. Your answers are tied to this browser and used only to choose picks. Anyone using this browser can see them.” Each sentence answers a different question. Together they explain why Maya can return without signing in and why she should consider who shares this browser.
+In the Household mock, scroll past the rows for people, faith, location and travel. Under Your data, read the whole statement. “There's no account. Your answers are tied to this browser and used only to choose picks. Anyone using this browser can see them.” Each sentence answers a different question. Together they explain why Maya can return without signing in and why she should consider who shares this browser. An account is optional. Signing in with Google would let her open the same household on another browser.
 
 Look at Where you live. Maya sees Ottawa, the nearest place in the catalogue. The saved location consists of coordinates rounded to two decimal places and a time zone. The original city or postal text she typed is discarded. Open the location question again and the field indicates a saved location. That distinction helps the team explain what the family can review and what the service actually keeps.
 
@@ -22,7 +22,7 @@ Below that explanation, place the quiet danger button labelled Delete everything
 
 Follow the private request in the detailed design. The family client requests saved answers from Oggio's own service. The browser supplies a protected cookie and the server uses a digest of its value to identify the household record. The response supplies the journey for this browser. This explains an important detail about the promise on screen. An answer can be tied to a browser and still be stored by Oggio.
 
-Now follow the scheduled calendar check. The discovery job starts from an approved public source and its earlier snapshot. The fetcher contacts that publisher with cookies switched off. It has no need to look up Maya's household. Oggio can check what the library has announced, then use the public listings to choose a suitable outing when the family asks. The library receives no list of children's names or interests.
+Now follow the scheduled check for new events. The discovery job starts from an approved public source and its earlier snapshot. The fetcher contacts that publisher with cookies switched off. It has no need to look up Maya's household. Oggio can check what the library has announced, then use the public listings to choose a suitable outing when the family asks. The library receives no list of children's names or interests.
 
 ## Exceptions
 
@@ -32,6 +32,6 @@ Consider the smaller household shown in the second mock. A long first name and n
 
 ## Acceptance
 
-To verify the promise, use a test household with distinctive fictional answers. Record browser traffic while loading Household, editing a value and opening Today. Check that requests stay on Oggio's origin or the permitted font origin. Inspect the scripts for analytics and third party telemetry. Then activate a listing deliberately and confirm when the new destination appears. The browser should send no household details with that link.
+To verify the promise, use a test household with distinctive fictional answers. Record browser traffic while loading Household, editing a value and opening Today. Check that every request goes to Oggio, apart from the Google photo of someone who has signed in. Search for an event and confirm that the typed words stay on the device. Inspect the scripts for analytics and third party telemetry. Then activate a listing deliberately and confirm when the new destination appears. The browser should send no household details with that link.
 
 Finally, inspect a scheduled discovery request independently. Check the address, headers and body for the test household's values. Return to the tablet and read Your data using keyboard navigation and a screen reader, then open and cancel deletion. Maya should leave knowing what she entered, why it shapes her picks and who can read it. The network checks give the team evidence behind that explanation.

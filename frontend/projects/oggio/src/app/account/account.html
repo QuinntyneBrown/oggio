@@ -97,6 +97,11 @@
               Oggio has no password of its own. Your name and photo come from Google — change them
               there.
             </p>
+            @if (ready()) {
+              <div [class.account--quiet]="!me" [attr.inert]="me ? null : ''">
+                <og-row-link href="/personalisation" label="Personalisation" value="What you’re into" />
+              </div>
+            }
           </section>
           @if (me) {
             <og-morning-pick [email]="me.email" />

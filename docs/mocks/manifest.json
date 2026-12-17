@@ -205,7 +205,8 @@
         "saving",
         "saved",
         "save-failed",
-        "films"
+        "films",
+        "personalised"
       ],
       "route": "/today",
       "requirements": [
@@ -240,6 +241,8 @@
         "L2-136",
         "L2-137",
         "L2-139",
+        "L2-309",
+        "L2-311",
         "L2-075",
         "L2-076",
         "L2-238",
@@ -618,7 +621,8 @@
       "requirements": [
         "L2-278",
         "L2-279",
-        "L2-285"
+        "L2-285",
+        "L2-311"
       ],
       "not_applicable": {}
     },
@@ -2559,6 +2563,81 @@
       "not_applicable": {
         "busy": "The sheet sends nothing and has no field to fill in: the link is read-only.",
         "invalid": "The sheet sends nothing and has no field to fill in: the link is read-only."
+      }
+    },
+    {
+      "id": "personalisation",
+      "kind": "page",
+      "title": "Personalisation",
+      "states": [
+        "default",
+        "films-only",
+        "nothing-chosen",
+        "empty",
+        "loading",
+        "error",
+        "saving",
+        "failed",
+        "reset"
+      ],
+      "route": "/personalisation",
+      "opens_from": "household",
+      "requirements": [
+        "L2-305",
+        "L2-306",
+        "L2-307",
+        "L2-308",
+        "L2-309",
+        "L2-310",
+        "L2-313",
+        "L2-314",
+        "L2-316",
+        "L2-078",
+        "L2-080",
+        "L2-085",
+        "L2-086",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "not-interested",
+      "kind": "dialog",
+      "title": "Not interested",
+      "states": [
+        "default",
+        "reason",
+        "busy",
+        "invalid"
+      ],
+      "opens_from": "today",
+      "requirements": [
+        "L2-311",
+        "L2-312",
+        "L2-081",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "not-interested-toast",
+      "kind": "notification",
+      "title": "Not interested toast",
+      "states": [
+        "success",
+        "danger"
+      ],
+      "opens_from": "not-interested",
+      "requirements": [
+        "L2-312"
+      ],
+      "not_applicable": {
+        "info": "Hiding always confirms what changed.",
+        "warning": "There is nothing to warn about after a hide."
       }
     }
   ]

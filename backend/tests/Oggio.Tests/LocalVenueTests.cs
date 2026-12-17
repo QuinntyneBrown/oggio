@@ -66,7 +66,7 @@ public class LocalVenueTests(ITestOutputHelper output)
         // Include the new synthetic game only when using synthetic pages.
         var examples = Environment.GetEnvironmentVariable("OGGIO_VENUE_REPLAY") == null;
         var inputs = examples ? Sources : Sources.Where(s => !s.SinglePage).ToArray();
-        return CalendarReplay.Run(inputs, Examples, "OGGIO_VENUE", (items, travel, catalog, now, run, runs) =>
+        return RefreshReplay.Run(inputs, Examples, "OGGIO_VENUE", (items, travel, catalog, now, run, runs) =>
         {
             var origin = Place.Find("Mississauga", catalog)!;
             var all = LiveLineup.Find(origin, items, travel, now, catalog);
@@ -121,7 +121,7 @@ public class LocalVenueTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void ReadsIndependentCalendarRecordsWithoutRunningPageCode()
+    public void ReadsIndependentEventRecordsWithoutRunningPageCode()
     {
         var source = Sources.Single(s => s.Url.Host == "www.destinationtoronto.com");
         const string show = """

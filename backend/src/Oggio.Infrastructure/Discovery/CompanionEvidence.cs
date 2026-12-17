@@ -6,7 +6,7 @@ using static Oggio.Infrastructure.Discovery.Attendance;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class MonthCalendar
+public sealed partial class MonthAdapter
 {
     private sealed record Candidate(Uri Url, string Title, string Address, string Host);
     private sealed record ClassTerms(int Minutes, int Low, int High, string[] Topics);
@@ -48,13 +48,13 @@ public sealed partial class MonthCalendar
         return new(url, title, street, name);
     }
 
-    private static Candidate? OtherEvent(CompanionCalendar other, Event e, string html)
+    private static Candidate? OtherEvent(CompanionSource other, Event e, string html)
     {
-        using var page = CalendarIndex.Canonical(html, other.Url);
+        using var page = LinkIndex.Canonical(html, other.Url);
         var events = SchemaAdapter.Scheduled(page).ToLookup(x => Field(x.Data["url"]), StringComparer.Ordinal);
         var day = e.Start.ToString("yyyy-MM-dd", English);
         var matches = new List<Candidate>();
-        foreach (var (url, _, link) in CalendarIndex.Links(page, other.Url, other.Url, other.DetailPath))
+        foreach (var (url, _, link) in LinkIndex.Links(page, other.Url, other.Url, other.DetailPath))
         {
             if (url.Query.Length != 0 || link.ParentElement is not { } row ||
                 !row.ClassList.Contains("sh-eventcard-body") || UnavailableIn(row) ||
@@ -81,7 +81,7 @@ public sealed partial class MonthCalendar
 
     private ClassTerms? ConfirmClasses(Candidate match, Event e, Classes classes, string zone, string html)
     {
-        using var page = CalendarIndex.Canonical(html, match.Url);
+        using var page = LinkIndex.Canonical(html, match.Url);
         if (SchemaAdapter.Scheduled(page).ToArray() is not [var row] || SameEvent(e, row, match.Url) != match ||
             Time(row.Data["startDate"], zone) != e.Start || Time(row.Data["endDate"], zone) != e.End ||
             Field(row.Data["description"]) is not { Length: > 0 and <= 2048 } preview || Unavailable(preview) ||

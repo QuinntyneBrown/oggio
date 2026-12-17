@@ -9,8 +9,8 @@
     <h1 ogPageHeading>Today</h1>
     <og-today-status [failed]="true" (retry)="day.reload()" />
   } @else if (day.value(); as result) {
-    @if (result.awaitingCalendars) {
-      <p role="status">Checking public calendars. This page will update automatically.</p>
+    @if (result.awaitingSources) {
+      <p role="status">Getting the latest events. This page will update automatically.</p>
     }
     @if (result.picks.length) {
       <h1 ogPageHeading>
@@ -44,9 +44,12 @@
       <section class="films">
         <h2>Out today, wherever you watch</h2>
         @for (film of result.films; track film.id) {
-          <a [ogDestination]="'/today/films/' + film.id">
-            <og-film-summary [film]="film" /><og-icon name="chevron-right" />
-          </a>
+          <div class="film">
+            <a [ogDestination]="'/today/films/' + film.id">
+              <og-film-summary [film]="film" /><og-icon name="chevron-right" />
+            </a>
+            <og-not-interested [eventId]="'film-' + film.id" [title]="film.title" />
+          </div>
         }
         @if (result.films?.[0]?.ratingSource) {
           <p>Selected by Oggio · Ratings from Alberta. Check local listings before you go.</p>
@@ -63,18 +66,28 @@
       <div class="quiet">
         <og-empty-state
           [quiet]="true"
-          heading="Nothing worth going out for today."
+          [heading]="
+            personalised()
+              ? 'Nothing fits your personalisation today.'
+              : 'Nothing worth going out for today.'
+          "
           [message]="summary()"
         >
           @if (tomorrowPick(); as tomorrow) {
-            <og-next-card
-              href="/ahead"
-              kicker="Tomorrow looks good"
-              [imagePath]="tomorrow.imagePath"
-              [title]="tomorrow.title"
-              [reason]="tomorrow.reason"
-            />
+            <div class="tomorrow">
+              <og-next-card
+                href="/ahead"
+                kicker="Tomorrow looks good"
+                [imagePath]="tomorrow.imagePath"
+                [title]="tomorrow.title"
+                [reason]="tomorrow.reason"
+              />
+              @if (tomorrow.id) {
+                <og-not-interested [eventId]="tomorrow.id" [title]="tomorrow.title" />
+              }
+            </div>
           }
+          <a class="change" ogDestination="/personalisation">Change personalisation</a>
         </og-empty-state>
       </div>
     }

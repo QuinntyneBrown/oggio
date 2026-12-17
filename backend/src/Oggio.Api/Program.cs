@@ -56,7 +56,7 @@ builder.Services.AddOggioAccounts();
 var sql = builder.Configuration.GetConnectionString("Sql");
 builder.Services.AddOggioData(sql, builder.Configuration["LocalDatabase"],
     Oggio.Application.Discovery.Registry.Load(includeLocal: builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(sql)),
-    refreshingLocally: builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("LocalCalendarRefresh"));
+    refreshingLocally: builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("LocalRefresh"));
 builder.Services.AddOggioRequests();
 builder.Services.AddSingleton<JobLauncher>();
 builder.Services.AddSingleton<IJobLauncher>(services => services.GetRequiredService<JobLauncher>());
@@ -69,6 +69,7 @@ if (!builder.Environment.IsEnvironment("Testing"))
     builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Email.MorningEmailJob>());
     builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Push.PushJob>());
     builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Email.ExportJob>());
+    builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Share.ShareJob>());
 }
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
@@ -76,18 +77,17 @@ if (app.Environment.IsDevelopment())
     await using var scope = app.Services.CreateAsyncScope();
     var database = scope.ServiceProvider.GetRequiredService<FamilyDb>();
     await database.Database.MigrateAsync();
-    // A local database also approves the calendars this computer may import.
+    // A local database also approves the sources this computer may import.
     if (database.Database.IsSqlite())
         await Oggio.Infrastructure.Transfer.TransferPolicy.Sync(database, Oggio.Application.Discovery.Registry.Load(includeLocal: true), [], default);
     app.MapOpenApi();
 }
-// The index and read-only calendar reflect no search input or credentials.
+// The index reflects no search input or credentials.
 // The SDK precompresses the family site's scripts, styles and workers.
 app.UseWhen(context => HttpMethods.IsGet(context.Request.Method) &&
     (AdminHost.IsAdmin(context.Request) && (!context.Request.Path.StartsWithSegments("/api") ||
         context.Request.Path.StartsWithSegments("/api/admin/jobs")) ||
      context.Request.Path.StartsWithSegments("/api/discovery") ||
-     context.Request.Path == "/toronto-v1.json" || context.Request.Path.StartsWithSegments("/calendars") ||
      !context.Request.Path.StartsWithSegments("/api") && !Path.HasExtension(context.Request.Path.Value)) ||
     // L2-222: the family's own file, the one POST that answers with a large body.
     context.Request.Path == "/api/account/export/download",
@@ -108,7 +108,7 @@ app.Use(async (context, next) =>
     context.Response.OnStarting(() =>
     {
         // The session determines the answer even when a limiter or the 401 handler answers first.
-        if (account) context.Response.Headers.AppendCommaSeparatedValues("Vary", "Cookie");
+        if (account || context.Request.Path.StartsWithSegments("/api/share")) context.Response.Headers.AppendCommaSeparatedValues("Vary", "Cookie");
         if (unsubscribe || exportPage) context.Response.Headers.CacheControl = "no-store";
         if (exportPage) context.Response.Headers["X-Robots-Tag"] = "noindex";
         BrowserPolicy.Apply(context, app.Environment.IsDevelopment());

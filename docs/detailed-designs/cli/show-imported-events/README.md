@@ -2,7 +2,7 @@
 
 ## Overview
 
-Oggio families see eligible imported events through the same catalogue as calendar events. A publisher snapshot records the last successful calendar check. An imported block records facts supplied by an operator at their original observation time. Separating these observations lets the catalogue change without advancing the publisher's refresh schedule.
+Oggio families see eligible imported events through the same catalogue as published events. A publisher snapshot records the last successful source check. An imported block records facts supplied by an operator at their original observation time. Separating these observations lets the catalogue change without advancing the publisher's refresh schedule.
 
 ## Description
 
@@ -10,7 +10,7 @@ Oggio families see eligible imported events through the same catalogue as calend
 
 | Column | Ownership and meaning |
 |---|---|
-| `Id` | Existing `FeedStore.Id` of the absolute calendar URL. The stored URL confirms the key on read. |
+| `Id` | Existing `FeedStore.Id` of the absolute source URL. The stored URL confirms the key on read. |
 | `Data`, `CheckedAt`, `Health` | Discovery owns the publisher snapshot, last successful check and health history. A row created by import starts with the JSON literal `null` in `Data` and no publisher check or health. |
 | `Imported` | Proposed nullable JSON collection of accepted blocks. Each contains its own source, observation times and listing facts. Absence means no imported changes. |
 | `Revision` | Proposed concurrency token. Each existing row receives a distinct GUID during migration. Every feed mutation changes this token in the same transaction. |
@@ -19,15 +19,15 @@ Oggio families see eligible imported events through the same catalogue as calend
 
 **Address changes.** `EffectiveFeed` resolves a former URL to its current identity before comparison. It uses the current publisher snapshot when present, otherwise the previous address's publisher snapshot. An import-only row does not suppress this fallback. Imported blocks from both keys combine under the current identity. The first write after a move consolidates the imported blocks under the current key and clears the former blocks in the same transaction. A guarded update checks both revisions. A complete refresh clears imported blocks for both keys. A later read never revives superseded facts from the former address.
 
-**Catalogue reads.** [PublicCalendarIndex](../../../../backend/src/Oggio.Infrastructure/Discovery/PublicCalendarIndex.cs) compares one revision for each source every 30 seconds while in use. It combines the row's check time and `Revision` with those of its former address. `FeedStore.ReadInventory` supplies them and loads only the sources that changed, including import-only rows and rows with stale publisher dates. Revocation removes the source on the next check. The index keeps every approved source, whatever its age. Picks apply the 48-hour limit. [Find events](../../explore/find-events/README.md) shows everything until it ends.
+**Catalogue reads.** [PublicEventIndex](../../../../backend/src/Oggio.Infrastructure/Discovery/PublicEventIndex.cs) compares one revision for each source every 30 seconds while in use. It combines the row's check time and `Revision` with those of its former address. `FeedStore.ReadInventory` supplies them and loads only the sources that changed, including import-only rows and rows with stale publisher dates. Revocation removes the source on the next check. The index keeps every approved source, whatever its age. Picks apply the 48-hour limit. [Find events](../../explore/find-events/README.md) shows everything until it ends.
 
 `EffectiveFeed` selects one occurrence per source before freshness filtering. An accepted replacement shadows its publisher copy even after the replacement expires. The reader materializes a separate [FeedSnapshot](../../../../backend/src/Oggio.Domain/FeedSnapshot.cs) for each surviving observation block. Each retains its original `CheckedAt` and `GeneratedAt`. A single source can supply several blocks. The cache groups blocks by source instead of overwriting one block with another.
 
 [Verification.Merge](../../../../backend/src/Oggio.Domain/Verification.cs) checks both the observation and the earlier of generation and check time. Its 48-hour limit excludes evidence exactly at expiry. The catalogue also applies registration, venue, availability and audience checks and preserves the normal attribution path. It counts independent hosts only after merging eligible sources. The destination supplies credit and terms. Import time never substitutes for `VerifiedAt`.
 
-For a linked calendar the transfer projection extracts the matching page attempt and audience expiry from `DetailChecks` into `DetailCheckedAt` and `AudienceUntil`. The catalogue checks both bounds without restoring HTTP validators. A source that requires page evidence cannot publish an imported listing with missing evidence. The cache takes the earliest remaining expiry across blocks and page limits. For example, a 49-hour-old listing stays expired beside a two-hour-old listing from the same source.
+For a linked source the transfer projection extracts the matching page attempt and audience expiry from `DetailChecks` into `DetailCheckedAt` and `AudienceUntil`. The catalogue checks both bounds without restoring HTTP validators. A source that requires page evidence cannot publish an imported listing with missing evidence. The cache takes the earliest remaining expiry across blocks and page limits. For example, a 49-hour-old listing stays expired beside a two-hour-old listing from the same source.
 
-**Local publication.** The production catalogue extends its read allowlist only with explicitly approved local sources from `TransferSources`. For those sources it reads imported blocks alone. [Registry.Load](../../../../backend/src/Oggio.Application/Discovery/Registry.cs) retains its existing production exclusion for scheduled adapters. The read grant never registers a crawler. The separate [public subscription exporter](../../../../backend/src/Oggio.Application/Discovery/CalendarExport.cs) keeps its existing publisher-specific source and provenance checks.
+**Local publication.** The production catalogue extends its read allowlist only with explicitly approved local sources from `TransferSources`. For those sources it reads imported blocks alone. [Registry.Load](../../../../backend/src/Oggio.Application/Discovery/Registry.cs) retains its existing production exclusion for scheduled adapters. The read grant never registers a crawler.
 
 **Refresh.** A complete successful publisher response replaces `Data` and retires the corresponding imported blocks atomically. A valid unchanged response applies only to the previously fetched publisher snapshot. It cannot confirm imported facts. A complete revalidation restores the publisher snapshot as authoritative. A failed fetch retains both prior stores under their existing expiry limits. Partial linked-page passes retain imported facts for unresolved pages and retire only the facts covered by successful observations. A complete later pass handles omissions.
 
@@ -56,7 +56,7 @@ Integration checks warm two catalogue caches before importing, then read both af
 
 ### System context
 
-An operator supplies facts while publishers supply calendar observations. Families see only the eligible catalogue.
+An operator supplies facts while publishers supply event observations. Families see only the eligible catalogue.
 
 ![System context — Show imported events in the catalogue](diagrams/c4-context.png)
 
@@ -84,8 +84,8 @@ A changed revision reloads a source even when discovery has made no new check. E
 
 ![Read imported occurrences — Show imported events in the catalogue](diagrams/sequence-read.png)
 
-### Refresh the publisher calendar
+### Read the publisher again
 
 A complete publisher check retires the imported blocks. A failure leaves their existing evidence intact.
 
-![Refresh the publisher calendar — Show imported events in the catalogue](diagrams/sequence-refresh.png)
+![Read the publisher again — Show imported events in the catalogue](diagrams/sequence-refresh.png)

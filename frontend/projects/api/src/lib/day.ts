@@ -6,8 +6,10 @@ export interface Day {
   date: string;
   checkedCount: number;
   optionCount?: number;
-  awaitingCalendars?: boolean;
+  awaitingSources?: boolean;
   plansFilledDay?: boolean;
+  /** Personalisation left out every outing that would otherwise have been picked. */
+  personalisationFilteredDay?: boolean;
   recheckAfterSeconds?: number | null;
   travelLimit?: number;
   travelMode?: 'walk' | 'drive';

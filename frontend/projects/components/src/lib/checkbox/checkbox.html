@@ -1,9 +1,9 @@
-<label class="choice"
+<label class="choice" [class.choice--bare]="hideLabel()"
   ><input
     #el
     [id]="id"
     [name]="name()"
-    [attr.aria-describedby]="description()"
+    [attr.aria-describedby]="description() || describedBy() || null"
     [attr.aria-invalid]="hasError() || null"
     [required]="required()"
     [disabled]="disabled()"
@@ -12,7 +12,7 @@
     type="checkbox"
     [checked]="checked()"
     (change)="checked.set(el.checked)"
-  /><span class="choice__text"
+  /><span class="choice__text" [class.sr-only]="hideLabel()"
     >{{ label() }}<ng-content />
     @if (hint()) {
       <small>{{ hint() }}</small>

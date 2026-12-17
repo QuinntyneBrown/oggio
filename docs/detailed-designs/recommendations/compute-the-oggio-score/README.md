@@ -10,7 +10,7 @@ The [household ranking](../score-and-rank-candidates/README.md) uses interests, 
 
 ### Collect and rate public facts
 
-The discovery process matches evidence to the catalogue identity used by Admin. `ScoreEvidence` accepts only operator-configured HTTPS feeds with documented rights for automated access and reuse. Calendar approval alone grants neither right. `PoliteFetcher` checks robots, waits between requests and refuses redirects. The job stores a canonical fact, its origin and read time. It discards names, profile links, commercial requests and publisher prose before storage or rating. A repeated fact counts once across publishers.
+The discovery process matches evidence to the catalogue identity used by Admin. `ScoreEvidence` accepts only operator-configured HTTPS feeds with documented rights for automated access and reuse. Approving a source for events grants neither right. `PoliteFetcher` checks robots, waits between requests and refuses redirects. The job stores a canonical fact, its origin and read time. It discards names, profile links, commercial requests and publisher prose before storage or rating. A repeated fact counts once across publishers.
 
 `FactorRater` sends only the event facts and a versioned rating instruction to the configured model. The response supplies each named factor exactly once with a whole rating and a short plain-text reason. A malformed reply gets at most two retries. A timeout, unavailable service or third rejection keeps the previous result. Only failure categories enter the log.
 

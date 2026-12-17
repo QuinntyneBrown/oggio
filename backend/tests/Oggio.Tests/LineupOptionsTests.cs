@@ -19,7 +19,7 @@ public class LineupOptionsTests
         var saturday = now.AddDays(2).AddHours(6);
         var sunday = saturday.AddDays(1);
         var science = new Listing("Science", saturday, saturday.AddHours(2), "Lab", origin.Latitude, origin.Longitude,
-            "https://calendar.example/lab", 0, 5, 12, ["Science"], null, ChildRequired: true);
+            "https://events.example/lab", 0, 5, 12, ["Science"], null, ChildRequired: true);
         var events = new[]
         {
             science,

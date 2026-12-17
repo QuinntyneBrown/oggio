@@ -10,7 +10,11 @@
       <og-link href="/">Keep them</og-link>
     }
     @case ('done') {
-      <og-link href="/account" [primary]="true">Open My Account</og-link>
+      @if (shared()) {
+        <og-link href="/" [primary]="true">Open Oggio</og-link>
+      } @else {
+        <og-link href="/account" [primary]="true">Open My Account</og-link>
+      }
     }
     @case ('expired') {
       <og-link href="/sign-in?return=%2Faccount" [primary]="true">Sign in</og-link>

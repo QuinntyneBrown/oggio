@@ -80,7 +80,26 @@ body:has(.bottom-nav) :is(og-today, og-plans, og-household):has(og-toast):has(:f
   }
 }
 
+// Share keeps its button above the tabs on a phone. A message sits above that button, and the
+// focused control scrolls clear of both.
+@media (width < 48rem) {
+  html:has(og-share) {
+    --share-bar: calc(var(--layout-bottom-nav-height) + 7.5rem);
+    scroll-padding-bottom: calc(var(--share-bar) + env(safe-area-inset-bottom));
+  }
+  body:has(og-share) {
+    --layout-toast-offset-xs: var(--share-bar);
+  }
+  html:has(og-share og-toast) {
+    scroll-padding-bottom: calc(var(--share-bar) + 6rem + env(safe-area-inset-bottom));
+  }
+}
+
 // The app header stays pinned, so a focused or linked target must scroll clear below it.
 html {
   scroll-padding-top: calc(var(--og-header-height, 0px) + var(--space-4));
+}
+// Explore has its own sticky header outside AppShell.
+html:has(og-explore) {
+  scroll-padding-top: calc(var(--target-comfortable) + 2 * var(--s4) + var(--space-4));
 }

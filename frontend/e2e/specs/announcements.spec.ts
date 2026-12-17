@@ -162,10 +162,10 @@ test('search announces its count once, then only when the result changes', async
   const listed = await hold(page, '**/api/discovery**');
   await ahead.button('Browse 2 outings').press('Enter');
   // The search code and its listings load in turn. A fast load goes straight to the second.
-  await expect(ahead.text('Checking calendars…')).toBeVisible();
+  await expect(ahead.text('Getting the latest events…')).toBeVisible();
   const opening = await takeHeard(ahead);
   expect(opening.filter((words) => words !== 'status: Opening search…')).toEqual([
-    'status: Checking calendars…',
+    'status: Getting the latest events…',
   ]);
   listed();
   await expectHeard(ahead, ['status: 2 outings']);

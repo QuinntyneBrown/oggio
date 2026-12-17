@@ -1,13 +1,13 @@
 // Acceptance Test
 // Traces to: L2-056, L2-057
-// Description: Verify calendar and structured-data parsers skip cancelled, unusable and unclear events and never invent a date.
+// Description: Verify iCalendar and structured-data parsers skip cancelled, unusable and unclear events and never invent a date.
 using Oggio.Application.Discovery;
 using Oggio.Infrastructure.Discovery;
 namespace Oggio.Tests;
 
 public class ParserTests
 {
-    private static Source Calendar(string format) => new("Toronto", format, new("https://example.org/events"),
+    private static Source Site(string format) => new("Toronto", format, new("https://example.org/events"),
         "America/Toronto", true, "https://example.org/terms", new() { ["Pool"] = new(43.65, -79.38) });
 
     [Theory]
@@ -39,8 +39,8 @@ public class ParserTests
             END:VEVENT
             """;
         string File(string body) => "BEGIN:VCALENDAR\nVERSION:2.0\n" + body + "\nEND:VCALENDAR";
-        var adapter = new CalendarAdapter();
-        var source = Calendar("ical");
+        var adapter = new IcalAdapter();
+        var source = Site("ical");
         var modified = item.Replace("UID:test", "UID:test\n" + property);
         Assert.Single(adapter.Parse(source, File(item)));
         Assert.Empty(adapter.Parse(source, File(modified)));
@@ -57,7 +57,7 @@ public class ParserTests
              "location":{"@type":"Place","name":"Pool"},{{{fields}}}}
             </script>
             """;
-        return new SchemaAdapter().Parse(Calendar("jsonld"), html).ToArray();
+        return new SchemaAdapter().Parse(Site("jsonld"), html).ToArray();
     }
 
     [Theory]
@@ -93,7 +93,7 @@ public class ParserTests
         var source = new Source("Ottawa", format, new Uri("https://example.org"), "America/Toronto", true, "open", new() { ["Pool"] = new(43.65, -79.38) });
         using var stream = typeof(ParserTests).Assembly.GetManifestResourceStream("Oggio.Tests.Fixtures." + file)!;
         using var reader = new StreamReader(stream);
-        IEventAdapter parser = format switch { "ical" => new CalendarAdapter(), "rss" => new FeedAdapter(), _ => new SchemaAdapter() };
+        IEventAdapter parser = format switch { "ical" => new IcalAdapter(), "rss" => new FeedAdapter(), _ => new SchemaAdapter() };
         var item = Assert.Single(parser.Parse(source, reader.ReadToEnd()));
         Assert.Equal("https://example.org/play", item.Url);
         Assert.Equal(DateTimeOffset.Parse("2026-07-11T14:00:00Z"), item.Start);

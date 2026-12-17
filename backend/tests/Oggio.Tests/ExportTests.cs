@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-176, L2-211, L2-212, L2-213, L2-214
+// Traces to: L2-176, L2-211, L2-212, L2-213, L2-214, L2-315
 // Description: A family asks for its data once, a job builds an encrypted file of its own account and emails a single link.
 using System.Buffers.Binary;
 using System.Diagnostics;
@@ -305,6 +305,49 @@ public sealed class ExportTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public async Task PersonalisationIsExportedOnlyForItsOwnerAndDeletedWithItsHouseholdOrAccount()
+    {
+        await using var family = await new MorningEmailTests.Morning(new() { ["Export:Enabled"] = "true" }).Start();
+        await family.Listings("Family swim");
+        var site = family.Site;
+        site.Clock.Set(MorningEmailTests.At(18, 8, 0));
+        var maya = family.Browser;
+        using var omar = await Family(site, Omar, "Omar");
+        const string url = "/api/personalisation";
+        var today = await maya.GetFromJsonAsync<JsonElement>("/api/today");
+        var eventId = today.GetProperty("picks")[0].GetProperty("id").GetString();
+        (await maya.PutAsJsonAsync(url, new { mode = "only", only = new[] { "swimming" }, priceMax = 5 })).EnsureSuccessStatusCode();
+        (await maya.PostAsJsonAsync(url + "/not-interested", new { eventId, reason = "organiser" })).EnsureSuccessStatusCode();
+        Assert.DoesNotContain("Family swim", await omar.GetStringAsync(url));
+        await Ask(maya, HttpStatusCode.Accepted);
+        await Ask(omar, HttpStatusCode.Accepted);
+        await Work(site);
+
+        var email = (await maya.GetFromJsonAsync<JsonElement>("/api/account")).GetProperty("email").GetString()!;
+        var (_, text) = await Stored(site, email);
+        using var file = JsonDocument.Parse(text);
+        var section = file.RootElement.GetProperty("personalisation");
+        Assert.Equal("only", section.GetProperty("mode").GetString());
+        Assert.Equal("swimming", section.GetProperty("only")[0].GetString());
+        Assert.Equal(5, section.GetProperty("priceMaxDollars").GetInt32());
+        Assert.Equal("Toronto recreation", section.GetProperty("mutedOrganisers")[0].GetString());
+        var hidden = Assert.Single(section.GetProperty("notInterested").EnumerateArray());
+        Assert.Equal("Family swim", hidden.GetProperty("title").GetString());
+        Assert.Equal("Not Toronto recreation", hidden.GetProperty("reason").GetString());
+        Assert.Equal(site.Clock.GetUtcNow(), hidden.GetProperty("on").GetDateTimeOffset());
+        Assert.DoesNotContain("Family swim", (await Stored(site, Omar.Email)).Text);
+
+        (await maya.DeleteAsync("/api/household")).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await maya.GetAsync(url)).StatusCode);
+        (await omar.PutAsJsonAsync(url, new { mode = "only", only = new[] { "films" } })).EnsureSuccessStatusCode();
+        await using var db = site.Database();
+        Assert.Equal(1, await db.Families.CountAsync());
+        (await omar.DeleteAsync("/api/account")).EnsureSuccessStatusCode();
+        Assert.Equal(0, await db.Families.CountAsync());
+        Assert.Equal(HttpStatusCode.Unauthorized, (await omar.GetAsync(url)).StatusCode);
+    }
+
+    [Fact]
     public async Task TheFileHoldsEveryKeyOfOneAccountAndNothingSecretOrAnothers()
     {
         var (site, _) = Site();
@@ -321,8 +364,8 @@ public sealed class ExportTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal("oggio-data-2026-12-18.json", name);
         Assert.StartsWith("{\n  \"about\":", text.ReplaceLineEndings("\n"));
         Assert.Equal(["about", "version", "exportedAt", "account", "household", "plans", "saved", "sitterBookings",
-            "picks", "preferences", "devices"], file.EnumerateObject().Select(x => x.Name));
-        Assert.Equal(1, file.GetProperty("version").GetInt32());
+            "picks", "contacts", "preferences", "personalisation", "devices"], file.EnumerateObject().Select(x => x.Name));
+        Assert.Equal(2, file.GetProperty("version").GetInt32());
         Assert.Equal(["name", "email", "createdAt", "photo"],
             file.GetProperty("account").EnumerateObject().Select(x => x.Name));
         Assert.Contains("Mayakid", text);
@@ -350,7 +393,7 @@ public sealed class ExportTests(Xunit.Abstractions.ITestOutputHelper output)
 
         var file = JsonDocument.Parse((await Stored(site, Maya.Email)).Text).RootElement;
 
-        foreach (var key in new[] { "plans", "saved", "sitterBookings", "picks" })
+        foreach (var key in new[] { "plans", "saved", "sitterBookings", "picks", "contacts" })
             Assert.Equal(0, file.GetProperty(key).GetArrayLength());
     }
 

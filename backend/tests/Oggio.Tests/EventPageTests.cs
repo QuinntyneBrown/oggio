@@ -21,7 +21,7 @@ public sealed class EventPageTests : IAsyncLifetime
     private const string Library = "https://library.example.org/feed";
     private static readonly Registry Sources = new([new("Toronto", "ical", new(Library), "America/Toronto", true, "https://example.org/terms", [])]);
     private readonly Clock clock = new(Now);
-    private readonly CalendarCacheTests.Reads reads = new();
+    private readonly AreaEventsTests.Reads reads = new();
     private readonly string file = Path.Combine(Path.GetTempPath(), $"oggio-event-{Guid.NewGuid():N}.db");
     private WebApplicationFactory<Program> app = null!;
     private HttpClient visitor = null!;
@@ -63,7 +63,7 @@ public sealed class EventPageTests : IAsyncLifetime
     private async Task Save(params Listing[] listings)
     {
         await using var db = Database();
-        using var index = new PublicCalendarIndex(clock, Sources);
+        using var index = new PublicEventIndex(clock, Sources);
         await new FeedStore(db, index).Put(new(Library, clock.GetUtcNow(), null, null, listings), default);
     }
 

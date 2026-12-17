@@ -28,7 +28,7 @@ an outing. Each pick explains why it fits. Live picks link to the original listi
 
 Install [Node.js 24](https://nodejs.org/) with npm 11 and the
 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) specified in
-[global.json](global.json). The local app uses SQLite and reads public calendars.
+[global.json](global.json). The local app uses SQLite and reads public event listings.
 You do not need an Azure account.
 
 Clone the repository once if you haven't already.
@@ -46,7 +46,7 @@ Run the start command for your platform from the repository root.
 | macOS or Linux | `./start` | `./stop` |
 
 The launcher installs missing frontend dependencies, builds the API, starts
-both servers and a calendar job, then opens Oggio in a dedicated Chrome
+both servers and the discovery job, then opens Oggio in a dedicated Chrome
 window. The job checks for updates at startup and every two hours while
 the app runs. If Chrome is missing, Playwright installs Chromium. The
 first run can take a few minutes.
@@ -57,7 +57,7 @@ when needed and prints the addresses. Use the window it opens to keep your
 household in the same browser profile across runs.
 
 Run the stop command from the same directory to close the dedicated browser,
-both servers and the calendar job. Other checkouts, browser profiles and
+both servers and the discovery job. Other checkouts, browser profiles and
 unrelated services stay open. Logs and the development browser profile live
 in the ignored `.oggio/` directory.
 See [manual setup](SUPPORT.md#manual-setup) to run the services separately.
@@ -80,17 +80,13 @@ To add or remove people, open **Household → You → Who's at home?**
   `http://localhost:4201`. See [production setup](docs/deployment.md#admin-site)
   for Google sign-in and the `admin.oggio.ca` domain.
 - **Without setup**, choose **Browse public events** or visit `/explore`.
-  Choose an area and **Check calendars**. For Greater Toronto, try the
-  city’s recreation and library listings or select Ajax, Brampton or Oakville
-  library programs. **All calendars** includes those sources, Artsdata
-  and seven Togather categories.
-  The page names any outside sites before connecting. You can also open
-  saved event files directly on your device.
+  Choose an area and press **Find events**. Every upcoming event stored for
+  that area appears on the page, ready to search, however far ahead it is.
 - **With a household**, open **Ahead**. Choose **Browse outings** to
   search all the events that fit your schedule over 7 or 30 days. Try
   `free this weekend except swimming`, `music or theatre` or
-  `one thing each day`. **More calendars** opens the public search
-  separately. Those events have no household checks.
+  `one thing each day`. If nothing fits, **Find events** opens the public
+  search. Those events have no household checks.
 - Ordinary search works without AI. **Ask on-device AI** can refine a
   search with a compatible model already installed in the browser.
   Every result still comes from a listing. Empty days stay empty.
@@ -109,20 +105,18 @@ See the [discovery guide](docs/discovery.md) for search examples and coverage li
   **Household** lets you change answers and see how the next set of picks changes.
 
 The Angular app asks the ASP.NET Core API for recommendations. A separate
-[discovery job](backend/src/Oggio.Discovery) reads approved calendars. The
+[discovery job](backend/src/Oggio.Discovery) reads approved sources. The
 API [ranks stored listings](backend/src/Oggio.Domain/Ranking.cs) in the
 household’s time zone. Browsing recommendations sends no household details
 to event publishers.
 
-### Public calendars
+### Event sources
 
 Coverage includes Toronto recreation, GTA music and community events,
 Ottawa events, performing arts at mapped Canadian venues and library
 programs in Toronto, Ottawa, Ajax, Brampton, Cambridge, Hamilton, Middlesex
-County, Oakville and Waterloo.
-Public search covers 25 areas and also reads Ottawa recreation, Calgary,
-Edmonton and Québec calendars. Some subscriptions cover only their next
-500 sessions. Open a library’s own calendar to check additional dates. See
+County, Oakville and Waterloo. Some library subscriptions cover only their
+next 500 sessions. Explore lists each area that has upcoming events. See
 [event sources and attribution](docs/sources.md) for limits and licences.
 
 The launcher checks for updates automatically. To ingest events without
@@ -158,9 +152,9 @@ or `all`, `--prefer` for preferred weekdays and `--days` for 1–30 days.
 [preset](backend/src/Oggio.Infrastructure/catalog.json). The command reads
 local data without saving a household. Your shell may retain arguments.
 
-Check [calendar health](docs/sources.md#monitoring-coverage) with
+Check [source health](docs/sources.md#monitoring-coverage) with
 `./ingest --health --region "Greater Toronto"`. A nonzero status flags
-sources for review, including quiet calendars outside their season.
+sources for review, including quiet ones outside their season.
 
 A new listing can appear in Ahead after the first fetch. Today requires a
 matching recheck on the household’s current local date. An empty database
@@ -186,7 +180,7 @@ cookie loses access and leaves the saved household on the server.
 
 To erase it, choose **Household → Your data → Delete everything**, or open
 **Privacy** during setup. Read [how Oggio handles household data](PRIVACY.md)
-for details about storage, deletion, calendar connections and on-device AI.
+for details about storage, deletion, who receives information and on-device AI.
 
 ## Documentation
 

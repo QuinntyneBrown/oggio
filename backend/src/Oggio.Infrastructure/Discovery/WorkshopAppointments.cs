@@ -8,7 +8,7 @@ namespace Oggio.Infrastructure.Discovery;
 public sealed partial class LocalVenueAdapter
 {
     // These are appointments inside a broader published day. The independent
-    // guide supplies starts only. Every one must fall inside a calendar row.
+    // guide supplies starts only. Every one must fall inside an event row.
     private IEnumerable<Listing> Appointments(Source detail, Run run, IDocument page,
         SchemaAdapter.ScheduledEvent item, string summary, string visible, DateTimeOffset from, DateTimeOffset through)
     {

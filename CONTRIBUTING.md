@@ -18,7 +18,7 @@ keyboard fix or a new test for a family’s schedule. Please follow the
 
 Fork the repository, clone your fork and create a branch from `main`.
 Use the [local setup instructions](README.md#local-use) to run the API and
-Angular app with public calendar data. The commands below run from the repository root
+Angular app with events from public sources. The commands below run from the repository root
 in Bash. The SDK resolver also checks the ignored `.dotnet/` directory.
 
 | If you are changing… | Start here |
@@ -27,7 +27,7 @@ in Bash. The SDK resolver also checks the ignored `.dotnet/` directory.
 | Reusable controls | [Component guide](frontend/projects/components/README.md) and [design system](docs/design-system/README.md) |
 | Scheduling and recommendations | [Domain rules](backend/src/Oggio.Domain) and [outing queries](backend/src/Oggio.Application/Outings) |
 | HTTP controllers and storage | [API controllers](backend/src/Oggio.Api/Controllers) and [infrastructure](backend/src/Oggio.Infrastructure) |
-| Public calendars | [Discovery job](backend/src/Oggio.Discovery) and [source requirements](docs/sources.md) |
+| Event sources | [Discovery job](backend/src/Oggio.Discovery) and [source requirements](docs/sources.md) |
 
 Follow the [editor settings](.editorconfig) and nearby code. For Angular
 changes, read the [frontend conventions](frontend/AGENTS.md). Keep a dependency
@@ -115,10 +115,8 @@ paired images in `docs/mocks/.cache/today-review/` when a comparison fails.
 - For a new feed, document its terms, attribution and venue coverage in
   [event sources](docs/sources.md). Test the adapter with a small fixture in
   [the test project](backend/tests/Oggio.Tests/Fixtures) so CI stays independent
-  of the publisher. For a browser source, test the parser, allowed origin,
-  attribution, cancellation and failure states using the
-  [discovery walkthrough](docs/test-plans/discovery.md). Keep saved pages,
-  real feeds, household records and model simulations out of app assets.
+  of the publisher. Follow the [discovery walkthrough](docs/test-plans/discovery.md).
+  Keep real feeds, household records and model simulations out of app assets.
 
 ## Open a pull request
 

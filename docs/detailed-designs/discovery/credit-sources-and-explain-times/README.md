@@ -6,9 +6,9 @@ Attribution identifies the provider of a listing and its location data. A missin
 
 ## Description
 
-`FeedAdapter` extracts event times from the event itself. For supported Ottawa entries without an end, it sets `UnknownEnd` and reserves through local midnight. `Ranking.ForDay` formats the start with the unlisted-end suffix.
+`FeedAdapter` extracts event times from the event itself. For supported Ottawa entries without an end, it sets `UnknownEnd` and reserves through local midnight. `Ranking.ForDay` formats the start with the unlisted-end suffix. On Explore, [AreaEvents.cs](../../../../backend/src/Oggio.Application/Areas/AreaEvents.cs) adds what to check when sources disagree about the start or a holiday may close the library.
 
-`EventCard` links the Ottawa licence and OpenStreetMap credit for library events. Toronto facility links receive the Toronto licence. The [source inventory](../../../sources.md) records enabled calendars, exclusions and licence coverage alongside registry changes.
+`EventCard` links the Ottawa licence and OpenStreetMap credit for library events. Toronto facility links receive the Toronto licence. The [source inventory](../../../sources.md) records enabled sources, exclusions and licence coverage alongside registry changes.
 
 | Mock | States |
 |---|---|
@@ -37,6 +37,8 @@ Attribution identifies the provider of a listing and its location data. A missin
 
 1. Given a listing without a published end, when shown, then the time reads "{start} · end unlisted" and the rest of that local day is blocked for planning.
 2. Given an RSS item with only a publication date, when parsed, then no listing is created from it.
+3. Given an event with a date and no start time, when shown, then the time reads "Date only · check start time" and a search for a time of day leaves it out.
+4. Given an event on Explore whose sources disagree about when it starts, when shown, then the time ends with "check start time". Given one at a library that a holiday may close, then it ends with "check opening hours". Today and Ahead leave that library event out.
 
 </details>
 

@@ -7,7 +7,7 @@ using static Oggio.Infrastructure.Discovery.Attendance;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class MonthCalendar
+public sealed partial class MonthAdapter
 {
     [GeneratedRegex(@"\bages?\s+([0-9]{1,2})(?:\s*\+|\s*(?:to|[-–])\s*(\d{1,2})\b|\s+and up\b)",
         RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
@@ -77,10 +77,10 @@ public sealed partial class MonthCalendar
         return body;
     }
 
-    public IEnumerable<Listing> Sessions(Source detail, CalendarLink link, string content)
+    public IEnumerable<Listing> Sessions(Source detail, EventLink link, string content)
     {
         if (link is not Card card || card.Url != detail.Url) return [];
-        using var page = CalendarIndex.Canonical(content, detail.Url);
+        using var page = LinkIndex.Canonical(content, detail.Url);
         if (Details(detail, card, page) is not { } body) return [];
         return Single(detail, card, body);
     }

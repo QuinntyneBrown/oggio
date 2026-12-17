@@ -14,6 +14,7 @@ const months = [
 ];
 const name = '(' + [...months, ...months.map((month) => month.slice(0, 3)), 'sept'].join('|') + ')';
 const day = '(\\d{1,2})(?:st|nd|rd|th)?\\b(?!:\\d)(?:,?\\s+(\\d{4})\\b)?';
+const monthNumber = (month: string) => months.findIndex((value) => value.startsWith(month)) + 1;
 const weekday =
   '(?:(?:mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\\.?,?\\s+)?';
 const named = new RegExp(
@@ -29,6 +30,11 @@ const named = new RegExp(
     '\\.?\\s+)?' +
     day +
     ')?',
+  'g',
+);
+// March Break is a week, not the month.
+const wholeMonth = new RegExp(
+  '\\b(?:(in|during|this|next)\\s+)?' + name + '\\b\\.?(?:\\s+(\\d{4})\\b)?(?!\\s+break\\b)',
   'g',
 );
 // Interpret only an unambiguous, fixed calendar day. Keep "Christmas market"
@@ -51,10 +57,19 @@ export function addDays(day: string, increment: number) {
   return value.toISOString().slice(0, 10);
 }
 
-function resolve(month: string, day: string, year: string | undefined, start: string) {
-  const number = months.findIndex((value) => value.startsWith(month)) + 1;
-  const localYear = Number(start.slice(0, 4)) + (number < Number(start.slice(5, 7)) ? 1 : 0);
-  return [year ?? localYear, String(number).padStart(2, '0'), day.padStart(2, '0')].join('-');
+function dateOf(year: number, month: number, day: string | number) {
+  return [year, String(month).padStart(2, '0'), String(day).padStart(2, '0')].join('-');
+}
+
+function endOfMonth(start: string) {
+  return addDays(addDays(start, 31).slice(0, 8) + '01', -1);
+}
+
+/** Without a year, a date means the soonest one that has not gone by. */
+function soonest(range: (year: number) => [string, string], first: string) {
+  let year = Number(first.slice(0, 4)) - 1;
+  while (range(year)[1] < first) year++;
+  return range(year);
 }
 
 function valid(date: string) {
@@ -63,9 +78,10 @@ function valid(date: string) {
 
 // Keep date phrases in the sentence so that "except Dec 25" still negates the
 // date. Resolve month/day without the device's locale, clock or current year.
-export function datePhrases(text: string, first: string, days: 7 | 30) {
+export function datePhrases(text: string, first: string, days: number) {
   const spans = new Map<string, string[]>();
-  const horizon = addDays(first, days - 1);
+  const monthEnd = endOfMonth(first.slice(0, 8) + '01');
+  const nextMonth = addDays(monthEnd, 1);
   function span(start: string, end = start) {
     const dates = [];
     if (valid(start) && valid(end) && start <= end) {
@@ -74,7 +90,7 @@ export function datePhrases(text: string, first: string, days: 7 | 30) {
         if (date >= start && date <= end) dates.push(date);
       }
     }
-    const key = 'calendarspan' + spans.size;
+    const key = 'datespan' + spans.size;
     // An invalid or out-of-window request must never broaden a search to all dates.
     spans.set(key, dates.length ? dates : ['No matching date']);
     return ' ' + key + ' ';
@@ -96,11 +112,15 @@ export function datePhrases(text: string, first: string, days: 7 | 30) {
         otherDay?: string,
         otherYear?: string,
       ) => {
-        const start = resolve(month, day, year, first);
-        return span(
-          start,
-          otherDay ? resolve(otherMonth || month, otherDay, otherYear, start) : start,
-        );
+        const from = monthNumber(month);
+        const to = otherMonth ? monthNumber(otherMonth) : from;
+        const later = to < from ? 1 : 0;
+        const range = (starts: number): [string, string] => [
+          dateOf(starts, from, day),
+          dateOf(Number(otherYear ?? starts + later), to, otherDay ?? day),
+        ];
+        if (year) return span(...range(Number(year)));
+        return span(...(otherYear ? range(Number(otherYear) - later) : soonest(range, first)));
       },
     )
     .replace(
@@ -108,10 +128,19 @@ export function datePhrases(text: string, first: string, days: 7 | 30) {
       (_, n: string, unit: string) =>
         span(first, addDays(first, Number(n) * (unit.startsWith('week') ? 7 : 1) - 1)),
     )
-    .replace(/\b(this|next) month\b/g, (_, which: string) => {
-      const start = first.slice(0, 8) + '01';
-      const next = addDays(start, 31).slice(0, 8) + '01';
-      return which === 'this' ? span(first, addDays(next, -1)) : span(next, horizon);
+    .replace(/\b(this|next) month\b/g, (_, which: string) =>
+      which === 'this' ? span(first, monthEnd) : span(nextMonth, endOfMonth(nextMonth)),
+    )
+    .replace(wholeMonth, (words: string, which?: string, month?: string, year?: string) => {
+      // On its own a month can be part of a name, such as a play by August Wilson.
+      if (!which && !year) return words;
+      const range = (year: number): [string, string] => {
+        const start = dateOf(year, monthNumber(month!), 1);
+        return [start, endOfMonth(start)];
+      };
+      if (year) return span(...range(Number(year)));
+      // "Next December" said in December means next year's.
+      return span(...soonest(range, which === 'next' ? nextMonth : first));
     });
   return { words, spans };
 }

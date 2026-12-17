@@ -8,7 +8,7 @@ Container_Boundary(api, "Oggio API") {
   Component(ctrl, "AdminImportsController", "ASP.NET Core MVC", "Checks access and dispatches requests")
   Component(undo, "UndoImportHandler", "C#", "Verifies ownership, retention and versions")
   Component(change, "ImportChange", "C#", "Identifies the version and prior state")
-  Component(index, "PublicCalendarIndex", "C#", "Invalidates affected listings")
+  Component(index, "PublicEventIndex", "C#", "Invalidates affected listings")
 }
 ContainerDb(db, "FamilyDb", "Azure SQL or SQLite", "Run snapshots, revisions and receipts")
 Rel(web, ctrl, "Requests undo by run ID", "HTTPS")

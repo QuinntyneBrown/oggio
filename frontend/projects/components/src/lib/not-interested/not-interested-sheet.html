@@ -1,0 +1,46 @@
+<og-dialog heading="Not interested?" [(open)]="open" [busy]="busy()" busyStatus="Hiding…" size="sm">
+  @if (reasons(); as item) {
+    <div class="event">
+      @if (item.imagePath && image()) {
+        <img [src]="item.imagePath" alt="" (error)="image.set(false)" />
+      } @else {
+        <span class="art" aria-hidden="true"></span>
+      }
+      <div class="text">
+        <p class="title">{{ item.title }}</p>
+        <p class="when">{{ when() }}</p>
+      </div>
+    </div>
+    <fieldset class="reasons">
+      <legend>Tell us why, and we’ll get it right next time</legend>
+      @for (choice of item.choices; track choice.id) {
+        <label class="reason" [class.on]="chosen() === choice.id">
+          <input
+            type="radio"
+            [name]="name"
+            [value]="choice.id"
+            [checked]="chosen() === choice.id"
+            (change)="chosen.set(choice.id)"
+          />
+          <span>
+            <span class="label">{{ choice.label }}</span>
+            <span class="effect">{{ choice.effect }}</span>
+          </span>
+        </label>
+      }
+    </fieldset>
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+  } @else if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  } @else {
+    <p class="loading" role="status">Loading…</p>
+  }
+  <div actions class="actions">
+    <og-button variant="ghost" [disabled]="busy()" (activated)="open.set(false)">Cancel</og-button>
+    <og-button [disabled]="!reasons()" [loading]="busy()" (activated)="hide.emit(chosen())"
+      >Hide it</og-button
+    >
+  </div>
+</og-dialog>

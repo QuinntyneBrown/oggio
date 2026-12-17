@@ -19,11 +19,11 @@ public sealed class EventDetailTests
     // The admin fixture's events, also listed as upcoming so that each has a public page.
     private sealed class Stored(params Listing[] data) : FakeListings(data), Application.IListings
     {
-        private readonly Application.CalendarInventory inventory = new(data, [])
+        private readonly Application.EventInventory inventory = new(data, [])
         {
             Upcoming = new([.. data.Select(item => new KnownEvent(item, item.Start.AddDays(-1)))])
         };
-        public Task<Application.CalendarInventory> ReadInventory(CancellationToken token) => Task.FromResult(inventory);
+        public Task<Application.EventInventory> ReadInventory(CancellationToken token) => Task.FromResult(inventory);
     }
 
     private static AdminApiTests.Site Site() => new(extend: builder => builder.ConfigureServices(services =>

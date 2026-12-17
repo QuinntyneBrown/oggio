@@ -9,7 +9,7 @@ public sealed class TransferSourceRow
     public required string Format { get; set; }
     public bool Active { get; set; }
     public bool Approved { get; set; }
-    // Permission to publish an imported local calendar in production.
+    // Permission to publish an imported local source in production.
     public bool Published { get; set; }
     public bool Managed { get; set; }
     public Guid Revision { get; set; }

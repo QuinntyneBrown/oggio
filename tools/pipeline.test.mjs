@@ -37,7 +37,9 @@ test('every application build warns at 500 kB and fails at 1 MB, and warns at 4 
 test('the routes besides Welcome and Today load their code only when visited', () => {
   const routes = read('frontend/projects/oggio/src/app/app.routes.ts');
   const eager = [...routes.matchAll(/^import \{ (\w+) \} from '([^']+)';$/gm)].filter(([, , from]) => from === '@oggio/today' || from.startsWith('./'));
-  assert.deepEqual(eager.map(([, name]) => name).sort(), ['Today', 'Welcome']);
+  // NotInterested is not a page. The shell already holds it, for every page's one sheet (L2-311).
+  assert.match(read('frontend/projects/oggio/src/app/app.ts'), /from '\.\/not-interested\/not-interested-host'/);
+  assert.deepEqual(eager.map(([, name]) => name).sort(), ['NotInterested', 'Today', 'Welcome']);
   const lazy = [...routes.matchAll(/loadComponent: \(\) => import\('([^']+)'\)/g)].map((m) => m[1]);
   for (const feature of ['@oggio/forecast', '@oggio/commitments', '@oggio/onboarding', './explore/explore', './household/household'])
     assert.ok(lazy.includes(feature), `${feature} is lazy`);
@@ -194,4 +196,9 @@ test('a merge during CI waits for the same PR run while the release build procee
   assert.deepEqual(await simulate({ ...success, conclusion: 'failure' }), [null, 1]);
   assert.deepEqual(await simulate({ ...success, conclusion: 'cancelled' }), [null, 1]);
   assert.deepEqual(await simulate(pending), [null, 2]);
+});
+
+test('both initial provisioning and subsequent API releases keep a replica running', () => {
+  assert.match(read('infra/platform.bicep'), /scale: \{ minReplicas: 1, maxReplicas: 2 \}/);
+  assert.match(read('tools/deploy.mjs'), /template\.scale = \{ \.\.\.template\.scale, minReplicas: 1 \}/);
 });

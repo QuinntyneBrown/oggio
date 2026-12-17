@@ -8,16 +8,16 @@ using Oggio.Domain;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public record DiscoveryEntry(string Id, Source Calendar, SourceRevision? Revision)
+public record DiscoveryEntry(string Id, Source Source, SourceRevision? Revision)
 {
     public static async Task<DiscoveryEntry[]> Load(FamilyDb db, Source[] sources, bool includeManaged, CancellationToken token)
     {
-        var entries = sources.Select(s => new DiscoveryEntry(CalendarEstimate.Id(s), s, null)).ToList();
+        var entries = sources.Select(s => new DiscoveryEntry(RefreshEstimate.Id(s), s, null)).ToList();
         if (includeManaged)
             foreach (var revision in await ManagedSources.Read(db, token))
-                if (revision.Mapping.Valid && !entries.Any(e => e.Calendar.Url == new Uri(revision.Mapping.Url) ||
-                    e.Calendar.Formerly == new Uri(revision.Mapping.Url)))
-                    entries.Add(new(revision.Id, revision.Mapping.Calendar() with
+                if (revision.Mapping.Valid && !entries.Any(e => e.Source.Url == new Uri(revision.Mapping.Url) ||
+                    e.Source.Formerly == new Uri(revision.Mapping.Url)))
+                    entries.Add(new(revision.Id, revision.Mapping.ToSource() with
                     { Approved = revision.Approved && revision.Enabled && revision.Mapping.Ready }, revision));
         return entries.ToArray();
     }
@@ -35,7 +35,7 @@ public sealed class DiscoveryWorker(IServiceScopeFactory scopes, TimeProvider cl
         var history = services.GetRequiredService<JobHistory>();
         var db = services.GetRequiredService<FamilyDb>();
         var entries = await DiscoveryEntry.Load(db, sources, includeManaged, token);
-        if (request == null) entries = entries.Where(e => e.Revision == null || e.Calendar.Approved).ToArray();
+        if (request == null) entries = entries.Where(e => e.Revision == null || e.Source.Approved).ToArray();
         var execution = Environment.GetEnvironmentVariable("CONTAINER_APP_JOB_EXECUTION_NAME");
         JobRun run;
         if (request != null)
@@ -79,12 +79,12 @@ public sealed class DiscoveryWorker(IServiceScopeFactory scopes, TimeProvider cl
 
         var directories = new LocationDirectories();
         var traffic = fetcher as PoliteFetcher;
-        var byUrl = entries.ToDictionary(e => e.Calendar.Url.AbsoluteUri);
+        var byUrl = entries.ToDictionary(e => e.Source.Url.AbsoluteUri);
         var ids = new ConcurrentDictionary<string, string[]>();
         using var progress = new SemaphoreSlim(1);
         try
         {
-            var completed = await CalendarPass.Run(entries.Select(e => e.Calendar), clock, async (source, cancellation) =>
+            var completed = await RefreshPass.Run(entries.Select(e => e.Source), clock, async (source, cancellation) =>
             {
                 var entry = byUrl[source.Url.AbsoluteUri];
                 await using var scope = scopes.CreateAsyncScope();
@@ -115,7 +115,7 @@ public sealed class DiscoveryWorker(IServiceScopeFactory scopes, TimeProvider cl
                 if (result.Status == "Failed")
                 {
                     await using var audit = scopes.CreateAsyncScope();
-                    await audit.ServiceProvider.GetRequiredService<CalendarMonitor>().Failure(source,
+                    await audit.ServiceProvider.GetRequiredService<SourceMonitor>().Failure(source,
                         outcome == Refresh.Unavailable ? "unavailable" : outcome, cancellation);
                 }
                 if (result.Checked != null && after != null)
@@ -130,7 +130,7 @@ public sealed class DiscoveryWorker(IServiceScopeFactory scopes, TimeProvider cl
             }, token);
 
             var now = clock.GetUtcNow();
-            services.GetRequiredService<PublicCalendarIndex>().Invalidate();
+            services.GetRequiredService<PublicEventIndex>().Invalidate();
             var inventory = await services.GetRequiredService<IListings>().Read(token);
             db.Add(new AdminDocument { Id = "events-" + run.Id, Data = JsonSerializer.Serialize(ids) });
             return await history.Change(run.Id, r => r with

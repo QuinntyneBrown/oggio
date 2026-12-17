@@ -6,7 +6,7 @@ An adapter translates a publisher’s format into candidate event facts. The sou
 
 ## Description
 
-`CalendarAdapter` reads explicit timed instances and interprets floating times in the source zone. `FeedAdapter` reads RSS or Atom. Its Ottawa path extracts an all-ages storytime and reserves the rest of the day for an unknown finish.
+`IcalAdapter` reads explicit timed instances and interprets floating times in the source zone. `FeedAdapter` reads RSS or Atom. Its Ottawa path extracts an all-ages storytime and reserves the rest of the day for an unknown finish.
 
 `SchemaAdapter` traverses JSON-LD event objects for scheduled events, prices and ages. `TorontoAdapter` checks response completeness before mapping all-ages swim and skate sessions to facility identifiers. `Facts.Make` applies shared validity checks.
 
@@ -55,11 +55,11 @@ Each parser implements the same adapter interface and delegates fact checks to a
 
 ![Class structure — Extract activity facts](diagrams/class-structure.png)
 
-### Behaviour — Parse a calendar
+### Behaviour — Parse a feed
 
 Only usable event occurrences reach the shared fact builder.
 
-![Behaviour — Parse a calendar — Extract activity facts](diagrams/sequence-parse-a-calendar.png)
+![Behaviour — Parse a feed — Extract activity facts](diagrams/sequence-parse-a-feed.png)
 
 ### Behaviour — Reject a partial Toronto feed
 

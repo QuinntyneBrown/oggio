@@ -2,7 +2,7 @@
 
 ## Overview
 
-A snapshot holds one calendar’s last successful check and the facts needed for recommendations. Background refresh keeps publisher response times out of visitor requests.
+A snapshot holds one source’s last successful check and the facts needed for recommendations. Background refresh keeps publisher response times out of visitor requests.
 
 ## Description
 
@@ -41,7 +41,7 @@ The entry point creates a scope per source. `FeedStore.Put` replaces one row wit
 
 ### System context
 
-The operator schedules independent checks for each public calendar.
+The operator schedules independent checks for each public source.
 
 ![System context — Refresh and retain snapshots](diagrams/c4-context.png)
 

@@ -1,6 +1,6 @@
 // Acceptance Test
-// Traces to: L2-110, L2-111
-// Description: Price and occasion orders keep unknown prices after paid outings, repeat sessions listed and ties ordered by start.
+// Traces to: L2-110, L2-111, L2-283, L2-284
+// Description: Words, dates, prices and occasions find and order the same events however far ahead they reach.
 import { EventIndex, type SearchEvent } from './event-index';
 import { emptyFilters, parseIntent, type Refinement, type SearchFilters } from './intent';
 import { occasionScore } from './occasion';
@@ -20,6 +20,8 @@ function outing(title: string, start: string, rest: Partial<SearchEvent> = {}): 
     price: null,
     interests: [],
     audience: null,
+    minAge: 18,
+    maxAge: 120,
     provider: null,
     url: 'https://example.com/show',
     verifiedToday: false,
@@ -27,7 +29,7 @@ function outing(title: string, start: string, rest: Partial<SearchEvent> = {}): 
   };
 }
 const events = [
-  outing('City swim', '2026-07-06T11:00', { price: 0, minutes: 15, minAge: 0 }),
+  outing('City swim', '2026-07-06T11:00', { price: 0, minutes: 15, minAge: 12 }),
   outing('City swim', '2026-07-07T17:00', { price: 0 }),
   outing('Yoga', '2026-07-06T20:00', { venue: 'City pool', price: 10, minutes: 18 }),
   outing('Watercolour painting', '2026-07-07T15:00', {
@@ -42,7 +44,7 @@ const events = [
     minutes: 25,
   }),
   outing('Jazz performance', '2026-07-12T16:00', { price: 20, minutes: 20 }),
-  outing('Adult Storytime', '2026-07-12T13:00', { category: 'Book clubs', minAge: 18 }),
+  outing('Adult Storytime', '2026-07-12T13:00', { category: 'Book clubs' }),
   outing('Sing-along', '2026-07-12T13:00', { audience: 'Ages 4–12', minAge: 4, maxAge: 12 }),
   outing('Already too far', '2026-07-06T10:05', { minutes: 6 }),
 ];
@@ -77,6 +79,9 @@ it('uses the calendar year for named dates, inclusive ranges, exclusions and rol
   expect(search('in the next 2 days except July 6').ids).toEqual([1, 3, 4]);
   expect(search('this month except Jul 7-12').ids).toEqual([0, 2]);
   expect(search('next month').ids).toEqual([]);
+  expect([...parseIntent('next month', '2026-12-16', 800).dates]).toEqual(
+    Array.from({ length: 31 }, (_, i) => '2027-01-' + String(i + 1).padStart(2, '0')),
+  );
   expect(search('July 33rd', {}, { topics: ['Music'] }).ids).toEqual([]);
   expect(search('February 29, 2027').ids).toEqual([]);
   expect(search('next 0 days').ids).toEqual([]);
@@ -94,6 +99,86 @@ it('uses the calendar year for named dates, inclusive ranges, exclusions and rol
   expect(holidays.dates.size).toBe(11);
   expect(holidays.skipDates.has('2026-12-24')).toBe(true);
   expect(parseIntent('Christmas markets', '2026-12-14').dates.size).toBe(0);
+});
+
+it('reaches months and passed dates when the events run for years', () => {
+  const ask = (text: string) => [...parseIntent(text, '2026-12-16', 800).dates];
+  const month = (text: string) => [ask(text).at(0), ask(text).at(-1)];
+  expect(month('music in March')).toEqual(['2027-03-01', '2027-03-31']);
+  expect(month('february 2028')).toEqual(['2028-02-01', '2028-02-29']);
+  expect(month('concerts in Sept.')).toEqual(['2027-09-01', '2027-09-30']);
+  // This month still has days to come. An earlier month means next year's.
+  expect(month('in december')).toEqual(['2026-12-16', '2026-12-31']);
+  expect(month('in november')).toEqual(['2027-11-01', '2027-11-30']);
+  // A day that has gone by means next year's. A range still under way does not.
+  expect(ask('December 10')).toEqual(['2027-12-10']);
+  expect(ask('December 16')).toEqual(['2026-12-16']);
+  expect(month('Dec 10 to 20')).toEqual(['2026-12-16', '2026-12-20']);
+  expect(ask('December 10, 2026')).toEqual(['No matching date']);
+  expect(ask('weekends')).toHaveLength(228);
+  // These words are more than a month.
+  for (const text of ['march break camp', 'may day', 'a march', 'august wilson'])
+    expect([text, ask(text)]).toEqual([text, []]);
+  expect(parseIntent('in march', '2026-12-16', 30).dates).toEqual(new Set(['No matching date']));
+});
+
+it('keeps an event with no trip to plan until it ends', () => {
+  const at = (time: string) => Date.parse('2026-07-06T' + time + ':00-04:00');
+  const stored = (title: string, start: string, end: string | null) =>
+    outing(title, start, {
+      minutes: undefined,
+      end: end && '2026-07-06T' + end + ':00-04:00',
+    });
+  const open = new EventIndex(
+    [
+      stored('Exhibition', '2026-07-06T09:00', '17:00'),
+      stored('Open mic', '2026-07-06T19:00', null),
+      { ...stored('Street fair', '2026-07-06T09:00', null), start: monday },
+      outing('From home', '2026-07-06T09:00', { end: '2026-07-06T17:00:00-04:00' }),
+    ],
+    monday,
+    800,
+  );
+  const left = (time: string, filters: Partial<SearchFilters> = {}) =>
+    open.search({ filters: { ...emptyFilters(), ...filters }, now: at(time) }).ids;
+  expect(left('08:00')).toEqual([0, 1, 2, 3]);
+  expect(left('16:59')).toEqual([0, 1, 2]);
+  expect(left('17:00')).toEqual([1, 2]);
+  expect(open.search({ filters: emptyFilters(), now: at('12:00') }).validUntil).toBe(at('17:00'));
+  // With no end, the day is all anyone can say. With no time, only the next day's events say more.
+  expect(left('23:59')).toEqual([1, 2]);
+  expect(open.search({ filters: emptyFilters(), now: at('23:59') + 60_000 }).ids).toEqual([2]);
+  expect(left('08:00', { period: 'morning' })).toEqual([0, 3]);
+});
+
+it('answers any search of 25,000 events over two years within 100 ms', () => {
+  const titles = ['Leisure swim', 'Family storytime', 'Winter festival concert', 'Pottery'];
+  const many = Array.from({ length: 25_000 }, (_, i) => {
+    const date = new Date(Date.UTC(2026, 6, 6 + (i % 732))).toISOString().slice(0, 10);
+    return outing(titles[i % 4] + ' ' + (i % 3000), date + 'T18:00', {
+      minutes: undefined,
+      price: i % 3 ? null : i % 40,
+      minAge: i % 14,
+      maxAge: 120,
+    });
+  });
+  const all = new EventIndex(many, monday, 732);
+  for (const filters of [
+    {},
+    { sort: 'daily' },
+    { sort: 'memorable' },
+    { sort: 'price-high', free: true },
+    { query: 'one thing each day' },
+    { query: 'free swimming next month except weekends for ages 4 and 8' },
+  ]) {
+    // The fastest of a few runs, so a busy machine does not decide the result.
+    const times = Array.from({ length: 5 }, () => {
+      const start = performance.now();
+      all.search({ filters: { ...emptyFilters(), ...filters }, now });
+      return performance.now() - start;
+    });
+    expect(Math.min(...times), JSON.stringify(filters)).toBeLessThan(100);
+  }
 });
 
 it('understands alternatives, exclusions, topics, venues and family ages without promoting the venue to an activity', () => {
@@ -132,7 +217,10 @@ it('keeps unknown prices and missing travel out of constrained searches', () => 
   expect(search('yoga under $10').ids).toEqual([]);
   expect(search('up to $10', { period: 'evening' }).ids).toEqual([1, 2, 5]);
   expect(search('under 15 minutes').ids).toEqual([1, 3, 4, 7, 8]);
-  const remote = new EventIndex([outing('Games', '2026-07-06T12:00', { minutes: null })], monday);
+  const remote = new EventIndex(
+    [outing('Games', '2026-07-06T12:00', { minutes: undefined })],
+    monday,
+  );
   expect(remote.search({ filters: { ...emptyFilters(), near: true }, now }).ids).toEqual([]);
 });
 
@@ -248,6 +336,22 @@ it('reserves the only option on a constrained day and maximizes distinct activit
   expect(find('one outing a day except swimming').ids).toEqual([1, 3]);
   expect(find('one activity per day').constraints).toContain('One per day from 5 matches');
   expect(find('daily', 'time').ids).toEqual([0, 1, 2, 3, 4]);
+});
+
+it('names the dates it searched as the cards do, with the year unless it is this year', () => {
+  const winter = new EventIndex(
+    [outing('Skating', '2026-12-31T11:00'), outing('Skating', '2027-01-01T11:00')],
+    '2026-12-30',
+  );
+  const told = (query: string) =>
+    winter.search({
+      filters: { ...emptyFilters(), query },
+      now: Date.parse('2026-12-30T10:00:00-05:00'),
+    }).constraints;
+  expect(told('skating Dec 31')).toEqual(['Thu, Dec 31']);
+  expect(told('skating Jan 1')).toEqual(['Fri, Jan 1, 2027']);
+  expect(told('skating except Jan 1')).toEqual(['Except Fri, Jan 1, 2027']);
+  expect(told('skating January 2, 2026')).toEqual(['No matching date']);
 });
 
 it('can rearrange a chain of choices across days and preserves explicit filters', () => {

@@ -12,7 +12,7 @@ namespace Oggio.Tests;
 
 public class SchoolHolidaysTests
 {
-    private static readonly SchoolCalendar School = new("City", new("https://example.org/schools"), true,
+    private static readonly SchoolYear School = new("City", new("https://example.org/schools"), true,
         "https://example.org/terms", "Ministry", "School holidays", 9, 6, 5);
     private static readonly TimeOnly Release = new(15, 45);
     private const string Matrix = """
@@ -76,9 +76,9 @@ public class SchoolHolidaysTests
     public void LocalGuidesAreKeptOutOfScheduledEventFeeds()
     {
         var registry = Registry.Load(includeLocal: true);
-        Assert.NotEmpty(registry.SchoolCalendars);
-        Assert.Empty(Registry.Load().SchoolCalendars);
-        foreach (var policy in registry.SchoolCalendars)
+        Assert.NotEmpty(registry.SchoolYears);
+        Assert.Empty(Registry.Load().SchoolYears);
+        foreach (var policy in registry.SchoolYears)
             Assert.DoesNotContain(registry.Sources, s => s.Url == policy.Url);
     }
 
@@ -86,9 +86,9 @@ public class SchoolHolidaysTests
     public void RequiresUnambiguousReviewedConfigurationAndCrossYearTerms()
     {
         var sources = Registry.Load().Sources.Take(1).ToArray();
-        static void Reject(Source[] feeds, params SchoolCalendar[] guides)
+        static void Reject(Source[] feeds, params SchoolYear[] guides)
         {
-            using var data = new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(new Registry(feeds) { SchoolCalendars = guides }));
+            using var data = new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(new Registry(feeds) { SchoolYears = guides }));
             Assert.Throws<InvalidDataException>(() => Registry.Read(data));
         }
         Reject(sources, School, School with { Region = "CITY" });
@@ -118,6 +118,6 @@ public class SchoolHolidaysTests
     [InlineData("Day off", "")]
     [InlineData("<h2>Other holidays</h2>", "")]
     [InlineData("<td>Recess", "<td colspan=2>Recess")]
-    public void RejectsIncompleteRestrictedOrAmbiguousCalendars(string from, string to) =>
+    public void RejectsIncompleteRestrictedOrAmbiguousTables(string from, string to) =>
         Assert.Throws<InvalidDataException>(() => SchoolHolidays.Parse(School, Matrix.Replace(from, to), Release));
 }

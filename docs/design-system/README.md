@@ -96,7 +96,9 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Event carousel](components/event-carousel.html) | Oggio | Scroll button, Event card | Default, Hover, Focus, Disabled | pages/today/default, pages/today/no-saved, pages/today/no-weekend |
 | [Event panel](components/event-panel.html) | Oggio | — | — | pages/event/default, pages/event/member, pages/event/bare |
 | [Fact list](components/fact-list.html) | Oggio | — | — | pages/event/default, pages/event/bare, pages/event/edge |
+| [Level picker](components/level-picker.html) | Oggio | Level | Default, Hover, Focus | pages/personalisation/default, pages/personalisation/films-only |
 | [Next card](components/next-card.html) | Oggio | Link | Default, Hover, Focus | pages/today/empty |
+| [Not interested](components/not-interested.html) | Oggio | ⋯ | Default, Hover, Focus | dialogs/not-interested/default, dialogs/not-interested/reason, pages/personalisation/default |
 | [Oggio score](components/oggio-score.html) | Oggio | — | — | pages/score-concept/default, pages/admin-events/default, pages/admin-events/review |
 | [Onboarding shell](components/onboarding-shell.html) | Oggio | Back | Default, Hover, Focus | pages/setup-about/default, pages/setup-partner/default, pages/setup-plans/default |
 | [Option card](components/option-card.html) | Oggio | Option | Default, Hover, Focus, Selected, Disabled | pages/setup-about/default, pages/setup-children/default, pages/setup-children/limit |

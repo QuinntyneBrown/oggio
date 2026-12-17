@@ -1,9 +1,9 @@
 // Acceptance Test
 // Traces to: L2-054, L2-058, L2-114
-// Description: Navigate and query Sources, follow retries through reload and keep untrusted suggestions out of calendar approval.
+// Description: Navigate and query Sources, follow retries through reload and keep untrusted suggestions out of source approval.
 import { test, expect } from '../fixtures/admin-jobs';
 
-test('first page and first query fit the calendar history budget', async ({ jobs }) => {
+test('first page and first query fit the run history budget', async ({ jobs }) => {
   test.setTimeout(90000);
   const dashboard: number[] = [],
     queries: number[] = [];
@@ -30,7 +30,7 @@ test('first page and first query fit the calendar history budget', async ({ jobs
 
 test('retry follows the new run on the same route and survives reload', async ({ jobs, retry }) => {
   await jobs.open('/jobs/runs/original');
-  await jobs.retryFailed('calendar0');
+  await jobs.retryFailed('source0');
   await expect(jobs.title).toContainText('retry');
   await expect(jobs.progress).toContainText('Running');
   await jobs.reload();
@@ -52,7 +52,7 @@ test('select across pages, correct a query and review a retry by keyboard', asyn
   await expect(jobs.problem).toContainText('column');
   await expect(jobs.results).toHaveCount(1);
   await jobs.reviewSelected();
-  await expect(jobs.review).toContainText('calendar20');
+  await expect(jobs.review).toContainText('source20');
   await jobs.escape();
   await jobs.saveAndReopen();
   await expect(jobs.results).toHaveCount(1);
@@ -60,10 +60,10 @@ test('select across pages, correct a query and review a retry by keyboard', asyn
 
 test('untrusted publisher text and malformed local output stay outside activation', async ({
   jobs,
-  calendar,
+  approval,
 }) => {
   await jobs.open('/jobs/new');
-  await jobs.readCalendar();
+  await jobs.readEvents();
   await jobs.fit(320);
   await jobs.checkAccessibility();
   await jobs.suggest();
@@ -72,7 +72,7 @@ test('untrusted publisher text and malformed local output stay outside activatio
   await expect(jobs.button('Save and run this source')).toBeDisabled();
   await jobs.backToMapping();
   await expect(jobs.nameField).toHaveValue('Pool');
-  expect(calendar.starts).toBe(0);
+  expect(approval.starts).toBe(0);
 });
 
 test.describe('owner approval', () => {
@@ -87,10 +87,10 @@ test.describe('owner approval', () => {
   });
   for (const assisted of [true, false]) {
     test(
-      assisted ? 'correct a proposed zone before activation' : 'approve a calendar without AI',
-      async ({ jobs, calendar }) => {
+      assisted ? 'correct a proposed zone before activation' : 'approve a source without AI',
+      async ({ jobs, approval }) => {
         await jobs.open('/jobs/new');
-        await jobs.readCalendar();
+        await jobs.readEvents();
         if (assisted) {
           await jobs.suggest();
           await jobs.acceptSuggestion();
@@ -98,10 +98,10 @@ test.describe('owner approval', () => {
         }
         await jobs.completeMapping();
         await expect(jobs.button('Save and run this source')).toBeDisabled();
-        expect(calendar.approvedZone).toBe('');
+        expect(approval.approvedZone).toBe('');
         await jobs.approveAndRun();
         await expect(jobs.matches).toHaveAttribute('href', '/events?run=poolcheck&source=pool');
-        expect(calendar).toEqual({ starts: 1, approvedZone: 'America/Toronto' });
+        expect(approval).toEqual({ starts: 1, approvedZone: 'America/Toronto' });
       },
     );
   }

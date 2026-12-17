@@ -13,7 +13,7 @@ skinparam package {
   FontColor #101828
   BackgroundColor #F9FAFB
 }
-title UML sequence behaviour — Refresh the publisher calendar
+title UML sequence behaviour — Read the publisher again
 
 actor Operator as op
 box "Frontend — Oggio terminal" #E0F2FE
@@ -22,9 +22,9 @@ end box
 box "Backend — Oggio.Discovery" #ECFDF3
 participant RefreshHandler as job
 end box
-box "Backend — Calendar storage and network" #FFF4E5
+box "Backend — Event storage and network" #FFF4E5
 database "Feeds" as store
-participant "Calendar publisher" as pub
+participant "Event publisher" as pub
 end box
 op -> cli : Confirm import
 cli -> store : TransferCommitter writes blocks (L2-257)

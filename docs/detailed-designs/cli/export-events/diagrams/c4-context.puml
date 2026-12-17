@@ -4,7 +4,7 @@ LAYOUT_WITH_LEGEND()
 title System context — Export all events
 
 Person(op, "Operator", "Selects a source and local path")
-System(og, "Oggio", "Exports stored calendar events")
+System(og, "Oggio", "Exports stored events")
 System_Ext(idp, "Microsoft Entra", "Authenticates the production operator")
 Rel(op, og, "Requests a JSON export")
 Rel(og, idp, "Obtains a production identity")

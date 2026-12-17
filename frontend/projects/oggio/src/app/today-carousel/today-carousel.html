@@ -2,6 +2,7 @@
   @if (gone()) {
     <h1 ogPageHeading>Nothing left here {{ when() }}.</h1>
     <a class="back" ogDestination="/today">Back to Today</a>
+    <a class="back" ogDestination="/personalisation">Change personalisation</a>
   } @else {
     <a class="back" ogDestination="/today"><og-icon name="arrow-left" />Today</a>
     @if (source.error()) {
@@ -15,7 +16,9 @@
       <p class="count">{{ count() }}</p>
       <ul>
         @for (item of carousel.events; track item.id) {
-          <li><og-carousel-card [event]="item" [today]="carousel.date" /></li>
+          <li>
+            <og-carousel-card [event]="item" [today]="carousel.date" [share]="share(item.id)" />
+          </li>
         }
       </ul>
       @for (item of licences(); track item.url) {

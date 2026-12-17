@@ -1,0 +1,134 @@
+<p class="sr-only" role="status">{{ said() }}</p>
+@if (!editing() && errors()['form']; as problem) {
+  <og-alert tone="danger">{{ problem }}</og-alert>
+}
+@if (list.family().length) {
+  <section aria-labelledby="share-family">
+    <h2 id="share-family">Your family</h2>
+    <p class="text">
+      Add an email for anyone you’d like to send things to. It’s saved for next time.
+    </p>
+    <ul>
+      @for (person of list.family(); track person.key) {
+        <ng-container
+          [ngTemplateOutlet]="row"
+          [ngTemplateOutletContext]="{
+            person,
+            action: person.email ? 'Change email' : 'Add email',
+            about: ' for ' + person.name,
+          }"
+        />
+      }
+    </ul>
+  </section>
+}
+<section aria-labelledby="share-others">
+  <h2 id="share-others">Other people</h2>
+  <p class="text">Grandparents, friends, anyone you often send plans to.</p>
+  <ul>
+    @for (person of list.others(); track person.key) {
+      <ng-container
+        [ngTemplateOutlet]="row"
+        [ngTemplateOutletContext]="{
+          person,
+          action: person.kind === 'saved' ? 'Edit' : '',
+          about: ' ' + person.name,
+        }"
+      />
+    }
+    <li>
+      @if (editing() === 'add') {
+        <ng-container [ngTemplateOutlet]="form" />
+      } @else {
+        <button class="action add" type="button" data-opens="add" (click)="open('add')">
+          <og-icon name="plus" />Add someone
+        </button>
+      }
+    </li>
+  </ul>
+</section>
+
+<ng-template #row let-person="person" let-action="action" let-about="about">
+  <li class="person">
+    <og-checkbox
+      [label]="'Share with ' + person.name"
+      [hideLabel]="true"
+      [describedBy]="'share-line-' + person.key"
+      [checked]="list.isPicked(person)"
+      [disabled]="!person.email || person.stopped"
+      (checkedChange)="list.pick(person.key, $event)"
+    />
+    <span class="initial" aria-hidden="true">{{ person.name.trim()[0] }}</span>
+    <span class="who">
+      <span
+        ><span class="name">{{ person.name }}</span>
+        @if (person.what) {
+          <span class="what">{{ ' · ' + person.what }}</span>
+        }
+      </span>
+      <span class="line" [id]="'share-line-' + person.key">{{ line(person) }}</span>
+    </span>
+    @if (editing() === person.key) {
+      <ng-container [ngTemplateOutlet]="form" [ngTemplateOutletContext]="{ person }" />
+    } @else if (action) {
+      <button
+        class="action"
+        type="button"
+        [attr.data-opens]="person.key"
+        (click)="open(person.key, person)"
+      >
+        {{ action }}<span class="sr-only">{{ about }}</span>
+      </button>
+    }
+  </li>
+</ng-template>
+
+<ng-template #form let-person="person">
+  <form class="share-form" novalidate (submit)="submit($event)">
+    @if (errors()['form']; as problem) {
+      <og-alert tone="danger">{{ problem }}</og-alert>
+    }
+    <div class="pair">
+      @if (person?.kind !== 'family') {
+        <og-form-field label="Name" [error]="errors()['name'] ?? ''">
+          <og-text-field [(value)]="name" placeholder="e.g. Auntie Jo" autocomplete="off" />
+        </og-form-field>
+      }
+      <og-form-field
+        [label]="person?.kind === 'family' ? person.name + '’s email' : 'Email'"
+        [error]="errors()['email'] ?? ''"
+      >
+        <og-text-field
+          [(value)]="email"
+          type="email"
+          inputMode="email"
+          [placeholder]="person?.kind === 'family' ? 'name@example.com' : 'jo@example.com'"
+          autocomplete="off"
+          [spellcheck]="false"
+        />
+      </og-form-field>
+    </div>
+    @if (!person) {
+      <og-checkbox [(checked)]="keep" label="Save for next time" />
+    }
+    @if (person?.kind === 'saved') {
+      <og-danger-link [disabled]="busy()" (activated)="remove()"
+        >Remove {{ person.name }}</og-danger-link
+      >
+    }
+    <div class="buttons">
+      <og-button
+        size="sm"
+        variant="secondary"
+        [submit]="true"
+        [disabled]="idle()"
+        [loading]="busy()"
+        [keepFocus]="true"
+        >{{ person ? 'Save' : 'Add' }}</og-button
+      >
+      <og-button size="sm" variant="ghost" [disabled]="busy()" (activated)="close()"
+        >Cancel</og-button
+      >
+    </div>
+  </form>
+</ng-template>

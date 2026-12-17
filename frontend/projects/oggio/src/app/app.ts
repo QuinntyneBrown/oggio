@@ -23,9 +23,10 @@ import { product, ACCOUNTS, FAMILY, OutingsClient } from '@oggio/api';
 import { keepTypingInView } from './keep-typing-in-view';
 import { googleArrival } from './auth/google-trip';
 import { EventReturn } from './event/event-return';
+import { NotInterestedHost } from './not-interested/not-interested-host';
 
 @Component({
-  imports: [RouterOutlet, AppShell, Header, Privacy, Spinner],
+  imports: [RouterOutlet, AppShell, Header, NotInterestedHost, Privacy, Spinner],
   selector: 'og-root',
   host: {
     '(document:visibilitychange)': 'resumeShell()',
@@ -68,6 +69,7 @@ export class App {
         this.path() === item.href ||
         (item.href === '/today' &&
           (!!this.path()?.startsWith('/today/') || !!this.path()?.startsWith('/e/'))) ||
+        (item.href === '/today' && /^\/(today|share)\//.test(this.path() ?? '')) ||
         (this.editing() && item.href === '/household'),
     })),
   );

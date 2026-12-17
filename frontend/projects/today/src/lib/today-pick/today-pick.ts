@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
-import { HouseholdRecordsClient, OutingsClient, type Pick } from '@oggio/api';
-import { Button, Icon, PickCard } from '@oggio/components';
+import { HouseholdRecordsClient, OutingsClient, SharingClient, type Pick } from '@oggio/api';
+import { Button, Icon, NotInterestedButton, PickCard, ShareLink } from '@oggio/components';
 import { REASONS } from '../reasons';
 
 export interface PickNotice {
@@ -18,7 +18,7 @@ interface Clash {
 
 @Component({
   selector: 'og-today-pick',
-  imports: [Button, Icon, PickCard],
+  imports: [Button, Icon, NotInterestedButton, PickCard, ShareLink],
   templateUrl: './today-pick.html',
   styleUrl: './today-pick.scss',
 })
@@ -28,6 +28,9 @@ export class TodayPick {
   readonly notice = output<PickNotice | undefined>();
   private readonly outings = inject(OutingsClient);
   private readonly records = inject(HouseholdRecordsClient);
+  private readonly sharing = inject(SharingClient);
+  /** L2-285: where Share goes, once the server says sharing is on. */
+  protected readonly share = computed(() => this.sharing.address('event', this.pick().id));
   protected readonly saveState = signal<'idle' | 'pending' | 'saved' | 'failed'>('idle');
   protected readonly saveLabel = computed(
     () =>
@@ -48,6 +51,10 @@ export class TodayPick {
     if (this.clash()) return 'Clashes with your plans';
     return this.planId() ? 'In today’s plans' : 'Add to today’s plans';
   });
+
+  constructor() {
+    void this.sharing.check();
+  }
 
   protected async saveEvent() {
     const listingId = this.pick().id;

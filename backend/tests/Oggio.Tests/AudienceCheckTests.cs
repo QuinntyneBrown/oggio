@@ -11,7 +11,7 @@ namespace Oggio.Tests;
 
 public class AudienceCheckTests
 {
-    private static readonly Source Board = CalendarIndexTests.Calendar with
+    private static readonly Source Board = LinkIndexTests.Site with
     {
         Format = "local-program", Url = new("https://www.mississauga.ca/programmes/")
     };
@@ -35,7 +35,7 @@ public class AudienceCheckTests
         </aside></section></main></body></html>
         """;
     private static readonly string Complete = Page.Replace("</aside>", Labels + "</aside>");
-    private readonly CalendarIndexTests.Pages pages = new();
+    private readonly LinkIndexTests.Pages pages = new();
     private readonly FakeFeed store = new();
     private readonly Clock clock = new(new(2032, 5, 7, 12, 0, 0, TimeSpan.Zero));
 
@@ -45,7 +45,7 @@ public class AudienceCheckTests
         pages.Bodies[board.Url.AbsolutePath] = $"<html><a href='{Path}'>Open Studio</a></html>";
         pages.Bodies[Path] = html;
         if (store.Latest != null) clock.Advance(TimeSpan.FromHours(hours));
-        var handler = new RefreshHandler(store, pages, [new LocalProgramAdapter()], LocalData.Load(), clock, new CalendarIndex());
+        var handler = new RefreshHandler(store, pages, [new LocalProgramAdapter()], LocalData.Load(), clock, new LinkIndex());
         await handler.Handle(new(board), default);
         return store.Latest!;
     }
@@ -81,7 +81,7 @@ public class AudienceCheckTests
         await Read(Complete);
         await Read(Complete);
         var snapshot = await Read(Page);
-        using var index = new PublicCalendarIndex(clock, new([Board]));
+        using var index = new PublicEventIndex(clock, new([Board]));
         Task<Listing[]> Get() => index.Read(
             _ => Task.FromResult(new Dictionary<string, DateTimeOffset?> { [snapshot.Source] = snapshot.CheckedAt }),
             (_, _) => Task.FromResult(new[] { snapshot }), default);
@@ -175,7 +175,7 @@ public class AudienceCheckTests
     public async Task UnchangedResponseKeepsTheDigestButAnOmissionClearsBothValidators()
     {
         var publisher = new ConditionalPublisher();
-        var handler = new RefreshHandler(store, publisher, [new LocalProgramAdapter()], LocalData.Load(), clock, new CalendarIndex());
+        var handler = new RefreshHandler(store, publisher, [new LocalProgramAdapter()], LocalData.Load(), clock, new LinkIndex());
         foreach (var count in new[] { 1, 1, 1, 0 })
         {
             await handler.Handle(new(Board), default);

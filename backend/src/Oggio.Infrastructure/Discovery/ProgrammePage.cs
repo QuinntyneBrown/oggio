@@ -17,7 +17,7 @@ public sealed partial class LocalProgramAdapter
     private IEnumerable<Listing> ProgrammePage(Source source, IDocument page)
     {
         const string hidden = "[hidden],[aria-hidden=true],template,del,s,strike";
-        if (CalendarIndex.Restricted(page) || page.QuerySelectorAll("section.event-hero") is not [var panel] ||
+        if (LinkIndex.Restricted(page) || page.QuerySelectorAll("section.event-hero") is not [var panel] ||
             page.QuerySelectorAll("link[rel=canonical]") is not [var canonical] ||
             canonical.GetAttribute("href") != source.Url.AbsoluteUri ||
             panel.QuerySelectorAll("h1") is not [var name] ||

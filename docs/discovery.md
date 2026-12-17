@@ -3,56 +3,31 @@
 Run `./start` at the repository root, then open the address printed by the
 launcher. Choose **Browse public events** on Welcome or add `/explore` to that
 address. No account, AI model, search provider key or payment is needed.
-Oggio shows listings gathered from [known calendars](sources.md) and files
-you choose. It cannot promise every event on the internet, ticket availability
-or coverage of every neighbourhood.
+Oggio shows events gathered from [approved sources](sources.md). It cannot
+promise every event on the internet, ticket availability or coverage of
+every neighbourhood.
 
-## Choosing a calendar
+## Where to look
 
 | What you want | Where to start | What the results mean |
 | --- | --- | --- |
 | A quick decision | Today or Ahead | Up to two recommended outings per day, checked against household constraints |
 | More options that fit | Ahead → Browse outings, or a count for a particular date | Every matching session in the selected 7 or 30 days, including lower-scoring ones |
-| A wider search | Browse public events, or More calendars in Ahead | Public listings for the area you choose. Check the trip, age rules and your other plans yourself |
-| A venue missing from the directory | Open a calendar file | Local search of dates in the saved files. No upload or website visit |
+| Everything in an area | Browse public events, or Find events when nothing fits in Ahead | Every stored event there until it ends. Check the trip, age rules and your other plans yourself |
 
-Choose **Greater Toronto** and **Toronto recreation & library** to search
-two city calendars in one download. Choose **All calendars** for the same
-city listings plus available libraries, Artsdata and all seven Togather
-categories in one search.
-A full check can take a minute or two. **View results so far** stops the
-remaining requests and marks the list as partial. A single Togather category
-also checks Artsdata and skips the city file.
+On Explore, choose an area and press **Find events**. One search covers
+every event Oggio has stored for that area, from every approved source and
+however far ahead. The list holds only areas that have upcoming events.
+An event within 25 km of one of an area's places belongs to the area, so a
+venue between two areas shows in both.
 
-When Togather supplies a next page, choose **Check next Togather page**
-to fetch it. Your filters and earlier listings stay in place. You can keep
-searching the existing results while the new page loads. **Stop checking**
-cancels that request. No model or background process can advance the search.
-If the button disappears while the partial notice remains, the site or
-the browser reached a limit. Check the publisher for further dates.
-
-Choose a library for a single download with no outside connections. **All calendars** includes these
-libraries in the following areas.
-
-| Area | Participating libraries outside Toronto |
-| --- | --- |
-| Greater Toronto | Ajax, Brampton and Oakville |
-| Hamilton & Burlington | Hamilton and Oakville |
-| Kitchener, Waterloo & Guelph | Cambridge and Waterloo |
-| London & Middlesex | Middlesex County |
-
-Each subscription covers up to 500 sessions before age and venue checks.
-For later dates or registration, open **Local calendars to open directly**.
-
-For other areas, the picker lists the publishers it will contact. **Check
-calendars** starts the search. The browser sends the selected public area
-or calendar, never your search or household. Select **My schedule** to
-return to household results. An unreachable publisher leaves other sources
-usable. The [privacy notice](../PRIVACY.md) covers what sites can see.
+Each card says when Oggio last checked the event. Today and Ahead leave out
+an event that hasn't been checked for 48 hours. Explore keeps it until it
+ends, so open the listing before you go.
 
 ## On-device search
 
-Try any of the following on a loaded calendar.
+Try any of the following once the events have loaded.
 
 | Search | What it checks |
 | --- | --- |
@@ -60,18 +35,19 @@ Try any of the following on a loaded calendar.
 | `music or theatre after 5 pm` | Alternatives within an evening time constraint |
 | `crafts for ages 4 and 8` | Published age range must cover both ages |
 | `next 7 days` | Today through the following six days, limited by the selected window |
+| `next month` | The whole of the following month and nothing later |
+| `concert March 14` | The next March 14. Add a year for a later one |
 | `one thing each day` | One matching session per available date with as many different activities as possible |
 
 The filter panel also offers dates, periods, topics, ordering and free
 admission. Household results include travel filters. A date with no
 published time cannot satisfy a time filter. A missing price cannot satisfy
-**Free only**. A public lead with unknown age limits cannot satisfy a
-specific age request. Recurring sessions at different times count separately.
+**Free only**. Recurring sessions at different times count separately.
 A count of 200 outings can represent far fewer than 200 distinct activities.
 
 A [worker](../frontend/projects/forecast/src/lib/search/search-engine.ts)
-builds a local index once per window. Matching handles word variants,
-dates in the calendar's time zone, exclusions and numeric constraints.
+builds a local index once per set of events. Matching handles word variants,
+dates in the events' time zone, exclusions and numeric constraints.
 **One per day** uses matching between dates and activities to avoid
 using up the only distinct option on a later day. The same search works
 without a worker on browsers that lack support.
@@ -105,7 +81,7 @@ is optional. Browser, device, model and language support vary.
 The [tool implementation](../frontend/projects/forecast/src/lib/search/search-tools.ts)
 rejects unrecognised keys, arbitrary URLs and IDs outside the current
 selection. The model receives the typed query and a limited view of the
-index. It never receives raw publisher prose, saved files, names, household
+index. It never receives raw publisher prose, names, household
 answers or a list of links. It has no network or booking tool. The UI
 resolves every card from source facts and reapplies explicit constraints.
 No generated title, event, price or link is displayed.
@@ -117,26 +93,17 @@ ordinary search usable. Changing a query or leaving the view releases the
 session. There is no hosted model, automatic model download or paid search
 fallback.
 
-### Saved files
+## Area results
 
-Open up to eight `.ics`, `.json`, `.jsonld`, `.html` or `.htm` files.
-Each is limited to 2 MiB with 8 MiB and 4,000 events in total. Parsing
-uses iCalendar occurrences or schema.org event data. Saved pages need
-structured data embedded in the file. Scripts and links are never run.
-Private invitations, recurrence rules and incomplete listings are skipped.
-Floating times use the zone shown in the file picker. The file worker has
-a 15 second timeout and can be cancelled.
-
-For shows, concerts and sports, select Greater Toronto, Ottawa, Montréal,
-Québec City or Halifax and expand **Open a calendar file**. Save the linked
-[Has Things JSON](https://toronto.hasthings.com/feeds) and choose that
-file in the same area. Its time zone must match. Each download covers up
-to 1,000 listings and expires after 48 hours. A partial result is labelled.
-Only the visitor opens the download link. Imported calendars stay local.
+Explore asks for `GET /api/events/areas` when it opens, then for
+`GET /api/events?area=greater-toronto` when someone presses **Find events**.
+Both answers hold public facts only, need no cookie and can be cached for a
+minute. An imported or removed event shows within two minutes. Typing,
+filtering, sorting and scrolling make no further requests.
 
 ## Household results
 
-The background job reads approved feeds independently of households. In
+The discovery job reads approved sources independently of households. In
 development `./start` checks due sources immediately and then every two hours.
 `./stop` stops this checkout's job, servers and dedicated browser. A standalone
 invocation checks once. No runtime mode injects sample events.
@@ -146,7 +113,7 @@ dotnet run --project backend/src/Oggio.Discovery -- --list
 dotnet run --project backend/src/Oggio.Discovery
 ```
 
-The API shares a public calendar index and reads changed feed versions.
+The API shares an index of public events and reads changed sources.
 Only public snapshots are shared between households. The API checks
 the local day, departure, estimated travel, age ranges, plan conflicts and
 the return trip before ranking. A listing for today must have been observed

@@ -17,9 +17,9 @@ public static partial class SchoolHolidays
     private static partial Regex YearHeader();
 
     private static InvalidDataException Invalid() =>
-        new("Unable to verify the school holiday table. Check the source calendar.");
+        new("Unable to verify the school holiday table. Check the published school year.");
 
-    public static async Task<FamilyAvailability> Read(IFetcher fetcher, SchoolCalendar policy, TimeOnly ready,
+    public static async Task<FamilyAvailability> Read(IFetcher fetcher, SchoolYear policy, TimeOnly ready,
         CancellationToken token)
     {
         if (!policy.Approved) throw Invalid();
@@ -28,11 +28,11 @@ public static partial class SchoolHolidays
         return Parse(policy, download?.Body ?? throw Invalid(), ready);
     }
 
-    public static FamilyAvailability Parse(SchoolCalendar policy, string html, TimeOnly ready)
+    public static FamilyAvailability Parse(SchoolYear policy, string html, TimeOnly ready)
     {
         if (!html.Contains("</html>", StringComparison.OrdinalIgnoreCase)) throw Invalid();
         using var document = new HtmlParser().ParseDocument(html);
-        if (CalendarIndex.Restricted(document)) throw Invalid();
+        if (LinkIndex.Restricted(document)) throw Invalid();
 
         IElement? table = null;
         var wanted = false;

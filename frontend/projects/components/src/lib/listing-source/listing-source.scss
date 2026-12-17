@@ -51,6 +51,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+  // Share wraps with the listing it belongs to.
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
 }
 .verified {
   display: inline-flex;
@@ -61,6 +67,10 @@
 }
 .unverified {
   color: var(--warning);
+}
+.checked {
+  font: var(--text-caption);
+  color: var(--color-fg-muted);
 }
 .primary {
   margin-top: 0.5rem;
@@ -85,6 +95,7 @@ small a {
 }
 .audience {
   display: block;
+  margin-bottom: auto;
   color: var(--color-fg-muted);
   font: var(--text-body-sm);
 }

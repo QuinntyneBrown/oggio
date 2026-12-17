@@ -6,7 +6,7 @@ using Oggio.Infrastructure.Discovery;
 
 namespace Oggio.Tests;
 
-public partial class DestinationCalendarTests
+public partial class DestinationEventsTests
 {
     private const string Name = "Read and sing with us";
     private static readonly Lazy<Listing> Announcement = new(() => Assert.Single(FamilyCard(Occasion("All ages welcome.", free: true,
@@ -17,10 +17,10 @@ public partial class DestinationCalendarTests
         43.6201, -79.55, "https://books.example/event", null, 4, 8, ["Books"], null,
         Audience: "Children ages 4 to 8", ChildRequired: true, Provider: "Toronto Public Library");
 
-    private static async Task<Listing[]> Calendar(Listing[] sessions, params Listing[] notices)
+    private static async Task<Listing[]> Joined(Listing[] sessions, params Listing[] notices)
     {
         var library = Source with { Format = "toronto-library", Url = new("https://data.example/events") };
-        using var index = new PublicCalendarIndex(new Clock(Now), new([Source, library]));
+        using var index = new PublicEventIndex(new Clock(Now), new([Source, library]));
         FeedSnapshot[] feeds = [new(library.Url.AbsoluteUri, Now, null, null, sessions),
             new(Source.Url.AbsoluteUri, Now, null, null, notices)];
         return await index.Read(_ => Task.FromResult(feeds.ToDictionary(f => f.Source, f => (DateTimeOffset?)f.CheckedAt)),
@@ -31,14 +31,14 @@ public partial class DestinationCalendarTests
     public async Task SecondaryAnnouncementAddsOnlyALinkToTheLibrarySession()
     {
         var old = Session with { PublisherUpdatedAt = Now.AddDays(-12) };
-        var joined = Assert.Single(await Calendar([old], Notice with { VerifiedAt = Now }));
-        Assert.Equal(new CalendarEvidence(Notice.Url, Notice.Title), joined.Corroboration);
+        var joined = Assert.Single(await Joined([old], Notice with { VerifiedAt = Now }));
+        Assert.Equal(new SourceEvidence(Notice.Url, Notice.Title), joined.Corroboration);
         Assert.Equal(old, joined with { Corroboration = null });
         Assert.False(joined.FitsAges([10]));
         Assert.True(joined.NeedsAvailabilityCheck(Now));
-        Assert.Empty(await Calendar([], Notice));
-        Assert.Empty(await Calendar([Session with { HoursUncertain = true }], Notice));
-        Assert.Empty(await Calendar([Session with { RegisterBy = Now }], Notice));
+        Assert.Empty(await Joined([], Notice));
+        Assert.Empty(await Joined([Session with { HoursUncertain = true }], Notice));
+        Assert.Empty(await Joined([Session with { RegisterBy = Now }], Notice));
         Assert.Empty(FamilyCard(Occasion("All ages welcome.", venue: Session.Venue, title: Session.Title)));
     }
 
@@ -56,12 +56,12 @@ public partial class DestinationCalendarTests
             Notice with { UnknownEnd = true },
             Notice with { Url = Session.Url }
         })
-            Assert.Equal(Session, Assert.Single(await Calendar([Session], other)));
-        Assert.Equal(Session, Assert.Single(await Calendar([Session], Notice, Notice with { Title = Name })));
-        var two = await Calendar([Session, Session with { Title = Name + ": Another Story" }], Notice);
+            Assert.Equal(Session, Assert.Single(await Joined([Session], other)));
+        Assert.Equal(Session, Assert.Single(await Joined([Session], Notice, Notice with { Title = Name })));
+        var two = await Joined([Session, Session with { Title = Name + ": Another Story" }], Notice);
         Assert.Equal(2, two.Length);
         Assert.All(two, session => Assert.Null(session.Corroboration));
         var generic = Session with { Title = "Stories: Families" };
-        Assert.Equal(generic, Assert.Single(await Calendar([generic], Notice with { Title = "Stories" })));
+        Assert.Equal(generic, Assert.Single(await Joined([generic], Notice with { Title = "Stories" })));
     }
 }

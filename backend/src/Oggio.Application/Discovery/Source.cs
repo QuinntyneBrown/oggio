@@ -17,7 +17,7 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool ConfirmStarts { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public CardCalendar? DayCards { get; init; }
+    public DayCardPolicy? DayCards { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? CategoryPath { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -25,7 +25,7 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string[]? DetailSuffixes { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public CalendarGuide? Guide { get; init; }
+    public SourceGuide? Guide { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Uri? AccompaniedTeamGames { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -46,8 +46,8 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
     public ServiceNotice? Notices { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? HolidayProvince { get; init; }
-    // The address this calendar was saved under before its request changed. The saved
-    // calendar stays in use until the first refresh from the new address.
+    // The address this source was saved under before its request changed. The saved
+    // events stay in use until the first refresh from the new address.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Uri? Formerly { get; init; }
     public VenueBounds? NewVenues { get; init; }
@@ -70,7 +70,7 @@ public record Source(string Region, string Format, Uri Url, string Zone, bool Ap
 public record WeeklyGuide(string Heading, string Province, Uri Centre);
 
 // A public bulletin can report service changes for multiple venues.
-// It can only remove overlapping sessions from the primary calendar.
+// It can only remove overlapping sessions from the primary source.
 public record ServiceNotice(Uri Url, string ArticlePath, string Topic, string Terms, bool Approved,
     Dictionary<string, string> VenueAliases);
 public record ServiceBulletin(Uri Url, DateTimeOffset Published);
@@ -119,18 +119,18 @@ public record IndoorDirectory(Uri Url, string DetailPath, string Terms, bool App
 public record SeriesPolicy(string[] Priority, Dictionary<string, Uri> FamilyAdmission)
 {
     // Some organisers feature individual classes on the front page. The
-    // ticket calendar can omit the location and ages shown in that section.
+    // ticket page can omit the location and ages shown in that section.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool FeaturedClasses { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ProgrammeGuide? Schedule { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public CompanionCalendar? Companion { get; init; }
+    public CompanionSource? Companion { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public AppointmentBoard? Appointments { get; init; }
 }
 
-// Public opening windows for a specific venue on a multi-venue calendar.
+// Public opening windows for a specific venue on a multi-venue schedule.
 public record AppointmentBoard(Uri Url, string Terms, bool Approved, string Venue, string Street, string City,
     string PublishedAddress)
 {
@@ -145,13 +145,13 @@ public record AppointmentBoard(Uri Url, string Terms, bool Approved, string Venu
     }
 }
 
-// A second public calendar can confirm a class inside a broader event.
+// A second public source can confirm a class inside a broader event.
 // Never follow an arbitrary registration link supplied in an event description.
-public record CompanionCalendar(Uri Url, string DetailPath, string Terms, bool Approved);
+public record CompanionSource(Uri Url, string DetailPath, string Terms, bool Approved);
 
 // A public guide can corroborate individual starts inside a programme's
-// advertised hours. Calendar is an identity check only and is never fetched.
-public record ProgrammeGuide(Uri Url, string Terms, bool Approved, Uri Calendar, string Topic);
+// advertised hours. EventPage is an identity check only and is never fetched.
+public record ProgrammeGuide(Uri Url, string Terms, bool Approved, Uri EventPage, string Topic);
 
 public record VenueBounds(double South, double North, double West, double East)
 {
@@ -163,23 +163,23 @@ public record VenueBounds(double South, double North, double West, double East)
 
 // A reviewed guide can point to an organiser's events. Its copy never supplies
 // dates, prices or attendance rules to a listing.
-public record CalendarGuide(Uri Url, string Terms, bool Approved, string ArticlePrefix)
+public record SourceGuide(Uri Url, string Terms, bool Approved, string ArticlePrefix)
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public VenueCalendar? VenueCalendar { get; init; }
+    public VenueSource? VenueSource { get; init; }
 }
 
 // A reviewed venue can point to a newer detail route for the same scheduled
 // visit. Never rewrite a slug or try arbitrary query strings from a guide.
-public record VenueCalendar(string Venue, string Street, Uri Url, string DetailPath);
+public record VenueSource(string Venue, string Street, Uri Url, string DetailPath);
 
-public interface IVenueCalendarReader
+public interface IVenueSourceReader
 {
-    bool ReferencesVenue(CalendarLink[] links, DateOnly first);
-    CalendarLink[] Resolve(Source source, CalendarLink[] links, string html, DateOnly first);
+    bool ReferencesVenue(EventLink[] links, DateOnly first);
+    EventLink[] Resolve(Source source, EventLink[] links, string html, DateOnly first);
 }
 
-public record CalendarLink(Uri Url, DateOnly? Day, bool Series)
+public record EventLink(Uri Url, DateOnly? Day, bool Series)
 {
     public PublishedStart? Slot { get; init; }
     public DatedCard? DateHint { get; init; }
@@ -223,10 +223,10 @@ public record PublishedStart(string Title, DateTimeOffset Start, DateTimeOffset?
         (Venue == null || Venue == item.Venue) && (Free == null || Free == (item.Price == 0));
 }
 
-public interface ICalendarIndex
+public interface ILinkIndex
 {
-    CalendarLink[] Details(Source source, string html, Uri? origin = null);
-    Uri? Article(CalendarGuide guide, string html);
+    EventLink[] Details(Source source, string html, Uri? origin = null);
+    Uri? Article(SourceGuide guide, string html);
     Uri? Category(Source source, string html, DateOnly first);
 }
 

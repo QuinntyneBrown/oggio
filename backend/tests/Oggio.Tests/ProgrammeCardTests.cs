@@ -10,7 +10,7 @@ namespace Oggio.Tests;
 
 public sealed class ProgrammeCardTests
 {
-    internal static readonly Source Board = CalendarIndexTests.Calendar with
+    internal static readonly Source Board = LinkIndexTests.Site with
     {
         Format = "local-accordion", Credit = "Town",
         Venues = new() { ["Green Centre"] = new(43.7, -79.4) { Street = "22 River Way" } }
@@ -31,7 +31,7 @@ public sealed class ProgrammeCardTests
             <div hidden>{Card("/events/secret/")}</div><nav>{Card("/events/archive/")}</nav>
             </section></div></html>
             """;
-        var index = new CalendarIndex();
+        var index = new LinkIndex();
         Assert.Equal(["/events/winter/", "/events/spring-programme/"],
             index.Details(Board, html).Select(link => link.Url.AbsolutePath));
         Assert.Throws<InvalidDataException>(() => index.Details(Board, html.Replace("whats-on", "other")));
@@ -44,11 +44,11 @@ public sealed class ProgrammeCardTests
         static Registry Read(Source source) => Registry.Read(new MemoryStream(
             JsonSerializer.SerializeToUtf8Bytes(new Registry([source]))));
         var source = Assert.Single(Read(Board).Sources);
-        var cost = await CalendarEstimate.Read([source], new FakeFeed(), LocalData.Load(),
+        var cost = await RefreshEstimate.Read([source], new FakeFeed(), LocalData.Load(),
             DateTimeOffset.UnixEpoch, default);
         Assert.Equal(3, cost.PageLimit);
         Assert.Throws<InvalidDataException>(() => Read(Board with { DetailPath = "/" }));
-        Assert.Throws<InvalidDataException>(() => Read(Board with { Venues = CalendarIndexTests.Calendar.Venues }));
+        Assert.Throws<InvalidDataException>(() => Read(Board with { Venues = LinkIndexTests.Site.Venues }));
         Assert.Throws<InvalidDataException>(() => Read(Board with { DetailPath = null }));
         Assert.Throws<InvalidDataException>(() => Read(Board with { DetailSuffixes = ["winter"] }));
     }

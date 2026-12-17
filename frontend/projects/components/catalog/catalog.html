@@ -65,9 +65,6 @@
               ><og-text-field [formField]="details.name"
             /></og-form-field>
             <og-form-field label="Notes" error="Please enter a note"><og-textarea /></og-form-field>
-            <og-form-field label="Calendar files" help="iCalendar or JSON-LD"
-              ><og-file-field [multiple]="true" accept=".ics,.json,.jsonld"
-            /></og-form-field>
             <og-select label="Activity" [options]="interests" placeholder="Choose" />
             <og-checkbox label="Subscribe" [formField]="details.subscription" /><og-checkbox
               label="All"
@@ -142,6 +139,10 @@
             ></og-dialog
           >
           <og-toast [(open)]="toast" tone="success">Saved</og-toast>
+          <h2>Not interested</h2>
+          <og-not-interested eventId="e1" title="Farm feeding time" />
+          <og-not-interested variant="label" eventId="e1" title="Farm feeding time" />
+          <og-not-interested-sheet [(open)]="sheet" [reasons]="reasons" (hide)="sheet.set(false)" />
           <h2>Family plans</h2>
           <og-pick-card [pick]="pick" /><og-pick-summary [pick]="pick" />
           <og-next-card title="Storytime" reason="It’s close by." href="#main" />

@@ -1,6 +1,6 @@
 // Acceptance Test
-// Traces to: L2-192
-// Description: The link in an email opens a page that names the address, stops that one kind only when asked, and explains an expired link.
+// Traces to: L2-192, L2-290
+// Description: The link in an email opens a page that names the address, stops that one kind only when asked, and explains an expired link. A link in a share email stops one sender or all of them, without showing the address.
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/app';
 import { accessibilityIssues } from '../pages/screen';
@@ -53,6 +53,42 @@ for (const [kind, question, words, done] of [
       '/account',
     );
     expect(stopped).toEqual(['signed']);
+  });
+}
+
+for (const [details, question, words, done] of [
+  [
+    { kind: 'share', name: 'Maya' },
+    'Stop emails from Maya?',
+    'Maya won’t be able to share events with you by email. Other families still can.',
+    'Maya can’t share events with this address.',
+  ],
+  [
+    { kind: 'share-all' },
+    'Stop all Oggio emails?',
+    'Nobody will be able to share events with you by email. If you have an Oggio account, your morning email and Sunday look-ahead stay as they are in My Account.',
+    'Nobody can share events with this address. If you have an Oggio account, your morning email and Sunday look-ahead stay as they are in My Account.',
+  ],
+] as const) {
+  test(`a ${details.kind} link asks first and needs no account`, async ({ page }) => {
+    const stopped = await link(page, 'morning');
+    await page.route('**/api/unsubscribe?*', (route) => route.fulfill({ json: details }));
+    await page.goto('/unsubscribe?t=signed');
+    const title = page.getByRole('heading', { level: 1 });
+    await expect(title).toHaveText(question);
+    await expect(page.getByRole('main').getByText(words)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Keep them' })).toHaveAttribute('href', '/');
+    await expect(page).toHaveTitle('Stop emails · Oggio');
+    expect(stopped).toEqual([]);
+    expect(await accessibilityIssues(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Stop emails' }).click();
+    await expect(title).toHaveText('You won’t get these any more');
+    await expect(title).toBeFocused();
+    await expect(page.getByRole('main').getByText(done)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Open Oggio' })).toHaveAttribute('href', '/');
+    await expect(page.getByRole('link', { name: 'Open My Account' })).toHaveCount(0);
+    expect(stopped).toEqual(['signed']);
+    expect(await accessibilityIssues(page)).toEqual([]);
   });
 }
 

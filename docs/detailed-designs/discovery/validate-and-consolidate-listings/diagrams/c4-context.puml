@@ -2,7 +2,7 @@
 !include <C4/C4_Context>
 LAYOUT_WITH_LEGEND()
 title Context — Validate and consolidate listings
-Person(person, "Calendar maintainer")
-System(og, "Oggio", "Several calendars can publish the same\nevent.")
+Person(person, "Source maintainer")
+System(og, "Oggio", "Several sources can publish the same\nevent.")
 Rel(person, og, "Check consolidated listings")
 @enduml

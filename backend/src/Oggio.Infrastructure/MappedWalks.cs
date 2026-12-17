@@ -9,7 +9,7 @@ public record WalkEstimate(int UsualMinutes, int? PathMinutes);
 
 // Optional local planning check. Incomplete map coverage cannot establish
 // that a venue is unreachable. A path can add time but never save time
-// compared with the estimate used to select calendars for download.
+// compared with the estimate used to select sources for download.
 public sealed class MappedWalks : ITravel
 {
     private const double JoinKm = 0.1;

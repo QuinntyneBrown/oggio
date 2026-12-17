@@ -50,12 +50,12 @@ public sealed class EventLinkTests
 
     private sealed class Stored(params Listing[] data) : FakeListings(data), IListings
     {
-        private readonly CalendarInventory inventory = new(data, [])
+        private readonly EventInventory inventory = new(data, [])
         {
             Upcoming = new([.. data.Where(item => item.End > Now).Select(item => new KnownEvent(item, Now.AddHours(-2)))]),
             Ended = new([.. data.Where(item => item.End <= Now).Select(item => new KnownEvent(item, Now.AddDays(-4)))])
         };
-        public Task<CalendarInventory> ReadInventory(CancellationToken token) => Task.FromResult(inventory);
+        public Task<EventInventory> ReadInventory(CancellationToken token) => Task.FromResult(inventory);
     }
 
     private sealed class Host(int allowed = int.MaxValue) : FamilyHost(new Stored(Swim, Odd, Over))

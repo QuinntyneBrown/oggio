@@ -18,7 +18,7 @@ export class SearchEngine {
   constructor(
     readonly events: SearchEvent[],
     readonly first: string,
-    private readonly days: 7 | 30 = 30,
+    private readonly days = 30,
   ) {
     if (typeof Worker === 'undefined') return;
     try {
