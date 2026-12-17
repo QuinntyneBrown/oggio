@@ -17,14 +17,13 @@ export class ChipGroup extends Control implements FormValueControl<string[]> {
   readonly describedBy = input<string | null>(null);
   readonly single = input(false);
   readonly allowClear = input(false);
-  readonly large = input(false);
-  readonly layout = input<'chip-group' | 'chip-grid' | 'chip-grid chip-grid--4' | 'weekday-grid'>(
-    'chip-group',
-  );
-  toggle(v: string) {
+  /** Equal tiles in two columns, three from SM, for a longer set of short answers such as faith. */
+  readonly tiles = input(false);
+  protected toggle(v: string, chosen: boolean) {
     this.value.update((old) => {
-      if (this.single()) return this.allowClear() && old.includes(v) ? [] : [v];
-      return old.includes(v) ? old.filter((x) => x !== v) : [...old, v];
+      const others = old.filter((x) => x !== v);
+      if (this.single()) return chosen ? [v] : others;
+      return others.length < old.length ? others : [...old, v];
     });
     this.touch.emit();
   }

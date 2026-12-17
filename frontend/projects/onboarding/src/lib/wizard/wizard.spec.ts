@@ -113,7 +113,7 @@ it('times out both a silent browser and a stalled preview without disrupting the
   expect(timeout).toHaveBeenCalledWith(10000);
   first.abort();
   harness.detectChanges();
-  expect(host.textContent).toContain('Type your city above');
+  expect(host.textContent).toContain('Type your city instead');
   expect(host.querySelector<HTMLInputElement>('main input')!.disabled).toBe(false);
   device.click();
   await locate.mock.calls[0][0](position);

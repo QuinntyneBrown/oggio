@@ -8,7 +8,7 @@ An approximate home is a rounded point and a time zone. Oggio uses this point fo
 
 `Place.Resolve` normalizes a typed Canadian city or chooses the longest supported postal prefix. The server saves the coordinate triple. A revisit shows a saved-location indicator. The proposed response derives the nearest catalog label for display without storing the original text.
 
-The `location` group is a town field with “Use my location” and keeps its own screen. `Wizard.locate` requests a position only on activation. It suppresses concurrent input, rounds both coordinates before transmission and ignores obsolete callbacks. The target success box names the area. Unsupported devices, refusal and a 10 s timeout preserve manual entry.
+The `location` group keeps its own screen. `LocationField` draws the town field, “or” and “Use my location” for setup and for [one edited group](../edit-one-group-from-household/README.md). `Wizard.locate` requests a position only on activation. It rounds both coordinates before transmission and ignores obsolete callbacks. The field stays open meanwhile, and typing in it ends the request. The success box takes the button’s place and names the area. Unsupported devices, refusal and a 10 s timeout preserve manual entry.
 
 | Mock | States |
 |---|---|
@@ -39,11 +39,12 @@ The `location` group is a town field with “Use my location” and keeps its ow
 <summary>L2-020: Device location · Partial in the spec baseline</summary>
 
 1. Given "Use my location" is activated, when the browser returns 43.65432, -79.38321, then the request body is `["43.65","-79.38","<IANA zone>"]` with 2-decimal rounding done before sending.
-2. Given a location request is pending, when it renders, then the button is disabled, shows a spinner and "Finding you…", and "Continue" is disabled.
-3. Given the location resolves, when it renders, then a success box shows "Found you near {nearest catalog place}".
-4. Given permission is denied or no reply arrives within 10 000 ms, when it renders, then the hint "Your browser didn't share a location. Type your city above instead — it works just as well." is shown.
-5. Given geolocation is unsupported, when the step renders, then "Use my location" is hidden or explains "Enter a city or postal code instead."
+2. Given a location request is pending, when it renders, then the button is disabled, shows a spinner and "Finding you…", and "Continue" is disabled. The field stays as it is: typing in it ends the request, and a late reply changes nothing.
+3. Given the location resolves, when it renders, then a success box in place of the button says "Found you near {nearest catalog place}" and has focus. Typing in the field brings the button back.
+4. Given permission is denied or no reply arrives within 10 000 ms, when it renders, then the hint "Your browser didn't share a location. Type your city instead — it works just as well." is announced and shown under the field and the button, and the field has focus.
+5. Given geolocation is unsupported, when the step renders, then only the field shows, without "or" and "Use my location".
 6. Given latitude outside ±90, longitude outside ±180, or an invalid zone, when submitted, then the API returns 400.
+7. Given MD or wider, when the question renders, then the field and "Use my location" are two equal columns with "or" between them, and the button lines up with the box of the field, also while an error shows under it. On smaller screens they are stacked, with "or" between two lines.
 
 </details>
 

@@ -453,7 +453,7 @@ COMPONENTS = [
         "slug": "radio-group", "name": "Radio group", "group": "Inputs",
         "lead": "Exactly one choice from a few, all visible.",
         "native": "Native <code>&lt;input type=\"radio\"&gt;</code>",
-        "overview": "<p>Onboarding uses radios in two richer skins: option cards (who's at home, another child) and chips (cars, faith, who goes). "
+        "overview": "<p>Onboarding uses radios in richer skins: choice cards (who's at home, cars), tiles (faith) and chips (who goes). "
                     "The plain round radio is the fallback. See chip and option card for their own states.</p>",
         "anatomy": {"figure": group("Cars in the household", choice("radio", "None") + choice("radio", "One", "checked")), "callouts": [(30, 6), (3, 44), (16, 74)],
                     "parts": [("Legend", "The question."), ("Radio", "<code>--space-5</code> circle with a centre dot when checked."),
@@ -464,7 +464,7 @@ COMPONENTS = [
             {"title": "Horizontal", "html": group("Another child?", f'<div class="cluster">{choice("radio", "Yes", "checked")}{choice("radio", "No")}</div>')},
             {"title": "Card style", "html": group("Who’s at home?", '<div class="option-grid">' + cards(["Just me", "Me and a partner", "Me and my kids"], "Me and my kids") + "</div>"),
              "caption": "Option cards, as in onboarding."},
-            {"title": "Chips", "html": group("Cars in the household", '<div class="chip-grid">' + options("radio", ["None", "One", "Two or more"], ("One",)) + "</div>")},
+            {"title": "Chips", "html": group("Cars in the household", '<div class="chip-group">' + options("radio", ["None", "One", "Two or more"], ("One",)) + "</div>")},
         ],
         "sizes": {"na": "One radio size; choose the card or chip skin for bigger targets."},
         "states": {"note": "Hover and pressed have no style on the plain radio. A disabled checked radio loses its visible dot.",
@@ -489,7 +489,7 @@ COMPONENTS = [
              group("Cars in the household", choice("radio", "One", "checked")), "A lone radio is not a choice."),
         ],
         "code": '<fieldset role="radiogroup">\n  <legend>Cars in the household</legend>\n  <label class="choice"><input type="radio" name="cars" value="one"><span>One</span></label>\n</fieldset>',
-        "classes": [(".choice", "Plain radio row."), (".option-grid / .option-card", "Card style."), (".chip-grid / .chip", "Chip style.")],
+        "classes": [(".choice", "Plain radio row."), (".option-grid / .option-card", "Card style."), (".chip-group / .chip", "Chip style.")],
         "sources": ["pages/setup-about/default", "pages/setup-children/default", "pages/setup-driving/default", "pages/setup-faith/default", "dialogs/plan-editor/default"],
     },
     {
@@ -692,9 +692,9 @@ COMPONENTS = [
                               ("Track and thumb", "Browser native, tinted by <code>accent-color</code>."), ("End labels", "What the extremes mean.")]},
         "variants": [
             {"title": "With a scale", "html": '<div class="ds-block">' + part("pages/setup-driving/default", "range-field") + "</div>",
-             "caption": "<code>.range-scale</code> writes the stops under the track; the current one is bold."},
+             "caption": "A <code>datalist</code> marks the stops on the track and <code>.range-scale</code> writes them under it; the current one is darker."},
             {"title": "Single with value and end labels", "html": rng(),
-             "caption": "Range (two thumbs) and tick marks are not provided.",
+             "caption": "A range with two thumbs is not provided.",
              "code": '<input class="range" id="travel" type="range" min="5" max="60" step="5" value="25" aria-valuetext="25 minutes">'},
         ],
         "sizes": {"na": "One size, <code>--target-comfortable</code> tall."},
@@ -722,7 +722,7 @@ COMPONENTS = [
                 '<output class="range-field__value" for="travel" aria-hidden="true">25 min</output></div>\n'
                 '  <input class="range" id="travel" type="range" min="5" max="60" step="5" value="25" aria-valuetext="25 minutes">\n</div>',
         "classes": [(".range-field", "Wrapper."), (".range-field__head / __value", "Label and value."), (".range", "The control."),
-                    (".range-field__ends", "End labels.")],
+                    (".range-field__ends", "End labels."), (".range-scale", "Stops under the track."), (".range-field__help", "What the value means, in a well.")],
         "sources": ["pages/setup-driving/default", "pages/setup-driving/walk"],
     },
     {

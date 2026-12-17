@@ -1,0 +1,27 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+.place-pick {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+@media (min-width: 48rem) {
+  .place-pick--device {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+  }
+  // An error hangs under the field, so the rest lines up with its box from the top: one line of
+  // the label and its gap.
+  .place-pick--error {
+    align-items: start;
+    .or,
+    .other {
+      margin-top: calc(var(--font-size-sm) * var(--line-height-normal) + var(--space-1-5));
+    }
+  }
+}

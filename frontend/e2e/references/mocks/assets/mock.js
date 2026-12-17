@@ -52,6 +52,14 @@
     }
   });
 
+  // Pick strip (L2-236): a static mock cannot be swiped, so a state can start with a later card in view.
+  document.querySelectorAll('[data-mock-scroll-to]').forEach(function (strip) {
+    var card = strip.children[Number(strip.getAttribute('data-mock-scroll-to')) - 1];
+    if (!card) return;
+    strip.style.scrollBehavior = 'auto';
+    strip.scrollLeft = card.offsetLeft - parseFloat(getComputedStyle(strip).paddingLeft || 0);
+  });
+
   // Carousels (L2-136): the buttons move the track by 80% of its width and switch off at either end.
   document.querySelectorAll('.carousel').forEach(function (carousel) {
     var track = carousel.querySelector('.carousel__track');
@@ -146,3 +154,8 @@
     });
   });
 })();
+
+// Keep the result count in view on small screens.
+document.querySelectorAll('.picker-results details').forEach(function (details) {
+  details.open = matchMedia('(min-width: 62rem)').matches;
+});

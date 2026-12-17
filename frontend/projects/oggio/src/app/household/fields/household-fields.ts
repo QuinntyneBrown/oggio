@@ -18,12 +18,11 @@ import type { GroupAnswer, Household } from '@oggio/api';
 import {
   AddButton,
   Alert,
-  Avatar,
-  Button,
   ChipGroup,
+  DangerLink,
   FormField as Field,
   Icon,
-  InlineMessage,
+  LocationField,
   RadioGroup,
   TextField,
 } from '@oggio/components';
@@ -50,14 +49,13 @@ export type EditGroup =
   imports: [
     AddButton,
     Alert,
-    Avatar,
-    Button,
     ChipGroup,
+    DangerLink,
     DrivingFields,
     Field,
     FormField,
     Icon,
-    InlineMessage,
+    LocationField,
     PersonFields,
     RadioGroup,
     RouterLink,
@@ -84,28 +82,25 @@ export class HouseholdFields implements OnInit {
   protected readonly homes = homes;
   protected readonly faiths = faiths;
 
-  private readonly initial = computed(() => {
+  private readonly saved = computed(() => {
     this.group();
     this.childIndex();
     return savedAnswers(this.household());
   });
   private readonly draft = computed(() =>
-    this.setup() ? readSetupDraft(this.group(), this.initial()) : undefined,
+    this.setup() ? readSetupDraft(this.group(), this.saved()) : undefined,
   );
-  protected readonly values = linkedSignal(() => this.draft()?.values ?? this.initial());
-  protected readonly fields = form(this.values, (path) => {
-    disabled(path.name, this.loading);
-    disabled(path.place, () => this.loading() || this.locating());
-  });
+  protected readonly values = linkedSignal(() => this.draft()?.values ?? this.saved());
+  protected readonly fields = form(this.values, (path) => disabled(path.name, this.loading));
   protected readonly expanded = linkedSignal(
-    () => this.draft()?.expanded ?? this.initial().children.length - 1,
+    () => this.draft()?.expanded ?? this.saved().children.length - 1,
   );
   protected readonly nameBlurred = linkedSignal(() => {
-    this.initial();
+    this.saved();
     return false;
   });
   protected readonly warning = computed(() =>
-    removalMessage(this.initial().home, this.values().home),
+    removalMessage(this.saved().home, this.values().home),
   );
 
   constructor() {
@@ -200,7 +195,7 @@ export class HouseholdFields implements OnInit {
         return answerFor(data.partner);
       case 'children':
       case 'child-name':
-        return { children: answerForChildren(data.children, this.initial().children) };
+        return { children: answerForChildren(data.children, this.saved().children) };
       case 'faith':
         return { faith: data.faith[0] ?? null };
       case 'driving':
@@ -224,6 +219,10 @@ export class HouseholdFields implements OnInit {
   private setRemainingErrors(errors: Record<string, string[]>) {
     this.editedErrors = errors;
     this.errors.set(errors);
+  }
+
+  protected initial(name: string) {
+    return (Array.from(name)[0] ?? '?').toUpperCase();
   }
 
   protected childHasError(index: number) {
@@ -299,6 +298,12 @@ export class HouseholdFields implements OnInit {
       },
       { injector: this.injector },
     );
+  }
+
+  protected typePlace(place: string) {
+    this.update({ place });
+    this.clear('location');
+    this.device.clear();
   }
 
   protected async locate() {

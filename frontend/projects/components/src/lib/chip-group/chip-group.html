@@ -5,17 +5,17 @@
   [attr.aria-describedby]="describedBy() ?? description()"
 >
   <legend class="field__label" [class.sr-only]="buttons() || hideLabel()">{{ label() }}</legend>
-  <div [class]="layout()">
+  <div [class]="tiles() ? 'chip-tiles' : 'chip-group'">
     @for (o of options(); track o.value) {
       <og-chip
         [mode]="single() ? 'radio' : buttons() ? 'toggle' : 'checkbox'"
         [name]="name() || id"
-        [large]="large()"
+        [tile]="tiles()"
         [clearable]="allowClear()"
         [value]="o.value"
         [disabled]="!!o.disabled"
         [selected]="value().includes(o.value)"
-        (toggled)="toggle(o.value)"
+        (toggled)="toggle(o.value, $event)"
         >{{ o.label }}</og-chip
       >
     }

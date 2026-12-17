@@ -1,54 +1,21 @@
-<fieldset
-  data-key="cars"
-  role="radiogroup"
-  [attr.aria-invalid]="errors()['cars'] ? true : null"
-  [attr.aria-describedby]="errors()['cars'] ? 'cars-error' : null"
->
-  <legend>Cars in the household</legend>
-  <div class="cars">
-    @for (option of options; track option.title; let i = $index) {
-      <label>
-        <input
-          type="radio"
-          name="cars"
-          [value]="i"
-          [attr.aria-label]="option.title"
-          [checked]="cars() === i"
-          (change)="cars.set(i)"
-        />
-        <span class="icons" aria-hidden="true">
-          @if (i === 0) {
-            <svg
-              viewBox="0 0 24 24"
-              width="24"
-              height="24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <circle cx="5.5" cy="16" r="4" />
-              <circle cx="18.5" cy="16" r="4" />
-              <path d="m5.5 16 4-7h6L11 16l-3-10H6m4 0H8m-2.5 10H11m7.5 0-4-11H18" />
-            </svg>
-          } @else {
-            <og-icon name="car" />
-            @if (i === 2) {
-              <og-icon name="car" />
-            }
-          }
-        </span>
-        <span
-          >{{ option.title }}<small>{{ option.hint }}</small></span
-        >
-      </label>
-    }
-  </div>
+<div class="cars" data-key="cars">
+  <og-radio-group
+    label="Cars in the household"
+    [cards]="true"
+    [columns]="3"
+    [solid]="true"
+    [options]="options"
+    [value]="'' + cars()"
+    [invalid]="!!errors()['cars']"
+    [describedBy]="errors()['cars'] ? 'cars-error' : null"
+    (valueChange)="cars.set(+$event)"
+  />
   @if (errors()['cars']?.[0]; as error) {
-    <og-inline-message id="cars-error" tone="danger">{{ error }}</og-inline-message>
+    <p class="field__error" id="cars-error" role="alert">
+      <og-icon name="alert-circle" />{{ error }}
+    </p>
   }
-</fieldset>
+</div>
 <div class="travel">
   <div data-key="minutes">
     <div class="limit">
@@ -59,6 +26,7 @@
       #range
       id="travel-limit"
       type="range"
+      list="travel-ticks"
       min="5"
       max="60"
       [step]="minutes() % 5 ? 1 : 5"
@@ -68,15 +36,22 @@
       [attr.aria-invalid]="errors()['minutes'] ? true : null"
       [attr.aria-describedby]="errors()['minutes'] ? 'travel-hint minutes-error' : 'travel-hint'"
     />
+    <datalist id="travel-ticks">
+      @for (tick of ticks; track tick) {
+        <option [value]="tick"></option>
+      }
+    </datalist>
     <div class="ticks" aria-hidden="true">
       @for (tick of ticks; track tick) {
-        <span [style.left.%]="((tick - 5) * 100) / 55" [class.active]="minutes() === tick">{{
+        <span [style.--at]="(tick - 5) / 55" [class.active]="minutes() === tick">{{
           tick === 60 ? '1 hr' : tick + ' min'
         }}</span>
       }
     </div>
     @if (errors()['minutes']?.[0]; as error) {
-      <og-inline-message id="minutes-error" tone="danger">{{ error }}</og-inline-message>
+      <p class="field__error" id="minutes-error" role="alert">
+        <og-icon name="alert-circle" />{{ error }}
+      </p>
     }
     <p id="travel-hint">
       @if (minutes() > 60) {
@@ -91,8 +66,8 @@
   </div>
   <figure [attr.aria-label]="'Reach: about ' + km() + ' km'">
     <svg [attr.viewBox]="minutes() > 60 ? '-80 -80 320 320' : '0 0 160 160'" aria-hidden="true">
+      <circle class="ring" cx="80" cy="80" r="74" />
       <circle class="reach" cx="80" cy="80" [attr.r]="radius()" />
-      <circle class="ring" cx="80" cy="80" r="74" fill="none" stroke-dasharray="3 5" />
       <circle class="dot" cx="80" cy="80" r="5" />
     </svg>
     <figcaption>

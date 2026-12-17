@@ -1,10 +1,10 @@
 import { travelStep } from '@oggio/api';
 import { Component, computed, input, model } from '@angular/core';
-import { Icon, InlineMessage } from '@oggio/components';
+import { Icon, RadioGroup, type Choice } from '@oggio/components';
 
 @Component({
   selector: 'og-driving-fields',
-  imports: [Icon, InlineMessage],
+  imports: [Icon, RadioGroup],
   host: { class: 'og-ui' },
   styleUrl: './driving-fields.scss',
   templateUrl: './driving-fields.html',
@@ -14,10 +14,10 @@ export class DrivingFields {
   readonly minutes = model.required<number>();
   readonly errors = input.required<Record<string, string[]>>();
   protected readonly travelStep = travelStep;
-  protected readonly options = [
-    { title: 'None', hint: 'Walk, bike or bus' },
-    { title: 'One', hint: 'One driver at a time' },
-    { title: 'Two or more', hint: 'Can split up' },
+  protected readonly options: Choice[] = [
+    { value: '0', label: 'None', hint: 'Walk, bike or bus', icon: 'bike' },
+    { value: '1', label: 'One', hint: 'One driver at a time', icon: 'car' },
+    { value: '2', label: 'Two or more', hint: 'Can split up', icon: 'car-front' },
   ];
   protected readonly ticks = [5, 15, 30, 45, 60];
   // Undo the fixed time and route allowance from StraightLine.Minutes (L2-024).

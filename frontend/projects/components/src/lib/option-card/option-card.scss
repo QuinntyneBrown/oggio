@@ -2,7 +2,6 @@
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-3);
   min-height: var(--control-height-xl);
   padding: var(--space-2) var(--space-5);
@@ -13,38 +12,17 @@
     var(--font-family-sans);
   cursor: pointer;
   transition:
+    background-color var(--duration-fast) var(--ease-standard),
     border-color var(--duration-fast) var(--ease-standard),
     box-shadow var(--duration-fast) var(--ease-standard);
+  .choice__text {
+    flex: 1;
+    min-width: 0;
+    gap: 0;
+  }
 }
 .option-card:hover {
   border-color: var(--color-border-strong);
-}
-.option-card__icon {
-  display: none;
-  place-items: center;
-  width: var(--space-10);
-  height: var(--space-10);
-  border-radius: var(--radius-full);
-  background: var(--color-bg-subtle);
-  color: var(--color-fg-muted);
-}
-@media (min-width: 36rem) {
-  .option-card:has(.option-card__icon) {
-    height: 100%;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-4);
-    padding: var(--space-5);
-    .option-card__icon {
-      display: grid;
-    }
-    .option-card__tick {
-      position: absolute;
-      top: var(--space-5);
-      right: var(--space-5);
-      pointer-events: none;
-    }
-  }
 }
 .option-card input {
   position: absolute;
@@ -63,6 +41,16 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+.option-card__icon {
+  display: none;
+  place-items: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  flex: none;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle);
+  color: var(--color-fg-muted);
+}
 .option-card__tick {
   display: grid;
   place-items: center;
@@ -76,9 +64,77 @@
 .option-card:has(input:checked) {
   border-color: var(--color-accent);
   box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-accent);
+  .option-card__icon {
+    background: var(--color-accent-subtle);
+    color: var(--color-fg-accent);
+  }
+  .option-card__tick {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-fg-on-accent);
+  }
 }
-.option-card:has(input:checked) .option-card__tick {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-fg-on-accent);
+
+// With an icon it is a row on phones, and a taller card with its tick in the corner from SM.
+.option-card:has(.option-card__icon) {
+  padding-inline: var(--space-4);
+  line-height: var(--line-height-normal);
+}
+@media (min-width: 36rem) {
+  .option-card:has(.option-card__icon) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    .option-card__icon {
+      display: grid;
+    }
+    .option-card__tick {
+      position: absolute;
+      top: var(--space-5);
+      right: var(--space-5);
+      pointer-events: none;
+    }
+  }
+}
+
+.option-card--solid {
+  font-size: var(--font-size-compact);
+  font-weight: var(--font-weight-semibold);
+  small {
+    display: none;
+  }
+  .option-card__icon {
+    display: grid;
+    width: auto;
+    height: auto;
+    background: none;
+  }
+}
+@media (min-width: 36rem) {
+  .option-card--solid:has(.option-card__icon) {
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+  // The words reach into the padding before they take a second line.
+  .option-card--solid .choice__text {
+    margin-right: calc(-1 * var(--space-4));
+  }
+  .option-card--solid small {
+    display: block;
+  }
+}
+.option-card--solid:has(input:checked) {
+  background: var(--color-bg-inverse);
+  border-color: var(--color-bg-inverse);
+  box-shadow: none;
+  color: var(--color-fg-inverse);
+  .option-card__icon,
+  small {
+    background: none;
+    color: inherit;
+  }
+  small {
+    opacity: 0.75;
+  }
 }

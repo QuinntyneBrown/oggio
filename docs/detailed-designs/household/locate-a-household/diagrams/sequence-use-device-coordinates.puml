@@ -30,6 +30,10 @@ ngeo --> nz : Position
 nz -> nf : Send rounded point and zone
 nf --> nz : Saved area
 nz --> n0 : Nearest place
+else typed before the answer
+n0 -> nz : Enter city or prefix
+nz -> nz : L2-020 Drop the request
+ngeo --> nz : Late position, ignored
 else denied or timed out
 ngeo --> nz : Failure
 nz --> n0 : Manual entry hint

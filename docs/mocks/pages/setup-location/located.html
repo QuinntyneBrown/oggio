@@ -8,7 +8,7 @@
 <meta name="mock:screen" content="setup-location">
 <meta name="mock:state" content="located">
 <meta name="mock:requirements" content="L2-005 L2-019 L2-020 L2-021 L2-006 L2-008 L2-009 L2-010 L2-224 L2-225 L2-226 L2-231 L2-078 L2-082 L2-083 L2-084 L2-085 L2-087 L2-088 L2-089 L2-109">
-<meta name="description" content="Device location rounded to 2 decimals and matched to the nearest catalog place.">
+<meta name="description" content="Device location rounded to 2 decimals and matched to the nearest catalog place. The result stands where the button was and has focus.">
 <link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
 <link rel="stylesheet" href="../../../design-system/assets/components.css">
 <link rel="stylesheet" href="../../assets/mock.css">
@@ -40,7 +40,7 @@
         <div class="place-pick">
           <div class="field"><label class="field__label" for="place">City or postal code</label><input class="input" id="place" name="place" type="text" placeholder="e.g. Ottawa or K1M" autocomplete="postal-code"></div>
           <div class="or or--split">or</div>
-          <p class="status-pill" role="status"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Found you near Ottawa</p>
+          <p class="status-pill" tabindex="-1"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Found you near Ottawa</p>
         </div>
         
       </form>

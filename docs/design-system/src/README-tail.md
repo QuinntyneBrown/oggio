@@ -39,6 +39,13 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**17 December 2026: setup’s answers.** No token changed value and no page moved. The controls were measured against the design.
+
+- [Chip group](components/chip-group.html): faith is now tiles of one size (`.chip-tiles`, `.chip--tile`), with the check at the right. They replace `.chip--lg` and `.chip-grid`, which no mock used.
+- [Add button](components/add-button.html): 48px with a pale dashed edge, under the child cards and the weekly plans. Both used a solid tile.
+- [Button](components/button.html): a tile has a field’s height and corners, because it stands beside one. [Divider](components/divider.html): “or” loses its rules from MD. [Status pill](components/status-pill.html): it takes the button’s place and size.
+- [Choice card](components/choice-card.html), [Child card](components/child-card.html), [Age stepper](components/age-stepper.html), [Slider](components/slider.html) and [Reach figure](components/reach-figure.html): sizes, colours and gaps of the design.
+
 **17 December 2026: Collections.** No token changed value and no page moved.
 
 - Fourteen components added. For Oggio Admin: [More tab](components/more-tab.html), [Collection row](components/collection-row.html), [Collection editor](components/collection-editor.html), [Hero picker](components/hero-picker.html), [Section list](components/section-list.html), [Page preview](components/page-preview.html), [Collection source](components/source-panel.html) and [Email settings](components/email-settings.html). For families: [Collection hero](components/collection-hero.html), [Collection page](components/collection-page.html), [Collection carousel](components/collection-carousel.html), [Featured pick](components/featured-pick.html), [Signup box](components/signup-box.html) and [Collection email](components/collection-email.html). Share on a collection page opens the event page’s [Share sheet](components/share-sheet.html), which now shows a collection’s preview too.

@@ -55,13 +55,13 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Card](components/card.html) | Containers | Interactive, Selected | Default, Hover | core set |
 | [Container, grid and stack](components/container-grid-stack.html) | Containers | — | — | dialogs/plan-editor/default |
 | [Dialog](components/dialog.html) | Containers | Confirm, Cancel, Close | Default, Hover, Focus, Active, Disabled, Busy | dialogs/plan-editor/default, dialogs/plan-editor/invalid, dialogs/remove-plan/default |
-| [Divider](components/divider.html) | Containers | — | — | pages/setup-location/default |
+| [Divider](components/divider.html) | Containers | — | — | pages/setup-location/default, pages/setup-location/invalid |
 | [Panel](components/panel.html) | Containers | — | — | pages/ahead/default, pages/household/default, pages/household-edit/default |
 | [Tooltip](components/tooltip.html) | Containers | Names an icon button, Describes a button | Hidden, Visible | core set |
 | [Alert](components/alert.html) | Data display | Dismiss, Action link | Default, Focus | dialogs/plan-editor/failed, dialogs/plan-editor/invalid, dialogs/delete-household/failed |
 | [Avatar](components/avatar.html) | Data display | — | — | core set |
 | [Badge](components/badge.html) | Data display | — | — | core set |
-| [Chip](components/chip.html) | Data display | Choice, Large | Default, Hover, Focus, Selected, Disabled | dialogs/plan-editor/default, pages/setup-driving/default, pages/setup-children/default |
+| [Chip](components/chip.html) | Data display | Choice, Tile | Default, Hover, Focus, Selected, Disabled | dialogs/plan-editor/default, pages/setup-driving/default, pages/setup-children/default |
 | [Description list](components/description-list.html) | Data display | — | — | core set |
 | [Inline message](components/inline-message.html) | Data display | — | — | pages/plans/limit, pages/plans/loading, pages/setup-about/default |
 | [List](components/list.html) | Data display | Interactive row | Default, Hover, Focus | core set |
@@ -76,12 +76,12 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Account entry](components/account-entry.html) | Oggio | Phone link | Default, Hover, Focus | pages/account/default, pages/today/signed-in, pages/today/default |
 | [Account header](components/account-header.html) | Oggio | — | — | pages/account/default, pages/account/loading |
 | [Action bar](components/action-bar.html) | Oggio | Share | Default, Hover, Focus | pages/event/phone, pages/event/sold-out, pages/event/member |
-| [Add button](components/add-button.html) | Oggio | Add | Default, Hover, Focus, Disabled | core set |
+| [Add button](components/add-button.html) | Oggio | Add | Default, Hover, Focus, Disabled | pages/setup-children/default, pages/setup-children/limit, pages/setup-plans/default |
 | [App shell](components/app-shell.html) | Oggio | — | — | pages/today/default, pages/today/signed-in, pages/household/default |
 | [Auth page](components/auth-page.html) | Oggio | — | — | pages/sign-up/default, pages/sign-up/signing-in, pages/sign-in/cancelled |
 | [Brand mark](components/brand-mark.html) | Oggio | — | — | pages/welcome/default, pages/today/default, pages/today/empty |
 | [Child card](components/child-card.html) | Oggio | — | — | pages/setup-children/default, pages/setup-children/empty, pages/setup-children/limit |
-| [Chip group](components/chip-group.html) | Oggio | Toggle, Large radio | Default, Hover, Focus, Selected, Disabled | pages/setup-partner/default, pages/setup-children/default, pages/setup-driving/default |
+| [Chip group](components/chip-group.html) | Oggio | Toggle, Tile | Default, Hover, Focus, Selected, Disabled | pages/setup-partner/default, pages/setup-children/default, pages/setup-faith/default |
 | [Choice card](components/choice-card.html) | Oggio | — | — | pages/setup-about/default, pages/setup-driving/default, pages/setup-driving/walk |
 | [Collection carousel](components/collection-carousel.html) | Oggio | — | — | pages/collection/default, pages/collection/member |
 | [Collection email](components/collection-email.html) | Oggio | — | — | notifications/collection-email/default, notifications/collection-email/generated, notifications/collection-email/confirm |
@@ -127,7 +127,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Similar event card](components/similar-card.html) | Oggio | Card, Not interested | Default, Hover, Focus | pages/event/default, pages/event/member, pages/event/also-like-long |
 | [Similar events](components/similar-events.html) | Oggio | Scroll button | Default, Hover, Focus, Disabled | pages/event/default, pages/event/member, pages/event/also-like-few |
 | [Status banner](components/status-banner.html) | Oggio | — | — | pages/event/sold-out, pages/event/cancelled, pages/event/past |
-| [Status pill](components/status-pill.html) | Oggio | — | — | pages/setup-location/located, pages/welcome/deleted |
+| [Status pill](components/status-pill.html) | Oggio | — | — | pages/setup-location/located |
 | [Week at a glance](components/week-glance.html) | Oggio | — | — | pages/plans/default, pages/plans/limit |
 | [Welcome screen](components/welcome-screen.html) | Oggio | — | — | pages/welcome/default, pages/welcome/resume, pages/welcome/deleted |
 | [Account menu](components/account-menu.html) | Oggio Admin | Trigger | Default, Hover, Focus | pages/admin-events/account, pages/admin-events/default, pages/admin-import/default |
@@ -223,6 +223,13 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | none | The two dark blocks differed: the system-preference block missed brand, solid-status and shadow overrides. | Identical blocks. |
 
 ## Changelog
+
+**17 December 2026: setup’s answers.** No token changed value and no page moved. The controls were measured against the design.
+
+- [Chip group](components/chip-group.html): faith is now tiles of one size (`.chip-tiles`, `.chip--tile`), with the check at the right. They replace `.chip--lg` and `.chip-grid`, which no mock used.
+- [Add button](components/add-button.html): 48px with a pale dashed edge, under the child cards and the weekly plans. Both used a solid tile.
+- [Button](components/button.html): a tile has a field’s height and corners, because it stands beside one. [Divider](components/divider.html): “or” loses its rules from MD. [Status pill](components/status-pill.html): it takes the button’s place and size.
+- [Choice card](components/choice-card.html), [Child card](components/child-card.html), [Age stepper](components/age-stepper.html), [Slider](components/slider.html) and [Reach figure](components/reach-figure.html): sizes, colours and gaps of the design.
 
 **17 December 2026: Collections.** No token changed value and no page moved.
 

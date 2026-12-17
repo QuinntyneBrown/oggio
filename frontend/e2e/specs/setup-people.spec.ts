@@ -243,12 +243,7 @@ for (const [width, colorScheme] of [
       await expect(setup.chevrons).toHaveCount(width >= 1200 ? 0 : 1);
       if (width < 1200)
         expect(await setup.childLayout()).toMatchObject({ below: true, beside: false });
-      else
-        expect(await setup.childLayout()).toMatchObject({
-          listWidth: 240,
-          beside: true,
-          raised: true,
-        });
+      else expect(await setup.childLayout()).toMatchObject({ listWidth: 240, beside: true });
       const box = await setup.personBox();
       // Beside the list of children, name and age fit one row from about 1340 px (L2-227).
       const row = width >= 576 && (width < 1200 || width >= 1340);

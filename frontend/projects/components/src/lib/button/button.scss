@@ -61,9 +61,12 @@
   width: var(--control-height-md);
 }
 .btn--tile {
-  --btn-height: var(--control-height-xl);
-  --btn-radius: var(--radius-lg);
+  --btn-radius: var(--radius-md);
   width: 100%;
+}
+.btn--tile:disabled {
+  opacity: 1;
+  color: var(--color-fg-muted);
 }
 .btn[aria-busy='true'] {
   color: transparent;

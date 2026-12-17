@@ -1,1 +1,4 @@
-<div class="status-pill" role="status"><og-icon name="check-circle" /><ng-content /></div>
+<div #native class="status-pill" [attr.role]="live() ? 'status' : null" tabindex="-1">
+  <og-icon name="check-circle" />
+  <span><ng-content /></span>
+</div>

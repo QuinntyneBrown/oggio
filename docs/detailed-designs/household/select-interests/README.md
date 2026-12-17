@@ -21,14 +21,14 @@ The catalog supplies 16 labels in source order. `PersonFields` shows all 16 chip
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-015`](../../../specs/L2.md#l2-015-interests) | `L1-003` | Given a person's fields, when they render, then all 16 interests show as toggle chips with `aria-pressed`, wrapping across the width of the block, under the label "What {name} enjoys" ("What they enjoy" until a name is typed). There is no "More…" control. |
+| [`L2-015`](../../../specs/L2.md#l2-015-interests) | `L1-003` | Given a person's fields, when they render, then all 16 interests show as toggle chips with `aria-pressed`, wrapping across the width of the block, under the label "What {name} enjoys" ("What they enjoy" until a name is typed). A pressed chip has a check before its name. There is no "More…" control. |
 
 <details>
 <summary>L2-015: Interests · Partial in the spec baseline</summary>
 
 The interest catalog is exactly: Animals, Nature walks, Painting, Dancing, Live music, Swimming, Dinosaurs, Lego, Football, Cooking, Cycling, Theatre, Science, Books, Markets, Films.
 
-1. Given a person's fields, when they render, then all 16 interests show as toggle chips with `aria-pressed`, wrapping across the width of the block, under the label "What {name} enjoys" ("What they enjoy" until a name is typed). There is no "More…" control.
+1. Given a person's fields, when they render, then all 16 interests show as toggle chips with `aria-pressed`, wrapping across the width of the block, under the label "What {name} enjoys" ("What they enjoy" until a name is typed). A pressed chip has a check before its name. There is no "More…" control.
 2. Given interests are picked, when the chips change, then the text beside the label reads "{n} picked", and "Pick any" when none is picked. It is announced politely.
 3. Given no chip is pressed, when "Continue" is activated, then the group saves with an empty list. Interests are optional, which reverses the earlier rule that each person needs one (see the Decisions appendix).
 4. Given a value not in the catalog, when submitted, then the API returns 400 "Choose an option."

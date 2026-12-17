@@ -4,6 +4,7 @@ LAYOUT_WITH_LEGEND()
 title Component — Locate a household
 Container_Boundary(cF, "Oggio web app") {
   Component(nz, "Wizard", "Angular", "active setup question")
+  Component(nlf, "LocationField", "Angular", "town field and device button")
   Component(nf, "FamilyClient", "Angular", "browser household state")
 }
 Container_Boundary(cA, "Oggio API") {
@@ -19,6 +20,7 @@ Container_Boundary(cB, "Browser runtime") {
 Container_Boundary(cS, "Oggio database") {
   ComponentDb(nfam, "Families", "SQL Server or SQLite", "private household rows")
 }
+Rel(nz, nlf, "Show and listen")
 Rel(nz, nf, "Save location")
 Rel(nf, nhe, "PUT location")
 Rel(nhe, nsh, "Dispatch")

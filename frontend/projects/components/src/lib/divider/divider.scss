@@ -19,16 +19,15 @@ hr,
   height: var(--border-width-hairline);
   background: var(--color-border-default);
 }
-@media (min-width: 62rem) {
+.or--split {
+  margin-block: 0;
+}
+@media (min-width: 48rem) {
   .or--split {
-    flex-direction: column;
-    gap: var(--space-2);
-    height: var(--control-height-xl);
-    margin-block: 0;
+    height: var(--control-height-lg);
   }
   .or--split::before,
   .or--split::after {
-    width: var(--border-width-hairline);
-    height: auto;
+    display: none;
   }
 }

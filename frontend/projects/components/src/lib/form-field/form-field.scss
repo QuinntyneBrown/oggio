@@ -11,13 +11,6 @@
   font: var(--text-body-sm);
   color: var(--color-fg-muted);
 }
-.field__error {
-  font: var(--text-body-sm);
-  color: var(--color-danger-fg);
-  display: flex;
-  gap: var(--space-1);
-  align-items: flex-start;
-}
 .field__counter {
   position: absolute;
   top: 0;

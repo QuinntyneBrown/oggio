@@ -5,80 +5,115 @@
 .group {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
+  gap: var(--space-4);
   min-width: 0;
   padding: 0;
   margin: 0;
   border: none;
+}
+.home,
+.faith {
+  display: grid;
+  gap: var(--space-3);
+}
+// 28px under the name, and 36px from MD, with the gap of the form.
+.home {
+  margin-top: var(--space-3);
+}
+@media (min-width: 48rem) {
+  .home {
+    margin-top: var(--space-5);
+  }
+}
+.answer-note {
+  margin-top: var(--space-1);
 }
 .children {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
-.summary,
-.card {
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-lg);
+.child {
+  border: var(--border-width-hairline) solid var(--color-border-default);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-surface);
-  padding: var(--space-4);
 }
 .summary {
   display: flex;
-  gap: var(--space-3);
   align-items: center;
-  cursor: pointer;
-  color: var(--color-fg-default);
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-4) var(--space-5);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
   text-align: start;
+  cursor: pointer;
 }
-.summary[aria-expanded='true'] {
-  border-color: var(--color-fg-accent);
+.summary:focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+.summary og-icon {
+  display: block;
+  flex: none;
+  color: var(--color-fg-muted);
+  transition: rotate var(--duration-base) var(--ease-standard);
 }
 .summary[aria-expanded='true'] og-icon {
   rotate: 180deg;
 }
-.details {
+.initial {
   display: grid;
-  gap: var(--space-1);
-  overflow-wrap: anywhere;
+  place-items: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  flex: none;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-subtle);
+  color: var(--color-fg-accent);
+  font: var(--font-weight-semibold) var(--font-size-lg) / 1 var(--font-family-brand);
+}
+.details {
   flex: 1;
   min-width: 0;
 }
-.details strong {
-  font: var(--text-label);
+.details > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.details span,
-.add p,
-.empty {
+.details strong {
+  font-weight: var(--font-weight-semibold);
+}
+.age {
+  font-weight: var(--font-weight-regular);
+  color: var(--color-fg-muted);
+}
+.likes,
+.review,
+.limit {
   font: var(--text-body-sm);
   color: var(--color-fg-muted);
 }
 .details .review {
   color: var(--color-danger-fg);
 }
+.card {
+  padding: var(--space-5);
+  border-top: var(--border-width-hairline) solid var(--color-border-default);
+}
+// 24px above and below the words, inside targets of 44px.
 .actions {
-  margin-top: var(--space-5);
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: 0 var(--space-3);
+  margin-block: var(--space-3) calc(-1 * var(--space-2));
   overflow-wrap: anywhere;
-}
-.remove {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1-5);
-  min-height: var(--target-comfortable);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-danger-fg);
-  font: var(--text-button);
-  cursor: pointer;
-}
-.remove:hover {
-  text-decoration: underline;
 }
 .actions a {
   display: flex;
@@ -88,22 +123,40 @@
   color: var(--color-fg-accent);
   font: var(--text-label);
 }
-.empty {
-  display: none;
+.add {
+  --add-height: var(--control-height-xl);
+  --add-radius: var(--radius-xl);
 }
 .add p {
   margin-top: var(--space-2);
 }
+.empty {
+  display: none;
+}
+// From XL the cards are a list, and the open child's fields sit beside it.
 @media (min-width: 75rem) {
   .children {
     grid-template-columns: 15rem minmax(0, 1fr);
     grid-template-rows: repeat(var(--count), max-content) 1fr;
-    column-gap: var(--space-5);
+    gap: var(--space-2) var(--space-8);
     align-items: start;
+  }
+  .child {
+    display: contents;
   }
   .summary,
   .add {
     grid-column: 1;
+  }
+  .summary {
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width-hairline) solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-surface);
+  }
+  .summary[aria-expanded='true'] {
+    border-color: var(--color-fg-default);
+    box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-fg-default);
   }
   .summary og-icon {
     display: none;
@@ -111,24 +164,22 @@
   .card,
   .empty {
     grid-area: 1/2/-1/3;
+    padding: var(--space-6);
+    border-radius: var(--radius-xl);
   }
   .card {
-    padding: clamp(var(--space-4), 10vw - 6.5rem, var(--space-6));
-    box-shadow: var(--shadow-1);
+    border: var(--border-width-hairline) solid var(--color-border-default);
+    background: var(--color-bg-surface);
   }
   .empty {
     display: block;
-    padding: var(--space-6);
-    text-align: center;
+    max-width: none;
+    background: var(--color-bg-surface-sunken);
+    font: var(--text-body-compact);
+    color: var(--color-fg-muted);
   }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .spin {
-    animation: spin 1s linear infinite;
-  }
-  @keyframes spin {
-    to {
-      rotate: 360deg;
-    }
+  .add {
+    --add-height: var(--control-height-lg);
+    --add-radius: var(--radius-lg);
   }
 }

@@ -8,7 +8,7 @@
 <meta name="mock:screen" content="setup-location">
 <meta name="mock:state" content="locating">
 <meta name="mock:requirements" content="L2-005 L2-019 L2-020 L2-021 L2-006 L2-008 L2-009 L2-010 L2-224 L2-225 L2-226 L2-231 L2-078 L2-082 L2-083 L2-084 L2-085 L2-087 L2-088 L2-089 L2-109">
-<meta name="description" content="Waiting for the browser: the button spins and Continue waits.">
+<meta name="description" content="Waiting for the browser: the button spins and Continue waits. Typing ends the wait.">
 <link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
 <link rel="stylesheet" href="../../../design-system/assets/components.css">
 <link rel="stylesheet" href="../../assets/mock.css">
@@ -38,7 +38,7 @@
       <p class="lead question-lead">We only need a rough area to find what’s near. A city or the start of your postal code is plenty.</p>
       <form id="step" class="question-body" novalidate>
         <div class="place-pick">
-          <div class="field"><label class="field__label" for="place">City or postal code</label><input class="input" id="place" name="place" type="text" placeholder="e.g. Ottawa or K1M" readonly autocomplete="postal-code"></div>
+          <div class="field"><label class="field__label" for="place">City or postal code</label><input class="input" id="place" name="place" type="text" placeholder="e.g. Ottawa or K1M" autocomplete="postal-code"></div>
           <div class="or or--split">or</div>
           <button class="btn btn--tile" type="button" disabled><svg class="icon spin" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>Finding you…</button>
         </div>
