@@ -47,6 +47,22 @@ export interface Personalisation extends PersonalisationChoices {
   activities: { id: Activity; label: string }[];
 }
 
+interface EventCard {
+  id: string;
+  title: string;
+  when: string;
+  venue: string;
+  price: string | null;
+  image: string | null;
+  url: string | null;
+}
+
+interface PersonalEvent {
+  event: EventCard;
+  hidden: boolean;
+  related: EventCard[];
+}
+
 interface Preview {
   count: number;
   suggestions: { title: string; detail: string; image: string | null }[];
@@ -95,6 +111,19 @@ export class PersonalisationClient {
     if (view?.travel) this.family.updateTravel(view.travel);
     this.revision.update((n) => n + 1);
     return view;
+  }
+
+  event(id: () => string | undefined) {
+    return rxResource({
+      params: () => {
+        const key = id();
+        return key ? { key, revision: this.revision() } : undefined;
+      },
+      stream: ({ params }) =>
+        this.http.get<PersonalEvent>(
+          '/api/personalisation/events/' + encodeURIComponent(params.key),
+        ),
+    });
   }
 
   preview() {

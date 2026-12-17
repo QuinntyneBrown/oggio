@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
+using Oggio.Api.Share;
 using Oggio.Application;
 using Oggio.Application.Outings;
 using Oggio.Domain;
@@ -9,7 +10,7 @@ namespace Oggio.Api.Controllers;
 
 // L2-305 to L2-315: one household's personalisation. It is the household's own, so nothing here is cached.
 [ApiController, Route("api/personalisation")]
-public sealed class PersonalisationController(IHouseholds homes, IListings listings, ITravel travel, TimeProvider clock)
+public sealed class PersonalisationController(IHouseholds homes, IListings listings, ITravel travel, TimeProvider clock, ShareEventIndex index)
     : ControllerBase
 {
     public sealed record Activity(string Id, string Label);
@@ -130,11 +131,15 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
         return films.FirstOrDefault(f => f.Id == id);
     }
 
-    private async Task<Listing?> Find(string eventId, DateTimeOffset now, CancellationToken token) =>
-        eventId is { Length: > 0 and <= 80 }
-            ? (await listings.Read(token)).FirstOrDefault(e => e.End > now.AddDays(-1) &&
-                string.Equals(TodayPlan.EventIdOf(e), eventId, StringComparison.OrdinalIgnoreCase))
-            : null;
+    private async Task<Listing?> Find(string eventId, DateTimeOffset now, CancellationToken token)
+    {
+        if (eventId.Length != 64) return null;
+        // A shared event can still be listed even when it no longer qualifies as a recommendation.
+        if (index.Find(await listings.Upcoming(token), eventId.ToLowerInvariant()) is var (_, known) && known.Item.End > now)
+            return known.Item;
+        return (await listings.Read(token)).FirstOrDefault(e => e.End > now.AddDays(-1) &&
+            string.Equals(TodayPlan.EventIdOf(e), eventId, StringComparison.OrdinalIgnoreCase));
+    }
 
     // L2-311, L2-312: hide one event and learn from the reason, keeping what it replaced for Undo.
     [HttpPost("not-interested")]

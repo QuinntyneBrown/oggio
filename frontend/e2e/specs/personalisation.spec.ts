@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-305, L2-306, L2-307, L2-309, L2-311, L2-312, L2-313, L2-314, L2-316
+// Traces to: L2-305, L2-306, L2-307, L2-309, L2-311, L2-312, L2-313, L2-314, L2-315, L2-316
 // Description: Choose what Oggio suggests, save as you go, and hide an event from a carousel with a reason and Undo.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Request } from '@playwright/test';
@@ -512,4 +512,77 @@ test('L2-307 an exact Too far limit returns to the next five-minute step on a ke
   await slider.press('ArrowRight');
   await expect(page.getByRole('status')).toHaveText('Saved');
   expect(saves.at(-1)).toMatchObject({ travel: 25 });
+});
+
+test('L2-309 and L2-311 a shared event has a private row, hide and Undo for a member', async ({
+  page,
+  api,
+}) => {
+  void api;
+  await signedIn(page);
+  const card = (n: number) => ({
+    id: String(n).padStart(16, '0').padEnd(64, '0'),
+    title: 'Swim ' + n,
+    venue: 'Pool',
+    when: 'Sat 11 Jul · 2:00 PM',
+    price: 'Free',
+  });
+  let hidden = false;
+  await page.route('**/api/personalisation/events/0000000000000001', (r) =>
+    r.fulfill({
+      json: {
+        event: card(1),
+        hidden,
+        related: hidden ? [] : [card(2), card(3), card(4)],
+      },
+    }),
+  );
+  await page.route('**/api/personalisation/reasons/' + card(1).id, (r) =>
+    r.fulfill({
+      json: {
+        title: card(1).title,
+        venue: 'Pool',
+        start: null,
+        imagePath: null,
+        choices: [{ id: 'once', label: 'Just not this one', effect: 'Hides this only' }],
+      },
+    }),
+  );
+  await page.route('**/api/personalisation/not-interested', (r) => {
+    expect(r.request().postDataJSON().eventId).toBe(card(1).id);
+    hidden = true;
+    return r.fulfill({
+      json: { message: 'Hidden. We won’t suggest it again.', personalisation: fresh },
+    });
+  });
+  await page.route('**/api/personalisation/undo', (r) => {
+    hidden = false;
+    return r.fulfill({ json: fresh });
+  });
+  await page.goto('/e/swim-pool-0000000000000001');
+  await expect(page.getByRole('heading', { name: 'More like this nearby' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Not interested: Swim 2' })).toBeVisible();
+  await page.getByRole('button', { name: 'Not interested: Swim 1' }).click();
+  await page.getByRole('button', { name: 'Hide it' }).click();
+  await expect(page.getByRole('button', { name: 'Bring back' })).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('button', { name: 'Not interested: Swim 1' })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+test.describe('visitors', () => {
+  test.use({ complete: false });
+  test('L2-315 a visitor opening a shared address never requests personal suggestions', async ({
+    page,
+    api,
+  }) => {
+    void api;
+    const privateCalls: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/api/personalisation')) privateCalls.push(request.url());
+    });
+    await page.goto('/e/swim-pool-0000000000000001');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Not interested/ })).toHaveCount(0);
+    expect(privateCalls).toEqual([]);
+  });
 });
