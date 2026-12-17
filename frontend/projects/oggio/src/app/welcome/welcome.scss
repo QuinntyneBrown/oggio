@@ -31,6 +31,7 @@
 .landing__meta {
   margin-top: var(--space-2);
   font: var(--text-body-compact);
+  line-height: var(--line-height-normal);
   color: var(--color-fg-muted);
 }
 .landing__alert {
@@ -53,10 +54,17 @@
     object-fit: cover;
   }
 }
-.landing__badge {
+// In the photo's upper corners. They wrap when large text leaves no room for both.
+.landing__pills {
   position: absolute;
-  top: var(--space-4);
-  left: var(--space-4);
+  inset: var(--space-4) var(--space-4) auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.landing__badge {
   display: flex;
   align-items: center;
   min-height: var(--space-8);
@@ -91,7 +99,7 @@
 }
 .landing__dow {
   font: var(--text-overline);
-  letter-spacing: var(--letter-spacing-wide);
+  line-height: var(--space-4);
   text-transform: uppercase;
 }
 .landing__day {
@@ -112,6 +120,12 @@ h2 {
     align-items: center;
     gap: var(--space-1-5);
   }
+  og-icon {
+    --icon-size: var(--icon-size-sm);
+  }
+}
+og-score-reason {
+  margin-top: var(--space-3);
 }
 .landing__links {
   margin-top: var(--space-6);
@@ -157,26 +171,31 @@ og-toast {
 @media (min-width: 48rem) {
   .landing__header {
     padding-block: var(--space-5);
-    --font-size-wordmark-lg: var(--font-size-3xl);
   }
   .landing__title {
     font-size: var(--font-size-landing-title-md);
   }
   .landing__lead {
     font: var(--text-body-lg);
+    line-height: calc(var(--space-6) + var(--space-1));
   }
   .landing__event {
     margin-top: var(--space-2);
   }
-  .landing__event--returning,
+  .landing__event--returning {
+    margin-top: calc(var(--space-6) + var(--space-1));
+  }
   .landing__details {
     margin-top: var(--space-6);
   }
+  .landing__pills {
+    inset: var(--space-6) var(--space-6) auto;
+    --pill-height: var(--space-9);
+    --pill-inline: var(--space-4);
+  }
   .landing__badge {
-    top: var(--space-6);
-    left: var(--space-6);
-    min-height: calc(var(--space-8) + var(--space-1));
-    padding-inline: var(--space-4);
+    min-height: var(--pill-height);
+    padding-inline: var(--pill-inline);
     font-size: var(--font-size-sm);
   }
   .landing__info {
@@ -208,11 +227,4 @@ og-toast {
   .landing__title {
     font-size: var(--font-size-6xl);
   }
-}
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 1ch;
-  margin: -0.5rem 0;
 }

@@ -11,6 +11,7 @@ import {
   Icon,
   Link,
   PageHeading,
+  ScoreReason,
   SkipLink,
   Toast,
 } from '@oggio/components';
@@ -27,6 +28,7 @@ import {
     NgOptimizedImage,
     NgTemplateOutlet,
     PageHeading,
+    ScoreReason,
     SkipLink,
     Toast,
   ],

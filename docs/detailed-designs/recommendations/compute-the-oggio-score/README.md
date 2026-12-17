@@ -120,9 +120,9 @@ The [score mocks](../../../mocks/README.md#oggio-score) and [mark](../../../desi
 <details>
 <summary>L2-125 · Score on family screens</summary>
 
-1. Given a pick on Today or the featured pick on Welcome, when it renders, then it shows the mark, the number and the short word ("91 Favourite"), or "New".
+1. Given a pick on Today or the featured pick on Welcome, when it renders, then it shows the mark, the number and the short word ("91 Favourite"), or "New". On Welcome they are in a white pill on the photo, as tall as "Today’s pick".
 2. Given a day in Ahead, an outing in search results or a day's detail panel, when it renders, then it shows the mark and number only, or "New".
-3. Given a score that an admin has overridden, when it shows with its short word or in the breakdown, then "Reviewed by Oggio" appears with the admin's reason. The admin's name and email never reach the family site.
+3. Given a score that an admin has overridden, when it shows with its short word or in the breakdown, then "Reviewed by Oggio" appears in a violet pill, with the admin's reason in quotation marks under it. On Welcome they follow the facts. The admin's name and email never reach the family site.
 4. Given a held change (L2-124), when a family views the event, then they see the earlier score and no sign of the pending one.
 5. Given the score, when it is activated by pointer, Enter or Space, then the breakdown opens (L2-126). Its target is at least 44 × 44 px.
 6. Given viewports from 320 px to XL, when a score shows beside a title, then the title truncates or wraps before the score does, and nothing scrolls sideways.

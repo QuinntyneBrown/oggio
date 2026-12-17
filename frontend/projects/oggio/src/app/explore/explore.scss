@@ -1,15 +1,10 @@
 :host {
   display: block;
-  max-width: var(--layout-container-max);
-  margin-inline: auto;
-}
-og-header {
-  --gutter: var(--layout-margin);
 }
 main {
-  max-width: var(--layout-container-max);
+  max-width: var(--layout-landing-max);
   margin-inline: auto;
-  padding: var(--space-2) var(--layout-margin) var(--space-12);
+  padding: 0 var(--layout-margin) var(--space-6);
 }
 .back {
   display: inline-flex;
@@ -19,12 +14,14 @@ main {
   font: var(--text-label);
   font-weight: var(--font-weight-semibold);
   text-decoration: none;
+  --icon-size: var(--icon-size-sm);
   &:hover {
     text-decoration: underline;
   }
 }
 h1 {
   font: var(--text-page-title);
+  letter-spacing: normal;
   @media (min-width: 48rem) {
     font-size: var(--font-size-4xl);
   }
@@ -39,7 +36,8 @@ p {
 }
 .lead {
   margin-top: var(--space-2);
-  max-width: 60ch;
+  max-width: var(--layout-measure);
+  text-wrap: pretty;
   color: var(--color-fg-muted);
 }
 .note {

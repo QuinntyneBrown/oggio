@@ -34,6 +34,12 @@
   margin-left: 0.02em;
   translate: 0 0.012em;
 }
+.wordmark--page {
+  font-size: var(--font-size-wordmark-md);
+  @media (min-width: 48rem) {
+    font-size: var(--font-size-3xl);
+  }
+}
 .wordmark--lg {
   font-size: var(--font-size-wordmark-lg);
 }

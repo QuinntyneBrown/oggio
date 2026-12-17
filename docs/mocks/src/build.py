@@ -103,6 +103,7 @@ ICONS = {
     "smartphone": '<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>',
     "laptop": '<path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/>',
     "user-x": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/>',
+    "user-check": '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2m0-10 2 2 4-4"/>',
     "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>',
     "moon": '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
     "monitor": '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
@@ -575,7 +576,7 @@ NO_COLLECTION = "A single question; there is no collection to be empty."
 # ==========================================================================
 
 # ---- Welcome (L2-001 – L2-004) -------------------------------------------
-screen("welcome", "page", "Welcome", ["default", "resume", "deleted", "signed-out", "loading", "error"], route="/",
+screen("welcome", "page", "Welcome", ["default", "resume", "reviewed", "deleted", "signed-out", "loading", "error"], route="/",
        reqs="L2-001 L2-002 L2-003 L2-004 L2-159 L2-071 L2-217 L2-078 L2-079 L2-083 L2-084",
        na={"empty": "The welcome page has no collection."})
 
@@ -615,48 +616,46 @@ def welcome(copy: str, actions: str, top: str = "", sample: bool = True) -> str:
 </div>'''
 
 
-def landing(*, resuming: bool = False, deleted: bool = False, loading: bool = False, top: str = "", signed_out: bool = False) -> str:
+def landing(*, resuming: bool = False, deleted: bool = False, loading: bool = False, top: str = "", signed_out: bool = False,
+            reviewed: str = "") -> str:
     """Landing / Welcome screen per Magic Patterns (Landing design, Welcome screen)."""
     if loading:
-        head_actions = '<span class="skeleton" aria-hidden="true" style="width: 7.5rem; height: var(--control-height-md); border-radius: var(--radius-full);"></span>'
-        copy = '<h1 class="visually-hidden">Opening Oggio</h1>'
-        event_html = f'''    <article class="landing__event" aria-label="Loading today’s pick">
-      <div class="landing__media"><span class="skeleton" aria-hidden="true"></span></div>
-      <div class="landing__details">
-        <div class="landing__info">
-          <div class="landing__date" aria-hidden="true"><span class="skeleton" style="width: 2rem; height: 2.25rem;"></span></div>
-          <div class="landing__meta-col">
-            <span class="skeleton skeleton--title" aria-hidden="true"></span>
-            <span class="skeleton skeleton--text" aria-hidden="true" style="margin-top: var(--space-3);"></span>
-            {status("Opening your household…")}
-          </div>
-        </div>
-      </div>
-    </article>'''
-        foot = '<button class="btn btn--accent btn--lg btn--block" type="button" disabled>Find events</button>'
-        toast_html = ""
+        return f'''<main id="main" class="landing" aria-busy="true">
+  <h1 class="visually-hidden">Opening Oggio</h1>
+  <header class="landing__header">
+    {wordmark("lg")}
+    <div class="landing__head-actions" aria-hidden="true" style="height: var(--control-height-lg);"></div>
+  </header>
+</main>'''
     else:
         if resuming:
-            head_actions = (f'<button class="btn btn--ghost btn--sm" type="button" data-mock-href="{P("setup-about", "empty")}">Start over</button>'
-                            f'<button class="btn btn--accent btn--sm" type="button" data-mock-href="{P("setup-faith")}">Carry on</button>')
+            head_actions = (f'<button class="btn btn--ghost btn--lg" type="button" data-mock-href="{P("setup-about", "empty")}">Start over</button>'
+                            f'<button class="btn btn--accent btn--lg" type="button" data-mock-href="{P("setup-faith")}">Carry on</button>')
             copy = (f'    <h1 class="landing__title">Welcome back, {YOU}.</h1>\n'
                     '    <p class="landing__lead">You stopped at “Does your family follow a faith?”</p>')
             primary_md = f'<button class="btn btn--primary btn--lg" type="button" data-mock-href="{P("setup-faith")}">Carry on</button>'
             foot = (f'<button class="btn btn--primary btn--lg btn--block" type="button" data-mock-href="{P("setup-faith")}">Carry on</button>'
                     f'<button class="btn btn--ghost btn--block" type="button" data-mock-href="{P("setup-about", "empty")}">Start over</button>')
         else:
-            head_actions = (f'<button class="btn btn--ghost btn--sm" type="button" data-mock-href="{P("sign-in")}">Sign in</button>'
-                            f'<button class="btn btn--accent btn--sm" type="button" data-mock-href="{P("setup-about", "empty")}">Find events</button>')
+            head_actions = (f'<button class="btn btn--ghost btn--lg" type="button" data-mock-href="{P("sign-in")}">Sign in</button>'
+                            f'<button class="btn btn--accent btn--lg" type="button" data-mock-href="{P("setup-about", "empty")}">Find events</button>')
             copy = '    <h1 class="visually-hidden">Oggio — today’s pick</h1>'
             primary_md = f'<button class="btn btn--accent btn--lg" type="button" data-mock-href="{P("setup-about", "empty")}">Find events</button>'
             foot = (f'<button class="btn btn--accent btn--lg btn--block" type="button" data-mock-href="{P("setup-about", "empty")}">Find events</button>'
-                    f'<button class="btn btn--ghost btn--block" type="button" data-mock-href="{P("sign-in")}">I have an account · Sign in</button>')
+                    f'<button class="btn btn--ghost btn--block landing__account" type="button" data-mock-href="{P("sign-in")}">I have an account · Sign in</button>')
 
         ev_cls = "landing__event landing__event--after-copy" if (resuming or top) else "landing__event"
+        rated = S.SCORES["original"]
+        badge = S.badge(88, "favourite", word=True) if reviewed else S.badge(S.shown(rated), S.tier(rated), word=True)
+        why = (f'\n            <div class="landing__reviewed"><span class="score-reviewed">{icon("user-check")}Reviewed by Oggio</span>'
+               f'<p>“{reviewed}”</p></div>') if reviewed else ""
         event_html = f'''    <article class="{ev_cls}">
       <div class="landing__media">
         <img src="{FEATURED["image"]}" alt="{esc(FEATURED["alt"])}">
-        <span class="landing__badge">Today’s pick</span>
+        <div class="landing__pills">
+          <span class="landing__badge">Today’s pick</span>
+          <button class="score-pill" type="button" aria-haspopup="dialog" data-mock-href="{P("score-concept")}">{badge}</button>
+        </div>
       </div>
       <div class="landing__details">
         <div class="landing__info">
@@ -670,12 +669,13 @@ def landing(*, resuming: bool = False, deleted: bool = False, loading: bool = Fa
               <li>{icon("clock")}{esc(FEATURED["when"])}</li>
               <li>{icon("map-pin")}{esc(FEATURED["where"])}</li>
               <li>{icon("ticket")}{esc(FEATURED["price"])}</li>
-            </ul>
+            </ul>{why}
           </div>
         </div>
         <div class="landing__action-md">{primary_md}</div>
       </div>
-    </article>'''
+    </article>
+    <p class="landing__links"><a class="link" href="{P("explore")}">Browse public events</a></p>'''
         toast_html = ("\n" + toast_region(toast("info", "Everything’s deleted. Your household is gone from Oggio."))) if deleted else ""
         if signed_out:
             toast_html = "\n" + toast_region(toast("info", "You’re signed out. Your household is saved for next time."))
@@ -697,6 +697,8 @@ def landing(*, resuming: bool = False, deleted: bool = False, loading: bool = Fa
 
 
 add("welcome", "default", "First visit: featured local pick directly under the top bar with a Find events button.", landing())
+add("welcome", "reviewed", "The Oggio team set the pick’s score, so its reason stands under the facts (L2-125).",
+    landing(reviewed="The 2023 reviews were about the old venue. We visited the new one in May."))
 add("welcome", "resume", "Setup unfinished: Welcome back heading and stopped-at question above the featured pick, with Carry on and Start over.",
     landing(resuming=True),
     note("Start over deletes the unfinished household, clears drafts, creates a new one and opens an empty name question (L2-003).", "bottom: 6rem; right: 1rem;"))
@@ -705,9 +707,9 @@ add("welcome", "deleted", "Straight after Delete everything or Delete account: c
 add("welcome", "signed-out", "Straight after signing out: the first-visit landing screen with a confirmation toast; gone on reload.",
     landing(signed_out=True),
     note("Sign out itself is in the account menu, specified with My Account. A signed-out browser keeps its household cookie (L2-160).", "top: 5rem; right: 1rem;"))
-add("welcome", "loading", "Opening the household from the cookie before deciding where to go.",
+add("welcome", "loading", "Opening the household from the cookie before deciding where to go: the wordmark alone, where Welcome puts it (L2-075).",
     landing(loading=True),
-    note("Only after 300 ms. A finished household goes straight to Today (L2-002).", "bottom: 6rem; right: 1rem;"))
+    note("A finished household goes straight to Today (L2-002).", "bottom: 6rem; right: 1rem;"))
 add("welcome", "error", "Start over failed: the visitor stays on Welcome with the saved answers.",
     landing(resuming=True, top=(f'<div class="alert alert--danger landing__alert" role="alert">{icon("alert-circle")}'
                                 '<div class="alert__body"><p>Couldn’t delete. Please try again.</p></div></div>')))

@@ -104,7 +104,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Level picker](components/level-picker.html) | Oggio | Level | Default, Hover, Focus | pages/personalisation/default, pages/personalisation/films-only |
 | [Next card](components/next-card.html) | Oggio | Link | Default, Hover, Focus | pages/today/empty |
 | [Not interested](components/not-interested.html) | Oggio | ⋯ | Default, Hover, Focus | dialogs/not-interested/default, dialogs/not-interested/reason, pages/personalisation/default |
-| [Oggio score](components/oggio-score.html) | Oggio | — | — | pages/score-concept/default, pages/admin-events/default, pages/admin-events/review |
+| [Oggio score](components/oggio-score.html) | Oggio | — | — | pages/score-concept/default, pages/welcome/default, pages/welcome/reviewed |
 | [Onboarding shell](components/onboarding-shell.html) | Oggio | Back and Privacy | Default, Hover, Focus | pages/setup-about/default, pages/setup-partner/default, pages/setup-plans/default |
 | [Option card](components/option-card.html) | Oggio | Option | Default, Hover, Focus, Selected, Disabled | pages/setup-about/default, pages/setup-children/default, pages/setup-children/limit |
 | [Outing list](components/outing-list.html) | Oggio | Card | Default, Hover, Focus | pages/ahead/outings, pages/ahead/outings-scrolled, pages/explore/results |
@@ -129,7 +129,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Status banner](components/status-banner.html) | Oggio | — | — | pages/event/sold-out, pages/event/cancelled, pages/event/past |
 | [Status pill](components/status-pill.html) | Oggio | — | — | pages/setup-location/located |
 | [Week at a glance](components/week-glance.html) | Oggio | — | — | pages/plans/default, pages/plans/limit |
-| [Welcome screen](components/welcome-screen.html) | Oggio | — | — | pages/welcome/default, pages/welcome/resume, pages/welcome/deleted |
+| [Welcome screen](components/welcome-screen.html) | Oggio | — | — | pages/welcome/default, pages/welcome/reviewed, pages/welcome/resume |
 | [Account menu](components/account-menu.html) | Oggio Admin | Trigger | Default, Hover, Focus | pages/admin-events/account, pages/admin-events/default, pages/admin-import/default |
 | [Activity chart](components/activity-chart.html) | Oggio Admin | — | — | pages/admin-sources/default |
 | [Admin back link](components/back-link-admin.html) | Oggio Admin | Link | Default, Hover, Focus | pages/admin-import/default, pages/admin-carousel/default |

@@ -3,8 +3,6 @@
   position: relative;
   display: flex;
   height: 100dvh;
-  background: var(--color-bg-canvas);
-  color: var(--color-fg-default);
 }
 .auth__col {
   display: flex;
@@ -12,18 +10,32 @@
   flex-direction: column;
   min-width: 0;
 }
-.auth__header {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--layout-margin);
-}
-.auth__home {
+.auth__home,
+.auth__back {
   display: inline-flex;
   align-items: center;
   min-height: var(--target-comfortable);
+}
+.auth__back {
+  gap: var(--space-1-5);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-fg-muted);
+  font: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+.auth__back,
+.auth__lock {
+  --icon-size: var(--icon-size-sm);
+}
+.auth__back:hover {
+  background: var(--color-bg-subtle);
+  color: var(--color-fg-default);
+}
+.auth__home {
   border-radius: var(--radius-md);
   text-decoration: none;
 }
@@ -31,9 +43,6 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-}
-.auth__scroll:focus {
-  outline: none;
 }
 .auth__content {
   display: flex;
@@ -46,26 +55,26 @@
   padding: var(--space-4) var(--space-5) var(--space-10);
 }
 .auth__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   width: var(--space-12);
   height: var(--space-12);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--color-accent-subtle);
   color: var(--color-fg-accent);
-}
-.auth__icon og-icon {
   --icon-size: var(--space-6);
+}
+.auth__title {
+  font: var(--font-weight-semibold) var(--font-size-auth-title) / 1.05 var(--font-family-brand);
+  letter-spacing: var(--letter-spacing-display);
 }
 .auth__icon + .auth__title {
   margin-top: var(--space-6);
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
 }
-.auth__title {
-  font: var(--font-weight-semibold) var(--font-size-auth-title) / 1.08 var(--font-family-brand);
-  letter-spacing: var(--letter-spacing-display);
-  overflow-wrap: anywhere;
-}
+.auth__scroll:focus,
 .auth__title:focus {
   outline: none;
 }
@@ -73,7 +82,6 @@
   margin-top: var(--space-3);
   font: var(--text-body-compact);
   color: var(--color-fg-muted);
-  overflow-wrap: anywhere;
 }
 .auth__lead strong {
   color: var(--color-fg-default);
@@ -85,14 +93,13 @@
   gap: var(--space-3);
   margin-top: var(--space-8);
 }
-.auth__actions og-alert {
+// 16px under the button, 12 of them from the gap.
+.auth__alert {
   margin-top: var(--space-1);
 }
 .auth__g,
 .auth__spinner {
   flex: none;
-  width: var(--icon-size-md);
-  height: var(--icon-size-md);
 }
 // The icon draws no box of its own, so the span around it is what turns.
 .auth__spinner {
@@ -117,115 +124,108 @@
   gap: var(--space-2);
   margin-top: var(--space-5);
   font: var(--text-body-sm);
+  line-height: var(--line-height-relaxed);
   color: var(--color-fg-muted);
 }
-.auth__note og-icon {
-  --icon-size: var(--icon-size-sm);
-  margin-top: 0.2em;
+.auth__lock {
+  flex: none;
+  height: var(--icon-size-sm);
+  margin-top: var(--space-0-5);
 }
 .auth__switch {
   margin-top: var(--space-8);
-  padding-top: var(--space-3);
+  padding-top: var(--space-5);
   border-top: var(--border-width-hairline) solid var(--color-border-default);
   font: var(--text-body-compact);
+  line-height: var(--line-height-normal);
   color: var(--color-fg-muted);
 }
 .auth__legal {
-  margin-top: var(--space-4);
+  margin-top: var(--space-6);
   font: var(--text-caption);
-  color: var(--color-fg-muted);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-fg-subtle);
 }
 .auth__legal span {
   white-space: nowrap;
 }
-// The terms read as one sentence. Each link's 44 px box overlaps the space around its words.
-.auth__legal a {
+// A link keeps its place in the line, and its target overlaps the space around its words.
+p a {
   --inline: var(--space-2);
-  --block: calc((var(--target-comfortable) - 1lh) / 2);
+  --block: calc((var(--space-12) - 1lh) / 2);
   display: inline-block;
   margin: calc(-1 * var(--block)) calc(-1 * var(--inline));
   padding: var(--block) var(--inline);
-  color: inherit;
-  text-underline-offset: 0.2em;
 }
 // The ring surrounds the link's own words, clear of the ones beside it.
-.auth__legal a:focus-visible {
+p a:focus-visible {
   outline-offset: calc(-1 * var(--inline));
+}
+.auth__legal a {
+  color: inherit;
+  text-underline-offset: 0.2em;
 }
 .auth__legal a:hover {
   color: var(--color-fg-default);
 }
 .auth__switch a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--target-comfortable);
-  min-height: var(--target-comfortable);
-  padding-inline: var(--space-1);
   font-weight: var(--font-weight-semibold);
   color: var(--color-fg-accent);
+  text-decoration: none;
+}
+.auth__switch a:hover {
+  text-decoration: underline;
   text-underline-offset: 0.25em;
 }
-.auth__aside {
-  display: none;
-}
 @media (min-width: 48rem) {
-  .auth__header {
-    padding: var(--space-4) var(--space-10);
-  }
   .auth__title {
     font-size: var(--font-size-landing-title-md);
+  }
+  .auth__lead {
+    font-size: var(--font-size-title-sm);
   }
   .auth__icon + .auth__title {
     font-size: var(--font-size-4xl);
   }
-  .auth__lead {
-    font: var(--text-body-lg);
+  .auth__icon ~ .auth__lead {
+    font-size: var(--font-size-md);
   }
 }
-@media (min-width: 62rem) {
-  .auth__aside {
-    position: relative;
-    display: block;
-    flex: none;
-    width: 46%;
-    max-width: var(--layout-auth-aside);
-    padding: var(--space-4);
-  }
-  .auth__photo {
-    position: relative;
-    height: 100%;
-    overflow: hidden;
-    border-radius: var(--radius-2xl);
-    background: var(--color-bg-surface-sunken);
-  }
-  .auth__photo img {
-    object-fit: cover;
-  }
-  .auth__pick {
-    position: absolute;
-    inset-inline: var(--space-5);
-    bottom: var(--space-5);
-    padding: var(--space-4) var(--space-5);
-    border-radius: var(--radius-xl);
-    background: var(--color-bg-surface);
-  }
-  .auth__pick-label {
-    font: var(--text-overline);
-    color: var(--color-fg-accent);
-  }
-  .auth__pick-title {
-    margin-top: var(--space-1);
-    font: var(--text-h4);
-  }
-  .auth__pick-meta {
-    margin-top: var(--space-0-5);
-    font: var(--text-body-sm);
-    color: var(--color-fg-muted);
-  }
+// Only a page at least LG wide has the aside.
+.auth__aside {
+  flex: none;
+  width: 46%;
+  max-width: var(--layout-auth-aside);
+  padding: var(--space-4);
 }
-@media (min-width: 75rem) {
-  .auth__header {
-    padding-inline: var(--space-14);
-  }
+.auth__photo {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  background: var(--color-bg-surface-sunken);
+}
+.auth__photo img {
+  object-fit: cover;
+}
+.auth__pick {
+  position: absolute;
+  inset-inline: var(--space-5);
+  bottom: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+.auth__pick-label {
+  font: var(--text-overline);
+  color: var(--color-fg-accent);
+}
+.auth__pick-title {
+  margin-top: var(--space-1);
+  font: var(--text-h4);
+}
+.auth__pick-meta {
+  margin-top: var(--space-0-5);
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
 }
