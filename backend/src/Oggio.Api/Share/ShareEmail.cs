@@ -15,15 +15,15 @@ internal static class ShareEmail
     // The values of the design system's light theme. A mail app can't read its tokens.
     private const string Style =
         "body{margin:0;padding:16px;background:#f8f6ff;color:#002b80;font-family:Arial,sans-serif;font-size:16px;line-height:1.5}" +
-        "main{max-width:600px;margin:0 auto;padding:24px 20px;box-sizing:border-box;background:#ffffff;border:1px solid #e1dbef;border-radius:16px;overflow-wrap:anywhere}" +
+        "main{max-width:600px;margin:0 auto;padding:24px 20px;box-sizing:border-box;background:#ffffff;border:1px solid #e0daf3;border-radius:16px;overflow-wrap:anywhere}" +
         "a{color:#002b80}h1{margin:0 0 16px;font-size:24px;line-height:1.25}h2{margin:16px 0 8px;font-size:20px;line-height:1.3}p{margin:0 0 12px}" +
         ".mark{display:inline-block;margin-bottom:16px;font-size:28px;font-weight:bold;line-height:1;text-decoration:none}.mark span{color:#7e2ee9}" +
-        ".note{margin:0 0 16px;padding:12px 16px;border-radius:16px;background:#efe9fb}.note span{display:block;color:#4a5478;font-size:14px}" +
+        ".note{margin:0 0 16px;padding:12px 16px;border-radius:16px;background:#efebfc}.note span{display:block;color:#46557e;font-size:14px}" +
         "img{display:block;width:100%;max-width:100%;height:auto;border:0;border-radius:16px}" +
-        "table{width:100%;margin:0 0 16px;border-collapse:collapse}th,td{padding:8px 0;border-top:1px solid #e1dbef;text-align:left;vertical-align:top}" +
-        "th{width:72px;color:#4a5478;font-weight:normal}td{font-weight:bold}" +
+        "table{width:100%;margin:0 0 16px;border-collapse:collapse}th,td{padding:8px 0;border-top:1px solid #e0daf3;text-align:left;vertical-align:top}" +
+        "th{width:72px;color:#46557e;font-weight:normal}td{font-weight:bold}" +
         ".button{display:block;min-height:48px;line-height:48px;border-radius:24px;background:#7e2ee9;color:#ffffff;font-weight:bold;text-align:center;text-decoration:none}" +
-        ".small{color:#4a5478;font-size:14px}.center{margin-top:8px;text-align:center}.close{margin-top:16px;padding-top:12px;border-top:1px solid #e1dbef}" +
+        ".small{color:#46557e;font-size:14px}.center{margin-top:8px;text-align:center}.close{margin-top:16px;padding-top:12px;border-top:1px solid #e0daf3}" +
         ".foot{max-width:600px;margin:0 auto;padding:16px 20px;box-sizing:border-box;overflow-wrap:anywhere}";
 
     // Letters of every language stay readable in the source. Anything that could be markup is still escaped.

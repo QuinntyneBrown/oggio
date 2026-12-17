@@ -174,7 +174,7 @@ reach_figure = {
     "sizes": {"na": "9rem from MD, 10rem from LG, 11rem from XL."},
     "states": {"na": "No states. The filled circle’s radius changes with the slider over 200 ms (<code>--duration-reach</code>)."},
     "responsive": ["Below MD only the helper appears. It shows kilometres when driving and minutes when walking."],
-    "theming": "The area is <code>--color-accent-subtle</code> with a <code>--color-brand-sun</code> edge; the ring is <code>--color-border-strong</code>.",
+    "theming": "The area is <code>--color-illo-reach</code> with a <code>--color-illo-reach-edge</code> edge and dot, the same light blue and magenta in both themes. The ring is <code>--color-border-strong</code>.",
     "a11y": {"role": "A <code>figure</code> named “Reach: about {km} km”; the drawing is <code>aria-hidden</code>.", "keys": [("None", "Not interactive.")], "focus": "Not focusable.",
              "labelling": "The caption repeats the name in words.", "contrast": [("Caption", "--color-fg-muted", "--color-bg-canvas", 4.5)],
              "motion": "The circle animates for 200 ms. It changes immediately under reduced motion.", "touch": "Not interactive."},

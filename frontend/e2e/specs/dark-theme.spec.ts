@@ -6,6 +6,44 @@ import { expectLogo, expectTheme } from '../fixtures/theme';
 
 test.use({ complete: true });
 
+/** The design's night palette, by what each colour is for. */
+const night = {
+  '--color-bg-canvas': '#001033',
+  '--color-bg-surface-raised': '#001033',
+  '--color-bg-subtle': '#071a47',
+  '--color-bg-surface': '#0c2255',
+  '--color-border-default': '#1d3570',
+  '--color-fg-default': '#f5f2ff',
+  '--color-fg-muted': '#b4bedd',
+  '--color-accent': '#f5f2ff',
+  '--color-fg-on-accent': '#001033',
+  '--color-brand-accent': '#dcb7ff',
+  '--color-fg-accent': '#e8cfff',
+  '--color-accent-subtle': '#2a1d5e',
+  '--color-success-fg': '#54fa77',
+  '--color-success-bg': '#0b3a3a',
+  '--color-danger-fg': '#ff8c8c',
+  '--color-danger-bg': '#3d1433',
+  // The app's own names for the page, cards, panels, words and the violet tint.
+  '--sky': '#001033',
+  '--paper': '#0c2255',
+  '--soft': '#071a47',
+  '--ink': '#f5f2ff',
+  '--muted': '#b4bedd',
+  '--line': '#1d3570',
+  '--sun-wash': '#2a1d5e',
+};
+
+test("resolves the dark roles to the design's night palette", async ({ household }) => {
+  await household.useDeviceTheme('dark');
+  await household.open();
+  const painted = await household.paint(Object.keys(night).map((name) => `var(${name})`));
+  const wanted = await household.paint(Object.values(night));
+  expect(Object.fromEntries(Object.keys(night).map((name, i) => [name, painted[i]]))).toEqual(
+    Object.fromEntries(Object.keys(night).map((name, i) => [name, wanted[i]])),
+  );
+});
+
 test('paints every brand colour for Dark, Auto and Light, and follows the device', async ({
   household,
 }) => {

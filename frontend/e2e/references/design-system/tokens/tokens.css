@@ -23,24 +23,22 @@
   /* ---------- Primitives: colour (from the design) --------------------- */
   --palette-white: #ffffff;
   --palette-cream: #f8f6ff;      /* canvas */
-  --palette-paper: #efe9fb;      /* sunken wells, nav rail */
+  --palette-paper: #efebfc;      /* quiet panels, nav rail */
   --palette-paper-deep: #e2d8f6; /* pressed paper */
   --palette-card: #ffffff;       /* cards, inputs */
-  --palette-line: #e1dbef;       /* dividers */
+  --palette-line: #e0daf3;       /* dividers */
   --palette-ink: #002b80;        /* text, primary actions */
-  --palette-ink-hover: #00399f;
+  --palette-ink-hover: #0a3da3;
   --palette-ink-active: #0047bd;
-  --palette-ink-soft: #4a5478;   /* secondary text (6.9:1 on cream) */
-  --palette-ink-subtle: #5a6488; /* metadata (5.4:1 on cream) */
+  --palette-ink-soft: #46557e;   /* secondary text (6.9:1 on cream) */
+  --palette-ink-subtle: #5a6488; /* metadata (5.4:1 on cream; the design's #6b7699 is 4.2:1) */
   --palette-ink-edge: #7880a3;   /* control edges (3.6:1 on cream) */
-  --palette-ink-faint: #9aa0bb;  /* decorative only */
-  --palette-sun: #7e2ee9;        /* brand dot, progress, current step */
-  --palette-sun-deep: #6620c9;   /* deep violet (7.5:1 on cream) */
-  --palette-sun-text: #6a20cf;   /* accent text and focus ring (7.2:1 cream, 6.3:1 sun-wash) */
-  --palette-sun-wash: #efe3ff;
-  --palette-leaf: #1f7a4d;       /* verified marks, meter bars */
-  --palette-leaf-text: #18683f;  /* success text (6.3:1 cream, 6.0:1 leaf-wash) */
-  --palette-leaf-wash: #dcf7e4;
+  --palette-ink-faint: #9aa0bb;  /* disabled text and decoration */
+  --palette-sun: #7e2ee9;        /* the accent: buttons, progress, the current step, focus (5.7:1 on cream) */
+  --palette-sun-deep: #6519c9;   /* accent text (7.7:1 on cream, 6.7:1 on sun-wash) */
+  --palette-sun-wash: #eee3ff;
+  --palette-leaf: #127a45;       /* success text and marks (5.0:1 on cream, 4.8:1 on leaf-wash) */
+  --palette-leaf-wash: #dcf8e3;
   --palette-amber: #8a5300;
   --palette-amber-wash: #fbecd0;
   --palette-amber-edge: #e2b86a;
@@ -49,27 +47,28 @@
   --palette-danger-wash: #f9dedb;
   --palette-danger-edge: #eba49d;
 
-  /* Dark primitives: the same family at night. */
-  --palette-night-950: #000b26;
-  --palette-night-900: #001033;
-  --palette-night-850: #041947;
-  --palette-night-800: #0a225c;
-  --palette-night-700: #142e70;
-  --palette-night-600: #243d84;
-  --palette-night-line: #1b2e68;
-  --palette-night-edge: #7f8cc0;
-  --palette-night-fg: #f4f1ff;
-  --palette-night-muted: #c4c9e6;
-  --palette-night-subtle: #a0a8d2;
+  /* Dark primitives: the same roles at night. Each surface is lighter than the one behind it. */
+  --palette-night-900: #001033;  /* cream at night: the page, sheets and dialogs */
+  --palette-night-850: #071a47;  /* paper at night: quiet panels, nav rail */
+  --palette-night-800: #0c2255;  /* card at night: cards, inputs, menus */
+  --palette-night-700: #142e70;  /* pressed paper */
+  --palette-night-600: #243d84;  /* disabled text */
+  --palette-night-line: #1d3570;
+  --palette-night-edge: #7f8cc0; /* control edges (4.7:1 on a card) */
+  --palette-night-fg: #f5f2ff;
+  --palette-night-muted: #b4bedd;  /* 8.3:1 on a card */
+  --palette-night-subtle: #8794bc; /* 5.1:1 on a card */
   --palette-sun-light: #dcb7ff;
-  --palette-sun-light-hover: #e8cfff;
+  --palette-sun-light-deep: #e8cfff;
   --palette-sun-night: #2a1d5e;
+  --palette-sun-night-deep: #3a2a78;
   --palette-leaf-light: #54fa77;
-  --palette-leaf-night: #06301a;
+  --palette-leaf-night: #0b3a3a;
   --palette-amber-light: #f2c46b;
   --palette-amber-night: #33240a;
-  --palette-danger-light: #ff9e95;
-  --palette-danger-night: #3a1512;
+  --palette-danger-light: #ff8c8c;
+  --palette-danger-light-deep: #ffb0b0;
+  --palette-danger-night: #3d1433;
 
   /* Illustration colours (the landscape art from the Angular app). */
   --palette-illo-sun: #ff5dd8;
@@ -136,10 +135,10 @@
   --color-bg-subtle: var(--palette-paper);
   --color-bg-subtle-hover: var(--palette-paper-deep);
   --color-bg-inverse: var(--palette-ink);
-  --color-bg-backdrop: rgb(0 16 51 / 0.5);
-  --color-bg-rail: rgb(239 233 251 / 0.5);        /* tablet and desktop side rail */
+  --color-bg-backdrop: rgb(0 16 51 / 0.45);
+  --color-bg-rail: rgb(239 235 252 / 0.5);        /* tablet and desktop side rail */
   --color-bg-rail-hover: rgb(255 255 255 / 0.6);  /* hovered rail link */
-  --color-bg-row-hover: rgb(239 233 251 / 0.6);   /* hovered answer row */
+  --color-bg-row-hover: rgb(239 235 252 / 0.6);   /* hovered answer row */
   --color-bg-bar: rgb(248 246 255 / 0.95);        /* bottom tab bar */
 
   --color-fg-default: var(--palette-ink);
@@ -148,7 +147,7 @@
   --color-fg-disabled: var(--palette-ink-faint);
   --color-fg-inverse: var(--palette-cream);
   --color-fg-link: var(--palette-ink);
-  --color-fg-link-hover: var(--palette-sun-text);
+  --color-fg-link-hover: var(--palette-sun-deep);
 
   --color-border-default: var(--palette-line);
   --color-border-strong: var(--palette-ink-edge);
@@ -161,16 +160,16 @@
   --color-accent-subtle: var(--palette-sun-wash);
   --color-accent-subtle-hover: var(--palette-paper-deep);
   --color-fg-on-accent: var(--palette-cream);
-  --color-fg-accent: var(--palette-sun-text);        /* "More…", slider, accent text */
+  --color-fg-accent: var(--palette-sun-deep);        /* "More…", slider, accent text */
 
-  --color-brand-sun: var(--palette-sun);             /* decorative: the dot, progress, current step */
+  --color-brand-dot: var(--palette-illo-sun);        /* decoration: the hot pink dot in the logo and the score marks */
   --color-brand-ring: var(--palette-ink);            /* the ring of the mark */
   --color-fg-on-brand: var(--palette-white);         /* text on violet (6.1:1) */
   --color-brand-accent: var(--palette-sun);          /* violet accent CTA button (Find events) */
   --color-brand-accent-hover: var(--palette-sun-deep);
   --color-fg-on-brand-accent: var(--palette-white);
 
-  --color-focus-ring: var(--palette-sun-text);
+  --color-focus-ring: var(--palette-sun);
   --color-focus-ring-offset: var(--palette-cream);
 
   --color-info-bg: var(--palette-paper);
@@ -180,7 +179,7 @@
   --color-info-solid: var(--palette-ink);
 
   --color-success-bg: var(--palette-leaf-wash);
-  --color-success-fg: var(--palette-leaf-text);
+  --color-success-fg: var(--palette-leaf);
   --color-success-border: var(--palette-leaf);
   --color-success-icon: var(--palette-leaf);
   --color-success-solid: var(--palette-leaf);
@@ -198,7 +197,7 @@
   --color-danger-icon: var(--palette-danger);
   --color-danger-solid: var(--palette-danger);
   --color-danger-solid-hover: var(--palette-danger-hover);
-  --color-fg-on-danger: var(--palette-white);
+  --color-fg-on-danger: var(--palette-cream);
 
   /* Toasts are ink on every theme's opposite; their accents need their own pair. */
   --color-toast-action: var(--palette-sun-wash);
@@ -215,6 +214,8 @@
   --color-illo-meadow: var(--palette-illo-meadow);
   --color-illo-trail: var(--palette-illo-trail);
   --color-illo-lime: var(--palette-illo-lime);
+  --color-illo-reach: var(--palette-illo-cloud);      /* how far a family travels */
+  --color-illo-reach-edge: var(--palette-illo-orange);
   --color-illo-ink: var(--palette-ink);
   --color-illo-sky-1: var(--palette-sun-wash);
   --color-illo-sky-2: var(--palette-leaf-wash);
@@ -411,54 +412,54 @@
 /* ---------- Dark theme ----------------------------------------------------- */
 [data-theme="dark"] {
   --color-bg-canvas: var(--palette-night-900);
-  --color-bg-surface: var(--palette-night-850);
-  --color-bg-surface-raised: var(--palette-night-800);
-  --color-bg-surface-sunken: var(--palette-night-950);
-  --color-bg-subtle: var(--palette-night-800);
+  --color-bg-surface: var(--palette-night-800);
+  --color-bg-surface-raised: var(--palette-night-900);
+  --color-bg-surface-sunken: var(--palette-night-850);
+  --color-bg-subtle: var(--palette-night-850);
   --color-bg-subtle-hover: var(--palette-night-700);
-  --color-bg-inverse: var(--palette-cream);
-  --color-bg-backdrop: rgb(0 0 0 / 0.6);
-  --color-bg-rail: rgb(10 34 92 / 0.5);
-  --color-bg-rail-hover: rgb(4 25 71 / 0.6);
-  --color-bg-row-hover: rgb(10 34 92 / 0.6);
+  --color-bg-inverse: var(--palette-night-fg);
+  --color-bg-backdrop: rgb(0 6 22 / 0.66);
+  --color-bg-rail: rgb(7 26 71 / 0.5);
+  --color-bg-rail-hover: rgb(12 34 85 / 0.6);
+  --color-bg-row-hover: rgb(7 26 71 / 0.6);
   --color-bg-bar: rgb(0 16 51 / 0.95);
 
   --color-fg-default: var(--palette-night-fg);
   --color-fg-muted: var(--palette-night-muted);
   --color-fg-subtle: var(--palette-night-subtle);
   --color-fg-disabled: var(--palette-night-600);
-  --color-fg-inverse: var(--palette-ink);
+  --color-fg-inverse: var(--palette-night-900);
   --color-fg-link: var(--palette-night-fg);
-  --color-fg-link-hover: var(--palette-sun-light);
+  --color-fg-link-hover: var(--palette-sun-light-deep);
 
   --color-border-default: var(--palette-night-line);
   --color-border-strong: var(--palette-night-edge);
   --color-border-control: var(--palette-night-edge);
   --color-border-inverse: var(--palette-ink-edge);
 
-  --color-accent: var(--palette-cream);
-  --color-accent-hover: var(--palette-white);
-  --color-accent-active: var(--palette-paper);
-  --color-accent-subtle: var(--palette-night-700);
-  --color-accent-subtle-hover: var(--palette-night-600);
-  --color-fg-on-accent: var(--palette-ink);
-  --color-fg-accent: var(--palette-sun-light);
+  --color-accent: var(--palette-night-fg);
+  --color-accent-hover: var(--palette-sun-light);
+  --color-accent-active: var(--palette-sun-light-deep);
+  --color-accent-subtle: var(--palette-sun-night);
+  --color-accent-subtle-hover: var(--palette-sun-night-deep);
+  --color-fg-on-accent: var(--palette-night-900);
+  --color-fg-accent: var(--palette-sun-light-deep);
 
-  --color-brand-sun: var(--palette-sun);
-  --color-brand-ring: var(--palette-cream);
+  --color-brand-dot: var(--palette-illo-sun);
+  --color-brand-ring: var(--palette-night-fg);
   --color-fg-on-brand: var(--palette-white);
   --color-brand-accent: var(--palette-sun-light);
-  --color-brand-accent-hover: var(--palette-sun-light-hover);
+  --color-brand-accent-hover: var(--palette-sun-light-deep);
   --color-fg-on-brand-accent: var(--palette-night-900);
 
   --color-focus-ring: var(--palette-sun-light);
   --color-focus-ring-offset: var(--palette-night-900);
 
-  --color-info-bg: var(--palette-night-800);
+  --color-info-bg: var(--palette-night-850);
   --color-info-fg: var(--palette-night-fg);
   --color-info-border: var(--palette-night-line);
   --color-info-icon: var(--palette-night-muted);
-  --color-info-solid: var(--palette-cream);
+  --color-info-solid: var(--palette-night-fg);
 
   --color-success-bg: var(--palette-leaf-night);
   --color-success-fg: var(--palette-leaf-light);
@@ -478,15 +479,17 @@
   --color-danger-border-control: var(--palette-danger-light);
   --color-danger-icon: var(--palette-danger-light);
   --color-danger-solid: var(--palette-danger-light);
-  --color-danger-solid-hover: var(--palette-danger-wash);
-  --color-fg-on-danger: var(--palette-danger-night);
+  --color-danger-solid-hover: var(--palette-danger-light-deep);
+  --color-fg-on-danger: var(--palette-night-900);
 
-  --color-toast-action: var(--palette-sun-text);
+  --color-toast-action: var(--palette-sun-deep);
   --color-toast-success-icon: var(--palette-leaf);
   --color-toast-warning-icon: var(--palette-amber);
   --color-toast-danger-icon: var(--palette-danger);
 
   --color-illo-cloud: var(--palette-night-edge);
+  --color-illo-reach: var(--palette-illo-cloud);
+  --color-illo-reach-edge: var(--palette-illo-orange);
   --color-illo-ink: var(--palette-night-fg);
   --color-illo-sky-1: var(--palette-night-800);
   --color-illo-sky-2: var(--palette-leaf-night);
@@ -505,54 +508,54 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --color-bg-canvas: var(--palette-night-900);
-    --color-bg-surface: var(--palette-night-850);
-    --color-bg-surface-raised: var(--palette-night-800);
-    --color-bg-surface-sunken: var(--palette-night-950);
-    --color-bg-subtle: var(--palette-night-800);
+    --color-bg-surface: var(--palette-night-800);
+    --color-bg-surface-raised: var(--palette-night-900);
+    --color-bg-surface-sunken: var(--palette-night-850);
+    --color-bg-subtle: var(--palette-night-850);
     --color-bg-subtle-hover: var(--palette-night-700);
-    --color-bg-inverse: var(--palette-cream);
-    --color-bg-backdrop: rgb(0 0 0 / 0.6);
-    --color-bg-rail: rgb(10 34 92 / 0.5);
-    --color-bg-rail-hover: rgb(4 25 71 / 0.6);
-    --color-bg-row-hover: rgb(10 34 92 / 0.6);
+    --color-bg-inverse: var(--palette-night-fg);
+    --color-bg-backdrop: rgb(0 6 22 / 0.66);
+    --color-bg-rail: rgb(7 26 71 / 0.5);
+    --color-bg-rail-hover: rgb(12 34 85 / 0.6);
+    --color-bg-row-hover: rgb(7 26 71 / 0.6);
     --color-bg-bar: rgb(0 16 51 / 0.95);
 
     --color-fg-default: var(--palette-night-fg);
     --color-fg-muted: var(--palette-night-muted);
     --color-fg-subtle: var(--palette-night-subtle);
     --color-fg-disabled: var(--palette-night-600);
-    --color-fg-inverse: var(--palette-ink);
+    --color-fg-inverse: var(--palette-night-900);
     --color-fg-link: var(--palette-night-fg);
-    --color-fg-link-hover: var(--palette-sun-light);
+    --color-fg-link-hover: var(--palette-sun-light-deep);
 
     --color-border-default: var(--palette-night-line);
     --color-border-strong: var(--palette-night-edge);
     --color-border-control: var(--palette-night-edge);
     --color-border-inverse: var(--palette-ink-edge);
 
-    --color-accent: var(--palette-cream);
-    --color-accent-hover: var(--palette-white);
-    --color-accent-active: var(--palette-paper);
-    --color-accent-subtle: var(--palette-night-700);
-    --color-accent-subtle-hover: var(--palette-night-600);
-    --color-fg-on-accent: var(--palette-ink);
-    --color-fg-accent: var(--palette-sun-light);
+    --color-accent: var(--palette-night-fg);
+    --color-accent-hover: var(--palette-sun-light);
+    --color-accent-active: var(--palette-sun-light-deep);
+    --color-accent-subtle: var(--palette-sun-night);
+    --color-accent-subtle-hover: var(--palette-sun-night-deep);
+    --color-fg-on-accent: var(--palette-night-900);
+    --color-fg-accent: var(--palette-sun-light-deep);
 
-    --color-brand-sun: var(--palette-sun);
-    --color-brand-ring: var(--palette-cream);
+    --color-brand-dot: var(--palette-illo-sun);
+    --color-brand-ring: var(--palette-night-fg);
     --color-fg-on-brand: var(--palette-white);
     --color-brand-accent: var(--palette-sun-light);
-    --color-brand-accent-hover: var(--palette-sun-light-hover);
+    --color-brand-accent-hover: var(--palette-sun-light-deep);
     --color-fg-on-brand-accent: var(--palette-night-900);
 
     --color-focus-ring: var(--palette-sun-light);
     --color-focus-ring-offset: var(--palette-night-900);
 
-    --color-info-bg: var(--palette-night-800);
+    --color-info-bg: var(--palette-night-850);
     --color-info-fg: var(--palette-night-fg);
     --color-info-border: var(--palette-night-line);
     --color-info-icon: var(--palette-night-muted);
-    --color-info-solid: var(--palette-cream);
+    --color-info-solid: var(--palette-night-fg);
 
     --color-success-bg: var(--palette-leaf-night);
     --color-success-fg: var(--palette-leaf-light);
@@ -572,15 +575,17 @@
     --color-danger-border-control: var(--palette-danger-light);
     --color-danger-icon: var(--palette-danger-light);
     --color-danger-solid: var(--palette-danger-light);
-    --color-danger-solid-hover: var(--palette-danger-wash);
-    --color-fg-on-danger: var(--palette-danger-night);
+    --color-danger-solid-hover: var(--palette-danger-light-deep);
+    --color-fg-on-danger: var(--palette-night-900);
 
-    --color-toast-action: var(--palette-sun-text);
+    --color-toast-action: var(--palette-sun-deep);
     --color-toast-success-icon: var(--palette-leaf);
     --color-toast-warning-icon: var(--palette-amber);
     --color-toast-danger-icon: var(--palette-danger);
 
     --color-illo-cloud: var(--palette-night-edge);
+    --color-illo-reach: var(--palette-illo-cloud);
+    --color-illo-reach-edge: var(--palette-illo-orange);
     --color-illo-ink: var(--palette-night-fg);
     --color-illo-sky-1: var(--palette-night-800);
     --color-illo-sky-2: var(--palette-leaf-night);

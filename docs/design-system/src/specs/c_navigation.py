@@ -256,7 +256,7 @@ tabs = {
                  ("<kbd>Home</kbd> / <kbd>End</kbd>", "First or last tab.")],
         "focus": FOCUS_TEXT + " The scrolling list can clip the offset ring.",
         "labelling": "Name the tab list; each panel is labelled by its tab.",
-        "contrast": [("Tab", "--color-fg-muted", "--color-bg-canvas", 4.5), ("Selected tab", "--color-fg-accent", "--color-bg-canvas", 4.5),
+        "contrast": [("Tab", "--color-fg-muted", "--color-bg-canvas", 4.5), ("Selected tab", "--color-fg-default", "--color-bg-canvas", 4.5),
                      ("Indicator", "--color-accent", "--color-bg-canvas", 3)],
         "motion": "The indicator fades over <code>--duration-fast</code>. " + REDUCED,
         "touch": "At least 44px tall.",

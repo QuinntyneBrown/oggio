@@ -451,7 +451,6 @@ Legend: ✅ mock exists · ➖ not applicable (reason in manifest) · ❌ missin
     - The concept’s list uses 74 and 52 for the bat walk and the cinema. The admin data gives 75 and 53.
     - The design has no copy for a failed re-score or a failed save. The mocks use “Couldn’t re-score. Families still see 91.” and “Couldn’t save the score. Your number and reason are still here. Please try again.”
     - The history adds a row when an admin accepts a held change or reverts an override.
-    - The favourite mark is a violet disc with a light dot, because the tokens have no pink.
     - The code panel uses the inverse surface and has no syntax colours.
 14. **Scores without a screen yet.** A held change on an overridden event (L2-124.4) and home-page eligibility by score have no design. The Home page mocks are unchanged.
 
