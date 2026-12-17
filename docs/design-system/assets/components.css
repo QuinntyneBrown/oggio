@@ -917,6 +917,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .pick-card__foot .attribution { display: block; }
 .pick-card__links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); }
 .pick-card__links .btn--link { --btn-height: var(--target-comfortable); padding-inline: 0; }
+.pick-card__links .btn--link:hover { --btn-bg-hover: transparent; text-decoration-thickness: 2px; }
 
 /* == component: add-to-plans-button (L2-240) =============================== */
 .add-plan { --btn-height: 3.25rem; width: 100%; padding-inline: var(--space-3); white-space: normal; font: var(--text-button); }
