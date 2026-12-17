@@ -653,10 +653,10 @@ def register_admin(k):
                 '<span class="sr-only"> (opens in a new tab)</span></a>')
         menu = ""
         if published:
-            menu += button(i("pause") + "Unpublish", modal("unpublish-collection"), "adm-option")
+            menu += button(i("eye-off") + "Unpublish" + i("chevron-right"), modal("unpublish-collection"), "adm-option")
         if status == "Scheduled" or state == "changes-scheduled":
             menu += button(i("x") + "Cancel schedule", notice("collection-notice", "unscheduled"), "adm-option")
-        menu += button(i("trash") + "Delete collection", modal("delete-collection"), "adm-option")
+        menu += button(i("trash") + "Delete collection" + i("chevron-right"), modal("delete-collection"), "adm-option adm-option--danger")
         actions = (f'<div class="adm-headtools">{button(i("link") + "Copy link", notice("collection-notice", "copied"), "btn")}{view}'
                    f'<details class="adm-actions"{" open" if state == "menu" else ""}><summary aria-label="More actions" title="More actions">'
                    f'{icon("more")}</summary><div class="adm-menu">{menu}</div></details></div>')
