@@ -12,10 +12,18 @@ export class AdminCollectionPage extends AdminPage {
   readonly bar = this.page.getByRole('region', { name: 'Unsaved changes' });
   readonly save = this.bar.getByRole('button', { name: 'Save draft' });
   readonly saving = this.bar.getByRole('button', { name: 'Saving…' });
+  /** The bar whatever it says: unsaved, unpublished or a draft. */
+  readonly foot = this.page.locator('section.save-bar');
+  readonly publish = this.foot.getByRole('button', { name: /^Publish/ });
+  readonly toFix = this.main.getByRole('alert').filter({ hasText: 'before publishing' });
+  readonly gaps = this.toFix.getByRole('listitem');
+  readonly question = this.page.getByRole('alertdialog', { name: /^Publish/ });
+  readonly publishing = this.question.getByRole('button', { name: 'Publishing…' });
   readonly stale = this.main.getByRole('status').filter({ hasText: 'changed this collection' });
   readonly leaving = this.page.getByRole('alertdialog', { name: 'Discard your changes?' });
 
   readonly hero = this.page.getByRole('region', { name: 'Hero image' });
+  readonly chooseHero = this.hero.getByRole('button', { name: /hero image$/ });
   readonly picture = this.hero.getByRole('img');
   readonly alt = this.hero.getByRole('textbox', { name: 'Alt text' });
   readonly sheet = this.page.getByRole('dialog', { name: 'Hero image' });
@@ -122,7 +130,7 @@ export class AdminCollectionPage extends AdminPage {
       .click();
   }
   replaceHero() {
-    return this.hero.getByRole('button', { name: /hero image$/ }).click();
+    return this.chooseHero.click();
   }
   pick(alt: string) {
     return this.images.filter({ has: this.page.getByRole('img', { name: alt }) }).click();
@@ -155,6 +163,16 @@ export class AdminCollectionPage extends AdminPage {
   submit() {
     return this.save.click();
   }
+  askToPublish() {
+    return this.publish.click();
+  }
+  confirmPublish(choice = 'Publish now') {
+    return this.question.getByRole('button', { name: choice }).click();
+  }
+  /** Follows one line of the list of things to fix. */
+  fix(words: string) {
+    return this.toFix.getByRole('button', { name: words }).press('Enter');
+  }
   discard() {
     return this.bar.getByRole('button', { name: 'Discard' }).click();
   }
@@ -178,10 +196,18 @@ export class AdminCollectionPage extends AdminPage {
   caret() {
     return this.slug.evaluate((box: HTMLInputElement) => box.selectionStart);
   }
+  /** How many rows the bar's buttons take. */
+  barRows() {
+    return this.foot
+      .getByRole('button')
+      .evaluateAll(
+        (buttons) => new Set(buttons.map((button) => button.getBoundingClientRect().top)).size,
+      );
+  }
   /** Whether the bar covers the field that has focus. */
   async covered() {
     const [bar, field] = await Promise.all([
-      this.bar.boundingBox(),
+      this.foot.boundingBox(),
       this.page.locator(':focus').boundingBox(),
     ]);
     return field!.y + field!.height > bar!.y;

@@ -49,10 +49,26 @@
                 ></og-alert
               >
             }
+            @if (toFix().length) {
+              <og-alert class="fix" tone="danger" [focusOnOpen]="true">
+                <strong
+                  >Fix {{ toFix().length }} {{ toFix().length === 1 ? 'thing' : 'things' }} before
+                  publishing</strong
+                >
+                <ul>
+                  @for (item of toFix(); track item.field) {
+                    <li>
+                      <button type="button" (click)="goTo(item.field)">{{ item.words }}</button>
+                    </li>
+                  }
+                </ul>
+              </og-alert>
+            }
             @if (tab() === 0) {
               <section class="details" aria-labelledby="details-title">
                 <h2 id="details-title">Details</h2>
                 <og-form-field
+                  data-field="name"
                   label="Name"
                   [counter]="draft.name.length + ' / 60'"
                   [error]="problems().name ?? ''"
@@ -65,6 +81,7 @@
                   />
                 </og-form-field>
                 <og-form-field
+                  data-field="tagline"
                   label="Tagline"
                   help="One line under the name"
                   [counter]="draft.tagline.length + ' / 100'"
@@ -78,6 +95,7 @@
                   />
                 </og-form-field>
                 <og-form-field
+                  data-field="intro"
                   label="Introduction"
                   [optional]="true"
                   [counter]="draft.intro.length + ' / 600'"
@@ -91,6 +109,7 @@
                 </og-form-field>
                 <og-form-field
                   class="link"
+                  data-field="slug"
                   label="Link"
                   [help]="
                     item()?.status === 'published'
@@ -153,27 +172,43 @@
     }
   </og-load-state>
 }
-@if (dirty()) {
-  <section class="save-bar" aria-label="Unsaved changes">
+@if (bar(); as bar) {
+  <section class="save-bar" [attr.aria-label]="bar.label">
     <div>
       <p>
-        <strong>Unsaved changes</strong> ·
-        {{
-          item()?.status === 'published'
-            ? 'the live page won’t change until you publish'
-            : 'it stays a draft until you publish'
-        }}
+        <strong>{{ bar.label }}</strong> · {{ bar.note }}
       </p>
       <div class="actions">
-        <og-button variant="ghost" size="sm" [disabled]="task.busy()" (activated)="discard()"
-          >Discard</og-button
-        >
-        <og-button variant="secondary" size="sm" [loading]="task.busy()" (activated)="save()">{{
-          task.busy() ? 'Saving…' : 'Save draft'
+        @if (dirty()) {
+          <og-button variant="ghost" size="sm" [disabled]="task.busy()" (activated)="discard()"
+            >Discard</og-button
+          >
+          <og-button
+            variant="secondary"
+            size="sm"
+            [loading]="task.busy() && !asking()"
+            (activated)="save()"
+            >{{ task.busy() && !asking() ? 'Saving…' : 'Save draft' }}</og-button
+          >
+        }
+        <og-button size="sm" [disabled]="task.busy()" (activated)="askToPublish()">{{
+          bar.publish
         }}</og-button>
       </div>
     </div>
   </section>
+}
+@if (values(); as draft) {
+  <og-collection-publish
+    [(open)]="asking"
+    [name]="draft.name.trim()"
+    [slug]="draft.slug"
+    [events]="draft.events.length"
+    [subscribers]="item()?.subscribers ?? null"
+    [published]="item()?.status === 'published'"
+    [busy]="task.busy()"
+    (confirmed)="publish()"
+  />
 }
 <og-dialog
   heading="Discard your changes?"

@@ -15,6 +15,7 @@ import { EventFinder } from './event-finder';
     @switch (item.kind) {
       @case ('carousel') {
         <og-form-field
+          data-field="title"
           label="Title"
           [counter]="item.title.length + ' / 40'"
           [error]="wrong('title')"
@@ -26,14 +27,19 @@ import { EventFinder } from './event-finder';
             autocomplete="off"
           />
         </og-form-field>
-        <og-form-field label="Shows" [error]="wrong('source')">
+        <og-form-field data-field="source" label="Shows" [error]="wrong('source')">
           <og-select
             [options]="sources()"
             [value]="item.source"
             (valueChange)="set({ source: $event })"
           />
         </og-form-field>
-        <og-form-field label="Show up to" help="1–30 events" [error]="wrong('limit')">
+        <og-form-field
+          data-field="limit"
+          label="Show up to"
+          help="1–30 events"
+          [error]="wrong('limit')"
+        >
           <og-text-field
             width="age"
             inputMode="numeric"
@@ -45,7 +51,7 @@ import { EventFinder } from './event-finder';
         </og-form-field>
       }
       @case ('featured') {
-        <og-form-field label="Event" [error]="wrong('eventId') || ended()">
+        <og-form-field data-field="eventId" label="Event" [error]="wrong('eventId') || ended()">
           @if (item.event; as event) {
             <p class="chosen">
               <img [src]="event.photo" alt="" />
@@ -63,6 +69,7 @@ import { EventFinder } from './event-finder';
           />
         </og-form-field>
         <og-form-field
+          data-field="why"
           label="Why we picked it"
           [counter]="item.why.length + ' / 280'"
           [error]="wrong('why')"
@@ -77,6 +84,7 @@ import { EventFinder } from './event-finder';
       }
       @default {
         <og-form-field
+          data-field="heading"
           label="Heading"
           [counter]="item.heading.length + ' / 60'"
           [error]="wrong('heading')"
@@ -90,6 +98,7 @@ import { EventFinder } from './event-finder';
         </og-form-field>
         @if (item.kind === 'text') {
           <og-form-field
+            data-field="text"
             label="Text"
             help="A blank line starts a paragraph"
             [counter]="item.text.length + ' / 1,200'"
@@ -104,6 +113,7 @@ import { EventFinder } from './event-finder';
           </og-form-field>
         } @else {
           <og-form-field
+            data-field="text"
             label="Text"
             [counter]="item.text.length + ' / 200'"
             [error]="wrong('text')"

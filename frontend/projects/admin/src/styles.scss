@@ -28,13 +28,17 @@ html {
 html:has(.publish-bar) {
   scroll-padding-bottom: calc(var(--tabs-height) + 10rem);
 }
+// Its three buttons take two rows on a small phone.
 html:has(.save-bar) {
-  scroll-padding-bottom: calc(var(--tabs-height) + 8rem);
+  scroll-padding-bottom: calc(var(--tabs-height) + 12rem);
 }
 :root:has(.save-bar) {
-  --toast-bottom: calc(var(--tabs-height) + 7.5rem);
+  --toast-bottom: calc(var(--tabs-height) + 11.5rem);
 }
 @media (min-width: 48rem) {
+  html:has(.save-bar) {
+    scroll-padding-bottom: 8rem;
+  }
   :root:has(.save-bar) {
     --toast-bottom: 6rem;
   }

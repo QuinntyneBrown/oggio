@@ -104,6 +104,7 @@ export class CollectionServer {
   rows: CollectionRow[] = [];
   readonly created: string[] = [];
   readonly saved: CollectionSave[] = [];
+  readonly published: CollectionSave[] = [];
   /** Answers the next saves in place of the server, oldest first. */
   readonly refusals: { status: number; json?: object }[] = [];
   readonly library = [
@@ -120,7 +121,7 @@ export class CollectionServer {
   readonly ended: string[] = [];
   private readonly more = new Map<
     string,
-    Pick<CollectionDetail, 'draft' | 'events' | 'sections' | 'version' | 'history'>
+    Pick<CollectionDetail, 'draft' | 'events' | 'sections' | 'unpublished' | 'version' | 'history'>
   >();
 
   detail(row: CollectionRow): CollectionDetail {
@@ -140,6 +141,7 @@ export class CollectionServer {
         },
         events: row.hero ? this.opensWith : [],
         sections: this.opensWithSections,
+        unpublished: false,
         version: 1,
         history: [{ summary: 'created it', actor: row.editedBy, at: row.editedAt }],
       });
@@ -160,7 +162,7 @@ export class CollectionServer {
     };
   }
 
-  answer(route: Route, key: string | undefined, me: string) {
+  answer(route: Route, key: string | undefined, action: string | undefined, me: string) {
     const request = route.request();
     if (key === 'heroes') {
       if (request.method() === 'GET') return route.fulfill({ json: this.library });
@@ -177,16 +179,18 @@ export class CollectionServer {
       );
       return route.fulfill({ json: found });
     }
-    if (request.method() === 'PUT') {
+    const publish = request.method() === 'POST' && action === 'publish';
+    if (request.method() === 'PUT' || publish) {
       const index = this.rows.findIndex((row) => row.id === key);
       const before = this.detail(this.rows[index]);
       const { version, eventIds, sections, ...draft } = request.postDataJSON() as CollectionSave;
-      this.saved.push({ version, ...draft, eventIds, sections });
+      (publish ? this.published : this.saved).push({ version, ...draft, eventIds, sections });
       const refused = this.refusals.shift();
       if (refused) return route.fulfill(refused);
       const at = new Date().toISOString();
       this.rows[index] = {
         ...before.row,
+        ...(publish && { status: 'published' as const, slug: draft.slug }),
         name: draft.name,
         tagline: draft.tagline,
         hero: draft.hero && {
@@ -200,8 +204,12 @@ export class CollectionServer {
         draft,
         events: eventIds.map((id) => [...this.opensWith, ...pickable].find((x) => x.id === id)!),
         sections,
+        unpublished: !publish && before.row.status === 'published',
         version: version + 1,
-        history: [{ summary: 'changed the tagline', actor: me, at }, ...before.history],
+        history: [
+          { summary: publish ? 'published it' : 'changed the tagline', actor: me, at },
+          ...before.history,
+        ],
       });
       return route.fulfill({ json: this.detail(this.rows[index]) });
     }
