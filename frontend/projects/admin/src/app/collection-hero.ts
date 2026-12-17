@@ -54,11 +54,13 @@ import { HeroSheet } from './hero-sheet';
         <p class="frame none"><og-icon name="image-off" />No hero image yet</p>
       }
     </section>
-    <og-hero-sheet [current]="hero()" (chosen)="use($event)" />
+    <og-hero-sheet [current]="hero()" [name]="name()" (chosen)="use($event)" />
   `,
 })
 export class CollectionHero {
   readonly hero = model.required<HeroImage | null>();
+  /** The collection's name, which drafts the prompt of a generated hero (L2-365). */
+  readonly name = input('');
   readonly problem = input('');
   readonly altProblem = input('');
   protected readonly sheet = viewChild.required(HeroSheet);

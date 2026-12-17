@@ -184,3 +184,72 @@ dd {
     grid-row: span 2;
   }
 }
+.heading-actions,
+.empty-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.page-heading > .heading-actions {
+  flex: 1 1 100%;
+}
+.heading-actions og-button {
+  flex: 1;
+  white-space: nowrap;
+}
+.empty-actions {
+  margin-top: 1rem;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.photo .made {
+  color: var(--admin-accent);
+}
+.add.split {
+  align-items: stretch;
+  padding: 0;
+  gap: 0;
+  flex-wrap: nowrap;
+}
+.add.split button {
+  --icon-size: 1.25rem;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font: inherit;
+  color: inherit;
+}
+.add.split button + button {
+  border-top: 2px dashed var(--line);
+}
+.add.split button:hover:not(:disabled) {
+  background: var(--soft);
+  color: var(--ink);
+}
+.made-with {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--soft);
+}
+.made-with strong {
+  --icon-size: 1rem;
+  color: var(--admin-accent);
+}
+.made-with .muted {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 36rem) {
+  .page-heading > .heading-actions {
+    flex: none;
+  }
+  .heading-actions og-button {
+    flex: none;
+  }
+  .empty-actions {
+    flex-direction: row;
+  }
+}

@@ -28,6 +28,16 @@ img {
 .waiting {
   background: var(--color-bg-subtle);
 }
+// Top left of the picture, in line with the page's content and clear of the band (L2-367 criterion 2).
+.label {
+  grid-area: 1 / 1;
+  align-self: start;
+  padding: var(--space-4) max(var(--layout-margin), (100% - var(--layout-content-wide)) / 2) 0;
+}
+.label > og-illustration-label {
+  display: flex;
+  width: fit-content;
+}
 // Dark in both themes (L2-332). At 75% the text keeps 4.5:1 over a white picture.
 .band {
   align-self: end;

@@ -2,7 +2,14 @@ import { HttpClient, HttpErrorResponse, HttpEventType, HttpResponse } from '@ang
 import { Service, inject, signal } from '@angular/core';
 import { filter, firstValueFrom, tap } from 'rxjs';
 import type { DetailsPage } from './details-model';
-import type { Admin, AdminEvent, Catalogue, ScorePage, Session } from './models';
+import type {
+  Admin,
+  AdminEvent,
+  Catalogue,
+  GeneratedOption,
+  ScorePage,
+  Session,
+} from './models';
 
 const root = '/api/admin';
 const headers = { 'X-Oggio-Admin': '1' };
@@ -82,6 +89,36 @@ export class AdminApi {
     );
     if (!response.body) throw new Error('Missing event');
     return response.body;
+  }
+  /** Two pictures for a prompt, or one when the model made only one (L2-366 criterion 3). */
+  async generate(kind: 'event' | 'hero', prompt: string) {
+    const made = await firstValueFrom(
+      this.http.post<{ options: GeneratedOption[] }>(
+        root + '/generated-images',
+        { kind, prompt },
+        { headers },
+      ),
+    );
+    return made.options;
+  }
+  /** One option made again from its picture and an instruction. */
+  changeGenerated(id: string, instruction: string) {
+    return firstValueFrom(
+      this.http.post<GeneratedOption>(
+        root + '/generated-images/' + encodeURIComponent(id) + '/change',
+        { instruction },
+        { headers },
+      ),
+    );
+  }
+  addGenerated(event: string, imageId: string) {
+    return firstValueFrom(
+      this.http.post<AdminEvent>(
+        root + '/events/' + encodeURIComponent(event) + '/images/generated',
+        { imageId },
+        { headers },
+      ),
+    );
   }
   alt(event: string, image: string, alt: string) {
     return firstValueFrom(

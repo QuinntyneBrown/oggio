@@ -85,6 +85,7 @@ export function collectionContent(view: CollectionView | CollectionDraftView, si
           srcset: hero.images.map(({ src, width }) => `${src} ${width}w`).join(', '),
           alt: hero.alt,
           focus: hero.focus,
+          illustration: hero.illustration,
         }
       : null,
     sections: view.sections.flatMap((item) => section(item, site)),

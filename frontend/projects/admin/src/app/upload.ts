@@ -43,6 +43,9 @@ export class Upload {
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
   readonly eventId = input.required<string>();
   readonly open = model(false);
+  /** Offers a way to the generate dialog while no photo is chosen (L2-364 criterion 1). */
+  readonly canGenerate = input(false);
+  readonly generate = output<void>();
   readonly updated = output<AdminEvent>();
   readonly added = output<number>();
   protected readonly busy = signal(false);

@@ -14,6 +14,8 @@ export interface Session {
   emailInvites: boolean;
   /** Collections ship behind a switch (L2-325). */
   collections?: boolean;
+  /** Whether the server can make pictures with Nano Banana (L2-366). */
+  imageGeneration?: boolean;
   deniedEmail?: string;
 }
 
@@ -25,6 +27,17 @@ export interface EventImage {
   dims: string;
   uploadedBy: string;
   uploadedAt: string;
+  /** Where a picture that was not uploaded came from (L2-350). `generated` is one from Nano Banana. */
+  origin?: string | null;
+  model?: string | null;
+  prompt?: string | null;
+}
+
+/** One picture the model made, kept on the server until it is used (L2-366). */
+export interface GeneratedOption {
+  id: string;
+  src: string;
+  alt: string;
 }
 
 export interface AdminEvent {

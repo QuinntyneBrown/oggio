@@ -1,0 +1,101 @@
+:host {
+  display: grid;
+  gap: 1rem;
+}
+.start {
+  justify-self: start;
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.options button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--color-bg-subtle);
+}
+.options.wide button {
+  aspect-ratio: 21/9;
+}
+.options img,
+.pulse {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.options img {
+  object-fit: cover;
+}
+.options button[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px var(--color-brand-accent);
+}
+.pulse {
+  background: var(--soft);
+}
+.tick {
+  --icon-size: 1rem;
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--color-brand-accent);
+  color: var(--color-fg-on-brand-accent);
+}
+.status {
+  margin-top: -0.5rem;
+  color: var(--muted);
+  font: var(--caption);
+}
+form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: end;
+}
+form og-text-field {
+  display: block;
+  min-width: 0;
+  flex: 1;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.note {
+  padding-top: 0.75rem;
+  border-top: var(--admin-line);
+  color: var(--muted);
+  font: var(--caption);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pulse {
+    animation: generating 1.6s ease-in-out infinite;
+  }
+  .options img {
+    animation: arrived var(--speed) ease-out;
+  }
+}
+@keyframes generating {
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes arrived {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}

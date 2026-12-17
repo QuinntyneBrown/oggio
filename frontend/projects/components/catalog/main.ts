@@ -225,7 +225,11 @@ class Catalog {
   readonly sharing = signal(false);
   readonly music = signal(false);
   readonly photos = [
-    { src: '/images/charlie-brown-christmas.jpg', alt: 'A low table set with a picture book' },
+    {
+      src: '/images/charlie-brown-christmas.jpg',
+      alt: 'A low table set with a picture book',
+      illustration: true,
+    },
     { src: '/images/charlie-brown-christmas.jpg?2', alt: 'A soft play corner with a slide' },
   ];
   readonly retried = signal(false);
@@ -261,6 +265,7 @@ class Catalog {
       srcset: '',
       alt: 'A brightly lit stage',
       focus: 'bottom',
+      illustration: true,
     },
     sections: [
       { kind: 'featured', event: this.outings[0], why: 'Calm water and patient instructors.' },

@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { eventCount, type CollectionHeroImage } from '../collection-page/collection';
+import { IllustrationLabel } from '../illustration-label/illustration-label';
 import { PageHeading } from '../page-heading/page-heading';
 
 /**
@@ -8,7 +9,7 @@ import { PageHeading } from '../page-heading/page-heading';
  */
 @Component({
   selector: 'og-collection-hero',
-  imports: [PageHeading],
+  imports: [IllustrationLabel, PageHeading],
   host: { class: 'og-ui' },
   styleUrl: './collection-hero.scss',
   template: `
@@ -22,6 +23,9 @@ import { PageHeading } from '../page-heading/page-heading';
           [class]="picture.focus"
           fetchpriority="high"
         />
+        @if (picture.illustration) {
+          <div class="label"><og-illustration-label /></div>
+        }
       } @else {
         <div class="waiting" aria-hidden="true"></div>
       }

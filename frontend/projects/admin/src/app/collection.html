@@ -146,6 +146,7 @@
               </section>
               <og-collection-hero
                 [hero]="draft.hero"
+                [name]="draft.name"
                 (heroChange)="setHero($event)"
                 [problem]="problems().hero ?? problems().focus ?? ''"
                 [altProblem]="problems().alt ?? ''"

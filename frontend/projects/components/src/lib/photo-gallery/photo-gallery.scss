@@ -3,7 +3,18 @@
   gap: var(--space-3);
   min-width: 0;
 }
+.photo-gallery__frame {
+  position: relative;
+  min-width: 0;
+}
+// Top left: the thumbnails are under the photo, so nothing else is in this corner.
+.photo-gallery__label {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+}
 .photo-gallery__main {
+  display: block;
   width: 100%;
   aspect-ratio: var(--art-ratio);
   border-radius: var(--radius-xl);

@@ -19,7 +19,7 @@ export interface EventFacts {
   ages?: { min: number; max: number };
   status?: 'past' | 'sold-out' | 'cancelled';
   checkedAt?: string;
-  photos?: { src: string; alt: string }[];
+  photos?: { src: string; alt: string; illustration?: boolean }[];
   score?: { number: number; sources: number };
   details?: EventDetails;
   otherDates?: { slug: string; start: string }[];

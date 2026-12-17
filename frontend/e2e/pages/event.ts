@@ -13,6 +13,8 @@ export class EventPage extends AppScreen {
   readonly gallery = this.page.locator('.photo-gallery');
   readonly cover = this.gallery.locator('.photo-gallery__main');
   readonly thumbs = this.gallery.getByRole('button');
+  /** The label of a picture made with AI (L2-367). */
+  readonly illustration = this.gallery.locator('og-illustration-label');
   readonly bar = this.page.locator('.action-bar');
   readonly barShare = this.button('Share this event');
   readonly share = this.button('Share');

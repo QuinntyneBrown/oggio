@@ -80,6 +80,11 @@
         </li>
       }
     </ul>
+    @if (canGenerate() && !queue().length) {
+      <og-button class="instead" variant="link" size="sm" (activated)="close(); generate.emit()"
+        ><og-icon name="sparkles" /> No photo? Generate one</og-button
+      >
+    }
     <div class="sr-only" role="log" aria-label="Upload results">
       @for (result of results(); track $index) {
         <p>{{ result }}</p>

@@ -255,6 +255,14 @@ export class CollectionServer {
 
   answer(route: Route, key: string | undefined, action: string | undefined, me: string) {
     const request = route.request();
+    if (key === 'heroes' && action === 'generated') {
+      const { imageId } = request.postDataJSON() as { imageId: string };
+      return route.fulfill(
+        this.refusals.shift() ?? {
+          json: { photoId: imageId, alt: 'A wide beach at low tide', generated: true },
+        },
+      );
+    }
     if (key === 'heroes') {
       if (request.method() === 'GET') return route.fulfill({ json: this.library });
       const refused = this.refusals.shift();

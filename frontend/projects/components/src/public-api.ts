@@ -97,6 +97,7 @@ export * from './lib/pick-art/pick-art';
 export * from './lib/page-heading/page-heading';
 export * from './lib/film-summary/film-summary';
 export * from './lib/photo-gallery/photo-gallery';
+export * from './lib/illustration-label/illustration-label';
 export * from './lib/fact-list/fact-list';
 export * from './lib/status-banner/status-banner';
 export * from './lib/action-bar/action-bar';

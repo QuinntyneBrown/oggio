@@ -28,6 +28,8 @@ export interface CollectionHeroImage {
   alt: string;
   /** The edge every crop keeps in view. */
   focus: 'top' | 'middle' | 'bottom';
+  /** Made with AI, not photographed. The hero carries a label (L2-367). */
+  illustration?: boolean;
 }
 
 /** Everything the page draws. It is the same for everyone who opens it. */
