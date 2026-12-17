@@ -1,7 +1,13 @@
 <main class="forecast">
   <h1 #title ogPageHeading>Coming up</h1>
 
-  <og-tabs [segmented]="true" label="Forecast period" [items]="ranges" [(selected)]="range">
+  <og-tabs
+    [panelTabStop]="!browse() || awaiting()"
+    [segmented]="true"
+    label="Forecast period"
+    [items]="ranges"
+    [(selected)]="range"
+  >
     <og-button
       tabActions
       variant="ghost"

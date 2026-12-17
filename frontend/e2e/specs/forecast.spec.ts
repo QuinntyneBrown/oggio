@@ -41,6 +41,8 @@ test('shows the top pick and plan on seven consecutive local dates', async ({
   await seven.focus();
   await page.keyboard.press('Tab');
   await expect(ahead.howSure).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(ahead.button('Find outings')).toBeFocused();
   const list = ahead.list;
   await expect(list.locator('.day__name')).toHaveText([
     'Today',

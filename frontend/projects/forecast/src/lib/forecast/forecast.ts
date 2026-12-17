@@ -149,7 +149,7 @@ export class Forecast {
       .join(' to ');
   });
   protected readonly explaining = signal(false);
-  private readonly browse = viewChild<Button>('browse');
+  protected readonly browse = viewChild<Button>('browse');
   private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
   private readonly injector = inject(Injector);
 

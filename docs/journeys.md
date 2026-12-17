@@ -490,7 +490,7 @@ The [form layout](design-system/components/form-layout.html), [slider](design-sy
 
 **12 of 12 implemented (100%).** [Detailed design](detailed-designs/recommendations/personalise-suggestions/README.md) · [Level picker](design-system/components/level-picker.html) · [Not interested](design-system/components/not-interested.html) · [Checks](../frontend/e2e/specs/personalisation.spec.ts)
 
-A household chooses what Oggio suggests from Household or My Account → Personalisation, and can say "Not interested" to an event on Today, in any carousel or on Ahead, and to a film on its own page. Every suggestion follows these choices; the home page's featured pick stays the same for every family.
+A household opens Personalisation from Household or My Account. The preview updates after each save and explains exclusions. The family can hide a suggestion in the preview, on Today or Ahead, in a carousel or on a film’s page. Signed-in families can also hide the event they opened and any nearby suggestions. The home page’s featured pick stays the same for every family.
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
