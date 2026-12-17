@@ -55,7 +55,7 @@ public class AdminCarouselPublishTests
     private static async Task<JsonElement> Act(HttpClient browser, string id, string action) =>
         await Read(browser.PostAsJsonAsync($"{Admin}/{id}/{action}", new { version = Version(await List(browser)) }));
 
-    private static async Task<HttpClient> Household(AdminApiTests.Site site, bool sample = false)
+    internal static async Task<HttpClient> Household(AdminApiTests.Site site, bool sample = false)
     {
         var home = site.CreateClient(new() { BaseAddress = new Uri("https://oggio.ca") });
         (await home.PostAsync("/api/household", null)).EnsureSuccessStatusCode();

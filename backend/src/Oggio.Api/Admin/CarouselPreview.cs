@@ -1,4 +1,5 @@
 using Oggio.Application;
+using Oggio.Application.Collections;
 using Oggio.Domain;
 
 namespace Oggio.Api;
@@ -7,6 +8,29 @@ public sealed record CarouselPreview(string Title, string Note, string Coverage,
 {
     private static readonly TimeZoneInfo Toronto = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
     private static DateTime Local(DateTimeOffset instant) => TimeZoneInfo.ConvertTime(instant, Toronto).DateTime;
+
+    /// <summary>The collection each event came from, by event ID. Only Admin sees it (L2-331 criterion 8).</summary>
+    public IReadOnlyDictionary<string, string>? From { get; init; }
+
+    // What the sample household of L2-249 would see today. Its facts say why an event is left out.
+    internal static CarouselPreview Combined(CarouselDraft draft, IReadOnlyList<CarouselEvent> events, CollectionLineup[] lists)
+    {
+        var title = string.IsNullOrWhiteSpace(draft.Title) ? "Untitled carousel" : draft.Title.Trim();
+        var note = draft.Note.Trim();
+        if (draft.Collections is not { Length: > 0 }) return new(title, note, "Choose a collection to see the carousel.", []);
+        var byId = events.ToDictionary(e => e.Card.Id, e => e.Card);
+        var order = CollectionMix.Combine([.. lists.Select(list => list.EventIds
+            .Where(id => byId.GetValueOrDefault(id) is { Facts.Reason: null }).ToArray())], draft.Combine!, draft.Limit!.Value);
+        var left = lists.SelectMany(list => list.EventIds).Select(byId.GetValueOrDefault)
+            .FirstOrDefault(e => e?.Facts?.Reason is { } reason && !reason.StartsWith("Different day", StringComparison.Ordinal));
+        var stamp = events.Count > 0 ? " · " + events[0].Card.Facts!.CheckedAt + " local" : "";
+        return new(title, note, $"Fictional Toronto household · ages 5 and 8 · 30 min drive · lunch noon–1 PM{stamp}. " +
+            (order.Length == 1 ? "1 event qualifies today." : $"{order.Length} events qualify today.") +
+            (left == null ? "" : $" {left.Title} is left out: {left.Facts!.Reason}"), [.. order.Select(x => byId[x.Id])])
+        {
+            From = order.ToDictionary(x => x.Id, x => lists[x.From].Name)
+        };
+    }
 
     internal static CarouselPreview Build(CarouselDraft draft, IReadOnlyList<CarouselEvent> events,
         DateTimeOffset now, Catalog catalog, ITravel travel)

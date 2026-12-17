@@ -1,13 +1,14 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Oggio.Application;
+using Oggio.Application.Collections;
 using Oggio.Domain;
 
 namespace Oggio.Api.Controllers;
 
 [ApiController, Authorize, AdminWrites, Route("api/admin/carousels")]
 public sealed class AdminCarouselsController(AdminCarousels carousels, AdminCatalogue catalogue,
-    TimeProvider clock, Catalog catalog, ITravel travel) : ControllerBase
+    TimeProvider clock, Catalog catalog, ITravel travel, CollectionPages collections, CollectionSources sources) : ControllerBase
 {
     [HttpGet]
     public Task<CarouselList> List(CancellationToken token) => carousels.List(token);
@@ -89,10 +90,12 @@ public sealed class AdminCarouselsController(AdminCarousels carousels, AdminCata
     {
         // A preview is also requested while a field is incomplete. No draft or household data is written.
         draft = draft.Normalized();
-        if (draft.Kind is not ("editorial" or "automatic" or "personal") ||
+        if (draft.Kind is not ("editorial" or "automatic" or "personal" or "collections") || draft.Collections?.Length > 5 ||
             draft.EventIds.Length > 30 || draft.EventIds.Any(string.IsNullOrWhiteSpace))
             throw new ArgumentException("Check the carousel kind and chosen events.");
-        var events = await catalogue.Upcoming(token, checkSample: draft.Kind == "editorial");
+        var events = await catalogue.Upcoming(token, checkSample: draft.Kind is "editorial" or "collections");
+        if (draft.Kind == "collections")
+            return CarouselPreview.Combined(draft, events, await collections.Events(draft.Collections!, sources, token));
         return CarouselPreview.Build(draft, events, clock.GetUtcNow(), catalog, travel);
     }
 }

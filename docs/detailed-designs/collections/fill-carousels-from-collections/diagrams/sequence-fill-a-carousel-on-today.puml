@@ -14,7 +14,7 @@ box "Backend — Oggio API" #D1FADF
   participant "TodayCarouselsController" as c
   participant "AdminCarousels" as ac
   participant "Ranking" as r
-  participant "CollectionEvents" as ce
+  participant "CollectionPages" as ce
   participant "CollectionMix" as m
 end box
 box "Backend — Oggio Infrastructure" #FFF4E5
@@ -26,14 +26,13 @@ c -> ac : Live(today)
 ac -> db : The carousels document
 c -> r : Today's eligible events for the household
 r --> c : onToday: published, eligible, not a pick, personalisation applied (L2-140 criterion 1)
-c -> ce : Live()
-ce --> c : Each published collection's events in order, from the cache
+c -> ce : Events(chosen IDs)
+ce --> c : The events of each that is published, in order
 loop each chosen collection, in order
   c -> c : Keep its events that are in onToday
 end
-c -> m : Combine(lists, mix or sequence)
-m --> c : One list, repeats skipped (L2-331 criterion 5)
-c -> c : Keep the first Limit
+c -> m : Combine(lists, mix or sequence, Limit)
+m --> c : The first Limit of one list, repeats skipped (L2-331 criterion 5)
 alt fewer than 3 events
   c -> c : Leave the carousel out (L2-140 criterion 2)
 else 3 or more

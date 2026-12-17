@@ -8,27 +8,27 @@ skinparam roundcorner 12
 skinparam maxMessageSize 240
 actor "Oggio team member" as a
 box "Frontend — Oggio Admin" #E0F2FE
-  participant "CollectionSource" as s
+  participant "CarouselEditor" as s
   participant "CarouselsApi" as api
 end box
 box "Backend — Oggio API" #D1FADF
   participant "AdminCarouselsController" as c
   participant "CarouselPreview" as p
   participant "SampleCheck" as sc
-  participant "CollectionEvents" as ce
+  participant "CollectionPages" as ce
   participant "CollectionMix" as m
 end box
 a -> s : Chooses collections, Combine and Show up to
 s -> api : preview(draft)
 api -> c : POST api/admin/carousels/preview
-c -> p : Build(draft, ...)
-p -> sc : The sample household and today's eligible events
-p -> ce : Live()
-ce --> p : Each published collection's events
+c -> sc : Upcoming events, each with why the sample household would not see it
+c -> ce : Events(chosen IDs)
+ce --> c : The name and events of each that is published
+c -> p : Combined(draft, events, lists)
 p -> p : Narrow each chosen list to the sample household's events
-p -> m : Combine(lists, how)
-m --> p : One list
-p --> c : The first Limit, From for each, "{n} of {max} · from collections"
+p -> m : Combine(lists, combine, Limit)
+m --> p : One list and where each came from
+p --> c : Events, From for each, and the line for the household
 c --> api : 200
 api --> s : The preview
 s --> a : Order, numbered with "From {collection}", and the sample check line (L2-331 criterion 8)
