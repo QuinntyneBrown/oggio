@@ -5,6 +5,7 @@ import {
   type CollectionChoice,
   type CollectionEvent,
   type CollectionWords,
+  type RuleMatch,
 } from './collections-api';
 
 const mostThumbs = 5;
@@ -68,9 +69,8 @@ const mostThumbs = 5;
   `,
 })
 export class CollectionPreview {
-  readonly draft = input.required<
-    CollectionWords & { events: readonly CollectionEvent[]; sections: readonly EditedSection[] }
-  >();
+  readonly draft = input.required<CollectionWords & { sections: readonly EditedSection[] }>();
+  readonly chosen = input.required<Pick<RuleMatch, 'count' | 'events'>>();
   readonly others = input.required<readonly CollectionChoice[]>();
   readonly emailsOff = input.required<boolean>();
   protected readonly photoSrc = photoSrc;
@@ -94,9 +94,10 @@ export class CollectionPreview {
   );
 
   private shown({ kind, event, source }: EditedSection): { events: number; photos: string[] } {
-    const own = kind === 'featured' ? [event!] : this.draft().events;
-    if (kind === 'featured' || source === 'self')
-      return { events: own.length, photos: own.map(({ photo }) => photo) };
+    const photos = (events: CollectionEvent[]) => events.map(({ photo }) => photo);
+    if (kind === 'featured') return { events: 1, photos: photos([event!]) };
+    const { count, events } = this.chosen();
+    if (source === 'self') return { events: count, photos: photos(events) };
     return this.others().find(({ id }) => id === source) ?? { events: 0, photos: [] };
   }
 }

@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-325, L2-326, L2-329, L2-330
+// Traces to: L2-325, L2-326, L2-328, L2-329, L2-330
 // Description: The address shown while a name is typed is the one the server makes, and edits read in plain words. Each page section reads by its title and source.
 import { describe, expect, it } from 'vitest';
 import {
@@ -47,10 +47,19 @@ describe('slugTyped', () => {
 });
 
 describe('detailProblems', () => {
-  const details = { name: 'Summer', slug: 'summer', sections: [newSection('text')] };
+  const details = {
+    name: 'Summer',
+    slug: 'summer',
+    sections: [newSection('text')],
+    mode: 'rule' as const,
+    rule: ' price = 0 ',
+  };
   it.each([
     [{}, {}],
     [{ name: ' ' }, { name: 'Enter a name.' }],
+    [{ rule: '' }, {}],
+    [{ rule: 'price =' }, { rule: 'Enter a value for price. (column 8)' }],
+    [{ rule: 'price =', mode: 'picked' as const }, {}],
     [{ slug: 'ab' }, { slug: 'Use 3 to 60 characters.' }],
     [{ slug: 'a'.repeat(61) }, { slug: 'Use 3 to 60 characters.' }],
     [{ slug: 'summer-' }, { slug: 'Start and end with a letter or number.' }],
@@ -75,6 +84,8 @@ describe('publishProblems', () => {
     slug: 'summer',
     hero: { photoId: 'p', alt: 'A beach', focus: 'middle' as const },
     events: [],
+    mode: 'picked' as const,
+    rule: '',
     sections: [{ ...newSection('text'), heading: 'Before you go', text: 'Pack water.' }],
   };
   const nothing = 'No section shows anything yet. Choose events or add a text.';

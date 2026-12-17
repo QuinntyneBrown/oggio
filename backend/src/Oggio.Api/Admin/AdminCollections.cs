@@ -19,13 +19,13 @@ public sealed record NewCollection(string? Name);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public record CollectionDetails(int Version, string? Name, string? Tagline, string? Intro, string? Slug,
     [property: JsonRequired] HeroImage? Hero, [property: JsonRequired] string[]? EventIds,
-    [property: JsonRequired] CollectionSection?[]? Sections);
+    [property: JsonRequired] CollectionSection?[]? Sections, string Mode = "picked", string? Rule = "");
 
 /// <summary>A save that families see now, or at a time on Toronto's clock such as 2026-06-15T07:00 (L2-330 criterion 3).</summary>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record PublishRequest(int Version, string? Name, string? Tagline, string? Intro, string? Slug, HeroImage? Hero,
-    string[]? EventIds, CollectionSection?[]? Sections, DateTime? GoesLiveAt = null)
-    : CollectionDetails(Version, Name, Tagline, Intro, Slug, Hero, EventIds, Sections);
+    string[]? EventIds, CollectionSection?[]? Sections, string Mode = "picked", string? Rule = "", DateTime? GoesLiveAt = null)
+    : CollectionDetails(Version, Name, Tagline, Intro, Slug, Hero, EventIds, Sections, Mode, Rule);
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record CollectionVersion(int Version);
@@ -33,6 +33,15 @@ public sealed record CollectionVersion(int Version);
 /// <summary>A search for events to add, leaving out those already in the list (L2-328 criterion 6).</summary>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record CollectionEventSearch(string? Q, string[]? Except);
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record CollectionRuleText(string? Rule);
+
+/// <summary>
+/// What a rule chooses now (L2-328 criteria 7 and 8). <c>Events</c> are the first hundred, enough to start a
+/// hand-picked list from. <c>NoPicture</c> more match but have no described picture.
+/// </summary>
+public sealed record CollectionRuleMatch(int Count, CollectionEvent[] Events, int NoPicture);
 
 /// <summary>An event as the editor lists it (L2-328 criterion 7).</summary>
 public sealed record CollectionEvent(string Id, string Title, string Day, string Venue, string Activity, string Photo);
@@ -58,11 +67,11 @@ public sealed record CollectionChoice(Guid Id, string Name, int Events, string[]
 
 /// <summary>
 /// One collection as its editor opens it. <c>Events</c> and <c>Featured</c> are those of its events that families could
-/// see now. <c>Unpublished</c> says that a published collection has saved changes families do not see yet.
-/// <c>History</c> is newest first.
+/// see now. A rule's are the first hundred, and the row counts them all. <c>Unpublished</c> says that a published
+/// collection has saved changes families do not see yet. <c>History</c> is newest first.
 /// </summary>
-public sealed record CollectionDetail(CollectionRow Row, CollectionWords Draft, CollectionEvent[] Events, CollectionSection[] Sections,
-    CollectionEvent[] Featured, CollectionChoice[] Others, bool Unpublished, int Version, CollectionChange[] History);
+public sealed record CollectionDetail(CollectionRow Row, CollectionWords Draft, CollectionEvent[] Events, string Rule, int NoPicture,
+    CollectionSection[] Sections, CollectionEvent[] Featured, CollectionChoice[] Others, bool Unpublished, int Version, CollectionChange[] History);
 
 /// <summary>A detail that breaks a rule, with the field to show it under.</summary>
 public sealed class CollectionFieldException(string name, string message) : Exception(message)
@@ -80,8 +89,8 @@ public sealed class TakenSlugException(string slug) : Exception($"oggio.ca/c/{sl
 /// <summary>
 /// The team's collections (L2-325). They share one document, whose version protects each write across replicas.
 /// </summary>
-public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListings listings, IEventPhotos photos,
-    AdminDirectory directory, AdminCatalogue catalogue, TimeProvider clock)
+public sealed class AdminCollections(FamilyDb db, CollectionEvents events, IListings listings, IEventPhotos photos,
+    IScores scores, AdminDirectory directory, AdminCatalogue catalogue, TimeProvider clock)
 {
     private const int LongestName = 60;
     private const int LongestTagline = 100;
@@ -101,14 +110,19 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
     private Task<AdminDocument?> Load(CancellationToken token) =>
         db.AdminDocuments.SingleOrDefaultAsync(doc => doc.Id == CollectionStore.Id, token);
 
+    private Task<CollectionEvents.Open> Open(CancellationToken token) => events.Read(new(listings, photos, scores), token);
+
     private static CollectionBook Book(AdminDocument? row) =>
         row == null ? new() : JsonSerializer.Deserialize<CollectionBook>(row.Data)!;
 
     internal async Task<CollectionList> List(CancellationToken token)
     {
         var items = Book(await Load(token)).Collections;
-        var showing = await Showing(items, token);
-        return new([.. items.Select(item => Row(item, [.. showing.Keys])).OrderByDescending(row => row.EditedAt)]);
+        if (items.Count == 0) return new([]);
+        var open = await Open(token);
+        var rows = new List<CollectionRow>();
+        foreach (var item in items) rows.Add(Row(item, (await open.Of(item.Draft.Events, token)).Events.Length));
+        return new([.. rows.OrderByDescending(row => row.EditedAt)]);
     }
 
     internal async Task<CollectionDetail> Read(Guid id, CancellationToken token)
@@ -121,16 +135,17 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
     {
         var draft = item.Draft;
         var others = Others(item, book).OrderBy(other => other.Draft.Name, StringComparer.InvariantCultureIgnoreCase).ToArray();
-        var showing = await pages.Showing([.. draft.Events.EventIds, .. Featured(draft.Sections), .. others.SelectMany(Shown)], listings, photos, token);
-        CollectionChoice Choice(StoredCollection other)
+        var open = await Open(token);
+        var mine = await open.Of(draft.Events, token);
+        var choices = new List<CollectionChoice>();
+        foreach (var other in others)
         {
-            string[] shown = [.. Shown(other).Where(showing.ContainsKey)];
-            return new(other.Id, other.Draft.Name, shown.Length, [.. shown.Take(MostPreviewed).Select(id => PhotoPath + showing[id].Photo.Src)]);
+            var shown = (await open.Of(Shown(other), token)).Events;
+            choices.Add(new(other.Id, other.Draft.Name, shown.Length, [.. shown.Take(MostPreviewed).Select(entry => PhotoPath + entry.Photo.Src)]));
         }
-        CollectionEvent[] Events(IEnumerable<string> ids) =>
-            [.. ids.Where(showing.ContainsKey).Select(id => Event(id, showing[id].Item, showing[id].Photo))];
-        return new(Row(item, [.. showing.Keys]), Words(draft), Events(draft.Events.EventIds), draft.Sections, Events(Featured(draft.Sections)),
-            [.. others.Select(Choice)], item.Live != null && !Same(item.Live, draft), item.Version, [.. item.History.AsEnumerable().Reverse()]);
+        return new(Row(item, mine.Events.Length), Words(draft), Events(mine), draft.Events.Rule, mine.NoPicture, draft.Sections,
+            [.. open.Showing(Featured(draft.Sections)).Select(Event)], [.. choices], item.Live != null && !Same(item.Live, draft), item.Version,
+            [.. item.History.AsEnumerable().Reverse()]);
     }
 
     private static IEnumerable<string> Featured(IEnumerable<CollectionSection?> sections) =>
@@ -140,22 +155,39 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
         book.Collections.Where(other => other.Id != item.Id && (other.Live != null || other.GoesLiveAt != null));
 
     // The published events, or those a scheduled collection will open with.
-    private static IEnumerable<string> Shown(StoredCollection other) => (other.Live ?? other.Draft).Events.EventIds.Distinct();
+    private static EventChoice Shown(StoredCollection other) => (other.Live ?? other.Draft).Events;
 
-    private static CollectionEvent Event(string id, Listing item, EventPhoto photo)
-    {
-        var shown = AdminEvent.From(item);
-        return new(id, item.Title, $"{shown.Day} {shown.Date}", item.Venue, item.Interests.FirstOrDefault() ?? item.Category ?? "",
-            PhotoPath + photo.Src);
-    }
+    private static CollectionEvent Event(CollectionEntry entry) => new(entry.Id, entry.Item.Title,
+        entry.Start.ToString("ddd d MMM", CultureInfo.InvariantCulture), entry.Item.Venue,
+        entry.Item.Interests.FirstOrDefault() ?? entry.Item.Category ?? "", PhotoPath + entry.Photo.Src);
 
     /// <summary>Up to six events that can join the list, by title and soonest first (L2-328 criterion 6).</summary>
     internal async Task<CollectionEvent[]> Search(CollectionEventSearch search, CancellationToken token)
     {
         var words = search.Q?.Trim() ?? "";
         if (words.Length is 0 or > LongestSearch) return [];
-        return [.. (await pages.Search(words, [.. search.Except ?? []], MostOffered, listings, photos, token))
-            .Select(x => Event(x.Id, x.Item, x.Photo))];
+        return [.. (await Open(token)).Search(words, [.. search.Except ?? []], MostOffered).Select(Event)];
+    }
+
+    /// <summary>What a rule would choose, before it is saved.</summary>
+    internal async Task<CollectionRuleMatch> Match(string? typed, CancellationToken token)
+    {
+        var match = await (await Open(token)).Of(new("rule", []) { Rule = Rule("rule", typed) }, token);
+        return new(match.Events.Length, Events(match), match.NoPicture);
+    }
+
+    private static CollectionEvent[] Events(CollectionMatch match) => [.. match.Events.Take(CollectionEvents.MostPicked).Select(Event)];
+
+    // While the events are hand-picked the rule is only kept for later, so it may be unfinished.
+    private static string Rule(string mode, string? typed)
+    {
+        var rule = typed?.Trim() ?? "";
+        try
+        {
+            if (mode == "rule" ? rule.Length > 0 : rule.Length > CollectionRule.Longest) CollectionRule.Parse(rule);
+        }
+        catch (RuleProblemException problem) { throw new CollectionFieldException("rule", problem.Message); }
+        return rule;
     }
 
     private static CollectionWords Words(CollectionDraft draft) => new(draft.Name, draft.Tagline, draft.Intro, draft.Slug, draft.Hero);
@@ -170,6 +202,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
     internal async Task<CollectionDetail> Save(Guid id, CollectionDetails typed, CancellationToken token)
     {
         var next = Checked(typed);
+        var rule = Rule(typed.Mode, typed.Rule);
         var publish = typed as PublishRequest;
         var time = publish?.GoesLiveAt is { } local ? Time(local) : (DateTimeOffset?)null;
         for (var attempt = 0; ; attempt++)
@@ -178,16 +211,20 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
             var item = book.Collections[index];
             var before = Words(item.Draft);
             var others = Others(item, book).ToArray();
-            var showing = await pages.Showing([.. typed.EventIds!, .. item.Draft.Events.EventIds, .. Featured(typed.Sections ?? []), .. others.SelectMany(Shown)],
-                listings, photos, token);
-            var events = Picked(typed.EventIds!, item.Draft.Events, showing.ContainsKey);
+            var open = await Open(token);
+            var choice = typed.Mode == "rule" ? ByRule(rule, item.Draft.Events) : Picked(typed.EventIds!, rule, item.Draft.Events, open.Shows);
             var sections = CollectionSections.Checked(typed.Sections, item.Draft.Sections,
-                [.. others.Select(other => other.Id.ToString())], showing.ContainsKey);
-            var draft = new CollectionDraft(next.Name, next.Tagline, next.Intro, next.Slug, next.Hero, events, sections);
+                [.. others.Select(other => other.Id.ToString())], open.Shows);
+            var draft = new CollectionDraft(next.Name, next.Tagline, next.Intro, next.Slug, next.Hero, choice, sections);
             // The job publishes the latest saved draft, so nothing may go missing while it waits.
             if (publish != null || item.GoesLiveAt != null)
-                PublishCheck.Ensure(draft, showing.ContainsKey, source => others.FirstOrDefault(other => other.Id.ToString() == source) is { } other ? Shown(other) : []);
-            var changed = before != next || events != item.Draft.Events || sections != item.Draft.Sections;
+            {
+                var filled = new HashSet<string>();
+                foreach (var (source, shown) in others.Select(other => (other.Id.ToString(), Shown(other))).Append(("self", choice)))
+                    if ((await open.Of(shown, token)).Events.Length > 0) filled.Add(source);
+                PublishCheck.Ensure(draft, open.Shows, filled.Contains);
+            }
+            var changed = before != next || choice != item.Draft.Events || sections != item.Draft.Sections;
             var waiting = item.Live == null || !Same(item.Live, draft);
             var goesLive = publish != null && time == null && waiting;
             var goesLiveAt = goesLive || !waiting ? null : time ?? item.GoesLiveAt;
@@ -202,7 +239,8 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
                 Version = item.Version + 1,
                 Draft = draft,
                 GoesLiveAt = goesLiveAt,
-                History = changed ? [.. item.History, new(Changes(before, next, events != item.Draft.Events, sections != item.Draft.Sections),
+                History = changed ? [.. item.History, new(Changes(before, next, choice == item.Draft.Events ? null
+                    : choice.Mode == "rule" && item.Draft.Events.Mode == "rule" ? "rule" : "events", sections != item.Draft.Sections),
                     directory.Me.Name, clock.GetUtcNow())] : item.History
             };
             if (goesLive) item = GoLive(item, directory.Me.Name);
@@ -337,20 +375,23 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
     }
 
     // An event that ended or lost its picture is not in the list an admin saw. Leaving it out changes nothing by itself.
-    private static EventChoice Picked(string[] typed, EventChoice before, Func<string, bool> showing)
+    private static EventChoice Picked(string[] typed, string rule, EventChoice before, Func<string, bool> showing)
     {
         string[] next = [.. typed.Distinct()];
-        if (next.Length > CollectionPages.MostPicked)
-            throw new CollectionFieldException("events", $"A collection can hold {CollectionPages.MostPicked} hand-picked events.");
+        if (next.Length > CollectionEvents.MostPicked)
+            throw new CollectionFieldException("events", $"A collection can hold {CollectionEvents.MostPicked} hand-picked events.");
         if (next.Any(id => !showing(id) && !before.EventIds.Contains(id)))
             throw new CollectionFieldException("events", "One of these events can’t be shown any more. Remove it or choose another.");
-        if (next.Where(showing).SequenceEqual(before.EventIds.Where(showing))) return before;
-        return new("picked", next);
+        if (before.Mode == "picked" && next.Where(showing).SequenceEqual(before.EventIds.Where(showing))) return before;
+        return new("picked", next) { Rule = rule };
     }
+
+    private static EventChoice ByRule(string rule, EventChoice before) =>
+        before.Mode == "rule" && before.Rule == rule ? before : new("rule", []) { Rule = rule };
 
     private static CollectionWords Checked(CollectionDetails typed)
     {
-        if (typed.EventIds == null) throw new CollectionFieldException("events", "Say which events belong.");
+        if (typed.EventIds == null || typed.Mode is not ("picked" or "rule")) throw new CollectionFieldException("events", "Say which events belong.");
         var name = typed.Name?.Trim() ?? "";
         var tagline = typed.Tagline?.Trim() ?? "";
         var intro = (typed.Intro ?? "").ReplaceLineEndings("\n").Trim();
@@ -435,7 +476,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
         return item with { UnpublishedSlug = known ? null : slug };
     }
 
-    private static string Changes(CollectionWords before, CollectionWords next, bool events, bool sections)
+    private static string Changes(CollectionWords before, CollectionWords next, string? events, bool sections)
     {
         var parts = new List<string>();
         if (before.Name != next.Name) parts.Add("name");
@@ -443,7 +484,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
         if (before.Intro != next.Intro) parts.Add("introduction");
         if (before.Slug != next.Slug) parts.Add("link");
         if (before.Hero != next.Hero) parts.Add("hero image");
-        if (events) parts.Add("events");
+        if (events != null) parts.Add(events);
         if (sections) parts.Add("sections");
         return "changed the " + (parts.Count == 1 ? parts[0] : string.Join(", ", parts[..^1]) + " and " + parts[^1]);
     }
@@ -475,24 +516,20 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
             try
             {
                 await db.SaveChangesAsync(token);
-                return Row(item, []);
+                return Row(item, 0);
             }
             // Someone else saved first, or made the document first. Their change is read and kept.
             catch (DbUpdateException) when (attempt < 2) { db.Entry(row).State = EntityState.Detached; }
         }
     }
 
-    // The same events the public page would show, so the two never disagree.
-    private Task<Dictionary<string, (Listing Item, EventPhoto Photo)>> Showing(IEnumerable<StoredCollection> items, CancellationToken token) =>
-        pages.Showing([.. items.SelectMany(item => item.Draft.Events.EventIds)], listings, photos, token);
-
-    private static CollectionRow Row(StoredCollection item, HashSet<string> showing)
+    private static CollectionRow Row(StoredCollection item, int events)
     {
         var draft = item.Draft;
         var last = item.History[^1];
         return new(item.Id, item.Live?.Slug ?? draft.Slug, draft.Name, draft.Tagline,
             item.Live != null ? "published" : item.GoesLiveAt != null ? "scheduled" : "draft", item.GoesLiveAt,
             draft.Hero is { } hero ? new(PhotoPath + hero.PhotoId, hero.Focus) : null,
-            draft.Events.EventIds.Count(showing.Contains), draft.Events.Mode, null, last.At, last.Actor);
+            events, draft.Events.Mode, null, last.At, last.Actor);
     }
 }

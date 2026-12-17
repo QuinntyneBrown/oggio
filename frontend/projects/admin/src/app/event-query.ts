@@ -148,7 +148,9 @@ export class QueryError extends Error {
 
 // Recursive descent over a bounded token stream. Each production returns a predicate,
 // never executable source. Preserve top-level AND terms as independently removable chips.
-export function compile(text: string) {
+// A collection is the same for every family, so its rule reads public facts only (L2-328). The server
+// reads it again in CollectionRule.cs, and both are tested with one table of rules.
+export function compile(text: string, scope: 'picker' | 'collection' = 'picker') {
   if (text.length > 2000) throw new QueryError('Shorten the query to 2,000 characters.', 2000);
   const tokens = [
     ...text.matchAll(
@@ -167,6 +169,13 @@ export function compile(text: string) {
     cursor++;
     return true;
   }
+  function shared(name: string) {
+    if (scope === 'picker') return;
+    if (name === 'occasion')
+      fail('occasion is worked out on each device, so a collection can’t use it.');
+    if (['eligible', 'distance', 'driveMinutes', 'FROM'].includes(name))
+      fail(name + ' needs a household, so a collection can’t use it.');
+  }
   function need(value: string) {
     if (!take(value)) fail('Expected ' + value + '.');
   }
@@ -174,6 +183,7 @@ export function compile(text: string) {
     const key = keys.find((k) => k.toLowerCase() === word().toLowerCase());
     if (!key)
       return fail('Unknown field. Try ' + (word().startsWith('p') ? 'price' : 'title') + '.');
+    shared(key);
     cursor++;
     if (key === 'occasion') ranked = true;
     return key;
@@ -281,6 +291,7 @@ export function compile(text: string) {
     word() && !['FROM', 'ORDER'].includes(word().toUpperCase()) ? expression(0) : () => true;
   // Drive times and distances start here in place of the sample household's home.
   let origin: string | null = null;
+  if (word().toUpperCase() === 'FROM') shared('FROM');
   if (take('FROM')) {
     let code: string | null = null;
     try {
@@ -300,7 +311,8 @@ export function compile(text: string) {
     if (take('DESC')) direction = -1;
     else take('ASC');
   }
-  if (word()) fail('Use AND, OR, FROM or ORDER BY.');
+  if (word())
+    fail(scope === 'picker' ? 'Use AND, OR, FROM or ORDER BY.' : 'Use AND, OR or ORDER BY.');
   function run(items: PickedEvent[], eligible: Eligible) {
     if (ranked) score(items);
     const sortKey = (item: PickedEvent) => {

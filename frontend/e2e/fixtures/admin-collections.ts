@@ -5,6 +5,7 @@ import type {
   CollectionRow,
   CollectionSave,
   CollectionSection,
+  RuleMatch,
 } from '../../projects/admin/src/app/collections-api';
 
 const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
@@ -120,11 +121,20 @@ export class CollectionServer {
   /** The events a collection opens with: the first three. */
   opensWith = pickable.slice(0, 3);
   opensWithSections = sampleSections;
+  /** The rule a published collection opens with. None while its events are hand-picked. */
+  opensWithRule: string | null = null;
+  /** What any rule chooses. */
+  matches: RuleMatch = { count: 3, events: pickable.slice(0, 3), noPicture: 0 };
+  /** The rules the server was asked to work out, oldest first. */
+  readonly rules: string[] = [];
   /** Events that have ended or lost their picture. */
   readonly ended: string[] = [];
   private readonly more = new Map<
     string,
-    Pick<CollectionDetail, 'draft' | 'events' | 'sections' | 'unpublished' | 'version' | 'history'>
+    Pick<
+      CollectionDetail,
+      'draft' | 'events' | 'rule' | 'sections' | 'unpublished' | 'version' | 'history'
+    > & { mode: CollectionRow['mode'] }
   >();
 
   detail(row: CollectionRow): CollectionDetail {
@@ -142,17 +152,22 @@ export class CollectionServer {
             focus: row.hero.focus,
           },
         },
+        mode: row.hero && this.opensWithRule !== null ? 'rule' : 'picked',
+        rule: this.opensWithRule ?? '',
         events: row.hero ? this.opensWith : [],
         sections: this.opensWithSections,
         unpublished: false,
         version: 1,
         history: [{ summary: 'created it', actor: row.editedBy, at: row.editedAt }],
       });
-    const more = this.more.get(row.id)!;
+    const { mode, ...more } = this.more.get(row.id)!;
+    const match = mode === 'rule' && more.rule ? this.matches : null;
     const featured = more.sections.map((item) => item.eventId);
     return {
-      row,
+      row: { ...row, mode, events: match?.count ?? row.events },
       ...more,
+      events: mode === 'rule' ? (match?.events ?? []) : more.events,
+      noPicture: match?.noPicture ?? 0,
       featured: pickable.filter((x) => featured.includes(x.id) && !this.ended.includes(x.id)),
       others: this.rows
         .filter((other) => other.id !== row.id && other.status !== 'draft')
@@ -171,6 +186,10 @@ export class CollectionServer {
       if (request.method() === 'GET') return route.fulfill({ json: this.library });
       const refused = this.refusals.shift();
       return route.fulfill(refused ?? { json: { photoId: 'c1', alt: '' } });
+    }
+    if (key === 'events' && action === 'match') {
+      this.rules.push((request.postDataJSON() as { rule: string }).rule);
+      return route.fulfill(this.refusals.shift() ?? { json: this.matches });
     }
     if (key === 'events') {
       const search = request.postDataJSON() as { q: string; except: string[] };
@@ -201,6 +220,7 @@ export class CollectionServer {
       this.rows[index] = { ...row, status, goesLiveAt: null };
       this.more.set(key!, {
         ...before,
+        mode: row.mode,
         version: before.version + 1,
         history: [
           {
@@ -220,11 +240,13 @@ export class CollectionServer {
       const {
         version,
         eventIds,
+        mode,
+        rule,
         sections,
         goesLiveAt = null,
         ...draft
       } = request.postDataJSON() as CollectionSave & { goesLiveAt?: string | null };
-      const details = { version, ...draft, eventIds, sections };
+      const details = { version, ...draft, eventIds, mode, rule, sections };
       if (publish) this.published.push({ ...details, goesLiveAt });
       else this.saved.push(details);
       const refused = this.refusals.shift();
@@ -251,6 +273,8 @@ export class CollectionServer {
       };
       this.more.set(key!, {
         draft,
+        mode,
+        rule,
         events: eventIds.map((id) => [...this.opensWith, ...pickable].find((x) => x.id === id)!),
         sections,
         unpublished: (!publish || !!goesLiveAt) && before.row.status === 'published',

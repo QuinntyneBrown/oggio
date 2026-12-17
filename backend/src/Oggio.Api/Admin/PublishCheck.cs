@@ -8,8 +8,8 @@ namespace Oggio.Api;
 /// </summary>
 internal static class PublishCheck
 {
-    /// <summary><paramref name="from"/> gives the events of another collection by its ID.</summary>
-    public static void Ensure(CollectionDraft draft, Func<string, bool> showing, Func<string, IEnumerable<string>> from)
+    /// <summary><paramref name="filled"/> says whether a carousel's source has any events.</summary>
+    public static void Ensure(CollectionDraft draft, Func<string, bool> showing, Func<string, bool> filled)
     {
         Needs("tagline", draft.Tagline, "Enter a tagline.");
         Needs("hero", draft.Hero?.PhotoId, "Choose a hero image.");
@@ -38,7 +38,7 @@ internal static class PublishCheck
             {
                 "text" => true,
                 "featured" => showing(section.EventId),
-                "carousel" => (section.Source == "self" ? draft.Events.EventIds : from(section.Source)).Any(showing),
+                "carousel" => filled(section.Source),
                 _ => false
             }))
             throw new CollectionFieldException("sections", "No section shows anything yet. Choose events or add a text.");

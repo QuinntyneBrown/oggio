@@ -20,7 +20,7 @@ Container_Boundary(api, "Oggio API") {
   Component(store, "AdminCollections", "C#", "The collections document and its history")
   Component(upload, "HeroUpload", "C#", "Checks and re-encodes an upload")
   Component(images, "HeroCrop", "C#", "Fixed crops under /images/collections")
-  Component(events, "CollectionPages", "C#", "The events families could see now")
+  Component(events, "CollectionEvents", "C#", "The events families could see now")
 }
 ComponentDb(db, "Oggio database", "SQL")
 Rel(shell, list, "Opens")

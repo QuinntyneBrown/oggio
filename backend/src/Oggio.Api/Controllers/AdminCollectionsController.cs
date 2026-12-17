@@ -24,6 +24,10 @@ public sealed class AdminCollectionsController(AdminCollections collections) : C
     [HttpPost("events/search")]
     public Task<CollectionEvent[]> Search(CollectionEventSearch search, CancellationToken token) => collections.Search(search, token);
 
+    [HttpPost("events/match")]
+    public Task<ActionResult<CollectionRuleMatch>> Match(CollectionRuleText typed, CancellationToken token) =>
+        Answer(() => collections.Match(typed.Rule, token));
+
     [HttpPut("{id:guid}")]
     public Task<ActionResult<CollectionDetail>> Save(Guid id, CollectionDetails details, CancellationToken token) =>
         Answer(() => collections.Save(id, details, token));
@@ -48,7 +52,7 @@ public sealed class AdminCollectionsController(AdminCollections collections) : C
         return NoContent();
     }
 
-    private async Task<ActionResult<CollectionDetail>> Answer(Func<Task<CollectionDetail>> change)
+    private async Task<ActionResult<T>> Answer<T>(Func<Task<T>> change)
     {
         try { return await change(); }
         catch (CollectionFieldException broken)
