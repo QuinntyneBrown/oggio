@@ -2,7 +2,7 @@ import { computed, effect, inject, Service, signal, untracked } from '@angular/c
 import { HttpClient, httpResource } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import type { CarouselDay, CarouselPage } from './carousels';
-import type { Day } from './day';
+import type { Day, FilmRelease } from './day';
 import { readDiscovery } from './discovery';
 import type { TodayPlan } from './today-plan';
 import { outingRefresh } from './outing-refresh';
@@ -82,6 +82,18 @@ export class OutingsClient {
         parse: (value) => readDiscovery(value, count()),
       },
     );
+    this.followPersonalisation(() => resource.reload());
+    return resource;
+  }
+  /** L2-317: films that open in the next year, soonest first. */
+  comingFilms() {
+    const resource = httpResource<FilmRelease[]>(() => '/api/films', {
+      parse: (response) => {
+        const films = (response as { films?: FilmRelease[] })?.films;
+        if (!Array.isArray(films)) throw new Error('Incomplete films response');
+        return films;
+      },
+    });
     this.followPersonalisation(() => resource.reload());
     return resource;
   }

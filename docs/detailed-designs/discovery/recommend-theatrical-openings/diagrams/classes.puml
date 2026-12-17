@@ -2,7 +2,9 @@
 skinparam shadowing false
 class FilmCatalogue {
   CheckedAt: DateTimeOffset
+  Days: int
   For(Household, DateOnly, DateTimeOffset): Film[]
+  Ahead(Household, DateOnly, DateTimeOffset): Film[]
 }
 class FilmSettings {
   Ceiling: string
@@ -17,6 +19,7 @@ class Film {
   Release: DateOnly
   Runtime: int
   Poster: string
+  Expected: bool
   On(DateOnly, string): bool
 }
 class OutingDay {
