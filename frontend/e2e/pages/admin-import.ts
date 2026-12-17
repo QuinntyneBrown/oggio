@@ -1,8 +1,9 @@
+import type { Locator } from '@playwright/test';
 import { AdminPage } from './admin';
 
 export class AdminImport extends AdminPage {
   readonly importLink = this.link('Import events');
-  readonly back = this.link('← Sources');
+  readonly back = this.main.getByRole('link', { name: 'Sources', exact: true });
   readonly formatButton = this.button('Format');
   readonly dialog = this.page.getByRole('dialog', { name: 'File format' });
   readonly doneButton = this.dialog.getByRole('button', { name: 'Done' });
@@ -12,6 +13,9 @@ export class AdminImport extends AdminPage {
 
   readonly picker = this.page.getByLabel('Choose files');
   readonly zone = this.page.getByRole('heading', { name: 'Drop event files here' });
+  readonly target = this.main.locator('.drop');
+  readonly notes = this.main.getByRole('complementary', { name: 'What happens' });
+  readonly card = this.main.locator('.panel');
   readonly problem = this.page.getByRole('alert');
   readonly progress = this.page.getByRole('progressbar');
   readonly cancelButton = this.button('Cancel');
@@ -34,6 +38,13 @@ export class AdminImport extends AdminPage {
       buffer: Buffer.from('[{}]'),
     }));
     return this.zone.drop({ files });
+  }
+  option(radio: Locator) {
+    return this.main.locator('label').filter({ has: radio });
+  }
+  /** Hold files over the target, without letting go. */
+  hover() {
+    return this.target.dispatchEvent('dragenter');
   }
   cancel() {
     return this.cancelButton.click();

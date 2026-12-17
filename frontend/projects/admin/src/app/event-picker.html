@@ -1,9 +1,10 @@
-<og-button #trigger size="sm" variant="secondary" (activated)="start()">
-  @if (!home()) {
-    <og-icon name="plus" />
-  }
-  {{ heading() }}</og-button
->
+@if (home()) {
+  <button #opener type="button" class="opener" (click)="start()"><span>Open picker</span></button>
+} @else {
+  <og-button #trigger size="sm" variant="secondary" (activated)="start()"
+    ><og-icon name="plus" />{{ heading() }}</og-button
+  >
+}
 <og-dialog size="lg" [heading]="heading()" [(open)]="open">
   <div class="toolbar">
     <div class="modes" role="group" aria-label="Search with">

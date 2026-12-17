@@ -120,7 +120,7 @@ export class EventPickerPage extends AdminPage {
     return this.searchName.fill(name);
   }
   start() {
-    return this.button('Choose event').click();
+    return this.button('Open picker').click();
   }
   discard() {
     return this.button('Discard').click();

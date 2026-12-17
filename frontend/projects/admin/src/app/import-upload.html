@@ -3,9 +3,12 @@
 }
 <p role="status" [class]="phase() === 'cancelled' ? 'notice' : 'sr-only'">{{ announcement() }}</p>
 @if (phase() === 'choose' && error()) {
-  <p #problem class="problem" role="alert" id="import-problem" tabindex="-1">
-    {{ error() }} <a href="#import-file" (click)="pick($event)">Choose files again</a>
-  </p>
+  <div #problem class="problem" role="alert" id="import-problem" tabindex="-1">
+    <og-icon name="alert-circle" />
+    <p>
+      {{ error() }} <a href="#import-file" (click)="pick($event)">Choose files again</a>
+    </p>
+  </div>
 }
 @if (phase() === 'choose' || phase() === 'cancelled') {
   <div
@@ -16,9 +19,9 @@
     (dragleave)="leave()"
     (drop)="drop($event)"
   >
-    <span class="symbol"><og-icon name="upload" /></span>
-    <h2 #heading tabindex="-1">Drop event files here</h2>
-    <p class="small muted">JSON works best. Every file is accepted.</p>
+    <span class="symbol"><og-icon name="cloud-upload" /></span>
+    <h2 #heading tabindex="-1">{{ over() ? 'Drop to upload' : 'Drop event files here' }}</h2>
+    <p class="muted">JSON works best. Every file is accepted.</p>
     <label class="picker"
       >Choose files
       <input
@@ -35,47 +38,82 @@
     </label>
   </div>
 } @else {
-  <section class="panel">
+  <section class="panel" [class.failed]="phase() === 'lost'">
+    <div class="head">
+      <span class="tile"
+        ><og-icon
+          [name]="
+            phase() === 'lost' ? 'alert-circle' : phase() === 'ready' ? 'check-circle' : 'file-json'
+          "
+      /></span>
+      <div>
+        @switch (phase()) {
+          @case ('transfer') {
+            <p class="kind">Uploading</p>
+            <h2 #heading tabindex="-1" id="import-phase">{{ file()!.name }}</h2>
+          }
+          @case ('checking') {
+            <p class="kind">Checking every row…</p>
+            <h2 #heading tabindex="-1" id="import-phase">{{ file()!.name }}</h2>
+          }
+          @case ('ready') {
+            <h2 #heading tabindex="-1">
+              {{ results().length === 1 ? 'File accepted' : results().length + ' files accepted' }}
+            </h2>
+            <ul>
+              @for (result of results(); track $index) {
+                <li>
+                  <strong>{{ result.name }}</strong>
+                  <span class="muted">{{
+                    result.rows === null ? result.note : count(result.rows) + ' found'
+                  }}</span>
+                </li>
+              }
+            </ul>
+          }
+          @case ('lost') {
+            <h2 #heading tabindex="-1">The connection dropped</h2>
+            <p role="alert">{{ file()!.name }} wasn’t fully uploaded. Nothing was imported.</p>
+          }
+        }
+      </div>
+      @if (phase() === 'transfer' || phase() === 'checking') {
+        <og-button variant="ghost" size="sm" (activated)="cancel()">Cancel</og-button>
+      }
+    </div>
     @switch (phase()) {
       @case ('transfer') {
-        <h2 #heading tabindex="-1" id="import-phase">Uploading {{ file()!.name }}</h2>
         <progress
           [max]="file()!.size || 1"
           [value]="sent()"
           aria-labelledby="import-phase"
         ></progress>
-        <p class="small muted">{{ percent() }}% · {{ size(sent()) }} of {{ size(file()!.size) }}</p>
-        <og-button variant="secondary" (activated)="cancel()">Cancel</og-button>
+        <p class="figures">
+          <span>{{ size(sent()) }} of {{ size(file()!.size) }}</span
+          ><strong>{{ percent() }}%</strong>
+        </p>
       }
       @case ('checking') {
-        <h2 #heading tabindex="-1" id="import-phase">Checking every row…</h2>
         <progress aria-labelledby="import-phase"></progress>
-        <p class="small muted">{{ file()!.name }} · {{ size(file()!.size) }}</p>
-        <og-button variant="secondary" (activated)="cancel()">Cancel</og-button>
+        <p class="figures">
+          <span>{{ size(file()!.size) }}</span>
+        </p>
       }
       @case ('ready') {
-        <h2 #heading tabindex="-1">
-          {{ results().length === 1 ? 'File accepted' : results().length + ' files accepted' }}
-        </h2>
-        <ul>
-          @for (result of results(); track $index) {
-            <li>
-              <strong>{{ result.name }}</strong>
-              {{ result.rows === null ? result.note : count(result.rows) + ' found' }}
-            </li>
-          }
-        </ul>
         <p class="small muted">Nothing has been imported. The row preview isn’t available yet.</p>
-        <og-button variant="secondary" (activated)="startOver()">Choose more files</og-button>
-      }
-      @case ('lost') {
-        <h2 #heading tabindex="-1">The connection dropped</h2>
-        <p role="alert">{{ file()!.name }} wasn’t fully uploaded. Nothing was imported.</p>
         <div class="actions">
-          <og-button [disabled]="!online()" (activated)="send()">Retry</og-button>
-          <og-button variant="secondary" (activated)="cancel()">Cancel</og-button>
+          <og-button variant="secondary" (activated)="startOver()">Choose more files</og-button>
         </div>
       }
+      @case ('lost') {
+        <div class="actions">
+          <og-button variant="ghost" (activated)="cancel()">Cancel</og-button>
+          <og-button [disabled]="!online()" (activated)="send()">Retry</og-button>
+        </div>
+      }
+    }
+    @if (phase() === 'transfer' || phase() === 'checking') {
+      <p class="small muted">Every event is counted next. Cancelling now imports nothing.</p>
     }
   </section>
 }

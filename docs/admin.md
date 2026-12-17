@@ -36,7 +36,7 @@ Press Escape to close it and return to the account button.
 
 ## Finding events for a carousel or Welcome
 
-Choose **Add events** in a hand-picked carousel or **Choose event** on Home page.
+Choose **Add events** in a hand-picked carousel or **Open picker** on Home page.
 The picker searches upcoming published events. Dates and times are local to
 Toronto, prices are in CAD and travel starts in central Toronto.
 
@@ -120,7 +120,7 @@ and save the revised selection. Each family gets its own check on Today.
 3. Describe each photo in up to 140 characters. Saving the first description
    gives an event its first cover. Choose **Make cover** to switch it. Check
    the wide and phone crops.
-4. Open **Home page** and **Choose event**. Select a published event with a
+4. Open **Home page** and find an event in the list, or choose **Open picker**. Select a published event with a
    described cover. Choose **Preview event**, check both devices and confirm
    **Put it live**. Discard leaves
    the current selection in place. The action is also available from the

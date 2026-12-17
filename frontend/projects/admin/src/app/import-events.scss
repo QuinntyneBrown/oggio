@@ -3,30 +3,61 @@
   grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
 }
+.back {
+  --icon-size: 1rem;
+  color: var(--muted);
+}
+.page-heading {
+  margin-bottom: 2rem;
+}
+.page-heading > .actions {
+  --icon-size: 1rem;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+.template {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: var(--pill);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: var(--secondary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.template:hover {
+  background: var(--soft);
+}
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
-  align-items: start;
+}
+section {
+  min-width: 0;
+}
+.flying {
+  max-width: 48rem;
 }
 @media (min-width: 62rem) {
-  .grid {
+  .grid:not(.flying) {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
-}
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
 }
 fieldset {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
+  gap: 0.5rem;
   border: 0;
   padding: 0;
-  margin: 0;
+  margin: 1.25rem 0 0;
   min-width: 0;
 }
 @media (min-width: 36rem) {
@@ -35,18 +66,32 @@ fieldset {
   }
 }
 legend {
+  font: var(--secondary);
   font-weight: 600;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
   padding: 0;
 }
 label {
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  padding: 1rem;
+  padding: 0.875rem;
   background: var(--paper);
-  border: var(--admin-line);
-  border-radius: 1.25rem;
+  box-shadow: 0 0 0 1px var(--line);
+  border-radius: 1rem;
+  cursor: pointer;
+}
+label:has(:checked) {
+  box-shadow: 0 0 0 2px var(--focus);
+}
+label:has(:disabled) {
+  cursor: not-allowed;
+}
+label input {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0.25rem 0 0;
 }
 label span,
 aside li span {
@@ -54,8 +99,6 @@ aside li span {
   min-width: 0;
 }
 aside {
-  display: grid;
-  gap: 1rem;
   padding: 1.25rem;
   background: var(--soft);
   border-radius: 1.5rem;
@@ -63,15 +106,23 @@ aside {
 aside ul {
   display: grid;
   gap: 0.75rem;
-  margin: 0;
+  margin: 1rem 0;
 }
 aside li {
+  --icon-size: 1rem;
   display: flex;
-  gap: 0.75rem;
+  gap: 0.625rem;
 }
 aside og-icon {
-  flex: none;
   color: var(--success);
+}
+aside li span {
+  margin-top: -0.2rem;
+}
+@media (min-width: 48rem) {
+  aside {
+    padding: 1.5rem;
+  }
 }
 .fields li {
   padding-block: 0.75rem;
