@@ -59,7 +59,7 @@ See the [acceptance checks](../../../test-plans/change-an-answer.md) for example
 3. Given "Cancel", the back arrow, the link "Your household" or the browser's Back is used, when the edit is open, then Household shows with nothing saved and no confirmation is asked.
 4. Given `home` changes in `about` from "Just me" to include a partner or kids, when "Save changes" is activated, then `about` is saved and the group that is now missing (`partner`, then `children`) opens in the same edit form with "Save changes" until none is missing, and then Household shows. Given `home` changes to exclude a partner or kids, then their answers are deleted (L2-007).
 5. Given any answer is changed, when Today is next requested, then the ranking uses the new answer, from tomorrow's picks (today's stay).
-6. Given the Faith edit, when the selected chip is pressed again so none is selected and "Save changes" is activated, then the saved faith is removed (L2-018 criterion 3). "Save changes" is enabled with none selected, and the edit has no "Skip this question".
+6. Given the Faith edit, when the selected tile is pressed again so none is selected and "Save changes" is activated, then the saved faith is removed (L2-018 criterion 3). "Save changes" is enabled with none selected, and the edit has no "Skip this question".
 7. Given the Where you live edit, when it renders, then the field shows the placeholder "Saved location" rather than the original text and "Save changes" is enabled (L2-021 criterion 2).
 8. Given a finished household, when the edit opens, then the section name replaces setup progress (no progress bar, no aside).
 

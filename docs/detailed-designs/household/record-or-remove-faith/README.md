@@ -6,7 +6,7 @@ An optional faith answer informs community event ranking. Skipping records a com
 
 ## Description
 
-The `faith` group keeps its own screen. `Wizard` offers nine named choices. Activating the selected chip clears it. Continue requires a selection while Skip submits `{"faith":null}`. The server stores an empty selection. The same operation removes a prior preference during Household editing.
+The `faith` group keeps its own screen. `Wizard` offers nine named choices as tiles of one size. Activating the selected tile clears it. Continue requires a selection while Skip submits `{"faith":null}`. The server stores an empty selection. The same operation removes a prior preference during Household editing.
 
 `Onboarding.SaveGroup` accepts zero or one catalog value. The household row holds the answer. Discovery, external requests, diagnostic attributes and event links omit it.
 
@@ -21,16 +21,16 @@ The `faith` group keeps its own screen. `Wizard` offers nine named choices. Acti
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-017`](../../../specs/L2.md#l2-017-faith-question) | `L1-004` | Given the `faith` question, when it renders, then it shows "Does your family follow a faith?" and the lead "It helps us suggest festivals and community events, and steer clear of clashes with services. Entirely optional." It offers single-select chips "Christian", "Catholic", "Jewish", "Muslim", "Hindu", "Sikh", "Buddhist", "Something else", "No faith", and shows the note "We never share this, and you can change or remove it any time from Household." |
+| [`L2-017`](../../../specs/L2.md#l2-017-faith-question) | `L1-004` | Given the `faith` question, when it renders, then it shows "Does your family follow a faith?" and the lead "It helps us suggest festivals and community events, and steer clear of clashes with services. Entirely optional." It offers one choice of nine tiles of the same size, "Christian", "Catholic", "Jewish", "Muslim", "Hindu", "Sikh", "Buddhist", "Something else" and "No faith", in two columns of 48 px tiles at XS and three columns of 56 px tiles from SM. The chosen tile is filled with the ink colour and has a check at its right. Under the tiles is the note "We never share this, and you can change or remove it any time from Household." |
 | [`L2-018`](../../../specs/L2.md#l2-018-faith-data-protection) | `L1-004` | Given a stored faith, when any outbound request is made by the API or the discovery job, then the faith value is absent from the URL, headers and body. |
 
 <details>
 <summary>L2-017: Faith question · Gap in the spec baseline</summary>
 
-1. Given the `faith` question, when it renders, then it shows "Does your family follow a faith?" and the lead "It helps us suggest festivals and community events, and steer clear of clashes with services. Entirely optional." It offers single-select chips "Christian", "Catholic", "Jewish", "Muslim", "Hindu", "Sikh", "Buddhist", "Something else", "No faith", and shows the note "We never share this, and you can change or remove it any time from Household."
-2. Given no chip is selected, when it renders, then "Continue" is disabled and "Skip this question" is offered.
+1. Given the `faith` question, when it renders, then it shows "Does your family follow a faith?" and the lead "It helps us suggest festivals and community events, and steer clear of clashes with services. Entirely optional." It offers one choice of nine tiles of the same size, "Christian", "Catholic", "Jewish", "Muslim", "Hindu", "Sikh", "Buddhist", "Something else" and "No faith", in two columns of 48 px tiles at XS and three columns of 56 px tiles from SM. The chosen tile is filled with the ink colour and has a check at its right. Under the tiles is the note "We never share this, and you can change or remove it any time from Household."
+2. Given no tile is selected, when it renders, then "Continue" is disabled and "Skip this question" is offered.
 3. Given "Skip this question" is activated, when saved, then an empty array is stored and the next question shows.
-4. Given the selected chip is activated again by pointer or Space, when it clears, then no faith is selected.
+4. Given the selected tile is activated again by pointer or Space, when it clears, then no faith is selected.
 5. Given a value outside the list, when submitted, then the API returns 400 "Choose an option."
 
 </details>
@@ -40,7 +40,7 @@ The `faith` group keeps its own screen. `Wizard` offers nine named choices. Acti
 
 1. Given a stored faith, when any outbound request is made by the API or the discovery job, then the faith value is absent from the URL, headers and body.
 2. Given a stored faith, when server logs and telemetry are inspected after a save, then the value does not appear.
-3. Given a stored faith, when the visitor skips the faith question from Household, then the stored value is removed.
+3. Given a stored faith, when the visitor removes the faith from Household (by skipping the question, or by clearing the tile in the group edit and saving), then the stored value is removed.
 
 </details>
 
