@@ -1,6 +1,6 @@
 # Subscribe to collection updates
 
-**Status:** Partial, tracked in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The server stores signups, sends the confirmation email and confirms an address ([tests](../../../../backend/tests/Oggio.Tests/CollectionSignupTests.cs)), behind `Collections:Emails`, which production leaves off. The signup box and the confirm page are built ([checks](../../../../frontend/e2e/specs/collection-signup.spec.ts)). Not built: the PRIVACY.md section.
+**Status:** Partial, tracked in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). Signing up, the confirmation email and confirming are built, behind `Collections:Emails`, which production leaves off ([server](../../../../backend/tests/Oggio.Tests/CollectionSignupTests.cs), [page checks](../../../../frontend/e2e/specs/collection-signup.spec.ts)). PRIVACY.md says what is kept. Not built: ending a subscription after a bounce or a complaint.
 
 ## Overview
 
@@ -101,7 +101,7 @@ A token is accepted only when its subscription's collection is the one the slug 
 
 ### What is never recorded
 
-A subscriber's address is never logged, measured, reported or sent to a language model. Failures are logged by exception type only, as the share job does. The mail provider receives the address only to deliver the email (L2-340 criterion 5). When this ships, PRIVACY.md gains a section that says what is kept about a subscriber, why, for how long, who receives it and how to stop (L2-340 criterion 6).
+A subscriber's address is never logged, measured, reported or sent to a language model. Failures are logged by exception type only, as the share job does. The mail provider receives the address only to deliver the email (L2-340 criterion 5). [PRIVACY.md](../../../../PRIVACY.md) says what is kept about a subscriber, why, for how long, who receives it and how to stop (L2-340 criterion 6).
 
 | Endpoint | Purpose |
 |---|---|
