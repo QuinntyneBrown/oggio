@@ -143,6 +143,33 @@ if (args is ["--migrate"])
     return;
 }
 
+// L2-318: setup runs this once to embed every stored event, so the vector engine has them all from its first answer.
+if (args.Contains("--embed-events"))
+{
+    if (args is not ["--embed-events"])
+    {
+        Console.Error.WriteLine("Use --embed-events alone.");
+        Environment.ExitCode = 2;
+        return;
+    }
+    var embedding = Host.CreateApplicationBuilder();
+    if (string.IsNullOrWhiteSpace(embedding.Configuration["Embeddings:Endpoint"]))
+    {
+        Console.Error.WriteLine("Set Embeddings__Endpoint to the Azure OpenAI account first.");
+        Environment.ExitCode = 2;
+        return;
+    }
+    embedding.Services.AddOggioData(embedding.Configuration.GetConnectionString("Sql"), embedding.Configuration["LocalDatabase"],
+        configuration: embedding.Configuration);
+    using var app = embedding.Build();
+    await using var scope = app.Services.CreateAsyncScope();
+    var report = await scope.ServiceProvider.GetRequiredService<Oggio.Application.Recommendations.EventEmbedder>().Run(default);
+    Console.WriteLine("Embeddings {0}", System.Text.Json.JsonSerializer.Serialize(report));
+    // A failed batch is tried again by the next scheduled run, but setup should say so.
+    Environment.ExitCode = report.Failed == 0 ? 0 : 1;
+    return;
+}
+
 // --region <name> limits the list or refresh to one registry region, such as Toronto.
 var at = Array.IndexOf(args, "--region");
 string? region = null;
@@ -279,7 +306,7 @@ do
     }
     if (watch && (!builder.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(sql)))
         throw new InvalidOperationException("Continuous refresh requires local development with SQLite.");
-    builder.Services.AddOggioData(sql, builder.Configuration["LocalDatabase"], registry);
+    builder.Services.AddOggioData(sql, builder.Configuration["LocalDatabase"], registry, configuration: builder.Configuration);
     if (OperatingSystem.IsMacOS() && builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(sql) &&
         Environment.GetEnvironmentVariable("OGGIO_LOCAL_NODE") is { } node && Path.IsPathFullyQualified(node) &&
         Path.GetFileName(node) == "node")
