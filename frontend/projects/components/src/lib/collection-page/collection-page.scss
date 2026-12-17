@@ -54,6 +54,11 @@ h2 {
   align-items: flex-start;
   gap: var(--space-5);
 }
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
 .words,
 .text {
   max-width: 36rem;
@@ -138,8 +143,7 @@ footer > div {
     flex-direction: row;
     justify-content: space-between;
   }
-  .intro og-button {
-    display: block;
+  .ways {
     flex: none;
   }
   footer > div {

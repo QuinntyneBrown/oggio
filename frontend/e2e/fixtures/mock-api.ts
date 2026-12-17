@@ -26,6 +26,12 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
     // The share tests answer with the refusals the page explains.
     if (m.location().url.includes('/api/share') && /status of (400|409|410|429|503)/.test(m.text()))
       return;
+    // So do the tests of signing up for a collection's emails.
+    if (
+      /\/api\/collections\/[^/]+\/(signups|confirm)/.test(m.location().url) &&
+      /status of (400|500|503)/.test(m.text())
+    )
+      return;
     if (m.type() === 'error') errors.push(m.text());
   });
   await page.clock.setFixedTime(new Date('2026-07-11T12:00:00Z'));

@@ -7,6 +7,9 @@
       <h1 ogPageHeading class="welcome__title">{{ resume()?.heading ?? heading() }}</h1>
       <p class="welcome__lead">
         {{ resume() ? 'Your answers are saved. You stopped at' : lead() }}
+        @if (leadLink(); as link) {
+          <a [ogDestination]="link.href">{{ link.words }}</a>.
+        }
       </p>
       @if (resume(); as saved) {
         <p class="welcome__quote">“{{ saved.question }}”</p>

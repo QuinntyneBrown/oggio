@@ -1,0 +1,104 @@
+@use '../text-field/field-control';
+
+.box {
+  position: relative;
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-8) var(--space-6);
+  border-radius: var(--radius-2xl);
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
+  scroll-margin-top: var(--space-20);
+}
+h2 {
+  margin: 0;
+  color: inherit;
+  font: var(--text-h2);
+  overflow-wrap: anywhere;
+  outline: none;
+}
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.copy > p {
+  margin-top: var(--space-2);
+}
+.copy > .when {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  font: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+  --icon-size: var(--icon-size-sm);
+}
+form {
+  min-width: 0;
+}
+.field__label {
+  display: block;
+  margin-bottom: var(--space-1-5);
+  font: var(--text-label);
+  color: inherit;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.input {
+  flex: 1 1 12rem;
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-full);
+}
+.row og-button {
+  display: grid;
+  flex: 1 0 auto;
+}
+.field__error {
+  margin-top: var(--space-1-5);
+  color: var(--color-toast-danger-icon);
+}
+.small {
+  margin-top: var(--space-3);
+  font: var(--text-body-sm);
+}
+a {
+  position: relative;
+  display: inline-block;
+  color: inherit;
+  text-decoration: underline;
+  // A full touch target around one line of small print.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(50% - var(--target-comfortable) / 2) 0;
+  }
+}
+.box :focus-visible {
+  outline-color: var(--color-fg-inverse);
+}
+.done {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  grid-column: 1 / -1;
+  --icon-size: var(--space-10);
+}
+@media (min-width: 36rem) {
+  .row og-button {
+    flex: none;
+  }
+}
+@media (min-width: 48rem) {
+  .box {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-10);
+    padding: var(--space-10);
+  }
+  h2 {
+    font-size: calc(var(--font-size-md) * 1.75);
+  }
+}
