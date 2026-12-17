@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Oggio.Domain;
 
 namespace Oggio.Application.Recommendations;
@@ -18,8 +19,22 @@ public sealed class VectorRecommendationEngine(RecommendationCandidates candidat
 
     public async Task<Recommendation[]> Recommend(string eventId, RecommendationFilter filter, int limit, CancellationToken token)
     {
-        if (await candidates.Seed(eventId, token) is not { } seed ||
-            await Vector(seed, token) is not { } vector) return [];
+        if (await candidates.Seed(eventId, token) is not { } seed) return [];
+        try
+        {
+            return await Vector(seed, token) is { } vector ? await Nearest(seed, vector, filter, limit, token) : [];
+        }
+        catch (DbException) when (!token.IsCancellationRequested)
+        {
+            // Suggestions are optional, so no page fails with them. A release adds the vectors' table before its grants
+            // are applied, and the API cannot read it until then. EF Core logs the failure.
+            return [];
+        }
+    }
+
+    private async Task<Recommendation[]> Nearest(SimilarEvent seed, float[] vector, RecommendationFilter filter, int limit,
+        CancellationToken token)
+    {
         var eligible = (await candidates.Eligible(seed, filter, token)).DistinctBy(one => one.Id).ToDictionary(one => one.Id);
         var now = clock.GetUtcNow();
         Recommendation[] chosen = [];
