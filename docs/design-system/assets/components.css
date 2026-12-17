@@ -7,6 +7,10 @@
    One section per component; "component: <name>" matches components/<name>.html.
    ========================================================================== */
 
+/* The brand typefaces, as the app ships them. Without these rules a page falls back to a system font. */
+@font-face { font-family: Fredoka; font-weight: 300 700; src: url("../../videos/assets/fredoka.woff2"); font-display: swap; }
+@font-face { font-family: "DM Sans"; font-weight: 100 1000; src: url("../../videos/assets/dm-sans.woff2"); font-display: swap; }
+
 /* == base ================================================================== */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }

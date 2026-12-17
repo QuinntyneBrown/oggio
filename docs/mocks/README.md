@@ -329,7 +329,7 @@ Still open:
 7. **Photos.** L2-033 allows a listing image when the source has one. The Welcome landing page displays the featured event photograph (`assets/charlie-brown-christmas.jpg`) with descriptive `alt` text; Today’s Ottawa Public Library mocks keep the brand illustration with empty `alt`.
 8. **Household load failure.** L2 gives no error copy for Household. The mocks use “Couldn’t load your answers.” and keep *Delete everything* available.
 9. **Family accounts.** Households use a cookie (L1-015). Accounts are optional (L1-028): a household with no account sees no avatar, and a signed-in family sees the avatar entry. There is no password and no password reset, and unknown routes go to Today (L2-076). Admins sign in through Google on a separate host.
-10. **Fonts.** The family mocks use installed Fredoka and DM Sans or the system fallback fonts. The admin mocks load the two bundled fonts locally.
+10. **Fonts.** Every mock and design system page loads the two bundled fonts, Fredoka and DM Sans, through `components.css`.
 11. **Requirements without a screen.** L2-044 to L2-047, L2-049 to L2-051, L2-054 to L2-060, L2-063, L2-067 to L2-069 and L2-090 onward cover ranking, discovery, security, performance and tests. Where those rules surface (reasons, labels, honest times), the screens that show them carry the IDs. A 409 conflict (L2-069), a 429 rate limit (L2-092) and “Check your answer.” (L2-093) reach the visitor through the save-error states: the ProblemDetails detail is shown and the answer is kept (L2-010.2). L2 sets no copy for 409 or 429.
 
 <!-- coverage:start -->
