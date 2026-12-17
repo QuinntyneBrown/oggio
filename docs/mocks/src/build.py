@@ -1231,11 +1231,15 @@ add("today", "empty", "Nothing qualifies: the real number checked, an honest qui
         {mark("mark--muted")}
         <h1 class="page-title">Nothing worth going out for today.</h1>
         <p>We checked 14 listings within a 25-minute drive. None suited Leo and Ada around Ada’s Ballet. A slow day at home is a fine plan, {YOU}.</p>
-        <a class="next-card" href="{P("ahead")}">
+        <div style="display:flex;align-items:center;gap:var(--space-2)">
+        <a class="next-card" style="flex:1;min-width:0" href="{P("ahead")}">
           {art("art--thumb art--sm", "leaf")}
           <span class="next-card__text"><span class="next-card__kicker">Tomorrow looks good</span><span class="next-card__title">{TOMORROW["title"]}</span><span class="next-card__why">{TOMORROW["why"]}</span></span>
           {icon("chevron-right")}
         </a>
+        <button type="button" data-mock-href="{D("not-interested")}" aria-label="Not interested: {TOMORROW["title"]}" style="margin-top:var(--space-10);display:inline-flex;flex:none;align-items:center;justify-content:center;width:var(--target-comfortable);height:var(--target-comfortable);background:transparent;border:0;color:var(--color-fg-muted)">{icon("more")}</button>
+        </div>
+        <a style="display:inline-flex;align-items:center;min-height:var(--target-comfortable);color:var(--color-accent);font-weight:var(--font-weight-semibold);text-decoration:underline;text-underline-offset:.2em" href="{P("personalisation")}">Change personalisation</a>
       </section>
       </div>'''))
 

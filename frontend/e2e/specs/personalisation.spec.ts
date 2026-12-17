@@ -4,6 +4,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Request } from '@playwright/test';
 import type { NotInterestedReasons, Personalisation } from '@oggio/api';
+import { measureTargets } from '../fixtures/targets';
 import { signedIn } from '../fixtures/account';
 import { freeToday } from '../fixtures/carousels';
 import { day } from '../fixtures/day';
@@ -409,6 +410,7 @@ for (const width of [320, 1280]) {
     const preview = page.getByRole('complementary', { name: 'What you’ll see' });
     await expect(preview).toContainText('River walks');
     await expect(preview).toContainText('Featured pick · always shows');
+    expect((await measureTargets(page)).filter((t) => t.height < 44 || t.width < 44)).toEqual([]);
     await page.getByRole('button', { name: 'Free only' }).click();
     await preview.getByText('2 left out').click();
     await expect(preview).toContainText('Over your price');

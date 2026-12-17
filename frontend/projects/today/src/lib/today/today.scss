@@ -116,3 +116,19 @@ h1 {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+
+.tomorrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  og-next-card {
+    display: block;
+    flex: 1;
+    min-width: 0;
+  }
+  og-not-interested {
+    display: flex;
+    margin-top: var(--space-10);
+  }
+}
