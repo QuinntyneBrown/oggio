@@ -119,11 +119,13 @@ export interface Accounts {
 
 /**
  * The account's own emails name the address they go to. A share email's link names its sender, or nobody when it
- * stops every sender, and never the address.
+ * stops every sender, and never the address. A collection's link names the collection, with its address while it is
+ * published.
  */
 export type StopDetails =
   | { kind: 'morning' | 'sunday'; email: string }
   | { kind: 'share'; name: string }
-  | { kind: 'share-all' };
+  | { kind: 'share-all' }
+  | { kind: 'collection'; name: string; slug: string | null };
 
 export const ACCOUNTS = new InjectionToken<Accounts>('Accounts');

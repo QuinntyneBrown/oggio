@@ -47,6 +47,7 @@ public sealed class ShareStops(FamilyDb db, TimeProvider clock, UnsubscribeToken
     {
         // A sender who has gone can write to nobody.
         if (stop.Account != Guid.Empty && !await db.Accounts.AnyAsync(x => x.Id == stop.Account, token)) return;
+        if (stop.Account == Guid.Empty) await EndSubscriptions(stop.AddressHash, token);
         var mine = db.ShareStops.Where(x => x.AddressHash == stop.AddressHash && x.AccountId == stop.Account);
         if (await mine.AnyAsync(token)) return;
         var row = new ShareStopRow { AddressHash = stop.AddressHash, AccountId = stop.Account, StoppedAt = clock.GetUtcNow() };
@@ -58,5 +59,13 @@ public sealed class ShareStops(FamilyDb db, TimeProvider clock, UnsubscribeToken
             db.Entry(row).State = EntityState.Detached;
             if (!await mine.AnyAsync(token)) throw;
         }
+    }
+
+    /// <summary>L2-338 criterion 5: stopping every Oggio email also ends each collection's emails to that address.</summary>
+    private async Task EndSubscriptions(string addressHash, CancellationToken token)
+    {
+        try { await db.CollectionSubscriptions.Where(x => x.AddressHash == addressHash).ExecuteDeleteAsync(token); }
+        // 229: the app has never been granted the table, so it has never stored an address.
+        catch (Microsoft.Data.SqlClient.SqlException refused) when (refused.Number == 229) { }
     }
 }

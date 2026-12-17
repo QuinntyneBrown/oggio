@@ -20,9 +20,14 @@ public sealed class CollectionTokens(UnsubscribeTokens tokens, TimeProvider cloc
     public string Unsubscribe(Guid subscription) =>
         tokens.Sign(FormattableString.Invariant($"{StopPrefix}.{subscription:N}.{clock.GetUtcNow().Add(StopLife).ToUnixTimeSeconds()}"));
 
+    /// <summary>The subscription a stop link names, or null when it has ended or was not signed here.</summary>
+    public Guid? ReadStop(string? link) => Read(StopPrefix, link);
+
     /// <summary>The subscription a confirmation link names, or null when it has ended or was not signed here.</summary>
-    public Guid? ReadConfirm(string? link) =>
-        tokens.Open(link)?.Split('.') is [Prefix, var id, var until] && Guid.TryParseExact(id, "N", out var subscription) &&
+    public Guid? ReadConfirm(string? link) => Read(Prefix, link);
+
+    private Guid? Read(string prefix, string? link) =>
+        tokens.Open(link)?.Split('.') is [var named, var id, var until] && named == prefix && Guid.TryParseExact(id, "N", out var subscription) &&
         long.TryParse(until, CultureInfo.InvariantCulture, out var expiry) && expiry > clock.GetUtcNow().ToUnixTimeSeconds()
             ? subscription : null;
 }
