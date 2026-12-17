@@ -12,6 +12,8 @@ Household lists People, Place & travel and Faith. Each row opens `/household/edi
 
 `PUT /api/steps/{key}?returnToHousehold=true` sends the group object in the request body. `Onboarding.Edit` removes answers that no longer apply and finds the first missing group. The server remembers unfinished member details, so Today and Ahead can direct the visitor back after a reload. Once the answers are complete, Household shows “Saved. Tomorrow’s picks will follow your new answer.”
 
+A last group, "What you see", links to Personalisation. `Household` reads `GET /api/personalisation` once when it opens, and `tasteSummary` turns the answer into one line: what the family loves or the "Only" list, the travel limit and how many events are hidden (L2-305). The row works before the answer arrives and when it fails; it then reads "What you’re into".
+
 Old links to `/setup/{key}?from=household` still open a single question. New links use the group editor.
 
 See the [acceptance checks](../../../test-plans/change-an-answer.md) for examples.
@@ -42,9 +44,10 @@ See the [acceptance checks](../../../test-plans/change-an-answer.md) for example
    - Place & travel: Where you live (the nearest catalog place); Getting about ("No car", "One car" or "Two or more cars", followed by "· up to {n} min")
    - Faith: Faith (the faith, or "Not shared")
 2. Given each row, when rendered, then it is a single control whose accessible name includes the row label and value, with a chevron; from SM the label and the value sit side by side (the label 9 rem wide).
-3. From LG, Appearance and Your data sit beside the saved answers. On narrower screens they follow the list.
+3. From LG, Appearance and Your data sit beside the saved answers. On narrower screens they follow the list. The text of every row starts and ends with the lines around it.
 4. Given the visitor returns from a saved edit (L2-065), when Household renders, then a toast with the tone of success reads "Saved. Tomorrow’s picks will follow your new answer." with an "OK" action, announced politely.
-5. Given the old order (You, Partner, Children, Faith, Where you live, Getting about), when Household renders, then it is not used; Faith is the last group.
+5. Given the old order (You, Partner, Children, Faith, Where you live, Getting about), when Household renders, then it is not used; Faith is the last group of answers, and "What you see" (L2-305) follows it.
+6. Given the page title, when it renders, then it is 32 px, 42 px from MD and 52 px from XL.
 
 </details>
 

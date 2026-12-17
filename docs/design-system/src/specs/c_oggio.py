@@ -1135,7 +1135,7 @@ row_link = {
                           '<span class="row-link__value truncate">Maya</span></span><svg class="icon" aria-hidden="true">…</svg>\n</a></li></ul>'}],
     "sizes": {"na": "One density."},
     "states": {"note": "Forced with <code>data-state</code>.", "columns": [DEF, HOVER, FOCUS], "rows": [("Row", block(link_row("You", "Maya", "{s}")))]},
-    "responsive": ["Full width; a long value is truncated and the chevron stays."],
+    "responsive": ["The text starts and ends with the lines around the row; the hover colour reaches 12px past them. A long value is truncated and the chevron stays.", "From 768px the label is 15px and the value 17px."],
     "theming": "Transparent on the canvas; hover uses <code>--color-bg-row-hover</code>.",
     "themes": HH,
     "tokens": ["--color-fg-default", "--color-border-default"],

@@ -1,4 +1,4 @@
-import { Component, input, model } from '@angular/core';
+import { booleanAttribute, Component, input, model } from '@angular/core';
 
 import type { FormValueControl } from '@angular/forms/signals';
 import { Control, Choice } from '../control';
@@ -14,4 +14,6 @@ export class Select extends Control implements FormValueControl<string> {
   readonly options = input.required<readonly Choice[]>();
   readonly placeholder = input('');
   readonly busy = input(false);
+  /** A small choice beside a switch, such as the email time on My Account. */
+  readonly pill = input(false, { transform: booleanAttribute });
 }

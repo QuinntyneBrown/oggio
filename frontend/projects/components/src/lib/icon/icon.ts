@@ -21,6 +21,7 @@ export type IconName =
   | 'users'
   | 'arrow-left'
   | 'arrow-up-right'
+  | 'external-link'
   | 'check'
   | 'x'
   | 'clock'

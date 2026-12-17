@@ -20,7 +20,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-2) var(--space-3);
   padding: var(--space-3) 0;
 }
 .device + .device {
@@ -36,8 +36,8 @@
   width: var(--space-10);
   height: var(--space-10);
   border-radius: var(--radius-full);
-  background: var(--color-bg-surface);
-  box-shadow: 0 0 0 var(--border-width-hairline) var(--color-border-default);
+  background: var(--color-bg-subtle);
+  color: var(--color-fg-muted);
 }
 .device__text {
   display: flex;
@@ -66,12 +66,16 @@
   margin-inline-start: auto;
   align-items: center;
   gap: var(--space-1);
-  font: var(--text-body-sm);
-  color: var(--color-fg-muted);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-success-bg);
+  color: var(--color-success-fg);
+  font: var(--text-caption);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
 }
 .device__tag og-icon {
-  width: var(--icon-size-sm);
-  height: var(--icon-size-sm);
+  --icon-size: var(--icon-size-xs);
 }
 // The waiting row is exactly as tall as the row that replaces it (L2-206).
 .device__name,
@@ -106,6 +110,9 @@
   background: var(--color-accent-subtle);
 }
 @media (min-width: 48rem) {
+  :host {
+    margin-top: var(--space-10);
+  }
   .device {
     padding-block: var(--space-4);
   }

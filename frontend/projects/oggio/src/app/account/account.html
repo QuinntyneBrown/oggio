@@ -73,7 +73,7 @@
                     href="https://myaccount.google.com"
                     target="_blank"
                     rel="noopener noreferrer"
-                    >Manage on Google<og-icon name="arrow-up-right" /><span class="sr-only">
+                    >Manage on Google<og-icon name="external-link" /><span class="sr-only">
                       (opens in a new tab)</span
                     ></a
                   >
@@ -88,7 +88,7 @@
                     <span class="setting-row__hint account__line"><og-skeleton width="55%" /></span>
                   </span>
                   <span class="settings__action account--quiet"
-                    >Manage on Google<og-icon name="arrow-up-right"
+                    >Manage on Google<og-icon name="external-link"
                   /></span>
                 </li>
               }
@@ -98,9 +98,16 @@
               there.
             </p>
             @if (ready()) {
-              <div [class.account--quiet]="!me" [attr.inert]="me ? null : ''">
-                <og-row-link href="/personalisation" label="Personalisation" value="What you’re into" />
-              </div>
+              <ul class="settings__list" [class.account--quiet]="!me" [attr.inert]="me ? null : ''">
+                <li>
+                  <og-row-link
+                    href="/personalisation"
+                    label="Personalisation"
+                    value="What you’re into"
+                    columns
+                  />
+                </li>
+              </ul>
             }
           </section>
           @if (me) {

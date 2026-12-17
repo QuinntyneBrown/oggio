@@ -1,6 +1,7 @@
 import type { Commitment, Household, PersonAnswer } from '@oggio/api';
 import type { Page } from '@playwright/test';
 import { day } from './day';
+import { freshChoices } from './personalisation';
 import { setup } from './setup';
 import { suggestions } from './similar';
 
@@ -87,6 +88,7 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
       }
       if (call === 'GET /api/today')
         return route.fulfill({ json: empty ? { ...day, checkedCount: 0, picks: [] } : day });
+      if (call === 'GET /api/personalisation') return route.fulfill({ json: freshChoices });
       if (call === 'GET /api/commitments') return route.fulfill({ json: plans });
       if (call === 'GET /api/today/plans') return route.fulfill({ json: [] });
       if (call === 'GET /api/today/carousels')
