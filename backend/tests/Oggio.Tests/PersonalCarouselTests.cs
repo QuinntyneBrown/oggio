@@ -5,11 +5,13 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Oggio.Application;
 using Oggio.Application.Recommendations;
 using Oggio.Domain;
+using Oggio.Infrastructure;
 
 namespace Oggio.Tests;
 
@@ -240,6 +242,24 @@ public class PersonalCarouselTests
         Assert.Contains("Pool games", Titles(row));
         Assert.DoesNotContain("Plain walk", Titles(row));
         Assert.DoesNotContain("Swim 7", Titles(row));
+    }
+
+    // L2-318 criterion 13: a row that cannot be filled never takes Today's other rows with it.
+    [Fact]
+    public async Task TheOtherRowsStayWhileTheVectorsCannotBeRead()
+    {
+        await using var site = Site(vectors: new());
+        using var browser = site.Browser();
+        await site.SignIn(browser, "owner@example.org");
+        using var home = await Household(site, "family");
+        await Publish(browser, "somethingYouSaved", "Because you saved {saved}", "");
+        await Automatic(browser, "thisAfternoon", "This afternoon");
+        await Save(home, "Swim 7");
+        await using (var scope = site.Services.CreateAsyncScope())
+            await scope.ServiceProvider.GetRequiredService<FamilyDb>().Database.ExecuteSqlRawAsync("DROP TABLE EventEmbeddings");
+
+        var row = Assert.Single(await Rows(home));
+        Assert.Equal("This afternoon", row.GetProperty("title").GetString());
     }
 
     [Theory]

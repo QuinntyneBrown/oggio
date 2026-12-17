@@ -59,6 +59,8 @@ Task<Recommendation[]> Recommend(string eventId, RecommendationFilter filter, in
 4. `VectorRanking.Rank` orders by similarity, then the sooner start, the higher Oggio score and the event ID. It keeps one session of an event and four events from a venue, up to the limit.
 5. With fewer than 10, and a full first page, search once more for 300.
 
+If the vectors cannot be read, the answer is empty and EF Core logs why. A release adds their table before its grants are applied. Until then event pages and Today leave the row out, and nothing else on them fails.
+
 The item's score is its similarity as a whole percentage. Its reason is the first true of "Also at {venue}", "Same weekend" and "Nearby in {place}", or else "Similar to {title}".
 
 | Store | Vectors | Nearest |
