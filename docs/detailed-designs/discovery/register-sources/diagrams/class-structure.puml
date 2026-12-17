@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Register sources
+class "Program" as njob {
+  +sources: Source[]
+  +Run(args: string[]): Task
+}
+class "Registry" as nreg {
+  +Sources: Source[]
+  +Valid(): bool
+}
+class "RefreshHandler" as nrh {
+  +Handle(request: Refresh, token: CancellationToken): Task<string>
+}
+njob ..> nreg : Validate all entries
+njob ..> nrh : Check approval
+@enduml

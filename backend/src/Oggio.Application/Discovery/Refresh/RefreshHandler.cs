@@ -7,7 +7,7 @@ using Oggio.Domain;
 namespace Oggio.Application.Discovery;
 
 public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable<IEventAdapter> parsers, Catalog catalog,
-    TimeProvider clock, ICalendarIndex? index = null) : IRequestHandler<Refresh, string>
+    TimeProvider clock, ILinkIndex? index = null) : IRequestHandler<Refresh, string>
 {
     // Both the offline estimate and refresh use the same clock and cache
     // identity rules. An early mapping change never verifies a new row.
@@ -15,7 +15,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         Catalog catalog, DateTimeOffset now)
     {
         var due = Verification.Due(previous, now);
-        // The validators belong to the source bytes, not to the derived calendar.
+        // The validators belong to the source bytes, not to the events read from them.
         // Reparse after changing a venue, policy, or adapter contract.
         var version = source.Format switch
         {
@@ -79,8 +79,8 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             // A validator on the index cannot confirm any of its detail pages.
             var root = await fetch.Read(source, null, token);
             if (root?.Body == null) return Refresh.Unavailable;
-            var linked = await LinkedCalendar.Read(source, parser, fetch,
-                index ?? throw new InvalidOperationException("Missing calendar index reader."), root.Body,
+            var linked = await LinkedSource.Read(source, parser, fetch,
+                index ?? throw new InvalidOperationException("Missing link index."), root.Body,
                 previous, catalog, clock, due, mapping, token);
             await store.Put(linked, token);
             return $"Checked {linked.Listings.Length} listings, {linked.Details!.Failed} failed details, " +
@@ -94,11 +94,11 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             if (root?.Body == null) return Refresh.Unavailable;
             items = await TeamSchedule.Read(source, board, root.Body, catalog, fetch, token);
         }
-        else if (source.Weekly != null && parser is IWeeklyCalendar weeks)
+        else if (source.Weekly != null && parser is IWeeklyAdapter weeks)
         {
             items = await WeeklyWindow.Read(source, weeks, fetch, clock.GetUtcNow(), token);
         }
-        else if (source.IndoorLocations is { Approved: true } && parser is ILocationCalendar boardWithLocations)
+        else if (source.IndoorLocations is { Approved: true } && parser is ILocationAdapter boardWithLocations)
         {
             // The schedule's validators cannot cover a second publisher's
             // directory or confirm that yesterday's notices are still current.
@@ -109,7 +109,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             token.ThrowIfCancellationRequested();
             (items, generatedAt) = boardWithLocations.Read(source, root.Body, locations);
         }
-        else if (parser is IPagedCalendar pages && !source.SinglePage)
+        else if (parser is IPagedAdapter pages && !source.SinglePage)
         {
             // One page's validator cannot revalidate an entire rolling window.
             items = await ReadWindow(pages, source, token);
@@ -127,7 +127,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             }
             else
             {
-                if (cached == null) throw new InvalidDataException("No calendar for revalidation.");
+                if (cached == null) throw new InvalidDataException("No saved events for revalidation.");
                 items = cached.Listings;
                 revalidated = true;
                 generatedAt = cached.GeneratedAt;
@@ -137,7 +137,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         }
         var now = clock.GetUtcNow();
         if (generatedAt is { } stamp && (stamp > now.AddMinutes(5) || now - stamp >= Verification.MaxAge))
-            throw new InvalidDataException("Outdated calendar publication.");
+            throw new InvalidDataException("Outdated publication.");
         // A policy change can force an early download. It cannot count as an
         // independent scheduled recheck for today's recommendations. Retain
         // the last scheduled confirmation only for unchanged sessions.
@@ -151,7 +151,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         return $"Checked {listings.Length} listings" + (held == 0 ? "" : $", {held} with uncertain hours");
     }
 
-    private async Task<List<Listing>> ReadWindow(IPagedCalendar adapter, Source source, CancellationToken token)
+    private async Task<List<Listing>> ReadWindow(IPagedAdapter adapter, Source source, CancellationToken token)
     {
         var first = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(clock.GetUtcNow(), source.Zone).Date);
         var visited = new HashSet<string>(StringComparer.Ordinal);
@@ -163,17 +163,17 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         {
             var url = adapter.Page(source, first, cursor);
             if (!url.IsAbsoluteUri || url.GetLeftPart(UriPartial.Path) != source.Url.GetLeftPart(UriPartial.Path) ||
-                !visited.Add(url.AbsoluteUri) || visited.Count > CalendarPass.WindowLimit)
-                throw new InvalidDataException("Unexpected calendar page.");
+                !visited.Add(url.AbsoluteUri) || visited.Count > RefreshPass.WindowLimit)
+                throw new InvalidDataException("Unexpected page.");
             var page = source with { Url = url, Post = adapter.Form(source, first, cursor) };
             var download = await fetch.Read(page, null, token);
             if (download?.Body is not { } body || (remaining -= Encoding.UTF8.GetByteCount(body)) < 0)
-                throw new InvalidDataException("Incomplete calendar window.");
+                throw new InvalidDataException("Incomplete window of dates.");
             items.AddRange(adapter.ParsePage(source, first, body));
             bodies.Add(body);
             cursor = adapter.NextCursor(body, visited.Count);
         } while (cursor != null);
-        if (adapter is IPatternCalendar weekly)
+        if (adapter is IPatternAdapter weekly)
         {
             // One request per weekly programme, on the list's own host, soonest
             // session first. The pass budget allows only a few, so later
@@ -182,7 +182,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
             var soonest = bodies.SelectMany(body => weekly.Patterns(source, body, first).Select(link => (Body: body, link.Url, link.Next)))
                 .Where(link => link.Url.IsAbsoluteUri && link.Url.Scheme == "https" && link.Url.Host == source.Url.Host)
                 .OrderBy(link => link.Next).ThenBy(link => link.Url.AbsoluteUri, StringComparer.Ordinal)
-                .Where(link => visited.Add(link.Url.AbsoluteUri)).Take(CalendarPass.PatternLimit).ToArray();
+                .Where(link => visited.Add(link.Url.AbsoluteUri)).Take(RefreshPass.PatternLimit).ToArray();
             foreach (var (body, url, _) in soonest)
             {
                 try
@@ -198,7 +198,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
                 }
             }
         }
-        if (adapter is IFacilityCalendar facilities && source.Facilities is { Approved: true } guide &&
+        if (adapter is IFacilityAdapter facilities && source.Facilities is { Approved: true } guide &&
             items.Any(facilities.Applies))
         {
             // Optional shared evidence. A missing service notice never means

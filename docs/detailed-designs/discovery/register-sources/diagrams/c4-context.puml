@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Register sources
+Person(person, "Source maintainer")
+System(og, "Oggio", "A source is a public place to read events, with an approved format, a region, a time zone and recorded terms.")
+Rel(person, og, "Review source approvals")
+@enduml

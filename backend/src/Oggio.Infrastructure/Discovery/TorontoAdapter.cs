@@ -6,7 +6,7 @@ using Oggio.Domain;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class TorontoAdapter : IPagedCalendar
+public sealed partial class TorontoAdapter : IPagedAdapter
 {
     public string Format => "toronto-drop-in";
 

@@ -11,7 +11,7 @@ namespace Oggio.Tests;
 
 public sealed class InlineProgrammeTests
 {
-    private static readonly Source Calendar = new("GTA", "local-schema",
+    private static readonly Source Site = new("GTA", "local-schema",
         new("https://listings.example/events/"), "America/Toronto", true, "https://listings.example/terms",
         new() { ["Hall"] = new(43.5, -79.7) { Street = "17 Example Drive" } });
 
@@ -34,7 +34,7 @@ public sealed class InlineProgrammeTests
         </script>
         """;
     private static Listing[] Parse(string content) =>
-        new LocalSchemaAdapter(LocalData.Load()).Parse(Calendar, content + "</html>").ToArray();
+        new LocalSchemaAdapter(LocalData.Load()).Parse(Site, content + "</html>").ToArray();
 
     private const string GameCard = """
         <article class="ev-card"><a href="/events/205/fun/">
@@ -106,25 +106,25 @@ public sealed class InlineProgrammeTests
     }
 
     [Fact]
-    public async Task ANewCardFormatReadsOnlyCalendarPagesAndWaitsForScheduledConfirmation()
+    public async Task ANewCardFormatReadsOnlyListPagesAndWaitsForScheduledConfirmation()
     {
         var clock = new Clock(new(2032, 5, 7, 12, 0, 0, TimeSpan.Zero));
-        var previous = new FeedSnapshot(Calendar.Url.AbsoluteUri, clock.GetUtcNow(), "old", null, [])
+        var previous = new FeedSnapshot(Site.Url.AbsoluteUri, clock.GetUtcNow(), "old", null, [])
             { Mapping = "earlier article layout" };
         var store = new FakeFeed { Latest = previous };
-        var pages = new CalendarIndexTests.Pages();
-        pages.Bodies["/events/"] = """<a href="?page=2#calendar">More</a></html>""";
+        var pages = new LinkIndexTests.Pages();
+        pages.Bodies["/events/"] = """<a href="?page=2#events">More</a></html>""";
         pages.Bodies["/events/?page=2"] = GameCard + GameCard + Game + "</html>";
         var topics = LocalData.Load();
         var handler = new RefreshHandler(store, pages, [new LocalSchemaAdapter(topics)], topics, clock);
-        Task<CalendarEstimate> Estimate() =>
-            CalendarEstimate.Read([Calendar], store, topics, clock.GetUtcNow(), default);
+        Task<RefreshEstimate> Estimate() =>
+            RefreshEstimate.Read([Site], store, topics, clock.GetUtcNow(), default);
 
         Assert.Equal("changed", Assert.Single((await Estimate()).Sources).Reason);
-        await handler.Handle(new(Calendar), default);
+        await handler.Handle(new(Site), default);
         Assert.Equal(["/events/", "/events/?page=2"], pages.Visits.Select(u => u.PathAndQuery));
         var item = Assert.Single(store.Latest!.Listings);
-        var family = new FamilyQuery("example", new(43.5, -79.7, Calendar.Zone), 1, [9, 15], false, 30,
+        var family = new FamilyQuery("example", new(43.5, -79.7, Site.Zone), 1, [9, 15], false, 30,
             [DayOfWeek.Saturday], new(12, 0), new(16, 0), AdmissionPreference.Any, ["Hockey", "Live sports"]);
         var plans = FamilySearch.Find([family, family with { Id = "free", Admission = AdmissionPreference.Free }],
             store.Latest.Listings, new StraightLine(topics), clock.GetUtcNow(), topics);
@@ -132,11 +132,11 @@ public sealed class InlineProgrammeTests
         Assert.Empty(plans[1].Options);
         Assert.Null(item.VerifiedAt);
         Assert.Equal(0, (await Estimate()).RequestLimit);
-        Assert.Equal("Not due", await handler.Handle(new(Calendar), default));
+        Assert.Equal("Not due", await handler.Handle(new(Site), default));
         Assert.Equal(2, pages.Visits.Count);
 
         clock.Advance(TimeSpan.FromHours(2));
-        await handler.Handle(new(Calendar), default);
+        await handler.Handle(new(Site), default);
         Assert.Equal(clock.GetUtcNow(), Assert.Single(store.Latest!.Listings).VerifiedAt);
         Assert.Equal(4, pages.Visits.Count);
     }
@@ -234,7 +234,7 @@ public sealed class InlineProgrammeTests
     }
 
     [Fact]
-    public void ANewMonthAndYearCanBeReadWithoutAListingIdOrFixedCalendarDate()
+    public void ANewMonthAndYearCanBeReadWithoutAListingIdOrFixedDate()
     {
         var page = (Showing + Metadata).Replace("Saturday, May 8th", "Wednesday, July 13th")
             .Replace("2032-05-08", "2033-07-13").Replace("/205/fun/", "/8286/archive-lab/")

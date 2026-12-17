@@ -22,13 +22,13 @@ public class LocalProgramTests(ITestOutputHelper output)
     private static readonly Dictionary<string, string> Examples = new()
     {
         ["www.torontoballet.ca"] = PerformanceTests.Example
-            .Replace("calendar.example/whats-on/", "www.torontoballet.ca/")
+            .Replace("events.example/whats-on/", "www.torontoballet.ca/")
             .Replace("Hall,", "Bluma Appel Theatre,"),
         ["theriverwoodconservancy.org"] = EventMenuTests.Announcement
-            .Replace("calendar.example/stroll/", "theriverwoodconservancy.org/sessionfest/")
+            .Replace("events.example/stroll/", "theriverwoodconservancy.org/sessionfest/")
             .Replace("Hall.", "Chappell House."),
-        ["christmasfair.ca"] = CalendarTemplateTests.Example
-            .Replace("calendar.example/whats-on/", "christmasfair.ca/")
+        ["christmasfair.ca"] = GoogleTemplateTests.Example
+            .Replace("events.example/whats-on/", "christmasfair.ca/")
             .Replace("20 Square, Town", "80 Birmingham Street, Etobicoke, ON M8V 3W6")
             .Replace("20+Square%2C+Town", "80+Birmingham+Street%2C+Etobicoke%2C+ON+M8V+3W6")
             .Replace("Hall", "Historic Bell Building Courtyard"),
@@ -294,7 +294,7 @@ public class LocalProgramTests(ITestOutputHelper output)
 
     [Fact]
     public Task FamilyWeekendIngest() =>
-        CalendarReplay.Run(Programs, Examples, "OGGIO_PROGRAM", (items, travel, catalog, now, run, runs) =>
+        RefreshReplay.Run(Programs, Examples, "OGGIO_PROGRAM", (items, travel, catalog, now, run, runs) =>
         {
             var family = new Household(new()
             {

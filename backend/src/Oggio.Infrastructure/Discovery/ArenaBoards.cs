@@ -11,15 +11,15 @@ public sealed partial class LocalVenueAdapter : ITeamSchedule
 
     private static IEnumerable<Board> Schedules(Source source, IDocument page, Listing[] games, string[] topics)
     {
-        if (CalendarIndex.Restricted(page) || games.Length == 0) yield break;
-        foreach (var (url, slug, anchor) in CalendarIndex.Links(page, source.Url, source.Url, "/events/category/"))
+        if (LinkIndex.Restricted(page) || games.Length == 0) yield break;
+        foreach (var (url, slug, anchor) in LinkIndex.Links(page, source.Url, source.Url, "/events/category/"))
         {
             var label = Text(anchor);
             if (url.Query.Length == 0 && topics.Contains(label) &&
                 slug.Equals(label.Replace(' ', '-'), StringComparison.OrdinalIgnoreCase))
                 yield return new(url, label, false);
         }
-        foreach (var (url, _, anchor) in CalendarIndex.Links(page, source.Url, source.Url, "/teams/detail/"))
+        foreach (var (url, _, anchor) in LinkIndex.Links(page, source.Url, source.Url, "/teams/detail/"))
         {
             var name = Text(anchor);
             if (url.Query.Length == 0 && name.Length is > 2 and <= 100 &&
@@ -45,7 +45,7 @@ public sealed partial class LocalVenueAdapter : ITeamSchedule
         Func<Uri, Task<string?>> supplement)
     {
         if (!html.Contains("</html>", StringComparison.OrdinalIgnoreCase) || source.AccompaniedTeamGames == null)
-            throw new InvalidDataException("Missing or incomplete game calendar.");
+            throw new InvalidDataException("Missing or incomplete game schedule.");
         var parser = new HtmlParser();
         using var page = parser.ParseDocument(html);
         if (SchemaAdapter.NoIndex(page)) return [];
@@ -59,7 +59,7 @@ public sealed partial class LocalVenueAdapter : ITeamSchedule
             var text = await supplement(board.Url);
             if (text?.Contains("</html>", StringComparison.OrdinalIgnoreCase) != true) continue;
             using var schedule = parser.ParseDocument(text);
-            if (CalendarIndex.Restricted(schedule) || schedule.QuerySelector(".eventItem.team") == null ||
+            if (LinkIndex.Restricted(schedule) || schedule.QuerySelector(".eventItem.team") == null ||
                 Topic(schedule, board, topics) is not { } topic) continue;
             var results = Arena(source, schedule).ToLookup(game => (game.Url, game.Title));
             foreach (var group in results)

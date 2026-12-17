@@ -25,7 +25,7 @@ const root = dirname(dirname(launcher));
 const web = join(root, 'frontend');
 const api = join(root, 'backend/src/Oggio.Api');
 const discovery = join(root, 'backend/src/Oggio.Discovery');
-const calendarJob = join(discovery, 'bin/Debug/net10.0/Oggio.Discovery.dll');
+const discoveryJob = join(discovery, 'bin/Debug/net10.0/Oggio.Discovery.dll');
 const runtime = join(root, '.oggio');
 const profile = join(runtime, 'chrome');
 const proxy = join(runtime, 'proxy.json');
@@ -76,8 +76,8 @@ function instances() {
       (command.startsWith(api + '/bin/') && /\/Oggio\.Api(?: |$)/.test(command)) ||
       /^(?:\S*\/)?dotnet (?:.*\/)?Oggio\.Api\.dll(?: |$)/.test(command);
     // Leave independently launched one-off refreshes alone.
-    const calendars = command.endsWith(' ' + calendarJob + ' --watch');
-    if (!angular && !backend && !calendars) continue;
+    const refresh = command.endsWith(' ' + discoveryJob + ' --watch');
+    if (!angular && !backend && !refresh) continue;
     let cwd;
     try {
       cwd =
@@ -91,7 +91,7 @@ function instances() {
       if (error.code === 'ENOENT' && process.platform !== 'linux') throw error;
       continue;
     }
-    if (cwd === (angular ? web : calendars ? discovery : api)) found.push(Number(id));
+    if (cwd === (angular ? web : refresh ? discovery : api)) found.push(Number(id));
   }
   return { services: found, browsers };
 }
@@ -220,12 +220,12 @@ async function start() {
   const backend = launch(
     'api',
     dotnet,
-    [join(api, 'bin/Debug/net10.0/Oggio.Api.dll'), '--urls', target, '--LocalCalendarRefresh', 'true'],
+    [join(api, 'bin/Debug/net10.0/Oggio.Api.dll'), '--urls', target, '--LocalRefresh', 'true'],
     api,
   );
   await ready(backend, 'api', () => responds(target + '/health', 'Healthy'));
   // Migrations have completed. Never hold up the app while waiting for distant publishers.
-  const calendars = launch('calendars', dotnet, [calendarJob, '--watch'], discovery);
+  const refresh = launch('sources', dotnet, [discoveryJob, '--watch'], discovery);
   const port = await freePort(4200);
   const url = 'http://localhost:' + port;
   writeFileSync(proxy, JSON.stringify({ '/api/**': { target } }));
@@ -244,10 +244,10 @@ async function start() {
     web,
   );
   await ready(frontend, 'frontend', () => responds(url, '<og-root'));
-  if (calendars.failure || calendars.exitCode !== null || calendars.signalCode) {
-    console.warn('Calendar refresh stopped. See .oggio/calendars.log for details.');
+  if (refresh.failure || refresh.exitCode !== null || refresh.signalCode) {
+    console.warn('Source refresh stopped. See .oggio/sources.log for details.');
   } else {
-    console.log('Refreshing due public calendars in the background. See .oggio/calendars.log.');
+    console.log('Refreshing due sources in the background. See .oggio/sources.log.');
   }
   const browser = launch(
     'browser',

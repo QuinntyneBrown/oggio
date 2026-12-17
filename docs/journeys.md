@@ -149,7 +149,7 @@ The following 29 journeys match the [video series](videos/README.md) in episode 
 
 ### What supports the family journeys
 
-- [Calendar discovery](sources.md#refresh-rules) uses approved feeds, checks freshness, merges duplicates and tags interests. Only tests can inject fictional listings (`L2-052`, `L2-054–L2-060`).
+- [Discovery](sources.md#refresh-rules) uses approved feeds, checks freshness, merges duplicates and tags interests. Only tests can inject fictional listings (`L2-052`, `L2-054–L2-060`).
 - [Listing details](sources.md) identify the source and show an unknown end time as “end unlisted”. Oggio reserves the rest of that day when planning (`L2-061–L2-063`).
 - [Household access](../backend/tests/Oggio.Tests/HouseholdTests.cs) uses a browser cookie. A conflicting save from a second tab preserves the first change (`L2-067–L2-069`).
 
@@ -445,7 +445,7 @@ Operators use [`og`](detailed-designs/cli/README.md) to copy events from local S
 | [Export a snapshot](detailed-designs/cli/export-events/README.md) | Run `og events export --local --output events.json` or select production. Save every stored listing by source, including expired, overlapping and unverified events. Exports omit private and operational data and leave existing files intact. | `L2-255` | 100% | 0 |
 | [Write or edit a file](detailed-designs/cli/validate-event-files/README.md) | Start from the version 1 JSON example or edit an export. Preserve source identities, timestamps with offsets and verification history. Listings without verification evidence default to unverified. | `L2-256` | 100% | 0 |
 | [Check the file offline](detailed-designs/cli/validate-event-files/README.md) | Run `og events validate --input events.json` and fix errors at the reported JSON paths. Import repeats the same checks across the entire file before writing. | `L2-258` | 100% | 0 |
-| [Check access and source approval](detailed-designs/cli/preview-an-import/README.md) | Use Microsoft Entra read access for production exports and previews. Review excluded sources against the destination’s approved calendars and former URLs. A local calendar needs explicit production publication approval. | `L2-261` | 100% | 0 |
+| [Check access and source approval](detailed-designs/cli/preview-an-import/README.md) | Use Microsoft Entra read access for production exports and previews. Review excluded sources against the destination’s approved sources and former URLs. A local source needs explicit production publication approval. | `L2-261` | 100% | 0 |
 | [Preview changes](detailed-designs/cli/preview-an-import/README.md) | Run `og events import --production --input events.json --dry-run` or select local. Review additions, updates, unchanged copies, older copies, conflicts and rejections by source without writing or confirming. | `L2-259–L2-260` | 100% | 0 |
 | [Resolve conflicting listings](detailed-designs/cli/preview-an-import/README.md) | Compare occurrences by normalized title, start instant and venue within each source. The newest check wins. If equally recent copies disagree, reconcile the file and preview again. Any unresolved conflict blocks the whole import. | `L2-259`, `L2-262` | 100% | 0 |
 | [Apply the transfer](detailed-designs/cli/import-events/README.md) | Check the target and database name. Run `og events import --local --input events.json` or use `--production --confirm` with separate write access. Import merges eligible listings and leaves events omitted from the file in place. | `L2-257`, `L2-261` | 100% | 0 |

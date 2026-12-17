@@ -15,8 +15,8 @@ public sealed class OgImportTests : IDisposable
     public void Dispose() => site.Dispose();
     private static DateTimeOffset Now => TransferSite.Now;
     private static readonly DateTimeOffset Ten = Now.AddHours(-2), Eleven = Now.AddHours(-1);
-    private const string One = "https://one.example.org/calendar";
-    private const string Two = "https://two.example.org/calendar";
+    private const string One = "https://one.example.org/events";
+    private const string Two = "https://two.example.org/events";
 
     private static Listing Walk(decimal price = 0, string title = "Winter walks") => TransferSite.Listing(title, price: price);
     private static JsonObject Feed(DateTimeOffset checkedAt, string source, params Listing[] listings) =>

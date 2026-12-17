@@ -15,19 +15,19 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks, Sour
     public int SkippedEmpty { get; private set; }
     public Dictionary<string, PageValidator> Next { get; } = [];
 
-    private static string Identity(CalendarLink link) => Convert.ToHexString(SHA256.HashData(
+    private static string Identity(EventLink link) => Convert.ToHexString(SHA256.HashData(
         JsonSerializer.SerializeToUtf8Bytes(new { link.Url.AbsoluteUri, Card = link.Evidence() })));
 
-    private bool UndatedMenu(CalendarLink link) =>
-        (source.EventMenu != null || source.DetailSuffixes is { Length: > 0 }) && link.GetType() == typeof(CalendarLink) &&
+    private bool UndatedMenu(EventLink link) =>
+        (source.EventMenu != null || source.DetailSuffixes is { Length: > 0 }) && link.GetType() == typeof(EventLink) &&
         link is { Day: null, Slot: null, DateHint: null, Series: false } && link.Url.Query.Length == 0;
 
-    private bool Distant(CalendarLink link, DateTimeOffset now) =>
+    private bool Distant(EventLink link, DateTimeOffset now) =>
         link.CanPauseEmpty(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(now.AddHours(48), source.Zone));
 
     // Require two successful observations. With a dated card, a nonempty
     // page that disagrees with the index is a conflict, never an empty read.
-    public bool RecordEmpty(CalendarLink link, Listing[] listings)
+    public bool RecordEmpty(EventLink link, Listing[] listings)
     {
         var key = checks.Key(link.Url);
         var at = checks.Attempts[key];
@@ -48,18 +48,18 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks, Sour
     // A long index can start with the same sold-out or unrelated programmes
     // every day. Give those cards a turn in the rotation without spending
     // the priority slots on them again at each two-hour refresh.
-    public CalendarLink[] Select(CalendarLink[] links, DateTimeOffset now, int limit = RequestLimit)
+    public EventLink[] Select(EventLink[] links, DateTimeOffset now, int limit = RequestLimit)
     {
         if (prior?.Details is not { } details || prior.CheckedAt > now)
             return [.. links.Take(limit)];
         var current = prior.Listings.Where(item => item.End > now)
             .ToLookup(item => checks.Key(new Uri(item.Url)));
-        string Key(CalendarLink link) => checks.Key(link.Url);
+        string Key(EventLink link) => checks.Key(link.Url);
         // Do not let a large index or an unrelated near event trigger
         // repeated downloads of every far-future performance. The current
         // index must still include exactly the same evidence. Retention
         // below keeps the original clocks and never verifies an event.
-        bool NeedsVisit(CalendarLink link)
+        bool NeedsVisit(EventLink link)
         {
             var key = Key(link);
             if (!details.Attempts.TryGetValue(key, out var at) || at > now || now - at >= ReuseWindow ||
@@ -78,7 +78,7 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks, Sour
         var candidates = links.Where(NeedsVisit).ToArray();
         Reused = links.Length - candidates.Length - SkippedEmpty;
         if (candidates.Length <= limit) return candidates;
-        bool RecentMiss(CalendarLink link)
+        bool RecentMiss(EventLink link)
         {
             var key = Key(link);
             return !current.Contains(key) && details.Attempts.TryGetValue(key, out var at) && at <= now &&
@@ -91,12 +91,12 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks, Sour
         return [.. priority, .. rotate.Take(limit - priority.Length)];
     }
 
-    public void Record(CalendarLink link, string? tag, DateTimeOffset? modified, string? audienceDigest = null)
+    public void Record(EventLink link, string? tag, DateTimeOffset? modified, string? audienceDigest = null)
     {
         Next[checks.Key(link.Url)] = new(Identity(link), tag, modified) { AudienceDigest = audienceDigest };
     }
 
-    public void NotModified(CalendarLink link)
+    public void NotModified(EventLink link)
     {
         var key = checks.Key(link.Url);
         Next[key] = prior!.Details!.Validators![key];
@@ -105,7 +105,7 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks, Sour
     // One missing sidebar can borrow a recent, previously verified audience
     // for planning. This is never an HTTP revalidation or a fresh age check.
     // Drop the digest and validators, so another omission cannot extend it.
-    public Listing[] EarlierAudience(CalendarLink link, string? digest)
+    public Listing[] EarlierAudience(EventLink link, string? digest)
     {
         var key = checks.Key(link.Url);
         var now = checks.Attempts[key];
@@ -129,17 +129,17 @@ internal sealed class DetailCache(FeedSnapshot? prior, DetailChecks checks, Sour
 
     // A deferred page may be carried forward at its original timestamp.
     // Never keep its old performances after the published card changes.
-    public bool Retain(CalendarLink link)
+    public bool Retain(EventLink link)
     {
         var path = checks.Key(link.Url);
         if (prior?.Details?.Validators?.GetValueOrDefault(path) is not { } page)
-            return link.GetType() == typeof(CalendarLink);
+            return link.GetType() == typeof(EventLink);
         if (page.Identity != Identity(link)) return false;
         Next[path] = page;
         return true;
     }
 
-    public FeedSnapshot? Conditional(CalendarLink link, DateTimeOffset now)
+    public FeedSnapshot? Conditional(EventLink link, DateTimeOffset now)
     {
         var url = link.Url;
         if (prior?.Details is not { } details || prior.CheckedAt > now ||

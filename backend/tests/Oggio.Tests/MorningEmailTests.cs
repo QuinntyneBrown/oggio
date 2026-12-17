@@ -91,7 +91,7 @@ public class MorningEmailTests
             await using var scope = Site.Services.CreateAsyncScope();
             var registry = scope.ServiceProvider.GetRequiredService<Registry>();
             var source = registry.Sources.First(s => s.Approved && s.Format == "toronto-drop-in");
-            using var index = new PublicCalendarIndex(Site.Clock, registry);
+            using var index = new PublicEventIndex(Site.Clock, registry);
             var checkedAt = At(checkedOn, 5, checks++);
             var events = days.Select(day => new Listing(title, At(day, 19, 0), At(day, 20, 0), "Regent Park Aquatic Centre",
                 43.66, -79.36, $"https://www.toronto.ca/community-people/{Uri.EscapeDataString(title)}-{day}", 0, 0, 12,
@@ -100,7 +100,7 @@ public class MorningEmailTests
                 .Put(new(source.Url.AbsoluteUri, checkedAt, null, null, events), default);
         }
 
-        /// <summary>Public activities on the next two days, as the calendar check of one morning found them.</summary>
+        /// <summary>Public activities on the next two days, as the source check of one morning found them.</summary>
         public Task Listings(params string[] titles) => Checked(18, titles);
 
         public async Task Checked(int morningOf, params string[] titles)
@@ -108,7 +108,7 @@ public class MorningEmailTests
             await using var scope = Site.Services.CreateAsyncScope();
             var registry = scope.ServiceProvider.GetRequiredService<Registry>();
             var source = registry.Sources.First(s => s.Approved && s.Format == "toronto-drop-in");
-            using var index = new PublicCalendarIndex(Site.Clock, registry);
+            using var index = new PublicEventIndex(Site.Clock, registry);
             // Each check is later than the last, as the real job's are.
             var checkedAt = At(morningOf, 5, checks++);
             var events = titles.SelectMany((title, i) => new[] { 18, 19 }.Select(day => new Listing(title,
@@ -119,14 +119,14 @@ public class MorningEmailTests
                 .Put(new(source.Url.AbsoluteUri, checkedAt, null, null, events), default);
         }
 
-        /// <summary>One hour-long public activity, as a calendar check at the given moment found it.</summary>
+        /// <summary>One hour-long public activity, as a source check at the given moment found it.</summary>
         public async Task Listed(string title, DateTimeOffset start, DateTimeOffset checkedAt, double latitude = 43.66,
             double longitude = -79.36)
         {
             await using var scope = Site.Services.CreateAsyncScope();
             var registry = scope.ServiceProvider.GetRequiredService<Registry>();
             var source = registry.Sources.First(s => s.Approved && s.Format == "toronto-drop-in");
-            using var index = new PublicCalendarIndex(Site.Clock, registry);
+            using var index = new PublicEventIndex(Site.Clock, registry);
             var listing = new Listing(title, start, start.AddHours(1), "Regent Park Aquatic Centre", latitude, longitude,
                 $"https://www.toronto.ca/community-people/{Uri.EscapeDataString(title)}-{start:yyyyMMdd}", 0, 0, 12, ["Swimming"],
                 checkedAt, Audience: "All ages", Category: "Sports", Provider: "Toronto recreation");

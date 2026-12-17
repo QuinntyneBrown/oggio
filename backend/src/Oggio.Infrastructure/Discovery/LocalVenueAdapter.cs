@@ -6,8 +6,8 @@ using Oggio.Domain;
 
 namespace Oggio.Infrastructure.Discovery;
 
-// Personal local calendars only. An adult listing never establishes eligibility for a child.
-public sealed partial class LocalVenueAdapter(Catalog? catalog = null) : ISeriesCalendar, IProgrammeGuide, ICombinedCalendar
+// Personal local sources only. An adult listing never establishes eligibility for a child.
+public sealed partial class LocalVenueAdapter(Catalog? catalog = null) : ISeriesAdapter, IProgrammeGuide, ICombinedAdapter
 {
     private readonly InterestMatcher? activities = catalog == null ? null :
         new(catalog.ActivityKeywords.Keys, catalog.ActivityKeywords, includeName: false);
@@ -18,7 +18,7 @@ public sealed partial class LocalVenueAdapter(Catalog? catalog = null) : ISeries
     public IEnumerable<Listing> Parse(Source source, string content)
     {
         if (!content.Contains("</html>", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("Truncated venue calendar.");
+            throw new InvalidDataException("Truncated venue page.");
         using var page = new HtmlParser().ParseDocument(content);
         if (SchemaAdapter.NoIndex(page)) return [];
         if (source.SinglePage) return EventTypeGames(source, page, catalog?.SearchKeywords.Keys.AsEnumerable() ?? []);
@@ -27,7 +27,7 @@ public sealed partial class LocalVenueAdapter(Catalog? catalog = null) : ISeries
             "www.destinationtoronto.com" => Direct(source, Entries(source, page)),
             "tonightlife.co" => Headliners(source, page),
             "tourismhamilton.com" => Hamilton(source, page),
-            _ => throw new InvalidDataException("Unknown venue calendar.")
+            _ => throw new InvalidDataException("Unknown venue format.")
         };
         return events.ToArray();
     }
@@ -94,7 +94,7 @@ public sealed partial class LocalVenueAdapter(Catalog? catalog = null) : ISeries
     private static IEnumerable<Listing> Headliners(Source source, IDocument page)
     {
         var sections = page.QuerySelectorAll("section[aria-labelledby^='d-']");
-        if (sections.Length == 0) throw new InvalidDataException("Missing nightlife calendar.");
+        if (sections.Length == 0) throw new InvalidDataException("Missing nightlife listings.");
         foreach (var section in sections)
         {
             var date = section.GetAttribute("aria-labelledby")![2..];

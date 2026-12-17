@@ -8,7 +8,7 @@ using static Oggio.Infrastructure.Discovery.Attendance;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class ClassCalendar
+public sealed partial class ClassAdapter
 {
     private static bool Hours(string text, Appointment when, string zone)
     {
@@ -57,13 +57,13 @@ public sealed partial class ClassCalendar
     [GeneratedRegex(@"(?<=\d)(?:st|nd|rd|th)(?=, )", RegexOptions.CultureInvariant)]
     private static partial Regex Ordinal();
 
-    public IEnumerable<Listing> Sessions(Source detail, CalendarLink link, string content)
+    public IEnumerable<Listing> Sessions(Source detail, EventLink link, string content)
     {
         if (link is not ClassLink { Slot: { } slot } card || card.Url != detail.Url ||
             !detail.Venues.TryGetValue(card.VenueKey, out var venue) || venue.Street == null) return [];
         if (detail.Series?.FeaturedClasses == true) return FeaturedSession(detail, card, content);
         if (card.Topics != null) return [];
-        using var page = CalendarIndex.Canonical(content, detail.Url, allowEmptyBase: true);
+        using var page = LinkIndex.Canonical(content, detail.Url, allowEmptyBase: true);
         if (page.QuerySelectorAll("article.eventitem") is not [var item] || !Visible(item) ||
             item.QuerySelectorAll("h1.eventitem-title") is not [var title] || WordsIn(title) != slot.Title ||
             ReadTime(item, detail.Zone) != card.When || !Structured(page, card, venue.Street, detail.Zone) ||

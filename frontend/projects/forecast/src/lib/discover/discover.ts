@@ -40,7 +40,7 @@ export class Discover {
     effect((onCleanup) => {
       const data = this.window();
       this.received = Date.now();
-      if (!data?.awaitingCalendars) return;
+      if (!data?.awaitingSources) return;
       const startup = setTimeout(check, 20_050);
       onCleanup(() => clearTimeout(startup));
     });
@@ -54,7 +54,7 @@ export class Discover {
   private checkAge() {
     const data = this.window();
     if (document.hidden || !data || this.listings().isLoading()) return;
-    const interval = data.awaitingCalendars ? 20_000 : 2 * 60 * 60_000;
+    const interval = data.awaitingSources ? 20_000 : 2 * 60 * 60_000;
     if (Date.now() - this.received >= interval) this.refresh.request();
   }
 }

@@ -111,7 +111,7 @@ public class MigrationTests
             await db.SaveChangesAsync();
             Assert.Equal(run + 1, await db.Feeds.CountAsync());
         }
-        // A large calendar must not take seconds to read, even on a fast machine.
+        // A large feed must not take seconds to read, even on a fast machine.
         await using (var scope = services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();

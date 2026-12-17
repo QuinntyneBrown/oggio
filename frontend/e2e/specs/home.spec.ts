@@ -115,7 +115,7 @@ test('uses the published home event without sending household cookies', async ({
   ]);
 });
 
-test('keeps the original pick after the concert without an automatic calendar lookup', async ({
+test('keeps the original pick after the concert without looking for another event', async ({
   welcome,
   setup,
   page,

@@ -8,7 +8,7 @@ using static Oggio.Infrastructure.Discovery.Attendance;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class ClassCalendar
+public sealed partial class ClassAdapter
 {
     // The Events Calendar may publish one ticket page without the venue
     // and age band. Never infer those from a generic site-wide audience.
@@ -71,7 +71,7 @@ public sealed partial class ClassCalendar
 
     private IEnumerable<Listing> FeaturedSession(Source detail, ClassLink card, string content)
     {
-        using var page = CalendarIndex.Canonical(content, detail.Url);
+        using var page = LinkIndex.Canonical(content, detail.Url);
         if (card.Topics == null || page.QuerySelectorAll(".tribe-events-single") is not [var item] || !Visible(item)) return [];
         var evidence = WordsIn(item);
         if (AgeLimited(evidence) || !InPerson(evidence, card.VenueKey) ||

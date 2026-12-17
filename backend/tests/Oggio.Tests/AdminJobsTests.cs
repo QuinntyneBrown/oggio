@@ -18,7 +18,7 @@ namespace Oggio.Tests;
 public class AdminJobsTests
 {
     private const string Root = "/api/admin/jobs";
-    private static Source Calendar(string host) => new("Toronto", "ical", new($"https://{host}.example/calendar"),
+    private static Source Listed(string host) => new("Toronto", "ical", new($"https://{host}.example/events"),
         "America/Toronto", true, "Public", new() { ["Pool"] = new(43, -79) });
     private sealed class Launcher : IJobLauncher
     {
@@ -45,7 +45,7 @@ public class AdminJobsTests
     [Fact]
     public async Task ScheduledAndManualUseTheSameChecksAndKeepHistory()
     {
-        var sources = new[] { "one", "two", "early", "broken", "empty" }.Select(Calendar).ToArray();
+        var sources = new[] { "one", "two", "early", "broken", "empty" }.Select(Listed).ToArray();
         var launcher = new Launcher();
         var publisher = new Publisher();
         await using var site = new AdminApiTests.Site(extend: b => b.ConfigureServices(s =>
@@ -87,7 +87,7 @@ public class AdminJobsTests
             new { requestId = Guid.NewGuid(), sources = Array.Empty<string>() })).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await browser.PostAsJsonAsync(start,
             new { requestId = Guid.NewGuid(), all = true, reviewed = new[] { "obsolete" } })).StatusCode);
-        var selection = new[] { CalendarEstimate.Id(sources[3]) };
+        var selection = new[] { RefreshEstimate.Id(sources[3]) };
         for (var i = 0; i < 2; i++)
             Assert.Equal(HttpStatusCode.Accepted, (await browser.PostAsJsonAsync(start,
                 new { requestId = Guid.NewGuid(), sources = selection })).StatusCode);
@@ -121,7 +121,7 @@ public class AdminJobsTests
         }));
         using var owner = site.Browser();
         await site.SignIn(owner, "owner@example.org");
-        var mapping = new CalendarMapping("https://new.example/feed.ics", "New pool", "Toronto", "America/Toronto",
+        var mapping = new SourceMapping("https://new.example/feed.ics", "New pool", "Toronto", "America/Toronto",
             "ical", "Pool", 43, -79, "Pool", "https://new.example/terms", "Hosted listings");
         var draft = new { mapping, action = "draft" };
         var save = Root + "/sources";
@@ -135,7 +135,7 @@ public class AdminJobsTests
         Assert.Equal(0, publisher.Calls);
         var edit = new { revision.Id, revision.Version, mapping, action = "approve", permission = true };
         var preview = await owner.PostAsJsonAsync(Root + "/preview", edit);
-        Assert.Single((await preview.Content.ReadFromJsonAsync<CalendarPreview>())!.Samples);
+        Assert.Single((await preview.Content.ReadFromJsonAsync<SourcePreview>())!.Samples);
         using var scope = site.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
         Assert.Empty(await ManagedSources.Active(db, default));
@@ -170,7 +170,7 @@ public class AdminJobsTests
     public async Task NinetyDaysOfHistoryAreQueryableWithoutPublisherTraffic()
     {
         var publisher = new Publisher();
-        var sources = Enumerable.Range(0, 60).Select(n => Calendar($"city{n}")).ToArray();
+        var sources = Enumerable.Range(0, 60).Select(n => Listed($"city{n}")).ToArray();
         await using var site = new AdminApiTests.Site(extend: b => b.ConfigureServices(s =>
         {
             s.AddSingleton(new Registry(sources));
@@ -180,14 +180,14 @@ public class AdminJobsTests
         await site.SignIn(owner, "owner@example.org");
         using var scope = site.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
-        var ids = sources.Select(CalendarEstimate.Id).ToArray();
+        var ids = sources.Select(RefreshEstimate.Id).ToArray();
         for (var i = 0; i < 360; i++)
         {
             var at = site.Clock.GetUtcNow().AddHours(-6 * i);
             var run = new JobRun(Guid.NewGuid().ToString("N"), "Discovery", "Scheduled", "All", ids, null, at)
             {
                 StartedAt = at, EndedAt = at.AddMinutes(1), Status = "Completed",
-                Results = sources.Select(s => new SourceResult(CalendarEstimate.Id(s), s.Url.Host, at, at.AddSeconds(1),
+                Results = sources.Select(s => new SourceResult(RefreshEstimate.Id(s), s.Url.Host, at, at.AddSeconds(1),
                     "Completed", null, 10, 1, 2, 7, 0, 0, 0, 2, 15000, at.AddHours(2))).ToArray()
             };
             db.Add(new AdminDocument { Id = "run-" + run.Id, Data = JsonSerializer.Serialize(run) });

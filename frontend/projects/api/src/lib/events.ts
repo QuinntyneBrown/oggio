@@ -1,4 +1,4 @@
-import type { CalendarEvent } from './discovery';
+import type { PublicEvent } from './discovery';
 import { instant, validFacts, validTimes, validZone } from './facts';
 import type { PublicScore } from './score';
 
@@ -10,7 +10,7 @@ export interface Area {
 }
 
 /** One stored event. It says when it was last checked, never that it suits a household. */
-export interface AreaEvent extends CalendarEvent {
+export interface AreaEvent extends PublicEvent {
   /** The first characters of the event's ID. Sent only with a score. */
   id?: string;
   score?: PublicScore;

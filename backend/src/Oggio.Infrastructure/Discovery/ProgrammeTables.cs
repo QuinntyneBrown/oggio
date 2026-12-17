@@ -10,7 +10,7 @@ namespace Oggio.Infrastructure.Discovery;
 // Some venues put one table under each date and a separate timetable
 // (for instance, a shuttle) below the programme. Never extend an activity
 // to the other days advertised by the same event.
-public sealed partial class AccordionCalendar
+public sealed partial class AccordionAdapter
 {
     private const string Panel = ".collapse_wrap";
     private const string HiddenRow = Hidden + ",[style]";

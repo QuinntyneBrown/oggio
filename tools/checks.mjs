@@ -97,7 +97,7 @@ export const inputs = {
     'tools/markup.test.mjs',
     'tools/latency.test.mjs',
     'tools/csp.test.mjs',
-    'backend/src/Oggio.Discovery/calendar-https.mjs',
+    'backend/src/Oggio.Discovery/source-https.mjs',
   ],
   lint: ['frontend/', '.editorconfig'],
   unit: family,

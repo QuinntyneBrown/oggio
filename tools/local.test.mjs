@@ -105,7 +105,7 @@ test('start, restart and stop one checkout with spaces and occupied ports', asyn
       previous = current.flat();
     }
   } catch (error) {
-    for (const name of ['start', 'api', 'calendars', 'frontend', 'browser']) {
+    for (const name of ['start', 'api', 'sources', 'frontend', 'browser']) {
       const file = join(dir, '.oggio', name + '.log');
       if (existsSync(file)) t.diagnostic(readFileSync(file, 'utf8').slice(-3000));
     }

@@ -23,7 +23,7 @@ await using var sources = File.OpenRead(sourcesFile);
 var all = Registry.Read(sources);
 var registry = new Registry(all.Sources.Where(s => !s.Format.StartsWith("local-", StringComparison.Ordinal)).ToArray());
 var source = registry.Sources.First(s => s.Approved && s.Format == "toronto-drop-in");
-using var index = new PublicCalendarIndex(TimeProvider.System, registry);
+using var index = new PublicEventIndex(TimeProvider.System, registry);
 var store = new FeedStore(db, index);
 var listing = new Listing("Family swim at the community pool", start, start.AddHours(1), "Regent Park Aquatic Centre",
     43.6600, -79.3600, "https://www.toronto.ca/community-people/", 0, 0, 12, ["Swimming"], now,

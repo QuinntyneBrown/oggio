@@ -1,6 +1,6 @@
 // Acceptance Test
 // Traces to: L2-045, L2-047
-// Description: Verify fifty calendars rank deterministically and preserve every eligible session.
+// Description: Verify fifty sources rank deterministically and preserve every eligible session.
 // L2-097. Run once in CI for correctness. Use OGGIO_PERF=1 on a quiet Release
 // test host for the 200-request latency gate, independent of outside publishers.
 using System.Diagnostics;
@@ -26,7 +26,7 @@ public class DiscoveryScaleTests(ITestOutputHelper output)
 {
     [Trait("Category", "Scale")]
     [Fact]
-    public async Task RanksFiftyCalendarsAndPreservesAllEligibleSessions()
+    public async Task RanksFiftySourcesAndPreservesAllEligibleSessions()
     {
         var now = new DateTimeOffset(2026, 7, 10, 11, 0, 0, TimeSpan.Zero);
         const string zone = "America/Toronto";
@@ -36,7 +36,7 @@ public class DiscoveryScaleTests(ITestOutputHelper output)
             ["cars"] = ["One"], ["travel"] = ["25"], ["child1-age"] = ["8"], ["child1-interests"] = ["Books"]
         }, home);
         var sources = Enumerable.Range(0, 50).Select(n => new Source(
-            "Toronto", "ical", new($"https://library-{n}.example.org/calendar"), zone, true,
+            "Toronto", "ical", new($"https://library-{n}.example.org/events"), zone, true,
             "https://example.org/terms", [])).ToArray();
         await using var database = new SqliteConnection("Data Source=:memory:");
         await database.OpenAsync();

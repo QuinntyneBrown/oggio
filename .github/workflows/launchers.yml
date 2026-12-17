@@ -42,7 +42,7 @@ jobs:
       - name: Start, restart and stop Oggio
         shell: bash
         env:
-          # Keep calendar requests local while allowing package downloads.
+          # Keep source requests local while allowing package downloads.
           HTTPS_PROXY: http://127.0.0.1:1
           NO_PROXY: localhost,127.0.0.1,::1,registry.npmjs.org,nuget.org,.nuget.org,.playwright.dev,.microsoft.com
         run: |

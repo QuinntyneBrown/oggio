@@ -9,9 +9,9 @@ namespace Oggio.Tests;
 
 public class PerformanceTests
 {
-    private static readonly Source Calendar = CalendarIndexTests.Calendar with { Format = "local-program", DetailPath = null };
+    private static readonly Source Site = LinkIndexTests.Site with { Format = "local-program", DetailPath = null };
     internal const string Example = """
-        <link rel="canonical" href="https://calendar.example/whats-on/">
+        <link rel="canonical" href="https://events.example/whats-on/">
         <main>
           <section><h1>Paper Moons</h1>
             <p>June 12–13, 2033<br>Hall, Downtown</p>
@@ -33,7 +33,7 @@ public class PerformanceTests
     private static Listing[] Shows(string page)
     {
         var catalog = Infrastructure.LocalData.Load();
-        var results = new LocalProgramAdapter(catalog).Parse(Calendar, page + "</html>");
+        var results = new LocalProgramAdapter(catalog).Parse(Site, page + "</html>");
         return Verification.Check(null, results, DateTimeOffset.UnixEpoch, catalog);
     }
 
@@ -44,7 +44,7 @@ public class PerformanceTests
         Assert.Equal([18, 23], current.Select(x => x.Start.UtcDateTime.Hour));
         Assert.All(current, item =>
         {
-            Assert.Equal(Calendar.Url.AbsoluteUri, item.Url);
+            Assert.Equal(Site.Url.AbsoluteUri, item.Url);
             Assert.True(item.UnknownEnd);
             Assert.Contains("Dancing", item.Interests);
             Assert.Contains("Live music", item.Interests);

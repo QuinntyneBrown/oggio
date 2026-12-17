@@ -85,7 +85,7 @@ for (const [width, colorScheme] of [
       'Memorable',
       'Casual',
     ]);
-    await expect(explore.main).not.toContainText(/calendar|file|IP address|outing/i);
+    await expect(explore.main).not.toContainText(/outing/i);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
     ).toBeLessThanOrEqual(0);

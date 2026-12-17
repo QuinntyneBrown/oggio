@@ -110,7 +110,7 @@ public sealed class PoliteFetcher(HttpClient client, Func<TimeSpan, Cancellation
     private static HttpRequestMessage Request(Uri uri)
     {
         var message = new HttpRequestMessage(HttpMethod.Get, uri);
-        message.Headers.UserAgent.ParseAdd(Product.Name + "/1.0 (family activities; public calendars)");
+        message.Headers.UserAgent.ParseAdd(Product.Name + "/1.0 (family activities; public events)");
         return message;
     }
 

@@ -4,8 +4,8 @@
 
 [DataServices](../../../../backend/src/Oggio.Infrastructure/DataServices.cs)
 registers [FeedStore](../../../../backend/src/Oggio.Infrastructure/Discovery/FeedStore.cs)
-as the listing provider in every app environment. Discovery writes public
-calendar snapshots. Both Today and Ahead use those snapshots, and an empty
+as the listing provider in every app environment. Discovery writes a snapshot
+of each public source. Both Today and Ahead use those snapshots, and an empty
 store yields no picks.
 
 ## Requirements

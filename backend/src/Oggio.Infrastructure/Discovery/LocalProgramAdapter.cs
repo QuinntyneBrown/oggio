@@ -9,7 +9,7 @@ using Oggio.Domain;
 namespace Oggio.Infrastructure.Discovery;
 
 // Reviewed programmes for personal local use. Never infer daily openings from a season.
-public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICardCalendar, IClosureReader
+public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICardAdapter, IClosureReader
 {
     private readonly InterestMatcher? activities = catalog == null ? null :
         new(catalog.ActivityKeywords.Keys, catalog.ActivityKeywords, includeName: false);
@@ -23,19 +23,19 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
 
     public IEnumerable<Listing> Parse(Source source, string content) => Detail(source, content).Listings;
 
-    public CalendarDetail Detail(Source source, string content)
+    public EventDetail Detail(Source source, string content)
     {
         if (!content.Contains("</html>", StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Incomplete programme page.");
         using var page = new HtmlParser().ParseDocument(content);
         if (SchemaAdapter.NoIndex(page)) return new([]);
 
-        if (source.DayCards != null) throw new InvalidDataException("This programme requires a dated calendar card.");
+        if (source.DayCards != null) throw new InvalidDataException("This programme requires a dated event card.");
         if (source.EventMenu != null) return new(Announcement(source, page).ToArray());
         if (source.DetailPath != null && page.QuerySelector("section.event-hero") != null)
             return new(ProgrammePage(source, page).ToArray());
-        if (source.DetailPath == null && page.QuerySelector(CalendarTemplate.Panel) != null)
-            return new(CalendarTemplate.Sessions(source, page).ToArray());
+        if (source.DetailPath == null && page.QuerySelector(GoogleTemplate.Panel) != null)
+            return new(GoogleTemplate.Sessions(source, page).ToArray());
         if (source.DetailPath == null && page.QuerySelectorAll("main section h2")
             .Any(h => SeasonYear().IsMatch(Attendance.WordsIn(h)))) return new(Performances(source, page).ToArray());
 
@@ -149,7 +149,7 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
 
     private IEnumerable<Listing> City(Source source, IDocument page)
     {
-        if (source.Guide is { Approved: true, VenueCalendar: { } policy } &&
+        if (source.Guide is { Approved: true, VenueSource: { } policy } &&
             source.Url.AbsolutePath.StartsWith(policy.DetailPath, StringComparison.Ordinal))
         {
             if (VenueProgramme(source, policy, page) is { } result) yield return result;
@@ -218,7 +218,7 @@ public sealed partial class LocalProgramAdapter(Catalog? catalog = null) : ICard
             if (!Uri.TryCreate(source.Url, url, out var link) || link.GetLeftPart(UriPartial.Path) != source.Url.GetLeftPart(UriPartial.Path))
                 continue;
             if (Session(source, title, venue, day, time[0], time[1], link.AbsoluteUri, free ? 0 : null) is { } item &&
-                (!confirmStart || CalendarIndex.SessionStart(link, source.Zone) == item.Start))
+                (!confirmStart || LinkIndex.SessionStart(link, source.Zone) == item.Start))
                 yield return item;
         }
     }

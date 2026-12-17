@@ -53,7 +53,7 @@ test('trip estimates cross offset changes using elapsed time and reject invalid 
 });
 
 test('shows source credits only as validated, distinct public links and text', () => {
-  const source = { label: 'Municipal calendar', address: 'https://calendar.example/terms', summary: '© Publisher' };
+  const source = { label: 'Municipal events', address: 'https://city.example/terms', summary: '© Publisher' };
   const run = credits => study({ credits, rounds: [{ search: search(first), references: [panel(first)] }] });
   const data = run([{ ...source, localFile: 'hidden' }]);
   assert.deepEqual(data.credits, [source]);
@@ -64,31 +64,31 @@ test('shows source credits only as validated, distinct public links and text', (
   }
 });
 
-test('shows filtered occurrences without embedding the calendar or giving match credit', () => {
-  const inventory = [first, { ...second, title: 'unreviewed calendar item' }];
+test('shows filtered occurrences without embedding the events or giving match credit', () => {
+  const inventory = [first, { ...second, title: 'unreviewed event' }];
   const raw = { ...search(), inventory, listings: 2 };
   const sample = study({ rounds: [{ search: raw, references: [panel(first)] }] });
   const r = sample.rounds[0];
   assert.equal(r.score.exact, 0);
-  assert.equal(r.score.calendar.filtered, 1);
-  assert.equal(r.rows[0].picks[0].check.calendar, 'exact');
+  assert.equal(r.score.listed.filtered, 1);
+  assert.equal(r.rows[0].picks[0].check.listed, 'exact');
   assert.equal(r.rows[0].picks[0].actual, undefined);
-  assert.doesNotMatch(JSON.stringify(sample), /unreviewed calendar item/);
+  assert.doesNotMatch(JSON.stringify(sample), /unreviewed event/);
 });
 
 test('reports only the audience check, without leaking unpublished inventory or a recommendation', () => {
-  const pendingAudience = [{ ...first, url: 'https://example.org/calendar/pending' },
+  const pendingAudience = [{ ...first, url: 'https://example.org/events/pending' },
     { ...first, title: 'unreviewed schedule' }];
   const raw = { ...search(), inventory: [], listings: 0, pendingAudience };
   const sample = study({ rounds: [{ search: raw, references: [panel(first)] }] });
   const r = sample.rounds[0];
-  assert.equal(r.score.calendar.pendingAudience, 1);
-  assert.equal(r.score.calendar.confirmed, 0);
+  assert.equal(r.score.listed.pendingAudience, 1);
+  assert.equal(r.score.listed.confirmed, 0);
   assert.equal(r.score.publisher.confirmed, 0);
   assert.equal(r.rows[0].picks[0].check.pendingAudience, true);
   assert.equal(r.rows[0].picks[0].actual, undefined);
   assert.deepEqual(r.rows[0].suggestions, []);
-  assert.doesNotMatch(JSON.stringify(sample), /unreviewed schedule|calendar\/pending/);
+  assert.doesNotMatch(JSON.stringify(sample), /unreviewed schedule|events\/pending/);
 });
 
 test('keeps programme hours separate from missing or different session ends', () => {
@@ -239,7 +239,7 @@ test('records retry gains and losses without replacing the first measurement or 
   const data = study({ rounds: [{
     search: search(first), references: [panel(first, second)],
     measurement: { traffic: { Requests: 30 }, health: { ok: 3, drop: 1 } },
-    retry: { change: 'Park calendar', search: { ...search(second), asOf: retryTime },
+    retry: { change: 'Park source', search: { ...search(second), asOf: retryTime },
       measurement: { asOf: retryTime, traffic: { Requests: 2 } } },
   }, { search: { ...search(second), asOf: '2038-05-09T19:00:00Z' }, references: [panel(first)] }] });
   const [a, b] = data.rounds;
@@ -290,16 +290,16 @@ test('rejects missing observations, inconsistent households and references dated
   assert.throws(() => study({ rounds: [{ ...configured, extras: [{ h2: { optional: second } }] }] }), /extra/i);
 });
 
-test('a venue calendar can help locate a reissued event without confirming it', () => {
+test('a link to the venue events can help locate a reissued event without confirming it', () => {
   const venueCalendarUrl = 'https://example.org/events?locations=NE';
   const data = study({ rounds: [{ search: search({ ...first, venueCalendarUrl }),
     references: [panel(first, { ...second, url: venueCalendarUrl })] }] });
   const [round] = data.rounds;
   assert.equal(round.score.exact, 1);
   assert.equal(round.score.organizerOnly, 0);
-  assert.equal(round.rows[0].suggestions[0].venueCalendar, venueCalendarUrl);
+  assert.equal(round.rows[0].suggestions[0].venuePage, venueCalendarUrl);
   assert.equal(round.rows[0].picks[0].actual.url, first.url);
-  assert.equal(round.rows[0].picks[0].actual.venueCalendar, venueCalendarUrl);
+  assert.equal(round.rows[0].picks[0].actual.venuePage, venueCalendarUrl);
   assert.equal(round.rows[0].picks[0].actual.secondSource, undefined);
 });
 

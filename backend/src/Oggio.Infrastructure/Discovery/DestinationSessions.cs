@@ -13,13 +13,13 @@ public sealed partial class LocalVenueAdapter
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex FamilyProgramme();
 
-    public IEnumerable<Listing> Sessions(Source detail, CalendarLink link, string content)
+    public IEnumerable<Listing> Sessions(Source detail, EventLink link, string content)
     {
         if (link is not Run run || link.Url != detail.Url || detail.Series == null ||
             !content.Contains("</html>", StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Incomplete series page.");
         using var page = new HtmlParser().ParseDocument(content);
-        if (CalendarIndex.Restricted(page)) throw new InvalidDataException("Restricted series page.");
+        if (LinkIndex.Restricted(page)) throw new InvalidDataException("Restricted series page.");
         var card = run.Card;
         var events = SchemaAdapter.Scheduled(page).Take(2).ToArray();
         if (events is not [var item] || item.Data["url"]?.ToString() != link.Url.AbsoluteUri ||
@@ -76,8 +76,8 @@ public sealed partial class LocalVenueAdapter
 
     private static string[] StartingPrice(IDocument page, string title) =>
         [.. page.QuerySelectorAll("a[data-track=booking][data-item-name]").Where(a =>
-            a.GetAttribute("data-item-name") == title && CalendarFrames.Placed(page, a))
-            .SelectMany(a => a.ParentElement!.Children.Where(p => p.LocalName == "p" && CalendarFrames.Placed(page, p)))
+            a.GetAttribute("data-item-name") == title && PageFrames.Placed(page, a))
+            .SelectMany(a => a.ParentElement!.Children.Where(p => p.LocalName == "p" && PageFrames.Placed(page, p)))
             .Select(p => string.Concat(p.ChildNodes.OfType<IText>().Select(t => t.Data)).Trim())
             .Where(text => text.StartsWith("From $", StringComparison.OrdinalIgnoreCase))
             .Select(text => text["From ".Length..]).Distinct()];
@@ -98,7 +98,7 @@ public sealed partial class LocalVenueAdapter
             url.Query.Length > 0 && !TrackingOnly().IsMatch(url.Query)) return null;
         var links = page.QuerySelectorAll("a[data-track=booking][data-item-name][href]")
             .Where(a => a.GetAttribute("data-item-name") == item.Name &&
-                CalendarFrames.Placed(page, a) && Attendance.WordsIn(a).Length > 0 &&
+                PageFrames.Placed(page, a) && Attendance.WordsIn(a).Length > 0 &&
                 !(a.GetAttribute("rel") ?? "").Contains("nofollow", StringComparison.OrdinalIgnoreCase))
             .Select(a => a.GetAttribute("href")).Distinct().Take(2).ToArray();
         return links is [var link] && link == href ? url.GetLeftPart(UriPartial.Path) : null;

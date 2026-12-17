@@ -13,8 +13,8 @@ public sealed class OgExportTests : IDisposable
     private readonly TransferSite site = new();
     public void Dispose() => site.Dispose();
     private static DateTimeOffset Now => TransferSite.Now;
-    private const string One = "https://one.example.org/calendar";
-    private const string Two = "https://two.example.org/calendar";
+    private const string One = "https://one.example.org/events";
+    private const string Two = "https://two.example.org/events";
 
     private async Task Seed(Func<FamilyDb, Task> seed)
     {
@@ -46,7 +46,7 @@ public sealed class OgExportTests : IDisposable
                 [TransferSite.Listing("Expired", Now.AddDays(-39)), TransferSite.Listing("Unverified"), TransferSite.Listing("Shared")])));
             db.Add(TransferSite.Row(Two, new(Two, Now.AddHours(-1), null, null, [TransferSite.Listing("Shared")])));
             // A first failed fetch leaves a marker with no listings.
-            db.Add(new FeedRow { Id = "https://failed.example.org/calendar", Data = "null" });
+            db.Add(new FeedRow { Id = "https://failed.example.org/events", Data = "null" });
             db.Add(new TransferSourceRow { Id = One, Url = One, Format = "ical", Revision = Guid.NewGuid() });
             return Task.CompletedTask;
         });
@@ -109,7 +109,7 @@ public sealed class OgExportTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_255_1_LinkedCalendarPageEvidenceTravelsWithItsListing()
+    public async Task L2_255_1_LinkedSourcePageEvidenceTravelsWithItsListing()
     {
         var checkedAt = Now.AddHours(-3);
         await Seed(db =>

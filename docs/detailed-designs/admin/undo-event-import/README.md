@@ -22,7 +22,7 @@ The [Dialog](../../../../frontend/projects/components/src/lib/dialog/dialog.ts) 
 2. On a missing target, intervening edit, incomplete evidence or expired snapshot, roll back without reversing any row. The conflict message directs the owner to Events. Expiry removes the action.
 3. Delete only creations belonging to this run. Restore prior versions and publication state for updates. Reversing a staged revision removes its private change and preserves the prior live listing. Conditional writes catch a change after the initial checks. A single mismatch rolls back the transaction.
 4. Mark the run Undone, preserve its original counts and insert one receipt keyed by run ID with owner, UTC time, removed and restored totals. Advance the shared catalogue revision in the same transaction.
-5. After commit, invalidate [PublicCalendarIndex](../../../../backend/src/Oggio.Infrastructure/Discovery/PublicCalendarIndex.cs) immediately. Other replicas check the [shared revision](../confirm-event-import/README.md) before reuse. Refresh the result and the current history query. The receipt announces the two counts once.
+5. After commit, invalidate [PublicEventIndex](../../../../backend/src/Oggio.Infrastructure/Discovery/PublicEventIndex.cs) immediately. Other replicas check the [shared revision](../confirm-event-import/README.md) before reuse. Refresh the result and the current history query. The receipt announces the two counts once.
 
 A transient failure leaves the dialog open with a persistent error and Retry. A lost response triggers a read of the same run. Repeating the same undo returns its receipt if the transaction committed. A conflict disables confirmation until the owner leaves the dialog.
 

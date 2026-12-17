@@ -23,7 +23,7 @@ box "Backend — Oggio.Api" #D1FADF
 participant "OutingsController" as api
 end box
 box "Backend — Oggio catalogue" #ECFDF3
-participant PublicCalendarIndex as idx
+participant PublicEventIndex as idx
 participant Verification as rules
 end box
 box "Backend — Oggio storage" #FFF4E5

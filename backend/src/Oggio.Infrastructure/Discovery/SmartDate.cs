@@ -27,7 +27,7 @@ public sealed partial class LocalProgramAdapter
         if (!html.Contains("</html>", StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Incomplete event information.");
         var page = new HtmlParser().ParseDocument(html);
-        if (!CalendarIndex.Restricted(page) && page.QuerySelectorAll("link[rel=canonical]") is [var canonical] &&
+        if (!LinkIndex.Restricted(page) && page.QuerySelectorAll("link[rel=canonical]") is [var canonical] &&
             canonical.GetAttribute("href") == url.AbsoluteUri) return page;
         page.Dispose();
         throw new InvalidDataException("Restricted or mismatched programme page.");

@@ -40,12 +40,12 @@ public sealed class TransferSchemaTests : IDisposable
     [Fact]
     public async Task L2_264_3_EveryFeedWriteMovesTheRevisionAndOnlyARefreshRetiresImports()
     {
-        const string url = "https://one.example.org/calendar";
+        const string url = "https://one.example.org/events";
         await using var services = Local();
         await using var scope = services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
         var store = scope.ServiceProvider.GetRequiredService<IFeedStore>();
-        var monitor = scope.ServiceProvider.GetRequiredService<CalendarMonitor>();
+        var monitor = scope.ServiceProvider.GetRequiredService<SourceMonitor>();
 
         await monitor.Failure(Built(url), "Publisher unavailable", default);
         var row = await db.Feeds.SingleAsync();
@@ -108,13 +108,13 @@ public sealed class TransferSchemaTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_261_3_ManagedCalendarChangesUpdateTheDirectoryInTheSameSave()
+    public async Task L2_261_3_ManagedSourceChangesUpdateTheDirectoryInTheSameSave()
     {
         await using var site = new AdminApiTests.Site(extend: b => b.ConfigureServices(s => s.AddSingleton<IFetcher>(new Publisher())));
         using var browser = site.Browser();
         await site.SignIn(browser, "owner@example.org");
-        var mapping = new CalendarMapping("https://managed.example.org/calendar", "Managed", "Toronto", "America/Toronto",
-            "ical", "Pool", 43, -79, "Managed", "https://managed.example.org/terms", "Public calendar");
+        var mapping = new SourceMapping("https://managed.example.org/events", "Managed", "Toronto", "America/Toronto",
+            "ical", "Pool", 43, -79, "Managed", "https://managed.example.org/terms", "Public events");
 
         var approved = await browser.PostAsJsonAsync("/api/admin/jobs/sources",
             new { id = (string?)null, version = 0, mapping, action = "approve", permission = true });
