@@ -27,9 +27,9 @@ alt something is missing (L2-330 criterion 4)
 else ready
   d --> a : CollectionPublish asks
   a -> d : Now, or a date and time in Toronto
-  d -> c : publish(id, draft, version, at)
+  d -> c : publish(id, draft and version, goesLiveAt)
   c -> ctl : POST api/admin/collections/{id}/publish
-  ctl -> st : Save(id, details, publish: true)
+  ctl -> st : Save(id, request)
   st -> st : The checks of a save, then PublishCheck
   alt a time under 5 minutes or over 365 days ahead (L2-330 criterion 6)
     ctl --> c : 400

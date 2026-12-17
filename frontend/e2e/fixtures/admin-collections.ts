@@ -104,7 +104,8 @@ export class CollectionServer {
   rows: CollectionRow[] = [];
   readonly created: string[] = [];
   readonly saved: CollectionSave[] = [];
-  readonly published: CollectionSave[] = [];
+  readonly published: (CollectionSave & { goesLiveAt: string | null })[] = [];
+  readonly unscheduled: number[] = [];
   /** Answers the next saves in place of the server, oldest first. */
   readonly refusals: { status: number; json?: object }[] = [];
   readonly library = [
@@ -179,18 +180,51 @@ export class CollectionServer {
       );
       return route.fulfill({ json: found });
     }
+    if (action === 'unschedule') {
+      this.unscheduled.push((request.postDataJSON() as { version: number }).version);
+      const refused = this.refusals.shift();
+      if (refused) return route.fulfill(refused);
+      const index = this.rows.findIndex((row) => row.id === key);
+      const { row, ...before } = this.detail(this.rows[index]);
+      const status = row.status === 'scheduled' ? 'draft' : row.status;
+      this.rows[index] = { ...row, status, goesLiveAt: null };
+      this.more.set(key!, {
+        ...before,
+        version: before.version + 1,
+        history: [
+          { summary: 'cancelled the schedule', actor: me, at: new Date().toISOString() },
+          ...before.history,
+        ],
+      });
+      return route.fulfill({ json: this.detail(this.rows[index]) });
+    }
     const publish = request.method() === 'POST' && action === 'publish';
     if (request.method() === 'PUT' || publish) {
       const index = this.rows.findIndex((row) => row.id === key);
       const before = this.detail(this.rows[index]);
-      const { version, eventIds, sections, ...draft } = request.postDataJSON() as CollectionSave;
-      (publish ? this.published : this.saved).push({ version, ...draft, eventIds, sections });
+      const {
+        version,
+        eventIds,
+        sections,
+        goesLiveAt = null,
+        ...draft
+      } = request.postDataJSON() as CollectionSave & { goesLiveAt?: string | null };
+      const details = { version, ...draft, eventIds, sections };
+      if (publish) this.published.push({ ...details, goesLiveAt });
+      else this.saved.push(details);
       const refused = this.refusals.shift();
       if (refused) return route.fulfill(refused);
       const at = new Date().toISOString();
       this.rows[index] = {
         ...before.row,
-        ...(publish && { status: 'published' as const, slug: draft.slug }),
+        ...(publish &&
+          (goesLiveAt
+            ? {
+                status: before.row.status === 'published' ? 'published' : 'scheduled',
+                // The tests schedule in winter, when Toronto is five hours behind.
+                goesLiveAt: new Date(goesLiveAt + ':00-05:00').toISOString(),
+              }
+            : { status: 'published', goesLiveAt: null, slug: draft.slug })),
         name: draft.name,
         tagline: draft.tagline,
         hero: draft.hero && {
@@ -204,10 +238,18 @@ export class CollectionServer {
         draft,
         events: eventIds.map((id) => [...this.opensWith, ...pickable].find((x) => x.id === id)!),
         sections,
-        unpublished: !publish && before.row.status === 'published',
+        unpublished: (!publish || !!goesLiveAt) && before.row.status === 'published',
         version: version + 1,
         history: [
-          { summary: publish ? 'published it' : 'changed the tagline', actor: me, at },
+          {
+            summary: !publish
+              ? 'changed the tagline'
+              : goesLiveAt
+                ? 'scheduled it'
+                : 'published it',
+            actor: me,
+            at,
+          },
           ...before.history,
         ],
       });

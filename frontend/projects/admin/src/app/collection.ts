@@ -21,6 +21,7 @@ import {
   FormField,
   Icon,
   Link,
+  Menu,
   PageHeading,
   Tabs,
   Textarea,
@@ -43,6 +44,7 @@ import { CollectionPublish } from './collection-publish';
 import { CollectionSections } from './collection-sections';
 import {
   CollectionsApi,
+  type CollectionDetail,
   type CollectionEvent,
   type CollectionWords,
   type HeroImage,
@@ -50,6 +52,7 @@ import {
 import { CopyLink } from './copy-link';
 import { Feedback } from './feedback';
 import { LoadState } from './load-state';
+import { scoreTime } from './score-time';
 
 interface Picked {
   events: readonly CollectionEvent[];
@@ -80,6 +83,7 @@ function without(problems: Problems, ...groups: string[]): Problems {
     Icon,
     Link,
     LoadState,
+    Menu,
     PageHeading,
     RouterLink,
     Tabs,
@@ -163,19 +167,28 @@ export class Collection {
     const detail = this.detail();
     if (!detail) return null;
     const published = detail.row.status === 'published';
-    const note = published
-      ? 'the live page won’t change until you publish'
-      : 'it stays a draft until you publish';
-    const label = this.dirty()
+    const dirty = this.dirty();
+    const at = detail.row.goesLiveAt && scoreTime(detail.row.goesLiveAt);
+    const note = at
+      ? `${dirty ? 'what you save goes' : published ? 'your changes go' : 'it goes'} live ${at}`
+      : published
+        ? 'the live page won’t change until you publish'
+        : 'it stays a draft until you publish';
+    const label = dirty
       ? 'Unsaved changes'
-      : detail.unpublished
-        ? 'Unpublished changes'
-        : detail.row.status === 'draft'
-          ? 'Draft'
-          : '';
+      : at
+        ? 'Scheduled'
+        : detail.unpublished
+          ? 'Unpublished changes'
+          : published
+            ? ''
+            : 'Draft';
     return label ? { label, note, publish: published ? 'Publish changes' : 'Publish' } : null;
   });
   protected readonly asking = signal(false);
+  /** Why the time in the question was refused. */
+  protected readonly timeProblem = signal('');
+  protected readonly more = [{ label: 'Cancel schedule', icon: 'x' as const }];
   private readonly sections = viewChild(CollectionSections);
   /** Who saved first, once a save was refused for it. */
   protected readonly stale = linkedSignal({ source: this.detail, computation: () => '' });
@@ -211,25 +224,57 @@ export class Collection {
     if (!typed) return;
     this.refused.set(detailProblems(typed));
     if (Object.keys(this.refused()).length) return this.focusProblem();
-    return this.send(false);
+    // The latest saved draft goes live by itself at its time, so it may leave nothing out.
+    if (this.detail()?.row.goesLiveAt && !this.ready()) return;
+    return this.send();
   }
   /** Asks first, once nothing is missing. */
   protected askToPublish() {
+    this.timeProblem.set('');
+    if (this.ready()) this.asking.set(true);
+  }
+  /** Lists what is missing and goes there, or says that nothing is. */
+  private ready() {
     this.publishing.set(true);
     this.refused.set({});
-    if (this.toFix().length) this.focusAfterRender('.fix .alert');
-    else this.asking.set(true);
+    if (!this.toFix().length) return true;
+    this.focusAfterRender('.fix .alert');
+    return false;
   }
-  protected publish() {
-    return this.send(true);
+  /** Publishes now, or at a time such as "2026-06-15T07:00" in Toronto. */
+  protected publish(at: string | null) {
+    this.timeProblem.set('');
+    return this.send({ at });
   }
-  private send(publish: boolean) {
+  /** Returns a scheduled collection to a draft. Anything typed stays. */
+  protected unschedule() {
+    const version = this.detail()?.version;
+    if (!version) return;
+    return this.task.run(async () => {
+      try {
+        const saved = await this.api.unschedule(this.id(), version);
+        this.accept(saved, this.dirty());
+        // More actions has gone with the schedule.
+        this.focusAfterRender('h1');
+        this.messages().show('Schedule cancelled');
+      } catch (error) {
+        this.explain(error, () => this.unschedule());
+      }
+    });
+  }
+  /** Takes what the server now holds. */
+  private accept(saved: CollectionDetail, keepTyped: boolean) {
+    const typed = this.values();
+    this.source.set(saved);
+    if (keepTyped) this.values.set(typed);
+  }
+  private send(publish?: { at: string | null }) {
     const typed = this.values();
     const version = this.detail()?.version;
     if (!typed || !version) return;
     return this.task.run(async () => {
       try {
-        const saved = await this.api[publish ? 'publish' : 'save'](this.id(), {
+        const details = {
           version,
           name: typed.name.trim(),
           tagline: typed.tagline.trim(),
@@ -238,27 +283,32 @@ export class Collection {
           hero: typed.hero && { ...typed.hero, alt: typed.hero.alt.trim() },
           eventIds: typed.events.map((event) => event.id),
           sections: typed.sections.map((section) => ({ ...section, event: undefined })),
-        });
+        };
+        const saved = publish
+          ? await this.api.publish(this.id(), details, publish.at)
+          : await this.api.save(this.id(), details);
         // Anything typed while the save travelled stays, as a new change.
-        const now = this.values();
-        this.source.set(saved);
-        if (now !== typed) this.values.set(now);
-        else this.focusAfterRender('h1');
+        const typedSince = this.values() !== typed;
+        this.accept(saved, typedSince);
+        if (!typedSince) this.focusAfterRender('h1');
         this.asking.set(false);
-        const { address, link } = described(saved.row);
-        if (publish)
+        const { address, link, goesLiveAt } = described(saved.row);
+        if (publish && goesLiveAt) this.messages().show('Scheduled for ' + scoreTime(goesLiveAt));
+        else if (publish)
           this.messages().done('Published · ' + address, 'View page', () =>
             window.open(link, '_blank', 'noopener'),
           );
         else this.messages().show('Draft saved');
       } catch (error) {
-        // What went wrong is shown on the page, so the question goes.
+        const problem = error instanceof HttpErrorResponse ? error.error : null;
+        if (problem?.field === 'goesLiveAt') return this.timeProblem.set(problem.detail);
+        // Anything else is shown on the page, so the question goes.
         this.asking.set(false);
-        this.explain(error, publish);
+        this.explain(error, () => (publish ? this.publish(publish.at) : this.save()));
       }
     });
   }
-  private explain(error: unknown, publish: boolean) {
+  private explain(error: unknown, again: () => unknown) {
     const problem = error instanceof HttpErrorResponse ? error.error : null;
     if (problem?.field) {
       this.refused.set({ [problem.field]: problem.detail });
@@ -266,11 +316,7 @@ export class Collection {
     } else if (problem?.actor) {
       this.stale.set(`${problem.actor} changed this collection ${editedWhen(problem.at)}.`);
     } else {
-      this.messages().error(
-        'Couldn’t save. Try again.',
-        'Try again',
-        () => void (publish ? this.publish() : this.save()),
-      );
+      this.messages().error('Couldn’t save. Try again.', 'Try again', () => void again());
     }
   }
   private focusProblem() {
