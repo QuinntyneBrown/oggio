@@ -31,6 +31,7 @@ import {
   described,
   detailProblems,
   editedWhen,
+  publishProblems,
   slugTyped,
   type EditedSection,
   type Problems,
@@ -38,6 +39,7 @@ import {
 import { CollectionEventsTab } from './collection-events-tab';
 import { CollectionHero } from './collection-hero';
 import { CollectionPreview } from './collection-preview';
+import { CollectionPublish } from './collection-publish';
 import { CollectionSections } from './collection-sections';
 import {
   CollectionsApi,
@@ -54,6 +56,12 @@ interface Picked {
   sections: readonly EditedSection[];
 }
 
+function without(problems: Problems, ...groups: string[]): Problems {
+  return Object.fromEntries(
+    Object.entries(problems).filter(([field]) => !groups.includes(field.split('.')[0])),
+  );
+}
+
 /** The editor of one collection: its page, its events, its draft and its history (L2-326 to L2-330, L2-341). */
 @Component({
   selector: 'og-collection',
@@ -63,6 +71,7 @@ interface Picked {
     CollectionEventsTab,
     CollectionHero,
     CollectionPreview,
+    CollectionPublish,
     CollectionSections,
     CopyLink,
     Dialog,
@@ -129,10 +138,45 @@ export class Collection {
     { label: 'Page' },
     { label: 'Events · ' + (this.values()?.events.length ?? 0) },
   ]);
-  protected readonly problems = linkedSignal<unknown, Problems>({
+  /** What stopped the last save, by field. */
+  private readonly refused = linkedSignal<unknown, Problems>({
     source: this.detail,
     computation: () => ({}),
   });
+  /** Publish was asked for and something is missing. From then on each gap goes as it is filled. */
+  private readonly publishing = linkedSignal({ source: this.detail, computation: () => false });
+  private readonly needs = computed<Problems>(() => {
+    const draft = this.values();
+    return this.publishing() && draft ? publishProblems(draft, this.detail()?.others ?? []) : {};
+  });
+  protected readonly problems = computed<Problems>(() => ({ ...this.needs(), ...this.refused() }));
+  /** What to fix before publishing, each with where it is. */
+  protected readonly toFix = computed(() =>
+    (Object.entries(this.needs()) as [keyof Problems, string][]).map(([field, message]) => {
+      const [, section] = /^sections\.(\d+)/.exec(field) ?? [];
+      const words = message.replace(/\.$/, '');
+      return { field, words: section ? `Section ${+section + 1}: ${words}` : words };
+    }),
+  );
+  /** What the bar says and offers. Nothing is left to do once families see what is saved. */
+  protected readonly bar = computed(() => {
+    const detail = this.detail();
+    if (!detail) return null;
+    const published = detail.row.status === 'published';
+    const note = published
+      ? 'the live page won’t change until you publish'
+      : 'it stays a draft until you publish';
+    const label = this.dirty()
+      ? 'Unsaved changes'
+      : detail.unpublished
+        ? 'Unpublished changes'
+        : detail.row.status === 'draft'
+          ? 'Draft'
+          : '';
+    return label ? { label, note, publish: published ? 'Publish changes' : 'Publish' } : null;
+  });
+  protected readonly asking = signal(false);
+  private readonly sections = viewChild(CollectionSections);
   /** Who saved first, once a save was refused for it. */
   protected readonly stale = linkedSignal({ source: this.detail, computation: () => '' });
   protected readonly task = new Action();
@@ -148,36 +192,44 @@ export class Collection {
 
   protected type(field: Exclude<keyof CollectionWords, 'hero'>, words: string) {
     this.values.update((values) => values && { ...values, [field]: words });
-    this.problems.update((all) => ({ ...all, [field]: undefined }));
+    this.refused.update((all) => without(all, field));
   }
   protected setEvents(events: readonly CollectionEvent[]) {
     this.values.update((values) => values && { ...values, events });
-    this.problems.update((all) => ({ ...all, events: undefined }));
+    this.refused.update((all) => without(all, 'events'));
   }
   protected setSections(sections: readonly EditedSection[]) {
     this.values.update((values) => values && { ...values, sections });
-    this.problems.update((all) =>
-      Object.fromEntries(Object.entries(all).filter(([field]) => !field.startsWith('sections'))),
-    );
+    this.refused.update((all) => without(all, 'sections'));
   }
   protected setHero(hero: HeroImage | null) {
     this.values.update((values) => values && { ...values, hero });
-    this.problems.update((all) => ({
-      ...all,
-      hero: undefined,
-      alt: undefined,
-      focus: undefined,
-    }));
+    this.refused.update((all) => without(all, 'hero', 'alt', 'focus'));
   }
   protected save() {
     const typed = this.values();
+    if (!typed) return;
+    this.refused.set(detailProblems(typed));
+    if (Object.keys(this.refused()).length) return this.focusProblem();
+    return this.send(false);
+  }
+  /** Asks first, once nothing is missing. */
+  protected askToPublish() {
+    this.publishing.set(true);
+    this.refused.set({});
+    if (this.toFix().length) this.focusAfterRender('.fix .alert');
+    else this.asking.set(true);
+  }
+  protected publish() {
+    return this.send(true);
+  }
+  private send(publish: boolean) {
+    const typed = this.values();
     const version = this.detail()?.version;
     if (!typed || !version) return;
-    this.problems.set(detailProblems(typed));
-    if (Object.keys(this.problems()).length) return this.focusProblem();
     return this.task.run(async () => {
       try {
-        const saved = await this.api.save(this.id(), {
+        const saved = await this.api[publish ? 'publish' : 'save'](this.id(), {
           version,
           name: typed.name.trim(),
           tagline: typed.tagline.trim(),
@@ -191,30 +243,54 @@ export class Collection {
         const now = this.values();
         this.source.set(saved);
         if (now !== typed) this.values.set(now);
-        else this.focusHeading();
-        this.messages().show('Draft saved');
+        else this.focusAfterRender('h1');
+        this.asking.set(false);
+        const { address, link } = described(saved.row);
+        if (publish)
+          this.messages().done('Published · ' + address, 'View page', () =>
+            window.open(link, '_blank', 'noopener'),
+          );
+        else this.messages().show('Draft saved');
       } catch (error) {
-        this.refused(error);
+        // What went wrong is shown on the page, so the question goes.
+        this.asking.set(false);
+        this.explain(error, publish);
       }
     });
   }
-  private refused(error: unknown) {
+  private explain(error: unknown, publish: boolean) {
     const problem = error instanceof HttpErrorResponse ? error.error : null;
     if (problem?.field) {
-      this.problems.set({ [problem.field]: problem.detail });
+      this.refused.set({ [problem.field]: problem.detail });
       this.focusProblem();
     } else if (problem?.actor) {
       this.stale.set(`${problem.actor} changed this collection ${editedWhen(problem.at)}.`);
     } else {
-      this.messages().error('Couldn’t save. Try again.', 'Try again', () => void this.save());
+      this.messages().error(
+        'Couldn’t save. Try again.',
+        'Try again',
+        () => void (publish ? this.publish() : this.save()),
+      );
     }
   }
-  /** Opens the tab that holds the problem, then goes to its field. An alert about events takes focus itself. */
   private focusProblem() {
-    this.tab.set(this.problems().events ? 1 : 0);
-    afterNextRender(() => this.host.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), {
-      injector: this.injector,
-    });
+    this.goTo(Object.keys(this.refused())[0]);
+  }
+  /** Opens the tab and section that hold a field, then goes to it. An alert about events takes focus itself. */
+  protected goTo(field: string) {
+    this.tab.set(field === 'events' ? 1 : 0);
+    const [, at, part] = field.split('.');
+    if (part) this.afterRender(() => this.sections()?.show(+at, part));
+    else
+      this.focusAfterRender(
+        `button[data-field="${field}"], [data-field="${field}"] :is(input, textarea)`,
+      );
+  }
+  private focusAfterRender(selector: string) {
+    this.afterRender(() => this.host.querySelector<HTMLElement>(selector)?.focus());
+  }
+  private afterRender(work: () => void) {
+    afterNextRender(work, { injector: this.injector });
   }
   /** The bar goes once nothing is unsaved, so focus waits on the heading. */
   private focusHeading() {
@@ -222,7 +298,8 @@ export class Collection {
   }
   protected discard() {
     this.values.set(this.saved());
-    this.problems.set({});
+    this.refused.set({});
+    this.publishing.set(false);
     this.focusHeading();
   }
   protected reload() {

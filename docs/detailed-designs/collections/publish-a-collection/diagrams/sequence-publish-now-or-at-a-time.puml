@@ -8,8 +8,8 @@ skinparam roundcorner 12
 skinparam maxMessageSize 240
 actor "Oggio team member" as a
 box "Frontend — Oggio Admin" #E0F2FE
-  participant "PublishDialog" as d
-  participant "PublishCheck" as pc
+  participant "CollectionEditor" as d
+  participant "publishProblems" as pc
   participant "CollectionsApi" as c
 end box
 box "Backend — Oggio API" #D1FADF
@@ -22,14 +22,15 @@ end box
 a -> d : Publish
 d -> pc : Name, tagline, hero, alt text, rule, a section that shows something
 alt something is missing (L2-330 criterion 4)
-  pc --> d : Problems
+  pc --> d : Every problem, by field
   d --> a : Field errors, "Fix {n} things before publishing", focus on the summary
 else ready
+  d --> a : CollectionPublish asks
   a -> d : Now, or a date and time in Toronto
   d -> c : publish(id, draft, version, at)
   c -> ctl : POST api/admin/collections/{id}/publish
-  ctl -> st : Publish(id, request, admin)
-  st -> st : Validate and check again
+  ctl -> st : Save(id, details, publish: true)
+  st -> st : The checks of a save, then PublishCheck
   alt a time under 5 minutes or over 365 days ahead (L2-330 criterion 6)
     ctl --> c : 400
     c --> d : "Choose a time at least 5 minutes from now." or "Choose a time within a year."

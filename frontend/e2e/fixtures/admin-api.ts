@@ -570,7 +570,7 @@ export class AdminServer {
     if (method !== 'GET' && request.headers()['x-oggio-admin'] !== '1')
       return this.unexpected(route);
     if (resource === 'carousels') return this.carousels(route, id, action, imageId);
-    if (resource === 'collections') return this.collections.answer(route, id, this.session.me.name);
+    if (resource === 'collections') return this.collections.answer(route, id, action, this.session.me.name);
     if (resource === 'jobs' && id === 'imports' && method !== 'GET')
       return this.upload(route, path);
     if (resource === 'jobs' && id === 'imports' && method === 'GET') {

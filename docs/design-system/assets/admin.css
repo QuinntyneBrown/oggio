@@ -61,7 +61,7 @@
 .adm-alert a { color: inherit; }
 .adm-details .adm-alert, .dialog .adm-alert { margin-top: 0; }
 .adm-issue { flex-wrap: nowrap; gap: var(--space-1); }
-.adm-issue, .adm small.adm-issue { color: var(--color-danger-fg); font: var(--text-overline); }
+.adm-issue, .adm small.adm-issue { display: flex; color: var(--color-danger-fg); font: var(--text-overline); }
 .adm-back, .adm-public { min-height: var(--target-comfortable); gap: var(--space-1-5); width: fit-content; font: var(--text-label); font-weight: var(--font-weight-semibold); }
 .adm-back { color: var(--color-fg-muted); margin-bottom: var(--space-3); text-decoration: none; }
 .adm-public { color: var(--color-fg-accent); }

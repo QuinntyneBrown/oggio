@@ -76,6 +76,8 @@ export interface CollectionDetail {
   featured: CollectionEvent[];
   /** The other published and scheduled collections. */
   others: CollectionChoice[];
+  /** A published collection has saved changes that families don’t see yet. */
+  unpublished: boolean;
   /** Goes up with each save. A save must carry the one it was made from. */
   version: number;
   /** Newest first. The summary follows the name: "created it". */
@@ -104,6 +106,14 @@ export class CollectionsApi {
   save(id: string, details: CollectionSave) {
     return firstValueFrom(
       this.http.put<CollectionDetail>(root + '/' + encodeURIComponent(id), details, { headers }),
+    );
+  }
+  /** Saves the draft and shows it to families, in one request. */
+  publish(id: string, details: CollectionSave) {
+    return firstValueFrom(
+      this.http.post<CollectionDetail>(root + '/' + encodeURIComponent(id) + '/publish', details, {
+        headers,
+      }),
     );
   }
   heroes() {

@@ -235,6 +235,7 @@ HEAD = lift(ED, "adm-collhead")
 TABS = lift(ED, "adm-tabs")
 DETAILS = lift(ED, "adm-group", 0)
 BAR_UNSAVED = lift("pages/admin-collection/unsaved", "adm-pending")
+BAR_UNPUBLISHED = lift("pages/admin-collection/unpublished", "adm-pending")
 BAR_DRAFT = lift("pages/admin-collection/new", "adm-pending")
 STALE = lift("pages/admin-collection/stale", "adm-alert")
 MEMBERS = lift("pages/admin-collection/hand-picked", "adm-members")
@@ -287,6 +288,7 @@ collection_editor = {
         {"title": "Details", "html": adm(f'<form class="adm-form" style="max-width: 40rem">{DETAILS}</form>'),
          "caption": "Name, Tagline, Introduction and Link, each with its limit. Changing the link keeps the old one as a redirect."},
         {"title": "Unsaved changes", "html": bar(BAR_UNSAVED), "caption": "On a published collection the live page does not change until Publish changes."},
+        {"title": "Saved, not published", "html": bar(BAR_UNPUBLISHED), "caption": "A published collection whose saved changes families don’t see yet, with Publish changes only."},
         {"title": "Draft", "html": bar(BAR_DRAFT), "caption": "A draft with nothing unsaved keeps the bar, with Publish only."},
         {"title": "Changed by someone else", "html": adm(f'<div class="adm-form">{STALE}</div>'),
          "caption": "Saving over another admin’s newer version is refused; the alert says who and when, keeps the edits and offers Reload."},
@@ -304,7 +306,7 @@ collection_editor = {
                    "The bar sticks to the foot of the screen, above the phone bar below 768px; there its buttons sit under the message."],
     "theming": "The editor sits on the page colour; groups are separated by the admin hairline. The bar is a raised surface in both themes.",
     "a11y": a11y("Tabs: a <code>tablist</code> named for the collection, three <code>tab</code> buttons and one <code>tabpanel</code> that holds the form. "
-                 "Groups are <code>&lt;section&gt;</code>s named by their headings. The bar is a <code>&lt;footer&gt;</code> named “Unsaved changes” or “Draft”.",
+                 "Groups are <code>&lt;section&gt;</code>s named by their headings. The bar is a <code>&lt;footer&gt;</code> named “Unsaved changes”, “Unpublished changes” or “Draft”.",
                  "Every field has a visible label; counters and hints are tied with <code>aria-describedby</code>. The More actions button is named "
                  "“More actions”. Changing tabs never discards an edit.",
                  [TEXT, MUTED, ("Published flag", "--color-success-fg", "--color-success-bg", 4.5), RING_PAGE],
@@ -331,7 +333,7 @@ collection_editor = {
                 (".adm-code", "Monospace text for rules and queries."), (".adm-listhead / .adm-members", "The line over a list of events, and the list."),
                 (".adm-addevent / .adm-found", "The search for an event to add, and its results."),
                 (".adm-pending / --wrap", "The bar; with --wrap, three buttons keep their labels and wrap on a small phone.")],
-    "sources": ["pages/admin-collection/default", "pages/admin-collection/unsaved", "pages/admin-collection/new", "pages/admin-collection/stale",
+    "sources": ["pages/admin-collection/default", "pages/admin-collection/unsaved", "pages/admin-collection/unpublished", "pages/admin-collection/new", "pages/admin-collection/stale",
                 "pages/admin-collection/rule-error", "pages/admin-collection/events", "pages/admin-collection/hand-picked", "pages/admin-collection/menu"],
     "drift": "the design’s bar for a clean draft was missing; the mock keeps the bar with Publish only, and L2-330 says so.",
 }
