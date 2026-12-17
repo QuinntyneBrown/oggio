@@ -39,6 +39,13 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**17 December 2026: event pages.** No token changed. Six components added from the [event mocks](../mocks/README.md#event-pages) (L1-034).
+
+- [Photo gallery](components/photo-gallery.html), [Fact list](components/fact-list.html), [Status banner](components/status-banner.html), [Action bar](components/action-bar.html), [Event panel](components/event-panel.html) and [Share sheet](components/share-sheet.html).
+- [Event card](components/event-card.html) is now one link to the event page, with the organiser’s listing and Share beside it. `.event-link` makes a card’s title that link on a pick, an outing and an Explore result.
+- The page layout is the `layout: event page` section of `components.css`. The Admin details page reuses the carousel editor’s form and adds `.adm-fieldset` to `admin.css`.
+- Icons added: ban, bus, message-circle and more-horizontal.
+
 **16 December 2026: remaining product styles.** No token or style changed and no page moved.
 
 - Variants added for styles that had no specimen: form group on [Form layout](components/form-layout.html), range scale on [Slider](components/slider.html), grouped answers on [Row link](components/row-link.html) and the side panel on [Welcome screen](components/welcome-screen.html).

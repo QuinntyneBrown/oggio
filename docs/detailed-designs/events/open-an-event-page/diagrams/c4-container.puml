@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Open an event page
+Person(visitor, "Visitor or household")
+System_Ext(chat, "Messaging app")
+System_Boundary(og, "Oggio") {
+  Container(web, "Family web app", "Angular", "Event page, share sheet, links on cards")
+  Container(api, "Oggio API", "ASP.NET Core", "Public facts, calendar file, fit, document with tags, sitemap")
+  Container(job, "Discovery job", "Container job", "Refreshes sources and keeps events that have gone")
+  ContainerDb(db, "Oggio database", "SQL", "Events, EventDetails, KeptEvents, scores, photos")
+}
+Rel(visitor, web, "Opens /e/{slug}", "HTTPS")
+Rel(chat, api, "GET /e/{slug}", "HTTPS")
+Rel(web, api, "GET /api/events/{id} and /fit", "HTTPS")
+Rel(api, db, "Reads revisions every 30 s", "EF Core")
+Rel(job, db, "Writes events and kept events", "EF Core")
+@enduml

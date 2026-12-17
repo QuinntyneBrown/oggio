@@ -672,3 +672,7 @@
   .imp-history :is(th,td):first-child { width: 22%; padding-left: var(--space-4); }
   .imp-history td:last-child { padding-right: var(--space-4); }
 }
+
+/* == layout: event details == the optional details of one event (L2-303) */
+.adm-fieldset { display: grid; gap: var(--space-6); min-width: 0; margin: 0; padding: 0; border: 0; }
+.adm-fieldset legend { padding: 0; font: var(--text-h4); }
