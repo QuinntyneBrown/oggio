@@ -42,9 +42,10 @@ internal static class Frame
     /// <param name="foot">The small print under the card, made with <see cref="Small"/>.</param>
     /// <param name="dark">False keeps the light design on a dark device.</param>
     /// <param name="below">The room under the last row.</param>
+    /// <param name="logo">How wide the wordmark is.</param>
     /// <param name="top">Stands before the rows in place of the wordmark's own row: made with <see cref="Top"/>.</param>
     public static Mail Build(string to, string subject, string preheader, string site, string rows, string foot, string text,
-        bool dark = true, int below = 32, string? top = null)
+        bool dark = true, int below = 32, string? top = null, int logo = 72)
     {
         (subject, preheader) = (OneLine(subject), OneLine(preheader));
         var schemes = dark ? "light dark" : "light only";
@@ -65,7 +66,7 @@ internal static class Frame
             {Table} class="card" bgcolor="#ffffff" style="max-width:600px;background:#ffffff;border-radius:16px">
             {top}<tr><td class="in" align="left" style="padding:{(top == null ? 31 : 24)}px 24px {below}px;word-break:break-word">
             {Table}>
-            {(top == null ? Row("0 0 23px", Wordmark(site, dark)) : "")}{rows}</table>
+            {(top == null ? Row(logo < 72 ? "0 0 25px" : "0 0 23px", Wordmark(site, dark, logo)) : "")}{rows}</table>
             </td></tr></table>
             {Table} class="foot" style="max-width:600px"><tr><td align="center" style="padding:20px 8px 0;word-break:break-word">
             {foot}</td></tr></table>
@@ -101,8 +102,9 @@ internal static class Frame
     }
 
     /// <summary>A picture inside the card. A mail app that knows no aspect-ratio shows all of it.</summary>
-    public static string Photo(string address, string alt) => $"<img src=\"{E(address)}\" alt=\"{E(alt)}\" width=\"552\" " +
-        "style=\"display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:0;border-radius:12px\">";
+    /// <param name="shape">Its width over its height, as CSS writes it.</param>
+    public static string Photo(string address, string alt, string shape = "16/9") => $"<img src=\"{E(address)}\" alt=\"{E(alt)}\" width=\"552\" " +
+        "style=\"display:block;width:100%;height:auto;aspect-ratio:" + shape + ";object-fit:cover;border:0;border-radius:12px\">";
 
     /// <summary>Words in the accent colour: a name, a date or a way on.</summary>
     /// <param name="more">Further CSS, after a semicolon.</param>
@@ -133,6 +135,9 @@ internal static class Frame
     public static string Label(string words) =>
         "<span class=\"label soft\" style=\"display:inline-block;padding:2px 10px;border-radius:13px;background:#efebfc;" +
         $"{Sans}font-size:14px;font-weight:500;line-height:1.5;color:{SoftColour};vertical-align:middle;white-space:nowrap\">{E(words)}</span>";
+
+    /// <summary>A name that stands out in quieter words.</summary>
+    public static string Strong(string words) => $"<b class=\"ink\" style=\"font-weight:600;color:{InkColour}\">{E(words)}</b>";
 
     public static string Ink(string html, int size = 16, double height = 1.65, int above = 0) => Text("ink", InkColour, html, size, height, above);
 

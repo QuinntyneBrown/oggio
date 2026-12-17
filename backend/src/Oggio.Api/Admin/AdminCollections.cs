@@ -109,7 +109,7 @@ public sealed class TakenSlugException(string slug) : Exception($"oggio.ca/c/{sl
 /// The team's collections (L2-325). They share one document, whose version protects each write across replicas.
 /// </summary>
 public sealed class AdminCollections(FamilyDb db, CollectionEvents events, CollectionPages pages, IListings listings, IEventPhotos photos,
-    IScores scores, AdminDirectory directory, AdminCatalogue catalogue, CollectionMail mail, ICollectionStore store, TimeProvider clock)
+    IScores scores, AdminDirectory directory, AdminCatalogue catalogue, CollectionMail mail, CollectionSignups signups, ICollectionStore store, TimeProvider clock)
 {
     private const int LongestName = 60;
     private const int LongestTagline = 100;
@@ -140,7 +140,8 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
         if (items.Count == 0) return new([]);
         var open = await Open(token);
         var rows = new List<CollectionRow>();
-        foreach (var item in items) rows.Add(Row(item, (await open.Of(item.Draft.Events, token)).Events.Length));
+        var lists = await signups.Count(clock.GetUtcNow(), token);
+        foreach (var item in items) rows.Add(Row(item, lists, (await open.Of(item.Draft.Events, token)).Events.Length));
         return new([.. rows.OrderByDescending(row => row.EditedAt)]);
     }
 
@@ -171,7 +172,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
             var shown = (await open.Of(Shown(other), token)).Events;
             choices.Add(new(other.Id, other.Draft.Name, shown.Length, [.. shown.Take(MostPreviewed).Select(entry => PhotoPath + entry.Photo.Src)]));
         }
-        return new(Row(item, mine.Events.Length), Words(draft), Events(mine), draft.Events.Rule, mine.NoPicture, draft.Sections,
+        return new(Row(item, await signups.Count(clock.GetUtcNow(), token), mine.Events.Length), Words(draft), Events(mine), draft.Events.Rule, mine.NoPicture, draft.Sections,
             [.. open.Showing(Featured(draft.Sections)).Select(Event)], [.. choices],
             new(draft.Emails.On, draft.Emails.Every, draft.Emails.Headline, draft.Emails.Intro), mail.Ready, item.Live != null && !Same(item.Live, draft), item.Version,
             [.. item.History.AsEnumerable().Reverse()]);
@@ -183,8 +184,11 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
         var item = Book(await Load(token)).Collections.Find(item => item.Id == id) ?? throw new KeyNotFoundException();
         var shown = (await (await Open(token)).Of(item.Draft.Events, token)).Events;
         var now = clock.GetUtcNow();
-        // Nobody can sign up and nothing has been sent yet, so every event is still new.
-        return new(0, 0, null, CollectionEmails.Next(CollectionEmails.Weekly, now, Toronto),
+        var local = TimeZoneInfo.ConvertTime(now, Toronto).Date;
+        var monday = local.AddDays(-(((int)local.DayOfWeek + 6) % 7));
+        var (all, since) = (await signups.Count(new(monday, Toronto.GetUtcOffset(monday)), token)).GetValueOrDefault(id);
+        // No update has been sent yet, so every event is still new.
+        return new(all, since, null, CollectionEmails.Next(CollectionEmails.Weekly, now, Toronto),
             CollectionEmails.Next(CollectionEmails.Monthly, now, Toronto), shown.Length, [.. shown.Take(CollectionUpdateEmail.MostEvents).Select(Event)]);
     }
 
@@ -384,7 +388,11 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
                 .Where(photo => !book.Uses(photo) && book.Uploads.Remove(photo))];
             var photos = gone.Select(photo => new AdminPhoto { Id = Guid.Parse(photo), Bytes = [], ContentType = "" }).ToArray();
             db.AdminPhotos.RemoveRange(photos);
-            if (await Store(row, book, attempt, token)) return;
+            if (await Store(row, book, attempt, token))
+            {
+                await signups.DeleteList(id, token);
+                return;
+            }
             foreach (var photo in photos) db.Entry(photo).State = EntityState.Detached;
         }
     }
@@ -593,20 +601,20 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
             try
             {
                 await db.SaveChangesAsync(token);
-                return Row(item, 0);
+                return Row(item, [], 0);
             }
             // Someone else saved first, or made the document first. Their change is read and kept.
             catch (DbUpdateException) when (attempt < 2) { db.Entry(row).State = EntityState.Detached; }
         }
     }
 
-    private CollectionRow Row(StoredCollection item, int events)
+    private CollectionRow Row(StoredCollection item, Dictionary<Guid, (int All, int Since)> lists, int events)
     {
         var draft = item.Draft;
         var last = item.History[^1];
         return new(item.Id, item.Live?.Slug ?? draft.Slug, draft.Name, draft.Tagline,
             item.Live != null ? "published" : item.GoesLiveAt != null ? "scheduled" : "draft", item.GoesLiveAt,
             draft.Hero is { } hero ? new(PhotoPath + hero.PhotoId, hero.Focus) : null,
-            events, draft.Events.Mode, mail.Ready && draft.Emails.On ? 0 : null, last.At, last.Actor);
+            events, draft.Events.Mode, mail.Ready && draft.Emails.On ? lists.GetValueOrDefault(item.Id).All : null, last.At, last.Actor);
     }
 }

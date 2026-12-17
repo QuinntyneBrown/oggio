@@ -74,6 +74,8 @@ if (!builder.Environment.IsEnvironment("Testing"))
     builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Share.ShareJob>());
     if (builder.Configuration.GetValue<bool>("Collections:Enabled"))
         builder.Services.AddHostedService(services => services.GetRequiredService<CollectionSchedule>());
+    if (builder.Configuration.GetValue<bool>("Collections:Emails"))
+        builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Email.CollectionUpdateJob>());
 }
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
@@ -107,14 +109,16 @@ app.Use(async (context, next) =>
         context.Request.Path.StartsWithSegments("/api/unsubscribe");
     // L2-198: a device is named from its user agent, which is never recorded itself.
     System.Diagnostics.Activity.Current?.SetTag("user_agent.original", null);
-    if (account || unsubscribe || context.Request.Path.StartsWithSegments("/auth/google/callback"))
+    // L2-335: so does the link that confirms a signup.
+    var confirm = Oggio.Api.Email.CollectionSignups.IsConfirm(context.Request.Path);
+    if (account || unsubscribe || confirm || context.Request.Path.StartsWithSegments("/auth/google/callback"))
         System.Diagnostics.Activity.Current?.SetTag("url.query", null);
     context.Response.OnStarting(() =>
     {
         // The session determines the answer even when a limiter or the 401 handler answers first.
         if (account || context.Request.Path.StartsWithSegments("/api/share")) context.Response.Headers.AppendCommaSeparatedValues("Vary", "Cookie");
-        if (unsubscribe || exportPage) context.Response.Headers.CacheControl = "no-store";
-        if (exportPage) context.Response.Headers["X-Robots-Tag"] = "noindex";
+        if (unsubscribe || confirm || exportPage) context.Response.Headers.CacheControl = "no-store";
+        if (exportPage || confirm) context.Response.Headers["X-Robots-Tag"] = "noindex";
         BrowserPolicy.Apply(context, app.Environment.IsDevelopment());
         return Task.CompletedTask;
     });

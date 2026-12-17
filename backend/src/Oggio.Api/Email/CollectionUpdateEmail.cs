@@ -70,7 +70,7 @@ public static partial class CollectionUpdateEmail
     private static string Preheader(string intro) => FirstSentence().Match(intro) is { Success: true } first ? first.Value : intro;
 
     /// <summary>How often updates go, inside a sentence.</summary>
-    private static string Often(string every) => every switch
+    internal static string Often(string every) => every switch
     {
         CollectionEmails.Weekly => "every Thursday",
         CollectionEmails.Monthly => "once a month",
