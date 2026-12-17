@@ -209,7 +209,8 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
     private static readonly Pictures Public = new(
         hero => [.. Widths.Select(width => new CollectionPicture(Crop(hero, width.ToString(CultureInfo.InvariantCulture)), width))],
         hero => new(Crop(hero, "og")),
-        Picture);
+        // A card is drawn small, so it gets a copy of that size (L2-342 criterion 4).
+        entry => Picture(entry) + "?w=640");
 
     private static async Task<CollectionFile> Draw(CollectionDraft page, DateTimeOffset updated, Func<Guid, EventChoice?> other, Pictures pictures,
         CollectionEvents.Open open, bool mail, CancellationToken token)

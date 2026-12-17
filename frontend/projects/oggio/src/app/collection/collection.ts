@@ -35,7 +35,7 @@ import { CollectionPage, eventCount, ShareSheet, Toast, type SignupState } from 
         [title]="page.name"
         [line]="page.tagline + ' · ' + count()"
         [text]="page.name + ' — ' + page.tagline"
-        [photo]="page.share.photo"
+        [photo]="sharing() ? page.share.photo : null"
         (copied)="copied.set(true)"
       />
     }

@@ -213,6 +213,17 @@ public sealed class AdminCollectionRuleTests : IAsyncLifetime
         Assert.Equal(["Family swim", "Night swim"], Titles(view.GetProperty("sections")[0].GetProperty("events")));
     }
 
+    // L2-342 criterion 3: a change to the catalogue reaches the published page.
+    [Fact]
+    public async Task ThePublicPageFollowsTheCatalogueWithinFiveMinutes()
+    {
+        await Ok(await Publish(1, "rule", "activity = \"Swimming\""));
+        Assert.Equal(2, (await Ok(await visitor.GetAsync(Page))).GetProperty("count").GetInt32());
+        await Picture(Plain);
+        site.Clock.Advance(TimeSpan.FromMinutes(5));
+        Assert.Equal(3, (await Ok(await visitor.GetAsync(Page))).GetProperty("count").GetInt32());
+    }
+
     // L2-329 criterion 4: a carousel can show another collection, whichever way its events are chosen.
     [Fact]
     public async Task AnotherCollectionCanShowItsEvents()

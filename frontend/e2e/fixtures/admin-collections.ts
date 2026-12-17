@@ -104,6 +104,18 @@ export const sampleSections = [
   section('signup', { heading: 'New dates every week', text: 'Get the latest each Thursday.' }),
 ];
 
+/** The most a page holds: 200 events under 12 sections (L2-342 criterion 5). */
+export function largeCollection(server: CollectionServer) {
+  server.opensWith = Array.from({ length: 200 }, (_, index) => ({
+    ...pickable[index % pickable.length],
+    id: `large-${index}`,
+    title: `Event ${index}`,
+  }));
+  server.opensWithSections = Array.from({ length: 12 }, (_, index) =>
+    section('carousel', { title: `Row ${index + 1}`, limit: 30 }),
+  );
+}
+
 /** Answers `/api/admin/collections` from `rows`, as the server does. */
 export class CollectionServer {
   rows: CollectionRow[] = [];
