@@ -21,6 +21,7 @@ ICONS = {
     "link": '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
     "eye": '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     "type": '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
+    "gallery": '<path d="M2 3v18M22 3v18"/><rect x="6" y="3" width="12" height="18" rx="2"/>',
     "copy": '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
     "mail-check": '<path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8"/><path d="m22 7-10 6L2 7"/><path d="m16 19 2 2 4-4"/>',
 }
@@ -150,7 +151,7 @@ COLLECTIONS = {
         edited="just now", by="Priya Shah", updated="", sections=[SELF, GET], history=[("Priya Shah created it", "Just now", True)]),
 }
 LISTED = ("summer", "little", "rainy", "free", "dinosaurs")  # most recently edited first (L2-325 criterion 5)
-KIND = {"carousel": ("Carousel", "rows"), "text": ("Text", "type"), "featured": ("Featured event", "star"), "signup": ("Email signup", "mail")}
+KIND = {"carousel": ("Carousel", "gallery"), "text": ("Text", "type"), "featured": ("Featured event", "star"), "signup": ("Email signup", "mail")}
 
 
 def when(key, *, upper=False):
@@ -401,22 +402,48 @@ def register_admin(k):
                     f'{" disabled" if off else ""}>{i(symbol)}</button>')
         return f'<span class="adm-tools">{out}</span>'
 
-    def section_item(c, n, sec, *, opened=False, emails_on=True):
+    def section_item(c, n, sec, *, opened=False, emails_on=True, ended=False):
         kind = sec[0]
         label, symbol = KIND[kind]
         title = section_title(sec)
+        if ended:
+            title = "This event has ended"
         summary = f"{escape(title)} · {source_name(c, sec[2])}" if kind == "carousel" else escape(title)
         sid = f"section-{n}"
         go = "" if opened else ' data-mock-href="' + k.path("collection", "sections") + '"' if (c is COLLECTIONS["summer"] and n == 2) else ""
         off = kind == "signup" and not emails_on
         body = ""
-        if opened:
-            options = ["This collection’s events"] + [f"Collection: {COLLECTIONS[x]['name']}" for x in ("little", "rainy", "free")] + ["Events matching a query"]
-            shows = "".join(f'<option{" selected" if o == "Events matching a query" else ""}>{o}</option>' for o in options)
+        if opened and kind == "text":
+            body = f'''<div class="adm-section__body" id="{sid}">
+  {field(f"{sid}-heading", "Heading", sec[1], limit=60)}
+  {field(f"{sid}-text", "Text", sec[2], limit=1200, area=True, rows=3, hint="A blank line starts a paragraph")}
+</div>'''
+        elif opened and kind == "signup":
+            body = f'''<div class="adm-section__body" id="{sid}">
+  {field(f"{sid}-heading", "Heading", sec[1], limit=60)}
+  {field(f"{sid}-text", "Text", sec[2], limit=200)}
+</div>'''
+        elif opened and kind == "featured":
+            event = EVENTS[sec[1]]
+            gone = f'<small id="{sid}-event-error" class="adm-issue">{i("alert-circle")}This event has ended. Choose another.</small>' if ended else ""
+            chosen = "" if ended else (f'<p class="adm-chosen"><span class="adm-thumb">{photo(sec[1])}</span><span class="adm-summary"><b class="adm-crop">{escape(event[0])}</b>'
+                                       f'<small class="adm-crop">{event[2]} {event[3]} · {escape(event[1])}</small></span></p>')
+            told = f' aria-describedby="{sid}-event-error" aria-invalid="true"' if ended else ""
+            body = f'''<div class="adm-section__body" id="{sid}">
+  <div class="field adm-addevent"><label class="section-label" for="{sid}-event">Event</label>{chosen}
+    <div class="search">{i("search")}<input class="input" id="{sid}-event" type="search" placeholder="{"Choose an event" if ended else "Choose another event"}"{told}></div>{gone}</div>
+  {field(f"{sid}-why", "Why we picked it", sec[2], limit=280, area=True, rows=2)}
+</div>'''
+        elif opened:
+            query = isinstance(sec[2], tuple)
+            picked = "Events matching a query" if query else "This collection’s events" if sec[2] == "self" else f"Collection: {COLLECTIONS[sec[2]]['name']}"
+            others = [x for x in COLLECTIONS.values() if x is not c and x["status"] != "Draft"]
+            options = ["This collection’s events"] + [f"Collection: {x['name']}" for x in others] + ["Events matching a query"]
+            shows = "".join(f'<option{" selected" if o == picked else ""}>{o}</option>' for o in options)
             body = f'''<div class="adm-section__body" id="{sid}">
   {field(f"{sid}-title", "Title", title, limit=40)}
   <div class="field"><label class="section-label" for="{sid}-shows">Shows</label><select class="select" id="{sid}-shows">{shows}</select></div>
-  {field(f"{sid}-query", "Query", sec[2][1], area=True, rows=2, code=True, hint="7 events match today")}
+  {field(f"{sid}-query", "Query", sec[2][1], area=True, rows=2, code=True, hint="7 events match today") if query else ""}
   <div class="field"><label class="section-label" for="{sid}-max">Show up to</label>
     <input class="input adm-number" id="{sid}-max" type="number" min="1" max="30" value="{sec[3]}" aria-describedby="{sid}-max-hint">
     <small id="{sid}-max-hint" class="text-caption">1–30 events</small></div>
@@ -491,20 +518,19 @@ def register_admin(k):
   {art}
   {words}
 </section>'''
-        opened = state == "sections"
-        items = "".join(section_item(c, n, sec, opened=opened and n == 2, emails_on=bool(c["emails"]))
+        # The first section starts open, as in the design. One is open at a time.
+        opened = {"sections": 2, "text-section": 4, "signup-section": 6}.get(state, 1)
+        adding = state == "sections"
+        items = "".join(section_item(c, n, sec, opened=n == opened, emails_on=bool(c["emails"]), ended=state == "featured-ended" and n == 1)
                         for n, sec in enumerate(c["sections"], 1))
         signup_used = any(sec[0] == "signup" for sec in c["sections"])
-        if opened:
+        if adding:
             kinds = ""
-            for kind, hint in (("carousel", "Events from this collection, another one or a query"), ("text", "A heading and a few paragraphs"),
-                               ("featured", "One event, and why you picked it"),
-                               ("signup", "This page already has one" if signup_used else "A box to sign up for email updates")):
-                label, symbol = KIND[kind]
+            for kind, (label, symbol) in KIND.items():
                 off = kind == "signup" and signup_used
                 kinds += (f'<button type="button" class="adm-kinds__item"{" disabled" if off else ""}>{i(symbol)}'
-                          f'<span><b>{label}</b><small>{hint}</small></span></button>')
-            add = f'<div class="adm-kinds" role="group" aria-labelledby="add-title"><p class="section-label" id="add-title">Add section</p>{kinds}</div>'
+                          f'<span><b>{label}</b>{"<small>This page already has one</small>" if off else ""}</span></button>')
+            add = f'<div class="adm-kinds" role="group" aria-label="Add section">{kinds}</div>'
         else:
             add = button(i("plus") + "Add section", path("collection", "sections") if key == "summer" else "", "btn adm-addsection")
             if key != "summer":
@@ -682,7 +708,7 @@ def register_admin(k):
                    f'{button("Publish", modal("publish-collection") if key != "canada" else path("collection", "invalid"), "btn btn--primary")}</div></footer>')
         return k.shell("collections", back + head + tabs + f'<div class="adm-editor adm-editor--collection">{form}{side}</div>', footer=bar)
 
-    edit_states = ("default", "sections", "menu", "events", "rule-error", "email", "emails-off", "unsaved", "stale", "scheduled",
+    edit_states = ("default", "sections", "text-section", "featured-ended", "signup-section", "menu", "events", "rule-error", "email", "emails-off", "unsaved", "stale", "scheduled",
                    "hand-picked", "email-unavailable", "new", "empty", "invalid", "rainy", "free", "dinosaurs", "loading", "error", "missing")
     k.group("collection", "Collection", "L2-114 L2-326 L2-327 L2-328 L2-329 L2-330 L2-337 L2-339 L2-340 L2-341 L2-343",
             {st: editor(st) for st in edit_states}, route="/collections/:id")

@@ -1,6 +1,6 @@
 # Manage collections
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The collections document and the hero’s crops are built, because the public page reads them. In Oggio Admin, the list, creating a collection, the Page and Events tabs, the Details group, the hero, the history and the navigation change are built behind `Collections:Enabled`. [Hand-picked events](../choose-collection-events/README.md) are built too. Page sections and the preview are next.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The collections document and the hero’s crops are built, because the public page reads them. In Oggio Admin, the list, creating a collection, the Page and Events tabs, the Details group, the hero, the history and the navigation change are built behind `Collections:Enabled`. [Hand-picked events](../choose-collection-events/README.md) are built too. Page sections are built, apart from carousels of a query. The preview is next.
 
 ## Overview
 
@@ -70,9 +70,9 @@ An upload is stored before anyone saves a draft with it, so some are never used.
 
 `CollectionsController` serves the crops of published heroes, rendered by `HeroCrop`, at `GET /images/collections/{photo}/{focus}/{size}.jpg`. The sizes are the widths 640, 1280 and 2400 at 21:9, `og` at 1200 × 630 and `email` at 1200 × 600 (L2-327 criterion 8). Every crop is a JPEG, so link previews and mail apps can read it. Each crop is rendered once, kept in memory while it is in use and answered with `Cache-Control: public, max-age=31536000, immutable`, because a photo never changes under its ID.
 
-**Page sections** is `SectionList`: the sections in order, each with its kind, a summary, a button that opens it in place and says whether it is open, "Move up", "Move down" and "Remove" (L2-329 criteria 1 and 2). One section is open at a time. "Add section" offers the four kinds, adds the new one last and opens it. A collection holds 1 to 12 sections and at most one signup, so the signup kind is unavailable while one exists (L2-329 criterion 3).
+**Page sections** is `CollectionSections`, with `CollectionSectionFields` for the one that is open: the sections in order, each with its kind, a summary, a button that opens it in place and says whether it is open, "Move up", "Move down" and "Remove" (L2-329 criteria 1 and 2). One section is open at a time. "Add section" offers the four kinds, adds the new one last and opens it. A collection holds 1 to 12 sections and at most one signup, so the signup kind is unavailable while one exists (L2-329 criterion 3).
 
-A carousel's "Shows" lists "This collection’s events", each other published or scheduled collection and "Events matching a query". A query passes the same checks as a rule. A featured event is chosen from `POST api/admin/collections/events/search`, which searches published, upcoming events with a picture. The editor shows "This event has ended. Choose another." for a featured event that no longer qualifies (L2-329 criterion 7).
+A carousel's "Shows" lists "This collection’s events", each other published or scheduled collection and "Events matching a query". A query passes the same checks as a rule. A featured event is chosen from `POST api/admin/collections/events/search`, which searches published, upcoming events with a picture. `EventFinder` is that search, shared with the Events tab. The editor shows "This event has ended. Choose another." for a featured event that no longer qualifies (L2-329 criterion 7).
 
 After a move, focus stays on the same button of the moved row. After a removal, focus moves to the next row, or to "Add section" when none is left. Each move announces the new position politely (L2-343 criterion 4).
 
@@ -82,7 +82,9 @@ From LG, `PagePreview` sits beside the form. It shows `oggio.ca/c/{slug}`, the h
 
 ### Versions, history and checks
 
-`PUT api/admin/collections/{id}` saves the draft with the `Version` the editor loaded. So far it takes `CollectionDetails` (the name, tagline, introduction, address, hero, picked events and version). The hero and the events must be sent, as `null` and an empty list when there are none, so a page opened before a release cannot remove them by leaving them out. The server checks them in `AdminCollections` and leaves the rest of the draft as it is. A save that changes nothing adds nothing to the history. Once sections and rules are saved too, `CollectionValidator` repeats every browser rule and adds the server's own: the slug and its uniqueness, section kinds and limits, the rule and its fields, events that exist and are published with a picture, and collections that exist (L2-341 criterion 2).
+`PUT api/admin/collections/{id}` saves the draft with the `Version` the editor loaded. So far it takes `CollectionDetails` (the name, tagline, introduction, address, hero, picked events, sections and version). The hero, the events and the sections must be sent, with `null` for no hero and an empty list for no events, so a page opened before a release cannot remove them by leaving them out. The server checks them in `AdminCollections` and leaves the rest of the draft as it is. A save that changes nothing adds nothing to the history. The server repeats every browser rule and adds its own: the slug and its uniqueness, events that can be shown, and collections that are published or scheduled (L2-341 criterion 2). The static class `CollectionSections` checks each section and names the problem by place and field, such as `sections.2.title`, so the editor opens that section and goes to the field. It keeps only the members of the section's own kind. A source or featured event that was in the draft already stays allowed after it is unpublished or ends, so it never blocks other work. A draft may lack a section's words or event, as it may lack a tagline. Publishing checks for them.
+
+`CollectionDetail` also carries the featured events that can be shown now and the other published and scheduled collections, for "Shows". The save can pass the usual 16 KiB of a request, so `BodyLimit` gives this one address 64 KiB (L2-093).
 
 A `Version` older than the stored one answers 409 with the name of the last actor and the time, and nothing changes. The editor then shows "{name} changed this collection {2 minutes} ago." with "Reload", and keeps the second admin's values on screen until that admin chooses (L2-341 criterion 5).
 
@@ -130,13 +132,13 @@ The work ships in thin slices behind `Collections:Enabled`, which hides Collecti
 5. [Carousels from collections](../fill-carousels-from-collections/README.md).
 6. [Signup and confirmation](../subscribe-to-collection-updates/README.md), then [updates and stopping](../send-collection-updates/README.md), with the change to PRIVACY.md.
 
-**Proposed design elements** — `AdminCollections`, `CollectionBook`, `StoredCollection`, `CollectionDraft`, `CollectionSection`, `HeroImage`, `CollectionChange`, `CollectionSlugs`, `CollectionValidator`, `HeroUpload`, `HeroCrop`, `AdminCollectionsController`, `CollectionsPage`, `NewCollectionDialog`, `CollectionEditor`, `CollectionHero`, `HeroSheet`, `SectionList`, `PagePreview`, `MoreTab`.
+**Proposed design elements** — `AdminCollections`, `CollectionBook`, `StoredCollection`, `CollectionDraft`, `CollectionSection`, `HeroImage`, `CollectionChange`, `CollectionSlugs`, `HeroUpload`, `HeroCrop`, `AdminCollectionsController`, `CollectionsPage`, `NewCollectionDialog`, `CollectionEditor`, `CollectionHero`, `HeroSheet`, `CollectionSections`, `CollectionSectionFields`, `EventFinder`, `PagePreview`, `MoreTab`.
 
 | Mock | States |
 |---|---|
 | Collections | [default](../../../mocks/pages/admin-collections/default.html) · [published](../../../mocks/pages/admin-collections/published.html) · [scheduled](../../../mocks/pages/admin-collections/scheduled.html) · [drafts](../../../mocks/pages/admin-collections/drafts.html) · [no-match](../../../mocks/pages/admin-collections/no-match.html) · [copied](../../../mocks/pages/admin-collections/copied.html) · [loading](../../../mocks/pages/admin-collections/loading.html) · [empty](../../../mocks/pages/admin-collections/empty.html) · [error](../../../mocks/pages/admin-collections/error.html) · [more](../../../mocks/pages/admin-collections/more.html) |
 | New collection | [default](../../../mocks/dialogs/admin-new-collection/default.html) · [busy](../../../mocks/dialogs/admin-new-collection/busy.html) · [invalid](../../../mocks/dialogs/admin-new-collection/invalid.html) |
-| Collection editor | [default](../../../mocks/pages/admin-collection/default.html) · [sections](../../../mocks/pages/admin-collection/sections.html) · [new](../../../mocks/pages/admin-collection/new.html) · [invalid](../../../mocks/pages/admin-collection/invalid.html) · [stale](../../../mocks/pages/admin-collection/stale.html) · [dinosaurs](../../../mocks/pages/admin-collection/dinosaurs.html) · [rainy](../../../mocks/pages/admin-collection/rainy.html) · [free](../../../mocks/pages/admin-collection/free.html) |
+| Collection editor | [default](../../../mocks/pages/admin-collection/default.html) · [sections](../../../mocks/pages/admin-collection/sections.html) · [text-section](../../../mocks/pages/admin-collection/text-section.html) · [featured-ended](../../../mocks/pages/admin-collection/featured-ended.html) · [signup-section](../../../mocks/pages/admin-collection/signup-section.html) · [new](../../../mocks/pages/admin-collection/new.html) · [invalid](../../../mocks/pages/admin-collection/invalid.html) · [stale](../../../mocks/pages/admin-collection/stale.html) · [dinosaurs](../../../mocks/pages/admin-collection/dinosaurs.html) · [rainy](../../../mocks/pages/admin-collection/rainy.html) · [free](../../../mocks/pages/admin-collection/free.html) |
 | Hero image | [default](../../../mocks/dialogs/admin-collection-hero/default.html) · [uploaded](../../../mocks/dialogs/admin-collection-hero/uploaded.html) · [busy](../../../mocks/dialogs/admin-collection-hero/busy.html) · [invalid](../../../mocks/dialogs/admin-collection-hero/invalid.html) |
 | Messages | [copied](../../../mocks/notifications/admin-collection-notice/copied.html) · [saved](../../../mocks/notifications/admin-collection-notice/saved.html) · [danger](../../../mocks/notifications/admin-collection-notice/danger.html) |
 
@@ -210,21 +212,21 @@ Mocks: [the hero](../../../mocks/pages/admin-collection/default.html), [Hero ima
 </details>
 
 <details>
-<summary>L2-329: Page sections · Planned</summary>
+<summary>L2-329: Page sections · Partial</summary>
 
 Mocks: [sections](../../../mocks/pages/admin-collection/default.html), [editing and adding sections](../../../mocks/pages/admin-collection/sections.html), [a new collection](../../../mocks/pages/admin-collection/new.html).
 
 **Acceptance Criteria:**
-1. Given the Page tab, when "Page sections" renders, then it says "In order, under the hero. Carousels can show this collection, another one, or a query." Each section shows its kind ("Carousel", "Text", "Featured event" or "Email signup"), a summary, a button that opens it, "Move up", "Move down" and "Remove".
+1. Given the Page tab, when "Page sections" renders, then it says "In order, under the hero. Carousels can show this collection, another one, or a query." Each section shows its kind ("Carousel", "Text", "Featured event" or "Email signup"), a summary, a button that opens it, "Move up", "Move down" and "Remove". The first section starts open, and one is open at a time.
 2. Given the summary, when it renders, then a carousel reads "{title} · from this collection", "· from {collection}" or "· from a query". A featured event reads its title. A text or signup section reads its heading.
-3. Given "Add section", when it is activated, then it offers the four kinds. The new section is added last and opens. A collection has 1 to 12 sections and at most one "Email signup".
-4. Given a carousel section, when it is open, then it holds Title (1 to 40 characters), "Shows" ("This collection’s events", "Collection: {name}" for each other published or scheduled collection, or "Events matching a query") and "Show up to" ("1–30 events", 12 by default). A query follows L2-328 criteria 2 to 5.
+3. Given "Add section", when it is activated, then it offers the four kinds. The new section is added last and opens. A collection has 1 to 12 sections and at most one "Email signup". While it has one, that kind is off and reads "This page already has one". At 12 sections, "A page can have 12 sections." takes the place of "Add section". The only section cannot be removed.
+4. Given a carousel section, when it is open, then it holds Title (1 to 40 characters), "Shows" ("This collection’s events", "Collection: {name}" for each other published or scheduled collection, or "Events matching a query") and "Show up to" ("1–30 events", 12 by default). A query follows L2-328 criteria 2 to 5. A collection that is unpublished later stays chosen, as "A collection that isn’t published", until another is chosen.
 5. Given a carousel section, when the page is built, then it shows the first "Show up to" events of its source, in the source's order.
 6. Given a text section, when it is open, then it holds Heading (1 to 60 characters) and Text (1 to 1,200, plain text, a blank line starts a paragraph).
-7. Given a featured event, when it is open, then it holds Event (a published, upcoming event with a picture) and "Why we picked it" (1 to 280 characters). Given the event ends or is unpublished, then the section reads "This event has ended. Choose another." in the editor.
+7. Given a featured event, when it is open, then it holds Event (a published, upcoming event with a picture, found by its title as in L2-328 criterion 6) and "Why we picked it" (1 to 280 characters). Given the event ends or is unpublished, then the section reads "This event has ended. Choose another." in the editor.
 8. Given an email signup section, when it is open, then it holds Heading (1 to 60 characters) and Text (1 to 200). While email updates are off, it reads "Email updates are off — turn them on in Email updates".
 9. Given a section with nothing to show, when the page is built, then it is left out: an empty carousel, a featured event that has ended, a carousel of a collection that is not published, or a signup while email updates are off.
-10. Given a new collection, when it is created, then it has two sections: a carousel "Everything in this collection" of its own events, up to 30, and an email signup "Get updates" with "We’ll email you when new events are added."
+10. Given a new collection, when it is created, then it has two sections: a carousel "Everything in this collection" of its own events, up to 30, and an email signup "Get updates" with "We’ll email you when new events are added." A draft can be saved while a section still lacks its words or its event. Publishing needs them all (L2-330 criterion 4).
 11. Given LG and wider, when the editor renders, then "Page preview" sits beside the form. It shows the address `oggio.ca/c/{slug}`, the hero with the name and tagline, and each section in miniature, and it follows every edit before it is saved.
 
 </details>
@@ -278,7 +280,7 @@ The admin app writes collections through the Oggio API, which keeps them in one 
 
 ### Components
 
-The editor's parts call one controller. `CollectionValidator` repeats every rule on the server before `AdminCollections` writes.
+The editor's parts call one controller. `AdminCollections` repeats every rule on the server before it writes, with `CollectionSections` for the sections.
 
 ![Components](diagrams/c4-component.png)
 

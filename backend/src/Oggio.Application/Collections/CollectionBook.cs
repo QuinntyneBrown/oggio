@@ -10,6 +10,7 @@ public sealed record HeroImage(string PhotoId, string Alt, string Focus);
 public sealed record EventChoice(string Mode, string[] EventIds);
 
 /// <summary>One block of the page under the hero. Each kind uses its own members (L2-329).</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record CollectionSection(string Kind)
 {
     public string Title { get; init; } = "";

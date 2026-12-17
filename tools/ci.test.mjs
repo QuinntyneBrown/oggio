@@ -16,10 +16,10 @@ const units = ['unit', 'unit-admin'];
 
 test('selects only the checks that read a changed file', () => {
   assert.deepEqual(names('backend/src/Oggio.Domain/Ranking.cs'), ['backend', 'tool']);
-  assert.deepEqual(names('frontend/projects/today/src/lib/reasons.ts'), ['lint', 'unit', 'build', 'e2e']);
-  assert.deepEqual(names('frontend/projects/admin/src/main.ts'), ['lint', 'unit-admin', 'build-admin', 'e2e']);
+  assert.deepEqual(names('frontend/projects/today/src/lib/reasons.ts'), ['families', 'lint', 'unit', 'build', 'e2e']);
+  assert.deepEqual(names('frontend/projects/admin/src/main.ts'), ['families', 'lint', 'unit-admin', 'build-admin', 'e2e']);
   for (const file of ['projects/components/src/lib/chip/chip.ts', 'projects/api/src/public-api.ts', 'projects/oggio/public/favicon.svg', 'angular.json'])
-    assert.deepEqual(names('frontend/' + file), ['lint', ...units, ...browser], file);
+    assert.deepEqual(names('frontend/' + file), ['families', 'lint', ...units, ...browser], file);
   assert.deepEqual(names('frontend/e2e/specs/today.spec.ts'), ['lint', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Api/Admin/AdminCatalogue.cs'), ['backend', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Api/Controllers/HomePickController.cs'), ['backend', 'e2e']);
@@ -30,6 +30,19 @@ test('selects only the checks that read a changed file', () => {
   assert.deepEqual(names('backend/src/Oggio.Infrastructure/Migrations/20261215105700_Admin.cs'), ['backend', 'tool', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Discovery/source-https.mjs'), ['backend', 'families']);
   assert.deepEqual(names('docs/sources.md', 'README.md', 'frontend/AGENTS.md'), []);
+});
+
+// Otherwise a pull request can break one of these rules while its own checks pass.
+test('the tools tests run when a file they read changes', () => {
+  for (const suite of ['pipeline', 'csp']) {
+    const source = readFileSync(join(import.meta.dirname, suite + '.test.mjs'), 'utf8');
+    const read = [...source.matchAll(/\bread\('([^']+)'\)/g)].map(([, file]) => file);
+    assert.ok(read.length, suite);
+    for (const file of read) assert.ok(affected([file]).names.includes('families'), `${suite}.test.mjs reads ${file}`);
+  }
+  // The markup test reads every source file of both apps.
+  for (const project of ['admin', 'components', 'oggio', 'onboarding'])
+    assert.ok(affected([`frontend/projects/${project}/src/a.html`]).names.includes('families'), project);
 });
 
 test('og checks include the projects and build settings packed into the installed tool', () => {
@@ -65,8 +78,9 @@ test('removing the installer execute bit invalidates a cached tool check', { ski
 test('includes files outside the app that are built into it', () => {
   assert.deepEqual(names('docs/design-system/tokens/tokens.css'), [...units, ...browser]);
   assert.deepEqual(names('docs/design-system/tokens/contrast-pairs.json'), ['e2e']);
-  for (const file of ['PRIVACY.md', 'TERMS.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/licenses/lucide.txt', 'tools/browser-notices.mjs'])
+  for (const file of ['TERMS.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/licenses/lucide.txt', 'tools/browser-notices.mjs'])
     assert.deepEqual(names(file), browser, file);
+  assert.deepEqual(names('PRIVACY.md'), ['families', ...browser]);
 });
 
 test('runs everything for build scripts and unknown files', () => {

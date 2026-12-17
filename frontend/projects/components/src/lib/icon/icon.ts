@@ -67,6 +67,8 @@ export type IconName =
   | 'mail'
   | 'message'
   | 'layers'
+  | 'gallery'
+  | 'type'
   | 'link'
   | 'external-link'
   | 'eye';
