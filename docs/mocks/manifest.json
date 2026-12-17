@@ -1850,6 +1850,9 @@
       "states": [
         "default",
         "sections",
+        "text-section",
+        "featured-ended",
+        "signup-section",
         "menu",
         "events",
         "rule-error",
