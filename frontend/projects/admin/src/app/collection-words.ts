@@ -6,6 +6,7 @@ import type {
   CollectionSection,
   CollectionWords,
 } from './collections-api';
+import { compile } from './event-query';
 import { scoreTime } from './score-time';
 
 /** Lower case with the accents removed, so a search finds "Été" from "ete". */
@@ -36,6 +37,17 @@ export function slugTyped(words: string) {
   return plain(words).replace(/[^a-z0-9-]/g, '');
 }
 
+/** Why a rule cannot be read, or nothing. The server says the same (L2-328 criterion 3). */
+export function ruleProblem(rule: string) {
+  if (rule.trim())
+    try {
+      compile(rule.trim(), 'collection');
+    } catch (error) {
+      return (error as Error).message;
+    }
+  return '';
+}
+
 /** What is wrong, by field. A section's field reads `sections.2.title`. */
 export type Problems = Partial<
   Record<
@@ -43,6 +55,7 @@ export type Problems = Partial<
     | 'alt'
     | 'focus'
     | 'events'
+    | 'rule'
     | 'sections'
     | `sections.${number}.${keyof CollectionSection}`,
     string
@@ -54,7 +67,13 @@ export function detailProblems({
   name,
   slug,
   sections,
-}: Pick<CollectionWords, 'name' | 'slug'> & { sections: readonly CollectionSection[] }) {
+  mode,
+  rule,
+}: Pick<CollectionWords, 'name' | 'slug'> & {
+  sections: readonly CollectionSection[];
+  mode: CollectionRow['mode'];
+  rule: string;
+}) {
   const problems: Problems = {};
   if (!name.trim()) problems.name = 'Enter a name.';
   if (slug.length < 3 || slug.length > 60) problems.slug = 'Use 3 to 60 characters.';
@@ -63,6 +82,8 @@ export function detailProblems({
     if (kind === 'carousel' && (limit < 1 || limit > 30))
       problems[`sections.${index}.limit`] = 'Show 1 to 30 events.';
   });
+  const unread = mode === 'rule' && ruleProblem(rule);
+  if (unread) problems.rule = unread;
   return problems;
 }
 
@@ -71,6 +92,8 @@ export function publishProblems(
   draft: CollectionWords & {
     events: readonly CollectionEvent[];
     sections: readonly EditedSection[];
+    mode: CollectionRow['mode'];
+    rule: string;
   },
   others: readonly CollectionChoice[],
 ) {
@@ -104,6 +127,7 @@ export function publishProblems(
       : kind === 'text' || (kind === 'featured' && event),
   );
   if (!shows) problems.sections = 'No section shows anything yet. Choose events or add a text.';
+  if (rest.rule) problems.rule = rest.rule;
   return problems;
 }
 

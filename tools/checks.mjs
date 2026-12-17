@@ -113,7 +113,8 @@ export const inputs = {
   ],
   lint: ['frontend/', '.editorconfig'],
   unit: family,
-  'unit-admin': admin,
+  // The browser and the server read a collection's rule alike, so both test the same table.
+  'unit-admin': [...admin, 'backend/tests/Oggio.Tests/Fixtures/collection-rules.json'],
   build: [...family, ...legal],
   'build-admin': [...admin, ...legal],
   e2e: [

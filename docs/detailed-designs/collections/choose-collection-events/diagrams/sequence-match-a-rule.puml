@@ -16,27 +16,27 @@ box "Backend — Oggio API" #D1FADF
   participant "AdminCollectionsController" as ctl
   participant "CollectionEvents" as ev
   participant "CollectionRule" as r
-  participant "AdminCatalogue" as cat
+  participant "EventPages" as cat
 end box
-a -> t : Type a rule
+a -> t : Type a rule, then pause for 400 ms
 t -> q : compile(text, collection scope)
 alt a household field, occasion or a syntax error (L2-328 criterion 3)
   q --> t : QueryError
   t --> a : The error as an alert, "Fix the rule to see its events." (L2-328 criterion 4)
 else the rule reads
-  t -> c : match(choice) after 400 ms
+  t -> c : match(rule)
   c -> ctl : POST api/admin/collections/events/match
-  ctl -> ev : Resolve(choice, now)
-  ev -> r : Parse(text) again
+  ctl -> r : Parse(text) again
   alt a problem
-    ctl --> c : 400 with the message and position
+    ctl --> c : 400 with the message and its column
     c --> t : The same alert
   else a rule
+    ctl -> ev : Of(rule)
     ev -> cat : Published events that have not ended, in every area
     ev -> ev : Keep those with a described picture, count the rest as NoPicture
-    ev -> r : Matches and Order, by date, start time and ID without ORDER BY
+    ev -> r : Choose, by ORDER BY, then date, start time and ID
     ev -> ev : Keep the first 200 (L2-328 criterion 5)
-    ctl --> c : Count, first 20, the rest and NoPicture
+    ctl --> c : Count, first 100 and NoPicture
     c --> t : "{n} events match today · the list changes as listings do" (L2-328 criterion 7)
   end
 end

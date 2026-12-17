@@ -16,4 +16,5 @@ export class Textarea extends Control implements FormValueControl<string> {
   readonly maxLength = input<number>();
   readonly autocomplete = input<string | null>(null);
   readonly rows = input(4);
+  readonly spellcheck = input<boolean | null>(null);
 }

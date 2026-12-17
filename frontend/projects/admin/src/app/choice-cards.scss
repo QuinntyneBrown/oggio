@@ -1,0 +1,37 @@
+// Radio buttons drawn as cards, each with a line under its name.
+label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  font-weight: 600;
+  cursor: pointer;
+}
+label:has(:checked) {
+  border-color: var(--color-brand-accent);
+  box-shadow: inset 0 0 0 1px var(--color-brand-accent);
+}
+label:has(:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+fieldset:disabled label {
+  cursor: default;
+  opacity: 0.6;
+}
+input[type='radio'] {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--color-brand-accent);
+  outline: none;
+}
+small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}

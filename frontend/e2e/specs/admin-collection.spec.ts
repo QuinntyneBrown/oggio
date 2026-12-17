@@ -76,6 +76,8 @@ test('saves the draft and opens on what was saved (L2-330 criteria 1 and 2)', as
         alt: 'Children with buckets at the water’s edge',
         focus: 'bottom',
       },
+      mode: 'picked',
+      rule: '',
       eventIds: ['e0', 'e1', 'e2'],
       sections: sampleSections,
     },

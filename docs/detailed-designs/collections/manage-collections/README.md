@@ -42,7 +42,7 @@ Records bind with unknown members disallowed, as `CarouselDraft` does, so an une
 
 `CollectionsPage` reads `GET api/admin/collections`. Each `CollectionRow` carries the ID, slug, name, tagline, status, the scheduled time, hero photo and focus, the number of events and how they are chosen, the number of confirmed subscribers or emails off, and who edited it last and when. Rows come most recently edited first (L2-325 criterion 5). One document read and one grouped count of `CollectionSubscriptions` produce the list.
 
-The number of events comes from `CollectionPages.Showing`, the rule the public page uses, so the two never disagree. Until email updates exist, every row says "Emails off".
+The number of events comes from `CollectionEvents`, which the public page uses too, so the two never disagree. Until email updates exist, every row says "Emails off".
 
 The filters and the search run in the browser. The search compares names in lower case after Unicode NFD with combining marks removed, so case and accents are ignored (L2-325 criterion 4). "Copy link" writes `https://oggio.ca/c/{slug}` with the Clipboard API and announces "Link copied · oggio.ca/c/{slug}" politely. "View page" shows only on a published row.
 
