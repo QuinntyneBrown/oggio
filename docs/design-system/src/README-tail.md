@@ -39,6 +39,11 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**16 December 2026: Admin roster.** No token, style or existing page changed.
+
+- Two components added: [Member row](components/member-row.html) and [Role choice](components/role-choice.html).
+- `assets/admin.css` names their sections. Only comments were added.
+
 **16 December 2026: Home page publishing.** No token, style or existing page changed.
 
 - Three components added: [Home preview](components/home-preview.html), [Event chooser](components/event-chooser.html) and [Publish bar](components/publish-bar.html).

@@ -436,6 +436,7 @@ It also documents the Admin [logo](design-system/components/admin-logo.html), [a
 For Sources it documents the [source card](design-system/components/source-card.html), [activity chart](design-system/components/activity-chart.html) and [source wizard](design-system/components/source-wizard.html).
 For event images it documents the [image gallery](design-system/components/image-gallery.html) and [image details](design-system/components/image-details.html).
 For the home page it documents the [home preview](design-system/components/home-preview.html), [event chooser](design-system/components/event-chooser.html) and [publish bar](design-system/components/publish-bar.html).
+For admins it documents the [member row](design-system/components/member-row.html) and [role choice](design-system/components/role-choice.html).
 
 | Journey | Expected result | Requirements | Implemented |
 |---|---|---|---:|
