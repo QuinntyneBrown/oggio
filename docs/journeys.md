@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 289 of 324 requirements implemented (89%).** The [L2 register](specs/L2.md) lists **0 gaps** and **20 partial requirements**. The planned requirements cover [sharing](#share-an-event) and [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 291 of 324 requirements implemented (90%).** The [L2 register](specs/L2.md) lists **0 gaps** and **21 partial requirements**. The planned requirements cover [sharing](#share-an-event) and [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -26,7 +26,7 @@
 | [Share an event](#share-an-event) | `L2-285–L2-292` | 7/8 | 1 | 0 | 0 |
 | [Event pages](#event-pages) | `L2-293–L2-304` | 9/12 | 3 | 0 | 0 |
 | [Personalisation](#personalisation) | `L2-305–L2-316` | 12/12 | 0 | 0 | 0 |
-| [You may also like](#you-may-also-like) | `L2-318–L2-324`, `L2-344` | 0/8 | 0 | 0 | 0 |
+| [You may also like](#you-may-also-like) | `L2-318–L2-324`, `L2-344` | 2/8 | 1 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -103,11 +103,11 @@ A card on Explore gets its link after [#519](https://github.com/QuinntyneBrown/o
 
 ## You may also like
 
-**0 of 8 implemented (0%).** An event page ends with up to fifteen events like the one you are reading, best match first. Oggio picks them from the event itself, or from the event and your choices once you have set up your family. This row replaces "More like this nearby", which shows three. [Detailed design](detailed-designs/recommendations/recommend-similar-events/README.md) · [#544](https://github.com/QuinntyneBrown/oggio/issues/544)
+**2 of 8 implemented (25%).** An event page ends with up to fifteen events like the one you are reading, best match first. Oggio picks them from the event itself, or from the event and your choices once you have set up your family. The server already chooses them. The row itself comes next and replaces "More like this nearby", which shows three. [Detailed design](detailed-designs/recommendations/recommend-similar-events/README.md) · [#544](https://github.com/QuinntyneBrown/oggio/issues/544)
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
-| [Find something similar](mocks/pages/event/default.html) | Swipe the row, or use the buttons beside it, at the end of any event. Each card says in a few words why it is there: "Also at Rockcliffe Park branch", "More animals in Kanata". Press one to open its page. | `L2-318`, `L2-319`, `L2-320`, `L2-344` | 0% |
+| [Find something similar](mocks/pages/event/default.html) | Swipe the row, or use the buttons beside it, at the end of any event. Each card says in a few words why it is there: "Also at Rockcliffe Park branch", "More animals in Kanata". Press one to open its page. | `L2-318`, `L2-319`, `L2-320`, `L2-344` | 50% |
 | [Keep reading while it loads](mocks/pages/event/also-like-loading.html) | The event shows first. If suggestions [fail to load](mocks/pages/event/also-like-error.html), press **Try again**. With [nothing similar](mocks/pages/event/also-like-none.html) nearby, the row is left out. | `L2-321`, `L2-323`, `L2-324` | 0% |
 | [Get suggestions for your family](mocks/pages/event/member.html) | See only events that fit your ages, plans and [personalisation](#personalisation). Press ⋯ on a card, then **Hide it**, and it leaves the row. | `L2-322` | 0% |
 
