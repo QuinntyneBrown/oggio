@@ -44,7 +44,8 @@ function start(count = 200) {
 }
 
 /** jsdom has no layout: give every card a height and place the list as if the page scrolled. */
-function layout(list: HTMLElement, top: number, height = (_position: number) => 300) {
+type RowHeight = (position: number) => number;
+function layout(list: HTMLElement, top: number, height: RowHeight = () => 300) {
   vi.spyOn(list, 'getBoundingClientRect').mockReturnValue({ top } as DOMRect);
   vi.spyOn(HTMLLIElement.prototype, 'getBoundingClientRect').mockImplementation(function (
     this: HTMLLIElement,

@@ -1,4 +1,8 @@
-<search ogPanel padding="sm" [attr.aria-label]="kind() === 'event' ? 'Search events' : 'Find outings'">
+<search
+  ogPanel
+  padding="sm"
+  [attr.aria-label]="kind() === 'event' ? 'Search events' : 'Find outings'"
+>
   <og-form-field
     [label]="'Search ' + kind() + 's'"
     help="Search stays on this device. Try “tomorrow after 3 pm”."
@@ -95,7 +99,10 @@
     }
   }
   @if (found(); as matches) {
-    <strong>{{ matches.ids.length | number }} {{ kind() }}{{ matches.ids.length === 1 ? '' : 's' }}</strong>
+    <strong
+      >{{ matches.ids.length | number }} {{ kind()
+      }}{{ matches.ids.length === 1 ? '' : 's' }}</strong
+    >
     @if (matches.constraints.length) {
       <p>{{ matches.constraints.join(' · ') }}</p>
     }

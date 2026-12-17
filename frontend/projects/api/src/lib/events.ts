@@ -37,9 +37,7 @@ export function readAreas(value: unknown): Area[] {
   const areas = value as Area[];
   if (
     !Array.isArray(areas) ||
-    !areas.every(
-      (area) => text(area?.key) && text(area.name) && Number.isSafeInteger(area.count),
-    )
+    !areas.every((area) => text(area?.key) && text(area.name) && Number.isSafeInteger(area.count))
   )
     throw new Error('Incomplete list of areas');
   return areas;
@@ -75,7 +73,8 @@ function sessions(entry: Record<string, unknown>) {
         start: !end && start.slice(11, 16) === '00:00' ? start.slice(0, 10) : start,
         end,
       };
-      if (text(id) && Number.isFinite(score)) Object.assign(event, { id, score: { number: score } });
+      if (text(id) && Number.isFinite(score))
+        Object.assign(event, { id, score: { number: score } });
       return { event, starts: Date.parse(start) };
     });
 }

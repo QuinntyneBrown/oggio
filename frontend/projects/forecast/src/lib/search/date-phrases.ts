@@ -14,8 +14,7 @@ const months = [
 ];
 const name = '(' + [...months, ...months.map((month) => month.slice(0, 3)), 'sept'].join('|') + ')';
 const day = '(\\d{1,2})(?:st|nd|rd|th)?\\b(?!:\\d)(?:,?\\s+(\\d{4})\\b)?';
-const monthNumber = (month: string) =>
-  months.findIndex((value) => value.startsWith(month)) + 1;
+const monthNumber = (month: string) => months.findIndex((value) => value.startsWith(month)) + 1;
 const weekday =
   '(?:(?:mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\\.?,?\\s+)?';
 const named = new RegExp(

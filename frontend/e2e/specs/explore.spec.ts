@@ -2,7 +2,7 @@
 // Traces to: L2-062, L2-072, L2-076, L2-086, L2-112, L2-281, L2-282, L2-283, L2-284
 // Description: Anyone chooses an area and searches every event Oggio has stored for it.
 import { hold } from '../fixtures/announcements';
-import { asOf, raptors, serveEvents, stored, toronto } from '../fixtures/events';
+import { areaFile, asOf, raptors, serveEvents, stored, toronto } from '../fixtures/events';
 import { expect, test } from '../fixtures/pages';
 
 test.use({ timezoneId: 'Asia/Tokyo' });
@@ -130,7 +130,9 @@ test('searches words, dates and times over the whole range without another reque
   await explore.search.filters.click();
   await explore.search.sort.selectOption('price-high');
   await expect(titles.first()).toHaveText('Winter festival concert');
-  await expect(page.getByRole('button', { name: 'Oggio score 88, Family favourite' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Oggio score 88, Family favourite' }),
+  ).toBeVisible();
   expect(asked).toEqual(['areas', 'greater-toronto']);
 });
 
@@ -219,6 +221,22 @@ test('says so when no area has an event', async ({ explore, page }) => {
   expect(await explore.accessibilityIssues()).toEqual([]);
 });
 
+test('says so when the last event in an area has ended', async ({ explore, page }) => {
+  await serveEvents(page);
+  await explore.open();
+  // The list of areas can be a minute older than the events.
+  await page.route('**/api/events?*', (route) =>
+    route.fulfill({ json: areaFile('hamilton-burlington', []) }),
+  );
+  await explore.findIn('Hamilton & Burlington');
+  await expect(explore.search.outcome).toContainText(
+    'Nothing is coming up here right now. Try another area.',
+  );
+  await expect(explore.search.outcome).not.toContainText('Nothing matches');
+  await expect(explore.area).toBeEnabled();
+  expect(await explore.accessibilityIssues()).toEqual([]);
+});
+
 test('starts the new day with fresh events and the same search', async ({ explore, page }) => {
   const asked = await serveEvents(page);
   await explore.open();
@@ -227,14 +245,11 @@ test('starts the new day with fresh events and the same search', async ({ explor
   await expect(explore.results.locator('time')).toHaveText(['Thu, Dec 17']);
   await page.route('**/api/events?*', (route) =>
     route.fulfill({
-      json: {
-        key: 'greater-toronto',
-        name: 'Greater Toronto',
-        timeZone: 'America/Toronto',
-        asOf: '2026-12-17T08:00:00-05:00',
-        count: 1,
-        events: [stored('Lane swim', [['2026-12-18T07:00:00-05:00', '2026-12-18T08:00:00-05:00']])],
-      },
+      json: areaFile(
+        'greater-toronto',
+        [stored('Lane swim', [['2026-12-18T07:00:00-05:00', '2026-12-18T08:00:00-05:00']])],
+        '2026-12-17T08:00:00-05:00',
+      ),
     }),
   );
   await page.clock.setFixedTime(new Date('2026-12-17T08:00:00-05:00'));

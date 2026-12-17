@@ -55,11 +55,11 @@ export const toronto = [
     { venue: 'Wellesley pool', price: 0, category: 'Swimming', provider: 'Toronto recreation' },
   ),
   raptors,
-  stored(
-    'Winter festival concert',
-    [['2027-01-23T19:00:00-05:00', null, 'A1B2C3D4E5F60718', 88]],
-    { venue: 'Massey Hall', price: 25, checkedAt: '2026-12-02T06:10:00-05:00' },
-  ),
+  stored('Winter festival concert', [['2027-01-23T19:00:00-05:00', null, 'A1B2C3D4E5F60718', 88]], {
+    venue: 'Massey Hall',
+    price: 25,
+    checkedAt: '2026-12-02T06:10:00-05:00',
+  }),
   stored('March Break pottery', [['2027-03-16T13:00:00-04:00', '2027-03-16T15:00:00-04:00']], {
     venue: 'Clay studio',
     audience: 'Ages 6–12',
@@ -115,5 +115,6 @@ export async function openResults(explore: ExplorePage) {
   await explore.open();
   await explore.findIn('Greater Toronto');
   await expect(search.outcome).toHaveText('7 events');
-  if ((await search.filters.getAttribute('aria-expanded')) === 'false') await search.filters.click();
+  if ((await search.filters.getAttribute('aria-expanded')) === 'false')
+    await search.filters.click();
 }
