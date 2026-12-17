@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**17 December 2026 · 296 of 324 requirements implemented (91%).** The [L2 register](specs/L2.md) lists **0 gaps** and **20 partial requirements**. The planned requirements cover [sharing](#share-an-event), [admin imports](#admin-event-imports) and [collections from the command line](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**17 December 2026 · 305 of 351 requirements implemented (87%).** The [L2 register](specs/L2.md) lists **0 gaps** and **19 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [collections from the command line](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -20,13 +20,15 @@
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 3/4 | 1 | 0 | 0 |
 | [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 5/5 | 0 | 0 | 0 |
 | [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 12/12 | 0 | 0 | 0 |
-| [CLI event images](#cli-event-images) | `L2-344–L2-351` | 7/8 | 0 | 0 | 0 |
+| [CLI event images](#cli-event-images) | `L2-345–L2-352` | 7/8 | 0 | 0 | 0 |
 | [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 2/12 | 3 | 0 | 0 |
 | [Canadian films](#canadian-films) | `L2-277–L2-280`, `L2-317` | 5/5 | 0 | 0 | 0 |
 | [Find events](#find-events) | `L2-281–L2-284` | 4/4 | 0 | 0 | 0 |
-| [Share an event](#share-an-event) | `L2-285–L2-292` | 7/8 | 1 | 0 | 0 |
+| [Share an event](#share-an-event) | `L2-285–L2-292` | 8/8 | 0 | 0 | 0 |
 | [Event pages](#event-pages) | `L2-293–L2-304` | 9/12 | 3 | 0 | 0 |
 | [Personalisation](#personalisation) | `L2-305–L2-316` | 12/12 | 0 | 0 | 0 |
+| [You may also like](#you-may-also-like) | `L2-318–L2-324`, `L2-344` | 8/8 | 0 | 0 | 0 |
+| [Collections](#collections) | `L2-325–L2-343` | 0/19 | 0 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -34,6 +36,7 @@ The counts and percentages come from the register. `./ci` fails when they differ
 
 - **Share.** Email [an event](#share-an-event) to family and friends.
 - **Event pages.** Give [every event its own page](#event-pages) with a link to share.
+- **Collections.** Build [themed collections](#collections) with their own page, link and email list, and let them fill carousels on Today. Each card on a collection page opens [the event’s own page](#event-pages).
 - **Collections from og.** Once [collections](https://github.com/QuinntyneBrown/oggio/issues/555) exist, give them [pictures and updates from the command line](#cli-event-images).
 - **Today.** Extend [Today’s responsive navigation](#swipeable-picks-top-navigation-and-todays-plans) to the other family pages. Add one-off plans, then account for their time when choosing picks and filling [carousels](#today-carousels).
 - **Scores and personalisation.** The [Oggio score](#oggio-score) now shows on family screens and has admin review tools. Families can save picks and record sitter dates. The [personal rows](#saved-event-sitter-and-weekend-carousels) still need to use those records. The weekend row can work independently.
@@ -72,7 +75,7 @@ The [discovery checks](test-plans/discovery.md) use simulated models. Search qua
 
 ## Share an event
 
-**7 of 8 implemented (88%).** A signed-in family can email an event to people at home and to anyone else it adds. Each person gets their own email and needs no account. [Detailed design](detailed-designs/share/share-an-event/README.md) · [#532](https://github.com/QuinntyneBrown/oggio/issues/532)
+**8 of 8 implemented (100%).** A signed-in family can email an event to people at home and to anyone else it adds. Each person gets their own email and needs no account. [Detailed design](detailed-designs/share/share-an-event/README.md) · [#532](https://github.com/QuinntyneBrown/oggio/issues/532)
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
@@ -82,7 +85,7 @@ The [discovery checks](test-plans/discovery.md) use simulated models. Search qua
 | [Send it](mocks/pages/share/sent.html) | Add a note and press **Share with 2 people**. Read who it went to. If it fails, your choices are still there. | `L2-288`, `L2-292` | 100% |
 | [Get the email](mocks/notifications/share-email/default.html) | See who sent it, their note, and when and where the event is. Open [its page on Oggio](#event-pages), or oggio.ca. A [film](mocks/notifications/share-email/no-link.html) links only to oggio.ca. | `L2-289` | 100% |
 | [Stop the emails](mocks/pages/unsubscribe/share.html) | Stop emails from one family or from everyone on Oggio, without an account. | `L2-290` | 100% |
-| [Trust it with addresses](detailed-designs/share/share-an-event/README.md#stopping) | Contacts stay private to the account, come with **Download my data** and go when the account is deleted. Limits stop floods of email. | `L2-291` | 0% |
+| [Trust it with addresses](detailed-designs/share/share-an-event/README.md#stopping) | Contacts stay private to the account, come with **Download my data** and go when the account is deleted. Limits stop floods of email. | `L2-291` | 100% |
 
 Sharing stays hidden until the owner chooses a mail provider and sets Oggio’s mailing address.
 
@@ -100,6 +103,16 @@ Sharing stays hidden until the owner chooses a mail provider and sets Oggio’s 
 | [Add details in Oggio Admin](mocks/pages/admin-event-details/default.html) | Open **Details** on an event. Add a summary, a description, things to know, notes on getting there, or mark it sold out or cancelled. Every field is optional. | `L2-303`, `L2-304` | 50% |
 
 A card on Explore gets its link after [#519](https://github.com/QuinntyneBrown/oggio/issues/519). "Maya shared this with you" and the Email button's Share page arrive with [sharing by email](#share-an-event).
+
+## You may also like
+
+**8 of 8 implemented (100%).** An event page ends with up to fifteen events like the one you are reading, best match first. Oggio picks them from the event itself, or from the event and your choices once you have set up your family. [Detailed design](detailed-designs/recommendations/recommend-similar-events/README.md) · [#544](https://github.com/QuinntyneBrown/oggio/issues/544)
+
+| Journey | What you will be able to do | Requirements | Completion |
+|---|---|---|---:|
+| [Find something similar](mocks/pages/event/default.html) | Swipe the row, or use the buttons beside it, at the end of any event. Each card says in a few words why it is there: "Also at Rockcliffe Park branch", "More animals in Kanata". Press one to open its page. | `L2-318`, `L2-319`, `L2-320`, `L2-344` | 100% |
+| [Keep reading while it loads](mocks/pages/event/also-like-loading.html) | The event shows first. If suggestions [fail to load](mocks/pages/event/also-like-error.html), press **Try again**. With [nothing similar](mocks/pages/event/also-like-none.html) nearby, the row is left out. | `L2-321`, `L2-323`, `L2-324` | 100% |
+| [Get suggestions for your family](mocks/pages/event/member.html) | See only events that fit your ages, plans and [personalisation](#personalisation). Press ⋯ on a card, then **Hide it**, and it leaves the row. | `L2-322` | 100% |
 
 ## Oggio Admin
 
@@ -481,13 +494,13 @@ Operators use [`og events images`](detailed-designs/cli/attach-event-images/READ
 
 | Journey | What operators can do | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
-| [Add a picture from a file](detailed-designs/cli/attach-event-images/README.md) | Run `og events images set --event <id> --file poster.jpg --alt "…"`. The picture is checked and encoded again like an upload, becomes the cover if the event has none, or with `--cover`, and shows in Event Images. Running it again changes nothing. | `L2-344`, `L2-345`, `L2-346` | 100% | 0 |
-| [Add pictures in a batch](detailed-designs/cli/attach-event-images/README.md#description) | List events and their pictures in a manifest and run `og events images apply --input images.json`. A manifest with any problem is reported by JSON path and changes nothing. | `L2-346` | 100% | 0 |
-| [Take the organiser's picture](detailed-designs/cli/attach-event-images/README.md#description) | Run `og events images fetch --event <id>` or `--missing-only --limit 50`. og reads the event's own listing, keeps to robots.txt and takes the picture the organiser published, with its credit and address. Events without one are skipped with the reason. | `L2-347` | 100% | 0 |
-| [Generate a picture with Nano Banana](detailed-designs/cli/attach-event-images/README.md#description) | Set `GEMINI_API_KEY`, preview with `og events images generate --missing-only --limit 20 --dry-run` to see the cost, then run it. Prompts use only public facts and ask for no people, logos or text. Pictures are labelled AI-generated in Event Images. | `L2-348` | 100% | 0 |
-| [Remove a picture or recover from a clash](detailed-designs/cli/attach-event-images/README.md#description) | Run `og events images remove --event <id> --image <image id>`. The next described picture becomes the cover. If Oggio Admin saves at the same time, og merges into the newer catalogue instead of overwriting it. | `L2-349` | 100% | 0 |
-| [Change pictures in production](detailed-designs/cli/attach-event-images/README.md#security) | Join `oggio_image_writer` and use your Microsoft Entra sign-in. The role reads the catalogue through one view and writes through two procedures. | `L2-350` | 100% | 0 |
-| [Give collections pictures and update them](detailed-designs/cli/manage-collections/README.md) | Once collections exist, list, export and update them from `og`, generate a hero and fill in pictures for a collection's events. | `L2-351` | 0% | 6 |
+| [Add a picture from a file](detailed-designs/cli/attach-event-images/README.md) | Run `og events images set --event <id> --file poster.jpg --alt "…"`. The picture is checked and encoded again like an upload, becomes the cover if the event has none, or with `--cover`, and shows in Event Images. Running it again changes nothing. | `L2-345`, `L2-346`, `L2-347` | 100% | 0 |
+| [Add pictures in a batch](detailed-designs/cli/attach-event-images/README.md#description) | List events and their pictures in a manifest and run `og events images apply --input images.json`. A manifest with any problem is reported by JSON path and changes nothing. | `L2-347` | 100% | 0 |
+| [Take the organiser's picture](detailed-designs/cli/attach-event-images/README.md#description) | Run `og events images fetch --event <id>` or `--missing-only --limit 50`. og reads the event's own listing, keeps to robots.txt and takes the picture the organiser published, with its credit and address. Events without one are skipped with the reason. | `L2-348` | 100% | 0 |
+| [Generate a picture with Nano Banana](detailed-designs/cli/attach-event-images/README.md#description) | Set `GEMINI_API_KEY`, preview with `og events images generate --missing-only --limit 20 --dry-run` to see the cost, then run it. Prompts use only public facts and ask for no people, logos or text. Pictures are labelled AI-generated in Event Images. | `L2-349` | 100% | 0 |
+| [Remove a picture or recover from a clash](detailed-designs/cli/attach-event-images/README.md#description) | Run `og events images remove --event <id> --image <image id>`. The next described picture becomes the cover. If Oggio Admin saves at the same time, og merges into the newer catalogue instead of overwriting it. | `L2-350` | 100% | 0 |
+| [Change pictures in production](detailed-designs/cli/attach-event-images/README.md#security) | Join `oggio_image_writer` and use your Microsoft Entra sign-in. The role reads the catalogue through one view and writes through two procedures. | `L2-351` | 100% | 0 |
+| [Give collections pictures and update them](detailed-designs/cli/manage-collections/README.md) | Once collections exist, list, export and update them from `og`, generate a hero and fill in pictures for a collection's events. | `L2-352` | 0% | 6 |
 
 ## Admin event imports
 
@@ -535,3 +548,36 @@ A household opens Personalisation from Household or My Account. The preview upda
 | [See only what fits](mocks/pages/today/default.html) | Today’s picks, every carousel, Ahead and the morning email leave out what you excluded and lead with what you love. When that leaves nothing, Today [says so](mocks/pages/today/personalised.html) and links to Personalisation. The [featured pick](mocks/pages/welcome/default.html) is unchanged. | `L2-309`, `L2-310` | 100% |
 | [Say "Not interested"](mocks/dialogs/not-interested/default.html) | Press ⋯ on a card, or Not interested on a pick, choose why, and hide it. The reason teaches Oggio: no more of an activity, a shorter trip, a lower price or a muted organiser. [Undo](mocks/notifications/not-interested-toast/success.html) from the toast. Hide a film, or every film, from [its page](mocks/pages/film/default.html). | `L2-311`, `L2-312` | 100% |
 | [Bring something back](mocks/pages/personalisation/default.html) | See everything hidden and every muted organiser, bring one back, or [start again](mocks/pages/personalisation/reset.html). Personalisation is in the data export and goes with the household. | `L2-313`, `L2-314`, `L2-315` | 100% |
+
+## Collections
+
+**0 of 19 implemented (0%).** The Oggio team gathers events into themed collections, such as “Summer by the Water”. Each has a page at its own link that anyone can open and share, an email list that anyone can join, and it can fill carousels on Today. [Detailed designs](detailed-designs/README.md#feature-directory) · [#555](https://github.com/QuinntyneBrown/oggio/issues/555)
+
+### For families and visitors
+
+| Journey | What you will be able to do | Requirements | Completion |
+|---|---|---|---:|
+| [Open a collection](mocks/pages/collection/default.html) | Open oggio.ca/c/summer-by-the-water from a link, a search or an email, with no account and no household. See the hero, why the team made it, its carousels and its pick. A family that uses Oggio gets [**Today**](mocks/pages/collection/member.html) to go back. The page loads quickly on a phone and works by keyboard and screen reader. | `L2-332`, `L2-342`, `L2-343` | 0% |
+| [Follow any link](mocks/pages/collection/unavailable.html) | An old link still opens the page after the team changes it. A collection that isn’t published says so and points to what’s on near you. | `L2-333` | 0% |
+| [Share it](mocks/dialogs/collection-share/default.html) | Copy the link, or send it by WhatsApp or email. Messaging apps show the hero and the name. | `L2-334` | 0% |
+| [Sign up for updates](mocks/pages/collection/signup-sent.html) | Leave your email in the signup box and [confirm](mocks/pages/collection-confirm/default.html) from your inbox. Nothing else arrives until you do. Oggio keeps only what it needs to send what you asked for. | `L2-335`, `L2-340` | 0% |
+| [Get the update email](mocks/notifications/collection-email/default.html) | Hear from a collection only when new events join, at the time the team chose. See up to six of them, each linking to its page. | `L2-336`, `L2-337` | 0% |
+| [Stop the emails](mocks/pages/unsubscribe/collection.html) | Stop one collection, or every Oggio email, in one click and without an account. | `L2-338` | 0% |
+
+### In Oggio Admin
+
+| Journey | What the team will be able to do | Requirements | Completion |
+|---|---|---|---:|
+| [Find and start collections](mocks/pages/admin-collections/default.html) | Open **Collections** after Carousels, or from [**More**](mocks/pages/admin-collections/more.html) on a phone. Filter by status, search by name, copy a link and start a new collection from its name. | `L2-325` | 0% |
+| [Build the page](mocks/pages/admin-collection/default.html) | Write the name, tagline, introduction and link. Choose a [hero image](mocks/dialogs/admin-collection-hero/default.html) with alt text. Arrange carousels, text, a featured pick and a signup box, and watch the page follow as you type. | `L2-326`, `L2-327`, `L2-329` | 0% |
+| [Choose the events](mocks/pages/admin-collection/events.html) | Write a rule in the event picker’s language so new events join by themselves, or [hand-pick](mocks/pages/admin-collection/hand-picked.html) up to 100 in order. | `L2-328` | 0% |
+| [Publish it](mocks/dialogs/admin-publish-collection/default.html) | Save a draft, publish now or [at a time](mocks/dialogs/admin-publish-collection/schedule.html), unpublish or delete. Every change is in the history, and a second admin’s save never overwrites the first. | `L2-330`, `L2-341` | 0% |
+| [Fill a Today carousel](mocks/pages/admin-carousel/collections.html) | Choose up to five collections, mix them or show one after another, and see the order a sample family would get. | `L2-331` | 0% |
+| [Run the email list](mocks/pages/admin-collection/email.html) | Turn signups on or off, choose how often updates go, write the next headline and send yourself a test. See counts only, never an address. | `L2-339` | 0% |
+
+### What supports the collection journeys
+
+- Collections are built in thin slices behind `Collections:Enabled`, in the order the [Manage collections](detailed-designs/collections/manage-collections/README.md) design gives.
+- The design system documents 14 components for them, from the [collection editor](design-system/components/collection-editor.html) and [collection source](design-system/components/source-panel.html) in Oggio Admin to the [collection page](design-system/components/collection-page.html), [signup box](design-system/components/signup-box.html) and [collection email](design-system/components/collection-email.html). Share reuses the event page’s [share sheet](design-system/components/share-sheet.html).
+- Every card on the page opens [the event’s own page](#event-pages), with the organiser’s listing beside it.
+- Emails need the same mail provider, sender and postal address as [sharing](#share-an-event). Ending subscriptions after a bounce or complaint waits for the provider hook that [`L2-194`](specs/L2.md#l2-194-sending-safeguards) also needs.

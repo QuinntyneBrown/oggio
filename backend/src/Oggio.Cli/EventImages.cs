@@ -7,7 +7,7 @@ namespace Oggio.Cli;
 
 /// <summary>
 /// og events images: adds pictures to one event or a batch, from a file, the event's own listing or Nano Banana,
-/// and removes them (L2-344 to L2-350). Pictures land in Oggio Admin's Event Images with the same rules.
+/// and removes them (L2-345 to L2-351). Pictures land in Oggio Admin's Event Images with the same rules.
 /// </summary>
 internal static class EventImages
 {

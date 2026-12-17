@@ -34,6 +34,10 @@ test('Today leads to films by month for the next year', async ({ page, today }) 
   await page.getByRole('link', { name: 'See what’s coming to theatres' }).click();
   await expect(page).toHaveURL('/films');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Coming to theatres');
+  // It opens from Today, so it keeps the app's tabs with Today selected.
+  await expect(
+    page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Today' }),
+  ).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['December 2026', 'July 2027']);
   const row = (title: string) => page.getByRole('listitem').filter({ hasText: title });
   await expect(row('Winter Heroes')).toContainText('Opens 18 December 2026');
@@ -49,6 +53,18 @@ test('Today leads to films by month for the next year', async ({ page, today }) 
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  // One column on a phone, two from MD and three from XL.
+  const list = page.getByRole('list').filter({ hasText: 'Summer Heroes' });
+  for (const [width, columns] of [
+    [390, 1],
+    [768, 2],
+    [1440, 3],
+  ]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(
+      await list.evaluate((l) => getComputedStyle(l).gridTemplateColumns.split(' ').length),
+    ).toBe(columns);
   }
   expect(await today.accessibilityIssues()).toEqual([]);
 });

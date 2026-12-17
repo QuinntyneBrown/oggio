@@ -83,6 +83,10 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Child card](components/child-card.html) | Oggio | — | — | pages/setup-children/default, pages/setup-children/empty, pages/setup-children/limit |
 | [Chip group](components/chip-group.html) | Oggio | Toggle, Large radio | Default, Hover, Focus, Selected, Disabled | pages/setup-partner/default, pages/setup-children/default, pages/setup-driving/default |
 | [Choice card](components/choice-card.html) | Oggio | — | — | pages/setup-about/default, pages/setup-driving/default, pages/setup-driving/walk |
+| [Collection carousel](components/collection-carousel.html) | Oggio | — | — | pages/collection/default, pages/collection/member |
+| [Collection email](components/collection-email.html) | Oggio | — | — | notifications/collection-email/default, notifications/collection-email/generated, notifications/collection-email/confirm |
+| [Collection hero](components/collection-hero.html) | Oggio | — | — | pages/collection/default, pages/collection/loading, pages/collection/member |
+| [Collection page](components/collection-page.html) | Oggio | — | — | pages/collection/default, pages/collection/member, pages/collection/emails-off |
 | [Coming up](components/coming-up.html) | Oggio | Whole week | Default, Hover, Focus | pages/today/default, pages/today/edge |
 | [Confidence meter](components/confidence-meter.html) | Oggio | — | — | pages/ahead/default, pages/today/default, dialogs/how-sure/default |
 | [Danger link](components/danger-link.html) | Oggio | Remove | Default, Hover, Focus, Disabled | core set |
@@ -96,6 +100,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Event carousel](components/event-carousel.html) | Oggio | Scroll button, Event card | Default, Hover, Focus, Disabled | pages/today/default, pages/today/no-saved, pages/today/no-weekend |
 | [Event panel](components/event-panel.html) | Oggio | — | — | pages/event/default, pages/event/member, pages/event/bare |
 | [Fact list](components/fact-list.html) | Oggio | — | — | pages/event/default, pages/event/bare, pages/event/edge |
+| [Featured pick](components/featured-pick.html) | Oggio | — | — | pages/collection/default |
 | [Level picker](components/level-picker.html) | Oggio | Level | Default, Hover, Focus | pages/personalisation/default, pages/personalisation/films-only |
 | [Next card](components/next-card.html) | Oggio | Link | Default, Hover, Focus | pages/today/empty |
 | [Not interested](components/not-interested.html) | Oggio | ⋯ | Default, Hover, Focus | dialogs/not-interested/default, dialogs/not-interested/reason, pages/personalisation/default |
@@ -118,6 +123,9 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Score breakdown](components/score-breakdown.html) | Oggio | — | — | pages/score-concept/default, pages/score-concept/overridden, pages/score-concept/new |
 | [Settings section](components/settings-section.html) | Oggio | — | — | pages/account/default, pages/account/loading |
 | [Share sheet](components/share-sheet.html) | Oggio | Tile | Default, Hover, Focus | dialogs/event-share/default, dialogs/event-share/copied, dialogs/event-share/blocked |
+| [Signup box](components/signup-box.html) | Oggio | — | — | pages/collection/default, pages/collection/signup-sending, pages/collection/signup-sent |
+| [Similar event card](components/similar-card.html) | Oggio | Card, Not interested | Default, Hover, Focus | pages/event/default, pages/event/member, pages/event/also-like-long |
+| [Similar events](components/similar-events.html) | Oggio | Scroll button | Default, Hover, Focus, Disabled | pages/event/default, pages/event/member, pages/event/also-like-few |
 | [Status banner](components/status-banner.html) | Oggio | — | — | pages/event/sold-out, pages/event/cancelled, pages/event/past |
 | [Status pill](components/status-pill.html) | Oggio | — | — | pages/setup-location/located, pages/welcome/deleted |
 | [Week at a glance](components/week-glance.html) | Oggio | — | — | pages/plans/default, pages/plans/limit |
@@ -129,9 +137,14 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Admin logo](components/admin-logo.html) | Oggio Admin | — | — | pages/admin-events/default, pages/admin-sign-in/default, pages/admin-import/default |
 | [Carousel preview](components/carousel-preview.html) | Oggio Admin | — | — | pages/admin-carousel/default, pages/admin-carousel/personal, pages/admin-carousel/automatic |
 | [Carousel row](components/carousel-row.html) | Oggio Admin | Row | Default, Hover, Focus | pages/admin-carousels/default, pages/admin-carousels/live, pages/admin-carousels/drafts |
+| [Collection editor](components/collection-editor.html) | Oggio Admin | — | — | pages/admin-collection/default, pages/admin-collection/unsaved, pages/admin-collection/new |
+| [Collection row](components/collection-row.html) | Oggio Admin | Name | Default, Hover, Focus | pages/admin-collections/default, pages/admin-collections/scheduled, pages/admin-collections/drafts |
+| [Collection source](components/source-panel.html) | Oggio Admin | — | — | pages/admin-carousel/collections, pages/admin-carousels/drafts |
+| [Email settings](components/email-settings.html) | Oggio Admin | — | — | pages/admin-collection/email, pages/admin-collection/emails-off, pages/admin-collection/email-unavailable |
 | [Event chooser](components/event-chooser.html) | Oggio Admin | Row | Default, Hover, Focus | pages/admin-home-page/default, pages/admin-home-page/results, pages/admin-home-page/paged |
 | [Event pick list](components/event-pick-list.html) | Oggio Admin | Move down | Default, Hover, Focus, Disabled | pages/admin-carousel/default, pages/admin-carousel/thin, pages/admin-carousel/suggested |
 | [File upload](components/file-upload.html) | Oggio Admin | Choose files | Default, Hover, Focus | pages/admin-import/default, pages/admin-import/dragging, pages/admin-import/accepted |
+| [Hero picker](components/hero-picker.html) | Oggio Admin | — | — | pages/admin-collection/default, pages/admin-collection/new, dialogs/admin-collection-hero/default |
 | [Home preview](components/home-preview.html) | Oggio Admin | — | — | pages/admin-home-page/default, pages/admin-home-page/phone, pages/admin-home-page/dino |
 | [Image details](components/image-details.html) | Oggio Admin | — | — | pages/admin-event-images/selected, pages/admin-event-images/editing, pages/admin-event-images/invalid |
 | [Image gallery](components/image-gallery.html) | Oggio Admin | Photo | Default, Hover, Focus | pages/admin-event-images/default, pages/admin-event-images/selected, pages/admin-event-images/cover |
@@ -140,11 +153,14 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Import stats](components/import-stats.html) | Oggio Admin | — | — | pages/admin-import/success, pages/admin-import/live-success, pages/admin-import/clean |
 | [Import table](components/import-table.html) | Oggio Admin | — | — | pages/admin-import/default, pages/admin-import/long, pages/admin-import/filtered |
 | [Member row](components/member-row.html) | Oggio Admin | Remove | Default, Hover, Focus | pages/admin-admins/default, pages/admin-admins/read-only, pages/admin-admins/single |
+| [More tab](components/more-tab.html) | Oggio Admin | More | Default, Hover, Focus | pages/admin-collections/default, pages/admin-collections/more, pages/admin-sources/default |
+| [Page preview](components/page-preview.html) | Oggio Admin | — | — | pages/admin-collection/default, pages/admin-collection/new, pages/admin-collection/emails-off |
 | [Publish bar](components/publish-bar.html) | Oggio Admin | — | — | pages/admin-home-page/printmaking, pages/admin-home-page/dino, dialogs/admin-set-home/default |
 | [Role choice](components/role-choice.html) | Oggio Admin | — | — | dialogs/admin-invite/default |
 | [Score factors](components/score-factors.html) | Oggio Admin | — | — | pages/admin-event-score/default, pages/admin-event-score/seashore, pages/admin-event-score/overridden |
 | [Score panel](components/score-panel.html) | Oggio Admin | — | — | pages/admin-event-score/default, pages/admin-event-score/overridden, dialogs/admin-override-score/default |
 | [Score swing notice](components/score-swing.html) | Oggio Admin | — | — | pages/admin-event-score/review |
+| [Section list](components/section-list.html) | Oggio Admin | Section | Default, Hover, Focus | pages/admin-collection/default, pages/admin-collection/sections, pages/admin-collection/dinosaurs |
 | [Source card](components/source-card.html) | Oggio Admin | — | — | pages/admin-sources/default, pages/admin-sources/failed, pages/admin-sources/awaiting-approval |
 | [Source wizard](components/source-wizard.html) | Oggio Admin | — | — | pages/admin-add-source/default, pages/admin-add-source/preview, pages/admin-add-source/mapping |
 | [Status flag](components/status-flag.html) | Oggio Admin | — | — | pages/admin-import/default, pages/admin-admins/default, pages/admin-sign-in/denied |
@@ -205,6 +221,31 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | none | The two dark blocks differed: the system-preference block missed brand, solid-status and shadow overrides. | Identical blocks. |
 
 ## Changelog
+
+**17 December 2026: Collections.** No token changed value and no page moved.
+
+- Fourteen components added. For Oggio Admin: [More tab](components/more-tab.html), [Collection row](components/collection-row.html), [Collection editor](components/collection-editor.html), [Hero picker](components/hero-picker.html), [Section list](components/section-list.html), [Page preview](components/page-preview.html), [Collection source](components/source-panel.html) and [Email settings](components/email-settings.html). For families: [Collection hero](components/collection-hero.html), [Collection page](components/collection-page.html), [Collection carousel](components/collection-carousel.html), [Featured pick](components/featured-pick.html), [Signup box](components/signup-box.html) and [Collection email](components/collection-email.html). Share on a collection page opens the event page’s [Share sheet](components/share-sheet.html), which now shows a collection’s preview too.
+- `assets/admin.css` gained the eight admin sections and `assets/components.css` the six family sections, each named after its component.
+- Four shared rules changed:
+  - The admin bottom navigation has five tabs: Events, Carousels, Collections, Home page and More. Its columns share the width but never get narrower than their label. This replaces the five-item rule added with Sources.
+  - `.toast__body` gained `min-width: 0` and `overflow-wrap: anywhere`, so a long message wraps instead of pushing the close button out of a 320px toast.
+  - `.adm-picks` and the children of an editor's form gained `min-width: 0`, so a long caption no longer widens the editor past a 320px screen.
+  - `.adm-pending--wrap` lets the collection editor's three buttons keep their labels and wrap on a small phone. The Home page's publish bar is unchanged.
+- `tokens/contrast-pairs.json` gained one pair: tab labels on the bottom navigation bar.
+
+| Mock | Issue | Resolution |
+|---|---|---|
+| admin-collections (phone) | With Collections the admin bar would need six tabs. | Sources and Admins moved under More. |
+| admin-collection | The design had no bar for a draft with nothing unsaved. | The bar stays, with Publish only (L2-330). |
+| admin-collection-hero | The design's middle crop option was “center”. | “Middle”, to match Top and Bottom. |
+| admin-collection/email | The design showed an open rate. | Not built: Oggio's emails carry no tracking (L2-339). |
+| collection | The design laid the band at 75% ink over the photo. | The band is solid, so the name keeps its contrast on any picture. |
+| collection | The standard focus ring is 1.6:1 on the ink signup box. | Inside the box the ring uses `--color-fg-inverse`. |
+
+**17 December 2026: You may also like.** Two tokens added, `--carousel-card-similar` and `--carousel-card-similar-sm`, for the width of its cards (L1-036).
+
+- Two components added from the [event mocks](../mocks/pages/event/default.html): [Similar events](components/similar-events.html), the row, and [Similar event card](components/similar-card.html).
+- The row is the [Event carousel](components/event-carousel.html) with `.carousel--similar`. It replaces “More like this nearby”, so `.event-more__grid` and `.event-mini` are gone.
 
 **17 December 2026: event pages.** No token changed. Six components added from the [event mocks](../mocks/README.md#event-pages) (L1-034).
 

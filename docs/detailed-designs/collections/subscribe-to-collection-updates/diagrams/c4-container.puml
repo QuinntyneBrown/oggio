@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Subscribe to collection updates
+Person(visitor, "Visitor or family")
+System_Ext(mail, "Mail provider", "SMTP")
+System_Boundary(og, "Oggio") {
+  Container(web, "Family web app", "Angular", "Signup box and confirm page")
+  Container(api, "Oggio API", "ASP.NET Core", "Signups, confirmations and the send job")
+  ContainerDb(db, "Oggio database", "SQL", "CollectionSubscriptions, CollectionSends, ShareStops")
+}
+Rel(visitor, web, "Signs up and confirms", "HTTPS")
+Rel(web, api, "api/collections/{slug}/signups and /confirm", "JSON over HTTPS")
+Rel(api, db, "Stores and reads", "EF Core")
+Rel(api, mail, "Sends", "SMTP")
+@enduml

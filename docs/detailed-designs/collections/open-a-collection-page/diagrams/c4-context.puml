@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Open a collection page
+Person(visitor, "Visitor or family", "Opens a shared link")
+Person(admin, "Oggio team member", "Previews a draft")
+System(og, "Oggio", "Serves each published collection's page")
+System_Ext(apps, "Messaging apps and social sites", "Draw link previews")
+System_Ext(search, "Search engines", "Read the sitemap and pages")
+Rel(visitor, og, "Opens oggio.ca/c/{slug}", "HTTPS")
+Rel(admin, og, "Opens the preview on admin.oggio.ca", "HTTPS")
+Rel(apps, og, "Read og: and twitter: tags", "HTTPS")
+Rel(search, og, "Read /sitemap.xml and pages", "HTTPS")
+@enduml

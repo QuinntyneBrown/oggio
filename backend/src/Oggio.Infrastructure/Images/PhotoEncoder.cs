@@ -13,7 +13,7 @@ public sealed record EncodedPhoto(byte[] Bytes, string ContentType, int Width, i
 }
 
 /// <summary>
-/// The one set of photo rules for Event Images (L2-116) and for og (L2-345): landscape JPEG or PNG, upright,
+/// The one set of photo rules for Event Images (L2-116) and for og (L2-346): landscape JPEG or PNG, upright,
 /// at most 8 MiB and 24 megapixels, decoded and encoded again so that metadata and file names are dropped.
 /// </summary>
 public static class PhotoEncoder
@@ -21,7 +21,7 @@ public static class PhotoEncoder
     public const int MaximumBytes = 8 * 1024 * 1024;
     /// <summary>Photos an editor uploads.</summary>
     public const int UploadWidth = 1600;
-    /// <summary>Photos og takes from an organiser's listing or generates: web size (L2-345).</summary>
+    /// <summary>Photos og takes from an organiser's listing or generates: web size (L2-346).</summary>
     public const int WebWidth = 1024;
 
     // Keep simultaneous decodes from exhausting the small API container.

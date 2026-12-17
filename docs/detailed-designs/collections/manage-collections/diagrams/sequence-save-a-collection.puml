@@ -1,0 +1,44 @@
+@startuml
+title UML sequence behaviour — Save a collection
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Oggio team member" as a
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "CollectionEditor" as e
+  participant "CollectionsApi" as c
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminCollectionsController" as ctl
+  participant "CollectionValidator" as v
+  participant "AdminCollections" as st
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+a -> e : Save draft
+e -> e : Browser checks, nothing sent on a failure
+e -> c : save(id, draft, version)
+c -> ctl : PUT api/admin/collections/{id}
+ctl -> v : Check every rule again (L2-341 criterion 2)
+alt a rule is broken or a field is unknown
+  ctl --> c : 400 ProblemDetails naming the field
+  c --> e : The field's error, values stay
+else valid
+  ctl -> st : Save(id, draft, version, admin)
+  st -> db : Read the collections document
+  alt the stored Version is newer (L2-341 criterion 5)
+    st --> ctl : Stale, with the last actor and time
+    ctl --> c : 409
+    c --> e : "{name} changed this collection {2 minutes} ago." with Reload, values stay
+  else the same Version
+    st -> st : Replace the draft, add 1 to Version, append a CollectionChange (L2-341 criterion 4)
+    st -> db : Save if the document Version is unchanged
+    ctl --> c : 200 with the detail
+    c --> e : "Draft saved"
+  end
+end
+@enduml

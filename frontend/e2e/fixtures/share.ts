@@ -22,7 +22,7 @@ export const film = {
   factLabel: 'Film',
   fact: 'PG · 1h 34m',
   image: null,
-  hasLink: false,
+  hasLink: true,
 };
 
 interface Relative {

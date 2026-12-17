@@ -1,0 +1,81 @@
+:host {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--radius-xl);
+  color: var(--color-fg-default);
+  text-decoration: none;
+}
+.card:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+.visual {
+  display: contents;
+}
+.art {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: var(--carousel-ratio);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-subtle);
+}
+img,
+og-landscape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+// The scene stands on the bottom of the frame.
+og-landscape {
+  display: grid;
+  align-items: end;
+}
+.reason,
+.meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reason {
+  margin-top: var(--space-3);
+  font: var(--text-caption);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-fg-accent);
+}
+// Always the height of two lines, so the facts line up along the row.
+.title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  min-height: calc(2em * var(--line-height-snug));
+  margin-top: var(--space-0-5);
+  font: var(--text-h4);
+  line-height: var(--line-height-snug);
+}
+.card:hover .title {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.meta {
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+}
+.title + .meta {
+  margin-top: var(--space-1);
+}
+// Over the photo but outside the link, so each is its own stop.
+.hide {
+  position: absolute;
+  top: var(--space-1-5);
+  right: var(--space-1-5);
+  display: block;
+}

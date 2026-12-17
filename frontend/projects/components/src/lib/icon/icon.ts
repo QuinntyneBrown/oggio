@@ -58,6 +58,7 @@ export type IconName =
   | 'bus'
   | 'bike'
   | 'ban'
+  | 'globe'
   | 'mail'
   | 'message';
 @Component({

@@ -1,10 +1,17 @@
 import { Component, computed, inject } from '@angular/core';
 import { OutingsClient, type FilmRelease } from '@oggio/api';
-import { Button, Destination, FilmCredits, FilmSummary, PageHeading } from '@oggio/components';
+import {
+  Button,
+  Destination,
+  FilmCredits,
+  FilmSummary,
+  Icon,
+  PageHeading,
+} from '@oggio/components';
 
 /** L2-317: every film that opens in the next year, by month. */
 @Component({
-  imports: [Button, Destination, FilmCredits, FilmSummary, PageHeading],
+  imports: [Button, Destination, FilmCredits, FilmSummary, Icon, PageHeading],
   selector: 'og-films',
   styleUrl: './films.scss',
   templateUrl: './films.html',

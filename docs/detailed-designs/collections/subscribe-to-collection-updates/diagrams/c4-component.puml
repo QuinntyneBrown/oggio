@@ -1,0 +1,34 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Subscribe to collection updates
+Container_Boundary(web, "Family web app") {
+  Component(box, "og-signup-box", "Angular component", "Checks the address, signs up, shows the result")
+  Component(confirm, "CollectionConfirm", "Angular component", "The confirm page")
+  Component(client, "CollectionClient", "Angular service", "Typed calls")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "CollectionsController", "ASP.NET Core controller", "Signups and confirmations")
+  Component(limits, "DeliveryLimits", "Middleware", "10 signups and 20 links a minute per client IP")
+  Component(signups, "CollectionSignups", "C#", "Stores, confirms and sweeps")
+  Component(tokens, "CollectionTokens", "C#", "Signs and reads confirmation links")
+  Component(keys, "UnsubscribeTokens", "C#", "The HMAC key from the secret store")
+  Component(stops, "ShareStops", "C#", "Addresses that stopped all Oggio emails")
+  Component(email, "CollectionConfirmEmail", "C#", "HTML and plain-text parts")
+  Component(job, "Collection send job", "Hosted service", "Delivers queued emails")
+}
+ComponentDb(db, "Oggio database", "SQL")
+System_Ext(mail, "Mail provider")
+Rel(box, client, "signUp")
+Rel(confirm, client, "Reads and confirms")
+Rel(client, limits, "Requests", "HTTPS")
+Rel(limits, ctrl, "Within the limits")
+Rel(ctrl, signups, "SignUp, Details, Confirm")
+Rel(signups, stops, "Stopped?")
+Rel(signups, tokens, "Reads tokens")
+Rel(tokens, keys, "Signs with")
+Rel(signups, db, "CollectionSubscriptions, CollectionSends")
+Rel(job, email, "Builds")
+Rel(email, tokens, "Confirmation link")
+Rel(job, mail, "Sends", "SMTP")
+@enduml

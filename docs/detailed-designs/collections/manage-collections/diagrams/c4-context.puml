@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Manage collections
+Person(admin, "Oggio team member", "Curates themed sets of events")
+Person(family, "Family or visitor", "Needs no account")
+System(og, "Oggio", "Oggio Admin, the family app and the API")
+System_Ext(google, "Google", "Signs admins in")
+Rel(admin, og, "Creates collections and sets their hero and sections", "HTTPS")
+Rel(og, google, "Signs admins in", "OpenID Connect")
+Rel(family, og, "Opens a published collection", "HTTPS")
+@enduml

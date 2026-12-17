@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Oggio.Infrastructure.Migrations
 {
     /// <summary>
-    /// The one way og adds or removes pictures in production (L2-350): a view of the Admin catalogue and two
+    /// The one way og adds or removes pictures in production (L2-351): a view of the Admin catalogue and two
     /// procedures. The image writer role holds nothing else in the Admin tables.
     /// </summary>
     public partial class EventImageCommands : Migration

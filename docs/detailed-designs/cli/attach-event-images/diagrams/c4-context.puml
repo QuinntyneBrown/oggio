@@ -11,8 +11,8 @@ System_Ext(gemini, "Gemini API", "Nano Banana image model, used only with GEMINI
 Person(editor, "Admin editor", "Reviews pictures in Event Images")
 
 Rel(operator, og, "set, fetch, generate, apply, remove")
-Rel(og, oggio, "Reads events and the catalogue; saves photos", "L2-349, L2-350")
-Rel(og, organiser, "Reads robots.txt, the page and its picture", "HTTPS, L2-347")
-Rel(og, gemini, "Prompt from public facts", "HTTPS, L2-348")
+Rel(og, oggio, "Reads events and the catalogue; saves photos", "L2-350, L2-351")
+Rel(og, organiser, "Reads robots.txt, the page and its picture", "HTTPS, L2-348")
+Rel(og, gemini, "Prompt from public facts", "HTTPS, L2-349")
 Rel(editor, oggio, "Sees where each picture came from", "L2-116")
 @enduml

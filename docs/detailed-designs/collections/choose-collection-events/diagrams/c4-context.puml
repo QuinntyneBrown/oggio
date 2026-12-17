@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Choose collection events
+Person(admin, "Oggio team member", "Writes a rule or picks events")
+Person(family, "Family or visitor", "Sees the collection's events")
+System(og, "Oggio", "Keeps the catalogue and works out each collection's events")
+System_Ext(sources, "Approved event sources", "Public listings")
+Rel(admin, og, "Chooses how events belong", "HTTPS")
+Rel(og, sources, "Reads listings", "HTTPS")
+Rel(family, og, "Opens the page, Today or an email", "HTTPS")
+@enduml

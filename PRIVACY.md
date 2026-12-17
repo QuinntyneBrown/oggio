@@ -179,10 +179,10 @@ answers, plans, saved events, sitter dates, the picks Oggio stored, email and no
 settings and your signed-in devices. It holds no cookie, token, hash, push
 address or address of any device, and nothing about another family.
 
-### Share an event (planned)
+### Share an event
 
-Planned: **Share** appears only where the operator has set it up. When you are
-signed in, you can email an event to your family and to other people.
+When you are signed in, you can email an event to your family and to other
+people.
 
 | Where | Data and purpose |
 | --- | --- |

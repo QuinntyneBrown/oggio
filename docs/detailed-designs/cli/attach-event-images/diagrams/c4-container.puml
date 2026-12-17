@@ -17,8 +17,8 @@ System_Ext(gemini, "Gemini API", "HTTPS")
 
 Rel(operator, cli, "Runs")
 Rel(cli, files, "Reads")
-Rel(cli, organiser, "fetch", "L2-347")
-Rel(cli, gemini, "generate", "L2-348")
-Rel(cli, db, "One transaction: photos and catalogue", "L2-349")
+Rel(cli, organiser, "fetch", "L2-348")
+Rel(cli, gemini, "generate", "L2-349")
+Rel(cli, db, "One transaction: photos and catalogue", "L2-350")
 Rel(api, db, "Serves the photos and the gallery")
 @enduml

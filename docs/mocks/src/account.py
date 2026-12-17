@@ -412,7 +412,7 @@ def register(g):
     add("push-notification", "changed", "Derived: sent at most once more if the lead pick changes; it replaces the first notification (same tag).",
         stage(push("Today’s pick changed", "Dinosaur dig and Lego build · 2:00 PM", "9:15 AM"), "Push notification, pick changed"))
 
-    screen("unsubscribe", "page", "Unsubscribe", ["default", "sunday", "done", "error", "share", "share-all", "share-done", "share-all-done"], route="/unsubscribe", opens_from="morning-email", reqs="L2-192 L2-290 L2-193 L2-194 L2-078 L2-085",
+    screen("unsubscribe", "page", "Unsubscribe", ["default", "sunday", "done", "error", "share", "share-all", "share-done", "share-all-done", "collection", "collection-done"], route="/unsubscribe", opens_from="morning-email", reqs="L2-192 L2-290 L2-338 L2-193 L2-194 L2-078 L2-085",
            na={"loading": "The page has nothing to load: the token is checked when the button is activated.", "empty": "No collection."})
     keep = f'<a class="btn btn--ghost btn--block" href="{P("today")}">Keep them</a>'
     add("unsubscribe", "default", "Derived: the page the email’s Unsubscribe link opens. Opening it changes nothing; the button does.",

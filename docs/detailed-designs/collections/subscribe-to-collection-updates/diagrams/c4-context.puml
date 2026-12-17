@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Subscribe to collection updates
+Person(visitor, "Visitor or family", "Signs up and confirms")
+System(og, "Oggio", "Keeps each collection's list of confirmed addresses")
+System_Ext(mail, "Mail provider", "Delivers the confirmation email")
+Rel(visitor, og, "Signs up on oggio.ca/c/{slug}, confirms on its confirm page", "HTTPS")
+Rel(og, mail, "Sends the confirmation email", "SMTP")
+Rel(mail, visitor, "Delivers", "Email")
+@enduml

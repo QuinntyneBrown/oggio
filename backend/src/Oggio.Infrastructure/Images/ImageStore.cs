@@ -13,7 +13,7 @@ public sealed record CatalogueCopy(Catalogue State, Guid Version);
 public sealed record NewPhoto(Guid Id, EncodedPhoto Photo);
 
 /// <summary>
-/// Reads and writes Event Images for og (L2-349, L2-350). Locally it uses the tables. In production it reads
+/// Reads and writes Event Images for og (L2-350, L2-351). Locally it uses the tables. In production it reads
 /// one view and writes through two procedures, the only objects the image writer role may use.
 /// </summary>
 public static class ImageStore

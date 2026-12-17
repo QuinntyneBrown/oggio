@@ -1,8 +1,8 @@
 <main>
-  <a ogDestination="/today">← Today</a>
+  <a class="back" ogDestination="/today"><og-icon name="arrow-left" />Today</a>
   <header>
     <h1 ogPageHeading>Coming to theatres</h1>
-    <p>Films opening in the next year. Dates can change.</p>
+    <p class="lead">Films opening in the next year. Dates can change.</p>
   </header>
   @if (films.error()) {
     <p role="alert">We couldn’t load the films.</p>
@@ -42,9 +42,11 @@
       <p role="status">No films to show yet. Check back tomorrow.</p>
     }
     @if (months().length) {
-      <p>“Expected” means only a United States date is listed. Check the rating before you book.</p>
+      <p class="note">
+        “Expected” means only a United States date is listed. Check the rating before you book.
+      </p>
       @if (reviewed()) {
-        <p>Selected by Oggio · Ratings from Alberta.</p>
+        <p class="note">Selected by Oggio · Ratings from Alberta.</p>
       } @else {
         <og-film-credits />
       }

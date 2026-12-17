@@ -4,7 +4,7 @@ participant "og" as cmd
 participant "TargetResolver" as target
 database "Azure SQL" as db
 
-cmd -> target : Open(production, write, probe of dbo.ImageCatalogue) (L2-350)
+cmd -> target : Open(production, write, probe of dbo.ImageCatalogue) (L2-351)
 target -> db : Entra sign-in; SELECT TOP 0 FROM dbo.ImageCatalogue
 alt not an image writer
  db --> target : permission denied (229)
@@ -12,12 +12,12 @@ alt not an image writer
 end
 cmd -> db : BEGIN TRANSACTION (serializable)
 loop each new picture
- cmd -> db : EXEC dbo.AddEventImage @Id, @Bytes, @ContentType (L2-350)
+ cmd -> db : EXEC dbo.AddEventImage @Id, @Bytes, @ContentType (L2-351)
 end
 cmd -> db : EXEC dbo.SaveEventImages @Data, @Expected, @Version
 db --> cmd : 1, or 0 when the version or the Welcome pick changed
 alt 1
- cmd -> db : COMMIT (L2-349)
+ cmd -> db : COMMIT (L2-350)
 else 0
  cmd -> db : ROLLBACK; read and merge again
 end

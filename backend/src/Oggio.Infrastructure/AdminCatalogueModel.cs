@@ -6,7 +6,7 @@ namespace Oggio.Infrastructure;
 public sealed record EventImage(string Id, string Src, string Alt, string Size, string Dims,
     string UploadedBy, string UploadedAt)
 {
-    // Where og found or made the image (L2-349). Admin uploads leave these empty.
+    // Where og found or made the image (L2-350). Admin uploads leave these empty.
     public string? Origin { get; init; }
     public string? SourceUrl { get; init; }
     public string? Model { get; init; }

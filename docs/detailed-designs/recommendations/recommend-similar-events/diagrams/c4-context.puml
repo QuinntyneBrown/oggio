@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Recommend similar events
+Person(visitor, "Visitor", "Opened a shared link")
+Person(member, "Household member")
+System(og, "Oggio", "Recommends up to fifteen events like\nthe one being read, and says why.")
+Rel(visitor, og, "Reads an event, opens a similar one")
+Rel(member, og, "Reads an event, opens or hides a similar one")
+@enduml

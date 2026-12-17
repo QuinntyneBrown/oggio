@@ -1,0 +1,44 @@
+@startuml
+title UML sequence behaviour — Send an update
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+box "Backend — Oggio API" #D1FADF
+  participant "CollectionUpdateJob" as j
+  participant "MailAllowance" as m
+  participant "CollectionUpdateEmail" as e
+  participant "IMailSender" as s
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+loop every 5 seconds
+  j -> db : Up to 200 waiting rows, oldest first
+  loop each row
+    j -> m : TryTakeForExport (L2-337 criterion 5)
+    alt no slot this minute
+      m --> j : Wait for the next sweep
+    else slot
+      j -> db : Claim: Queued to Sending if Attempts is unchanged (L2-337 criterion 4)
+      j -> db : Subscription, live collection, stop-all, new events as they stand now
+      alt nothing to send
+        j -> db : Skipped
+      else something new
+        j -> e : Build HTML and plain text with List-Unsubscribe (L2-336, L2-338 criterion 1)
+        j -> s : Send
+        alt delivered
+          j -> db : Sent; LastSentAt = when the events were read
+        else temporary refusal
+          j -> db : Queued again after 1, 2, 4 or 8 minutes, for up to 30 minutes
+        else unconfirmed
+          j -> db : Failed, never sent again
+        end
+      end
+    end
+  end
+end
+note over j, db : A row left Sending for 5 minutes by a stopped worker ends as failed
+@enduml
