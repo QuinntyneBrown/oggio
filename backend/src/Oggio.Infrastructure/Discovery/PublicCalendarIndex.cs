@@ -74,6 +74,10 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
             if (granted != null)
                 allowed = allowed.Concat((await granted(token)).Select(g => new KeyValuePair<string, string>(g.Key, g.Url)))
                     .DistinctBy(p => p.Key).ToDictionary();
+            // Allowed only once it holds listings, so an empty one is never awaited.
+            if (versions.ContainsKey(Verification.AdminSource))
+                allowed = allowed.Append(new(Verification.AdminSource, Verification.AdminSource))
+                    .DistinctBy(p => p.Key).ToDictionary();
             var now = clock.GetUtcNow();
             var current = new Dictionary<string, (string? Token, FeedSnapshot[] Blocks)>();
             var changed = new HashSet<string>();

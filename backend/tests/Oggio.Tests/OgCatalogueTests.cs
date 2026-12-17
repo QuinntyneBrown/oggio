@@ -59,6 +59,19 @@ public sealed class OgCatalogueTests : IDisposable
         TransferSite.Approved(Url),
         TransferSite.Row(Url, new FeedSnapshot(Url, checkedAt ?? Ten, null, null, listings) { Details = details }));
 
+    // L2-261.5: admin_user answers for listings whose publisher has no directory entry.
+    [Fact]
+    public async Task L2_261_5_AdminUserListingsImportExportAndReachTheCatalogue()
+    {
+        await using (var db = site.Db()) await TransferPolicy.Sync(db, new([]), [], default);
+        Import(Ten, "admin_user", Walk());
+
+        Assert.Equal(["Winter walks"], Titles(await Read(Index())));
+        var path = site.File("again.json");
+        Assert.Equal(0, site.Og("events", "export", "--local", "--output", path).Exit);
+        Assert.Equal(0, site.Og("events", "validate", "--input", path).Exit);
+    }
+
     [Fact]
     public async Task L2_264_1_EveryWarmCacheShowsAnImportAfterExpiry()
     {

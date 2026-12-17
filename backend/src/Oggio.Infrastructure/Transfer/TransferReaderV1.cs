@@ -127,7 +127,8 @@ public sealed class TransferReaderV1
 
         var source = "";
         if (members.TryGetValue("Source", out var address))
-            if (address.ValueKind == JsonValueKind.String && Facts.PublicLink(address.GetString())) source = address.GetString()!;
+            if (address.ValueKind == JsonValueKind.String &&
+                (address.GetString() == Domain.Verification.AdminSource || Facts.PublicLink(address.GetString()))) source = address.GetString()!;
             else Report($"{path}.Source", "link");
         string? format = null;
         if (members.TryGetValue("Format", out var kind) && kind.ValueKind != JsonValueKind.Null)

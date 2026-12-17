@@ -28,6 +28,11 @@ public static class TransferPolicy
             Published = grants.Contains(source.Url.AbsoluteUri)
         }).ToList();
         wanted.AddRange(Managed(managed, wanted));
+        wanted.Add(new()
+        {
+            Id = Domain.Verification.AdminSource, Url = Domain.Verification.AdminSource, Format = "admin",
+            Active = true, Approved = true
+        });
         foreach (var row in wanted) Put(db, rows, row);
         foreach (var gone in rows.Values.Where(r => wanted.All(w => w.Id != r.Id)).Where(r => r.Active || r.Published))
         {
