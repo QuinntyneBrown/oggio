@@ -1,0 +1,15 @@
+<dl class="fact-list">
+  @for (fact of facts(); track fact.term) {
+    <div class="fact-list__row">
+      <dt>
+        <og-icon [name]="fact.icon" /><span class="visually-hidden">{{ fact.term }}</span>
+      </dt>
+      <dd>
+        {{ fact.value }}
+        @if (fact.note) {
+          <span class="fact-list__note">{{ fact.note }}</span>
+        }
+      </dd>
+    </div>
+  }
+</dl>

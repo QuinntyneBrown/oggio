@@ -82,6 +82,9 @@ test('tabbing scrolls each card into view and can return to the first', async ({
   await expect(today.listing('Splash morning')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(today.saveEvent('Splash morning')).toBeFocused();
+  // Each title opens the event's page, so it is the card's first stop (L2-300).
+  await page.keyboard.press('Tab');
+  await expect(today.link('Outdoor games')).toBeFocused();
   await page.keyboard.press('Tab');
   const hide = page.getByRole('button', { name: 'Not interested: Splash morning' });
   await expect(hide).toBeFocused();

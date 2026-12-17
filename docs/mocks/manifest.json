@@ -627,6 +627,23 @@
       "not_applicable": {}
     },
     {
+      "id": "films",
+      "kind": "page",
+      "title": "Coming to theatres",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "route": "/films",
+      "opens_from": "today",
+      "requirements": [
+        "L2-317"
+      ],
+      "not_applicable": {}
+    },
+    {
       "id": "admin-film-feed",
       "kind": "page",
       "title": "Admin · Film feed",
@@ -1714,6 +1731,60 @@
       "not_applicable": {}
     },
     {
+      "id": "admin-event-details",
+      "kind": "page",
+      "title": "Admin · Event details",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "invalid",
+        "saving",
+        "saved",
+        "error",
+        "stale"
+      ],
+      "route": "/events/:id/details",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-303",
+        "L2-304",
+        "L2-119"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "admin-details-leave",
+      "kind": "dialog",
+      "title": "Admin · Leave event details",
+      "states": [
+        "default"
+      ],
+      "opens_from": "admin-event-details",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-303"
+      ],
+      "not_applicable": {
+        "busy": "Leaving sends nothing, so there is nothing to wait for.",
+        "invalid": "This confirmation has no editable fields."
+      }
+    },
+    {
       "id": "score-concept",
       "kind": "page",
       "title": "Oggio score · concept",
@@ -2438,6 +2509,77 @@
         "success": "A message someone receives. It has no outcome of its own.",
         "warning": "A message someone receives. It has no outcome of its own.",
         "danger": "A message someone receives. It has no outcome of its own."
+      }
+    },
+    {
+      "id": "event",
+      "kind": "page",
+      "title": "Event",
+      "states": [
+        "default",
+        "bare",
+        "one-photo",
+        "edge",
+        "loading",
+        "error",
+        "phone",
+        "shared",
+        "member",
+        "sold-out",
+        "cancelled",
+        "past",
+        "not-found"
+      ],
+      "route": "/e/:slug",
+      "opens_from": "today",
+      "requirements": [
+        "L2-293",
+        "L2-294",
+        "L2-295",
+        "L2-296",
+        "L2-298",
+        "L2-299",
+        "L2-300",
+        "L2-301",
+        "L2-302",
+        "L2-304",
+        "L2-078",
+        "L2-079",
+        "L2-080",
+        "L2-081",
+        "L2-082",
+        "L2-083",
+        "L2-085",
+        "L2-086",
+        "L2-089",
+        "L2-109"
+      ],
+      "not_applicable": {
+        "empty": "An event always has a title, a time, a venue and a price. With nothing else to show, the page is the `bare` state."
+      }
+    },
+    {
+      "id": "event-share",
+      "kind": "dialog",
+      "title": "Share this event",
+      "states": [
+        "default",
+        "copied",
+        "blocked",
+        "member"
+      ],
+      "opens_from": "event",
+      "requirements": [
+        "L2-297",
+        "L2-080",
+        "L2-081",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "busy": "The sheet sends nothing and has no field to fill in: the link is read-only.",
+        "invalid": "The sheet sends nothing and has no field to fill in: the link is read-only."
       }
     },
     {

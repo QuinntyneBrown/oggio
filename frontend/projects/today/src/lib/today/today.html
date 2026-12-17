@@ -58,11 +58,7 @@
         }
       </section>
     }
-    @if (result.picks.length) {
-      @defer (on idle) {
-        <og-today-carousels [day]="result" />
-      }
-    } @else if (!result.films?.length) {
+    @if (!result.picks.length && !result.films?.length) {
       <div class="quiet">
         <og-empty-state
           [quiet]="true"
@@ -90,6 +86,12 @@
           <a class="change" ogDestination="/personalisation">Change personalisation</a>
         </og-empty-state>
       </div>
+    }
+    <a class="coming" ogDestination="/films">See what’s coming to theatres</a>
+    @if (result.picks.length) {
+      @defer (on idle) {
+        <og-today-carousels [day]="result" />
+      }
     }
   }
   @for (notice of notifications(); track notice) {

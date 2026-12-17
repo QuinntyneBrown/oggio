@@ -1,0 +1,30 @@
+@startuml
+title UML sequence behaviour — Keep a finished event
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+participant "Discovery job" as j
+box "Backend — Oggio Infrastructure" #FFF4E5
+  participant "FeedStore" as f
+  database "Oggio database" as db
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "KeptEvents" as k
+  participant "EventPages" as e
+end box
+j -> f : Save a source's new events
+f -> db : Read the events it replaces
+f -> f : Which events are no longer there?
+f -> db : Insert them into KeptEvents with the time they ended or left
+f -> db : Replace the source's events
+... up to 30 seconds ...
+k -> db : Has the revision changed?
+db --> k : New rows
+e -> k : Find(short ID) when the event is not upcoming
+k --> e : Last facts, status past (L2-298)
+... once a day ...
+j -> db : Delete kept events older than 30 days and details with no event (L2-304)
+@enduml

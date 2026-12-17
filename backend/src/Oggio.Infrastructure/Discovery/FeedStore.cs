@@ -75,6 +75,7 @@ public sealed class FeedStore(FamilyDb db, PublicEventIndex index) : IFeedStore,
             row = new FeedRow { Id = id, Data = data };
             db.Add(row);
         }
+        else await Keep(row, snapshot, token);
         row.Data = data;
         row.Revision = Guid.NewGuid();
         row.CheckedAt = snapshot.CheckedAt;
@@ -88,6 +89,37 @@ public sealed class FeedStore(FamilyDb db, PublicEventIndex index) : IFeedStore,
         await db.SaveChangesAsync(token);
         observed[id] = row.Revision;
     }
+    // L2-298: an event this refresh no longer lists keeps its last facts for 30 days, so that its page can say it
+    // has finished. The same pass erases the ones whose time is up.
+    private async Task Keep(FeedRow row, FeedSnapshot snapshot, CancellationToken token)
+    {
+        var now = snapshot.CheckedAt;
+        var expired = (now - Verification.KeptFor).UtcTicks;
+        await db.KeptEvents.Where(kept => kept.EndedTicks <= expired).ExecuteDeleteAsync(token);
+        if (row.Data == "null" || Decode(row) is not { } former) return;
+        var listed = snapshot.Listings.Select(Verification.Key).ToHashSet();
+        var gone = former.Listings.Where(item => !listed.Contains(Verification.Key(item)) && item.End > now - Verification.KeptFor)
+            .DistinctBy(Verification.EventId).ToDictionary(Verification.EventId);
+        if (gone.Count == 0) return;
+        var known = await db.KeptEvents.Where(kept => gone.Keys.Contains(kept.Id)).Select(kept => kept.Id).ToListAsync(token);
+        foreach (var (eventId, item) in gone.ExceptBy(known, pair => pair.Key))
+            db.KeptEvents.Add(new()
+            {
+                Id = eventId, Data = JsonSerializer.Serialize(new KnownEvent(item, former.AsOf())),
+                EndedTicks = (item.End < now ? item.End : now).UtcTicks
+            });
+    }
+
+    public async Task<(KnownEvent Event, DateTimeOffset EndedAt)?> Kept(string shortId, CancellationToken token)
+    {
+        // The short ID is a prefix of the key, so this is a seek.
+        var next = shortId[..^1] + (char)(shortId[^1] + 1);
+        var row = await db.KeptEvents.AsNoTracking().Where(kept => kept.Id.CompareTo(shortId) >= 0 && kept.Id.CompareTo(next) < 0)
+            .OrderBy(kept => kept.Id).FirstOrDefaultAsync(token);
+        return row == null || JsonSerializer.Deserialize<KnownEvent>(row.Data, ReadOptions) is not { } kept ? null
+            : (kept, new DateTimeOffset(row.EndedTicks, TimeSpan.Zero));
+    }
+
     // A complete publisher response replaces what was imported. A partial one covers only the
     // occurrences it observed at least as recently as they were imported.
     private static void Retire(FeedRow row, FeedSnapshot snapshot)

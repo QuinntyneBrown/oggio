@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { SharingClient } from '@oggio/api';
-import { EventScore, Icon, ListingSource, NotInterestedButton, ShareLink } from '@oggio/components';
+import { Destination, eventLink, EventScore, Icon, ListingSource, NotInterestedButton, ShareLink } from '@oggio/components';
 import { dateLabel } from '../search/date-label';
 import type { SearchEvent } from '../search/event-index';
 
@@ -49,7 +49,7 @@ function cost(price: number | null) {
  * the scrollbar covers the whole list.
  */
 @Component({
-  imports: [EventScore, Icon, ListingSource, NotInterestedButton, ShareLink],
+  imports: [Destination, EventScore, Icon, ListingSource, NotInterestedButton, ShareLink],
   selector: 'og-search-results',
   styleUrl: './search-results.scss',
   templateUrl: './search-results.html',
@@ -170,6 +170,7 @@ export class SearchResults {
       checked: item.checkedAt ? dateLabel(item.checkedAt, this.today(), 'MMM d') : '',
       when: dated ? 'Date only · check start time' : clock(item.start) + end + doubt,
       price: cost(item.price),
+      page: eventLink(item.title, item.venue, item.id),
     };
   }
 
@@ -265,6 +266,8 @@ interface Entry {
   checked: string;
   when: string;
   price: string;
+  /** The event's own page, when the event has an id (L2-300). */
+  page: string | null;
   spacer?: undefined;
 }
 type Block = Entry | { key: string; spacer: number };

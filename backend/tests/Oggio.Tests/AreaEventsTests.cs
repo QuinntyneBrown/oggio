@@ -43,7 +43,7 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
     private sealed record Activity(string Title, string Venue, string Url, decimal? Price, string? Category, string[] Interests,
         string? Audience, string? Provider, int MinAge, int MaxAge, DateTimeOffset CheckedAt, string? Check, JsonElement[][] Times);
 
-    private sealed class Reads : DbCommandInterceptor
+    internal sealed class Reads : DbCommandInterceptor
     {
         public int Count;
         public bool Fail { get; set; }

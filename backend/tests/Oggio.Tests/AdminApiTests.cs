@@ -289,7 +289,7 @@ public class AdminApiTests
         await Check(Admin + Home, family, HttpStatusCode.Unauthorized, HttpMethod.Put);
     }
 
-    private static async Task<AdminEvent> Upload(HttpClient client, string gallery, SKEncodedImageFormat format = SKEncodedImageFormat.Png)
+    internal static async Task<AdminEvent> Upload(HttpClient client, string gallery, SKEncodedImageFormat format = SKEncodedImageFormat.Png)
     {
         using var content = Form([.. Picture(1600, 900, format), .. "private metadata"u8]);
         var response = await client.PostAsync(gallery, content);

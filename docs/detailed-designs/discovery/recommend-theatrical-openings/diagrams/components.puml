@@ -6,6 +6,7 @@ Container_Boundary(api,"Oggio API") {
  Component(feed,"FilmFeed","Service","Commits complete snapshots")
  Component(reader,"TmdbReader","HTTP","Validates Canadian releases")
  Component(today,"GetTodayHandler","MediatR","Combines two independent selections")
+ Component(coming,"GetComingFilmsHandler","MediatR","Films that open in the next year")
  Component(store,"FeedStore","EF Core","Reads shared snapshot")
  Component(policy,"FilmCatalogue","Domain","Dates, ages and interest")
 }
@@ -17,4 +18,6 @@ Rel(feed,db,"Publish")
 Rel(today,store,"Films")
 Rel(store,db,"Read")
 Rel(today,policy,"For")
+Rel(coming,store,"Films")
+Rel(coming,policy,"Ahead")
 @enduml

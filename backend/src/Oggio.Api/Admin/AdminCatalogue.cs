@@ -160,6 +160,10 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
         return await List(token);
     }
 
+    /// <summary>The photos of one event that have alt text, cover first. Only these are public (L2-294).</summary>
+    internal EventImage[] Described(string eventId) => state.Edits.GetValueOrDefault(eventId) is not { } item ? []
+        : [.. item.Images.Where(image => image.Alt.Length > 0).OrderByDescending(image => image.Id == item.CoverId)];
+
     internal Task<AdminPhoto?> Photo(Guid id, bool homeOnly, CancellationToken token)
     {
         var key = id.ToString("N");

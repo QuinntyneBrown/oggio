@@ -13,3 +13,28 @@
 :host {
   display: block;
 }
+
+// A card's title is the way to its event page (L2-300).
+.event-link {
+  // The title is one box of text, as the mock draws it. A layer behind it makes the target full height (L2-302).
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+.event-link::before {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: max(100%, var(--target-comfortable));
+  transform: translateY(-50%);
+  content: '';
+}
+.event-link:hover {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: var(--border-width-thick);
+}

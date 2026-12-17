@@ -1,0 +1,60 @@
+.photo-gallery {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.photo-gallery__main {
+  width: 100%;
+  aspect-ratio: var(--art-ratio);
+  border-radius: var(--radius-2xl);
+  background: var(--color-bg-subtle);
+  object-fit: cover;
+}
+.photo-gallery__thumbs {
+  display: flex;
+  gap: var(--space-3);
+  margin: calc(-1 * var(--space-1));
+  padding: var(--space-1);
+  list-style: none;
+  overflow-x: auto;
+}
+.photo-gallery__thumbs li {
+  flex: none;
+}
+.photo-gallery__thumb {
+  display: block;
+  width: var(--space-24);
+  height: var(--space-16);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+.photo-gallery__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-gallery__thumb:hover {
+  opacity: 1;
+}
+.photo-gallery__thumb[aria-pressed='true'] {
+  opacity: 1;
+  box-shadow:
+    0 0 0 var(--border-width-thick) var(--color-bg-canvas),
+    0 0 0 calc(2 * var(--border-width-thick)) var(--color-brand-accent);
+}
+// A finished or cancelled event keeps its photo, without its colour (L2-298).
+.photo-gallery--muted img {
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-gallery__thumb {
+    transition: none;
+  }
+}

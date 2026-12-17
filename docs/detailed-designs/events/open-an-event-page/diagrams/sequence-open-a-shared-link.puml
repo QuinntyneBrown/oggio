@@ -1,0 +1,43 @@
+@startuml
+title UML sequence behaviour — Open a shared link
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Sender" as s
+participant "Messaging app" as m
+actor "Recipient" as r
+box "Frontend" #E0F2FE
+  participant "EventPage" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "EventDocument" as d
+  participant "EventsController" as c
+  participant "EventPages" as e
+end box
+s -> m : Paste oggio.ca/e/{slug}
+m -> d : GET /e/{slug}
+d -> e : Find(short ID)
+e --> d : Event, from memory
+d --> m : index.html with the event's title, description and image (L2-299)
+m --> r : Link with a preview
+r -> d : Open the link
+d --> r : The same document
+r -> p : App starts
+p -> c : GET /api/events/{id}
+c -> e : Find(short ID)
+alt known
+  e --> c : Facts, details, status
+  c --> p : 200, public, max-age=60 (L2-301)
+  p --> r : The page, without what Oggio does not hold (L2-294)
+  opt the browser has a finished household
+    p -> c : GET /api/events/{id}/fit
+    c --> p : Why it fits and the travel time, no-store (L2-296)
+  end
+else unknown or older than 30 days
+  c --> p : 404
+  p --> r : We can't find that event (L2-298)
+end
+@enduml
