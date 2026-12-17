@@ -12,7 +12,7 @@ export class WelcomePage extends Screen {
     return this.page.getByRole('img', { name: 'Oggio', exact: true });
   }
   get headline() {
-    return this.page.getByRole('heading', { level: 1, name: "Oggio — today's pick", exact: true });
+    return this.page.getByRole('heading', { level: 1, name: 'Oggio — today’s pick', exact: true });
   }
   get featured() {
     return this.main.getByRole('article');
@@ -72,7 +72,7 @@ export class WelcomePage extends Screen {
   /** Shown once after the household is deleted. */
   get deleted() {
     return this.status.filter({
-      hasText: "Everything's deleted. Your household is gone from Oggio.",
+      hasText: 'Everything’s deleted. Your household is gone from Oggio.',
     });
   }
   /** Shown once after signing out of an account. */
@@ -86,7 +86,7 @@ export class WelcomePage extends Screen {
   }
   /** The saved question that Carry on returns to. */
   stoppedAt(question: string) {
-    return this.text(`You stopped at "${question}"`);
+    return this.text(`You stopped at “${question}”`);
   }
   start() {
     return this.findEvents.click();

@@ -5,12 +5,53 @@
   top: 0;
   z-index: var(--z-sticky);
   background: var(--color-bg-canvas);
+  // A link or button beside the wordmark draws no box, so its 44px reaches 2px into the padding.
+  --row: var(--target-comfortable);
+  --above: calc(var(--space-4) - var(--space-0-5));
+  --below: var(--above);
+}
+:host(.welcome) {
+  --row: 0rem;
+  --above: var(--space-4);
+}
+:host(.shell) {
+  --row: 0rem;
+  --above: var(--space-5);
+  --below: var(--space-3);
+}
+:host(.shell.avatar) {
+  --row: var(--target-comfortable);
 }
 .header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--s4) var(--gutter);
-  gap: var(--s2);
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  min-height: calc(var(--row) + var(--above) + var(--below));
+  padding: var(--above) var(--layout-margin) var(--below);
+}
+:host(.shell) .header {
+  max-width: calc(var(--layout-content-wide) + 2 * var(--layout-margin));
+  margin-inline: auto;
+}
+@media (min-width: 36rem) {
+  // From SM Welcome has its buttons here.
+  :host(.welcome) {
+    --row: var(--control-height-lg);
+  }
+}
+@media (min-width: 48rem) {
+  :host {
+    --above: calc(var(--space-5) - var(--space-0-5));
+  }
+  :host(.welcome),
+  :host(.shell) {
+    --above: var(--space-5);
+    --below: var(--above);
+  }
+  // From MD the shell has its tabs here.
+  :host(.shell) {
+    --row: var(--target-comfortable);
+  }
 }

@@ -18,7 +18,7 @@
 <main id="main" class="landing">
   <header class="landing__header">
     <span class="wordmark wordmark--lg" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span>
-    <div class="landing__head-actions"><button class="btn btn--ghost btn--sm" type="button" data-mock-href="../../pages/sign-in/default.html">Sign in</button><button class="btn btn--accent btn--sm" type="button" data-mock-href="../../pages/setup-about/empty.html">Find events</button></div>
+    <div class="landing__head-actions"><button class="btn btn--ghost btn--lg" type="button" data-mock-href="../../pages/sign-in/default.html">Sign in</button><button class="btn btn--accent btn--lg" type="button" data-mock-href="../../pages/setup-about/empty.html">Find events</button></div>
   </header>
   <div class="landing__scroll">
     <div class="landing__inner">
@@ -26,7 +26,10 @@
     <article class="landing__event">
       <div class="landing__media">
         <img src="../../assets/charlie-brown-christmas.jpg" alt="A jazz trio performing A Charlie Brown Christmas for a multicultural Toronto family audience at Hugh’s Room Live">
-        <span class="landing__badge">Today’s pick</span>
+        <div class="landing__pills">
+          <span class="landing__badge">Today’s pick</span>
+          <button class="score-pill" type="button" aria-haspopup="dialog" data-mock-href="../../pages/score-concept/default.html"><span class="score-badge"><svg class="score-mark score-mark--favourite" aria-hidden="true" viewBox="0 0 100 100"><circle class="score-mark__ring" cx="50" cy="50" r="41.5"/><circle class="score-mark__dot" cx="50" cy="50" r="17"/></svg><b><span class="sr-only">Oggio score </span>86</b><span class="score-badge__word">Favourite</span></span></button>
+        </div>
       </div>
       <div class="landing__details">
         <div class="landing__info">
@@ -46,15 +49,16 @@
         <div class="landing__action-md"><button class="btn btn--accent btn--lg" type="button" data-mock-href="../../pages/setup-about/empty.html">Find events</button></div>
       </div>
     </article>
+    <p class="landing__links"><a class="link" href="../../pages/explore/default.html">Browse public events</a></p>
     </div>
   </div>
-  <div class="landing__foot"><button class="btn btn--accent btn--lg btn--block" type="button" data-mock-href="../../pages/setup-about/empty.html">Find events</button><button class="btn btn--ghost btn--block" type="button" data-mock-href="../../pages/sign-in/default.html">I have an account · Sign in</button></div>
+  <div class="landing__foot"><button class="btn btn--accent btn--lg btn--block" type="button" data-mock-href="../../pages/setup-about/empty.html">Find events</button><button class="btn btn--ghost btn--block landing__account" type="button" data-mock-href="../../pages/sign-in/default.html">I have an account · Sign in</button></div>
 </main>
 
 <nav class="mock-bar" aria-label="Mock navigation">
   <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">⌂</a>
   <span class="mock-bar__screen">Welcome</span>
-  <ul class="mock-bar__states"><li><a href="default.html" aria-current="page">default</a></li><li><a href="resume.html">resume</a></li><li><a href="deleted.html">deleted</a></li><li><a href="signed-out.html">signed-out</a></li><li><a href="loading.html">loading</a></li><li><a href="error.html">error</a></li></ul>
+  <ul class="mock-bar__states"><li><a href="default.html" aria-current="page">default</a></li><li><a href="resume.html">resume</a></li><li><a href="reviewed.html">reviewed</a></li><li><a href="deleted.html">deleted</a></li><li><a href="signed-out.html">signed-out</a></li><li><a href="loading.html">loading</a></li><li><a href="error.html">error</a></li></ul>
   <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
   <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
 </nav>

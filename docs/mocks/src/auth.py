@@ -67,7 +67,7 @@ def register(screen, add, icon, wordmark, P, featured, esc, note):
   <div class="auth__col">
     <header class="auth__header">
       <a class="auth__home" href="{P("welcome")}" aria-label="Back to oggio.app">{wordmark("lg")}</a>
-      <a class="btn btn--ghost btn--sm" href="{P("welcome")}">{icon("arrow-left")}Back</a>
+      <a class="auth__back" href="{P("welcome")}">{icon("arrow-left")}Back</a>
     </header>
     <main id="main" class="auth__scroll">
       <div class="auth__content">

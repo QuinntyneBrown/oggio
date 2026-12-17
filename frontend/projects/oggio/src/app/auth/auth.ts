@@ -19,7 +19,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ACCOUNTS, FAMILY, readHomePick, returnAddress, type SignInMode } from '@oggio/api';
-import { Alert, BrandMark, Button, Icon, PageHeading, SkipLink } from '@oggio/components';
+import { Alert, BrandMark, Button, Header, Icon, PageHeading, SkipLink } from '@oggio/components';
 import { attempt, backFromGoogle, leaveForGoogle } from './google-trip';
 
 type Problem = 'cancelled' | 'error' | 'failing' | 'limited' | 'unconfigured';
@@ -50,6 +50,7 @@ const messages: Record<Problem, string> = {
     Alert,
     BrandMark,
     Button,
+    Header,
     Icon,
     NgOptimizedImage,
     NgTemplateOutlet,

@@ -13,6 +13,7 @@ export * from './lib/bottom-navigation/bottom-navigation';
 export * from './lib/brand-mark/brand-mark';
 export * from './lib/score/score-badge';
 export * from './lib/event-score/event-score';
+export * from './lib/event-score/score-reason';
 export * from './lib/score/score-mark';
 export * from './lib/score/verdict';
 export * from './lib/breadcrumb/breadcrumb';

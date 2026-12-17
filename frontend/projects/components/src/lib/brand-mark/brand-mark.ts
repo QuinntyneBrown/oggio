@@ -10,6 +10,7 @@ import { Component, input } from '@angular/core';
 export class BrandMark {
   readonly label = input('Oggio');
   readonly wordmark = input(false);
-  readonly size = input<'md' | 'lg' | 'xl'>('md');
+  /** `page` heads the pages outside the app: 28px, and 32px from MD. */
+  readonly size = input<'md' | 'page' | 'lg' | 'xl'>('md');
   readonly muted = input(false);
 }

@@ -46,10 +46,37 @@
 }
 .word {
   padding-right: var(--space-2);
-  font-size: 0.875rem;
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
 }
-.reviewed {
-  margin: 0;
-  font-size: 0.875rem;
-  white-space: normal;
+// On a photo the score is a white pill as tall as the label beside it, and 44px of it can be pressed.
+.on-photo {
+  min-height: var(--pill-height, var(--space-8));
+  padding-inline: var(--pill-inline, var(--space-3));
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  &:has(.chip:hover) {
+    background: var(--color-bg-subtle);
+  }
+  .chip {
+    position: static;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    background: none;
+  }
+  .chip::after {
+    inset: calc((100% - var(--target-comfortable)) / 2) 0;
+  }
+  .word {
+    padding: 0 0 0 var(--space-1-5);
+  }
+  // The ring goes round the whole pill, not only the number.
+  .chip:focus-visible {
+    outline: none;
+  }
+  &:has(.chip:focus-visible) {
+    outline: 2px solid var(--action);
+    outline-offset: -2px;
+  }
 }

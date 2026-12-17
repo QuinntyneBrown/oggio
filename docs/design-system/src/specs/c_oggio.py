@@ -80,11 +80,12 @@ brand_mark = {
         {"title": "As a home link", "html": BRAND_LINK.format(size=" wordmark--lg"),
          "caption": "In the app chrome the wordmark links to Today and its name says so."},
     ],
-    "sizes": {"note": "Wordmark: default in the phone top bar, <code>--lg</code> in the side rail, <code>--xl</code> on welcome and onboarding. "
+    "sizes": {"note": "Wordmark: default in the phone top bar, <code>--lg</code> in the side rail, <code>--xl</code> on onboarding. Welcome, Explore, sign-up and sign-in use 28px (<code>--font-size-wordmark-md</code>) and 32px from 768px. "
                       "The mark takes <code>--mark-size</code>, defaulting to <code>--size-mark</code>.",
               "html": f'{wordmark()}{wordmark("lg")}{wordmark("xl")}{sized_mark("--icon-size-xs")}{mark()}{sized_mark("--size-mark-lg")}'},
     "states": {"na": "The mark is a picture. When the wordmark is a link it keeps its colour on hover and takes the global focus ring."},
-    "responsive": ["The mark is fixed size; the wordmark size is chosen per place, not per viewport.",
+    "responsive": ["The mark is fixed size. The wordmark size is chosen per place; only Welcome, Explore, sign-up and sign-in grow it, from 28px to 32px at 768px.",
+                   "While a page opens, the wordmark stands alone at the size and place that page gives it, so it does not move when the page arrives.",
                    "The wordmark never wraps.", "The dot and ring are sized in <code>em</code>, so they follow the letters."],
     "theming": "Ring, dot and letters are semantic tokens, so dark theme needs no second asset. The ring follows the letters and the dot keeps its pink. The muted mark has a faint ring.",
     "themes": f'{wordmark("lg")}{mark()}{mark("mark--muted")}',
@@ -267,14 +268,16 @@ onboarding_shell = {
 
 
 # ---------------------------------------------------------- welcome screen ----
+ICONS.setdefault("user-check", '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2m0-10 2 2 4-4"/>')
+REVIEWED = f'<span class="score-reviewed">{icon("user-check")}Reviewed by Oggio</span>'
 LANDING_IMG = "../../mocks/assets/charlie-brown-christmas.jpg"
 LANDING_ALT = "A jazz trio performing A Charlie Brown Christmas for a multicultural Toronto family audience at Hugh’s Room Live"
 
 
-def landing_demo(*, resuming=False, deleted=False):
+def landing_demo(*, resuming=False, deleted=False, reviewed=False):
     head_actions = (
-        btn("btn--ghost btn--sm", "Start over") + btn("btn--accent btn--sm", "Carry on")
-        if resuming else btn("btn--ghost btn--sm", "Sign in") + btn("btn--accent btn--sm", "Find events")
+        btn("btn--ghost btn--lg", "Start over") + btn("btn--accent btn--lg", "Carry on")
+        if resuming else btn("btn--ghost btn--lg", "Sign in") + btn("btn--accent btn--lg", "Find events")
     )
     copy = (
         '<p class="landing__title">Welcome back, Maya.</p>'
@@ -290,19 +293,23 @@ def landing_demo(*, resuming=False, deleted=False):
         if deleted else ""
     )
     ev_cls = "landing__event landing__event--after-copy" if resuming else "landing__event"
+    score = S.badge(88, "favourite", word=True) if reviewed else S.badge(0, "new", word=True)
+    why = (f'<div class="landing__reviewed">{REVIEWED}<p>“The 2023 reviews were about the old venue. We visited the new one in May.”</p></div>'
+           if reviewed else "")
     return (
         f'<div class="landing"><header class="landing__header">{wordmark("lg")}'
         f'<div class="landing__head-actions">{head_actions}</div></header>'
         f'<div class="landing__scroll"><div class="landing__inner">{copy}'
         f'<article class="{ev_cls}"><div class="landing__media">'
         f'<img src="{LANDING_IMG}" alt="{LANDING_ALT}">'
-        '<span class="landing__badge">Today’s pick</span></div>'
+        '<div class="landing__pills"><span class="landing__badge">Today’s pick</span>'
+        f'<button class="score-pill" type="button" aria-haspopup="dialog">{score}</button></div></div>'
         '<div class="landing__details"><div class="landing__info">'
         '<div class="landing__date" aria-hidden="true"><span class="landing__dow">SAT</span><span class="landing__day">19</span></div>'
         '<div class="landing__meta-col"><p class="landing__event-title">Charlie Brown Christmas</p>'
         f'<ul class="landing__meta"><li>{icon("clock")}2:00 PM – 3:30 PM</li>'
         f'<li>{icon("map-pin")}Hugh’s Room Live, Toronto</li>'
-        f'<li>{icon("ticket")}From $16.37</li></ul></div></div>'
+        f'<li>{icon("ticket")}From $16.37</li></ul>{why}</div></div>'
         f'<div class="landing__action-md">{primary}</div></div></article></div></div>'
         f'<div class="landing__foot">{foot}</div>{toast_html}</div>'
     )
@@ -323,7 +330,7 @@ welcome_screen = {
         "callouts": [(12, 8), (88, 8), (15, 28), (14, 83), (88, 83)],
         "parts": [("Wordmark", "Oggio wordmark in the top bar."),
                   ("Header action", "Sign in and Find events (or Start over + Carry on) from 576px. Below that, “I have an account · Sign in” sits under the main button."),
-                  ("Featured photo", "Rounded hero photo with a Today’s pick pill badge."),
+                  ("Featured photo", "Rounded hero photo. “Today’s pick” is on a white pill at its top left, and the <a href=\"oggio-score.html\">Oggio score</a> on one at its top right."),
                   ("Event details", "Date tile, title, and time, venue and price metadata."),
                   ("Primary action", "Inline beside the event from 768px; sticky bottom bar on phones.")],
     },
@@ -336,16 +343,18 @@ welcome_screen = {
                  '    <article class="landing__event">…</article>\n  </div></div>\n  <div class="landing__foot">…</div>\n</main>'},
         {"title": "Resume", "html": frame(landing_demo(resuming=True), "42rem"),
          "caption": "Shows “Welcome back, Maya.” and the quoted question above the featured pick."},
+        {"title": "Reviewed score", "html": frame(landing_demo(reviewed=True), "42rem"),
+         "caption": "When an admin set the score and gave a reason, “Reviewed by Oggio” and the quoted reason follow the facts."},
         {"title": "After deleting", "html": frame(landing_demo(deleted=True), "38rem"),
          "caption": "Shows the deletion confirmation toast over the first-visit landing screen."},
     ],
     "sizes": {"na": "One layout; aspect ratios, type and button placement follow the viewport."},
-    "states": {"na": "A screen without states of its own; loading, error, resume and deleted change the content inside it."},
+    "states": {"na": "A screen without states of its own; loading, error, resume, reviewed and deleted change the content inside it."},
     "responsive": ["Below 576px: header hides its button, photo is 4:3, and a full-width action sits in a sticky footer.",
                    "From 576px: top bar shows Find events (or Start over + Carry on) and the photo widens to 16:9.",
-                   "From 768px: sticky bottom bar hides; event details and the 200px primary action sit side by side.",
+                   "From 768px: sticky bottom bar hides; event details and the 200px primary action sit side by side, and the wordmark grows from 28px to 32px.",
                    "From 992px: hero photo widens to 21:9 inside a 1280px max-width container."],
-    "theming": "Canvas background, surface pill badge over the photo, accent-subtle date tile and brand-accent Find events pill in both themes.",
+    "theming": "Canvas background, surface pills over the photo, accent-subtle date tile and brand-accent Find events pill in both themes.",
     "themes": frame(landing_demo(), "38rem"),
     "tokens": ["--color-brand-accent", "--color-fg-on-brand-accent", "--color-accent-subtle", "--color-fg-accent", "--radius-2xl"],
     "a11y": a11y("<code>main</code> with one <code>h1</code> (visually hidden on first visit, visible on resume). The date tile is decorative or paired with clear metadata.",
@@ -358,7 +367,7 @@ welcome_screen = {
         (block('<div class="cluster">' + btn("btn--ghost btn--sm", "Start over") + btn("btn--accent btn--sm", "Carry on") + '</div>'),
          "Pair a quiet Start over with Carry on when resuming.",
          block('<div class="cluster">' + btn("btn--accent btn--sm", "Sign in") + btn("btn--accent btn--sm", "Find events") + '</div>'),
-         "There are no accounts; do not offer sign-in or competing accents."),
+         "Two accents compete. An account is optional, so Sign in stays the quiet button."),
         (block('<p class="landing__title">Welcome back, Maya.</p><p class="landing__lead">You stopped at “Does your family follow a faith?”</p>'),
          "Show the exact question where setup stopped.",
          block('<p class="landing__title">Welcome back.</p><p class="landing__lead">Setup is 42% complete.</p>'),
@@ -367,10 +376,12 @@ welcome_screen = {
     "code": '<main id="main" class="landing">\n  <header class="landing__header">…</header>\n  <div class="landing__scroll">…</div>\n  <div class="landing__foot">…</div>\n</main>',
     "classes": [(".landing", "Full-height flex column."), (".landing__header / __head-actions", "Top bar."),
                 (".landing__scroll / __inner", "Centred 1280px content area."), (".landing__title / __lead", "Resume heading and stopped-at line."),
-                (".landing__event / __media / __badge", "Featured pick photo and Today’s pick pill."),
+                (".landing__event / __media", "Featured pick and its photo."),
+                (".landing__pills / __badge", "The photo’s upper corners: the Today’s pick pill, and a <code>.score-pill</code> opposite. They wrap when both do not fit."),
+                (".landing__reviewed", "Reviewed by Oggio and the quoted reason, under the facts."),
                 (".landing__details / __info / __date / __meta / __action-md", "Event details row and desktop action."),
                 (".landing__foot", "Sticky mobile action bar."), (".welcome / .welcome-layout", "Layout of the pages an email opens.")],
-    "sources": ["pages/welcome/default", "pages/welcome/resume", "pages/welcome/deleted"],
+    "sources": ["pages/welcome/default", "pages/welcome/reviewed", "pages/welcome/resume", "pages/welcome/deleted"],
     "drift": "The section also retains <code>.welcome</code> / <code>.welcome-layout</code> for the pages an email opens and <code>.auth-layout</code> / <code>.auth-card</code>.",
 }
 
@@ -1274,7 +1285,6 @@ outing_list = {
 
 
 # -------------------------------------------------------------- oggio score ----
-ICONS.setdefault("user-check", '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2m0-10 2 2 4-4"/>')
 ICONS.setdefault("cpu", '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/>'
                         '<path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/>')
 SCORES = [(91, "favourite"), (71, "worth"), (44, "skip"), (0, "new")]
@@ -1282,8 +1292,10 @@ BADGES = '<div class="cluster">' + "".join(S.badge(n, t) for n, t in SCORES) + "
 BADGES_WORD = '<div class="cluster">' + "".join(S.badge(n, t, word=True) for n, t in SCORES) + "</div>"
 BADGES_SM = '<div class="cluster">' + "".join(S.badge(n, t, small=True) for n, t in SCORES) + "</div>"
 MARKS = '<div class="cluster">' + "".join(S.mark(t, size) for size in ("sm", "", "lg", "xl") for t in ("favourite",)) + "</div>"
-REVIEWED = f'<span class="score-reviewed">{icon("user-check", "icon icon--sm")}Reviewed by Oggio</span>'
 REVIEWED_ROW = f'<div class="cluster cluster--between">{S.badge(88, "favourite", word=True)}{REVIEWED}</div>'
+REASON = block(f'<div class="landing__reviewed">{REVIEWED}<p>“The 2023 reviews were about the old venue. We visited the new one in May.”</p></div>')
+PILL_ROW = ('<div class="cluster" style="padding: var(--space-4); border-radius: var(--radius-xl); background: var(--color-bg-subtle-hover)">'
+            + "".join(f'<button class="score-pill" type="button" aria-haspopup="dialog">{S.badge(n, t, word=True)}</button>' for n, t in SCORES) + "</div>")
 BADGE_CODE = ('<span class="score-badge">\n  <svg class="score-mark score-mark--favourite" aria-hidden="true" viewBox="0 0 100 100">\n'
               '    <circle class="score-mark__ring" cx="50" cy="50" r="41.5"/>\n    <circle class="score-mark__dot" cx="50" cy="50" r="17"/>\n  </svg>\n'
               '  <b><span class="sr-only">Oggio score </span>91</b>\n  <span class="score-badge__word">Favourite</span>\n</span>')
@@ -1308,7 +1320,10 @@ oggio_score = {
         {"html": BADGES, "caption": "Family favourite (85 or more), Worth the trip (60 to 84), Not for most (under 60), Not enough to score.",
          "code": BADGE_CODE},
         {"title": "With the verdict word", "html": BADGES_WORD, "caption": "On today's pick the word sits beside the number."},
+        {"title": "On a photo", "html": PILL_ROW, "caption": "On Welcome’s photo the score is a white pill, 32px tall and 36px from 768px. It opens the breakdown.",
+         "code": '<button class="score-pill" type="button" aria-haspopup="dialog">\n  <span class="score-badge">…</span>\n</button>'},
         {"title": "Reviewed by Oggio", "html": REVIEWED_ROW, "caption": "When an admin set the number, families see that a person did, with the reason nearby."},
+        {"title": "With the reason", "html": REASON, "caption": "The admin’s reason stands in quotation marks under the pill."},
     ],
     "sizes": {"note": "Small in lists, default on cards. The mark alone also comes large (48px) and extra large (64px) for the score card.",
               "html": f'<div class="stack">{BADGES_SM}{BADGES}{MARKS}</div>'},
@@ -1321,7 +1336,7 @@ oggio_score = {
                  [TEXT, MUTED, ("Favourite disc on page", "--color-brand-accent", "--color-bg-canvas", 3),
                   ("Ring on page", "--color-brand-ring", "--color-bg-canvas", 3), ("Faint marks on page", "--color-fg-subtle", "--color-bg-canvas", 3),
                   ("Reviewed pill", "--color-fg-accent", "--color-accent-subtle", 4.5)],
-                 touch="Not a target of its own. When it opens the breakdown, the wrapping control is at least 44 by 44px."),
+                 touch="Not a target of its own. When it opens the breakdown, the wrapping control is at least 44 by 44px. On a photo the pill looks 32px tall, and 44px of it can be pressed."),
     "content": ["Whole numbers only, no decimals and no “/100”.", "Under five sources say New, never a guessed number.",
                 "Verdicts are fixed: Family favourite, Worth the trip, Not for most, Not enough to score. Short words: Favourite, Worth it, Mixed.",
                 "An overridden score says Reviewed by Oggio, never the admin's name."],
@@ -1334,8 +1349,9 @@ oggio_score = {
     "code": BADGE_CODE,
     "classes": [(".score-badge", "Mark and number in a row."), (".score-badge--sm", "For lists."), (".score-badge__word", "The verdict word."),
                 (".score-mark", "The mark, 20px."), (".score-mark--favourite / --worth / --skip / --new", "Verdict."),
-                (".score-mark--sm / --lg / --xl", "16, 48 and 64px."), (".score-reviewed", "The Reviewed by Oggio pill.")],
-    "sources": ["pages/score-concept/default", "pages/admin-events/default", "pages/admin-events/review", "pages/admin-event-score/default"],
+                (".score-mark--sm / --lg / --xl", "16, 48 and 64px."), (".score-pill", "The button around a badge on a photo."),
+                (".score-reviewed", "The Reviewed by Oggio pill.")],
+    "sources": ["pages/score-concept/default", "pages/welcome/default", "pages/welcome/reviewed", "pages/admin-events/default", "pages/admin-events/review", "pages/admin-event-score/default"],
 }
 
 

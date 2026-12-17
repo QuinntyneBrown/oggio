@@ -1,5 +1,5 @@
 @if (!tabs() && !branded()) {
-  <og-header />
+  <og-header [place]="place()" [avatar]="memberLoading() || !!member()" />
 }
 <og-app-shell
   [enabled]="tabs()"
