@@ -38,7 +38,7 @@ public sealed partial class LibraryAdapter
     {
         const string suffix = " Library";
         const StringComparison comparison = StringComparison.OrdinalIgnoreCase;
-        if (!item.Venue.EndsWith(suffix, comparison) ||
+        if (item.Url == "" || notice.Url == "" || !item.Venue.EndsWith(suffix, comparison) ||
             !notice.Venue.Equals($"Public Library - {item.Venue[..^suffix.Length]} Branch", comparison) ||
             Math.Abs(item.Latitude - notice.Latitude) > 0.0003 ||
             Math.Abs(item.Longitude - notice.Longitude) > 0.0003 ||

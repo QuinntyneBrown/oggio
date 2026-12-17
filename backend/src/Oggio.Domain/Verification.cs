@@ -20,7 +20,9 @@ public static class Verification
     // The public occurrence ID is shared by discovery, editorial decisions and event scores.
     public static string EventId(Listing item)
     {
-        var (title, start, venue) = Key(item);
+        var (title, start, venue) = item.OriginalOccurrence is { } original
+            ? (Normalize(original.Title), original.Start, Normalize(original.Venue))
+            : Key(item);
         var identity = FormattableString.Invariant($"{title}\n{start.UtcTicks}\n{venue}");
         return Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identity)));
     }
@@ -59,7 +61,7 @@ public static class Verification
         {
             var host = new Uri(s.Source).Host;
             // An imported listing carries its own page evidence and audience limit.
-            return s.Listings.Where(x => !x.HoursUncertain && (s.Details == null || s.Details.Fresh(new Uri(x.Url), now)) &&
+            return s.Listings.Where(x => !x.HoursUncertain && (s.Details == null || Uri.TryCreate(x.Url, UriKind.Absolute, out var pageUrl) && s.Details.Fresh(pageUrl, now)) &&
                     (x.DetailCheckedAt is not { } page || Fresh(page, now)) && !(x.AudienceUntil <= now))
                 .Select(x => (Host: host, Item: x.VerifiedAt != null && x.NeedsAvailabilityCheck(now)
                     ? x with { VerifiedAt = null } : x));

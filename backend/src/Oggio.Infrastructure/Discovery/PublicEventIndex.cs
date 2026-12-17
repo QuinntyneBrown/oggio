@@ -116,7 +116,9 @@ public sealed class PublicEventIndex(TimeProvider clock, Registry registry, bool
                 var changedAt = now;
                 inventory = new(listings, pending)
                 {
-                    Pages = different ? new(() => Upcoming(registry, feeds, changedAt.AddMonths(-1).AddDays(-3))) : inventory.Pages,
+                    Pages = different ? new(() => Upcoming(registry, feeds, changedAt.AddDays(-31))
+                        .Concat(feeds.SelectMany(feed => feed.Retired ?? []))
+                        .DistinctBy(x => Verification.Key(x.Item)).ToArray()) : inventory.Pages,
                     Upcoming = different ? new(() => Upcoming(registry, feeds, changedAt)) : inventory.Upcoming
                 };
                 nextExpiry = feeds.Select(s => s.AsOf())

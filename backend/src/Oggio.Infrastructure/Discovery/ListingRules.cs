@@ -26,7 +26,7 @@ public static class ListingRules
         if (item.MinAge < 0) yield return (nameof(item.MinAge), "ages");
         else if (item.MaxAge < item.MinAge || item.MaxAge > 120) yield return (nameof(item.MaxAge), "ages");
         if (item.Price is < 0) yield return (nameof(item.Price), "price");
-        if (!Facts.PublicLink(item.Url)) yield return (nameof(item.Url), "link");
+        if (item.Url != "" && !Facts.PublicLink(item.Url)) yield return (nameof(item.Url), "link");
         if (item.Interests == null || item.Interests.Any(term => term == null)) yield return (nameof(item.Interests), "type");
     }
 

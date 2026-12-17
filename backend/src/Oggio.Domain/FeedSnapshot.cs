@@ -2,6 +2,9 @@ namespace Oggio.Domain;
 
 public record FeedSnapshot(string Source, DateTimeOffset CheckedAt, string? Tag, DateTimeOffset? Modified, Listing[] Listings)
 {
+    // Only page lookups can read retired sessions. They never re-enter recommendations.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public KnownEvent[]? Retired { get; init; }
     // A publisher can return 304 for a feed that has stopped updating.
     public DateTimeOffset? GeneratedAt { get; init; }
     public string? Mapping { get; init; }

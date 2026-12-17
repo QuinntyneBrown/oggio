@@ -94,8 +94,12 @@ public static class ImportPlanner
         long added = 0, updated = 0;
         foreach (var group in input.Listings(addresses).GroupBy(x => Verification.Key(x.Item)))
         {
-            var copies = group.Select(x => (Copy: x, Facts: ListingFacts.Of(x.Item, x.GeneratedAt))).ToList();
             var existing = stored.GetValueOrDefault(group.Key);
+            // The destination owns its public address. Carry it into the comparison,
+            // accepted details and the imported copy that shadows the publisher.
+            var copies = group.Select(x => x with
+                { Item = x.Item with { OriginalOccurrence = existing?.Item.OriginalOccurrence } })
+                .Select(x => (Copy: x, Facts: ListingFacts.Of(x.Item, x.GeneratedAt))).ToList();
             var existingFacts = existing == null ? null : ListingFacts.Of(existing.Item, existing.GeneratedAt);
             var newest = copies.Max(x => x.Copy.CheckedAt);
             if (existing?.CheckedAt > newest) newest = existing.CheckedAt;

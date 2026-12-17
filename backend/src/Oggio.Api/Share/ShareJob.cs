@@ -145,7 +145,7 @@ public sealed class ShareJob(IServiceScopeFactory scopes, TimeProvider clock, IC
         if ((await stops.Stopped(row.AccountId, [to], token)).Count > 0) return null;
         var site = config["Email:SiteUrl"] ?? "https://oggio.ca";
         string Link(Guid account) => $"{site}/unsubscribe?t={stops.Link(to, account)}";
-        if (item.Link != null)
+        if (item.Link != null && sender != "A friend")
         {
             var provider = services.GetRequiredService<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>();
             var signature = EventSender.Sign(provider, item.Link, sender);

@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-256, L2-257, L2-259, L2-260, L2-261, L2-262
+// Traces to: L2-256, L2-257, L2-259, L2-260, L2-261, L2-262, L2-293, L2-304
 // Description: Apply an import to one database in a single transaction, and recover when it cannot complete.
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -36,6 +36,22 @@ public sealed class OgImportTests : IDisposable
         await target.Entry(row).ReloadAsync();
         Assert.Equal("\"Warm coat\"", row.Value);
     }
+    [Fact]
+    public async Task ImportKeepsTheDestinationAddressAndEditsAfterACorrection()
+    {
+        var corrected = Walk() with { OriginalOccurrence = new("Winter hikes", Walk().Start, Walk().Venue) };
+        await site.Seed(TransferSite.Approved(One), TransferSite.Row(One, new(One, Ten, null, null, [corrected])));
+        await using var db = site.Db();
+        db.EventDetails.Add(new() { EventId = Verification.EventId(corrected), Key = "about", Value = "\"Bring boots\"" });
+        await db.SaveChangesAsync();
+        var feed = Feed(Eleven, One, Walk(5));
+        feed["Listings"]![0]!["Details"] = new JsonObject { ["summary"] = "Morning walk" };
+        Assert.Equal(0, Import(EventFile.Document(feed)).Exit);
+        var applied = Assert.Single(EffectiveFeed.Imported(Assert.Single(await Rows()))!);
+        Assert.Equal(Verification.EventId(corrected), Verification.EventId(Assert.Single(applied.Listings)));
+        Assert.Equal(2, await db.EventDetails.CountAsync(x => x.EventId == Verification.EventId(corrected)));
+    }
+
     public void Dispose() => site.Dispose();
     private static DateTimeOffset Now => TransferSite.Now;
     private static readonly DateTimeOffset Ten = Now.AddHours(-2), Eleven = Now.AddHours(-1);

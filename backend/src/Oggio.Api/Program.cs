@@ -101,7 +101,8 @@ app.Use(async (context, next) =>
         context.Request.Path.StartsWithSegments("/api/unsubscribe");
     // L2-198: a device is named from its user agent, which is never recorded itself.
     System.Diagnostics.Activity.Current?.SetTag("user_agent.original", null);
-    if (account || unsubscribe || context.Request.Path.StartsWithSegments("/auth/google/callback"))
+    if (account || unsubscribe || context.Request.Path.StartsWithSegments("/auth/google/callback") ||
+        context.Request.Path.StartsWithSegments("/e") || context.Request.Path.StartsWithSegments("/api/event-pages"))
         System.Diagnostics.Activity.Current?.SetTag("url.query", null);
     context.Response.OnStarting(() =>
     {

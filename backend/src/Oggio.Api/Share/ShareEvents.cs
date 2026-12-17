@@ -46,11 +46,8 @@ public sealed partial class ShareEvents(IListings listings, ShareEventIndex inde
     public Task<SharedEventResult> Find(string kind, string id, CancellationToken token) =>
         kind == Film ? FindFilm(id, token) : FindEvent(id, token);
 
-    /// <summary>
-    /// Where "See the event" goes, or null when the only link is oggio.ca (L2-289 criteria 4 and 5). This is the one
-    /// place that decides: the email, the page's preview and the sentence after sending all follow it.
-    /// </summary>
-    public static string? LinkTo(Listing item) => "https://oggio.ca/e/" + EventPage.Slug(item);
+    /// <summary>Share links always open the Oggio occurrence, even without an organiser listing.</summary>
+    public static string LinkTo(Listing item) => "https://oggio.ca/e/" + EventPage.Slug(item);
 
     private async Task<SharedEventResult> FindEvent(string id, CancellationToken token)
     {

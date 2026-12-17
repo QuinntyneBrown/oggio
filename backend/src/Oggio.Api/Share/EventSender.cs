@@ -9,7 +9,7 @@ internal static class EventSender
         provider.CreateProtector("Oggio.EventSender.v1", address).ToTimeLimitedDataProtector();
 
     public static string Sign(IDataProtectionProvider provider, string address, string sender) =>
-        Protector(provider, address).Protect(sender.Trim().Split(' ')[0], TimeSpan.FromDays(31));
+        Protector(provider, address).Protect(sender.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)[0], TimeSpan.FromDays(31));
 
     public static string? Read(IDataProtectionProvider provider, string address, string token)
     {

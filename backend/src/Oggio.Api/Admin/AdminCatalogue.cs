@@ -41,7 +41,7 @@ public sealed record AdminEvent(string Id, string Title, string Venue, string Da
         };
         return new(id, item.Title, item.Venue, local.ToString("ddd", format),
             local.ToString("d MMM", format), local.ToString("yyyy-MM-dd", format), clock,
-            item.Provider ?? new Uri(item.Url).Host, cost, item.VerifiedAt != null && item.StartConflict == null, null, []);
+            item.Provider ?? (item.Url == "" ? "" : new Uri(item.Url).Host), cost, item.VerifiedAt != null && item.StartConflict == null, null, []);
     }
 }
 

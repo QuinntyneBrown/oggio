@@ -46,11 +46,11 @@ public sealed class TransferWriter : IDisposable
         {
             if (details.Count > 0 && details.TryGetValue(Domain.Verification.EventId(listing), out var fields))
             {
-                var node = JsonSerializer.SerializeToNode(listing)!;
+                var node = JsonSerializer.SerializeToNode(listing with { OriginalOccurrence = null })!;
                 node["Details"] = JsonSerializer.SerializeToNode(fields);
                 node.WriteTo(json);
             }
-            else JsonSerializer.Serialize(json, listing);
+            else JsonSerializer.Serialize(json, listing.OriginalOccurrence == null ? listing : listing with { OriginalOccurrence = null });
             Listings++;
             if (json.BytesPending > 64 * 1024) json.Flush();
         }

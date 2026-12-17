@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-289, L2-290
+// Traces to: L2-289, L2-290, L2-296, L2-301
 // Description: The share email says who sent it and what it is, in HTML and text, carries only the links it should, and can be stopped by anyone who gets one.
 using System.Net;
 using System.Net.Http.Json;
@@ -61,6 +61,15 @@ public sealed class ShareEmailTests
         Assert.Equal(["https://oggio.ca", "https://oggio.ca/images/story.jpg", links[2],
             "https://oggio.ca"], links[..4]);
         Assert.StartsWith(ShareEvents.LinkTo(Storytime()) + "?from=", links[2]);
+        using var visitor = share.Site.Browser();
+        var address = new Uri(links[2]);
+        var sender = "/api/event-pages/" + address.Segments.Last() + "/sender?token=" + address.Query[6..];
+        var verified = await visitor.GetAsync(sender);
+        Assert.Equal("{\"name\":\"Maya\"}", await verified.Content.ReadAsStringAsync());
+        Assert.True(verified.Headers.CacheControl?.NoStore);
+        Assert.True(verified.Headers.CacheControl?.Private);
+        Assert.Equal(HttpStatusCode.NoContent, (await visitor.GetAsync(sender.Replace(address.Segments.Last(), "another"))).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await visitor.GetAsync(sender + "tampered")).StatusCode);
         Assert.Equal(6, links.Length);
         Assert.All(links[4..], x => Assert.StartsWith("https://oggio.ca/unsubscribe?t=", x));
         Assert.DoesNotMatch("(?i)<script|@import|url\\(|<form|<iframe|prefers-color-scheme", mail.Html);
@@ -135,6 +144,7 @@ public sealed class ShareEmailTests
         Assert.Equal("A friend via Oggio", mail.FromName);
         Assert.Equal("A friend shared: Animal tales storytime", mail.Subject);
         Assert.DoesNotContain("buy.example", mail.Html + mail.Text);
+        Assert.Contains(ShareEvents.LinkTo(Storytime()), Links(mail.Html));
     }
 
     [Fact]

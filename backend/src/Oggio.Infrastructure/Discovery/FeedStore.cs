@@ -64,12 +64,14 @@ public sealed class FeedStore(FamilyDb db, PublicEventIndex index) : IFeedStore,
     }
     public async Task Put(FeedSnapshot snapshot, CancellationToken token)
     {
-        var data = JsonSerializer.Serialize(snapshot);
         var id = Id(snapshot.Source);
         var row = Row(id, token);
         // An import changed this source while it was being fetched. The next pass reads it again.
         if (observed.TryGetValue(id, out var seen) && row?.Revision != seen)
             throw new DbUpdateConcurrencyException("The source changed during the refresh.");
+        if (row != null && Decode(row) is { } previous)
+            snapshot = PreservePages(previous, snapshot);
+        var data = JsonSerializer.Serialize(snapshot);
         if (row == null)
         {
             row = new FeedRow { Id = id, Data = data };
@@ -88,6 +90,33 @@ public sealed class FeedStore(FamilyDb db, PublicEventIndex index) : IFeedStore,
         await db.SaveChangesAsync(token);
         observed[id] = row.Revision;
     }
+
+    private static FeedSnapshot PreservePages(FeedSnapshot previous, FeedSnapshot next)
+    {
+        // Shared calendars often reuse a URL. Only a one-to-one page at the same venue
+        // can identify an edited session, and a new run must never inherit a finished ID.
+        static (string, string) Page(Listing item) => (item.Url, item.Venue);
+        var before = previous.Listings.ToLookup(Page);
+        var after = next.Listings.ToLookup(Page);
+        var exact = previous.Listings.ToLookup(Verification.Key);
+        var current = next.Listings.Select(item =>
+        {
+            var prior = exact[Verification.Key(item)].FirstOrDefault();
+            if (prior != null) return prior.OriginalOccurrence == null ? item : item with { OriginalOccurrence = prior.OriginalOccurrence };
+            var key = Page(item);
+            if (item.Url.Length == 0 || item.Url == Verification.AdminSource || before[key].Count() != 1 || after[key].Count() != 1)
+                return item;
+            var old = before[key].First();
+            if (old.End <= next.CheckedAt || item.End <= next.CheckedAt) return item;
+            return item with { OriginalOccurrence = old.OriginalOccurrence ?? new(old.Title, old.Start, old.Venue) };
+        }).ToArray();
+        var live = current.Select(Verification.Key).ToHashSet();
+        var retired = previous.Listings.Where(x => x.End <= next.CheckedAt)
+            .Select(x => new KnownEvent(x, previous.AsOf())).Concat(previous.Retired ?? [])
+            .Where(x => next.CheckedAt < x.Item.End.AddMonths(1) && !live.Contains(Verification.Key(x.Item)))
+            .DistinctBy(x => Verification.Key(x.Item)).ToArray();
+        return next with { Listings = current, Retired = retired.Length == 0 ? null : retired };
+    }
     // A complete publisher response replaces what was imported. A partial one covers only the
     // occurrences it observed at least as recently as they were imported.
     private static void Retire(FeedRow row, FeedSnapshot snapshot)
@@ -100,7 +129,8 @@ public sealed class FeedStore(FamilyDb db, PublicEventIndex index) : IFeedStore,
         }
         if (EffectiveFeed.Imported(row) is not { } blocks) return;
         var covered = snapshot.Listings.DistinctBy(Verification.Key).ToDictionary(Verification.Key, item =>
-            snapshot.Details!.Attempts.TryGetValue(snapshot.Details.Key(new Uri(item.Url)), out var at) ? at : snapshot.CheckedAt);
+            Uri.TryCreate(item.Url, UriKind.Absolute, out var url) &&
+            snapshot.Details!.Attempts.TryGetValue(snapshot.Details.Key(url), out var at) ? at : snapshot.CheckedAt);
         var kept = blocks.Select(block => block with
         {
             Listings = block.Listings.Where(item =>
