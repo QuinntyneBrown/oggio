@@ -1,6 +1,6 @@
 # Open a collection page
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The page, its states, sharing, the public answer, link previews, redirects, the sitemap and the hero’s crops are built for hand-picked collections. Not built: the team’s preview, signup, and any way to publish a collection, which comes with Oggio Admin.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The page, its states, sharing, the public answer, link previews, redirects, the sitemap and the hero’s crops are built. Not built: signup.
 
 ## Overview
 
@@ -40,7 +40,7 @@ A 301 is cached for 60 seconds only, so a collection that returns to a slug it h
 
 `GET /api/collections/{slug}` answers with a `CollectionView`. It is the same for everyone, carries an `ETag` and `Cache-Control: public, max-age=60`, which replaces the API's usual `no-store`, and holds nothing about a household (L2-342 criterion 1). `If-None-Match` with the current tag answers 304. An old slug answers 301 to `/api/collections/{current}` and anything else 404, as the shell does.
 
-`CollectionPages` builds the view from the live version, never the draft. It reads the events from `CollectionEvents`, whichever way they are chosen. It keeps each view in memory for 60 seconds, under the collections document's `Version`, which every request checks. A publish, unpublish or delete changes the `Version`, so it shows within 1 minute, the longest a public answer is cached. A change in the catalogue shows within 2 minutes, inside the 5 that L2-342 criterion 3 allows.
+`CollectionPages` builds the view from the live version, never the draft. It reads the events from `CollectionEvents`, whichever way they are chosen, and those of each carousel's query. It keeps each view in memory for 60 seconds, under the collections document's `Version`, which every request checks. A publish, unpublish or delete changes the `Version`, so it shows within 1 minute, the longest a public answer is cached. A change in the catalogue shows within 2 minutes, inside the 5 that L2-342 criterion 3 allows.
 
 `CollectionView` holds:
 
@@ -87,7 +87,7 @@ Pictures below the hero load as they come into view, and every picture has its w
 
 ### The team's preview
 
-"Preview" in the collection editor opens `/collections/{id}/preview` in Oggio Admin, on the admin host with the admin's session. `CollectionPreview` reads `GET api/admin/collections/{id}/page`, which `CollectionPages` builds from the saved draft as families would see it. It draws `og-collection-page` under the banner "Preview · not published · only Oggio admins can see this" with "Back to the editor" (L2-333 criterion 6). Its pictures come from the admin API, as everywhere in Oggio Admin, because the admin host serves no `/images/`.
+"Preview" in the collection editor opens `/collections/{id}/preview` in Oggio Admin, on the admin host with the admin's session. `CollectionDraft` reads `GET api/admin/collections/{id}/page`, which `CollectionPages.Preview` builds from the saved draft as families would see it. The answer has the shape of the public one, so `collectionContent` in `@oggio/api` puts both into the page's words. A carousel of a scheduled collection shows the events that collection will open with, as in the editor. It draws `og-collection-page` under the banner "Preview · not published · only Oggio admins can see this" with "Back to the editor" (L2-333 criterion 6). The route stands outside Admin's shell, so none of its navigation shows. `site` on `og-collection-page` sends the page's links to `https://oggio.ca`. Its pictures come from the admin API, as everywhere in Oggio Admin, because the admin host serves no `/images/`.
 
 The answer keeps the API's `Cache-Control: no-store`, and the admin host already adds `X-Robots-Tag: noindex` to every answer. The admin API answers only on the admin host, so a preview is never served on the public host (L2-333 criterion 7).
 
@@ -118,7 +118,7 @@ The answer keeps the API's `Cache-Control: no-store`, and the admin host already
 | `GET api/admin/collections/{id}/page` | The saved draft as a view, for the team's preview |
 | `GET /sitemap.xml` | Every published collection, then every upcoming event |
 
-**Design elements** — `AppShell`, `CollectionsController`, `CollectionPages`, `CollectionView`, `CollectionRoute`, `knowHousehold`, `CollectionClient`, `CollectionPreview` and, in `@oggio/components`, `og-collection-page`, `og-collection-hero`, `og-collection-carousel` and `og-featured-pick`. `og-share-sheet`, `EventDocument`, `EventLinksController` and `EventAddress` already exist for the event page.
+**Design elements** — `AppShell`, `CollectionsController`, `CollectionPages`, `CollectionView`, `CollectionRoute`, `knowHousehold`, `CollectionDraft`, `collectionContent` and, in `@oggio/components`, `og-collection-page`, `og-collection-hero`, `og-collection-carousel` and `og-featured-pick`. `og-share-sheet`, `EventDocument`, `EventLinksController` and `EventAddress` already exist for the event page.
 
 | Mock | States |
 |---|---|
@@ -168,7 +168,7 @@ Mocks: [not available](../../../mocks/pages/collection/unavailable.html), [not a
 3. Given a slug the collection had before, when it is opened, then the answer is 301 to the current address, with its query string kept.
 4. Given the page is opened from inside the app, when the collection has not arrived yet, then placeholders of the hero and two carousels show. Given it fails, then "Couldn’t load this collection" shows with "Try again".
 5. Given a published collection whose sections all have nothing to show, when it renders, then the hero and introduction show, followed by "Nothing’s coming up in {name} right now." and "New dates are added as they’re announced." The signup box stays while email updates are on.
-6. Given "Preview" in the editor, when it is activated, then the page opens on the admin host with the admin's session. It shows the saved draft as families would see it, under the banner "Preview · not published · only Oggio admins can see this" with "Back to the editor".
+6. Given "Preview" in the editor, when it is activated, then the page opens on the admin host with the admin's session. It shows the saved draft as families would see it, under the banner "Preview · not published · only Oggio admins can see this" with "Back to the editor". It opens in a new tab, from any collection that is not published. A draft may still lack its hero or a section's words: the hero's place stays empty, and the section is called "Untitled carousel" or "Untitled text". Its links lead to `oggio.ca`, and "Share" reads "The link works once it’s published".
 7. Given a preview, when it is served, then it answers `Cache-Control: no-store` and `X-Robots-Tag: noindex`, and is never served on the public host.
 
 </details>

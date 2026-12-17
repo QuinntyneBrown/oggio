@@ -1,4 +1,5 @@
 using Oggio.Application.Collections;
+using Oggio.Domain;
 
 namespace Oggio.Api;
 
@@ -30,9 +31,9 @@ internal static class CollectionSections
                 if (typed.Limit is < 1 or > MostShown) throw Problem("limit", $"Show 1 to {MostShown} events.");
                 // One chosen before and unpublished since stays until someone changes it.
                 var source = typed.Source ?? "";
-                if (source != "self" && !sources.Contains(source) && !before.Any(x => x.Kind == "carousel" && x.Source == source))
+                if (source is not ("self" or "query") && !sources.Contains(source) && !before.Any(x => x.Kind == "carousel" && x.Source == source))
                     throw Problem("source", "Choose a published or scheduled collection.");
-                return new("carousel") { Title = Words("title", typed.Title, 40), Source = source, Limit = typed.Limit };
+                return new("carousel") { Title = Words("title", typed.Title, 40), Source = source, Query = source == "query" ? Query(typed.Query) : "", Limit = typed.Limit };
             case "text":
                 return new("text") { Heading = Words("heading", typed.Heading, 60), Text = Words("text", typed.Text, 1200) };
             case "featured":
@@ -47,6 +48,16 @@ internal static class CollectionSections
         }
 
         CollectionFieldException Problem(string field, string message) => new($"sections.{index}.{field}", message);
+        string Query(string? value)
+        {
+            var query = value?.Trim() ?? "";
+            try
+            {
+                if (query.Length > 0) CollectionRule.Parse(query);
+            }
+            catch (RuleProblemException problem) { throw Problem("query", problem.Message); }
+            return query;
+        }
         string Words(string field, string? value, int longest)
         {
             var words = (value ?? "").ReplaceLineEndings("\n").Trim();

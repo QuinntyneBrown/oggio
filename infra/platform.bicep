@@ -274,6 +274,7 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = if (deployCode) {
             { name: 'Jobs__Schedule', value: discoveryCron }
             { name: 'Jobs__Scoring', value: empty(scoringConfig) ? '' : scoringCron }
             { name: 'Embeddings__ClientId', value: apiIdentity.properties.clientId }
+            { name: 'Collections__Enabled', value: 'true' }
           ], embeddings, adminConfig.?env ?? [], scoringConfig.?env ?? [])
           probes: [
             { type: 'Startup', httpGet: { path: '/health', port: 8080 }, periodSeconds: 2, failureThreshold: 10 }

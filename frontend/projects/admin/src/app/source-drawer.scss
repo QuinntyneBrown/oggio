@@ -1,0 +1,162 @@
+@use './source-status';
+
+:host {
+  --icon-size: 1rem;
+}
+h3,
+p,
+dl,
+dd,
+ul {
+  margin: 0;
+}
+.status {
+  margin-left: 0.5rem;
+  vertical-align: middle;
+}
+.about {
+  margin-top: -0.75rem;
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.about a {
+  --icon-size: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  min-height: 1.5rem;
+  color: var(--admin-accent);
+  font: var(--secondary);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.about a:hover {
+  text-decoration: underline;
+}
+.said:not(:empty) {
+  margin-bottom: 1.25rem;
+  font-weight: 600;
+}
+.notice {
+  margin-bottom: 1.25rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--soft);
+  font: var(--secondary);
+}
+.notice h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: 600 0.9375rem/1.5 var(--sans);
+}
+.notice p {
+  margin-top: 0.375rem;
+}
+.notice og-link {
+  display: block;
+  margin-top: 0.75rem;
+}
+.notice.bad {
+  background: var(--color-danger-bg);
+}
+.notice.check {
+  background: var(--color-accent-subtle);
+}
+.bad > h3,
+li .bad {
+  color: var(--color-danger-fg);
+}
+.check > h3,
+li .check {
+  color: var(--admin-accent);
+}
+li .good {
+  color: var(--color-success-fg);
+}
+.count {
+  font: var(--caption);
+}
+dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  font: var(--secondary);
+}
+dl > div {
+  min-width: 0;
+}
+dt {
+  color: var(--muted);
+  font: var(--caption);
+}
+dd {
+  margin-top: 0.125rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+section {
+  margin-top: 2rem;
+  font: var(--secondary);
+}
+section h3 {
+  font: 600 0.875rem/1.5 var(--sans);
+}
+ul {
+  margin-top: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+li {
+  display: flex;
+  gap: 0.75rem;
+  padding-block: 0.625rem;
+}
+li + li {
+  border-top: var(--admin-line);
+}
+li og-icon {
+  --icon-size: 1rem;
+}
+li > div {
+  flex: 1;
+  min-width: 0;
+}
+li a {
+  display: inline-block;
+  min-height: 1.5rem;
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+}
+li a:hover {
+  text-decoration: underline;
+}
+li p,
+.length {
+  color: var(--muted);
+  font: var(--caption);
+}
+.length {
+  flex: none;
+}
+details {
+  margin-top: 1.5rem;
+  font: var(--secondary);
+}
+summary {
+  min-height: 2.75rem;
+  align-content: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+details p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1rem;
+}
+.quiet {
+  display: flex;
+}

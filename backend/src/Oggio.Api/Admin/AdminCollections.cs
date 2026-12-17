@@ -89,7 +89,7 @@ public sealed class TakenSlugException(string slug) : Exception($"oggio.ca/c/{sl
 /// <summary>
 /// The team's collections (L2-325). They share one document, whose version protects each write across replicas.
 /// </summary>
-public sealed class AdminCollections(FamilyDb db, CollectionEvents events, IListings listings, IEventPhotos photos,
+public sealed class AdminCollections(FamilyDb db, CollectionEvents events, CollectionPages pages, IListings listings, IEventPhotos photos,
     IScores scores, AdminDirectory directory, AdminCatalogue catalogue, TimeProvider clock)
 {
     private const int LongestName = 60;
@@ -129,6 +129,15 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, IList
     {
         var book = Book(await Load(token));
         return await Detail(book.Collections.Find(item => item.Id == id) ?? throw new KeyNotFoundException(), book, token);
+    }
+
+    /// <summary>The saved draft as families would see it, in the shape of the public answer (L2-333 criterion 6).</summary>
+    internal async Task<byte[]> Preview(Guid id, CancellationToken token)
+    {
+        var book = Book(await Load(token));
+        var item = book.Collections.Find(item => item.Id == id) ?? throw new KeyNotFoundException();
+        var others = Others(item, book).ToDictionary(other => other.Id, Shown);
+        return (await pages.Preview(item.Draft, others.GetValueOrDefault, PhotoPath, new(listings, photos, scores), token)).Bytes;
     }
 
     private async Task<CollectionDetail> Detail(StoredCollection item, CollectionBook book, CancellationToken token)
@@ -172,7 +181,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, IList
     /// <summary>What a rule would choose, before it is saved.</summary>
     internal async Task<CollectionRuleMatch> Match(string? typed, CancellationToken token)
     {
-        var match = await (await Open(token)).Of(new("rule", []) { Rule = Rule("rule", typed) }, token);
+        var match = await (await Open(token)).Of(Rule("rule", typed), token);
         return new(match.Events.Length, Events(match), match.NoPicture);
     }
 
@@ -222,7 +231,10 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, IList
                 var filled = new HashSet<string>();
                 foreach (var (source, shown) in others.Select(other => (other.Id.ToString(), Shown(other))).Append(("self", choice)))
                     if ((await open.Of(shown, token)).Events.Length > 0) filled.Add(source);
-                PublishCheck.Ensure(draft, open.Shows, filled.Contains);
+                var queries = new HashSet<string>();
+                foreach (var query in sections.Where(section => section.Source == "query").Select(section => section.Query).Distinct())
+                    if ((await open.Of(query, token)).Events.Length > 0) queries.Add(query);
+                PublishCheck.Ensure(draft, open.Shows, section => section.Source == "query" ? queries.Contains(section.Query) : filled.Contains(section.Source));
             }
             var changed = before != next || choice != item.Draft.Events || sections != item.Draft.Sections;
             var waiting = item.Live == null || !Same(item.Live, draft);

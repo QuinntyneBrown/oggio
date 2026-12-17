@@ -1,4 +1,5 @@
 import type { Route } from '@playwright/test';
+import type { CollectionDraftView } from '../../projects/api/src/lib/collection';
 import type {
   CollectionDetail,
   CollectionEvent,
@@ -84,6 +85,7 @@ const section = (
   kind,
   title: '',
   source: 'self',
+  query: '',
   limit: 12,
   heading: '',
   text: '',
@@ -180,6 +182,46 @@ export class CollectionServer {
     };
   }
 
+  /** The saved draft as families would see it, in the shape of the public answer. */
+  private page(key: string) {
+    const row = this.rows.find((item) => item.id === key);
+    if (!row) return { status: 404 };
+    const { draft, sections } = this.detail(row);
+    const card = ({ id, title, venue, photo }: CollectionEvent) => ({
+      id,
+      slug: 'event-' + id,
+      title,
+      start: '2026-06-15T10:00:00-04:00',
+      venue,
+      price: 0,
+      photo: { src: photo, alt: '' },
+      url: 'https://example.org/' + id,
+    });
+    const view: CollectionDraftView = {
+      ...draft,
+      intro: draft.intro.split('\n\n').filter(Boolean),
+      count: row.events,
+      updatedOn: '2026-06-13',
+      hero: draft.hero
+        ? {
+            images: [{ src: '/api/admin/photos/' + draft.hero.photoId, width: 2400 }],
+            alt: draft.hero.alt,
+            focus: draft.hero.focus,
+          }
+        : undefined,
+      sections: sections.flatMap((item): CollectionDraftView['sections'] => {
+        if (item.kind === 'carousel')
+          return [{ kind: 'carousel', title: item.title, events: pickable.map(card) }];
+        if (item.kind === 'text')
+          return [{ kind: 'text', heading: item.heading, paragraphs: item.text.split('\n\n') }];
+        return item.kind === 'featured'
+          ? [{ kind: 'featured', why: item.why, event: card(pickable[0]) }]
+          : [];
+      }),
+    };
+    return { json: view };
+  }
+
   answer(route: Route, key: string | undefined, action: string | undefined, me: string) {
     const request = route.request();
     if (key === 'heroes') {
@@ -201,6 +243,7 @@ export class CollectionServer {
       );
       return route.fulfill({ json: found });
     }
+    if (action === 'page') return route.fulfill(this.refusals.shift() ?? this.page(key!));
     if (request.method() === 'DELETE') {
       const version = Number(new URL(request.url()).searchParams.get('version'));
       this.deleted.push({ id: key!, version });

@@ -1,11 +1,11 @@
 # Oggio User Journeys
 
-**17 December 2026 · 309 of 353 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **29 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**17 December 2026 · 311 of 354 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **28 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
 | [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 80/80 | 0 | 0 | 1 |
-| [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-354` | 9/9 | 0 | 0 | 0 |
+| [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-355` | 10/10 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 31/31 | 0 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 17/17 | 0 | 0 | 0 |
@@ -28,7 +28,7 @@
 | [Event pages](#event-pages) | `L2-293–L2-304` | 9/12 | 3 | 0 | 0 |
 | [Personalisation](#personalisation) | `L2-305–L2-316` | 12/12 | 0 | 0 | 0 |
 | [You may also like](#you-may-also-like) | `L2-318–L2-324`, `L2-344` | 8/8 | 0 | 0 | 0 |
-| [Collections](#collections) | `L2-325–L2-343` | 2/19 | 10 | 0 | 0 |
+| [Collections](#collections) | `L2-325–L2-343` | 3/19 | 9 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -118,7 +118,7 @@ Oggio finds events that are alike in what they actually are, using vectors of ea
 
 ## Oggio Admin
 
-**9 of 9 implemented (100%).** This includes the separate Admin application and host.
+**10 of 10 implemented (100%).** This includes the separate Admin application and host.
 
 Editors and owners manage events, photos and [carousel drafts](#in-oggio-admin). Only owners manage access. The [admin walkthrough](admin.md), [offline mocks](mocks/README.md#oggio-admin) and [browser checks](test-plans/admin.md#automated-browser-coverage) cover the workflow from sign-in to the public Welcome screen. [Score review](#review-scores-in-oggio-admin) is planned.
 
@@ -137,6 +137,7 @@ Editors and owners manage events, photos and [carousel drafts](#in-oggio-admin).
 |---|---|---|---:|
 | [See how the sources are doing](admin-sources.md#what-the-page-shows) | Open Sources to see what fails, what to check and how many events are live. Compare the last 7 or 14 days by type of source, then retry a failure or review a new source. | `L2-353` | 100% |
 | [Find and run sources](admin-sources.md#the-list) | Filter the list or query it, and save the query. See how each source is read and how often it fails, then run or retry one or several. | `L2-354` | 100% |
+| [Look into one source](admin-sources.md#one-source) | Open a source over the list to see what failed, its facts and its last runs. Retry, pause, resume or edit it, then close it and carry on where you were. | `L2-355` | 100% |
 
 The [Events](../frontend/e2e/specs/admin-events.spec.ts) and [Admins](../frontend/e2e/specs/admin-accounts.spec.ts) checks confirm that publication status and the last sign-in or invitation time stay visible from 320 px, including both sides of each layout change.
 
@@ -558,7 +559,7 @@ A household opens Personalisation from Household or My Account. The preview upda
 
 ## Collections
 
-**2 of 19 implemented (11%).** The Oggio team gathers events into themed collections, such as “Summer by the Water”. Each has a page at its own link that anyone can open and share, an email list that anyone can join, and it can fill carousels on Today. [Detailed designs](detailed-designs/README.md#feature-directory) · [#555](https://github.com/QuinntyneBrown/oggio/issues/555)
+**3 of 19 implemented (16%).** The Oggio team gathers events into themed collections, such as “Summer by the Water”. Each has a page at its own link that anyone can open and share, an email list that anyone can join, and it can fill carousels on Today. [Detailed designs](detailed-designs/README.md#feature-directory) · [#555](https://github.com/QuinntyneBrown/oggio/issues/555)
 
 ### For families and visitors
 
@@ -576,7 +577,7 @@ A household opens Personalisation from Household or My Account. The preview upda
 | Journey | What the team will be able to do | Requirements | Completion |
 |---|---|---|---:|
 | [Find and start collections](mocks/pages/admin-collections/default.html) | Open **Collections** after Carousels, or from [**More**](mocks/pages/admin-collections/more.html) on a phone. Filter by status, search by name, copy a link and start a new collection from its name. | `L2-325` | 0% |
-| [Build the page](mocks/pages/admin-collection/default.html) | Write the name, tagline, introduction and link. Choose a [hero image](mocks/dialogs/admin-collection-hero/default.html) with alt text. Arrange carousels, text, a featured pick and a signup box, and watch the page follow as you type. | `L2-326`, `L2-327`, `L2-329` | 0% |
+| [Build the page](mocks/pages/admin-collection/default.html) | Write the name, tagline, introduction and link. Choose a [hero image](mocks/dialogs/admin-collection-hero/default.html) with alt text. Arrange carousels, text, a featured pick and a signup box, and watch the page follow as you type. | `L2-326`, `L2-327`, `L2-329` | 33% |
 | [Choose the events](mocks/pages/admin-collection/events.html) | Write a rule in the event picker’s language so new events join by themselves, or [hand-pick](mocks/pages/admin-collection/hand-picked.html) up to 100 in order. | `L2-328` | 100% |
 | [Publish it](mocks/dialogs/admin-publish-collection/default.html) | Save a draft, publish now or [at a time](mocks/dialogs/admin-publish-collection/schedule.html), unpublish or delete. Every change is in the history, and a second admin’s save never overwrites the first. | `L2-330`, `L2-341` | 0% |
 | [Fill a Today carousel](mocks/pages/admin-carousel/collections.html) | Choose up to five collections, mix them or show one after another, and see the order a sample family would get. | `L2-331` | 0% |

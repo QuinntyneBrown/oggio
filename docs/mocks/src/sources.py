@@ -1,4 +1,4 @@
-"""Offline admin walkthrough for #438. Sources follows L2-353 and L2-354."""
+"""Offline admin walkthrough for #438. Sources follows L2-353 to L2-355."""
 from admin import path, button, flag
 
 KINDS = ("Web page", "iCal feed", "Open data", "RSS feed")
@@ -16,6 +16,8 @@ SOURCES = [
     ("Bay Library", "baylibrary.example", "calendar", "Failed", "Publisher unavailable", "4 times a day", "Next in 3 h", "5 h ago", "Failed after 30 s", 0, (18, 18, 12, 9, 9, 9, 9), 61),
     ("Salt Bay Lido", "saltbaylido.example", "calendar", "Awaiting approval", "", "Not yet", "", "never", "", None, (), None),
 ]
+# The drawer each status opens.
+OPENS = {"Healthy": "default", "Failed": "failed", "Awaiting approval": "awaiting-approval"}
 TONES = {"Healthy": "good", "Failed": "bad", "Awaiting approval": "quiet"}
 
 
@@ -95,10 +97,10 @@ def register(group, shell, skeleton, icon, empty, retry, dialog):
         failed = [] if state in ("healthy", "awaiting-approval") else [
             ("Bay Library", "Publisher unavailable", "3 runs in a row")]
         waiting = [] if state in ("healthy", "failed") else ["Salt Bay Lido"]
-        rows = "".join(f"""<li><span class="src-failed">{small("alert-circle")}</span><div><a href="#">{name}</a><p>{why}</p><p class="src-count">{often}</p></div>
+        rows = "".join(f"""<li><span class="src-failed">{small("alert-circle")}</span><div><a href="{path("source", "failed", "dialogs")}">{name}</a><p>{why}</p><p class="src-count">{often}</p></div>
             <button type="button" class="src-action" data-mock-href="{run}">{small("rotate-ccw")}Retry<span class="sr-only"> {name}</span></button></li>"""
                        for name, why, often in failed)
-        rows += "".join(f"""<li>{small("shield")}<div><a href="#">{name}</a><p>Awaiting approval</p></div>
+        rows += "".join(f"""<li>{small("shield")}<div><a href="{path("source", "awaiting-approval", "dialogs")}">{name}</a><p>Awaiting approval</p></div>
             <a class="src-action src-action--review" href="{path("add-source", "approve")}">Review<span class="sr-only"> {name}</span></a></li>"""
                         for name in waiting)
         rows = rows or "<li>Nothing right now. Failed runs and new sources show up here.</li>"
@@ -107,13 +109,13 @@ def register(group, shell, skeleton, icon, empty, retry, dialog):
     def row(source, chosen):
         name, host, kind, status, reason, often, later, last, did, events, trend, health = source
         again = status == "Failed"
-        go = (f'<a class="src-go" href="#">Open<span class="sr-only"> {name}</span></a>' if status == "Awaiting approval" else
+        go = (f'<a class="src-go" href="{path("source", "awaiting-approval", "dialogs")}">Open<span class="sr-only"> {name}</span></a>' if status == "Awaiting approval" else
               f'<button type="button" class="src-go" data-mock-href="{path("run-sources", "default", "dialogs")}">{small("rotate-ccw" if again else "play")}{"Retry" if again else "Run"}<span class="sr-only"> {name}</span></button>')
         level = "" if health is None or health >= 95 else "bad" if health < 80 else "fair"
         percent = '<span class="src-word">health </span>—' if health is None else f'<b>{health}%</b><span class="src-word"> healthy</span>'
         return f"""<article class="src-row{" src-row--chosen" if chosen else ""}{" src-row--reasoned" if reason else ""}">
           <label class="src-pick"><input type="checkbox" aria-label="Select {name}"{" checked" if chosen else ""}></label>
-          <div class="src-name"><span class="src-symbol">{small(kind)}</span><div><a href="#">{name}</a><p>{host}</p></div></div>
+          <div class="src-name"><span class="src-symbol">{small(kind)}</span><div><a href="{path("source", OPENS[status], "dialogs")}">{name}</a><p>{host}</p></div></div>
           <span class="src-status src-status--{TONES[status]}">{status}</span>
           <div class="src-facts"><p class="src-often">{often}<small>{later}</small></p>
           <p class="src-last"><span class="src-word">Last run </span>{last}<small>{did}</small></p>
@@ -201,5 +203,50 @@ def register(group, shell, skeleton, icon, empty, retry, dialog):
     }, kind="dialog", origin="sources", na={"invalid": "A question with no inputs."})
     group("save-query", "Save a query", "L2-251 L2-354", {s: save(s) for s in ("default", "invalid")}, kind="dialog", origin="sources",
           na={"busy": "Saving in this browser is immediate."})
+    def drawer(state):
+        """One source over the list, as source-drawer.html draws it (L2-355)."""
+        sent = state == "busy"
+        name, host, kind, often = {"awaiting-approval": ("Salt Bay Lido", "saltbaylido.example/events.ics", "iCal feed", "Not yet"),
+                                   "default": ("Park Museum", "parkmuseum.example/events", "Web page", "4 times a day")}.get(
+            state, ("Bay Library", "baylibrary.example/calendar.ics", "iCal feed", "Paused" if state == "paused" else "4 times a day"))
+        if state == "gone":
+            return dialog("Source unavailable", "<p>Oggio no longer reads this source. Its past runs are still under Run history.</p>", "",
+                          under=behind_drawer, close_href=path("sources")).replace('class="dialog"', 'class="dialog dialog--drawer"', 1)
+        status, tone = {"default": ("Healthy", "good"), "awaiting-approval": ("Awaiting approval", "quiet"), "paused": ("Paused", "quiet"),
+                        "degraded": ("Degraded", "")}.get(state, ("Failed", "bad"))
+        waiting = state == "awaiting-approval"
+        facts = [("Type", kind), ("Credit", name), ("Schedule", often), ("Next run", "—" if waiting or state == "paused" else "in 3 h"),
+                 ("Live events", "—" if waiting else "326" if state == "default" else "0"), ("Health, 30 days", "—" if waiting else "100% of reads worked" if state == "default" else "61% of reads worked"),
+                 ("Last run", "Never" if waiting else "5 h ago · 30 s"), ("Region", "Toronto")]
+        about = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in facts)
+        edit = path("add-source", "mapping")
+        notice = {"awaiting-approval": f"""<div class="src-notice"><h3>Awaiting approval</h3><p>An owner checks the preview and the field mappings before it runs.</p>{button("Review and approve", path("add-source", "approve"))}</div>""",
+                  "degraded": f"""<div class="src-notice src-notice--check"><h3>{small("alert-triangle")}Some events were left out</h3><p>Last read well 5 h ago.</p></div>"""}.get(
+            state, "" if status in ("Healthy", "Paused") else f"""<div class="src-notice src-notice--bad"><h3>{small("alert-circle")}Publisher unavailable</h3><p>Last read well 29 h ago.</p><p class="src-count">3 runs in a row</p></div>""")
+        said = '<p class="src-said" role="status">Paused. Oggio will not read it until you resume it.</p>' if state == "paused" else ""
+        marks = {"good": "check-circle", "check": "alert-triangle", "bad": "alert-circle"}
+        worked = [("good", "+3 new · 11 updated"), ("good", "+0 new · 8 updated"), ("good", "+1 new · 5 updated · 1 removed")]
+        before = {"default": worked, "degraded": [("check", "+2 new · 6 updated · 3 rejected")] + worked[:2]}.get(state, [("bad", "Publisher unavailable")] * 3)
+        past = "".join(f"""<li><span data-result="{how}">{small(marks[how])}</span><div><a href="{run}">Jun {14 - i}, 4:00 a.m. EDT</a><p>{what}</p></div><span class="src-length">{30 if how == "bad" else 12} s</span></li>"""
+                       for i, (how, what) in enumerate(before + worked))
+        past = {"loading": '<p role="status">Loading its runs…</p>', "error": '<p role="alert">Couldn’t load its runs. <button type="button" class="src-text">Try again</button></p>'}.get(
+            state, f'<ul>{past}</ul><button type="button" class="src-text">All its runs</button>')
+        recent = "" if waiting else f'<section class="src-past" aria-labelledby="recent"><h3 id="recent">Recent runs</h3>{past}</section>'
+        off = " disabled" if sent else ""
+        quiet = f'<button type="button" class="btn btn--ghost"{off} data-mock-href="{path("source", "paused", "dialogs")}">{small("pause")}Pause</button>' if state != "paused" else ""
+        again = status in ("Failed", "Degraded")
+        act = (f'<button type="button" class="btn btn--primary" data-mock-href="{path("source", "default", "dialogs")}">{small("play")}Resume</button>' if state == "paused" else
+               f'<button type="button" class="btn btn--primary"{off} data-mock-href="{path("run-sources", "one", "dialogs")}">{small("rotate-ccw" if again else "play")}{"Retry" if again else "Run"} now</button>')
+        page = dialog(f'{name}<span class="src-status{f" src-status--{tone}" if tone else ""}">{status}</span>',
+                      f"""{said}{notice}<dl class="src-about">{about}</dl>{recent}<details class="src-more"><summary>More about this source</summary>
+                      <p>Its counts for 7 and 30 days, last good data, format, time zone, terms and ID.</p></details>""",
+                      "" if waiting else f'{quiet}<a class="btn btn--ghost" href="{edit}">Edit</a>{act}', under=behind_drawer, close_href=path("sources"), busy=sent)
+        link = f'<div class="src-one"><a href="#">https://{host}{small("external-link")}<span class="sr-only"> (opens in a new tab)</span></a></div>'
+        return page.replace('class="dialog"', 'class="dialog dialog--drawer"', 1).replace('</div>\n    <div class="dialog__body">', link + '</div>\n    <div class="dialog__body">', 1)
+
+    behind_drawer = sources("default")
+    group("source", "One source", "L2-355 L2-085 L2-087 L2-089", {s: drawer(s) for s in
+          ("default", "failed", "degraded", "awaiting-approval", "paused", "loading", "error", "busy", "gone")},
+          kind="dialog", origin="sources", na={"invalid": "The drawer has no inputs."})
     group("add-source", "Add a source", "GH-438 L2-280", {s: wizard(s) for s in states + ["empty", "loading", "error"]},
           route="/jobs/new", origin="sources")

@@ -145,7 +145,7 @@ The relay must also be allowed to send from `hello@oggio.ca`, sign it for SPF, D
 
 ### Collections
 
-Collections are hidden in Oggio Admin until the editor can publish them. Set `Collections__Enabled` to `true` to show them. Published collections need no setting: their pages answer as soon as one is published.
+Production sets `Collections__Enabled` to `true`, so Oggio Admin shows collections. The [template](../infra/platform.bicep) sets it on provisioning, and [each release](../tools/deploy.mjs) sets it on the new revision. Elsewhere collections stay hidden until it is set. Published collections need no setting: their pages answer as soon as one is published.
 
 ### What CI proves
 

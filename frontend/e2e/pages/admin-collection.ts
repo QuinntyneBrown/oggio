@@ -23,6 +23,8 @@ export class AdminCollectionPage extends AdminPage {
   readonly date = this.question.getByLabel('Date', { exact: true });
   readonly time = this.question.getByLabel('Time', { exact: true });
   readonly scheduling = this.question.getByRole('button', { name: 'Scheduling…' });
+  readonly viewPage = this.main.getByRole('link', { name: /^View page/ });
+  readonly openPreview = this.main.getByRole('link', { name: /^Preview/ });
   readonly flag = this.main.locator('.page-heading .flag');
   readonly more = this.main.getByRole('button', { name: 'More actions' });
   readonly publishing = this.question.getByRole('button', { name: 'Publishing…' });
@@ -57,6 +59,8 @@ export class AdminCollectionPage extends AdminPage {
   readonly blocks = this.sections.getByRole('list', { name: 'Sections' }).getByRole('listitem');
   readonly opened = this.sections.locator('button[aria-expanded="true"]');
   readonly sources = this.sections.getByLabel('Shows', { exact: true }).locator('option');
+  readonly query = this.sections.getByRole('textbox', { name: 'Query' });
+  readonly queryError = this.sections.locator('[data-field="query"] [role="alert"]');
   readonly addSection = this.sections.getByRole('button', { name: 'Add section' });
   readonly kinds = this.sections.getByRole('group', { name: 'Add section' }).getByRole('button');
 

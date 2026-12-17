@@ -41,6 +41,8 @@ export class CollectionPage {
   readonly state = input<'loading' | 'failed' | 'missing'>('loading');
   /** A household that finished setup goes back to Today. Anyone else is invited in. */
   readonly member = input(false);
+  /** Where the family app is, for a page on another host: `https://oggio.ca`. */
+  readonly site = input('');
   readonly share = output<void>();
   readonly retry = output<void>();
 }

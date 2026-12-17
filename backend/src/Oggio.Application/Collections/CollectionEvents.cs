@@ -84,6 +84,9 @@ public sealed class CollectionEvents(EventPages events, Catalog catalog, TimePro
             return new([.. found[true].Take(MostMatched).Select(x => showing[x.Id])], found[false].Count());
         }
 
+        /// <summary>The events of a carousel's query, worked out as a rule's are (L2-329 criterion 4).</summary>
+        public Task<CollectionMatch> Of(string query, CancellationToken token) => Of(new EventChoice("rule", []) { Rule = query }, token);
+
         private async Task<CollectionCandidate[]> Candidates(CancellationToken token)
         {
             var found = await scores.Read(open.Select(x => x.Id), token);

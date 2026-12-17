@@ -1,5 +1,14 @@
-import { Component, computed, input, model } from '@angular/core';
-import { FormField, Select, Textarea, TextField } from '@oggio/components';
+import { Component, computed, inject, input, model } from '@angular/core';
+import {
+  Alert,
+  Announcement,
+  Button,
+  FormField,
+  Select,
+  Textarea,
+  TextField,
+} from '@oggio/components';
+import { CollectionQueries } from './collection-queries';
 import type { EditedSection, Problems } from './collection-words';
 import { sourceName } from './collection-words';
 import type { CollectionChoice, CollectionEvent, CollectionSection } from './collections-api';
@@ -8,7 +17,7 @@ import { EventFinder } from './event-finder';
 /** The fields of one open section (L2-329 criteria 4, 6, 7 and 8). */
 @Component({
   selector: 'og-collection-section-fields',
-  imports: [EventFinder, FormField, Select, Textarea, TextField],
+  imports: [Alert, Announcement, Button, EventFinder, FormField, Select, Textarea, TextField],
   styleUrl: './collection-section-fields.scss',
   template: `
     @let item = section();
@@ -34,6 +43,32 @@ import { EventFinder } from './event-finder';
             (valueChange)="set({ source: $event })"
           />
         </og-form-field>
+        @if (item.source === 'query') {
+          <og-form-field
+            class="rule"
+            data-field="query"
+            label="Query"
+            [help]="hint()"
+            [error]="wrong('query') || (answer()?.problem ?? '')"
+          >
+            <og-textarea
+              [value]="item.query"
+              (valueChange)="set({ query: $event })"
+              [maxLength]="2000"
+              [rows]="2"
+              [spellcheck]="false"
+            />
+          </og-form-field>
+          @if (answer()?.failed) {
+            <og-alert tone="danger"
+              >Couldn’t find its events. Try again.
+              <og-button actions variant="link" (activated)="queries.retry(item.query)"
+                >Try again</og-button
+              ></og-alert
+            >
+          }
+          <og-announcement [message]="answer() ? hint() : ''" />
+        }
         <og-form-field
           data-field="limit"
           label="Show up to"
@@ -131,6 +166,7 @@ import { EventFinder } from './event-finder';
   `,
 })
 export class CollectionSectionFields {
+  protected readonly queries = inject(CollectionQueries);
   readonly section = model.required<EditedSection>();
   readonly index = input.required<number>();
   readonly others = input.required<readonly CollectionChoice[]>();
@@ -146,9 +182,22 @@ export class CollectionSectionFields {
       value: id,
       label: 'Collection: ' + name,
     }));
-    if (source !== 'self' && !others.some(({ value }) => value === source))
+    if (source !== 'self' && source !== 'query' && !others.some(({ value }) => value === source))
       others.push({ value: source, label: 'A' + sourceName(source, []).slice(1) });
-    return [{ value: 'self', label: 'This collection’s events' }, ...others];
+    return [
+      { value: 'self', label: 'This collection’s events' },
+      ...others,
+      { value: 'query', label: 'Events matching a query' },
+    ];
+  });
+  /** What the query finds now, once typing has paused. */
+  protected readonly answer = computed(() => this.queries.of(this.section().query));
+  protected readonly hint = computed(() => {
+    if (!this.section().query.trim()) return 'Enter a query to see its events.';
+    const answer = this.answer();
+    if (!answer || answer.failed || answer.problem) return '';
+    if (!answer.count) return 'No events match today';
+    return answer.count === 1 ? '1 event matches today' : `${answer.count} events match today`;
   });
   protected wrong(field: keyof CollectionSection) {
     return this.problems()[`sections.${this.index()}.${field}`] ?? '';

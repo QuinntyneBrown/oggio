@@ -317,6 +317,14 @@ og-icon.og-ui {
   .dialog__footer .btn {
     width: 100%;
   }
+  .dialog--drawer .dialog__footer .btn {
+    width: auto;
+    margin-left: auto;
+  }
+  .dialog--drawer .dialog__footer .btn--ghost {
+    margin-left: 0;
+    padding-inline: var(--space-3);
+  }
   @media (min-width: 48rem) {
     .dialog__footer:not(.dialog__footer--stack) {
       flex-direction: row;

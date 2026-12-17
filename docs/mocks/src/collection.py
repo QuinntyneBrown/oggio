@@ -925,8 +925,8 @@ def register(g):
                       '<p class="empty__text">New dates are added as they’re announced.</p></section>')
         banner = ""
         if preview:
-            banner = (f'<div class="preview-banner" role="note">{icon("eye")}<p><b>Preview · not published · only Oggio admins can see this</b></p>'
-                      f'<a class="btn btn--sm" href="../../pages/admin-collection/dinosaurs.html">Back to the editor</a></div>')
+            banner = (f'<aside class="preview-banner" aria-label="Preview">{icon("eye")}<p><b>Preview · not published · only Oggio admins can see this</b></p>'
+                      f'<a class="btn btn--sm" href="../../pages/admin-collection/dinosaurs.html">Back to the editor</a></aside>')
         foot = (f'<footer class="collection-foot"><p><code>oggio.ca/c/{c["slug"]}</code></p>'
                 f'<p>Chosen by the Oggio team. Updated {c["updated"]}.</p></footer>')
         return f'''{banner}<div class="collection-page">
