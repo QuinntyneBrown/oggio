@@ -59,12 +59,12 @@ public sealed class OgCatalogueTests : IDisposable
         TransferSite.Approved(Url),
         TransferSite.Row(Url, new FeedSnapshot(Url, checkedAt ?? Ten, null, null, listings) { Details = details }));
 
-    // L2-261.5: admin_user answers for listings whose publisher has no directory entry.
+    // L2-261.5: the operator's own address answers for listings whose publisher has no directory entry.
     [Fact]
-    public async Task L2_261_5_AdminUserListingsImportExportAndReachTheCatalogue()
+    public async Task L2_261_5_OggioListingsImportExportAndReachTheCatalogue()
     {
         await using (var db = site.Db()) await TransferPolicy.Sync(db, new([]), [], default);
-        Import(Ten, "admin_user", Walk());
+        Import(Ten, "https://www.oggio.ca", Walk());
 
         Assert.Equal(["Winter walks"], Titles(await Read(Index())));
         var path = site.File("again.json");
