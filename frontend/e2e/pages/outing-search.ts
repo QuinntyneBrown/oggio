@@ -1,12 +1,18 @@
 import type { Page } from '@playwright/test';
 import { cutOptions } from './screen';
 
-/** Find outings inside Ahead: the search box, its filters, what they found and the results. */
+/**
+ * The search box, its filters, what they found and the results. Ahead searches a household's
+ * outings. Explore searches every event in an area.
+ */
 export class OutingSearch {
-  constructor(readonly page: Page) {}
+  constructor(
+    readonly page: Page,
+    readonly kind: 'outing' | 'event' = 'outing',
+  ) {}
 
   get box() {
-    return this.page.getByRole('searchbox', { name: 'Search outings' });
+    return this.page.getByRole('searchbox', { name: `Search ${this.kind}s` });
   }
   get filters() {
     return this.page.getByRole('button', { name: 'Filters', exact: true });
@@ -14,8 +20,9 @@ export class OutingSearch {
   get choices() {
     return this.page.getByRole('search').getByRole('combobox');
   }
+  /** A date field. Fill it with an ISO date, such as 2027-02-16. */
   get day() {
-    return this.page.getByRole('combobox', { name: 'Day' });
+    return this.page.getByRole('search').getByLabel('Day', { exact: true });
   }
   get time() {
     return this.page.getByRole('combobox', { name: 'Time' });
@@ -25,14 +32,15 @@ export class OutingSearch {
   }
   /** The filters and order still applied, shown while the filters are closed. */
   get applied() {
-    return this.page.locator('search > p, .applied').filter({ hasNotText: 'on this device' });
+    return this.page.locator('search > p');
   }
-  /** How many outings matched, and why some did not. */
+  /** How many matched, and why some did not. */
   get outcome() {
     return this.page.locator('.outcome');
   }
   get results() {
-    return this.page.getByRole('list', { name: 'Outing results' }).getByRole('listitem');
+    const name = this.kind === 'event' ? 'Event results' : 'Outing results';
+    return this.page.getByRole('list', { name }).getByRole('listitem');
   }
   /** Options of any filter too long for their box once chosen. */
   cutChoices() {

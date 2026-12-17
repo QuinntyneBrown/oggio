@@ -1,33 +1,6 @@
 <header>
-  <h2 #heading tabindex="-1">{{ listings() ? 'Find outings' : 'Next ' + days() + ' days' }}</h2>
-  @if (external(); as other) {
-    <strong>{{ other.area }}</strong>
-    <p>
-      @if (sources() !== other.area) {
-        From {{ sources() }}.
-      }
-      Times are local to the venue. Check travel, age limits and your plans before going.
-    </p>
-    @if (other.skippedFiles) {
-      <p>
-        {{ other.skippedFiles }} {{ other.skippedFiles === 1 ? 'file had' : 'files had' }} no
-        readable events in this period.
-      </p>
-    }
-    @if (other.failed.length) {
-      <p role="alert">
-        Couldn’t reach {{ other.failed.join(' or ') }}. Showing the calendars that loaded.
-      </p>
-    }
-    @if (other.limited.length) {
-      <p>
-        {{ other.limited.join(' and ') }} returned a partial list. More events may be available.
-      </p>
-    }
-    @if (pageNote()) {
-      <p role="status">{{ pageNote() }}</p>
-    }
-  } @else if (scheduled(); as data) {
+  <h2 #heading tabindex="-1">Find outings</h2>
+  @if (window(); as data) {
     <p>
       @if (data.awaitingCalendars) {
         Getting the latest events. Nearby results will update automatically.
@@ -39,198 +12,20 @@
       }
     </p>
   }
-  @if (external()) {
-    <div class="sources">
-      @if (canContinue()) {
-        <og-button #moreButton size="sm" variant="secondary" (activated)="nextPage()">
-          {{ checking() ? 'Stop checking' : 'Check next Togather page' }}
-        </og-button>
-      }
-      <og-button
-        #moreCalendars
-        size="sm"
-        variant="link"
-        [expanded]="choosing()"
-        (activated)="toggleCalendars()"
-      >
-        <og-icon name="calendar" />{{ choosing() ? 'Close calendars' : 'Change calendar' }}
-      </og-button>
-    </div>
-  }
 </header>
-@defer (when choosing()) {
-  <og-web-calendars
-    [visible]="choosing()"
-    [hidden]="!choosing()"
-    [homeZone]="deviceZone"
-    [dismissible]="!!external()"
-    [days]="days()"
-    [currentTime]="currentTime()"
-    (opened)="switchCalendar($event)"
-    (dismissed)="closeCalendars()"
-  />
-} @loading {
-  <og-inline-message tone="pending">Opening calendars…</og-inline-message>
-} @error {
-  <og-inline-message tone="danger"
-    >We couldn’t open public calendars. Reload the page to try again.</og-inline-message
-  >
-}
-@if (listings()?.error() && !listings()?.isLoading() && !external()) {
+@if (listings().error() && !listings().isLoading()) {
   <og-inline-message tone="danger">We couldn’t load nearby outings.</og-inline-message>
-  <og-button (activated)="heading.focus(); listings()?.reload()">Try again</og-button>
-} @else if (refresh.pending() && !external()) {
+  <og-button (activated)="heading.focus(); listings().reload()">Try again</og-button>
+} @else if (refresh.pending()) {
   <p role="status">Your outings need a fresh check. We’ll keep your search.</p>
   <og-button (activated)="refresh.resume()">Refresh outings</og-button>
 } @else if (window(); as data) {
-  <search ogPanel padding="sm" aria-label="Find outings">
-    <og-text-field
-      type="search"
-      icon="search"
-      label="Search outings"
-      [formField]="fields.query"
-      autocomplete="off"
-      [spellcheck]="false"
-      placeholder="Activity, venue or day"
-      describedBy="local-search"
-    />
-    <p id="local-search">Search stays on this device. Try “tomorrow after 3 pm”.</p>
-    <div class="actions">
-      <og-button
-        size="sm"
-        variant="secondary"
-        [expanded]="expanded()"
-        controls="outing-filters"
-        (activated)="expanded.set(!expanded())"
-      >
-        Filters <og-icon name="chevron-down" [class.flipped]="expanded()" />
-      </og-button>
-      @if (filters().query.trim()) {
-        <og-button size="sm" variant="link" (activated)="askOrCancel()">
-          <og-icon name="sparkles" />
-          @if (assistant.isLoading()) {
-            Stop AI search
-          } @else if (suggestion()) {
-            Use exact search
-          } @else {
-            Ask on-device AI
-          }
-        </og-button>
-      }
-      @if (!expanded() && (activeFilters() || filters().query)) {
-        <og-button variant="link" size="sm" (activated)="reset()">Clear filters</og-button>
-      }
-    </div>
-    @if (!expanded() && activeFilters()) {
-      <p>{{ activeFilters() }}</p>
+  <og-event-search [window]="data" [(filters)]="filters" (dayEnded)="refresh.request()">
+    @if (!data.awaitingCalendars) {
+      <p>You can also search everything in your area.</p>
+      <og-link variant="primary" href="/explore">Find events</og-link>
     }
-    <div id="outing-filters" [hidden]="!expanded()">
-      <div class="selects">
-        <og-form-field label="Day">
-          <og-select
-            [formField]="fields.day"
-            [options]="dayChoices()"
-            [placeholder]="'All ' + data.days + ' days'"
-          />
-        </og-form-field>
-        <og-form-field label="Time">
-          <og-select [formField]="fields.period" [options]="periodChoices" placeholder="Any Time" />
-        </og-form-field>
-        <og-form-field label="Activity">
-          <og-select
-            [formField]="fields.topic"
-            [options]="topicChoices()"
-            placeholder="All Activities"
-          />
-        </og-form-field>
-        <og-form-field label="Sort by">
-          <og-select [formField]="fields.sort" [options]="sortChoices()" />
-        </og-form-field>
-      </div>
-      <div class="toggles">
-        <og-chip [selected]="filters().free" (toggled)="toggle('free')">Free only</og-chip>
-        @if (data.travelLimit > 15) {
-          <og-chip [selected]="filters().near" (toggled)="toggle('near')">Within 15 min</og-chip>
-        }
-        <og-button variant="link" size="sm" (activated)="reset()">Clear filters</og-button>
-      </div>
-    </div>
-  </search>
-  <og-announcement [message]="spoken()" />
-  <div #outcome class="outcome">
-    @if (assistant.isLoading()) {
-      <p>Looking for related activities on this device…</p>
-    } @else if (assistant.hasValue()) {
-      @switch (assistant.value().status) {
-        @case ('matched') {
-          <p>On-device AI found related listings. Check the details against your request.</p>
-        }
-        @case ('unavailable') {
-          <p>No compatible AI is available on this device. Showing regular search results.</p>
-        }
-        @case ('interrupted') {
-          <p>The on-device search took too long. Showing regular search results.</p>
-        }
-        @default {
-          <p>AI found no alternatives. Showing regular search results.</p>
-        }
-      }
-    }
-    @if (result.hasValue()) {
-      @let matches = result.value();
-      <strong
-        >{{ matches.ids.length | number }}
-        {{ matches.ids.length === 1 ? 'outing' : 'outings' }}</strong
-      >
-      @if (matches.constraints.length) {
-        <p>{{ matches.constraints.join(' · ') }}</p>
-      }
-      @if (!matches.ids.length) {
-        @if (data.events.length) {
-          <p>Nothing matches. Try a different day or clear the filters.</p>
-        } @else {
-          @if (external()) {
-            <p>
-              We didn’t find listings for these dates. Check another calendar or try the next 30
-              days.
-            </p>
-          } @else if (!scheduled()?.awaitingCalendars) {
-            <p>You can also search everything in your area.</p>
-            <og-link variant="primary" href="/explore">Find events</og-link>
-          }
-        }
-      }
-    }
-  </div>
-  @if (result.error()) {
-    <og-inline-message tone="danger">Search couldn’t finish. Try again.</og-inline-message>
-  }
-  @if (result.hasValue() && result.value().ids.length) {
-    <og-search-results
-      [events]="data.events"
-      [travel]="data.travel"
-      [ids]="result.value().ids"
-      [search]="search()"
-    />
-  }
-} @else if (listings()) {
+  </og-event-search>
+} @else {
   <og-inline-message tone="pending">Getting the latest events…</og-inline-message>
-}
-
-@if (external()?.sources?.includes('OttRec')) {
-  <p class="ottawa-credit">
-    Drop-ins via
-    <og-link href="https://ottrec.ca/" [external]="true">OttRec</og-link>. Check reservations and
-    closures before leaving. Compiled data © Patrick Gaskin.
-    <og-link href="https://github.com/ottrec/scraper" [external]="true"
-      >https://github.com/ottrec/scraper</og-link
-    >
-    Facility information and schedules © City of Ottawa.
-    <og-link
-      href="https://ottawa.ca/en/recreation-and-parks/facilities/place-listing"
-      [external]="true"
-      >https://ottawa.ca/en/recreation-and-parks/facilities/place-listing</og-link
-    >
-    Address data © Patrick Gaskin.
-  </p>
 }

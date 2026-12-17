@@ -1,7 +1,7 @@
 import { EventIndex, type SearchEvent, type SearchRequest, type SearchResult } from './event-index';
 
 export type Work =
-  | { type: 'index'; events: SearchEvent[]; first: string; days: 7 | 30 }
+  | { type: 'index'; events: SearchEvent[]; first: string; days: number }
   | { type: 'search'; id: number; request: SearchRequest };
 export interface Answer {
   id: number;

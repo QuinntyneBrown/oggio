@@ -4,6 +4,7 @@
 import type { Commitment } from '@oggio/api';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/app';
+import { openResults } from '../fixtures/events';
 import { household, resumeSetup } from '../fixtures/household';
 import { test as pages } from '../fixtures/pages';
 
@@ -180,12 +181,11 @@ test.describe('labels', () => {
   // The search form is checked with its listings in discovery.spec.ts.
   test('every field in setup and public events has its own label', async ({
     setup,
-    ahead,
+    explore,
     page,
   }) => {
-    await page.goto('/explore');
-    await expect(ahead.button('Check calendars')).toBeVisible();
-    expect(await ahead.unlabelledFields()).toEqual([]);
+    await openResults(explore);
+    expect(await explore.unlabelledFields()).toEqual([]);
     for (const key of ['about', 'partner', 'children', 'faith', 'location', 'driving']) {
       await page.unroute('**/api/household');
       await resumeSetup(page, key);

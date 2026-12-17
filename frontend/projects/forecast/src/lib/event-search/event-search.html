@@ -1,0 +1,129 @@
+<search
+  ogPanel
+  padding="sm"
+  [attr.aria-label]="kind() === 'event' ? 'Search events' : 'Find outings'"
+>
+  <og-form-field
+    [label]="'Search ' + kind() + 's'"
+    help="Search stays on this device. Try “tomorrow after 3 pm”."
+  >
+    <og-text-field
+      type="search"
+      icon="search"
+      [formField]="fields.query"
+      autocomplete="off"
+      [spellcheck]="false"
+      placeholder="Activity, venue or day"
+    />
+  </og-form-field>
+  <div class="actions">
+    <og-button
+      size="sm"
+      variant="secondary"
+      [expanded]="expanded()"
+      controls="search-filters"
+      (activated)="expanded.set(!expanded())"
+    >
+      Filters <og-icon name="chevron-down" [class.flipped]="expanded()" />
+    </og-button>
+    @if (filters().query.trim()) {
+      <og-button size="sm" variant="link" (activated)="askOrCancel()">
+        <og-icon name="sparkles" />
+        @if (assistant.isLoading()) {
+          Stop AI search
+        } @else if (suggestion()) {
+          Use exact search
+        } @else {
+          Ask on-device AI
+        }
+      </og-button>
+    }
+    @if (!expanded() && (activeFilters() || filters().query)) {
+      <og-button variant="link" size="sm" (activated)="reset()">Clear filters</og-button>
+    }
+  </div>
+  @if (!expanded() && activeFilters()) {
+    <p>{{ activeFilters() }}</p>
+  }
+  <div id="search-filters" [hidden]="!expanded()">
+    <div class="fields">
+      <og-form-field label="Day">
+        <og-date-picker
+          [value]="filters().day"
+          [min]="first()"
+          [max]="last()"
+          (valueChange)="setDay($event)"
+        />
+      </og-form-field>
+      <og-form-field label="Time">
+        <og-select [formField]="fields.period" [options]="periodChoices" placeholder="Any time" />
+      </og-form-field>
+      <og-form-field label="Activity">
+        <og-select
+          [formField]="fields.topic"
+          [options]="topicChoices()"
+          placeholder="All activities"
+        />
+      </og-form-field>
+      <og-form-field label="Sort by">
+        <og-select [formField]="fields.sort" [options]="sortChoices()" />
+      </og-form-field>
+    </div>
+    <div class="toggles">
+      <og-chip [selected]="filters().free" (toggled)="toggle('free')">Free only</og-chip>
+      @if ((window().travelLimit ?? 0) > 15) {
+        <og-chip [selected]="filters().near" (toggled)="toggle('near')">Within 15 min</og-chip>
+      }
+      <og-button variant="link" size="sm" (activated)="reset()">Clear filters</og-button>
+    </div>
+  </div>
+</search>
+<og-announcement [message]="spoken()" />
+<div #outcome class="outcome">
+  @if (assistant.isLoading()) {
+    <p>Looking for related activities on this device…</p>
+  } @else if (assistant.hasValue()) {
+    @switch (assistant.value().status) {
+      @case ('matched') {
+        <p>On-device AI found related listings. Check the details against your request.</p>
+      }
+      @case ('unavailable') {
+        <p>No compatible AI is available on this device. Showing regular search results.</p>
+      }
+      @case ('interrupted') {
+        <p>The on-device search took too long. Showing regular search results.</p>
+      }
+      @default {
+        <p>AI found no alternatives. Showing regular search results.</p>
+      }
+    }
+  }
+  @if (found(); as matches) {
+    <strong
+      >{{ matches.ids.length | number }} {{ kind()
+      }}{{ matches.ids.length === 1 ? '' : 's' }}</strong
+    >
+    @if (matches.constraints.length) {
+      <p>{{ matches.constraints.join(' · ') }}</p>
+    }
+    @if (!matches.events.length) {
+      <ng-content />
+    } @else if (!matches.ids.length) {
+      <p>Nothing matches. Try a different day or clear the filters.</p>
+    }
+  }
+</div>
+@if (result.error()) {
+  <og-inline-message tone="danger">Search couldn’t finish. Try again.</og-inline-message>
+}
+@if (found(); as matches) {
+  @if (matches.ids.length) {
+    <og-search-results
+      [label]="kind() === 'event' ? 'Event results' : 'Outing results'"
+      [events]="matches.events"
+      [ids]="matches.ids"
+      [today]="first()"
+      [travel]="window().travel"
+    />
+  }
+}

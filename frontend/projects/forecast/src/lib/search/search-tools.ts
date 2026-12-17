@@ -45,7 +45,7 @@ export const calendarTools = [
   {
     name: 'list_days',
     description:
-      'Count matches, confirmed free options and start periods per date for the last search. No event titles or locations.',
+      'Count matches, confirmed free options and start periods for the first 31 dates of the last search. No event titles or locations.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
@@ -213,9 +213,8 @@ export class CalendarToolbox {
           if (item.start.length > 10) day[timeOfDay(Number(item.start.slice(11, 13)))]++;
           counts.set(date, day);
         }
-        return [...counts.values()]
-          .sort((a, b) => a.date.localeCompare(b.date))
-          .slice(0, this.days);
+        // Events can run for years. A small model has room for a month of them.
+        return [...counts.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 31);
       }
       case 'plan_days': {
         if (!this.suggestion || Object.keys(args).length || this.request.filters.sort !== 'variety')

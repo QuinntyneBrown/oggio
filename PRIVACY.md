@@ -39,31 +39,20 @@ location is stored with that plan.
 
 ## Who receives the information
 
-The discovery job reads [public calendars](docs/sources.md) independently
-of household requests. The API matches listings to the household. Opening
-a listing takes you to the publisher’s website, where its own privacy
-practices apply.
+The discovery job reads [event listings](docs/sources.md) from publishers
+independently of household requests. The API matches listings to the
+household. Opening a listing takes you to the publisher’s website, where
+its own privacy practices apply.
 
 In Ahead, the browser asks Oggio for a 7 or 30 day window of matching
-events. It searches those results locally. The public page at `/explore`
-doesn't require a household. The Toronto city file and separate files for
-Ajax, Brampton, Cambridge, Hamilton, Middlesex County, Oakville and
-Waterloo libraries contain public facts.
-The browser can cache these files and requests them without cookies.
+events. On `/explore`, it asks Oggio for every upcoming event in the area
+you choose. Explore doesn't require a household. Its answer is the same for
+everyone, and Oggio doesn't add the area to your household. Your browser
+can keep the answer for a minute.
 
-**Check calendars** can connect your browser directly to the sites named
-beside the button. **Check next Togather page** requests one more page from
-Togather using its page token. Those sites see your IP address, the site's origin and
-the requested calendar, which can identify the selected area, category
-or dates. The requests omit cookies and the referring page. Oggio sends
-no household answers, coordinates, search text or files to them. Opening
-a link, including a link to save a Has Things calendar, is a separate
-visit to that site.
-
-Saved files are parsed in the browser. Oggio doesn't upload them, execute
-embedded scripts, or follow links while importing. Searches and imported
-events live in memory. Close the tab to release them. Downloads and any
-pages you open may appear in your browser history.
+Searches and filters run on your device over the events it already has.
+What you type isn't sent to Oggio or anyone else. Pages you open may appear
+in your browser history.
 
 **Ask on-device AI** gives the local model your typed query, the date
 range and limited data such as topic counts, times, prices and travel

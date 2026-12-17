@@ -114,21 +114,21 @@ test('confirming waits, then leaves only this device and says so', async ({ page
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeVisible();
   // A live region behind an open dialog can be silent or interrupted by focus restoration.
-  const announcement = page.evaluate(
-    () =>
-      new Promise<string>((resolve) => {
-        const observer = new MutationObserver(() => {
-          const result = document.querySelector('og-devices og-account-messages [role="status"]');
-          if (!result?.textContent?.includes('Signed out of your other devices.')) return;
-          observer.disconnect();
-          resolve(document.activeElement?.id ?? '');
-        });
-        observer.observe(document.body, { subtree: true, childList: true, characterData: true });
-      }),
-  );
+  // Start watching before the answer arrives.
+  const announcement = await page.evaluateHandle(() => ({
+    focus: new Promise<string>((resolve) => {
+      const observer = new MutationObserver(() => {
+        const result = document.querySelector('og-devices og-account-messages [role="status"]');
+        if (!result?.textContent?.includes('Signed out of your other devices.')) return;
+        observer.disconnect();
+        resolve(document.activeElement?.id ?? '');
+      });
+      observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+    }),
+  }));
   release();
   await expect(dialog(page)).toBeHidden();
-  await expect(announcement).resolves.toBe('account-devices');
+  expect(await announcement.evaluate(({ focus }) => focus)).toBe('account-devices');
   await expect(
     page.getByRole('region', { name: 'Signed in on' }).getByRole('listitem'),
   ).toHaveCount(1);

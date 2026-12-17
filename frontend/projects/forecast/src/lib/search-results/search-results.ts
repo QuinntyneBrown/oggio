@@ -11,8 +11,9 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { DOCUMENT, formatDate } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
 import { EventScore, Icon, ListingSource } from '@oggio/components';
+import { dateLabel } from '../search/date-label';
 import type { SearchEvent } from '../search/event-index';
 
 /** A first guess at a card row's height in pixels, used until the row has been measured. */
@@ -30,8 +31,18 @@ function clock(instant: string) {
   return (hour % 12 || 12) + ':' + instant.slice(14, 16) + (hour >= 12 ? ' pm' : ' am');
 }
 
+/** "Free", "$12", "$1,249.50", or a prompt to check. An unknown price is never shown as free. */
+function cost(price: number | null) {
+  if (!price) return price === 0 ? 'Free' : 'Check price';
+  const cents = Number.isInteger(price) ? 0 : 2;
+  return (
+    '$' +
+    price.toLocaleString('en-CA', { minimumFractionDigits: cents, maximumFractionDigits: cents })
+  );
+}
+
 /**
- * The Find outings result list (L2-112). Every match is one list, virtually
+ * The results of a search (L2-112). Every match is one list, virtually
  * scrolled against the page: only rows near the screen (and the row holding
  * keyboard focus) hold cards, and spacers reserve the height of the rest, so
  * the scrollbar covers the whole list.
@@ -44,11 +55,13 @@ function clock(instant: string) {
   host: { '(window:resize)': 'schedule()', '(document:scroll)': 'schedule()' },
 })
 export class SearchResults {
+  readonly label = input.required<string>();
   readonly events = input.required<SearchEvent[]>();
   protected readonly unscored = { number: null };
   readonly ids = input.required<number[]>();
-  readonly search = input.required<unknown>();
-  readonly travel = input.required<string>();
+  /** The local date where the events are. Other years are named on the cards. */
+  readonly today = input.required<string>();
+  readonly travel = input<string>();
 
   private readonly document = inject(DOCUMENT);
   private readonly list = viewChild.required<ElementRef<HTMLOListElement>>('list');
@@ -60,26 +73,26 @@ export class SearchResults {
     top: 0,
     height: this.document.defaultView?.innerHeight ?? 800,
   });
-  /** Measured row heights. A new search or column count starts again from the estimate. */
-  private readonly heights = linkedSignal<unknown, number[]>({
-    source: () => [this.search(), this.ids(), this.columns()],
-    computation: () => [],
+  /**
+   * Measured row heights, and the height assumed for every other row. The first rows on screen
+   * settle that height. Adjusting it later would move thousands of unseen rows, and the page with
+   * them. New results or another column count start again from the estimate.
+   */
+  private readonly heights = linkedSignal<unknown, { usual: number; rows: number[] }>({
+    source: () => [this.ids(), this.columns()],
+    computation: () => ({ usual: 0, rows: [] }),
   });
-  /** The outing whose card holds keyboard focus; its row is never removed (L2-112 5). */
+  /** The event whose card holds keyboard focus; its row is never removed (L2-112 5). */
   private readonly focused = signal<number | null>(null);
   private frame = 0;
 
   private readonly rows = computed(() => Math.ceil(this.ids().length / this.columns()));
   /** offsets[i] is the top of row i within the list; offsets[rows] is the total plus one gap. */
   private readonly offsets = computed(() => {
-    const heights = this.heights();
-    const measured = heights.filter((h) => h > 0);
-    const guess = measured.length
-      ? measured.reduce((a, b) => a + b, 0) / measured.length
-      : estimate;
+    const { usual, rows } = this.heights();
     const offsets = [0];
     for (let row = 0; row < this.rows(); row++)
-      offsets.push(offsets[row] + (heights[row] || guess) + this.gap());
+      offsets.push(offsets[row] + (rows[row] || usual || estimate) + this.gap());
     return offsets;
   });
   /** The rows near the screen: one screen height above and below the visible part (L2-112 2). */
@@ -139,9 +152,6 @@ export class SearchResults {
 
   private entry(id: number, position: number): Entry {
     const item = this.events()[id];
-    const day = formatDate(item.start.slice(0, 10), 'EEE, MMM d', 'en');
-    const price =
-      item.price === null ? 'Check price' : item.price === 0 ? 'Free' : '$' + item.price;
     const end = item.end
       ? ' – ' +
         clock(item.end) +
@@ -152,9 +162,10 @@ export class SearchResults {
       id,
       item,
       position,
-      day,
+      day: dateLabel(item.start, this.today()),
+      checked: item.checkedAt ? dateLabel(item.checkedAt, this.today(), 'MMM d') : '',
       when: item.start.length === 10 ? 'Date only · check start time' : clock(item.start) + end,
-      price,
+      price: cost(item.price),
     };
   }
 
@@ -212,7 +223,8 @@ export class SearchResults {
       return; // Rows regroup on the next render; measure them then.
     }
     const items = list.querySelectorAll<HTMLElement>(':scope > li[data-position]');
-    const heights = [...this.heights()];
+    const { usual, rows } = this.heights();
+    const heights = [...rows];
     let changed = false;
     items.forEach((item) => {
       const index = Number(item.dataset['position']) - 1;
@@ -224,7 +236,11 @@ export class SearchResults {
         changed = true;
       }
     });
-    if (changed) this.heights.set(heights);
+    if (changed) {
+      const measured = heights.filter((height) => height > 0);
+      const average = measured.reduce((a, b) => a + b, 0) / measured.length;
+      this.heights.set({ usual: usual || average, rows: heights });
+    }
     const top = list.getBoundingClientRect().top;
     const height = view?.innerHeight ?? this.viewport().height;
     const current = this.viewport();
@@ -239,6 +255,7 @@ interface Entry {
   item: SearchEvent;
   position: number;
   day: string;
+  checked: string;
   when: string;
   price: string;
   spacer?: undefined;
