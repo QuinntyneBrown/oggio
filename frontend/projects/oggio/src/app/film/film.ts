@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { OutingsClient } from '@oggio/api';
@@ -10,6 +10,7 @@ import {
   FormField,
   Icon,
   Link,
+  NotInterestedButton,
   PageHeading,
   TextField,
 } from '@oggio/components';
@@ -23,6 +24,7 @@ import {
     FormField,
     Icon,
     Link,
+    NotInterestedButton,
     PageHeading,
     TextField,
   ],
@@ -39,9 +41,22 @@ export class Film {
       : undefined,
   );
   protected readonly place = signal('');
+  private readonly gone = viewChild<ElementRef<HTMLElement>>('gone');
+  private shown = false;
   protected readonly search = computed(() => {
     const near = this.place().trim();
     const query = this.release()?.title + ' showtimes near ' + (near || 'me');
     return 'https://www.google.com/search?q=' + encodeURIComponent(query);
   });
+
+  constructor() {
+    effect(() => {
+      if (this.release()) this.shown = true;
+    });
+    // L2-311: after "Not interested" the film leaves Today. Say so where focus was.
+    effect(() => {
+      const heading = this.gone();
+      if (heading && this.shown) heading.nativeElement.focus();
+    });
+  }
 }

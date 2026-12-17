@@ -54,7 +54,8 @@ export interface ReasonChoice {
 export interface NotInterestedReasons {
   title: string;
   venue: string;
-  start: string;
+  /** Null for a film, which has no showtime of its own. */
+  start: string | null;
   imagePath: string | null;
   choices: ReasonChoice[];
 }

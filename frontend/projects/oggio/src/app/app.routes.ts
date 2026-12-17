@@ -242,6 +242,7 @@ export const routes: Routes = [
   {
     path: 'today/films/:id',
     title: 'Film · Oggio',
+    providers: hideable,
     canActivate: [resume],
     loadComponent: () => import('./film/film').then((m) => m.Film),
   },

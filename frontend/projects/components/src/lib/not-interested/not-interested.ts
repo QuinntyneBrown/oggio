@@ -97,7 +97,7 @@ export class NotInterestedSheet {
   });
   protected readonly when = computed(() => {
     const start = this.reasons()?.start;
-    if (!start) return '';
+    if (!start) return this.reasons()?.venue ?? '';
     const [date, time] = start.split('T');
     const [hour, minute] = time.split(':').map(Number);
     const day = new Intl.DateTimeFormat('en-CA', {

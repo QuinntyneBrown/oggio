@@ -98,3 +98,14 @@ h1 {
     text-decoration: underline;
   }
 }
+
+// L2-309: the way out when personalisation leaves nothing today.
+.change {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-comfortable);
+  color: var(--action);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

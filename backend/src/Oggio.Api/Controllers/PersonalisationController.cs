@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
 using Oggio.Application;
+using Oggio.Application.Outings;
 using Oggio.Domain;
 
 namespace Oggio.Api.Controllers;
@@ -66,7 +67,7 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
         return Body(family);
     }
 
-    public sealed record Reasons(string Title, string Venue, DateTimeOffset Start, string? ImagePath,
+    public sealed record Reasons(string Title, string Venue, DateTimeOffset? Start, string? ImagePath,
         Personalisation.ReasonChoice[] Choices);
 
     // L2-311: what the sheet offers for one event.
@@ -75,6 +76,10 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
     {
         var (_, family) = await Open(token);
         var now = clock.GetUtcNow();
+        if (Personalisation.FilmIdOf(eventId) is { } filmId)
+            return await FindFilm(family, filmId, now, token) is { } film
+                ? new Reasons(film.Title, "In cinemas", null, null, family.Personal.ReasonsForFilm())
+                : NotFound();
         var item = await Find(eventId, now, token);
         if (item == null) return NotFound();
         var minutes = travel.Minutes(family.ReadyHome(), item, family.Answer("cars") == "None");
@@ -82,6 +87,15 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
         return new Reasons(item.Title, item.Venue, TimeZoneInfo.ConvertTime(item.Start, zone),
             item.ImagePath?.StartsWith("/images/", StringComparison.Ordinal) == true ? item.ImagePath : null,
             family.Personal.ReasonsFor(item, minutes));
+    }
+
+    // L2-311: a film on today's list, whatever the household's personalisation.
+    private async Task<Film?> FindFilm(Household family, int id, DateTimeOffset now, CancellationToken token)
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(family.ReadyHome().Zone);
+        var day = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
+        var films = (await listings.Films(token))?.For(family, day, now) ?? ReviewedFilms.For(family, day);
+        return films.FirstOrDefault(f => f.Id == id);
     }
 
     private async Task<Listing?> Find(string eventId, DateTimeOffset now, CancellationToken token) =>
@@ -99,6 +113,18 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
         if (input.EventId is not { Length: > 0 and <= 80 } eventId) return Invalid("Choose an event.");
         var (id, family) = await Open(token);
         var now = clock.GetUtcNow();
+        if (Personalisation.FilmIdOf(eventId) is { } filmId)
+        {
+            if (reason is not ("once" or "activity")) return Invalid("Choose a reason.");
+            if (await FindFilm(family, filmId, now, token) is not { } film) return NotFound();
+            family = family with
+            {
+                Undo = new(family.Personal, family.Answer("travel")),
+                Personalisation = family.Personal.NotInterestedInFilm(filmId, film.Title, reason, now),
+            };
+            await homes.Save(id, family, token);
+            return new Hidden(reason == "activity" ? "No more films suggestions." : "Hidden. We won’t suggest it again.", Body(family));
+        }
         var item = await Find(eventId, now, token);
         if (item == null) return NotFound();
         var walk = family.Answer("cars") == "None";

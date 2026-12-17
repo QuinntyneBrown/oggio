@@ -4,6 +4,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Oggio.Application;
 using Oggio.Domain;
 
 namespace Oggio.Tests;
@@ -272,4 +273,70 @@ public class PersonalisationTests
         Assert.Equal(await everyone.Content.ReadAsStringAsync(), await mine.Content.ReadAsStringAsync());
         Assert.Empty(await Titles(browser));
     }
+
+    [Fact]
+    public async Task TodaySaysWhenPersonalisationLeavesNothing()
+    {
+        await using var host = new FamilyHost(new FakeListings(Film, Farm, Swim));
+        using var browser = await Open(host);
+        Assert.False((await browser.GetFromJsonAsync<JsonElement>("/api/today")).GetProperty("personalisationFilteredDay").GetBoolean());
+
+        (await browser.PutAsJsonAsync(Url, Body(mode: "only", only: ["theatre"]))).EnsureSuccessStatusCode();
+        var today = await browser.GetFromJsonAsync<JsonElement>("/api/today");
+
+        Assert.Empty(today.GetProperty("picks").EnumerateArray());
+        Assert.True(today.GetProperty("personalisationFilteredDay").GetBoolean());
+    }
+
+    private sealed class Cinema() : FakeListings(Farm), IListings
+    {
+        public static readonly Film Fox = new(42, "Lighthouse Fox", "G", 98, new(2026, 7, 11), "/api/films/42/poster", "Adventure", "A rescue.");
+        public Task<FilmCatalogue?> Films(CancellationToken token) =>
+            Task.FromResult<FilmCatalogue?>(new(Now.AddHours(-1), new(), [Fox]));
+    }
+
+    [Fact]
+    public async Task AFilmCanBeHiddenLikeAnEvent()
+    {
+        await using var host = new FamilyHost(new Cinema());
+        using var browser = await Open(host);
+        (await browser.PutAsJsonAsync(Url, Body(level: new Dictionary<string, string> { ["films"] = "love" }))).EnsureSuccessStatusCode();
+        async Task<int> Films() => (await browser.GetFromJsonAsync<JsonElement>("/api/today")).GetProperty("films").GetArrayLength();
+        Assert.Equal(1, await Films());
+
+        var reasons = await browser.GetFromJsonAsync<JsonElement>(Url + "/reasons/film-42");
+        Assert.Equal("Lighthouse Fox", reasons.GetProperty("title").GetString());
+        Assert.Equal(JsonValueKind.Null, reasons.GetProperty("start").ValueKind);
+        Assert.Equal(["once", "activity"], reasons.GetProperty("choices").EnumerateArray().Select(c => c.GetProperty("id").GetString()));
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await browser.PostAsJsonAsync(Url + "/not-interested", new { eventId = "film-42", reason = "far" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await browser.PostAsJsonAsync(Url + "/not-interested", new { eventId = "film-7", reason = "once" })).StatusCode);
+
+        var hidden = await browser.PostAsJsonAsync(Url + "/not-interested", new { eventId = "film-42", reason = "once" });
+        hidden.EnsureSuccessStatusCode();
+        Assert.Equal(0, await Films());
+        var view = await browser.GetFromJsonAsync<JsonElement>(Url);
+        Assert.Equal("film-42", view.GetProperty("hidden")[0].GetProperty("id").GetString());
+
+        (await browser.DeleteAsync(Url + "/hidden/film-42")).EnsureSuccessStatusCode();
+        Assert.Equal(1, await Films());
+        (await browser.PostAsJsonAsync(Url + "/not-interested", new { eventId = "film-42", reason = "activity" })).EnsureSuccessStatusCode();
+        view = await browser.GetFromJsonAsync<JsonElement>(Url);
+        Assert.Equal("never", view.GetProperty("level").GetProperty("films").GetString());
+    }
+
+    [Theory]
+    [InlineData("film-42", 42)]
+    [InlineData("film--33906", -33906)]
+    [InlineData("FILM-7", 7)]
+    [InlineData("film-", null)]
+    [InlineData("film-4x", null)]
+    [InlineData("a1b2", null)]
+    public void FilmKeysRoundTrip(string key, int? id)
+    {
+        Assert.Equal(id, Personalisation.FilmIdOf(key));
+        if (id is { } value) Assert.Equal(key.ToLowerInvariant(), Personalisation.FilmKey(value));
+    }
 }
+

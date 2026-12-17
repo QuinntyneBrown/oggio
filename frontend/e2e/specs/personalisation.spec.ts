@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-305, L2-306, L2-307, L2-311, L2-312, L2-313, L2-314, L2-316
+// Traces to: L2-305, L2-306, L2-307, L2-309, L2-311, L2-312, L2-313, L2-314, L2-316
 // Description: Choose what Oggio suggests, save as you go, and hide an event from a carousel with a reason and Undo.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Request } from '@playwright/test';
@@ -295,4 +295,76 @@ test('says when Undo fails and keeps the latest change', async ({ page, api }) =
   const toast = page.getByRole('status').filter({ hasText: 'Hidden. We won’t suggest it again.' });
   await toast.getByRole('button', { name: 'Undo' }).click();
   await expect(page.getByRole('alert')).toContainText('Couldn’t undo. Your latest change is kept.');
+});
+
+test('Today says when personalisation leaves nothing, and links to it', async ({ page, api }) => {
+  void api;
+  await page.route('**/api/today', (route) =>
+    route.fulfill({
+      json: { ...day, picks: [], checkedCount: 3, personalisationFilteredDay: true },
+    }),
+  );
+  await page.route('**/api/forecast?days=7', (route) => route.fulfill({ json: [] }));
+  await page.goto('/today');
+  await expect(
+    page.getByRole('heading', { name: 'Nothing fits your personalisation today.' }),
+  ).toBeVisible();
+  await expect(page.getByRole('main')).toContainText('Your personalisation leaves them all out.');
+  await expect(page.getByRole('link', { name: 'Change personalisation' })).toHaveAttribute(
+    'href',
+    '/personalisation',
+  );
+  expect((await new AxeBuilder({ page }).include('main').analyze()).violations).toEqual([]);
+});
+
+test('a film can be hidden from its own page', async ({ page, api }) => {
+  void api;
+  await serve(page);
+  const film = {
+    id: -33906,
+    title: 'Flavia Girl Detective',
+    release: '2026-12-04',
+    certificate: 'PG',
+    runtime: 96,
+    poster: '/images/flavia.svg',
+  };
+  let films = [film];
+  await page.route('**/api/today', (route) =>
+    route.fulfill({ json: { ...day, picks: [], films, filmSearch: true } }),
+  );
+  await page.route('**/api/personalisation/reasons/film--33906', (route) =>
+    route.fulfill({
+      json: {
+        title: film.title,
+        venue: 'In cinemas',
+        start: null,
+        imagePath: null,
+        choices: [
+          { id: 'once', label: 'Just not this one', effect: 'Hides this only' },
+          { id: 'activity', label: 'Not into films', effect: 'Stops suggesting films' },
+        ],
+      },
+    }),
+  );
+  const hides: Request[] = [];
+  await page.route('**/api/personalisation/not-interested', (route) => {
+    hides.push(route.request());
+    films = [];
+    return route.fulfill({
+      json: { message: 'No more films suggestions.', personalisation: { ...fresh, canUndo: true } },
+    });
+  });
+  await page.goto('/today/films/-33906');
+  await page.getByRole('button', { name: 'Not interested: Flavia Girl Detective' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Not interested?' });
+  await expect(sheet).toContainText('In cinemas');
+  await sheet.getByRole('radio', { name: /Not into films/ }).check();
+  await sheet.getByRole('button', { name: 'Hide it' }).click();
+  expect(hides[0].postDataJSON()).toEqual({ eventId: 'film--33906', reason: 'activity' });
+  await expect(
+    page.getByRole('status').filter({ hasText: 'No more films suggestions.' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'This film is no longer on Today.' }),
+  ).toBeFocused();
 });

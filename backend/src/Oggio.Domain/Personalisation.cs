@@ -110,10 +110,7 @@ public sealed record Personalisation
         switch (reason)
         {
             case "activity" when kinds.Length > 0:
-                next = Mode == "only"
-                    ? next with { Only = [.. Only.Where(a => !kinds.Contains(a))] }
-                    : next with { Level = new(Level.Concat(kinds.Select(k => KeyValuePair.Create(k, "never")))
-                        .GroupBy(x => x.Key).Select(g => g.Last())) };
+                next = next.Without(kinds);
                 break;
             case "far":
                 newTravel = Math.Min(travel, Math.Max(5, (minutes - 5) / 5 * 5));
@@ -126,6 +123,37 @@ public sealed record Personalisation
                 break;
         }
         return (next, newTravel);
+    }
+
+    /// <summary>Never for these activities in the mix, or out of the chosen activities under "Only".</summary>
+    private Personalisation Without(string[] kinds) => Mode == "only"
+        ? this with { Only = [.. Only.Where(a => !kinds.Contains(a))] }
+        : this with { Level = new(Level.Concat(kinds.Select(k => KeyValuePair.Create(k, "never")))
+            .GroupBy(x => x.Key).Select(g => g.Last())) };
+
+    /// <summary>A film's key in the hidden list. Films are not listings, so they have their own (L2-311).</summary>
+    public static string FilmKey(int id) => "film-" + id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    public static int? FilmIdOf(string key) =>
+        key.StartsWith("film-", StringComparison.OrdinalIgnoreCase) && int.TryParse(key.AsSpan(5),
+            System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out var id) ? id : null;
+
+    public bool HidesFilm(int id) => Hidden.Any(h => string.Equals(h.Id, FilmKey(id), StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>L2-311: a film can be hidden alone, or with every film.</summary>
+    public ReasonChoice[] ReasonsForFilm() =>
+    [
+        new("once", "Just not this one", "Hides this only"),
+        new("activity", "Not into films", Mode == "only" ? "Takes films out of your activities" : "Stops suggesting films"),
+    ];
+
+    /// <summary>L2-311: hide one film, and with "activity" every film.</summary>
+    public Personalisation NotInterestedInFilm(int id, string title, string reason, DateTimeOffset now)
+    {
+        var key = FilmKey(id);
+        var entry = new HiddenEvent(key, title, reason, reason == "activity" ? "Not into films" : "Just not this one", now);
+        var next = this with { Hidden = [entry, .. Hidden.Where(h => h.Id != key).Take(HiddenLimit - 1)] };
+        return reason == "activity" ? next.Without(["films"]) : next;
     }
 
     public sealed record ReasonChoice(string Id, string Label, string Effect);
