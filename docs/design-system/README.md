@@ -320,3 +320,7 @@ Run on 15 December 2026, after the Oggio score update:
 - `select`, `switch`, `table`, `menu`, `tabs`, `breadcrumb`, `pagination`, `tooltip` and `drawer` are core-set components no mock uses yet.
 - The Angular app in `frontend/` has not adopted these styles.
 - The carousel form layout (`.adm-editor`, `.adm-form`, kind and size choices) and the Add events sheet have no component pages; they compose [Form field](components/form-field.html), [Radio group](components/radio-group.html), [Dialog](components/dialog.html) and the pages above.
+
+## Canadian theatres · December 2026
+
+The [browsing pattern](patterns/browsing.html) adds a location-free film row and a [film detail](../mocks/pages/film/default.html). The [feed preview](../mocks/pages/admin-film-feed/default.html) shares the row. Films is the sixteenth interest. The Canadian design reuses existing colour, spacing and type tokens without changing their values.

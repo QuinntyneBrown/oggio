@@ -3,6 +3,8 @@ from admin import path, button, summary, flag
 
 
 def register(group, shell, skeleton):
+    import films
+    films.feed(group, shell, skeleton)
     home = path("sources")
     run = path("sources", "running")
     steps = ["Calendar address", "Preview events", "Review mappings", "Approve"]
@@ -17,6 +19,7 @@ def register(group, shell, skeleton):
         {button("Read calendar", path("add-source"))}</div>"""
         sample = '<article class="src-card"><h3>Family swim</h3>14 June · 10 am EDT · Salt Bay Lido · All ages · $4</article>'
         if index == 0:
+            content += button("Films from TMDB", path("film-feed", "no-key"), "btn")
             content += {"loading": '<p role="status">Reading calendar…</p>', "empty": "<p>Valid feed, no events. Try a different address.</p>",
                         "error": '<p role="alert">Publisher unavailable. Try again later.</p>'}.get(state,
                         '<div class="src-card"><h3>✓ Found 24 events</h3>Salt Bay Lido Trust · iCalendar · 18 in the next 60 days</div>')
@@ -40,6 +43,8 @@ def register(group, shell, skeleton):
         if state in ("loading", "empty", "error"):
             return shell("sources", body + {"loading": skeleton(), "empty": "<h2>No calendars yet</h2>",
                 "error": '<p role="alert">Couldn’t load sources.</p>' + button("Retry", home)}[state])
+        if state == "default":
+            body += button("Family films, Canada · TMDB · Anywhere", path("film-feed"), "btn")
         bars = "".join(f'<span style="height:{h}%"></span>' for h in [62, 67, 80, 78, 97, 89, 48])
         body += f"""<h2>{"↻ Running · 2 of 4" if state == "running" else "⚠ 1 failing, 1 awaiting approval"}</h2>
         <p>739 live events · Next run at noon EDT</p>
@@ -59,7 +64,7 @@ def register(group, shell, skeleton):
             {flag(status)}<span>{count} live</span>{button("Run", run if status in ("Failed", "Healthy") else "", "btn")}</div>"""
         return shell("sources", '<div class="src-stack">' + body + '</div>')
 
-    group("sources", "Sources", "GH-438 L2-265", {s: sources(s) for s in
+    group("sources", "Sources", "GH-438 L2-265 L2-280", {s: sources(s) for s in
           ("default", "loading", "empty", "error", "failed", "running", "awaiting-approval")}, route="/jobs")
-    group("add-source", "Add a source", "GH-438", {s: wizard(s) for s in states + ["empty", "loading", "error"]},
+    group("add-source", "Add a source", "GH-438 L2-280", {s: wizard(s) for s in states + ["empty", "loading", "error"]},
           route="/jobs/new", origin="sources")
