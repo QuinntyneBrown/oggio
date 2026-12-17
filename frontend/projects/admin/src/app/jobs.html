@@ -146,7 +146,10 @@
     </header>
     <a class="card" routerLink="/jobs/films">
       <strong>Films from TMDB</strong>
-      <span>Canadian theatres · Anywhere · View film feed →</span>
+      <span
+        >Canadian theatres · Anywhere · {{ d.filmStatus ?? 'Not connected' }} · View film feed
+        →</span
+      >
     </a>
     @if (running(); as live) {
       <a aria-live="polite" class="card" [routerLink]="['/jobs/runs', live.id]"

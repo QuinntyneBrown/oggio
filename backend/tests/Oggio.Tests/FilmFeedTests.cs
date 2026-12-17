@@ -39,7 +39,12 @@ public class FilmFeedTests
         var result = await connect.EnsureSuccessStatusCode().Content.ReadAsStringAsync();
         Assert.DoesNotContain(secret.token, result);
         Assert.Contains("oken", result);
-        Assert.Single(JsonDocument.Parse(result).RootElement.GetProperty("films").EnumerateArray());
+        using var response = JsonDocument.Parse(result);
+        Assert.Single(response.RootElement.GetProperty("films").EnumerateArray());
+        Assert.Equal(["ceiling", "enabled", "search", "window"],
+            response.RootElement.GetProperty("settings").EnumerateObject().Select(p => p.Name).Order());
+        var dashboard = await admin.GetFromJsonAsync<JsonElement>("/api/admin/jobs");
+        Assert.Equal("Healthy", dashboard.GetProperty("filmStatus").GetString());
         await using var scope = host.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
         Assert.False(await db.AdminDocuments.AnyAsync(d => d.Data.Contains(secret.token)));
@@ -60,6 +65,9 @@ public class FilmFeedTests
         Assert.Equal(4, tmdb.Lists);
         Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync(Path, new FilmSettings("bad"))).StatusCode);
         (await admin.PutAsJsonAsync(Path, new FilmSettings("PG"))).EnsureSuccessStatusCode();
+        Assert.Empty(await Today());
+        (await admin.PutAsJsonAsync(Path, new FilmSettings(Window: "whole-run"))).EnsureSuccessStatusCode();
+        (await admin.PutAsJsonAsync(Path, new FilmSettings(Enabled: false))).EnsureSuccessStatusCode();
         Assert.Empty(await Today());
         (await admin.PutAsJsonAsync(Path, new FilmSettings(Window: "whole-run"))).EnsureSuccessStatusCode();
         tmdb.Fail = true;

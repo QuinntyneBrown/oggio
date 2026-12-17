@@ -46,3 +46,42 @@ og-film-summary {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 }
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  gap: var(--space-1);
+  legend {
+    margin-bottom: var(--space-2);
+    font-weight: var(--font-weight-semibold);
+  }
+  label {
+    position: relative;
+    padding-inline: var(--space-3);
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-comfortable);
+    border-radius: var(--radius-full);
+    border: var(--admin-line);
+  }
+  label:has(:checked) {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  label:has(:focus-visible) {
+    outline: var(--ring) solid var(--focus);
+    outline-offset: 2px;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+}

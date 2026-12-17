@@ -36,6 +36,7 @@ export interface Detail {
   actor: string | null;
 }
 export interface Dashboard {
+  filmStatus?: string;
   environment: string;
   now: string;
   schedule: string | null;

@@ -11,6 +11,24 @@
   <p role="alert">{{ error() }}</p>
 }
 @if (feed(); as data) {
+  @if (owner && data.suffix && !replacing()) {
+    <div class="actions">
+      <og-button
+        variant="accent"
+        [disabled]="!dirty() || !!busy()"
+        [loading]="busy() === 'save'"
+        (activated)="request('save')"
+        >Save changes</og-button
+      >
+      <og-button
+        variant="secondary"
+        [disabled]="!!dirty() || !!busy()"
+        [loading]="busy() === 'run'"
+        (activated)="request('run')"
+        >Run now</og-button
+      >
+    </div>
+  }
   <div class="layout">
     <div class="stack">
       <section>
@@ -73,12 +91,21 @@
             [(checked)]="enabled"
             [disabled]="!owner || !!busy()"
           />
-          <og-radio-group
-            label="Highest certificate"
-            [options]="certificates"
-            [(value)]="ceiling"
-            [disabled]="!owner || !!busy()"
-          />
+          <fieldset [disabled]="!owner || !!busy()">
+            <legend>Highest certificate</legend>
+            @for (rating of certificates; track rating) {
+              <label>
+                <input
+                  type="radio"
+                  name="ceiling"
+                  [value]="rating"
+                  [checked]="ceiling() === rating"
+                  (change)="ceiling.set(rating)"
+                />
+                {{ rating }}
+              </label>
+            }
+          </fieldset>
           <p>Unrated films are left out. Each family’s ages can further narrow this list.</p>
           <og-radio-group
             label="Which days it’s a pick"
@@ -92,24 +119,6 @@
             [(checked)]="search"
             [disabled]="!owner || !!busy()"
           />
-          @if (owner) {
-            <div class="actions">
-              <og-button
-                variant="accent"
-                [disabled]="!dirty() || !!busy()"
-                [loading]="busy() === 'save'"
-                (activated)="request('save')"
-                >Save changes</og-button
-              >
-              <og-button
-                variant="secondary"
-                [disabled]="!!dirty() || !!busy()"
-                [loading]="busy() === 'run'"
-                (activated)="request('run')"
-                >Run now</og-button
-              >
-            </div>
-          }
         </section>
       }
     </div>
@@ -118,7 +127,10 @@
       @if (!data.suffix) {
         <p>Connect TMDB to preview films.</p>
       } @else {
-        <p aria-live="polite">{{ preview().length }} of {{ data.films.length }} films · Anywhere</p>
+        <p aria-live="polite">
+          {{ preview().length }} of {{ data.films.length }}
+          {{ data.films.length === 1 ? 'film' : 'films' }} · Anywhere
+        </p>
         @if (!enabled()) {
           <p>Paused feeds stay off Today.</p>
         }

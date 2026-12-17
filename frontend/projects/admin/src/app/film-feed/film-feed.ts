@@ -55,7 +55,7 @@ export class FilmFeed {
   protected readonly search = signal(true);
   protected readonly ceiling = signal('');
   protected readonly window = signal('');
-  protected readonly certificates = ratings.map((value) => ({ label: value, value }));
+  protected readonly certificates = ratings;
   protected readonly windows = [
     { value: 'release-day', label: 'Release day only' },
     { value: 'first-weekend', label: 'Release day and its first weekend' },
@@ -77,7 +77,9 @@ export class FilmFeed {
     const saved = this.feed()?.settings;
     return (
       saved &&
-      (Object.keys(saved) as (keyof typeof saved)[]).some((k) => saved[k] !== this.settings()[k])
+      (Object.keys(this.settings()) as (keyof typeof saved)[]).some(
+        (k) => saved[k] !== this.settings()[k],
+      )
     );
   });
 
