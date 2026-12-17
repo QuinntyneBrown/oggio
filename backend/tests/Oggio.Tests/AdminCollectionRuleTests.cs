@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-328, L2-330, L2-341
+// Traces to: L2-328, L2-329, L2-330, L2-341
 // Description: An admin chooses events by a rule. The server works them out for the editor, the list and the public page, and new events join by themselves.
 using System.Net;
 using System.Net.Http.Json;
@@ -234,5 +234,53 @@ public sealed class AdminCollectionRuleTests : IAsyncLifetime
         }));
         var view = await Ok(await visitor.GetAsync("https://oggio.ca/api/collections/rainy-days"));
         Assert.Equal(["Night swim", "Family swim"], Titles(view.GetProperty("sections")[0].GetProperty("events")));
+    }
+
+    private Task<HttpResponseMessage> WithCarousels(bool publish, int version, params object[] carousels)
+    {
+        var body = new
+        {
+            version,
+            name = "Little Ones",
+            tagline = "Small outings",
+            intro = "",
+            slug = "little-ones",
+            hero = Hero,
+            eventIds = Array.Empty<string>(),
+            sections = carousels
+        };
+        return publish ? admin.PostAsJsonAsync($"{Path}/{collection}/publish", body) : admin.PutAsJsonAsync($"{Path}/{collection}", body);
+    }
+    private static object Query(string query, int limit = 12) => new { kind = "carousel", title = "In the water", source = "query", query, limit };
+
+    // L2-329 criteria 4 and 5: the page shows the first events the query finds now, in its order.
+    [Fact]
+    public async Task ACarouselShowsTheEventsOfAQuery()
+    {
+        var saved = await Ok(await WithCarousels(true, 1, Query("  activity = \"Swimming\" ORDER BY title "), Query("activity = \"Swimming\"", 1), Query("price = 900")));
+        Assert.Equal("activity = \"Swimming\" ORDER BY title", saved.GetProperty("sections")[0].GetProperty("query").GetString());
+        var sections = (await Ok(await visitor.GetAsync(Page))).GetProperty("sections").EnumerateArray().ToArray();
+        Assert.Equal(2, sections.Length);
+        Assert.Equal(["Family swim", "Night swim"], Titles(sections[0].GetProperty("events")));
+        Assert.Equal(["Night swim"], Titles(sections[1].GetProperty("events")));
+
+        await Picture(Plain);
+        site.Clock.Advance(CollectionPages.AnswerFor);
+        sections = [.. (await Ok(await visitor.GetAsync(Page))).GetProperty("sections").EnumerateArray()];
+        Assert.Equal(["Family swim", "Night swim", "Swim with no picture"], Titles(sections[0].GetProperty("events")));
+    }
+
+    // L2-329 criterion 4 and L2-330 criterion 4: a query is checked as a rule is, and a page needs it written.
+    [Fact]
+    public async Task AQueryIsCheckedWithItsSection()
+    {
+        const string household = "driveMinutes needs a household, so a collection can’t use it. (column 1)";
+        await Refused("sections.1.query", household, await WithCarousels(false, 1, Query(""), Query("driveMinutes < 30")));
+        await Refused("sections.0.query", "Shorten the query to 2,000 characters. (column 2001)", await WithCarousels(false, 1, Query(new string('a', 2001))));
+        await Refused("sections.0.query", "Enter a query.", await WithCarousels(true, 1, Query(" ")));
+        await Refused("sections", "No section shows anything yet. Choose events or add a text.", await WithCarousels(true, 1, Query("price = 900")));
+        // A draft may wait for its query. One that shows something else keeps none.
+        var saved = await Ok(await WithCarousels(false, 1, Query(""), new { kind = "carousel", title = "All", source = "self", query = "nonsense", limit = 5 }));
+        Assert.Equal(["", ""], saved.GetProperty("sections").EnumerateArray().Select(x => x.GetProperty("query").GetString()));
     }
 }

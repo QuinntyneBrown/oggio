@@ -74,6 +74,15 @@ describe('detailProblems', () => {
       'sections.3.limit': 'Show 1 to 30 events.',
     });
   });
+  it('names the section whose query cannot be read', () => {
+    const of = (query: string, source = 'query') => ({ ...newSection('carousel'), source, query });
+    expect(
+      detailProblems({
+        ...details,
+        sections: [of(''), of('price = 0'), of('price ='), of('price =', 'self')],
+      }),
+    ).toEqual({ 'sections.2.query': 'Enter a value for price. (column 8)' });
+  });
 });
 
 describe('publishProblems', () => {
@@ -132,6 +141,16 @@ describe('publishProblems', () => {
       publishProblems({ ...draft, sections }, [{ id: 'c1', name: 'A', events: 0, photos: [] }]),
     ).toEqual({ sections: nothing }),
   );
+  it('needs a query, and one that finds something', () => {
+    const of = (query: string) => [{ ...newSection('carousel'), source: 'query', query }];
+    expect(publishProblems({ ...draft, sections: of(' ') }, [])).toEqual({
+      'sections.0.query': 'Enter a query.',
+    });
+    const asked = { ...draft, sections: of(' price = 0 ') };
+    expect(publishProblems(asked, [])).toEqual({});
+    expect(publishProblems(asked, [], (query) => (query === 'price = 0' ? 3 : 0))).toEqual({});
+    expect(publishProblems(asked, [], () => 0)).toEqual({ sections: nothing });
+  });
   it('counts the events of another collection', () =>
     expect(
       publishProblems({ ...draft, sections: from('c1') }, [
@@ -151,6 +170,7 @@ describe('a page section', () => {
   });
   it('says where its events come from', () => {
     expect(sourceName('self', [])).toBe('this collection');
+    expect(sourceName('query', [])).toBe('a query');
     expect(sourceName('c1', [{ id: 'c1', name: 'Rainy Days', events: 0, photos: [] }])).toBe(
       'Rainy Days',
     );

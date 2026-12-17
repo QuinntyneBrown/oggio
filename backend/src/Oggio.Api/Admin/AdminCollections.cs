@@ -172,7 +172,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, IList
     /// <summary>What a rule would choose, before it is saved.</summary>
     internal async Task<CollectionRuleMatch> Match(string? typed, CancellationToken token)
     {
-        var match = await (await Open(token)).Of(new("rule", []) { Rule = Rule("rule", typed) }, token);
+        var match = await (await Open(token)).Of(Rule("rule", typed), token);
         return new(match.Events.Length, Events(match), match.NoPicture);
     }
 
@@ -222,7 +222,10 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, IList
                 var filled = new HashSet<string>();
                 foreach (var (source, shown) in others.Select(other => (other.Id.ToString(), Shown(other))).Append(("self", choice)))
                     if ((await open.Of(shown, token)).Events.Length > 0) filled.Add(source);
-                PublishCheck.Ensure(draft, open.Shows, filled.Contains);
+                var queries = new HashSet<string>();
+                foreach (var query in sections.Where(section => section.Source == "query").Select(section => section.Query).Distinct())
+                    if ((await open.Of(query, token)).Events.Length > 0) queries.Add(query);
+                PublishCheck.Ensure(draft, open.Shows, section => section.Source == "query" ? queries.Contains(section.Query) : filled.Contains(section.Source));
             }
             var changed = before != next || choice != item.Draft.Events || sections != item.Draft.Sections;
             var waiting = item.Live == null || !Same(item.Live, draft);
