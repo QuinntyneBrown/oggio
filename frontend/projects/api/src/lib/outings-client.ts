@@ -73,7 +73,7 @@ export class OutingsClient {
     return { resource, refreshPending };
   }
   discovery(count: () => 7 | 30 | undefined) {
-    return httpResource(
+    const resource = httpResource(
       () => {
         const days = count();
         return days === undefined ? undefined : '/api/discovery?days=' + days;
@@ -82,6 +82,8 @@ export class OutingsClient {
         parse: (value) => readDiscovery(value, count()),
       },
     );
+    this.followPersonalisation(() => resource.reload());
+    return resource;
   }
   /** The rows under today's picks. Ask only once the picks are on screen. */
   carousels() {

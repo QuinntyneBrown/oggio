@@ -65,7 +65,7 @@ test('shows the top pick and plan on seven consecutive local dates', async ({
   );
   await expect(list.locator('.tag')).toHaveText(['After Ballet', 'After Mass', 'After Swimming']);
   await expect(list.locator('.day__note')).toHaveText(['Nothing fits yet', 'Nothing fits yet']);
-  await expect(list.locator('button,a,details,[tabindex]')).toHaveCount(0);
+  await expect(list.getByRole('button', { name: /^Not interested: / })).toHaveCount(5);
   await expect(list.locator('.confidence')).toHaveText([
     'Verified',
     'Likely',

@@ -417,3 +417,67 @@ for (const width of [320, 1280]) {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 }
+
+test('L2-311 film tiles and every Ahead suggestion have independent hide controls', async ({
+  page,
+  api,
+}) => {
+  void api;
+  await signedIn(page);
+  await page.route('**/api/today', (route) =>
+    route.fulfill({
+      json: {
+        ...day,
+        films: [
+          {
+            id: 42,
+            title: 'Lighthouse Fox',
+            release: day.date,
+            certificate: 'G',
+            runtime: 92,
+            poster: '/images/flavia.svg',
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto('/today');
+  const hide = (title: string) => page.getByRole('button', { name: 'Not interested: ' + title });
+  await expect(hide('Lighthouse Fox')).toBeVisible();
+  await page.route('**/api/forecast?days=*', (route) =>
+    route.fulfill({
+      json: [
+        {
+          ...day,
+          optionCount: 2,
+          picks: [day.picks[0], { ...day.picks[0], id: 'fox', title: 'Fox hunt' }],
+        },
+      ],
+    }),
+  );
+  await page.goto('/ahead');
+  await expect(hide('Splash morning')).toBeVisible();
+  await page.getByRole('tab', { name: 'Next 30 days' }).click();
+  await expect(hide('Fox hunt')).toBeVisible();
+  await expect(hide('Splash morning')).toBeVisible();
+});
+
+test('L2-309 an empty Ahead and a missing carousel link to Personalisation', async ({
+  page,
+  api,
+}) => {
+  void api;
+  await page.route('**/api/forecast?days=7', (route) =>
+    route.fulfill({ json: [{ ...day, picks: [], optionCount: 0 }] }),
+  );
+  await page.route('**/api/today/carousels/gone', (route) =>
+    route.fulfill({ status: 404, json: {} }),
+  );
+  for (const path of ['/ahead', '/today/carousels/gone']) {
+    await page.goto(path);
+    await expect(page.getByRole('link', { name: 'Change personalisation' })).toHaveAttribute(
+      'href',
+      '/personalisation',
+    );
+  }
+});

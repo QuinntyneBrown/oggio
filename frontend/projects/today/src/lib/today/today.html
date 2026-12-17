@@ -44,9 +44,12 @@
       <section class="films">
         <h2>Out today, wherever you watch</h2>
         @for (film of result.films; track film.id) {
-          <a [ogDestination]="'/today/films/' + film.id">
-            <og-film-summary [film]="film" /><og-icon name="chevron-right" />
-          </a>
+          <div class="film">
+            <a [ogDestination]="'/today/films/' + film.id">
+              <og-film-summary [film]="film" /><og-icon name="chevron-right" />
+            </a>
+            <og-not-interested [eventId]="'film-' + film.id" [title]="film.title" />
+          </div>
         }
         @if (result.films?.[0]?.ratingSource) {
           <p>Selected by Oggio · Ratings from Alberta. Check local listings before you go.</p>
@@ -70,9 +73,7 @@
           "
           [message]="summary()"
         >
-          @if (personalised()) {
-            <a class="change" ogDestination="/personalisation">Change personalisation</a>
-          }
+          <a class="change" ogDestination="/personalisation">Change personalisation</a>
           @if (tomorrowPick(); as tomorrow) {
             <og-next-card
               href="/ahead"

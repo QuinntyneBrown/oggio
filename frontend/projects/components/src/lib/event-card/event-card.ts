@@ -1,3 +1,4 @@
+import { NotInterestedButton } from '../not-interested/not-interested';
 import { Component, input } from '@angular/core';
 import type { Pick } from '@oggio/api';
 import { ListingSource } from '../listing-source/listing-source';
@@ -6,7 +7,7 @@ import { Card } from '../card/card';
 import { EventScore } from '../event-score/event-score';
 @Component({
   selector: 'og-event-card',
-  imports: [Card, EventScore, ListingSource, PickCard],
+  imports: [NotInterestedButton, Card, EventScore, ListingSource, PickCard],
   styleUrl: './event-card.scss',
   templateUrl: './event-card.html',
 })

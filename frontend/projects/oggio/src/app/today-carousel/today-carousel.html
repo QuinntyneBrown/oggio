@@ -2,6 +2,7 @@
   @if (gone()) {
     <h1 ogPageHeading>Nothing left here {{ when() }}.</h1>
     <a class="back" ogDestination="/today">Back to Today</a>
+    <a class="back" ogDestination="/personalisation">Change personalisation</a>
   } @else {
     <a class="back" ogDestination="/today"><og-icon name="arrow-left" />Today</a>
     @if (source.error()) {
