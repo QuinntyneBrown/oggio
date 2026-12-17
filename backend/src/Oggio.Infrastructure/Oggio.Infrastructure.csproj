@@ -5,6 +5,7 @@
     <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <PackageReference Include="AngleSharp" />
+    <PackageReference Include="SkiaSharp" />
     <PackageReference Include="Ical.Net" />
     <PackageReference Include="PublicHoliday" />
     <PackageReference Include="TurnerSoftware.RobotsExclusionTools" />

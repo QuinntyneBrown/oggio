@@ -53,16 +53,6 @@
           "Newtonsoft.Json": "13.0.4"
         }
       },
-      "SkiaSharp": {
-        "type": "Direct",
-        "requested": "[4.156.0, )",
-        "resolved": "4.156.0",
-        "contentHash": "bdBfG346spQvqwvdz7w8yoqquN7MmU89O+TJ9TwnwyFuqhHkBOQnLJ57euu+4XWi99a5uXikDMZmcM4q58HUXw==",
-        "dependencies": {
-          "SkiaSharp.NativeAssets.Win32": "4.156.0",
-          "SkiaSharp.NativeAssets.macOS": "4.156.0"
-        }
-      },
       "SkiaSharp.NativeAssets.Linux.NoDependencies": {
         "type": "Direct",
         "requested": "[4.156.0, )",
@@ -573,6 +563,7 @@
           "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.16, )",
           "Oggio.Application": "[1.0.0, )",
           "PublicHoliday": "[4.1.0, )",
+          "SkiaSharp": "[4.156.0, )",
           "TurnerSoftware.RobotsExclusionTools": "[0.9.1, )"
         }
       },
@@ -637,6 +628,16 @@
         "requested": "[4.1.0, )",
         "resolved": "4.1.0",
         "contentHash": "MAYDr2EOIcfNrH8GnfiwKfunO39AR1xUI9WDQuXuZDEgqqgDXrpzX0S4zXJjXDSuaNS1k2KWKihRBsOm0WI/7Q=="
+      },
+      "SkiaSharp": {
+        "type": "CentralTransitive",
+        "requested": "[4.156.0, )",
+        "resolved": "4.156.0",
+        "contentHash": "bdBfG346spQvqwvdz7w8yoqquN7MmU89O+TJ9TwnwyFuqhHkBOQnLJ57euu+4XWi99a5uXikDMZmcM4q58HUXw==",
+        "dependencies": {
+          "SkiaSharp.NativeAssets.Win32": "4.156.0",
+          "SkiaSharp.NativeAssets.macOS": "4.156.0"
+        }
       },
       "TurnerSoftware.RobotsExclusionTools": {
         "type": "CentralTransitive",
