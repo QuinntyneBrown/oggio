@@ -19,7 +19,7 @@ public sealed record CarouselPageView(string Slug, string Title, string Note, st
 [ApiController, Route("api/today/carousels")]
 public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCatalogue catalogue, IMediator bus,
     IHouseholds homes, IListings listings, ITravel travel, TimeProvider clock, Catalog catalog, IScores scores,
-    IConfiguration config) : ControllerBase
+    IConfiguration config, IRecommendationEngine engine) : ControllerBase
 {
     private const int Fewest = 3, Shown = 10, Rows = 15, PageLimit = 200;
     private const string WeekendSlug = "this-weekend";
@@ -111,6 +111,7 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
             .Select(x => x.Id).ToArray();
         var first = live.FirstOrDefault(item => item.Draft.Rule == "thisWeekend");
         var saved = live.FirstOrDefault(item => item.Draft.Signal == "somethingYouSaved");
+        var similar = saved == null ? null : await Similar(family, events, published, Ids(ranked), token);
 
         // Each definition's rows, in the team's order. Nothing filled here is ever stored (L2-142).
         IEnumerable<Row> Fill(AdminCarousels.StoredCarousel item)
@@ -119,10 +120,9 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
             Row Make(string title, string note, string[] chosen, string? slug = null) =>
                 new(slug ?? item.Slug, title, note, draft.Size, false, chosen);
             if (item == first) return [new(WeekendSlug, draft.Title, "", draft.Size, true, ahead)];
-            if (item == saved && Similar(family, events, published,
-                    ranked.Select(x => (Verification.EventId(x.Event), x.Event))) is var (seed, similar))
+            if (item == saved && similar is var (seed, alike))
                 return [Make(CarouselTemplate.Fill(draft.Title, new Dictionary<string, string> { ["saved"] = seed }),
-                    "", similar)];
+                    "", alike)];
             if (item == nightOut && when != null)
                 return [Make(draft.Title,
                     CarouselTemplate.Fill(draft.Note, new Dictionary<string, string> { ["when"] = when }),
@@ -146,22 +146,23 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
         return (rows, today.Date, Card);
     }
 
-    // The newest of five saves that still lists, has an interest and has enough events like it.
-    private (string Title, string[] Similar)? Similar(Household family, Listing[] events,
-        HashSet<string> published, IEnumerable<(string Id, Listing Event)> ranked)
+    // The newest of five saves that still lists and has enough events like it. The engine decides what is alike, and
+    // only today's qualifying events may be in the row, in today's order (L2-244).
+    private async Task<(string Title, string[] Similar)?> Similar(Household family, Listing[] events,
+        HashSet<string> published, string[] ranked, CancellationToken token)
     {
-        var candidates = ranked.ToArray();
+        var allowed = ranked.ToHashSet();
+        var filter = new RecommendationFilter(Fits: found => found.Where(x => allowed.Contains(x.Id)));
         var now = clock.GetUtcNow();
         foreach (var save in family.Saved.OrderByDescending(x => x.SavedAt).Take(5))
         {
             // Saves keep the pick's identifier, which is the catalogue's in capitals.
             var key = save.ListingId.ToLowerInvariant();
             var seed = events.FirstOrDefault(e => Verification.EventId(e) == key);
-            if (seed == null || seed.End <= now || seed.Interests.Length == 0 ||
-                seed.Start > now && !published.Contains(key)) continue;
-            var similar = candidates
-                .Where(x => x.Id != key && x.Event.Interests.Intersect(seed.Interests).Any())
-                .Select(x => x.Id).ToArray();
+            if (seed == null || seed.End <= now || seed.Start > now && !published.Contains(key)) continue;
+            var alike = (await engine.Recommend(key, filter, PageLimit, token))
+                .Where(x => x.Alike && x.Event.Id != key).Select(x => x.Event.Id).ToHashSet();
+            var similar = ranked.Where(alike.Contains).ToArray();
             if (similar.Length >= Fewest) return (seed.Title, similar);
         }
         return null;

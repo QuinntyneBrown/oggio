@@ -48,7 +48,10 @@ public sealed class OfflineRecommendationEngine(RecommendationCandidates candida
             if (here == MostAtOneVenue || !taken.Add((candidate.Title, candidate.Venue))) continue;
             venues[candidate.Venue] = here + 1;
             chosen.Add(new(candidate, score, Reason(seed, candidate, signals),
-                [.. All.Where(signal => signals.HasFlag(signal)).Select(signal => signal.ToString().ToLowerInvariant())]));
+                [.. All.Where(signal => signals.HasFlag(signal)).Select(signal => signal.ToString().ToLowerInvariant())])
+            {
+                Alike = signals.HasFlag(Signal.Activity)
+            });
         }
         return [.. chosen];
     }

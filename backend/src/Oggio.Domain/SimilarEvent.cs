@@ -23,7 +23,14 @@ public sealed record SimilarEvent(Listing Item, string Id, string Title, string 
 }
 
 /// <summary>An event to suggest, how well it matched, the few words that say why, and the facts it matched on.</summary>
-public sealed record Recommendation(SimilarEvent Event, int Score, string Reason, string[] Signals);
+public sealed record Recommendation(SimilarEvent Event, int Score, string Reason, string[] Signals)
+{
+    /// <summary>
+    /// Whether it is like the seed in what it is, not only near it or soon after it: above the vector engine's floor,
+    /// or sharing an activity offline. Today's saved-event row shows only these (L2-244 criterion 3).
+    /// </summary>
+    public bool Alike { get; init; } = true;
+}
 
 /// <summary>
 /// What a caller allows an engine to suggest, beyond what every engine leaves out (L2-318 criteria 4 and 5).

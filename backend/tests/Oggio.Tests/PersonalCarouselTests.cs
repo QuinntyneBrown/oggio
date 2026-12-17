@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Oggio.Application;
+using Oggio.Application.Recommendations;
 using Oggio.Domain;
 
 namespace Oggio.Tests;
@@ -32,14 +33,22 @@ public class PersonalCarouselTests
         Event("Teen night", 8, 15, "Cooking")
     ];
 
-    private static AdminApiTests.Site Site(LoggingTests.Capture? capture = null)
+    private static AdminApiTests.Site Site(LoggingTests.Capture? capture = null, Listing[]? listings = null,
+        VectorRecommendationsTests.TopicEmbeddings? vectors = null)
     {
-        var site = new AdminApiTests.Site(extend: builder => builder.ConfigureServices(services =>
+        var site = new AdminApiTests.Site(extend: builder =>
         {
-            services.AddSingleton<IListings>(new FakeListings(Listings));
-            if (capture != null)
-                services.AddSingleton<ILoggerProvider>(new LoggingTests.CaptureProvider(capture));
-        }));
+            if (vectors != null) builder.UseSetting("Recommendations:Engine", "vector");
+            builder.ConfigureServices(services =>
+            {
+                services.AddSingleton<IListings>(new StoredListings(listings ?? Listings));
+                if (capture != null)
+                    services.AddSingleton<ILoggerProvider>(new LoggingTests.CaptureProvider(capture));
+                if (vectors == null) return;
+                services.AddSingleton<IEmbeddings>(vectors);
+                services.AddScoped<EventEmbedder>();
+            });
+        });
         site.Clock.Set(Now);
         return site;
     }
@@ -209,6 +218,28 @@ public class PersonalCarouselTests
         Assert.Empty(await Rows(other));
         Assert.Equal(HttpStatusCode.NotFound,
             (await other.GetAsync(Family + "/" + row.GetProperty("slug").GetString())).StatusCode);
+    }
+
+    // L2-244 criterion 3: the recommendation engine decides what is alike, not a shared interest tag.
+    [Fact]
+    public async Task TheVectorEngineFindsEventsLikeASaveWithoutASharedTag()
+    {
+        var pool = Event("Pool games", 3.5, 0);
+        Listing[] listings = [.. Listings, pool];
+        await using var site = Site(listings: listings, vectors: new());
+        using var browser = site.Browser();
+        await site.SignIn(browser, "owner@example.org");
+        using var home = await Household(site, "family");
+        await Publish(browser, "somethingYouSaved", "Because you saved {saved}", "");
+        await using (var scope = site.Services.CreateAsyncScope())
+            await scope.ServiceProvider.GetRequiredService<EventEmbedder>().Run(default);
+
+        await Read(home.PostAsJsonAsync("/api/household/records", new { listingId = TodayPlan.EventIdOf(Listings.Single(e => e.Title == "Swim 7")) }));
+        var row = Assert.Single(await Rows(home));
+        Assert.Equal("Because you saved Swim 7", row.GetProperty("title").GetString());
+        Assert.Contains("Pool games", Titles(row));
+        Assert.DoesNotContain("Plain walk", Titles(row));
+        Assert.DoesNotContain("Swim 7", Titles(row));
     }
 
     [Theory]
