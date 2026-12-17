@@ -15,7 +15,7 @@ skinparam package {
   FontColor #101828
   BackgroundColor #F9FAFB
 }
-actor "Calendar maintainer" as n0
+actor "Source maintainer" as n0
 box "Backend — Oggio.Discovery" #D1FADF
   participant "Program" as njob
   participant "Registry" as nreg

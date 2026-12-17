@@ -4,7 +4,7 @@ Use this [journey](../journeys.md) to check that a family can distinguish one ve
 
 ## Set up
 
-Use the [local prerequisites](../../README.md#local-use). From `frontend`, run `npm ci`, `npx playwright install chromium` and `npm run build`. Leave port 4782 free. Use Playwright Inspector to step through the production app with the [Today fixtures](../../frontend/e2e/fixtures/today.ts). These intercept network requests, so no family account, live calendar or local database is needed.
+Use the [local prerequisites](../../README.md#local-use). From `frontend`, run `npm ci`, `npx playwright install chromium` and `npm run build`. Leave port 4782 free. Use Playwright Inspector to step through the production app with the [Today fixtures](../../frontend/e2e/fixtures/today.ts). These intercept network requests, so no family account, live source or local database is needed.
 
 From `frontend`, run `npm run e2e -- picks-replay --debug`. In Playwright Inspector, step over each `openToday` call, then inspect the page before moving to the next state. The [walkthrough](../../frontend/e2e/specs/picks-replay.spec.ts) runs once on a 360 × 780 light phone and once on a 1280 × 900 dark desktop. Count each layout as one pass. To inspect just one, append `-g phone` or `-g desktop`.
 

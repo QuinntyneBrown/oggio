@@ -2,7 +2,7 @@
 !include <C4/C4_Container>
 LAYOUT_WITH_LEGEND()
 title Container — Validate and consolidate listings
-Person(person, "Calendar maintainer")
+Person(person, "Source maintainer")
 System_Boundary(og, "Oggio") {
   Container(cJ, "Discovery job", ".NET worker", "IEventAdapter, Facts")
   Container(cA, "Oggio API", "ASP.NET Core", "FeedStore, Verification")

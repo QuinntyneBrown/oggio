@@ -80,9 +80,9 @@ function outing(label, event, profile, row, check, actual = event) {
   const at = value => day(value, tz) === day(event.start, tz) ? time(value, tz) : day(value, tz) + ' at ' + time(value, tz);
   const sourceLinks = element('div', 'links',
     link(event.url, event.source || event.provider || 'Event page'),
-    actual.url !== event.url && link(actual.url, 'Calendar listing'),
+    actual.url !== event.url && link(actual.url, 'Matched listing'),
     actual.organizer !== event.url && actual.organizer !== actual.url && link(actual.organizer, 'Organizer'),
-    actual.venueCalendar !== event.url && actual.venueCalendar !== actual.url && link(actual.venueCalendar, 'Venue calendar'),
+    actual.venueCalendar !== event.url && actual.venueCalendar !== actual.url && link(actual.venueCalendar, 'Venue events'),
     actual.secondSource !== event.url && actual.secondSource !== actual.organizer && link(actual.secondSource, 'Second source'),
     actual.earlier && link(actual.earlier.url, 'Earlier session'),
     actual.conflict && link(actual.conflict.page, 'Check start time'),
@@ -113,7 +113,7 @@ function outing(label, event, profile, row, check, actual = event) {
   if (evidence && (evidence.status !== 'NoneListed' && evidence.status !== 'Unknown'))
     warnings.push(evidence.status === 'ClosureReported' ? 'The facility reported a closure. Check with the operator before leaving.' :
       'Check the facility notice for affected dates and activities.');
-  if (check?.originalRank) warnings.push('The calendar displays the venue as ' + actual.venue + '.');
+  if (check?.originalRank) warnings.push('The listing names the venue as ' + actual.venue + '.');
   if (check?.pendingAudience)
     warnings.push('The organizer published this time without age guidance. Confirm that all the children can attend.');
   if (check?.organizerRank) warnings.push('The organizer link agrees. The returned title is “' + actual.title + '”.');

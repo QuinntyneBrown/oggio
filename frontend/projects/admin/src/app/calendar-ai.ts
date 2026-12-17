@@ -98,7 +98,7 @@ export async function suggest(
   progress: (text: string) => void,
 ) {
   const prompt =
-    'Return only a JSON object for calendar mapping. Keep the detected format. Parsed timestamps are normalized. Without an explicit publisher zone use unknown and flag zone. Use venueIndex -1 if unknown. Example {"format":"ical","zone":"unknown","venueIndex":-1,"confidence":"low","missing":["zone","coordinates"]}. Facts ' +
+    'Return only a JSON object for source mapping. Keep the detected format. Parsed timestamps are normalized. Without an explicit publisher zone use unknown and flag zone. Use venueIndex -1 if unknown. Example {"format":"ical","zone":"unknown","venueIndex":-1,"confidence":"low","missing":["zone","coordinates"]}. Facts ' +
     evidence(preview);
   let raw: string;
   if (provider === 'Gemma') {

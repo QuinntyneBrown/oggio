@@ -9,7 +9,7 @@ skinparam class {
   FontColor #101828
   BackgroundColor #F9FAFB
 }
-title Class structure — Fetch public calendars politely
+title Class structure — Fetch sources politely
 class "RefreshHandler" as nrh {
   +Handle(request: Refresh, token: CancellationToken): Task<string>
 }

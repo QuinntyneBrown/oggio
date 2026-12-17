@@ -174,7 +174,7 @@ function reviewed(choice, evidence, arrival) {
   const e = event(choice);
   const links = evidence.get(choice?.ref);
   if (e && links) e.reading = links;
-  // The reviewed trip can exist without a matching calendar listing.
+  // The reviewed trip can exist without a matching listing.
   // Use its own times and never infer a finish from programme hours.
   if (e && arrival != null && e.minutes != null) {
     if (!Number.isSafeInteger(e.minutes) || e.minutes < 1 || e.minutes > 240)

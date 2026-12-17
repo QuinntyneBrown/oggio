@@ -16,4 +16,4 @@ labels: enhancement
 
 ## Alternatives and trade-offs
 
-<!-- Optional. Mention workarounds or effects on privacy, accessibility or calendar sources. -->
+<!-- Optional. Mention workarounds or effects on privacy, accessibility or event sources. -->

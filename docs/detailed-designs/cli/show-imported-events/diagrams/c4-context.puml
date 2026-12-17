@@ -3,10 +3,10 @@
 LAYOUT_WITH_LEGEND()
 title System context — Show imported events in the catalogue
 
-Person(op, "Operator", "Imports accepted calendar facts")
+Person(op, "Operator", "Imports accepted event facts")
 Person(family, "Family", "Looks for an outing")
 System(og, "Oggio", "Checks eligibility and freshness")
-System_Ext(pub, "Calendar publisher", "Publishes authoritative listings")
+System_Ext(pub, "Event publisher", "Publishes authoritative listings")
 Rel(op, og, "Transfers event facts")
 Rel(family, og, "Reads outings")
 Rel(og, pub, "Checks scheduled sources only", "HTTPS")

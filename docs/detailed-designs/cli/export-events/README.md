@@ -2,7 +2,7 @@
 
 ## Overview
 
-An operator exports calendar events from one Oggio database to a local JSON file. A feed groups listings from one calendar URL. A listing describes one occurrence at a venue and time. The file preserves evidence from separate feeds even when families see a single event.
+An operator exports events from one Oggio database to a local JSON file. A feed groups listings from one source address. A listing describes one occurrence at a venue and time. The file preserves evidence from separate feeds even when families see a single event.
 
 ## Description
 
@@ -15,14 +15,14 @@ og events export --production --output production.json --json
 
 **Read boundary.** `TransferReader` opens one read transaction on the existing database. SQLite uses a deferred read transaction. Azure SQL uses snapshot isolation, enabled at deployment. Failure to obtain a consistent view stops export. The transaction covers source metadata and the entire scan in `Feeds.Id` order.
 
-[FeedStore.ReadInventory](../../../../backend/src/Oggio.Infrastructure/Discovery/FeedStore.cs) filters calendars and merges listings for families. Export reads stored rows directly, including stale, unverified, disabled and unknown sources. `TransferReader` shares the snapshot checks extracted from `FeedStore.Decode`. A first failed fetch leaves the literal JSON `null` with no check time in [CalendarMonitor](../../../../backend/src/Oggio.Infrastructure/Discovery/CalendarMonitor.cs). That marker contributes no discovered listings. An unreadable nonempty snapshot aborts export and identifies the row by a safe identifier.
+[FeedStore.ReadInventory](../../../../backend/src/Oggio.Infrastructure/Discovery/FeedStore.cs) filters sources and merges listings for families. Export reads stored rows directly, including stale, unverified, disabled and unknown sources. `TransferReader` shares the snapshot checks extracted from `FeedStore.Decode`. A first failed fetch leaves the literal JSON `null` with no check time in [CalendarMonitor](../../../../backend/src/Oggio.Infrastructure/Discovery/CalendarMonitor.cs). That marker contributes no discovered listings. An unreadable nonempty snapshot aborts export and identifies the row by a safe identifier.
 
 **Projection.** The proposed `EffectiveFeed` combines the publisher snapshot and [imported facts](../show-imported-events/README.md#description) for each source. A superseded publisher copy remains available to the refresh job. Export emits the effective occurrence once within that source. The projection runs before any expiry, registration, audience or cross-source filtering.
 
 | Stored value | File treatment |
 |---|---|
 | `FeedRow.Id` | Storage key only. The full `Source` URL survives even when the key is a digest. |
-| Registry or managed calendar format | `Format` from the source directory, or `null` when unknown. |
+| Registry or managed source format | `Format` from the source directory, or `null` when unknown. |
 | `CheckedAt` and `GeneratedAt` | One feed block for each distinct source and timestamp pair. Repeated source URLs preserve mixed ages. |
 | `Listing` facts | [Version 1 fields](../validate-event-files/README.md#description), including verification and time offsets. |
 | Health, fetch validators, mapping, raw responses, private data and scores | Excluded by a field allowlist. The transfer role has no household access. |

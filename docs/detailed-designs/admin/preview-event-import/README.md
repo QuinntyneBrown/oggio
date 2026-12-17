@@ -2,7 +2,7 @@
 
 ## Overview
 
-An editor or owner reviews an [accepted event file](../upload-event-file/README.md) before changing Oggio’s catalogue. A **row** is one array entry with its original one-based position. A **plan** records what would happen to each row in the selected calendar source. Every row creates an event or updates one. No row is rejected.
+An editor or owner reviews an [accepted event file](../upload-event-file/README.md) before changing Oggio’s catalogue. A **row** is one array entry with its original one-based position. A **plan** records what would happen to each row in the selected source. Every row creates an event or updates one. No row is rejected.
 
 The Brighton example contains 12 rows. One updates an event, one may be a duplicate and two carry notes. All 12 stay eligible when the reviewer looks only at notes.
 

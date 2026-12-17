@@ -85,12 +85,12 @@ function occurrence(item) {
   return { ...session(item), branch, url: item.url };
 }
 
-// An optional inventory comes from the same merged calendar, before the
+// An optional inventory comes from the same merged events, before the
 // household filters. It never gives a family credit for an ineligible option.
 function calendarIndex(search) {
   if (search.inventory == null) return null;
   if (!Array.isArray(search.inventory) || search.inventory.length !== search.listings)
-    throw Error('Incomplete calendar inventory');
+    throw Error('Incomplete event inventory');
   const titles = new Map();
   for (const item of search.inventory) {
     const data = occurrence(item);
@@ -100,7 +100,7 @@ function calendarIndex(search) {
   return titles;
 }
 
-// These are not calendar entries. Count a held schedule only when all
+// These are not stored events. Count a held schedule only when all
 // four facts agree, including the published finish, with no venue aliases.
 function pendingIndex(search) {
   if (search.pendingAudience == null) return null;
@@ -149,7 +149,7 @@ export function compare(search, references) {
       if (inventory && !inventory.get(facts.title)?.some(o => o.venue === facts.venue &&
           o.start === facts.start && o.end === facts.end && o.branch === facts.branch &&
           (o.branch == null || o.url === facts.url)))
-        throw Error('Calendar inventory differs from family result for ' + id);
+        throw Error('Event inventory differs from family result for ' + id);
       return { ...facts, rank: index + 1, featured: selected.has(index), organizer: candidate.organizerUrl };
     });
     const seen = new Set();

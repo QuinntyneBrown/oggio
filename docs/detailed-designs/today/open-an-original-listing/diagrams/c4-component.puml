@@ -8,7 +8,7 @@ Container_Boundary(cF, "Oggio web app") {
 Container_Boundary(cB, "Browser runtime") {
   Component(nbr, "Document", "Web APIs", "browser document")
 }
-System_Ext(npub, "Calendar publisher")
+System_Ext(npub, "Event publisher")
 Rel(nec, nbr, "Open isolated browsing\ncontext")
 Rel(nbr, npub, "GET validated public URL")
 @enduml

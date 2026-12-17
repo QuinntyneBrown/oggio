@@ -135,6 +135,6 @@ gh variable set OGGIO_ORIGIN --body $result.OGGIO_ORIGIN.value
 # This turns on automatic releases.
 gh variable set AZURE_CLIENT_ID --body $result.GITHUB_CLIENT_ID.value
 
-Write-Host 'Loading public calendars…'
+Write-Host 'Loading events from public sources…'
 Write-Host "Discovery: $(Start-Job-AndWait "discover-$suffix" 10)"
 Write-Host "Ready: $($result.OGGIO_ORIGIN.value)"

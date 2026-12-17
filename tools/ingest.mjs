@@ -16,15 +16,15 @@ const usage = `Usage: ./ingest [--list | --health | --estimate [--in-minutes <n>
   --in-minutes <n>  Project --estimate up to 366 days ahead assuming no intervening refresh
   --traffic         Include per-host request counts, body bytes and requested delays on a refresh
   --region <name>   Only use sources in one region, for example Toronto
-  --source <ids>    Select approved calendars by ID, separated by commas
-  --for-families    Skip calendars whose mapped venues are beyond every family's travel limit
+  --source <ids>    Select approved sources by ID, separated by commas
+  --for-families    Skip sources whose mapped venues are beyond every family's travel limit
   --origins         Use local meeting points for matching home areas in either family command
   --walkways        Check walking detours against local Overture transportation segments
   --families <file> Search one local snapshot for every row and write JSON.
                     Defaults to three distinct activities per family over 14 days.
                     --all includes every eligible session. See tools/families/.
   --inventory       With --families and --all, compare coverage before household filtering
-  --recheck-plan    Replay the saved calendars locally to identify sources for a targeted recheck
+  --recheck-plan    Replay the saved events locally to identify sources for a targeted recheck
   --availability    Check local departure and return times with the family search
   --backup <n>      Find another reachable venue with n minutes to change plans at home
   --school-release  Get school holidays once and write optional availability JSON
@@ -54,7 +54,7 @@ if (inventory !== -1 && (args[0] !== '--families' || !args.includes('--all') ||
 const reach = args.indexOf('--for-families');
 if (reach !== -1 && (lineup || args.lastIndexOf('--for-families') !== reach ||
     !args[reach + 1]?.trim() || args[reach + 1].startsWith('--'))) {
-  console.error('Use --for-families once with the TSV path on a calendar command.');
+  console.error('Use --for-families once with the TSV path on a command that reads sources.');
   process.exit(2);
 }
 const origins = args.indexOf('--origins');
@@ -92,7 +92,7 @@ for (let i = 0; !lineup && i < args.length; i++) {
   else if (args[i] === '--source') {
     const ids = (args[i + 1] ?? '').toLowerCase().split(',');
     if (ids.some(id => !/^[a-f0-9]{10}$/u.test(id)) || new Set(ids).size !== ids.length || args.indexOf('--source') !== i) {
-      console.error('Use --source once with distinct comma-separated calendar IDs.');
+      console.error('Use --source once with distinct comma-separated source IDs.');
       process.exit(2);
     }
     i++;

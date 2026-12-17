@@ -55,11 +55,11 @@ Each parser implements the same adapter interface and delegates fact checks to a
 
 ![Class structure — Extract activity facts](diagrams/class-structure.png)
 
-### Behaviour — Parse a calendar
+### Behaviour — Parse a feed
 
 Only usable event occurrences reach the shared fact builder.
 
-![Behaviour — Parse a calendar — Extract activity facts](diagrams/sequence-parse-a-calendar.png)
+![Behaviour — Parse a feed — Extract activity facts](diagrams/sequence-parse-a-feed.png)
 
 ### Behaviour — Reject a partial Toronto feed
 

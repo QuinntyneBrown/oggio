@@ -2,7 +2,7 @@
 
 ## Overview
 
-Several calendars can publish the same event. Oggio keeps a single occurrence and counts independent publishers that agree on the finish.
+Several sources can publish the same event. Oggio keeps a single occurrence and counts independent publishers that agree on the finish.
 
 ## Description
 

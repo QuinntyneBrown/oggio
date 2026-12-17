@@ -1,8 +1,8 @@
-# Register calendar sources
+# Register sources
 
 ## Overview
 
-A source is a public calendar with an approved format, a region, a time zone and recorded terms. The registry defines the job’s entire input set.
+A source is a public place to read events, with an approved format, a region, a time zone and recorded terms. The registry defines the job’s entire input set.
 
 ## Description
 
@@ -32,36 +32,36 @@ The list command prints region, format and host before any database work. During
 
 ### System context
 
-A calendar maintainer reviews which feeds the worker can access.
+A source maintainer reviews which feeds the worker can access.
 
-![System context — Register calendar sources](diagrams/c4-context.png)
+![System context — Register sources](diagrams/c4-context.png)
 
 ### Containers
 
 The Discovery job boundary contains `Program`, `Registry` and `RefreshHandler`.
 
-![Containers — Register calendar sources](diagrams/c4-container.png)
+![Containers — Register sources](diagrams/c4-container.png)
 
 ### Components
 
 `Registry` validates all entries before the host dispatches the first refresh.
 
-![Components — Register calendar sources](diagrams/c4-component.png)
+![Components — Register sources](diagrams/c4-component.png)
 
 ### Class structure
 
 A validated source carries its format, approval state and venue map.
 
-![Class structure — Register calendar sources](diagrams/class-structure.png)
+![Class structure — Register sources](diagrams/class-structure.png)
 
 ### Behaviour — Validate the registry
 
 One invalid entry prevents partial startup.
 
-![Behaviour — Validate the registry — Register calendar sources](diagrams/sequence-validate-the-registry.png)
+![Behaviour — Validate the registry — Register sources](diagrams/sequence-validate-the-registry.png)
 
 ### Behaviour — Inspect or refresh
 
 List mode and unapproved entries avoid network access.
 
-![Behaviour — Inspect or refresh — Register calendar sources](diagrams/sequence-inspect-or-refresh.png)
+![Behaviour — Inspect or refresh — Register sources](diagrams/sequence-inspect-or-refresh.png)

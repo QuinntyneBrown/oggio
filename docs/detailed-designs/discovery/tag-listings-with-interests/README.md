@@ -31,7 +31,7 @@ The target catalog covers all 16 choices. Books includes both spellings of story
 
 ### System context
 
-Calendar titles acquire the same interest labels families choose during setup.
+Event titles acquire the same interest labels families choose during setup.
 
 ![System context — Tag listings with interests](diagrams/c4-context.png)
 

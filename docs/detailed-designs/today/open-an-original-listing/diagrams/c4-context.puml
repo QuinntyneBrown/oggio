@@ -5,6 +5,6 @@ title Context — Open an original listing
 Person(person, "Household member")
 System(og, "Oggio", "A listing is the publisher’s page for an\nactivity.")
 Rel(person, og, "Follow the listing link")
-System_Ext(extX, "Calendar publisher")
+System_Ext(extX, "Event publisher")
 Rel(og, extX, "GET validated public URL")
 @enduml

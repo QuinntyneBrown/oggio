@@ -1,4 +1,4 @@
-// Unit Test: the families harness is developer tooling for scoring calendar coverage.
+// Unit Test: the families harness is developer tooling for scoring source coverage.
 import test from 'node:test';
 import { strict as assert } from 'node:assert';
 import { compare, shortlistIndices } from './compare.mjs';
@@ -9,8 +9,8 @@ const later = { ...slot, start: '2031-11-02T01:30:00-05:00' };
 const reference = (id, ...reference) => ({ families: [{ id, reference }] });
 const observed = (id, ...options) => ({ id, options, eligible: options.length });
 
-test('separates calendar coverage from eligibility without changing strict scores', () => {
-  const url = 'https://library.example/calendar/204';
+test('separates source coverage from eligibility without changing strict scores', () => {
+  const url = 'https://library.example/events/204';
   const other = { ...later, publisherVenue: 'Central Hall', url };
   const inventory = [same, other, { ...same, title: 'After lunch', end: null }];
   const input = { all: true, families: [observed('out'), observed('in', same, other)], listings: inventory.length };
@@ -33,8 +33,8 @@ test('separates calendar coverage from eligibility without changing strict score
   assert.equal(change('venue', 'Commons').calendar.exact, 1);
 });
 
-test('a held time can explain an absence but earns no calendar or family credit', () => {
-  const held = { ...same, url: 'https://calendar.example/events/465' };
+test('a held time can explain an absence but earns no source or family credit', () => {
+  const held = { ...same, url: 'https://library.example/events/465' };
   const input = { all: true, families: [observed('one')], listings: 0, inventory: [], pendingAudience: [held, held] };
   const review = (change, expected = slot) => compare({ ...input, ...change }, [reference('one', expected)]);
   const result = review({});

@@ -1,7 +1,7 @@
 @startuml
 !include <C4/C4_Component>
 LAYOUT_WITH_LEGEND()
-title Component — Register calendar sources
+title Component — Register sources
 Container_Boundary(cJ, "Discovery job") {
   Component(njob, "Program", ".NET worker", "scheduled entry point")
   Component(nreg, "Registry", ".NET worker", "source configuration")

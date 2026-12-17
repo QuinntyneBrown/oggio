@@ -24,7 +24,7 @@ An ineligible event is disabled in the list and states its reason:
 
 `Publish` (`publish.ts`) is the one confirmation for both entry points: "Put it live" on Home page and "Put on the home page" in the Events menu. It shows the new photo, names the new event and names the event it replaces. Cancel, Close and Escape change nothing. A failure keeps the dialog open with the reason and the previous pick stays on Welcome.
 
-`AdminCatalogue.Publish` checks eligibility again and stores the event identifier with a saved copy of its details. Calendar refreshes, the event's end, sign-out and restarts leave the selection in place. A save that conflicts with another editor's change returns 409.
+`AdminCatalogue.Publish` checks eligibility again and stores the event identifier with a saved copy of its details. Source refreshes, the event's end, sign-out and restarts leave the selection in place. A save that conflicts with another editor's change returns 409.
 
 `HomePickController` serves visitors without a session:
 
@@ -55,7 +55,7 @@ The response carries no uploader, admin account, image identifier list or event 
 1. `/home-page` shows the live event, Choose event (L2-248) and ready count. Preview desktop and phone crops with the same date, time, location and price as Welcome. "Open oggio.ca" opens the family site.
 2. Only published events with a described cover may be chosen. Explain ineligibility and link to the event. Changing the preview does not publish it. Discard restores the live pick.
 3. Both Events and Home page confirm the replacement photo, title and displaced event before "Put it live". Cancelling changes nothing. Failure offers retry and keeps the previous pick on Welcome. Success identifies the live pick.
-4. Persist one selection independent of calendar refresh, event expiry, sign-out and restart. Public reads expose only the selected listing and cover. Private images, Google identities and editorial metadata remain restricted. Without a selection, retain the original concert (L2-001).
+4. Persist one selection independent of source refreshes, event expiry, sign-out and restart. Public reads expose only the selected listing and cover. Private images, Google identities and editorial metadata remain restricted. Without a selection, retain the original concert (L2-001).
 
 ## Diagrams
 

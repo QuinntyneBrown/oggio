@@ -1,8 +1,8 @@
-# Fetch public calendars politely
+# Fetch sources politely
 
 ## Overview
 
-A conditional fetch lets a publisher confirm a previous calendar without sending the full body. Publisher restrictions govern every request.
+A conditional fetch lets a publisher confirm a previous response without sending the full body. Publisher restrictions govern every request.
 
 ## Description
 
@@ -37,28 +37,28 @@ A conditional fetch lets a publisher confirm a previous calendar without sending
 
 The publisher sets access rules that constrain Oggio’s background requests.
 
-![System context — Fetch public calendars politely](diagrams/c4-context.png)
+![System context — Fetch sources politely](diagrams/c4-context.png)
 
 ### Containers
 
 The Discovery job boundary contains `RefreshHandler` and `PoliteFetcher`.
 
-![Containers — Fetch public calendars politely](diagrams/c4-container.png)
+![Containers — Fetch sources politely](diagrams/c4-container.png)
 
 ### Components
 
 `PoliteFetcher` evaluates publisher policy and waits before sending validators.
 
-![Components — Fetch public calendars politely](diagrams/c4-component.png)
+![Components — Fetch sources politely](diagrams/c4-component.png)
 
 ### Class structure
 
 The fetcher keeps host delays across calls while each snapshot supplies its own HTTP validators.
 
-![Class structure — Fetch public calendars politely](diagrams/class-structure.png)
+![Class structure — Fetch sources politely](diagrams/class-structure.png)
 
 ### Behaviour — Respect publisher policy
 
-The job checks access before requesting any calendar data.
+The job checks access before requesting any event data.
 
-![Behaviour — Respect publisher policy — Fetch public calendars politely](diagrams/sequence-respect-publisher-policy.png)
+![Behaviour — Respect publisher policy — Fetch sources politely](diagrams/sequence-respect-publisher-policy.png)

@@ -54,7 +54,7 @@ public sealed record SampleCheck(int Count, int Total, string CheckedAt, bool Ou
             string? Reason()
             {
                 if (start.Date != local.Date) return "Different day. Choose an event today.";
-                if (item == null) return "No verified calendar listing for Today.";
+                if (item == null) return "No verified listing for Today.";
                 if (picks.Contains(e.Card.Id)) return "Already featured as a Today pick.";
                 if (eligible.Contains(e.Card.Id)) return picks.Count > 0 ? null : "No Today picks for this household yet.";
                 if (minutes > family.TravelLimit()) return "Beyond the 30-minute drive limit.";
