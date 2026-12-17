@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -9,28 +10,56 @@ namespace Oggio.Application.Recommendations;
 /// <summary>The scoped services one answer is built from.</summary>
 public sealed record SimilarEventSources(IListings Listings, IEventDetailStore Details, IScores Scores);
 
+/// <summary>One answer, ready to send. Its tag changes when the answer does.</summary>
+public sealed record SimilarEventsFile(byte[] Bytes, string Tag);
+
 /// <summary>
-/// Upcoming events like one event, by its short ID (L2-318, L2-344). It decides which stored events may be
-/// suggested, and the engine chooses among them. Do not retain the scoped services.
+/// Upcoming events like one event, by its short ID (L2-318, L2-322, L2-344). It decides which stored events may be
+/// suggested, and the engine chooses among them. Visitors share each answer. A household's is built for it and
+/// dropped (L2-323). Do not retain the scoped services.
 /// </summary>
 public sealed class SimilarEvents(EventPages pages, EventDetailsCache detailsCache, IRecommendationEngine engine, TimeProvider clock) : IDisposable
 {
     public const int Fewest = 10, Most = 15;
+    /// <summary>A visitor's answer is reused for this long. Its cache header promises the same.</summary>
+    public static readonly TimeSpan AnswerFor = TimeSpan.FromSeconds(60);
     /// <summary>Scores change without a new set of events, so they are read again after this long.</summary>
     public static readonly TimeSpan ScoresFor = TimeSpan.FromMinutes(5);
     /// <summary>Under this, an event is left out of suggestions (L2-127).</summary>
-    private const int WorthTheTrip = 60;
+    public const int WorthTheTrip = 60;
+    private const int MostAnswers = 5000;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
 
     private sealed record Pool(KnownEvent[] From, SimilarEvent[] Events, DateTimeOffset ScoredAt);
+    private sealed record Answer(SimilarEventsFile? File, DateTimeOffset BuiltAt, KnownEvent[] From);
     private readonly SemaphoreSlim gate = new(1);
+    private readonly ConcurrentDictionary<(string, int), Answer> answers = new();
     private volatile Pool? current;
 
     /// <summary>Null when no event has this ID, or its page has expired.</summary>
-    public async Task<byte[]?> Find(string shortId, int limit, SimilarEventSources sources, CancellationToken token)
+    public async Task<SimilarEventsFile?> ForVisitor(string shortId, int limit, SimilarEventSources sources, CancellationToken token)
+    {
+        var key = (shortId, limit = Math.Clamp(limit, Fewest, Most));
+        var stored = await pages.Stored(sources.Listings, token);
+        var now = clock.GetUtcNow();
+        if (answers.TryGetValue(key, out var answer) && ReferenceEquals(answer.From, stored) && now - answer.BuiltAt < AnswerFor)
+            return answer.File;
+        var file = await Build(shortId, limit, sources, events => events.Where(one => one.Score is not < WorthTheTrip), token);
+        if (answers.Count >= MostAnswers) answers.Clear();
+        answers[key] = new(file, now, stored);
+        return file;
+    }
+
+    /// <param name="fits">The household's own rules, over every event that could be suggested.</param>
+    public Task<SimilarEventsFile?> ForHousehold(string shortId, int limit, SimilarEventSources sources,
+        Func<IEnumerable<SimilarEvent>, IEnumerable<SimilarEvent>> fits, CancellationToken token) =>
+        Build(shortId, Math.Clamp(limit, Fewest, Most), sources, fits, token);
+
+    private async Task<SimilarEventsFile?> Build(string shortId, int limit, SimilarEventSources sources,
+        Func<IEnumerable<SimilarEvent>, IEnumerable<SimilarEvent>> fits, CancellationToken token)
     {
         var now = clock.GetUtcNow();
         if (await pages.Event(shortId, sources.Listings, token) is not { } found) return null;
@@ -43,10 +72,10 @@ public sealed class SimilarEvents(EventPages pages, EventDetailsCache detailsCac
         var seed = SimilarEvent.From(item, near.Place, near.Day(found.EndedAt == null ? item.Start : now));
         var here = new Place(item.Latitude, item.Longitude, near.Zone.Id);
         var events = pool.Events.Where(other => other.Item.Start > now && !other.Item.HoursUncertain && !other.Item.RegistrationClosed(now) &&
-            !other.SameEvent(seed) && other.Score is not < WorthTheTrip && details.GetValueOrDefault(other.Id)?.Status == null &&
+            !other.SameEvent(seed) && details.GetValueOrDefault(other.Id)?.Status == null &&
             here.KilometresTo(other.Item.Latitude, other.Item.Longitude) <= Area.Kilometres);
 
-        var items = engine.Recommend(seed, events, Math.Clamp(limit, Fewest, Most)).Select(match =>
+        var items = engine.Recommend(seed, fits(events), limit).Select(match =>
         {
             var other = match.Event.Item;
             return new
@@ -70,7 +99,7 @@ public sealed class SimilarEvents(EventPages pages, EventDetailsCache detailsCac
         }).ToArray();
         // The same items give the same ID, so an unchanged answer is recognised as one (L2-344 criterion 3).
         var hash = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { shortId, engine.Model, items }, Json)));
-        return JsonSerializer.SerializeToUtf8Bytes(new { EventId = shortId, engine.Model, RequestId = hash[..16], Items = items }, Json);
+        return new(JsonSerializer.SerializeToUtf8Bytes(new { EventId = shortId, engine.Model, RequestId = hash[..16], Items = items }, Json), hash);
     }
 
     // Every upcoming event, ready to compare. It is worked out again when the events change or the scores are old.
