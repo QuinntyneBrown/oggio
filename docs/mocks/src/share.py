@@ -2,8 +2,10 @@
 
 The Share screen and the Share Email come from the Magic Patterns project "Oggio". The Canadian cast and events replace the
 design's UK examples. Derived here: the loading, empty, invalid, failed and ended states, the page that stops the emails, and the
-Share button on carousels, Ahead and Explore. The email without a listing follows the owner's decision recorded in L2.
+Share button on carousels, Ahead and Explore. A film has no page of its own, so its email has no button (L2-289).
 """
+from events import ADDRESS
+
 PEOPLE = [("luca", "Luca", "Partner", "luca@example.com"), ("leo", "Leo", "8", ""), ("ada", "Ada", "5", "")]
 OTHERS = [("rosa", "Nonna Rosa", "", "rosa@example.com"), ("priya", "Priya", "", "priya@example.com")]
 LONG_PEOPLE = [("luca", "Bartholomew-Alexandre", "Partner", "bartholomew.alexandre.vanderberg-desrosiers@correspondence.example.com")]
@@ -14,7 +16,7 @@ LONG = {"title": "Saturday drop-in: build, paint and tell stories with the Ottaw
         "when": "Wed 30 September · 10:30 AM · end unlisted", "where": "St-Laurent branch, Ottawa Public Library, in the community room beside the arena", "price": "Check price"}
 FILM = {"title": "The Lighthouse Fox", "when": "In theatres from Sat 13 June", "where": "Theatres near you", "price": "PG · 1h 34m", "fact": "Film"}
 NOTE = "Ada would love this. Want to meet us there?"
-IMAGE = "../../assets/carousels/toddler.jpg"
+IMAGE = "../../assets/carousels/crafts.jpg"  # the first photo of the event's own page
 
 
 def button(g, title, *, small=False, film=False):
@@ -30,7 +32,7 @@ def names(people):
 
 def register(g):
     screen, add, icon, note, esc = g["screen"], g["add"], g["icon"], g["note"], g["esc"]
-    P, N, app, field, wordmark = g["P"], g["N"], g["app"], g["field"], g["wordmark"]
+    P, N, app, field, wordmark, frame = g["P"], g["N"], g["app"], g["field"], g["wordmark"], g["email"]
     welcome, page_error, status = g["welcome"], g["page_error"], g["status"]
 
     def row(person, chosen, *, editing="", stopped=False, once=False, family=False):
@@ -81,31 +83,19 @@ def register(g):
         return f'''<div class="share-event">{art}<div><p class="share-event__title">{esc(event["title"])}</p>
               <p class="share-event__facts">{event["when"]} · {event["where"]}</p></div></div>'''
 
-    def message(event, *, text=NOTE, image=True, listing=True, to="Rosa", preview=False):
-        """The email itself. The preview beside the form is the same message without its closing lines."""
-        heading = "p" if preview else "h2"
-        said = f'<blockquote class="share-mail__note">“{esc(text)}”{"" if preview else "<span>— Maya</span>"}</blockquote>' if text else ""
+    def message(event, *, text=NOTE, image=True, listing=True):
+        """The small copy of the email beside the form."""
+        said = f'<blockquote class="share-mail__note">“{esc(text)}”</blockquote>' if text else ""
         picture = f'<img class="share-mail__photo" src="{IMAGE}" alt="">' if image else ""
-        link = "https://www.biblioottawalibrary.ca/"
-        go = ""
-        if listing:
-            go = (f'<span class="btn btn--accent btn--sm">See the event{icon("arrow-up-right")}</span>' if preview else
-                  f'<a class="btn btn--accent btn--lg btn--block" href="{link}">See the event</a><p class="share-mail__address">{link}</p>')
-        facts = (f'<p class="text-caption">{event["when"]} · {event["where"]}</p>' if preview else
-                 "".join(["<dl class=\"share-mail__facts\">", *(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in
-                          (("When", event["when"]), ("Where", event["where"]), (event.get("fact", "Cost"), event["price"]))), "</dl>"]))
-        close = ('<p class="share-mail__close">Find your own good things at <strong>oggio.ca</strong></p>' if preview else
-                 '<div class="share-mail__close"><p>Oggio picks one good thing to do each day, chosen for your family and your plans.</p>'
-                 '<p><a href="https://oggio.ca">Find yours at oggio.ca</a></p></div>')
-        hello = "" if preview else f"<p>Hi {to},</p>"
-        return f'''<div class="share-mail">{wordmark()}{hello}<{heading} class="share-mail__title">Maya thought you’d like this</{heading}>{said}{picture}
-          <{"p" if preview else "h3"} class="share-mail__event">{esc(event["title"])}</{"p" if preview else "h3"}>{facts}{go}{close}</div>'''
+        go = f'<span class="btn btn--accent btn--sm">See the event{icon("arrow-up-right")}</span>' if listing else ""
+        return f'''<div class="share-mail">{wordmark()}<p class="share-mail__title">Maya thought you’d like this</p>{said}{picture}
+          <p class="share-mail__event">{esc(event["title"])}</p><p class="text-caption">{event["when"]} · {event["where"]}</p>{go}<p class="share-mail__close">Find your own good things at <strong>oggio.ca</strong></p></div>'''
 
     def preview(event, text, listing=True):
         return f'''<aside class="share-side" aria-labelledby="share-preview">
             <h2 class="share-side__title" id="share-preview">What they’ll get</h2>
             <div class="share-preview"><p class="share-preview__from"><strong>Maya via Oggio</strong> · hello@oggio.ca<br>Maya shared: {esc(event["title"])}</p>
-              {message(event, text=text, listing=listing, image=event is not FILM, preview=True)}</div>
+              {message(event, text=text, listing=listing, image=event is not FILM)}</div>
           </aside>'''
 
     def page(*, event=STORY, chosen=("luca", "rosa"), people=PEOPLE, others=OTHERS, family_edit="", other_edit="", add_form="",
@@ -157,7 +147,7 @@ def register(g):
            reqs="L2-285 L2-286 L2-287 L2-288 L2-290 L2-291 L2-292 L2-078 L2-080 L2-085 L2-086 L2-087 L2-088 L2-089")
     add("share", "default", "Luca and Nonna Rosa are chosen, with a note. The preview beside the form shows the email.", page(),
         note("Nobody is chosen when the page opens (L2-286). This shows it after two people were ticked.", "bottom: 6rem; right: 1rem;"))
-    add("share", "film", "A film has no listing, so the email carries only the oggio.ca link.", page(event=FILM, listing=False))
+    add("share", "film", "A film has no page of its own, so the email carries only the oggio.ca link.", page(event=FILM, listing=False))
     add("share", "loading", "The event and the people are on their way.", app("today", f'''      <div class="page page--wide">
         <a class="back-link" href="{P("today")}">{icon("arrow-left")}Back</a>
         <h1 class="page-title" tabindex="-1">Share this</h1>
@@ -181,7 +171,7 @@ def register(g):
     LINE = "They’ll get an email about {} in the next minute, with a link to {}oggio.ca."
     add("share", "sent", "Done: who it went to and what they will get.",
         outcome("Shared with Luca and Nonna Rosa", LINE.format(STORY["title"], "the event and to "), BACK + MORE))
-    add("share", "sent-film", "Done for a film, which has no listing to link to.",
+    add("share", "sent-film", "Done for a film, which has no page of its own to link to.",
         outcome("Shared with Luca", LINE.format(FILM["title"], ""), BACK + MORE))
 
     def problem(title, text):
@@ -196,21 +186,27 @@ def register(g):
     na = {k: "A message someone receives. It has no outcome of its own." for k in ("info", "success", "warning", "danger")}
     screen("share-email", "notification", "Share email", ["default", "no-link", "plain"], opens_from="share", reqs="L2-289 L2-290 L2-291", na=na)
 
-    def email(event, **kw):
-        return f'''<main id="main" class="preview-stage" data-theme="light">
-  <h1 class="visually-hidden">Share email</h1>
-  <article class="email" aria-label="Share email">
-    <dl class="email__meta"><div><dt>From</dt><dd>Maya via Oggio &lt;hello@oggio.ca&gt;</dd></div><div><dt>To</dt><dd>rosa@example.com</dd></div>
-      <div><dt>Subject</dt><dd><strong>Maya shared: {esc(event["title"])}</strong></dd></div></dl>
-    <div class="email__body">{message(event, **kw)}</div>
-    <p class="email__foot">You got this because Maya added rosa@example.com to share events with.<br>
-      <a href="{P("unsubscribe", "share")}">Stop emails from Maya</a> · <a href="{P("unsubscribe", "share-all")}">Stop all Oggio emails</a><br>
-      Oggio · Mailing address from the deployment’s settings</p>
-  </article>
-</main>'''
-    add("share-email", "default", "The designed email: the sender, the note, the event and its listing, then oggio.ca.", email(STORY),
+    def email(event, *, text=NOTE, image=True, listing=True):
+        title, link = esc(event["title"]), f"https://{ADDRESS}"
+        said = f'<blockquote class="email__note email__note--quote">“{esc(text)}”<cite>— Maya</cite></blockquote>' if text else ""
+        picture = f'<img class="email__photo" src="{IMAGE}" alt="">' if image else ""
+        facts = "".join(f'<tr><th scope="row">{k}</th><td>{v}</td></tr>' for k, v in
+                        (("When", event["when"]), ("Where", event["where"]), (event.get("fact", "Cost"), event["price"])))
+        go = f'<a class="btn btn--accent btn--block" href="{P("event")}">See the event</a><p class="email__address">{link}</p>' if listing else ""
+        return frame("Share email", f"Maya shared: {title}", f'''<p class="email__hello">Hi Rosa,</p>
+      <h2 class="email__title">Maya thought you’d like this</h2>
+      {said}{picture}
+      <h3 class="email__event">{title}</h3>
+      <table class="email__facts"><tbody>{facts}</tbody></table>
+      {go}
+      <div class="email__about"><p>Oggio picks one good thing to do each day, chosen for your family and your plans.</p><a href="https://oggio.ca">Find yours at oggio.ca</a></div>''',
+                     ("You got this because Maya added rosa@example.com to share events with.",
+                      f'<a href="{P("unsubscribe", "share")}">Stop emails from Maya</a> · <a href="{P("unsubscribe", "share-all")}">Stop all Oggio emails</a>',
+                      "Oggio · Mailing address from the deployment’s settings"),
+                     to="rosa@example.com", sender="Maya via Oggio", address="hello@oggio.ca", light=True)
+    add("share-email", "default", "The designed email: the sender, the note, the event with the way to its page, then oggio.ca.", email(STORY),
         note("Light in both themes, as designed (L2-289).", "top: 1rem; right: 1rem;"))
-    add("share-email", "no-link", "An event without a listing: oggio.ca is the only link to visit.", email(FILM, image=False, listing=False))
+    add("share-email", "no-link", "A film has no page of its own: oggio.ca is the only link to visit.", email(FILM, image=False, listing=False))
     add("share-email", "plain", "No note, and no picture that Oggio hosts.", email(STORY, text="", image=False))
 
     # ---- Stopping the emails -----------------------------------------------------------------------------------------

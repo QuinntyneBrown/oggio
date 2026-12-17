@@ -65,7 +65,7 @@ test.describe('the way in', () => {
     await share.send.click();
     await expect(
       share.text(
-        'They’ll get an email about The Lighthouse Fox in the next minute, with a link to the event and to oggio.ca.',
+        'They’ll get an email about The Lighthouse Fox in the next minute, with a link to oggio.ca.',
       ),
     ).toBeVisible();
     await share.link('Back to the film').click();
@@ -400,7 +400,7 @@ test('the preview follows the note from LG and is left out below it', async ({
   api2.event = film;
   await share.open('film', '24');
   await expect(share.preview).toContainText(film.title);
-  await expect(share.preview).toContainText('See the event');
+  await expect(share.preview).not.toContainText('See the event');
 });
 
 for (const theme of ['light', 'dark'] as const)

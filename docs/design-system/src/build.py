@@ -366,9 +366,11 @@ def write(path: Path, text: str) -> None:
 
 
 def main() -> None:
+    global _counter
     for folder, pages, render in (("components", COMPONENTS, component_page), ("patterns", PATTERNS, pattern_page),
                                   ("foundations", FOUNDATIONS, foundation_page)):
         for p in pages:
+            _counter = 0  # each page numbers its own examples, so a new one changes no other page
             write(ROOT / folder / f'{p["slug"]}.html', render(p))
     write(ROOT / "index.html", index_page())
     write(ROOT / "README.md", readme())

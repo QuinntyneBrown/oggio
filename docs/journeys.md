@@ -87,7 +87,7 @@ The [discovery checks](test-plans/discovery.md) use simulated models. Search qua
 | [Stop the emails](mocks/pages/unsubscribe/share.html) | Stop emails from one family or from everyone on Oggio, without an account. | `L2-290` | 100% |
 | [Trust it with addresses](detailed-designs/share/share-an-event/README.md#stopping) | Contacts stay private to the account, come with **Download my data** and go when the account is deleted. Limits stop floods of email. | `L2-291` | 100% |
 
-Sharing stays hidden until the owner chooses a mail provider and sets Oggio’s mailing address.
+Sharing has been on at oggio.ca since 17 December 2026. It stays hidden on a server without a [mail provider](deployment.md#mail-provider) or a mailing address.
 
 ## Event pages
 

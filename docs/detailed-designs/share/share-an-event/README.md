@@ -4,7 +4,7 @@
 
 ## Overview
 
-A signed-in family can email an event to people in the household and to anyone else it adds. Each person gets a separate email with the event, a link to its listing when it has one, and a link to oggio.ca. This feature covers the Share button, the Share page, saved contacts, the send queue, the email and the links that stop it.
+A signed-in family can email an event to people in the household and to anyone else it adds. Each person gets a separate email with the event, a link to its page on Oggio, and a link to oggio.ca. A film has no page of its own, so its email has only the second link. This feature covers the Share button, the Share page, saved contacts, the send queue, the email and the links that stop it.
 
 **contact** — a person an account has saved an email for, either a household member or someone else
 **member** — the household slot a family contact belongs to: `partner`, or a child's slot
@@ -54,7 +54,9 @@ When a row finishes, the same update clears its name, address and note. The rest
 
 ### The email
 
-`ShareEmail` encodes every value and returns an HTML and a text part. `SmtpMailSender` gains a sender name so that the email reads "{first name} via Oggio". The picture is used only when its address is one of Oggio's own `/images/` files. `See the event` appears only for an `https` listing.
+`ShareEmail` encodes every value and returns an HTML and a text part, drawn on [the card every email shares](../../account/schedule-the-morning-email/README.md#the-card). It keeps the light design in every mail app, because the person reading it may never have seen Oggio. `SmtpMailSender` gains a sender name so that the email reads "{first name} via Oggio". The picture is used only when its address is one of Oggio's own `/images/` files.
+
+**See the event** opens the event's page. Its address ends with `?from=` and a signed first name, so that page can say who sent it. The address written under the button leaves that part out, because it is there to be read. A film has no page, so its email has neither.
 
 ### Stopping
 
@@ -92,7 +94,7 @@ Sharing is on when `Share:Enabled`, email delivery and `Email:PostalAddress` are
 
 The tables and their grants are released before any code reads them, because account deletion and export use them as soon as contacts exist. Contacts come next, then sending, then the page. The button reaches Today and Film first, then the carousels and Ahead, then Explore, where every event in an area file carries a short ID. That file stays under 1 MB (L2-284).
 
-**Mocks** — [Share](../../../mocks/pages/share/default.html) · [No emails yet](../../../mocks/pages/share/empty.html) · [Adding someone](../../../mocks/pages/share/adding.html) · [Sending](../../../mocks/pages/share/sending.html) · [Sent](../../../mocks/pages/share/sent.html) · [Failed](../../../mocks/pages/share/error.html) · [The email](../../../mocks/notifications/share-email/default.html) · [Without a listing](../../../mocks/notifications/share-email/no-link.html) · [Stop one sender](../../../mocks/pages/unsubscribe/share.html) · [Stop all](../../../mocks/pages/unsubscribe/share-all.html)
+**Mocks** — [Share](../../../mocks/pages/share/default.html) · [No emails yet](../../../mocks/pages/share/empty.html) · [Adding someone](../../../mocks/pages/share/adding.html) · [Sending](../../../mocks/pages/share/sending.html) · [Sent](../../../mocks/pages/share/sent.html) · [Failed](../../../mocks/pages/share/error.html) · [The email](../../../mocks/notifications/share-email/default.html) · [A film](../../../mocks/notifications/share-email/no-link.html) · [Stop one sender](../../../mocks/pages/unsubscribe/share.html) · [Stop all](../../../mocks/pages/unsubscribe/share-all.html)
 
 **Design system** — [Settings section](../../../design-system/components/settings-section.html) · [Checkbox](../../../design-system/components/checkbox.html) · [Form field](../../../design-system/components/form-field.html) · [Textarea](../../../design-system/components/textarea.html) · [Event card](../../../design-system/components/event-card.html) · [Email preview](../../../design-system/components/email-preview.html)
 
@@ -104,7 +106,7 @@ The tables and their grants are released before any code reads them, because acc
 | [`L2-286`](../../../specs/L2.md#l2-286-choose-family-members) | `L1-033` | The Share page shall list the rest of the household, save an optional email for each person and start with nobody chosen. |
 | [`L2-287`](../../../specs/L2.md#l2-287-other-people) | `L1-033` | A family shall be able to add, change and remove other people, or add someone for one share only. |
 | [`L2-288`](../../../specs/L2.md#l2-288-send-a-share) | `L1-033` | A share shall be sent once however often it is retried, and shall say who gets it, or why it was not sent. |
-| [`L2-289`](../../../specs/L2.md#l2-289-the-share-email) | `L1-033` | Each person shall get their own HTML and text email, built from Oggio's record of the event, with the listing's link when there is one and always oggio.ca. |
+| [`L2-289`](../../../specs/L2.md#l2-289-the-share-email) | `L1-033` | Each person shall get their own HTML and text email, built from Oggio's record of the event, with the link to the event's page, which a film does not have, and always oggio.ca. |
 | [`L2-290`](../../../specs/L2.md#l2-290-stop-share-emails) | `L1-033` | Anyone who gets a share email shall be able to stop one sender or all of Oggio without an account. |
 | [`L2-291`](../../../specs/L2.md#l2-291-sharing-privacy-and-limits) | `L1-033` | Contacts shall be private to the account, limited in number, erased with it, and never logged or sent to a language model. |
 | [`L2-292`](../../../specs/L2.md#l2-292-share-layout-and-accessibility) | `L1-033` | The page shall work from XS to XL, by keyboard and screen reader, in both themes. |

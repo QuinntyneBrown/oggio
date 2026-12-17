@@ -418,7 +418,7 @@ public sealed class SendShareTests
     }
 
     [Fact]
-    public async Task AFilmIsSharedByItsNumberAndHasAPage()
+    public async Task AFilmIsSharedByItsNumberAndHasNoPage()
     {
         await using var share = await new ShareSite().Start();
         // A reviewed opening, while no film feed is connected.
@@ -428,7 +428,7 @@ public sealed class SendShareTests
         Assert.Equal("Theatres near you", read.GetProperty("where").GetString());
         Assert.Equal("Film", read.GetProperty("factLabel").GetString());
         Assert.Equal("PG · 2h 30m", read.GetProperty("fact").GetString());
-        Assert.True(read.GetProperty("hasLink").GetBoolean());
+        Assert.False(read.GetProperty("hasLink").GetBoolean());
         Assert.Equal(JsonValueKind.Null, read.GetProperty("image").ValueKind);
         await Answered(HttpStatusCode.Accepted, share.Share("-33856", people: [Once("Rosa", "rosa@example.test")], kind: "film"));
         await share.Work();

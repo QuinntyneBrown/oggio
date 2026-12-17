@@ -171,7 +171,7 @@ public sealed class MorningEmailJob(IServiceScopeFactory scopes, TimeProvider cl
         {
             var today = await mediator.Send(new GetToday(householdId, IgnoringTodayPlans: true), token);
             return today.Picks.Length == 0 ? null
-                : (to, name, site, link) => MorningEmail.Build(to, name, today.Picks, site, link);
+                : (to, name, site, link) => MorningEmail.Build(to, name, today.Date, today.Picks, site, link);
         }
         // Ahead's own thirty days: Monday to Sunday follow the Sunday this is sent on (L2-190).
         var week = (await mediator.Send(new GetForecast(householdId, 30), token)).Skip(1).Take(7).ToArray();

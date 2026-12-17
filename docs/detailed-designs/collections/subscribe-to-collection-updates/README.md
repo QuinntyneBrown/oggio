@@ -73,7 +73,7 @@ Nothing else is kept: no name, account, household, IP address or browser details
 - The hero from the 1200 × 600 crop, "Confirm my email" and the link written out
 - "Didn’t sign up? Ignore this email and you won’t hear from us. The link works for 7 days." and Oggio's postal address from `Email__PostalAddress`
 
-It follows the update email's layout and stays light in a mail app's dark mode. Every link uses `https` on oggio.ca, and nothing in it is tracked.
+It is drawn on [the card every email shares](../../account/schedule-the-morning-email/README.md#the-card) and stays light in a mail app's dark mode. Every link uses `https` on oggio.ca, and nothing in it is tracked.
 
 ### The link
 
@@ -140,7 +140,7 @@ A subscriber's address is never logged, measured, reported or sent to a language
 <details>
 <summary>L2-335: Sign up and confirm · Planned</summary>
 
-Mocks: [the signup box](../../../mocks/pages/collection/default.html), [signing up](../../../mocks/pages/collection/signup-sending.html), [check your inbox](../../../mocks/pages/collection/signup-sent.html), [a mistyped email](../../../mocks/pages/collection/signup-invalid.html), [failed](../../../mocks/pages/collection/signup-error.html), [the confirmation email](../../../mocks/notifications/collection-email/confirm.html), [confirm](../../../mocks/pages/collection-confirm/default.html), [confirmed](../../../mocks/pages/collection-confirm/done.html), [expired](../../../mocks/pages/collection-confirm/expired.html), [loading](../../../mocks/pages/collection-confirm/loading.html), [could not confirm](../../../mocks/pages/collection-confirm/error.html).
+Mocks: [the signup box](../../../mocks/pages/collection/default.html), [signing up](../../../mocks/pages/collection/signup-sending.html), [check your inbox](../../../mocks/pages/collection/signup-sent.html), [a mistyped email](../../../mocks/pages/collection/signup-invalid.html), [failed](../../../mocks/pages/collection/signup-error.html), [the confirmation email](../../../mocks/notifications/collection-email/confirm.html), [confirm](../../../mocks/pages/collection-confirm/default.html), [confirmed](../../../mocks/pages/collection-confirm/done.html), [expired](../../../mocks/pages/collection-confirm/expired.html), [loading](../../../mocks/pages/collection-confirm/loading.html), [could not confirm](../../../mocks/pages/collection-confirm/error.html). The [Confirm email](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=sjAC4mcanNDHWorToYhmMn) is the design of the message.
 
 Building this changes [L1-028](../../../specs/L1.md#l1-028-optional-family-accounts) and [L2-193](../../../specs/L2.md#l2-193-consent-and-privacy-of-emails-and-push) criteria 1 and 3, which allow emails only to an account or from a share.
 

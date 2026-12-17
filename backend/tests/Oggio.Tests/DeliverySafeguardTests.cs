@@ -131,7 +131,7 @@ public class DeliverySafeguardTests
             // A link's signature is random text, so it can hold a lone 7.
             Regex.Replace(words, @"https?://\S+", ""));
         var own = Regex.Matches(mail.Text, @"https?://\S+").Select(m => new Uri(m.Value)).Where(u => u.Host == "oggio.ca").ToArray();
-        Assert.Equal(["/today", "/unsubscribe"], own.Select(u => u.AbsolutePath));
+        Assert.Equal(["/today", "/unsubscribe", "/account"], own.Select(u => u.AbsolutePath));
         Assert.All(own, url =>
         {
             Assert.Equal("https", url.Scheme);

@@ -95,7 +95,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Day panel](components/day-panel.html) | Oggio | — | — | pages/ahead/month |
 | [Device row](components/device-row.html) | Oggio | — | — | pages/account/default, pages/account/devices-many, pages/account/devices-loading |
 | [Edit answer](components/edit-answer.html) | Oggio | — | — | pages/household-edit/default, pages/household-edit/about, pages/household-edit/child-name |
-| [Email preview](components/email-preview.html) | Oggio | — | — | notifications/morning-email/default, notifications/sunday-email/default |
+| [Email preview](components/email-preview.html) | Oggio | — | — | notifications/morning-email/default, notifications/morning-email/one, notifications/morning-email/likely |
 | [Event card](components/event-card.html) | Oggio | Event card | Default, Hover, Focus | pages/today/default, pages/today/edge, pages/today-carousel/default |
 | [Event carousel](components/event-carousel.html) | Oggio | Scroll button, Event card | Default, Hover, Focus, Disabled | pages/today/default, pages/today/no-saved, pages/today/no-weekend |
 | [Event panel](components/event-panel.html) | Oggio | — | — | pages/event/default, pages/event/member, pages/event/bare |

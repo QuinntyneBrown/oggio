@@ -77,11 +77,11 @@ At 20 a minute, 1,200 emails take one hour. A list of that size goes out within 
 - **End** "See all {n} in {name}", "Want one good thing picked for your family every day?" and "Try Oggio, free".
 - **Footer** "You’re getting this because you signed up for {name} updates ({every Thursday}).", "Unsubscribe from {name}", "Stop all Oggio emails" and Oggio's postal address from `Email__PostalAddress`.
 
-The layout is one column of at most 600 px, with body text of at least 16 px, buttons at least 44 px tall and contrast of at least 4.5:1. It declares `color-scheme: light only` and stays light in a mail app's dark mode, as `ShareEmail` does. Every link uses `https` on oggio.ca and every picture comes from Oggio's own `/images/` with alt text. No link is tracked or rewritten, and no pixel or remote font is used (L2-336 criteria 7 and 8). Text the team wrote is encoded as text in both parts (L2-336 criterion 9).
+The [Update email](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=o4QwVfshEUxMUB8H9jcpkx) is the design, drawn with `Frame` on [the card every email shares](../../account/schedule-the-morning-email/README.md#the-card). Buttons are at least 44 px tall and contrast is at least 4.5:1. It declares `color-scheme: light only` and stays light in a mail app's dark mode, as `ShareEmail` does. Every link uses `https` on oggio.ca. Every picture comes from Oggio's own `/images/` with alt text, apart from the wordmark that all emails share. No link is tracked or rewritten, and no pixel or remote font is used (L2-336 criteria 7 and 8). Text the team wrote is encoded as text in both parts (L2-336 criterion 9).
 
 ### Stopping
 
-`Frame` adds `List-Unsubscribe: <https://oggio.ca/unsubscribe?t={token}>` and `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058). "Unsubscribe from {name}" in the footer uses the same address (L2-338 criterion 1). `CollectionTokens.Unsubscribe` signs `collection.{subscription}.{expiry}` under the unsubscribe key. It names the subscription and the kind `collection`, lasts 90 days and holds no address (L2-338 criterion 2).
+`Frame.WithStop` adds `List-Unsubscribe: <https://oggio.ca/unsubscribe?t={token}>` and `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058). "Unsubscribe from {name}" in the footer uses the same address (L2-338 criterion 1). `CollectionTokens.Unsubscribe` signs `collection.{subscription}.{expiry}` under the unsubscribe key. It names the subscription and the kind `collection`, lasts 90 days and holds no address (L2-338 criterion 2).
 
 `EmailController` learns the new kind:
 
@@ -131,7 +131,7 @@ When the mail provider reports a permanent bounce or a spam complaint for an add
 <details>
 <summary>L2-336: The update email · Planned</summary>
 
-Mocks: [an update](../../../mocks/notifications/collection-email/default.html), [no headline written](../../../mocks/notifications/collection-email/generated.html).
+The [Update email](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=o4QwVfshEUxMUB8H9jcpkx) is the design. Mocks: [an update](../../../mocks/notifications/collection-email/default.html), [no headline written](../../../mocks/notifications/collection-email/generated.html).
 
 **Acceptance Criteria:**
 1. Given an update, when it is sent, then it comes from "Oggio" at the sender the owner chose (L2-337 criterion 8) and its subject is "{n} new in {name}". The preheader is the first sentence of the intro.
@@ -140,8 +140,8 @@ Mocks: [an update](../../../mocks/notifications/collection-email/default.html), 
 4. Given the new events, when they are listed, then at most 6 show in the collection's order. Each has its picture, "{SAT 13 JUN} · {11:30 AM}", the title, "{venue} · {price}" and "See the event", which opens the event's page on oggio.ca.
 5. Given the end of the email, when it is read, then it has "See all {n} in {name}", "Want one good thing picked for your family every day?" and "Try Oggio, free".
 6. Given the footer, when it is read, then it says "You’re getting this because you signed up for {name} updates ({every Thursday})." with "Unsubscribe from {name}" and "Stop all Oggio emails" (L2-338), and Oggio's postal address from `Email__PostalAddress`.
-7. Given the email, when it is built, then it has an HTML and a plain-text part with the same content. The layout is one column of at most 600 px, with body text of at least 16 px, buttons at least 44 px tall and contrast of at least 4.5:1. It stays light in a mail app's dark mode, as the share email does.
-8. Given every link and picture, when it is built, then each link uses `https` on oggio.ca, and each picture comes from Oggio's own `/images/` with alt text. No link is tracked or rewritten, and no pixel or remote font is used (L2-189 criterion 6).
+7. Given the email, when it is built, then it has an HTML and a plain-text part with the same content. The layout is the card of the other emails, in one column of at most 600 px (L2-189 criteria 7 and 10), with buttons at least 44 px tall and contrast of at least 4.5:1. The intro is 16 px. The name, each event's facts and the closing line are 14 or 15 px; a date, "View in browser" and the small print under the card are 12 px. It stays light in a mail app's dark mode, as the share email does.
+8. Given every link and picture, when it is built, then each link uses `https` on oggio.ca. Each picture comes from Oggio's own `/images/`, apart from the wordmark of L2-189 criterion 6, and has alt text. No link is tracked or rewritten, and no pixel or remote font is used (L2-189 criterion 6).
 9. Given text the team wrote, when it is put in the email, then it is encoded as text in both parts (L2-341 criterion 3).
 
 </details>

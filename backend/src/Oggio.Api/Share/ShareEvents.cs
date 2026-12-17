@@ -71,7 +71,7 @@ public sealed partial class ShareEvents(IListings listings, ShareEventIndex inde
         };
         return new(new(Film, number.ToString(CultureInfo.InvariantCulture), film.Title,
             "In theatres from " + film.Release.ToString("ddd d MMMM", CultureInfo.InvariantCulture), "Theatres near you", "Film",
-            film.Runtime > 0 ? $"{film.Certificate} · {time}" : film.Certificate, null, $"https://oggio.ca/e/film-{film.Id}"), null);
+            film.Runtime > 0 ? $"{film.Certificate} · {time}" : film.Certificate, null, null), null); // It has no page that everyone can open.
     }
 
     /// <summary>The time where the event is, whoever reads it.</summary>

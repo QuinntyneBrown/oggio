@@ -21,6 +21,7 @@ test('selects only the checks that read a changed file', () => {
   for (const file of ['projects/components/src/lib/chip/chip.ts', 'projects/api/src/public-api.ts', 'projects/oggio/public/favicon.svg', 'angular.json'])
     assert.deepEqual(names('frontend/' + file), ['families', 'lint', ...units, ...browser], file);
   assert.deepEqual(names('frontend/e2e/specs/today.spec.ts'), ['lint', 'e2e']);
+  assert.deepEqual(names('frontend/e2e/references/emails/share-email/plain.html'), ['backend', 'lint', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Api/Admin/AdminCatalogue.cs'), ['backend', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Api/Controllers/HomePickController.cs'), ['backend', 'e2e']);
   assert.deepEqual(names('backend/src/Oggio.Api/Controllers/AuthController.cs'), ['backend', 'e2e']);

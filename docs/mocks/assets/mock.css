@@ -48,6 +48,9 @@ body:has(.adm-pending, .adm-details, .adm ~ .toast-region, .adm-entry ~ .toast-r
 /* Derived previews (email and push): the stage the preview sits on. Not product UI. */
 .preview-stage { min-height: 100dvh; display: grid; align-content: start; justify-items: center; gap: var(--space-4); padding: var(--space-8) var(--space-4) var(--space-24); background: var(--color-bg-canvas); }
 .preview-stage__caption { margin: 0; max-width: 37.5rem; font: var(--text-body-sm); color: var(--color-fg-muted); text-align: center; }
+/* An email sits on the colour that the real one gives its page. */
+.preview-stage--email { gap: var(--space-5); padding: var(--space-6) var(--space-3) var(--space-24); background: var(--color-bg-subtle); }
+@media (min-width: 36rem) { .preview-stage--email { padding: var(--space-10) var(--space-6) var(--space-24); } }
 
 .mock-note.imp-note { position: static; max-width: var(--layout-measure); margin: var(--space-4) auto; }
 @media (48rem <= width < 64rem) {

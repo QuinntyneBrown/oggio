@@ -1066,37 +1066,27 @@ def register(g):
            reqs="L2-335 L2-336 L2-338 L2-340", na=tones)
     mailing = "Oggio · Mailing address from the deployment’s settings"
 
-    def mail(subject, body, foot, preheader=""):
-        pre = f'<div><dt>Preview</dt><dd>{escape(preheader)}</dd></div>' if preheader else ""
-        return f'''<main id="main" class="preview-stage" data-theme="light">
-  <h1 class="visually-hidden">{escape(subject)}</h1>
-  <article class="email" aria-label="Collection email">
-    <dl class="email__meta"><div><dt>From</dt><dd>Oggio &lt;collections@oggio.ca&gt;</dd></div><div><dt>To</dt><dd>alex@example.com</dd></div>
-      <div><dt>Subject</dt><dd><strong>{escape(subject)}</strong></dd></div>{pre}</dl>
-    <div class="email__body">{body}</div>
-    <p class="email__foot">{foot}</p>
-  </article>
-</main>'''
+    logo = f'<a class="email__logo email__logo--collection" href="https://oggio.ca" aria-label="Oggio">{wordmark()}</a>'
+
+    def mail(subject, body, foot, **kw):
+        return g["email"]("Collection email", escape(subject), body, (*foot, mailing), to="alex@example.com", address="collections@oggio.ca", light=True, **kw)
 
     def update(headline, intro):
-        items = "".join(f'''<li><img src="../../assets/carousels/{EVENTS[x][7]}.jpg" alt="{escape(EVENTS[x][0])}">
-  <p class="collection-mail__when">{when(x, upper=True)}</p><h3>{escape(EVENTS[x][0])}</h3>
-  <p class="collection-mail__where">{escape(EVENTS[x][1])} · {EVENTS[x][5]}</p>
-  <a class="btn btn--primary" href="{EVENT_PAGE}">See the event<span class="visually-hidden">: {escape(EVENTS[x][0])}</span></a></li>''' for x in NEW)
-        body = f'''<div class="collection-mail">
-  <p class="collection-mail__top"><a href="https://oggio.ca" aria-label="Oggio">{wordmark()}</a><a href="{P("collection")}">View in browser</a></p>
-  <a class="collection-mail__hero" href="{P("collection")}">{hero("summer")}</a>
-  <p class="collection-mail__name">{summer["name"]}</p>
-  <h2 class="collection-mail__title">{escape(headline)}</h2>
-  <p>{escape(intro)}</p>
-  <ul class="collection-mail__events">{items}</ul>
-  <a class="btn btn--accent btn--lg btn--block" href="{P("collection")}">See all {summer["count"]} in {summer["name"]}</a>
-  <div class="collection-mail__oggio"><p>Want one good thing picked for your family every day?</p><a class="btn" href="{P("welcome")}">Try Oggio, free</a></div>
-</div>'''
-        foot = (f'You’re getting this because you signed up for {summer["name"]} updates ({FREQ["weekly"][3]}).<br>'
-                f'<a href="{P("unsubscribe", "collection")}">Unsubscribe from {summer["name"]}</a> · '
-                f'<a href="{P("unsubscribe", "share-all")}">Stop all Oggio emails</a><br>{mailing}')
-        return mail(f"3 new in {summer['name']}", body, foot, intro.split(". ")[0].rstrip(".") + ".")
+        items = "".join(f'''<li><img class="email__photo" src="../../assets/carousels/{EVENTS[x][7]}.jpg" alt="{escape(EVENTS[x][0])}">
+  <p class="email__when">{when(x, upper=True)}</p><h3 class="email__event">{escape(EVENTS[x][0])}</h3>
+  <p class="email__where">{escape(EVENTS[x][1])} · {EVENTS[x][5]}</p>
+  <a class="email__more" href="{EVENT_PAGE}">See the event<span class="visually-hidden">: {escape(EVENTS[x][0])}</span></a></li>''' for x in NEW)
+        body = f'''<a class="email__hero" href="{P("collection")}">{hero("summer")}</a>
+  <p class="email__name">{summer["name"]}</p>
+  <h2 class="email__title">{escape(headline)}</h2>
+  <p class="email__lead">{escape(intro)}</p>
+  <ul class="email__list email__list--events">{items}</ul>
+  <a class="btn btn--accent btn--block" href="{P("collection")}">See all {summer["count"]} in {summer["name"]}</a>
+  <div class="email__about"><p>Want one good thing picked for your family every day?</p><a href="{P("welcome")}">Try Oggio, free</a></div>'''
+        foot = (f'You’re getting this because you signed up for {summer["name"]} updates ({FREQ["weekly"][3]}).',
+                f'<a href="{P("unsubscribe", "collection")}">Unsubscribe from {summer["name"]}</a> · <a href="{P("unsubscribe", "share-all")}">Stop all Oggio emails</a>')
+        return mail(f"3 new in {summer['name']}", body, foot, preheader=escape(intro.split(". ")[0].rstrip(".") + "."), card="email__card--update",
+                    logo=f'<div class="email__top">{logo}<a href="{P("collection")}">View in browser</a></div>')
 
     add("collection-email", "default", "An update with the team’s headline and intro: three new events, See all, and the way to Oggio.",
         update("Three new ways to cool off", "Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water."),
@@ -1104,17 +1094,14 @@ def register(g):
     add("collection-email", "generated", "No headline was written: the subject is the headline and the tagline is the intro.",
         update(f"3 new in {summer['name']}", summer["tagline"]))
     link = "https://oggio.ca/c/summer-by-the-water/confirm?t=gK7Yw2…"
-    confirm_body = f'''<div class="collection-mail">
-  <p class="collection-mail__top"><a href="https://oggio.ca" aria-label="Oggio">{wordmark()}</a></p>
-  <span class="collection-mail__hero">{hero("summer")}</span>
-  <h2 class="collection-mail__title">One tap and you’re in</h2>
-  <p>Someone — hopefully you — asked for {summer["name"]} updates at this address. Confirm and we’ll email you {FREQ["weekly"][3]}.</p>
-  <a class="btn btn--accent btn--lg btn--block" href="{P("collection-confirm")}">Confirm my email</a>
-  <p class="collection-mail__link">{link}</p>
-</div>'''
+    confirm_body = f'''<h2 class="email__title">One tap and you’re in</h2>
+  <p class="email__lead">Someone — hopefully you — asked for <b>{summer["name"]}</b> updates at this address. Confirm and we’ll email you {FREQ["weekly"][3]}.</p>
+  {hero("summer", "email__photo email__photo--wide")}
+  <a class="btn btn--accent btn--block" href="{P("collection-confirm")}">Confirm my email</a>
+  <p class="email__address">{link}</p>
+  <p class="email__rules email__rules--small">Didn’t sign up? Ignore this email and you won’t hear from us. The link works for 7 days.</p>'''
     add("collection-email", "confirm", "The confirmation email. Nothing else is sent until the address is confirmed.",
-        mail(f"Confirm your {summer['name']} updates", confirm_body,
-             f"Didn’t sign up? Ignore this email and you won’t hear from us. The link works for 7 days.<br>{mailing}"))
+        mail(f"Confirm your {summer['name']} updates", confirm_body, (), logo=logo))
 
     # ---- Confirm (L2-335 criteria 10 to 12) --------------------------------------------------------------------------
     screen("collection-confirm", "page", "Confirm collection updates", ["default", "loading", "done", "expired", "error"],
