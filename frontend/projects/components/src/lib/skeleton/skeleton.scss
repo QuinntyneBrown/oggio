@@ -34,9 +34,9 @@
   border-radius: var(--radius-xl);
 }
 .skeleton--card {
-  aspect-ratio: var(--carousel-ratio);
+  aspect-ratio: var(--card-ratio, var(--carousel-ratio));
   width: 100%;
-  border-radius: var(--radius-xl);
+  border-radius: var(--card-radius, var(--radius-xl));
 }
 .skeleton--row {
   height: var(--space-14);

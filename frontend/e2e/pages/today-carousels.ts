@@ -5,6 +5,10 @@ import { expect } from '@playwright/test';
 export class TodayCarouselsPage extends TodayPage {
   readonly section = this.page.getByRole('region', { name: 'Everything else on today' });
   readonly placeholders = this.page.getByRole('group', { name: 'Finding more for today' });
+  /** The first blank card of a row that is still loading. */
+  blank(row: number) {
+    return this.placeholders.locator('.placeholder').nth(row).locator('.skeleton--card').first();
+  }
   readonly rows = this.section.getByRole('region');
   readonly weekAhead = this.link('See the week ahead');
 

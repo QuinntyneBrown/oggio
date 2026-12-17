@@ -10,5 +10,7 @@ import { Icon, type IconName } from '../icon/icon';
 })
 export class InlineMessage {
   readonly icon = input<IconName>();
+  /** False when something else already says it, so the words are seen but not read out. */
+  readonly live = input(true);
   readonly tone = input<'hint' | 'pending' | 'success' | 'danger'>('hint');
 }

@@ -693,7 +693,7 @@ BROWSING = {
         "Heading: “Everything else on today”.",
         "Count: “38 more events within a 25-minute drive”, “1 more event within a 20-minute walk”. An event in two carousels counts once.",
         "End: “That’s today.” with “See the week ahead”.",
-        "Loading label: “Finding more for today”. Failure: “We couldn’t load the rest of today.”",
+        "Loading label: “Finding more for today”. Failure: “We couldn’t load the rest of today.” and “Your picks above are fine.”",
         "See all: “34 events today”, “11 events this weekend” on the weekend row; when it is gone, “Nothing left here today.”",
         "Rows from the household’s own records: “Because you saved {event}”, “Just the two of you” with “Because you booked a sitter last Friday”. No control that saves an event or books a sitter is drawn, so none is documented.",
         "“Coming up this weekend” is the one row about other days: Saturday and Sunday, never today, left out on Sundays. Ahead keeps the forecast of one outing a day with its confidence.",

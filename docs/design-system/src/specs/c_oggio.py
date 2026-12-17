@@ -1448,7 +1448,7 @@ def ecarousel(title, sub="", wide=False, count=0, cards=ECARDS, n="{n}"):
     if count:
         items += (f'<li class="carousel__more"><a href="#"><span class="carousel__more-icon">{icon("chevron-right")}</span>'
                   f'<span>See all {count}</span></a></li>')
-    return block(f'<section class="carousel{" carousel--wide" if wide else ""}" aria-labelledby="car-{n}">'
+    return block(f'<section class="carousel carousel--today{" carousel--wide" if wide else ""}" aria-labelledby="car-{n}">'
                  f'<div class="carousel__head"><div><p class="carousel__title" id="car-{n}">{title}</p>'
                  + (f'<p class="carousel__note">{sub}</p>' if sub else "")
                  + f'</div><div class="carousel__tools">{every}<span class="carousel__nav">{scroll_btn("back", title, "disabled")}'
@@ -1461,7 +1461,7 @@ CAROUSEL_SHORT = ecarousel("Because Leo loves swimming", cards=[ECARDS[1], ECARD
 ROW_SAVED = block(part("pages/today/default", "carousel", 9), " ds-force")
 ROW_SITTER = block(part("pages/today/default", "carousel", 10), " ds-force")
 ROW_WEEKEND = block(part("pages/today/default", "carousel", 13), " ds-force")
-CAROUSEL_CODE = ('<section class="carousel" aria-labelledby="c-free">\n  <div class="carousel__head">\n'
+CAROUSEL_CODE = ('<section class="carousel carousel--today" aria-labelledby="c-free">\n  <div class="carousel__head">\n'
                  '    <div><h3 class="carousel__title" id="c-free">Free today</h3><p class="carousel__note">…</p></div>\n'
                  '    <div class="carousel__tools">\n      <a class="carousel__all" href="/today/carousels/free">All 19</a>\n'
                  '      <span class="carousel__nav">\n        <button class="carousel__btn" type="button" aria-label="Scroll Free today back" disabled>…</button>\n'
@@ -1483,13 +1483,13 @@ event_carousel = {
         "figure": CAROUSEL,
         "callouts": [(2, 13), (2, 20), (66, 16), (94, 9), (2, 31), (22, 31), (2, 66), (2, 72), (2, 83)],
         "parts": [("Title", "A heading. Names the region."), ("Note", "Optional. One short line."),
-                  ("All link", "Only when there are more events than cards."), ("Scroll buttons", "From 768px. Off at either end."),
+                  ("All link", "Only when there are more events than cards. Level with the title, not the note."), ("Scroll buttons", "From 768px. A 32px circle in a 44px target. Off at either end."),
                   ("Free label", "On the image, when the event is free."), ("Score", "Small Oggio score on the image."),
                   ("When, travel, price", "One line. Price is left out when free."), ("Event title", "Two lines at most."),
                   ("Venue", "One line.")],
     },
     "variants": [
-        {"html": CAROUSEL, "caption": "Standard: 4:3 images. The last card leads to every event.", "code": CAROUSEL_CODE},
+        {"html": CAROUSEL, "caption": "Standard: 4:3 images. The last card leads to every event. It is 120px wide, or 140px at 16:10 in a wide row.", "code": CAROUSEL_CODE},
         {"title": "Wide", "html": CAROUSEL_WIDE, "caption": "Larger 16:10 cards for one or two carousels that lead the section."},
         {"title": "Because you saved…", "html": ROW_SAVED,
          "caption": "A personal row named after the event the household saved most recently. No note. Left out for a household that saved nothing."},
@@ -1537,7 +1537,7 @@ event_carousel = {
     ],
     "code": CAROUSEL_CODE,
     "classes": [(".browse / __title / __sub / __rows / __end", "The section on Today that holds the carousels."),
-                (".carousel", "One carousel."), (".carousel--wide", "Large cards."),
+                (".carousel", "One carousel."), (".carousel--today", "The header of a row on Today."), (".carousel--wide", "Large cards."),
                 (".carousel__head / __title / __note / __tools", "Heading row."), (".carousel__all", "All link."),
                 (".carousel__nav / __btn", "Scroll buttons."), (".carousel__track", "The scrolling list."),
                 (".carousel__more / __more-icon", "The See all card."),

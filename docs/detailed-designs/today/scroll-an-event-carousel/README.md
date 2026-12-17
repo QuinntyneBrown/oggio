@@ -18,7 +18,7 @@ The same carousel and card render in the Oggio Admin preview (L2-144), where the
 
 The track uses CSS only for layout: `overflow-x: auto`, `scroll-snap-type: x mandatory` and `scroll-snap-align: start` on each item. Below MD the track bleeds to both screen edges through the `--carousel-bleed` custom property, and `scroll-padding-inline` aligns the first card with the page margin.
 
-The scroll buttons render from MD. `EventCarousel.scrollBy(direction)` moves the track by 80% of its client width. It passes `behavior: 'smooth'` unless `(prefers-reduced-motion: reduce)` matches. A `scroll` listener with a passive option sets `atStart` and `atEnd`, which disable the matching button. No timer moves the track.
+The scroll buttons render from MD. Each draws a 32 px circle inside its 44 px target, level with the title. `EventCarousel.scrollBy(direction)` moves the track by 80% of its client width. It passes `behavior: 'smooth'` unless `(prefers-reduced-motion: reduce)` matches. A `scroll` listener with a passive option sets `atStart` and `atEnd`, which disable the matching button. No timer moves the track.
 
 A card that receives keyboard focus scrolls into view through `scroll-margin-inline` on the item, which keeps the focus ring inside the track padding.
 
@@ -47,11 +47,11 @@ The API sends the Oggio score as `score: number | null` and `scoreNew: boolean`;
 <summary>L2-136: Carousel layout and scrolling · Gap in the spec baseline</summary>
 
 1. Given a carousel, when it renders, then its title is a heading one level below "Everything else on today", its note (if any) sits under the title, and the cards form a list that scrolls sideways inside the carousel while the page does not.
-2. Given a carousel holding more events than it shows (L2-140), when it renders, then "All {n}" sits beside the title and a last card reads "See all {n}". Both open the carousel's page (L2-138). With nothing more to show, neither appears.
+2. Given a carousel holding more events than it shows (L2-140), when it renders, then "All {n}" sits at the end of the title's line, level with the title and not its note, and a last card reads "See all {n}". That card is 120 px wide and 4:3, or 140 px and 16:10 in a wide carousel from SM, and never runs past its own place in the list. Both open the carousel's page (L2-138). With nothing more to show, neither appears.
 3. Given a standard carousel, when it renders, then cards are 148 px wide below SM and 172 px from SM with 4:3 images. Given a wide carousel, then cards are 248 px and 280 px wide with 16:10 images. The gap between cards is 12 px.
 4. Given XS or SM, when a carousel renders, then its list runs to both edges of the screen, the first card lines up with the page margin, and a part of the next card is visible to show there is more.
 5. Given touch or trackpad scrolling, when it stops, then a card's leading edge snaps to the start of the list.
-6. Given MD or wider, when a carousel renders, then "Scroll {title} back" and "Scroll {title} forward" buttons sit beside "All {n}". Each moves the list by 80% of its visible width. The back button is disabled at the start and the forward button at the end. Below MD the buttons are absent.
+6. Given MD or wider, when a carousel renders, then "Scroll {title} back" and "Scroll {title} forward" buttons sit beside "All {n}". Each is a 32 px circle inside a 44 px target, and moves the list by 80% of its visible width. The back button is disabled at the start and the forward button at the end. Below MD the buttons are absent.
 7. Given a keyboard, when Tab moves through a carousel, then focus visits "All {n}", the scroll buttons, each card in order and "See all {n}", and a card that receives focus scrolls fully into view.
 8. Given the device asks for reduced motion, when a scroll button is used, then the list moves without animation (L2-081). No carousel ever moves by itself.
 9. Given viewports from 320 px to XL and 200% zoom, when Today renders with 15 carousels, then nothing overlaps and the page does not scroll sideways (L2-085).

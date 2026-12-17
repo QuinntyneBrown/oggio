@@ -24,7 +24,7 @@ h1 {
     font-size: var(--font-size-landing-title-md);
   }
   :host {
-    padding-block: var(--space-10) var(--space-12);
+    padding-bottom: var(--space-12);
   }
   h1:not(.headline) {
     font-size: var(--font-size-4xl);
@@ -38,11 +38,6 @@ h1 {
 @media (width < 62rem) {
   h1 .space {
     display: none;
-  }
-}
-@media (min-width: 75rem) {
-  :host {
-    padding-top: var(--space-12);
   }
 }
 .picks {

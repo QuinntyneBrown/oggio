@@ -23,8 +23,13 @@ h2 {
 .rows {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: calc(var(--space-8) + var(--space-1));
   margin-top: var(--space-6);
+}
+@media (min-width: 48rem) {
+  .rows {
+    gap: var(--space-8);
+  }
 }
 .end {
   display: flex;
@@ -47,18 +52,41 @@ og-listing-source {
   margin-top: var(--space-4);
   text-align: center;
 }
+// Blank cards the size of the real ones, so the page doesn't jump when they arrive.
+.placeholder {
+  --card: var(--carousel-card);
+  --card-radius: var(--radius-lg);
+}
+.placeholder.wide {
+  --card: var(--carousel-card-wide);
+  --card-ratio: var(--art-ratio);
+}
 .cards {
   display: flex;
   gap: var(--space-3);
-  margin-top: var(--space-3);
+  margin: var(--space-3) calc(-1 * var(--layout-margin)) 0;
+  padding-inline: var(--layout-margin);
   overflow: hidden;
 }
-.cards og-skeleton {
+.cards > div {
   flex: none;
-  width: var(--carousel-card);
-  aspect-ratio: var(--carousel-ratio);
+  width: var(--card);
 }
-.wide .cards og-skeleton {
-  width: var(--carousel-card-wide);
-  aspect-ratio: var(--art-ratio);
+og-inline-message {
+  display: block;
+  margin-top: var(--space-6);
+}
+@media (min-width: 36rem) {
+  .placeholder {
+    --card: var(--carousel-card-sm);
+  }
+  .placeholder.wide {
+    --card: var(--carousel-card-wide-sm);
+  }
+}
+@media (min-width: 48rem) {
+  .cards {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
 }
