@@ -34,6 +34,8 @@ internal static class AdminServices
             provider.GetRequiredKeyedService<HttpClient>("tmdb")));
         services.AddScoped<AdminCatalogue>();
         services.AddScoped<Oggio.Application.Events.IEventPhotos, CataloguePhotos>();
+        services.AddScoped<Oggio.Application.Collections.EventSources>();
+        services.AddScoped<Oggio.Application.Collections.CollectionSources>();
         services.AddScoped<AdminCarousels>();
         services.AddScoped<AdminCollections>();
         services.AddSingleton<CollectionSchedule>();

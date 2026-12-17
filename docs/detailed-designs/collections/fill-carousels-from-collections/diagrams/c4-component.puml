@@ -4,7 +4,7 @@ LAYOUT_WITH_LEGEND()
 title Components — Fill carousels from collections
 Container_Boundary(adminapp, "Oggio Admin") {
   Component(editor, "CarouselEditor", "Angular component", "Four kinds; the form for each")
-  Component(source, "CollectionSource", "Angular component", "Source, Combine, Show up to, Order")
+  Component(source, "CollectionSource", "Angular component", "Which collections, and their order")
   Component(client, "CarouselsApi", "Angular service", "Typed calls")
 }
 Container_Boundary(api, "Oggio API") {
@@ -13,8 +13,8 @@ Container_Boundary(api, "Oggio API") {
   Component(preview, "CarouselPreview", "C#", "Fills for the sample household")
   Component(sample, "SampleCheck", "C#", "The fictional Toronto household")
   Component(today, "TodayCarouselsController", "ASP.NET Core controller", "Fills each kind for a household")
-  Component(events, "CollectionEvents", "C#", "Each published collection's events, cached")
-  Component(colls, "AdminCollections", "C#", "Statuses of chosen collections")
+  Component(events, "CollectionPages", "C#", "Each published collection's events, kept for a minute")
+  Component(colls, "ICollectionStore", "C#", "The collections document")
   Component(mix, "CollectionMix", "Oggio.Domain", "Mix or one after another")
   Component(rank, "Ranking", "Oggio.Domain", "Eligibility, personalisation and Not interested")
 }
@@ -26,12 +26,13 @@ Rel(actrl, store, "Saves")
 Rel(store, colls, "Checks chosen IDs")
 Rel(actrl, preview, "Previews")
 Rel(preview, sample, "Uses its household")
-Rel(preview, events, "Reads lists")
+Rel(actrl, events, "Reads lists")
 Rel(preview, mix, "Combines")
 Rel(today, store, "Live definitions")
 Rel(today, rank, "Today's eligible events")
 Rel(today, events, "Reads lists")
 Rel(today, mix, "Combines")
 Rel(store, db, "AdminDocuments: carousels")
-Rel(events, db, "AdminDocuments: collections, listings")
+Rel(events, colls, "Reads")
+Rel(colls, db, "AdminDocuments: collections")
 @enduml

@@ -56,6 +56,13 @@
                   >{{ errors().note }}</a
                 >
               }
+              @if (errors().collections; as problem) {
+                <a
+                  href="#source-title"
+                  (click)="$event.preventDefault(); collectionSource()?.focus()"
+                  >{{ problem }}</a
+                >
+              }
               @if (errors().showUntil) {
                 <a
                   [href]="'#' + untilField.controlId"
@@ -73,7 +80,7 @@
           }
           <fieldset class="stack" [disabled]="task.busy()">
             @if (!id() && !suggestion()) {
-              <og-radio-group label="Kind" [formField]="fields.kind" [options]="kindOptions" />
+              <og-radio-group label="Kind" [formField]="fields.kind" [options]="kindOptions()" />
               <p class="small muted">The kind can’t be changed after the first save.</p>
             }
             <og-form-field
@@ -114,6 +121,37 @@
                 <og-form-field label="Signal" [help]="signalHint(data.signal)">
                   <og-select [options]="signals" [formField]="fields.signal" />
                 </og-form-field>
+              }
+              @case ('collections') {
+                <og-collection-source
+                  [chosen]="data.collections"
+                  (chosenChange)="chooseCollections($event)"
+                  [error]="errors().collections ?? ''"
+                />
+                <og-radio-group
+                  label="Combine"
+                  [options]="combines"
+                  [cards]="true"
+                  [formField]="fields.combine"
+                />
+                <div>
+                  <og-slider
+                    label="Show up to"
+                    accessibleUnit=" events"
+                    hintId="limit-hint"
+                    [formField]="fields.limit"
+                  />
+                  <p id="limit-hint" class="small muted">
+                    Repeats are skipped, and events that aren’t eligible never show.
+                  </p>
+                </div>
+                @if (order(); as filled) {
+                  <og-carousel-order
+                    [events]="filled.events"
+                    [limit]="data.limit"
+                    [from]="filled.from ?? {}"
+                  />
+                }
               }
               @case ('editorial') {
                 <div class="spread">
@@ -329,6 +367,8 @@
               <h2 id="preview-title">As families see it</h2>
               @if (data.kind === 'personal') {
                 <span class="chip">Sample family</span>
+              } @else if (data.kind === 'collections') {
+                <span class="chip">Sample household</span>
               }
             </div>
             @let result = preview.hasValue() ? preview.value() : undefined;

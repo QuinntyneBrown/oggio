@@ -1,11 +1,11 @@
 import { Component, computed, input, output } from '@angular/core';
 import { Alert, Button, Dialog } from '@oggio/components';
-import { rules, signals, type CarouselRow } from './carousels-api';
+import { fromCollections, rules, signals, type CarouselRow } from './carousels-api';
 
 /** What the admin is about to publish or delete, as the list holds it now. */
 export interface Question {
   action: 'publish' | 'delete';
-  row: Pick<CarouselRow, 'kind' | 'title' | 'rule' | 'signal' | 'eventCount'>;
+  row: Pick<CarouselRow, 'kind' | 'title' | 'rule' | 'signal' | 'eventCount' | 'collections'>;
   position: number;
   total: number;
 }
@@ -64,7 +64,9 @@ export class CarouselConfirm {
       ? `the rule “${rules[row.rule]}”`
       : row.signal
         ? `the signal “${signals[row.signal]}”`
-        : `${row.eventCount} hand-picked ${chosen}`;
+        : row.kind === 'collections'
+          ? 'events ' + fromCollections(row.collections ?? 0).toLowerCase()
+          : `${row.eventCount} hand-picked ${chosen}`;
     return (
       `${row.title} joins Today at position ${position} of ${total}, with ${fill}. ` +
       'Families see it when at least 3 events qualify for their household.'
