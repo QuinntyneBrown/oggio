@@ -125,6 +125,14 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
     }
     public bool IsMerged => true; // PublicCalendarIndex uses Verification.Merge once per revision.
     public bool AwaitingCalendars => index.AwaitingCalendars;
+    public const string FilmKey = "tmdb-films";
+    public async Task<FilmCatalogue?> Films(CancellationToken token)
+    {
+        var json = await db.AdminDocuments.AsNoTracking().Where(d => d.Id == FilmKey)
+            .Select(d => d.Data).SingleOrDefaultAsync(token);
+        return json == null ? null : JsonSerializer.Deserialize<FilmCatalogue>(json);
+    }
+
     public async Task<Listing[]> Read(CancellationToken token) => (await ReadInventory(token)).Listings;
     public Task<CalendarInventory> ReadInventory(CancellationToken token) => index.ReadInventory(
         CatalogueRevisions,

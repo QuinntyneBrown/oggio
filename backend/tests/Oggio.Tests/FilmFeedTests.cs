@@ -1,0 +1,70 @@
+// Acceptance Test
+// Traces to: L2-277, L2-278, L2-280
+// Description: Connect as staff, publish a real snapshot to Today, change filters and survive an outage.
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Oggio.Application;
+using Oggio.Domain;
+using Oggio.Infrastructure;
+using Oggio.Infrastructure.Discovery;
+
+namespace Oggio.Tests;
+
+public class FilmFeedTests
+{
+    private const string Path = "/api/admin/films";
+
+    [Fact]
+    public async Task ConnectAndRefresh()
+    {
+        var tmdb = new FilmReaderTests.TmdbStub();
+        await using var host = new AdminApiTests.Site(extend: b => b.ConfigureServices(s =>
+        {
+            s.AddSingleton(new TmdbReader(new HttpClient(tmdb)));
+            s.AddScoped<IListings, FeedStore>();
+        }));
+        using var admin = host.Browser();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await admin.GetAsync(Path)).StatusCode);
+        await host.SignIn(admin, AdminApiTests.Owner);
+        var secret = new { token = "secret-token" };
+        admin.DefaultRequestHeaders.Remove("X-Oggio-Admin");
+        Assert.Equal(HttpStatusCode.Forbidden, (await admin.PostAsJsonAsync(Path, secret)).StatusCode);
+        admin.DefaultRequestHeaders.Add("X-Oggio-Admin", "1");
+        var connect = await admin.PostAsJsonAsync(Path, secret);
+        var result = await connect.EnsureSuccessStatusCode().Content.ReadAsStringAsync();
+        Assert.DoesNotContain(secret.token, result);
+        Assert.Contains("oken", result);
+        Assert.Single(JsonDocument.Parse(result).RootElement.GetProperty("films").EnumerateArray());
+        await using var scope = host.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
+        Assert.False(await db.AdminDocuments.AnyAsync(d => d.Data.Contains(secret.token)));
+        using var family = host.CreateClient(new() { BaseAddress = new Uri("https://oggio.ca") });
+        (await family.PostAsync("/api/household", null)).EnsureSuccessStatusCode();
+        async Task Set(string key, object body) =>
+            (await family.PutAsJsonAsync("/api/steps/" + key, body)).EnsureSuccessStatusCode();
+        await Set("about", new { name = "Ada", home = "kids" });
+        await Set("children", new { children = new[] { new { name = "Mia", age = 15, interests = new[] { "Films" } } } });
+        await Set("faith", new { faith = (string?)null });
+        await Set("location", new { place = "Toronto" });
+        await Set("driving", new { cars = 0, minutes = 5 });
+        await Set("commitments", new { });
+        async Task<Film[]> Today() => (await family.GetFromJsonAsync<OutingDay>("/api/today"))!.Films;
+        var film = Assert.Single(await Today());
+        Assert.Equal("Fox", film.Title);
+        Assert.NotEmpty(await family.GetByteArrayAsync(film.Poster));
+        Assert.Equal(4, tmdb.Lists);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync(Path, new FilmSettings("bad"))).StatusCode);
+        (await admin.PutAsJsonAsync(Path, new FilmSettings("PG"))).EnsureSuccessStatusCode();
+        Assert.Empty(await Today());
+        (await admin.PutAsJsonAsync(Path, new FilmSettings(Window: "whole-run"))).EnsureSuccessStatusCode();
+        tmdb.Fail = true;
+        Assert.Equal(HttpStatusCode.BadGateway, (await admin.PostAsync(Path + "/run", null)).StatusCode);
+        Assert.Single(await Today());
+        host.Clock.Advance(TimeSpan.FromHours(48));
+        Assert.Empty(await Today());
+    }
+}
