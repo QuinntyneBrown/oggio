@@ -1,3 +1,4 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { afterNextRender, Component, computed, inject, Injector, signal } from '@angular/core';
 import {
   ACTIVITY_HINTS,
@@ -83,14 +84,22 @@ export class PersonalisationPage {
   private saving = false;
 
   constructor() {
+    this.api.updates.pipe(takeUntilDestroyed()).subscribe((saved) => {
+      if (!this.saving) this.view.set(saved);
+    });
     this.load();
   }
 
   protected load() {
     this.loadFailed.set(false);
+    const revision = this.api.revision();
     this.api.read().then(
-      (view) => this.view.set(view),
-      () => this.loadFailed.set(true),
+      (view) => {
+        if (revision === this.api.revision()) this.view.set(view);
+      },
+      () => {
+        if (revision === this.api.revision()) this.loadFailed.set(true);
+      },
     );
   }
 

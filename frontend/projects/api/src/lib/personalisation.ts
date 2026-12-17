@@ -2,7 +2,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
 import { FamilyClient } from './family-client';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subject } from 'rxjs';
 
 export type Activity =
   | 'films'
@@ -65,7 +65,7 @@ interface PersonalEvent {
 
 interface Preview {
   count: number;
-  suggestions: { title: string; detail: string; image: string | null }[];
+  suggestions: { id: string | null; title: string; detail: string; image: string | null }[];
   excluded: { reason: string; count: number }[];
 }
 
@@ -107,8 +107,13 @@ export class PersonalisationClient {
   readonly revision = signal(0);
   private readonly family = inject(FamilyClient);
 
+  // Share updates with a settings page that is already open, without retaining household data.
+  private readonly edits = new Subject<Personalisation>();
+  readonly updates = this.edits.asObservable();
+
   private changed(view: Personalisation) {
     if (view?.travel) this.family.updateTravel(view.travel);
+    this.edits.next(view);
     this.revision.update((n) => n + 1);
     return view;
   }

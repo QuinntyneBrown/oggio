@@ -216,6 +216,7 @@ export const routes: Routes = [
   },
   {
     path: 'personalisation',
+    providers: hideable,
     title: 'Personalisation · Oggio',
     canActivate: [resume],
     loadComponent: () =>

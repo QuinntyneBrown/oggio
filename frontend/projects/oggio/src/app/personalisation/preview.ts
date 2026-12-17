@@ -1,14 +1,21 @@
 import { Component, computed, inject } from '@angular/core';
-import { homePick, PersonalisationClient } from '@oggio/api';
-import { Button, Skeleton } from '@oggio/components';
+import { ACCOUNTS, homePick, PersonalisationClient } from '@oggio/api';
+import { Button, Destination, NotInterestedButton, Skeleton } from '@oggio/components';
 
 @Component({
-  imports: [Button, Skeleton],
+  imports: [Button, Destination, NotInterestedButton, Skeleton],
   selector: 'og-personalisation-preview',
   styleUrl: './preview.scss',
   templateUrl: './preview.html',
 })
 export class Preview {
+  private readonly account = inject(ACCOUNTS).account;
+  protected destination(id: string | null) {
+    if (!id) return null;
+    if (id.startsWith('film-')) return '/today/films/' + id.slice(5);
+    return this.account() ? '/e/' + id.slice(0, 16) : null;
+  }
+
   protected readonly featured = homePick();
   protected readonly data = inject(PersonalisationClient).preview();
   protected readonly leftOut = computed(() =>

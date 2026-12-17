@@ -15,15 +15,22 @@
       <h3>{{ result.count }} {{ result.count === 1 ? 'suggestion' : 'suggestions' }} for you</h3>
       @if (result.count) {
         <ol>
-          @for (item of result.suggestions; track $index) {
+          @for (item of result.suggestions; track item.id ?? $index) {
             <li>
               @if (item.image) {
                 <img [src]="item.image" alt="" width="44" height="44" />
               }
-              <div>
-                <strong>{{ item.title }}</strong
-                ><small>{{ item.detail }}</small>
+              <div class="summary">
+                @if (destination(item.id); as href) {
+                  <a [ogDestination]="href">{{ item.title }}</a>
+                } @else {
+                  <strong>{{ item.title }}</strong>
+                }
+                <small>{{ item.detail }}</small>
               </div>
+              @if (item.id) {
+                <og-not-interested [eventId]="item.id" [title]="item.title" />
+              }
             </li>
           }
         </ol>

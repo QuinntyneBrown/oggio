@@ -65,6 +65,7 @@ public class PersonalisationTests
         Assert.True(response.Headers.CacheControl?.NoStore);
         var preview = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("Film club", Assert.Single(preview.GetProperty("suggestions").EnumerateArray()).GetProperty("title").GetString());
+        Assert.Equal(Verification.EventId(Film), preview.GetProperty("suggestions")[0].GetProperty("id").GetString());
         Assert.DoesNotContain("Farm feeding", preview.ToString());
         Assert.DoesNotContain("Splash time", preview.ToString());
         Assert.Equal(["Outside your times", "Over your price"], preview.GetProperty("excluded").EnumerateArray()
@@ -86,6 +87,7 @@ public class PersonalisationTests
         (await browser.PutAsJsonAsync(Url, Body("only", only: ["films"]))).EnsureSuccessStatusCode();
         var preview = await browser.GetFromJsonAsync<JsonElement>(Url + "/preview");
         Assert.Contains("Lighthouse Fox", preview.ToString());
+        Assert.Equal("film-42", preview.GetProperty("suggestions")[0].GetProperty("id").GetString());
         (await browser.PutAsJsonAsync(Url, Body("only", only: ["films"], setting: "outdoor"))).EnsureSuccessStatusCode();
         var today = await browser.GetFromJsonAsync<JsonElement>("/api/today");
         Assert.Empty(today.GetProperty("films").EnumerateArray());

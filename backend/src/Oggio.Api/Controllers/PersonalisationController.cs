@@ -38,7 +38,7 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
         return Body(family);
     }
 
-    public sealed record Suggestion(string Title, string Detail, string? Image);
+    public sealed record Suggestion(string Title, string Detail, string? Image, string? Id);
     public sealed record Group(string Reason, int Count);
     public sealed record PreviewView(int Count, Suggestion[] Suggestions, Group[] Excluded);
 
@@ -63,8 +63,8 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
             var films = (await listings.Films(token))?.For(audience, today.Date, now) ?? ReviewedFilms.For(audience, today.Date);
             reasons = reasons.Concat(films.Select(f => personal.FilmExclusion(f.Id)));
         }
-        var suggestions = today.Picks.Select(p => new Suggestion(p.Title, $"{p.When} · {p.Venue}", p.ImagePath))
-            .Concat(today.Films.Select(f => new Suggestion(f.Title, $"In cinemas · {f.Certificate}", f.Poster)));
+        var suggestions = today.Picks.Select(p => new Suggestion(p.Title, $"{p.When} · {p.Venue}", p.ImagePath, p.Id?.ToLowerInvariant()))
+            .Concat(today.Films.Select(f => new Suggestion(f.Title, $"In cinemas · {f.Certificate}", f.Poster, Personalisation.FilmKey(f.Id))));
         return new(today.Picks.Length + today.Films.Length, [.. suggestions.Take(6)],
             [.. reasons.OfType<string>().CountBy(reason => reason).OrderByDescending(g => g.Value)
                 .ThenBy(g => g.Key, StringComparer.Ordinal).Select(g => new Group(g.Key, g.Value))]);

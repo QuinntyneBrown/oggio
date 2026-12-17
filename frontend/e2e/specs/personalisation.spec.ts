@@ -586,3 +586,72 @@ test.describe('visitors', () => {
     expect(privateCalls).toEqual([]);
   });
 });
+
+test('L2-311 to L2-316 hiding a preview card updates the open settings and Undo restores them', async ({
+  page,
+  api,
+}) => {
+  void api;
+  await signedIn(page);
+  await serve(page);
+  const id = 'abcdef0123456789'.repeat(4);
+  let hidden = false;
+  await page.route('**/api/personalisation/preview', (r) =>
+    r.fulfill({
+      json: hidden
+        ? { count: 0, suggestions: [], excluded: [{ reason: 'Hidden', count: 1 }] }
+        : { count: 1, suggestions: [{ id, title: 'Dino dig', detail: 'Museum' }], excluded: [] },
+    }),
+  );
+  await page.route('**/api/personalisation/reasons/' + id, (r) =>
+    r.fulfill({
+      json: {
+        title: 'Dino dig',
+        venue: 'Museum',
+        start: null,
+        imagePath: null,
+        choices: [{ id: 'once', label: 'Just not this one', effect: 'Hides this only' }],
+      },
+    }),
+  );
+  await page.route('**/api/personalisation/not-interested', (r) => {
+    hidden = true;
+    return r.fulfill({
+      json: {
+        message: 'Hidden. We won’t suggest it again.',
+        personalisation: {
+          ...fresh,
+          canUndo: true,
+          hidden: [
+            {
+              id,
+              title: 'Dino dig',
+              detail: 'Just not this one',
+              reason: 'once',
+              at: '2026-12-16T12:00:00Z',
+            },
+          ],
+        },
+      },
+    });
+  });
+  await page.route('**/api/personalisation/undo', (r) => {
+    hidden = false;
+    return r.fulfill({ json: fresh });
+  });
+  await page.goto('/personalisation');
+  const preview = page.getByRole('complementary', { name: 'What you’ll see' });
+  await expect(preview.getByRole('link', { name: 'Dino dig' })).toHaveAttribute(
+    'href',
+    '/e/' + id.slice(0, 16),
+  );
+  await preview.getByRole('button', { name: 'Not interested: Dino dig' }).click();
+  await page.getByRole('button', { name: 'Hide it' }).click();
+  await expect(page.getByRole('button', { name: /Bring back.*Dino dig/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Personalisation restored' }),
+  ).toBeVisible();
+  await expect(page.getByText('Nothing hidden. Tap ⋯ on any event')).toBeVisible();
+  await expect(preview.getByRole('link', { name: 'Dino dig' })).toBeVisible();
+});

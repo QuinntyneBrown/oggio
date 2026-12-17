@@ -83,3 +83,13 @@ ul li {
   justify-content: space-between;
   font-variant-numeric: tabular-nums;
 }
+.summary {
+  flex: 1;
+  min-width: 0;
+}
+.summary a {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-weight: var(--font-weight-semibold);
+}
