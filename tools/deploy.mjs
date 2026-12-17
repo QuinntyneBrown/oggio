@@ -96,7 +96,13 @@ const azure = {
     const [container] = template.containers;
     container.image = next;
     container.probes = apiProbes(container.probes);
-    container.env = [...container.env.filter((item) => item.name !== 'OGGIO_COMMIT'), { name: 'OGGIO_COMMIT', value: commit }];
+    // Releases copy the live settings, so a setting the template gained reaches existing apps here.
+    const released = ['OGGIO_COMMIT', 'Collections__Enabled'];
+    container.env = [
+      ...container.env.filter((item) => !released.includes(item.name)),
+      { name: 'OGGIO_COMMIT', value: commit },
+      { name: 'Collections__Enabled', value: 'true' },
+    ];
     await arm('PATCH', app, { properties: { template } });
     const name = `oggio-${suffix}--${template.revisionSuffix}`;
     await settled(app);

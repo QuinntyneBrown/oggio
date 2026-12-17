@@ -226,3 +226,8 @@ test('both initial provisioning and subsequent API releases keep a replica runni
   assert.match(read('infra/platform.bicep'), /scale: \{ minReplicas: 1, maxReplicas: 2 \}/);
   assert.match(read('tools/deploy.mjs'), /template\.scale = \{ \.\.\.template\.scale, minReplicas: 1 \}/);
 });
+
+test('production shows collections in Oggio Admin after provisioning and every API release', () => {
+  assert.match(read('infra/platform.bicep'), /\{ name: 'Collections__Enabled', value: 'true' \}/);
+  assert.match(read('tools/deploy.mjs'), /\{ name: 'Collections__Enabled', value: 'true' \}/);
+});
