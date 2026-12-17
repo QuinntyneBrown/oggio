@@ -30,6 +30,8 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
     public DbSet<ShareContactRow> ShareContacts => Set<ShareContactRow>();
     public DbSet<ShareRow> Shares => Set<ShareRow>();
     public DbSet<ShareStopRow> ShareStops => Set<ShareStopRow>();
+    public DbSet<CollectionSubscriptionRow> CollectionSubscriptions => Set<CollectionSubscriptionRow>();
+    public DbSet<CollectionSendRow> CollectionSends => Set<CollectionSendRow>();
     public DbSet<Recommendations.EventEmbeddingRow> EventEmbeddings => Set<Recommendations.EventEmbeddingRow>();
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -157,6 +159,19 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
         // No link to the account: an empty ID stands for every account.
         stop.HasKey(x => new { x.AddressHash, x.AccountId });
         stop.Property(x => x.AddressHash).HasMaxLength(64);
+        var subscription = model.Entity<CollectionSubscriptionRow>();
+        subscription.Property(x => x.Email).HasMaxLength(254);
+        subscription.Property(x => x.AddressHash).HasMaxLength(64);
+        subscription.Property(x => x.SourcePage).HasMaxLength(200);
+        // Two presses at once cannot sign one address up twice.
+        subscription.HasIndex(x => new { x.CollectionId, x.Email }).IsUnique();
+        subscription.HasIndex(x => x.AddressHash);
+        var mailed = model.Entity<CollectionSendRow>();
+        mailed.Property(x => x.Kind).HasMaxLength(8);
+        mailed.Property(x => x.State).HasMaxLength(8);
+        mailed.HasIndex(x => new { x.SubscriptionId, x.Kind, x.Date }).IsUnique();
+        mailed.HasIndex(x => new { x.State, x.NextAttemptTicks });
+        mailed.HasOne<CollectionSubscriptionRow>().WithMany().HasForeignKey(x => x.SubscriptionId).OnDelete(DeleteBehavior.Cascade);
         var document = model.Entity<AdminDocument>();
         document.Property(x => x.Id).HasMaxLength(64);
         document.Property(x => x.Version).IsConcurrencyToken();

@@ -23,6 +23,7 @@ const emails = [
   'share-email/no-link',
   'collection-email/default',
   'collection-email/generated',
+  'collection-email/confirm',
 ];
 /** These keep their light design everywhere. Their readers may never have seen Oggio. */
 const alwaysLight = (name: string) => /^(share|collection)-email/.test(name);

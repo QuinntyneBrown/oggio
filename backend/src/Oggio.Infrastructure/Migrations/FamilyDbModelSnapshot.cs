@@ -239,6 +239,96 @@ namespace Oggio.Infrastructure.Migrations
                     b.ToTable("AuthAttempts");
                 });
 
+            modelBuilder.Entity("Oggio.Infrastructure.CollectionSendRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("CreatedTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("EndedTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("NextAttemptTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("SubscriptionId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("State", "NextAttemptTicks");
+
+                    b.HasIndex("SubscriptionId", "Kind", "Date")
+                        .IsUnique();
+
+                    b.ToTable("CollectionSends");
+                });
+
+            modelBuilder.Entity("Oggio.Infrastructure.CollectionSubscriptionRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AddressHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("CollectionId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("ConfirmSentTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("ConfirmedTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("LastSentTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("SignedUpTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("SourcePage")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AddressHash");
+
+                    b.HasIndex("CollectionId", "Email")
+                        .IsUnique();
+
+                    b.ToTable("CollectionSubscriptions");
+                });
+
             modelBuilder.Entity("Oggio.Infrastructure.DeletionKeyRow", b =>
                 {
                     b.Property<string>("KeyHash")
@@ -833,6 +923,15 @@ namespace Oggio.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("TransferSources");
+                });
+
+            modelBuilder.Entity("Oggio.Infrastructure.CollectionSendRow", b =>
+                {
+                    b.HasOne("Oggio.Infrastructure.CollectionSubscriptionRow", null)
+                        .WithMany()
+                        .HasForeignKey("SubscriptionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Oggio.Infrastructure.EmailSendRow", b =>
