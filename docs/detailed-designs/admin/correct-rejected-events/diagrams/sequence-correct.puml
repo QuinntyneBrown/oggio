@@ -1,5 +1,5 @@
 @startuml
-title UML sequence behaviour — Download and correct rejected rows
+title UML sequence behaviour — Download and complete noted rows
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam roundcorner 12
@@ -32,14 +32,14 @@ box "Backend — Oggio Infrastructure" #FFF4E5
   database "FamilyDb" as db
 end box
 
-staff -> page : Select Rejected JSON or Error report CSV
+staff -> page : Select Rows JSON or Notes CSV
 page -> client : Run ID and format
 client -> api : GET report for this run
 api -> report : Verify access and expiry
-report -> db : Read only retained rejected rows in order
+report -> db : Read only retained rows with notes in order
 db --> report : Original values and field issues
 alt JSON
-  report -> report : Emit one editable value per rejected row (L2-272)
+  report -> report : Emit one editable value per noted row (L2-272)
 else CSV
   report -> report : Neutralise formulas and quote one line per issue (L2-272)
 end

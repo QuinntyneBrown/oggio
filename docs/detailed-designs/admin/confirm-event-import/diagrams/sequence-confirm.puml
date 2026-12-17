@@ -32,7 +32,7 @@ box "Backend — Oggio Infrastructure" #FFF4E5
   database "FamilyDb" as db
 end box
 
-staff -> page : Confirm all ready rows (L2-271)
+staff -> page : Confirm all rows (L2-271)
 page -> page : Disable confirmation while busy
 page -> client : Run, version, destination and counts
 client -> api : POST /{runId}/confirm

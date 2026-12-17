@@ -44,7 +44,7 @@ else Confirmed failure or stop
   api -> retry : Check permissions and resolve prior outcome
   retry -> db : Read retained file and committed rows
   db --> retry : Eligibility and remaining input
-  alt Expired, invalid or unavailable
+  alt Expired or unavailable
     retry --> api : Replacement required
   else Eligible
     retry -> db : Link child with eligible rows only (L2-273)

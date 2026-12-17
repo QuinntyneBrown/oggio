@@ -123,7 +123,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Carousel row](components/carousel-row.html) | Oggio Admin | Row | Default, Hover, Focus | pages/admin-carousels/default, pages/admin-carousels/live, pages/admin-carousels/drafts |
 | [Event chooser](components/event-chooser.html) | Oggio Admin | Row | Default, Hover, Focus | pages/admin-home-page/default, pages/admin-home-page/results, pages/admin-home-page/paged |
 | [Event pick list](components/event-pick-list.html) | Oggio Admin | Move down | Default, Hover, Focus, Disabled | pages/admin-carousel/default, pages/admin-carousel/thin, pages/admin-carousel/suggested |
-| [File upload](components/file-upload.html) | Oggio Admin | Choose a file | Default, Hover, Focus | pages/admin-import/default, pages/admin-import/dragging, pages/admin-import/invalid |
+| [File upload](components/file-upload.html) | Oggio Admin | Choose files | Default, Hover, Focus | pages/admin-import/default, pages/admin-import/dragging, pages/admin-import/accepted |
 | [Home preview](components/home-preview.html) | Oggio Admin | — | — | pages/admin-home-page/default, pages/admin-home-page/phone, pages/admin-home-page/dino |
 | [Image details](components/image-details.html) | Oggio Admin | — | — | pages/admin-event-images/selected, pages/admin-event-images/editing, pages/admin-event-images/invalid |
 | [Image gallery](components/image-gallery.html) | Oggio Admin | Photo | Default, Hover, Focus | pages/admin-event-images/default, pages/admin-event-images/selected, pages/admin-event-images/cover |

@@ -13,7 +13,7 @@ hide empty members
 title Class structure — Upload an event file
 
 class ImportEvents {
-  +File selected
+  +File[] queued
   +int selectionToken
   +choose(files: FileList): void
   +cancel(): void
@@ -25,13 +25,12 @@ class ImportsApi {
 }
 class UploadHandler {
   +accept(run: ImportRun, offset: int, bytes: byte[]): int
-  +check(run: ImportRun): ImportPlan
+  +check(run: ImportRun): RunStatus
   +cancel(run: ImportRun): void
 }
 class ImportRun {
   +Guid runId
   +Guid requestId
-  +string sourceId
   +string destination
   +string phase
   +int length
@@ -46,5 +45,5 @@ class FilePart {
 ImportEvents ..> ImportsApi : calls
 ImportsApi ..> UploadHandler : via AdminImportsController
 UploadHandler --> ImportRun : transitions
-ImportRun "1" *-- "0..640" FilePart : stages
+ImportRun "1" *-- "0..*" FilePart : stages
 @enduml

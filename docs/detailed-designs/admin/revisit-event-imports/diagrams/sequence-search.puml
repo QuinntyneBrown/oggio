@@ -34,7 +34,7 @@ end box
 staff -> page : Change query or status
 page -> client : Reset page to one (L2-274)
 client -> api : GET imports with query, status and page
-api -> reader : Scope to authorised sources
+api -> reader : Read stored attempts
 reader -> db : Intersect substring and status, order by time and ID
 db --> reader : Total and up to six records (L2-274)
 reader --> api : Entries and eligible actions

@@ -34,12 +34,10 @@ end box
 staff -> page : Drop or choose a file (L2-266)
 alt Picker dismissed
   page --> staff : Unchanged selection
-else Wrong count, extension or size
-  page --> staff : Focus linked error, no request (L2-267)
-else Valid selection
+else One or more files of any kind
   page -> client : Reserve with request ID
   client -> api : POST /
-  api -> handler : Check role, source and metadata
+  api -> handler : Check role and bind the actor
   handler -> db : Insert or recover run
   db --> handler : Run ID
   handler --> api : Accepted attempt
@@ -56,16 +54,11 @@ else Valid selection
   page --> staff : Announce checking at 100% (L2-268)
   page -> client : Check file
   client -> api : POST /{runId}/check
-  api -> handler : Verify length, UTF-8, shape and count (L2-267)
-  alt File invalid
-    handler -> db : Record failure
-    handler --> api : Correction and location if known
-  else Valid file
-    handler -> handler : Invoke row planner
-    handler --> api : Preview reference
-  end
+  api -> handler : Count the events it can read (L2-267)
+  handler -> db : Record count or note
+  handler --> api : Accepted
   api --> client : Check result
   client --> page : Current selection only
-  page --> staff : Focus error or open preview
+  page --> staff : Show accepted files (L2-267)
 end
 @enduml

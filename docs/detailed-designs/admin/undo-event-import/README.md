@@ -16,7 +16,7 @@ The [Dialog](../../../../frontend/projects/components/src/lib/dialog/dialog.ts) 
 
 **Capture the evidence.** At [commit](../confirm-event-import/README.md), `ImportWriter` records each `ImportChange` under its run and original row. It stores the source, stable target ID, operation, prior state and version produced by the write. The prior state includes content, publication state and draft and live revision references. A newly created event has no prior state. A staged update of a live event records the draft revision it created.
 
-**Reverse the batch.** `AdminImportsController` accepts `POST /api/admin/jobs/imports/{runId}/undo` with the [Admin write protections](../upload-event-file/README.md). `UndoImportHandler` verifies current owner and source access before exposing a receipt. It starts a transaction in `FamilyDb` and locks the run. A stored `UndoReceipt` returns the original outcome, even after the row snapshots expire.
+**Reverse the batch.** `AdminImportsController` accepts `POST /api/admin/jobs/imports/{runId}/undo` with the [Admin write protections](../upload-event-file/README.md). `UndoImportHandler` verifies current owner access before exposing a receipt. It starts a transaction in `FamilyDb` and locks the run. A stored `UndoReceipt` returns the original outcome, even after the row snapshots expire.
 
 1. Check run identity, terminal status, committed count and the seven-day deadline. Read the complete change set in stable target order. Check every current target against its recorded post-import version.
 2. On a missing target, intervening edit, incomplete evidence or expired snapshot, roll back without reversing any row. The conflict message directs the owner to Events. Expiry removes the action.
