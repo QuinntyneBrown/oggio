@@ -25,6 +25,9 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
     public DbSet<HouseholdKeyRow> HouseholdKeys => Set<HouseholdKeyRow>();
     public DbSet<ImportRun> ImportRuns => Set<ImportRun>();
     public DbSet<ImportPart> ImportParts => Set<ImportPart>();
+    public DbSet<ShareContactRow> ShareContacts => Set<ShareContactRow>();
+    public DbSet<ShareRow> Shares => Set<ShareRow>();
+    public DbSet<ShareStopRow> ShareStops => Set<ShareStopRow>();
     protected override void OnModelCreating(ModelBuilder model)
     {
         var account = model.Entity<AccountRow>();
@@ -111,6 +114,27 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
         part.HasKey(x => new { x.RunId, x.Start });
         part.Property(x => x.RunId).HasMaxLength(32);
         part.HasOne<ImportRun>().WithMany().HasForeignKey(x => x.RunId).OnDelete(DeleteBehavior.Cascade);
+        var contact = model.Entity<ShareContactRow>();
+        contact.Property(x => x.Member).HasMaxLength(16);
+        contact.Property(x => x.Name).HasMaxLength(60);
+        contact.Property(x => x.Email).HasMaxLength(254);
+        contact.HasIndex(x => new { x.AccountId, x.Member }).IsUnique();
+        contact.HasOne<AccountRow>().WithMany().HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Cascade);
+        var share = model.Entity<ShareRow>();
+        share.Property(x => x.Key).HasMaxLength(64);
+        share.Property(x => x.Kind).HasMaxLength(8);
+        share.Property(x => x.EventId).HasMaxLength(64);
+        share.Property(x => x.Name).HasMaxLength(60);
+        share.Property(x => x.Email).HasMaxLength(254);
+        share.Property(x => x.Note).HasMaxLength(500);
+        share.Property(x => x.State).HasMaxLength(8);
+        share.HasIndex(x => new { x.AccountId, x.Key, x.Position }).IsUnique();
+        share.HasIndex(x => new { x.State, x.NextAttemptTicks });
+        share.HasOne<AccountRow>().WithMany().HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Cascade);
+        var stop = model.Entity<ShareStopRow>();
+        // No link to the account: an empty ID stands for every account.
+        stop.HasKey(x => new { x.AddressHash, x.AccountId });
+        stop.Property(x => x.AddressHash).HasMaxLength(64);
         var document = model.Entity<AdminDocument>();
         document.Property(x => x.Id).HasMaxLength(64);
         document.Property(x => x.Version).IsConcurrencyToken();
