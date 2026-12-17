@@ -481,8 +481,8 @@ request. After **Check calendars**, these additional rules apply.
 
 | Selection | Source and restrictions |
 | --- | --- |
-| Toronto recreation and library | Read `toronto-v1.json` from the Oggio origin only. Available in the full app and both enhanced [static builds](discovery.md#static-site). Same municipal terms as above. |
-| Seven Communico subscriptions | Read only the selected `calendars/{key}-v1.json` on the Oggio origin. Available in the full app and Ontario static build. **All calendars** adds the participating libraries for the selected region. Each file expires independently. |
+| Toronto recreation and library | Read `toronto-v1.json` from the Oggio origin only. Same municipal terms as above. |
+| Seven Communico subscriptions | Read only the selected `calendars/{key}-v1.json` on the Oggio origin. **All calendars** adds the participating libraries for the selected region. Each file expires independently. |
 | Other public searches | Check Artsdata for named municipalities. Check province and country where supplied and require a province for ambiguous names such as Richmond and Melbourne. Preserve the venue's local time. Unmapped venues can appear as public leads. |
 | Greater Toronto, Togather | Choose music, arts, community, culture, education, sports or general. The broad scan checks each category before following any cursors. Only CC0 entries qualify. **All calendars** also includes the city file. A matching city session takes precedence for price and age limits. |
 | Ottawa & Gatineau | Also check 613cal and [OttRec](https://ottrec.ca/). [OttRec's simplified export](https://data.ottrec.ca/docs) supplies date ranges and daily timetables. Skip facility warnings, parse errors, unknown exceptions and sessions on or after a change to special hours. Require a current facility observation. Confirm reservations with the city. |
@@ -814,8 +814,7 @@ calendars verify the pipeline, while live reports measure publisher supply.
 1. Review publication terms, rate limits, attribution, robots and the data
    format. Enable a named HTTPS endpoint with no secrets. Record its scope
    here. A browser source also needs CORS, user-facing disclosure and a
-   specific origin in the [static](../frontend/projects/oggio/src/calendars.html)
-   and [app](../backend/src/Oggio.Api/BrowserPolicy.cs) connection policies.
+   specific origin in the [connection policy](../backend/src/Oggio.Api/BrowserPolicy.cs).
 2. For shared discovery, use a supported adapter or implement one with a
    bounded response. The registry accepts `ical`, `rss` (including Atom),
    `jsonld`, `toronto-drop-in`, `toronto-library`, `library-ical`, `613cal`, `shared-events`

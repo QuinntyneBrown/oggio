@@ -95,7 +95,6 @@ export class CalendarClient {
     key: CalendarKey,
     days: 7 | 30,
     parent: AbortSignal,
-    bundled: boolean,
     budget: Budget = { remaining: sizeLimit },
   ): Promise<PublicCollection> {
     if (key !== 'city' && !Object.hasOwn(libraries, key))
@@ -112,7 +111,6 @@ export class CalendarClient {
       redirect: 'error',
       referrerPolicy: 'no-referrer',
       mode: 'same-origin',
-      cache: bundled ? 'no-cache' : 'default',
       headers: { Accept: 'application/json' },
     });
     const published = await readBody(response, budget, false);
@@ -126,7 +124,7 @@ export class CalendarClient {
     now: number,
     signal: AbortSignal,
     progress?: (value: Progress) => void,
-    files?: { bundled: boolean; keys: CalendarKey[] },
+    files?: CalendarKey[],
   ): Promise<PublicCollection> {
     const area = areas.find((candidate) => candidate.name === name);
     const domain = domains.find((candidate) => candidate === domainName);
@@ -183,9 +181,9 @@ export class CalendarClient {
       if (all && progress)
         progress({ pages: pages.length + municipal.length, result: collection(true) });
     };
-    const readLocal = async (key: CalendarKey, bundled: boolean) => {
+    const readLocal = async (key: CalendarKey) => {
       try {
-        const snapshot = await this.publishedFile(key, days, timeout, bundled, budget);
+        const snapshot = await this.publishedFile(key, days, timeout, budget);
         timeout.throwIfAborted();
         if (snapshot.first !== range.first) throw new Error('Calendar date changed');
         municipal.push(snapshot);
@@ -220,9 +218,8 @@ export class CalendarClient {
     };
     const jobs: Promise<unknown>[] = [read({ kind: 'arts', area })];
     if (domainName === 'all' && files) {
-      for (const key of new Set(files.keys)) {
-        if (key === 'city' ? all : area.libraries?.includes(key))
-          jobs.push(readLocal(key, files.bundled));
+      for (const key of new Set(files)) {
+        if (key === 'city' ? all : area.libraries?.includes(key)) jobs.push(readLocal(key));
       }
     }
     if (area.extra && area.extra !== 'toronto') jobs.push(read({ kind: area.extra }));

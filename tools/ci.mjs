@@ -119,7 +119,7 @@ const stages = {
     await npm(['ci', '--prefer-offline', '--no-audit', '--no-fund']);
     writeFileSync(stamp, hash + '\n');
   },
-  build: () => all(['build', 'build:admin', 'build:calendars'].map((name) => npm(['run', name]))),
+  build: () => all(['build', 'build:admin'].map((name) => npm(['run', name]))),
   check: () => all([npm(['run', 'lint']), unitTests(undefined, ['--', '--coverage'])]),
   browsers: () => playwright(['install', 'chromium', '--only-shell']),
   e2e: (_, args = []) => playwright(['test', ...args]),
@@ -150,7 +150,6 @@ const fastChecks = {
   'unit-admin': (log, args = []) => npm(['run', 'test:admin', ...args], log),
   build: (log) => npm(['run', 'build'], log),
   'build-admin': (log) => npm(['run', 'build:admin'], log),
-  calendars: (log) => npm(['run', 'build:calendars'], log),
 };
 
 async function full() {
@@ -247,23 +246,19 @@ function limiter(limit) {
 }
 
 // The default run is for any computer, so it leaves the complete browser suite, the dependency
-// audit, the calendar build and coverage to GitHub and ./ci full.
+// audit and coverage to GitHub and ./ci full.
 async function local(base, { essential }) {
   const work = plan(base);
   if (work.full) console.log(`Running every local check because of ${work.full}.`);
   const edited = work.files.filter((file) => /^frontend\/e2e\/specs\/.+\.spec\.ts$/.test(file) && existsSync(join(root, file)));
   const specs = [...new Set([...(essential ? journeys(work.names, work.files) : []), ...edited])].sort();
   const wanted = new Set(work.names.filter((name) => fastChecks[name]));
-  if (essential) {
-    wanted.delete('calendars');
-    if (!work.files.some((file) => matches(file, inputs.audit))) wanted.delete('audit');
-  }
-  // Browser specs need a build that matches these files. An edited spec can also open the calendars.
+  if (essential && !work.files.some((file) => matches(file, inputs.audit))) wanted.delete('audit');
+  // Browser specs need a build that matches these files.
   if (specs.length) wanted.add('build').add('e2e');
   if (specs.some((file) => file.includes('/admin-'))) wanted.add('build-admin');
-  if (edited.length) wanted.add('calendars');
   const names = [...wanted];
-  if (names.some((name) => ['lint', 'unit', 'unit-admin', 'build', 'build-admin', 'calendars', 'e2e'].includes(name))) await stages.install();
+  if (names.some((name) => ['lint', 'unit', 'unit-admin', 'build', 'build-admin', 'e2e'].includes(name))) await stages.install();
   mkdirSync(cache, { recursive: true });
   const files = paths('ls-files', '--cached', '--others', '--exclude-standard');
   const context = [process.version, process.platform, process.arch, execFileSync('dotnet', ['--version'], { cwd: api, encoding: 'utf8' }).trim()];
@@ -275,7 +270,7 @@ async function local(base, { essential }) {
     const patterns = name === 'e2e' ? browserInputs : inputs[name];
     const key = fingerprint(root, files, name, settings, patterns);
     // The browser tests also need the matching build output.
-    const outputs = { build: ['oggio'], 'build-admin': ['admin'], calendars: ['calendars'] }[name] ?? [];
+    const outputs = { build: ['oggio'], 'build-admin': ['admin'] }[name] ?? [];
     const markers = outputs.map((output) => join(web, 'dist', output, '.ci-hash'));
     const saved = (file) => existsSync(file) && readFileSync(file, 'utf8') === key;
     if (!alwaysRun.includes(name) && saved(stamp) && markers.every(saved)) return console.log(`✓ ${name} unchanged`);

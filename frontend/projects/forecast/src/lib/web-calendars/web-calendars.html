@@ -15,7 +15,7 @@
       />
     </og-form-field>
     @if (area()?.extra === 'toronto' || branches().length) {
-      <og-form-field [label]="cityAvailable ? 'Calendar' : 'Togather category'">
+      <og-form-field label="Calendar">
         <og-select [formField]="fields.domain" [options]="domainChoices()" />
       </og-form-field>
     }

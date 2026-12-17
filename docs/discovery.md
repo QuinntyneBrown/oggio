@@ -17,11 +17,9 @@ or coverage of every neighbourhood.
 | A venue missing from the directory | Open a calendar file | Local search of dates in the saved files. No upload or website visit |
 
 Choose **Greater Toronto** and **Toronto recreation & library** to search
-two city calendars in one download. This option is available in the full
-app and both enhanced static builds. Choose **All calendars** for the same
+two city calendars in one download. Choose **All calendars** for the same
 city listings plus available libraries, Artsdata and all seven Togather
-categories in one search. The basic static site offers **All categories**
-without the local files.
+categories in one search.
 A full check can take a minute or two. **View results so far** stops the
 remaining requests and marks the list as partial. A single Togather category
 also checks Artsdata and skips the city file.
@@ -33,8 +31,7 @@ cancels that request. No model or background process can advance the search.
 If the button disappears while the partial notice remains, the site or
 the browser reached a limit. Check the publisher for further dates.
 
-In the full app or Ontario static build, choose a library for a single
-download with no outside connections. **All calendars** includes these
+Choose a library for a single download with no outside connections. **All calendars** includes these
 libraries in the following areas.
 
 | Area | Participating libraries outside Toronto |
@@ -166,76 +163,6 @@ Household responses carry `Cache-Control: no-store`. Hidden or idle screens
 defer updates. The browser handles departures locally during search and
 refreshes an active window at midnight or after two hours. For a new local
 installation, the app briefly checks for the first data while feeds arrive.
-
-## Static site
-
-This is the lowest infrastructure option for public discovery. It uses
-ordinary file hosting with no Oggio API, scheduled cloud job, database,
-analytics or model service. Visitors supply the search compute. The host
-can still charge for traffic, storage or builds. Use the main app for
-household matching and verified Today picks.
-
-From the repository root with Node.js 24 and npm 11 installed, build and
-preview the public site locally.
-
-```sh
-./ci install
-npm --prefix frontend run build:calendars
-python3 -m http.server 4180 --bind 127.0.0.1 --directory frontend/dist/calendars/browser
-```
-
-Open [the preview](http://127.0.0.1:4180/). Serving the files over localhost
-or HTTPS allows scripts, workers and optional on-device features to work.
-For hosting, serve only the contents of `frontend/dist/calendars/browser/`.
-Keep `notices.txt` alongside the site. It includes data credits and the
-licences for bundled libraries, fonts and icons. Use correct JS, font, CSS
-and JSON MIME types. Enable gzip or Brotli where
-available. Revalidate HTML and cache fingerprinted scripts, workers, styles
-and fonts for up to a year. Keep the CSP in [calendars.html](../frontend/projects/oggio/src/calendars.html).
-The page's own policy is a meta tag, which cannot carry `frame-ancestors`. Send
-these headers from the static host:
-
-- `frame-ancestors 'none'` in a `Content-Security-Policy` header on pages.
-- `default-src 'none'; script-src 'self'; connect-src 'none'` on the two
-  `worker-*.js` files, so the saved-file and search workers have no network.
-- `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`.
-- `Strict-Transport-Security: max-age=31536000; includeSubDomains` over HTTPS.
-
-The meta policy already limits connections to the seven calendar providers
-listed in the CSP, allows no form posts and keeps scripts to `'self'`. The only
-relaxation is `style-src 'unsafe-inline'`, which Angular's component styles need.
-
-### Optional Ontario calendar files
-
-For a site with no live backend, choose one command below in place of the
-regular static build. These variants also require the repository's .NET SDK
-and network access to the corresponding publishers on the build machine.
-
-| Included files | Build from the repository root | Refresh a prepared build |
-| --- | --- | --- |
-| Toronto recreation and library | `npm --prefix frontend run build:calendars:toronto` | `node tools/toronto-calendar.mjs` |
-| Toronto plus all seven library subscriptions listed above | `npm --prefix frontend run build:calendars:ontario` | `node tools/toronto-calendar.mjs --libraries` |
-
-The [exporter](../tools/toronto-calendar.mjs) uses an ignored SQLite file
-at `.oggio/public-calendars.db` by default. It writes only public fields
-to `toronto-v1.json` and, in the Ontario build, `calendars/{key}-v1.json`
-for each of the seven additional libraries. It makes no upload. Never publish
-SQLite, the working directory, cookies or logs.
-
-Keep the local database between exports so a source is only checked when
-due. Refresh daily. The exporter checks the selected set before replacing
-each file atomically. Update the public files on the host only after a
-successful export. The browser rejects missing, malformed, incomplete and
-expired files. Each expires 48 hours after its oldest observation, including
-publisher timestamps when available. An outage leaves other calendar choices
-available. Revalidate the JSON at the host and avoid a long-lived CDN copy.
-A normal static build or `./ci build` replaces this variant, so prepare the
-enhanced build last.
-
-The full app serves the same paths from a shared cache. Requests for these
-files omit credentials. The cache coalesces concurrent reads and rechecks at
-the earliest of 15 minutes, Toronto midnight and expiry. Missing data returns
-503 with a short retry interval. No request to this route starts a crawl.
 
 See [deployment and costs](deployment.md), [source review](sources.md)
 and [the test plan](test-plans/discovery.md).

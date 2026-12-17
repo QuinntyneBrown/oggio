@@ -127,16 +127,7 @@ Covers L2-080, L2-085 and L2-086. Each state passed on 15 December 2026 at 320 Ã
    and timeouts. Simulated model tests cover the protocol. A real-device
    run is still needed to evaluate output quality on any target model.
 
-## Static build and workload checks
-
-Follow [the static instructions](../discovery.md#static-site). Serve the
-directory under a path prefix as well as at the root. Verify a production
-build loads both workers and requests no household API. Check the ordinary
-build first, then the Toronto and Ontario builds. Confirm that the Ontario
-export produces eight public files. Refresh the files without rebuilding JS.
-A file older than 48 hours,
-a missing group or a foreign listing link must be rejected. Check that a
-rebuild with no fresh city data cannot publish replacement facts.
+## Workload checks
 
 For the warm in-process HTTP test, use a quiet machine. It creates an
 in-memory SQLite database with 50 test feeds and 500 listings in each.

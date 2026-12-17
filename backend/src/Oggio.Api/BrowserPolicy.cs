@@ -2,8 +2,7 @@ namespace Oggio.Api;
 
 internal static class BrowserPolicy
 {
-    // Keep this list aligned with the static calendar entry point. Only the
-    // user's explicit area selection enables a request to one of these APIs.
+    // Only the user's explicit area selection enables a request to one of these APIs.
     private const string Calendars =
         "https://query.artsdata.ca https://staging.toronto.togather.foundation https://613cal.ca " +
         "https://data.ottrec.ca https://www.donneesquebec.ca https://data.calgary.ca https://data.edmonton.ca";

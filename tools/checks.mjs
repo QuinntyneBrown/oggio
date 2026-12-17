@@ -104,7 +104,6 @@ export const inputs = {
   'unit-admin': admin,
   build: [...family, ...legal],
   'build-admin': [...admin, ...legal],
-  calendars: [...family, ...legal],
   e2e: [
     ...bundle, 'frontend/e2e/', ...imageInputs,
     'docs/design-system/tokens/contrast-pairs.json',
@@ -160,7 +159,6 @@ const unchecked = [
   'tools/local.mjs',
   'tools/local.test.mjs',
   'tools/stop-windows.ps1',
-  'tools/toronto-calendar.mjs',
   'tools/load.mjs',
 ];
 
