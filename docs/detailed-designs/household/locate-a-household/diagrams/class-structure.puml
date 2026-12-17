@@ -16,6 +16,14 @@ class "Wizard" as nz {
   +save(): Promise<void>
   +back(): void
   +locate(): void
+  +typePlace(text: string): void
+}
+class "LocationField" as nlf {
+  +place: Model<string>
+  +locating: Input<boolean>
+  +found: Input<string>
+  +note: Input<string>
+  +locate: Output<void>
 }
 class "FamilyClient" as nf {
   +state: Signal<Household or undefined>
@@ -68,6 +76,7 @@ non ..> Journey : View
 Journey "1" *-- "1..*" Step
 interface IHouseholds
 ndb ..|> IHouseholds
+nz --> nlf : Town or device
 nz ..> nf : Save location
 nf ..> nhe : PUT location
 nhe ..> nsh : Dispatch

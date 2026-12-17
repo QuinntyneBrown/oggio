@@ -22,6 +22,7 @@ import {
   Checkbox,
   ChipGroup,
   Chip,
+  type Choice,
   CollectionPage,
   type CollectionContent,
   type CollectionEvent,
@@ -43,6 +44,7 @@ import {
   InlineMessage,
   Link,
   List,
+  LocationField,
   Menu,
   NextCard,
   FilmSummary,
@@ -146,6 +148,7 @@ class CatalogPrivacy {}
     InlineMessage,
     Link,
     List,
+    LocationField,
     Menu,
     NextCard,
     FilmSummary,
@@ -218,6 +221,7 @@ class Catalog {
   readonly dialog = signal(false);
   readonly toast = signal(false);
   readonly sharing = signal(false);
+  readonly music = signal(false);
   readonly photos = [
     { src: '/images/charlie-brown-christmas.jpg', alt: 'A low table set with a picture book' },
     { src: '/images/charlie-brown-christmas.jpg?2', alt: 'A soft play corner with a slide' },
@@ -284,6 +288,15 @@ class Catalog {
   readonly interests = [
     { label: 'Art', value: 'art' },
     { label: 'Sports', value: 'sports' },
+  ];
+  readonly homes: Choice[] = [
+    { value: 'solo', label: 'Just me', icon: 'user' },
+    { value: 'family', label: 'Me, a partner and kids', icon: 'home' },
+  ];
+  readonly cars: Choice[] = [
+    { value: '0', label: 'None', hint: 'Walk, bike or bus', icon: 'bike' },
+    { value: '1', label: 'One', hint: 'One driver at a time', icon: 'car' },
+    { value: '2', label: 'Two or more', hint: 'Can split up', icon: 'car-front' },
   ];
   readonly nav = [
     { label: 'Today', href: '#today', current: true, icon: 'home' },

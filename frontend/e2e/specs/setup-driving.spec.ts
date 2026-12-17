@@ -63,7 +63,7 @@ for (const width of [320, 1280]) {
         );
         const index = [5, 15, 30, 45, 60].indexOf(minutes);
         if (index >= 0) {
-          await expect(setup.travelTicks.nth(index)).toHaveCSS('font-weight', '700');
+          await expect(setup.travelTicks.nth(index)).toHaveCSS('font-weight', '600');
           expect((await setup.travelLayout()).clear).toBe(true);
         }
       }
@@ -112,11 +112,7 @@ for (const [width, colorScheme, reducedMotion] of [
         'Can split up',
       ]);
       expect(cards.every((c) => c.visible === width >= 576)).toBe(true);
-      expect(cards.map((c) => [c.wheels, c.cars])).toEqual([
-        [2, 0],
-        [0, 1],
-        [0, 2],
-      ]);
+      expect(new Set(cards.map((c) => c.icon)).size).toBe(3);
       expect(cards.map((c) => c.ink)).toEqual([false, true, false]);
       expect(new Set(cards.map((c) => c.top)).size).toBe(width < 576 ? 3 : 1);
       if (width < 576) expect(cards.map((c) => c.height)).toEqual([56, 56, 56]);

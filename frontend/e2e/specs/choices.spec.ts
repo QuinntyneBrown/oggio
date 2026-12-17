@@ -36,6 +36,31 @@ test('each one-answer question is a named radio group worked with the arrow keys
   }
 });
 
+for (const [key, saved] of [
+  ['about', 'Me, a partner and kids'],
+  ['faith', 'Catholic'],
+  ['driving', 'One'],
+] as const)
+  test(`the last of two quick keys is the answer on a busy page: ${key}`, async ({
+    setup,
+    page,
+  }) => {
+    await resumeSetup(page, key);
+    const answer = setup.radio(saved);
+    await answer.check();
+    await answer.focus();
+    await setup.rendered();
+    // Both keys wait until the page is free again, so it is not drawn between them.
+    const busy = page.evaluate(() => {
+      const end = performance.now() + 400;
+      while (performance.now() < end);
+    });
+    await Promise.all([busy, setup.key('ArrowLeft'), setup.key('ArrowRight')]);
+    await setup.rendered();
+    await expect(answer).toBeFocused();
+    await expect(answer).toBeChecked();
+  });
+
 test('choosing the chosen faith again clears it by key or pointer, and Skip still works', async ({
   setup,
   page,

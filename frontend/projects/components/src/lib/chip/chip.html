@@ -2,7 +2,7 @@
   <button
     type="button"
     class="chip"
-    [class.chip--lg]="large()"
+    [class.chip--tile]="tile()"
     [class.chip--more]="mode() === 'more'"
     [attr.aria-pressed]="mode() === 'toggle' ? selected() : null"
     [disabled]="disabled()"
@@ -22,7 +22,7 @@
       <og-icon name="x" /></button
   ></span>
 } @else {
-  <label class="chip" [class.chip--lg]="large()"
+  <label class="chip" [class.chip--tile]="tile()"
     ><input
       [type]="mode()"
       [name]="name()"
@@ -34,9 +34,9 @@
       (keydown.space)="clear($any($event))" /><ng-container [ngTemplateOutlet]="content"
   /></label>
 }
-<ng-template #content
-  ><ng-content />
+<ng-template #content>
   @if (mode() !== 'more' && mode() !== 'remove') {
     <span class="chip__check"><og-icon name="check" /></span>
   }
+  <ng-content />
 </ng-template>

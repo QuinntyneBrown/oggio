@@ -1,9 +1,11 @@
 /* ==========================================================================
    Oggio design tokens — the source of truth for colour, size and time.
 
-   Colours follow the Docebo palette (www.docebo.com/brand-center): navy
-   #002B80 is ink, violet #7E2EE9 is the brand "sun", lavender #DCB7FF, hot pink
-   #FF5DD8, cobalt, light blue, neon green, lime and stone colour the art.
+   Light and dark use the values of the Magic Patterns design; design-parity.md
+   lists where they differ. They follow the Docebo palette
+   (www.docebo.com/brand-center): navy #002B80 is ink, violet #7E2EE9 is the
+   accent "sun", hot pink #FF5DD8 is the dot in the logo, and lavender #DCB7FF,
+   cobalt, light blue, neon green, lime and stone colour the art.
    Primitive names (cream, paper, ink, sun, leaf) are kept from the original
    extraction so semantic and component tokens did not move.
 
@@ -97,16 +99,16 @@
   --font-size-xl: 1.25rem;    /* 20px  sheet titles */
   --font-size-2xl: 1.5rem;    /* 24px  pick titles */
   --font-size-3xl: 2rem;      /* 32px  page titles on phones */
-  --font-size-4xl: 2.5rem;    /* 40px  questions on tablets, welcome */
-  --font-size-5xl: 2.875rem;  /* 46px  questions on desktop */
+  --font-size-4xl: 2.5rem;    /* 40px  setup questions from MD, welcome */
+  --font-size-5xl: 2.875rem;  /* 46px  film titles on desktop */
   --font-size-6xl: 3.25rem;   /* 52px  welcome title, LG */
   --font-size-7xl: 4rem;      /* 64px  welcome title, XL */
   --font-size-landing-event: 1.375rem;   /* 22px featured event title on phones */
   --font-size-landing-event-md: 1.75rem; /* 28px featured event title from MD */
   --font-size-landing-title: 1.875rem; /* 30px resume welcome title on phones */
-  --font-size-landing-title-md: 2.75rem; /* 44px resume welcome title from MD */
+  --font-size-landing-title-md: 2.75rem; /* 44px resume welcome title from MD, setup questions from XL */
   --font-size-page-md: 2.625rem; /* 42px page titles from MD: Ahead, Plans, Household, Personalisation */
-  --font-size-question-sm: 1.875rem; /* 30px questions on phones */
+  --font-size-question-sm: 1.75rem; /* 28px setup questions on phones, 32px from SM */
   --font-size-auth-title: 2.125rem; /* 34px sign-in heading on phones (L2-166) */
   --font-size-wordmark: 1.625rem;
   --font-size-wordmark-lg: 1.875rem;
@@ -250,6 +252,7 @@
   --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  --space-9: 2.25rem;
   --space-10: 2.5rem;
   --space-12: 3rem;
   --space-14: 3.5rem;
@@ -270,7 +273,7 @@
   --layout-container-max: 85rem;
   --layout-content-max: 44rem;      /* app pages: one readable column */
   --layout-content-wide: 72rem;     /* Today and Ahead with a side column */
-  --layout-question-max: 42rem;     /* onboarding question column */
+  --layout-question-max: 55rem;     /* 880px setup's question and answers */
   --layout-measure: 36rem;
   --layout-sidebar-width: 14rem;
   --layout-onboard-aside: 38%;
@@ -282,6 +285,7 @@
   --layout-toast-max: 28rem;        /* 448px */
   --layout-narrow: 24rem;           /* narrow field, small dialog */
   --layout-dialog-max: 28rem;
+  --layout-drawer: 32.5rem;         /* one item beside its list */
   --layout-dialog-lg: 48rem;
   --layout-nav-max: 28rem;          /* bottom tabs */
   --layout-nav-item: 5rem;
@@ -299,7 +303,7 @@
   --layout-col-date: 4.5rem;
   --layout-col-confidence: 6.5rem;
   --layout-sidebar-width-xl: 16rem;
-  --layout-region-main: 8;          /* main region of the 12-column app grid from XL */
+  --layout-region-main: 8;          /* main region of the 12-column app grid from LG */
   --layout-region-side: 4;          /* side region beside it */
   /* Space rules (issue #23). Checked with playwright-cli, not applied by CSS. */
   --layout-gutter-max-share: 20%;   /* from LG: widest blank side gutter, as a share of the viewport */
@@ -330,6 +334,7 @@
   /* ---------- Semantic: motion ----------------------------------------- */
   --duration-instant: 0ms;
   --duration-fast: 150ms;      /* hover, colour, press */
+  --duration-reach: 200ms;    /* travel radius */
   --duration-base: 220ms;      /* toasts, menus, panels */
   --duration-slow: 260ms;      /* sheets and dialogs */
   --duration-deliberate: 300ms;/* progress bar width */
@@ -381,10 +386,18 @@
   --carousel-card-sm: 10.75rem;      /* 172px  standard card from SM */
   --carousel-card-wide: 15.5rem;     /* 248px  wide event card */
   --carousel-card-wide-sm: 17.5rem;  /* 280px  wide card from SM */
+  --carousel-card-similar: 15rem;    /* 240px  card of You may also like */
+  --carousel-card-similar-sm: 16.25rem;  /* 260px  the same from SM */
   --carousel-card-end: 7.5rem;       /* 120px  the "See all" card */
   --carousel-ratio: 4 / 3;           /* standard card image; wide cards use --art-ratio */
 
   color-scheme: light;
+}
+
+@media (min-width: 36rem) {
+  :root {
+    --text-question: var(--font-weight-semibold) var(--font-size-3xl) / 1.1 var(--font-family-brand);
+  }
 }
 
 @media (min-width: 48rem) {
@@ -406,7 +419,7 @@
 
 @media (min-width: 75rem) {
   :root {
-    --text-question: var(--font-weight-semibold) var(--font-size-5xl) / 1.1 var(--font-family-brand);
+    --text-question: var(--font-weight-semibold) var(--font-size-landing-title-md) / 1.1 var(--font-family-brand);
   }
 }
 
@@ -606,6 +619,7 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0.01ms;
+    --duration-reach: 0ms;
     --duration-base: 0.01ms;
     --duration-slow: 0.01ms;
     --duration-deliberate: 0.01ms;

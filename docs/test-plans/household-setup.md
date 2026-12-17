@@ -88,7 +88,7 @@ Run at 320 × 640 and 640 × 400 px in Light, Auto-dark and Dark.
 | Device location | Waiting, denied, no answer, not found, then found on another try |
 | Name, age and location changed from Household | Saved answer |
 
-[setup-text-reflow.spec.ts](../../frontend/e2e/specs/setup-text-reflow.spec.ts) makes the checks above for the field, Back, Continue and **Use my location**. Continue is skipped while it is disabled. Each error must also be in view together with its field. A save that fails from Continue must scroll its message into view. After a location request, focus goes to the field if it failed and stays on the button if it worked. The test shortens the ten-second wait to one second.
+[setup-text-reflow.spec.ts](../../frontend/e2e/specs/setup-text-reflow.spec.ts) makes the checks above for the field, Back, Continue and **Use my location**. Continue is skipped while it is disabled. Each error must also be in view together with its field. A save that fails from Continue must scroll its message into view. After a location request, focus goes to the field if it failed and to the “Found you near” box if it worked. Someone who has moved on, to the field or to Back, stays there. The test shortens the ten-second wait to one second.
 
 **Real zoom:** on 15 December 2026, the name error, age error, location question and denied location were opened in the same way at the browser's 200% zoom, 633 px wide. The field, its error, Back, **Use my location** and Continue, where enabled, were each fully in view when focused, in light and dark. A script drove the browser. The dark screens were then checked by eye from pictures.
 
@@ -108,6 +108,10 @@ Run at 320 × 640 and 640 × 400 px in Light, Auto-dark and Dark.
 
 **Real zoom:** on 15 December 2026, home, all fifteen interests, faith, cars and travel were opened in the same way at the browser's 200% zoom, 633 px wide. Every control was fully in view when focused, in light and dark. A script drove the browser. Home, interests, faith and travel were then checked by eye from pictures in the light theme.
 
+## How the answers look
+
+[setup-answers.spec.ts](../../frontend/e2e/specs/setup-answers.spec.ts) opens 17 states of the first six questions beside their mocks, at 390, 576, 768, 992, 1200 and 1440 px in both themes. It compares everything a family sees in the answers: place, size, colour, type, border and drawing. A difference names the element, so a wrong margin reads as “top 12, not 8”. Run it alone with `npm run e2e -- setup-answers` in `frontend`. After changing a mock on purpose, copy it to the [references](../../frontend/e2e/references/README.md) in the same pull request.
+
 ## Group order and older households
 
 Start at **Find events** with each home choice. Compare [a five-group phone journey](setup-groups/solo-320.png) and [a seven-group desktop journey](setup-groups/family-1280.png). To capture them, set `GROUP_REVIEW=1` and run `npm run e2e -- setup-links` in `frontend`.
@@ -121,7 +125,7 @@ Start at **Find events** with each home choice. Compare [a five-group phone jour
 
 ## About you, partner and children
 
-Try [About you on desktop](about-you.jpg) and [on a phone](about-you-phone.jpg). Pick each of the four household types in turn. A partner or child now has one form with all fifteen interests visible. A family can leave them empty. Review these fictional examples alongside the [grouped setup mocks](../mocks/README.md#grouped-onboarding).
+Try [About you on desktop](about-you.jpg) and [on a phone](about-you-phone.jpg). Pick each of the four household types in turn. A partner or child now has one form with all sixteen interests visible. A family can leave them empty. Review these fictional examples alongside the [grouped setup mocks](../mocks/README.md#grouped-onboarding).
 
 | Form | 320 px | Wider view |
 |---|---|---|
@@ -135,7 +139,7 @@ The [screen checks](../../frontend/e2e/specs/setup-people.spec.ts) use both them
 | L2-012.1–2, L2-013.1–3,5 | The About you screen checks compare the heading, lead, label, placeholder, autocomplete, legend, order, row sizes and selected state. Try spaces and an empty choice. The errors are announced without a request. Use pointer, Space and arrows, and check the tick. |
 | L2-012.3–5, L2-013.2–5 | The API checks trim Maya, reject two names, digits, 41 characters and invalid or missing household choices, and verify the saved choice and next group. Partner and Children keep Continue disabled for a blank name. A refused write preserves the prior answers. |
 | L2-014.1–5 | Inspect the stepper names, numeric attributes, 48 px height and initial dash. Set 18 from unset, type 38, and test 18–120 for a partner and 0–17 for a child. Check both limits, refusal copy and no write for an invalid age. Submit blank, nonnumeric and out-of-range values directly. A baby at age zero can continue. |
-| L2-015.1–5 | Check the exact fifteen toggle labels, pressed state, live count and no More control. Save none, all fifteen and a previously saved retired label. Remove it and retry with an unknown label. The API rejects it. |
+| L2-015.1–5 | Check the exact sixteen toggle labels, pressed state, live count and no More control. Save none, all sixteen and a previously saved retired label. Remove it and retry with an unknown label. The API rejects it. |
 | L2-016.1–3,5–7 | Inspect the summary, open and close a card, add a child and check focus. Remove one without a write, check the first card and the footer names, and compare the inline chevron with the 15 rem XL list, empty prompt and separate editor. |
 | L2-016.4,8 | Save ten children in the live journey, reload and check the order and last open card. Verify the disabled add button and cap message. A direct eleventh child returns 400 and leaves all ten unchanged. Reopen a partially answered legacy card and check its siblings. |
 | L2-227.1–6 | Compare exact headings, leads, dynamic labels, placeholders and Enter hint. Measure the name width, row break and 24 px gap at phone and larger widths. Each child has only its card heading. Household uses the same fields. |
@@ -144,8 +148,8 @@ The [screen checks](../../frontend/e2e/specs/setup-people.spec.ts) use both them
 
 | Requirement | Action | Expected result |
 |---|---|---|
-| L2-017, L2-018, L2-046 | Select Catholic twice, then select it again and continue. After finishing, open **Household → Faith** and skip. | The second activation clears the chip. Skipping removes the stored preference. [Ranking tests](../../backend/tests/Oggio.Tests/FaithTests.cs) cover keyword matches, local worship times, actual plan conflicts and privacy. |
-| L2-019–L2-021 | Try Springfield, Montréal and M5V 3L9. Preview device coordinates near Toronto, reload, then continue. Repeat with access denied, an unanswered prompt and a stalled city preview. Go back during a lookup. | Unsupported text leaves an editable answer. The preview sends only rounded coordinates and a zone. The nearby city appears before saving. Manual entry works after denial or ten seconds without a result. A late reply cannot replace typed text or affect the next question. Revisiting shows **Saved location**. |
+| L2-017, L2-018, L2-046 | Select Catholic twice, then select it again and continue. After finishing, open **Household → Faith** and skip. | The second activation clears the tile. Skipping removes the stored preference. [Ranking tests](../../backend/tests/Oggio.Tests/FaithTests.cs) cover keyword matches, local worship times, actual plan conflicts and privacy. |
+| L2-019–L2-021 | Try Springfield, Montréal and M5V 3L9. Preview device coordinates near Toronto, reload, then continue. Repeat with access denied, an unanswered prompt and a stalled city preview. Go back during a lookup, then type a city during another. | Unsupported text leaves an editable answer. The preview sends only rounded coordinates and a zone. The nearby city appears before saving. Manual entry works during the wait, after denial or after ten seconds without a result. A late reply cannot replace typed text or affect the next question. Revisiting shows **Saved location**. |
 | L2-022–L2-024, L2-228 | [Set a travel limit](#cars-time-and-reach), switch modes and save both values. | The limit stays put. The helper and figure update together. |
 | L2-030, L2-038 | [Finish with or without weekly plans](weekly-plans.md). | Today welcomes the household once. Reloading clears the notice. |
 

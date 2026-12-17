@@ -806,11 +806,13 @@ divider = {
     "anatomy": {"figure": OR, "callouts": [(20, 50), (50, 50)], "parts": [("Rule", "1px <code>--color-border-default</code>."), ("Label (optional)", "Small subtle text, centred between two rules.")]},
     "variants": [
         {"title": "With label", "html": OR, "code": '<div class="or">or</div>'},
+        {"title": "Between a field and a button", "html": part("pages/setup-location/default", "place-pick"),
+         "caption": "<code>.or--split</code>: two rules while they are stacked, and the word alone once they stand side by side from MD.", "code": '<div class="or or--split">or</div>'},
         {"title": "Horizontal", "html": HR, "caption": "<code>&lt;hr&gt;</code> or <code>.divider</code>. There is no vertical divider.", "code": "<hr>"},
     ],
     "sizes": {"na": "One weight, with <code>--space-6</code> above and below."},
     "states": {"na": "Dividers are not interactive."},
-    "responsive": ["Spans its container at every width."],
+    "responsive": ["Spans its container. <code>.or--split</code> drops its rules from MD."],
     "theming": THEME,
     "a11y": {"role": "<code>&lt;hr&gt;</code> is a separator. <code>.or</code> is plain text, read as “or”.", "keys": [],
              "focus": "Not focusable.", "labelling": "None needed.",
@@ -823,8 +825,8 @@ divider = {
         (HR, "One rule between groups.", block("<p>Leo</p><hr><hr><p>Ada</p>"), "Stacked rules add noise."),
     ],
     "code": '<hr>\n<div class="or">or</div>',
-    "classes": [("hr, .divider", "Hairline."), (".or", "Labelled divider.")],
-    "sources": ["pages/setup-location/default"],
+    "classes": [("hr, .divider", "Hairline."), (".or", "Labelled divider."), (".or--split", "The word alone from MD."), (".place-pick", "A field, “or” and a button in two equal columns from MD.")],
+    "sources": ["pages/setup-location/default", "pages/setup-location/invalid"],
 }
 
 

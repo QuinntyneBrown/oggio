@@ -111,7 +111,7 @@ for (const size of reflowSizes) {
         await resumeSetup(page, 'location');
         await expect(setup.place).toBeVisible();
         const refused =
-          "Your browser didn't share a location. Type your city above instead — it works just as well.";
+          "Your browser didn't share a location. Type your city instead — it works just as well.";
         await setup.useMyLocation.press('Enter');
         await expect(setup.alert).toBeVisible();
         // The button was disabled while it waited, so focus moves to the field that still works.
@@ -141,8 +141,8 @@ for (const size of reflowSizes) {
           route.fulfill({ json: { placeName: 'Ottawa' } }),
         );
         await setup.useMyLocation.press('Enter');
-        await expect(setup.text('Found you near Ottawa')).toBeVisible();
-        await expect(setup.useMyLocation).toBeFocused();
+        await expect(setup.found).toHaveText('Found you near Ottawa');
+        await expect(setup.found).toBeFocused();
         await expectUsable(setup, 'Found');
       });
 

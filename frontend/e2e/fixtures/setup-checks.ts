@@ -20,7 +20,7 @@ export function checkGroup(setup: SetupPage, group: Group) {
         if (group === 'children' || group === 'partner') {
           for (const control of [setup.younger, setup.older]) {
             const box = (await control.boundingBox())!;
-            expect.soft([box.width, box.height], label).toEqual([44, 48]);
+            expect.soft([box.width, box.height], label).toEqual([44, 46]);
           }
         }
       }

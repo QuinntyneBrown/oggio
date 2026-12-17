@@ -116,6 +116,15 @@
               [options]="interests"
               [cards]="true"
             />
+            <og-radio-group label="Who is at home" [options]="homes" [cards]="true" value="solo" />
+            <og-radio-group
+              label="Cars"
+              [options]="cars"
+              [cards]="true"
+              [columns]="3"
+              [solid]="true"
+              value="1"
+            />
             <og-radio-group label="Boxed activity" [options]="interests" boxed="row" />
             <og-slider label="Travel" unit=" min" [value]="15" />
             <og-date-picker label="Date" /><og-date-picker
@@ -123,7 +132,24 @@
               [days]="[{ date: '2026-06-15', label: 'Monday 15 June', confidence: 'verified' }]"
             />
             <og-chip-group label="Interests" [options]="interests" />
-            <div><og-chip>Music</og-chip></div>
+            <og-chip-group
+              label="One of them"
+              [options]="interests"
+              [single]="true"
+              [tiles]="true"
+              [value]="['art']"
+            />
+            <og-location-field />
+            <og-location-field [locating]="true" />
+            <og-location-field found="Ottawa" />
+            <og-location-field
+              place="Springfield"
+              error="Try a supported city."
+              note="Your device didn’t share a location. Type your city instead."
+            />
+            <div>
+              <og-chip [selected]="music()" (toggled)="music.set($event)">Music</og-chip>
+            </div>
           </og-form-layout>
           <h2>Navigation</h2>
           <og-sidebar-navigation label="Sidebar example" [items]="nav" /><og-bottom-navigation

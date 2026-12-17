@@ -1,6 +1,7 @@
 // Acceptance Test
 // Traces to: L2-007, L2-012, L2-013, L2-014, L2-015, L2-016, L2-018, L2-020, L2-021, L2-022, L2-023, L2-064, L2-065, L2-229, L2-230
 // Description: Review the saved household and change one group of answers at a time.
+import { hold } from '../fixtures/announcements';
 import { answerLocation } from '../fixtures/geolocation';
 import { editGroups, household as family } from '../fixtures/household';
 import { expect, test } from '../fixtures/pages';
@@ -292,6 +293,27 @@ test('keeps a saved location private and accepts a new city or device point', as
     ['location', { place: 'Toronto' }],
     ['location', { point: ['45.42', '-75.70', zone] }],
   ]);
+});
+
+test('typing a city ends the wait for the device', async ({ page, household }) => {
+  await answerLocation(page, 'found');
+  await page.route('**/api/location', (route) => route.fulfill({ json: { placeName: 'Ottawa' } }));
+  const writes = await editGroups(page, family(), family());
+  const edit = household.edit;
+  await household.row('Where you live Ottawa').click();
+  const release = await hold(page, '**/api/location', 'POST');
+  const asked = page.waitForRequest('**/api/location');
+  await edit.button('Use my location').click();
+  await asked;
+  await expect(edit.save).toBeDisabled();
+  await edit.city.fill('Toronto');
+  await expect(edit.button('Use my location')).toBeEnabled();
+  const answered = page.waitForResponse('**/api/location');
+  release();
+  await answered;
+  await edit.save.click();
+  await expect(household.row('Where you live Ottawa')).toBeVisible();
+  expect(writes).toEqual([['location', { place: 'Toronto' }]]);
 });
 
 const leo = { name: 'Leo', age: 8, interests: ['Swimming'] };

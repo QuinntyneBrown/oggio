@@ -39,7 +39,7 @@ def register(g):
         label = f"What {name} enjoys" if name else "What they enjoy"
         chips = "".join(toggle_chip(i, i in picked, disabled) for i in INTERESTS)
         return (f'<div class="person-fields__interests" role="group" aria-labelledby="{fid}-label"><div class="label-row">'
-                f'<span class="field__label" id="{fid}-label">{label}</span><span class="text-caption">{f"{n} picked" if n else "Pick any"}</span></div>'
+                f'<span class="field__label" id="{fid}-label">{label}</span><span class="person-fields__count">{f"{n} picked" if n else "Pick any"}</span></div>'
                 f'<div class="chip-group">{chips}</div></div>')
 
     def person_fields(fid, name, age, picked, *, kind, ph, disabled=False, name_error="", age_error=""):
@@ -113,12 +113,12 @@ def register(g):
         if not many:
             return ""
         who = esc(k["name"]) if k["name"] else "this child"
-        return f'<button class="child-card__remove" type="button"{" disabled" if disabled else ""}>{icon("trash")}Remove {who}</button>'
+        return f'<button class="link-danger child-card__remove" type="button"{" disabled" if disabled else ""}>{icon("trash")}Remove {who}</button>'
 
     def child_card(i, k, is_open, many, disabled, errs):
         name = k["name"]
         fid = f"child{i + 1}"
-        age = f', <span class="child-card__age">{k["age"]}</span>' if k["age"] else ""
+        age = f'<span class="child-card__age">, {k["age"]}</span>' if k["age"] else ""
         sub = ", ".join(k["interests"]) or "No interests yet"
         form = (f'<div class="child-card__form" id="{fid}-form"{"" if is_open else " hidden"}>'
                 f'{person_fields(fid, name, k["age"], k["interests"], kind="child", ph="e.g. Leo", disabled=disabled, name_error=errs.get("name", ""), age_error=errs.get("age", ""))}'
@@ -134,15 +134,15 @@ def register(g):
         many = len(kids) > 1
         cards = "".join(child_card(i, k, i == open_i, many, disabled, errors.get(i, {})) for i, k in enumerate(kids))
         full = len(kids) >= 10
-        add_btn = (f'<button class="btn btn--tile child-add" type="button"{" disabled" if disabled or full else ""}>{icon("plus")}Add another child</button>'
-                   + (f'<p class="hint child-add__limit">{icon("info")}You can add up to 10 children.</p>' if full else ""))
+        add_btn = (f'<button class="add-dashed child-add" type="button"{" disabled" if disabled or full else ""}>{icon("plus")}Add another child</button>'
+                   + ('<p class="child-add__limit">You can add up to 10 children.</p>' if full else ""))
         if 0 <= open_i < len(kids):
             k = kids[open_i]
             e = errors.get(open_i, {})
             pane = (f'<div class="children-pane__card">{person_fields(f"child{open_i + 1}-xl", k["name"], k["age"], k["interests"], kind="child", ph="e.g. Leo", disabled=disabled, name_error=e.get("name", ""), age_error=e.get("age", ""))}'
                     f'{remove_link(k, many, disabled)}</div>')
         else:
-            pane = '<p class="well">Pick a child to change their answers.</p>'
+            pane = '<p class="well children-pane__empty">Pick a child to change their answers.</p>'
         return f'''        <div class="children-layout">
           <div><ul class="child-list">{cards}</ul>{add_btn}</div>
           <div class="children-pane">{pane}</div>
@@ -167,11 +167,11 @@ def register(g):
 
     # ---- Getting about (L2-022, L2-023, L2-228) ---------------------------------------------------------------------
     DRIVE_T = "How do you get about?"
-    DRIVE_L = "So we never pick something you can't reach, or that has you driving all afternoon."
+    DRIVE_L = "So we never pick something you can’t reach, or that has you driving all afternoon."
     screen("setup-driving", "page", "Setup · Getting about", ["default", "walk", "two", "loading", "error", "submitting"],
            route="/setup/driving", opens_from="setup-location",
            reqs="L2-005 L2-022 L2-023 L2-024 L2-228 " + R_SETUP, na={"empty": NO_COLLECTION, "invalid": "The cards and the slider only offer valid values, so the browser cannot send an invalid one."})
-    CARS = [(0, "None", "Walk, bike or bus", "bike"), (1, "One", "One driver at a time", "car"), (2, "Two or more", "Can split up", "car")]
+    CARS = [(0, "None", "Walk, bike or bus", "bike"), (1, "One", "One driver at a time", "car"), (2, "Two or more", "Can split up", "car-front")]
     TICKS = (5, 15, 30, 45, 60)
 
     def reach_km(cars, minutes):
@@ -181,11 +181,11 @@ def register(g):
     def driving_body(cars=1, minutes=25, disabled=False):
         cards = "".join(
             f'<label class="choice-card choice-card--solid"><input type="radio" name="cars" value="{v}"{" checked" if v == cars else ""}{" disabled" if disabled else ""}>'
-            f'<span class="choice-card__icon">{icon(ic) * (2 if v == 2 else 1)}</span><span class="choice-card__text"><span class="choice-card__label">{label}</span><span class="choice-card__desc">{desc}</span></span></label>'
+            f'<span class="choice-card__icon">{icon(ic)}</span><span class="choice-card__text"><span class="choice-card__label">{label}</span><span class="choice-card__desc">{desc}</span></span></label>'
             for v, label, desc, ic in CARS)
-        label = "Furthest you'll travel" if cars == 0 else "Furthest you'll drive"
+        label = "Furthest you’ll travel" if cars == 0 else "Furthest you’ll drive"
         km = reach_km(cars, minutes)
-        helper = (f"We'll stick to places you can walk to or reach by bus within {minutes} minutes." if cars == 0 else
+        helper = (f"We’ll stick to places you can walk to or reach by bus within {minutes} minutes." if cars == 0 else
                   f"About {km} km each way. We also leave time to get back for your regular plans.")
         scale = "".join(f'<span style="--at: {(t - 5) / 55:.4f}"{" aria-current=" + chr(34) + "true" + chr(34) if t == minutes else ""}>{"1 hr" if t == 60 else f"{t} min"}</span>' for t in TICKS)
         r = max(10, minutes / 60 * 74)
@@ -194,9 +194,10 @@ def register(g):
         <div class="reach-layout">
           <div class="range-field">
             <div class="range-field__head"><label class="field__label" for="travel">{label}</label><output class="range-field__value" for="travel" aria-hidden="true">{minutes} min</output></div>
-            <input class="range" id="travel" name="travel" type="range" min="5" max="60" step="5" value="{minutes}" aria-valuetext="{minutes} minutes" aria-describedby="travel-help"{" disabled" if disabled else ""}>
+            <input class="range" id="travel" name="travel" type="range" min="5" max="60" step="5" value="{minutes}" aria-valuetext="{minutes} minutes" aria-describedby="travel-help" list="travel-ticks"{" disabled" if disabled else ""}>
+            <datalist id="travel-ticks">{"".join(f'<option value="{t}"></option>' for t in TICKS)}</datalist>
             <div class="range-scale" aria-hidden="true">{scale}</div>
-            <p class="well" id="travel-help" style="margin-top: var(--space-6);">{helper}</p>
+            <p class="well range-field__help" id="travel-help">{helper}</p>
           </div>
           <figure class="reach" aria-label="Reach: about {km} km">
             <svg class="reach__svg" viewBox="0 0 160 160" aria-hidden="true"><circle class="reach__ring" cx="80" cy="80" r="74"/><circle class="reach__area" cx="80" cy="80" r="{r:.1f}"/><circle class="reach__dot" cx="80" cy="80" r="5"/></svg>
@@ -306,7 +307,7 @@ def register(g):
         note("Save changes returns to Household with a toast (L2-065.2). Cancel and Back discard the edit without asking.", "top: 5rem; right: 1rem;"))
     add("household-edit", "about", "You: the name and who’s at home, the same form as setup.", section_page("about", about_body()))
     add("household-edit", "partner", "Partner: name, age and interests in one block.", section_page("partner", partner_body()))
-    add("household-edit", "faith", "Faith: the same chips; pressing the chosen one again clears it, and Save changes stays enabled.",
+    add("household-edit", "faith", "Faith: the same tiles; pressing the chosen one again clears it, and Save changes stays enabled.",
         section_page("faith", faith_body()))
     add("household-edit", "location", "Where you live: the field says “Saved location” and Save changes keeps the saved point (L2-021).",
         section_page("location", loc_body("", placeholder="Saved location")))
