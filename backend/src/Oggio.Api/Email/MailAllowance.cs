@@ -11,6 +11,12 @@ public sealed class MailAllowance(FamilyDb db, TimeProvider clock)
     // Exports and shares can only use the first 20 slots. Picks use the other 80 first.
     public Task<bool> TryTakeForExport(CancellationToken token = default) => Reserve(20, token);
 
+    /// <summary>
+    /// Collection updates share those 20 but leave five of them, so a long list never holds up an export, a share or a
+    /// confirmation. 1,200 emails take 80 minutes (L2-337 criterion 5).
+    /// </summary>
+    public Task<bool> TryTakeForUpdate(CancellationToken token = default) => Reserve(15, token);
+
     private async Task<bool> Reserve(int limit, CancellationToken token)
     {
         while (true)

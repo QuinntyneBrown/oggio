@@ -43,7 +43,13 @@ public sealed record CollectionLineup(string Name, string[] EventIds);
 /// A published collection as its emails need it. <c>TakesSignups</c> says that its updates are on and its page has a
 /// signup section.
 /// </summary>
-public sealed record LiveCollection(Guid Id, string Name, string Slug, string Every, HeroImage Hero, bool TakesSignups);
+public sealed record LiveCollection(Guid Id, string Name, string Tagline, string Slug, CollectionEmails Emails, HeroImage Hero, bool TakesSignups)
+{
+    public string Every => Emails.Every;
+}
+
+/// <summary>A published collection with its events in order, and when they were read.</summary>
+public sealed record CollectionContents(LiveCollection Page, CollectionEntry[] Events, DateTimeOffset ReadAt);
 
 /// <summary>One collection's public answer, ready to send.</summary>
 public sealed record CollectionFile(CollectionView View, byte[] Bytes, string Tag);
@@ -91,7 +97,7 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
     private sealed record Saved(Guid Revision, CollectionBook Book)
     {
         public ConcurrentDictionary<Guid, (CollectionFile File, DateTimeOffset BuiltAt)> Files { get; } = new();
-        public ConcurrentDictionary<Guid, (CollectionLineup List, DateTimeOffset BuiltAt)> Lists { get; } = new();
+        public ConcurrentDictionary<Guid, CollectionContents> Lists { get; } = new();
     }
     private volatile Saved? saved;
 
@@ -121,28 +127,38 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
     public async Task<LiveCollection?> Live(Guid id, ICollectionStore store, CancellationToken token) =>
         await Read(store, token) is { } now && Live(now.Book, id) is { } found ? Mailed(found) : null;
 
-    private static LiveCollection Mailed(StoredCollection item) => new(item.Id, item.Live!.Name, item.Live.Slug, item.Live.Emails.Every, item.Live.Hero!,
+    /// <summary>Every published collection.</summary>
+    public async Task<LiveCollection[]> Live(ICollectionStore store, CancellationToken token) =>
+        await Read(store, token) is { } now ? [.. now.Book.Collections.Where(Shows).Select(Mailed)] : [];
+
+    private static LiveCollection Mailed(StoredCollection item) => new(item.Id, item.Live!.Name, item.Live.Tagline, item.Live.Slug, item.Live.Emails, item.Live.Hero!,
         item.Live.Emails.On && item.Live.Sections.Any(section => section.Kind == "signup"));
 
     /// <summary>
     /// The events of those of these collections that are published, for a carousel on Today (L2-331). They keep the order
     /// asked for, and like a page they are reused for a minute.
     /// </summary>
-    public async Task<CollectionLineup[]> Events(IEnumerable<Guid> ids, CollectionSources sources, CancellationToken token)
+    public async Task<CollectionLineup[]> Events(IEnumerable<Guid> ids, CollectionSources sources, CancellationToken token) =>
+        [.. (await Contents(ids, sources.Store, sources.Events, clock.GetUtcNow() - AnswerFor, token))
+            .Select(found => new CollectionLineup(found.Page.Name, [.. found.Events.Select(entry => entry.Id)]))];
+
+    /// <summary>Those of these collections that are published, with events read after a time.</summary>
+    public async Task<CollectionContents[]> Contents(IEnumerable<Guid> ids, ICollectionStore store, EventSources sources, DateTimeOffset after,
+        CancellationToken token)
     {
-        if (await Read(sources.Store, token) is not { } now) return [];
+        if (await Read(store, token) is not { } now) return [];
         CollectionEvents.Open? open = null;
-        var lists = new List<CollectionLineup>();
+        var at = clock.GetUtcNow();
+        var lists = new List<CollectionContents>();
         foreach (var id in ids)
         {
             if (Live(now.Book, id) is not { } found) continue;
-            if (!now.Lists.TryGetValue(id, out var ready) || clock.GetUtcNow() - ready.BuiltAt >= AnswerFor)
+            if (!now.Lists.TryGetValue(id, out var ready) || ready.ReadAt <= after)
             {
-                open ??= await events.Read(sources.Events, token);
-                var match = await open.Of(found.Live!.Events, token);
-                now.Lists[id] = ready = (new(found.Live.Name, [.. match.Events.Select(entry => entry.Id)]), clock.GetUtcNow());
+                open ??= await events.Read(sources, token);
+                now.Lists[id] = ready = new(Mailed(found), (await open.Of(found.Live!.Events, token)).Events, at);
             }
-            lists.Add(ready.List);
+            lists.Add(ready);
         }
         return [.. lists];
     }

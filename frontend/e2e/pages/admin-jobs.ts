@@ -8,7 +8,7 @@ export class JobsPage extends AdminPage {
   readonly invalid = this.page.getByText(/No valid suggestion/);
   readonly nameField = this.page.getByLabel('Source name');
   readonly zone = this.page.getByLabel('Time zone');
-  readonly matches = this.results.getByRole('link', { name: 'Matching events' });
+  readonly matches = this.page.getByRole('link', { name: '1 checked' });
   openFilms() {
     return this.page.getByRole('link', { name: /Films from TMDB/ }).click();
   }
@@ -26,7 +26,7 @@ export class JobsPage extends AdminPage {
     await this.button('Approve and run now').click();
   }
   async retryFailed(source: string) {
-    await this.button('Retry failed (1)').click();
+    await this.button('Retry 1 source').click();
     await expect(this.review).toContainText(source);
     const confirm = this.review.getByRole('button', { name: 'Run now' });
     await expect(confirm).toBeEnabled();

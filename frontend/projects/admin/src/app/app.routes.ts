@@ -80,7 +80,7 @@ export const routes: Routes = [
           {
             path: 'runs/:id',
             title: 'Run · Oggio Admin',
-            loadComponent: () => import('./jobs').then((m) => m.Jobs),
+            loadComponent: () => import('./run').then((m) => m.RunPage),
           },
           {
             // One route for both, so that the list stays as it is behind the drawer.

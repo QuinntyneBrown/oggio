@@ -239,6 +239,60 @@ namespace Oggio.Infrastructure.Migrations
                     b.ToTable("AuthAttempts");
                 });
 
+            modelBuilder.Entity("Oggio.Infrastructure.CollectionMailingRow", b =>
+                {
+                    b.Property<Guid>("CollectionId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Emails")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Headline")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Intro")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("PlannedTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("WordsTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("CollectionId", "Date");
+
+                    b.ToTable("CollectionMailings");
+                });
+
+            modelBuilder.Entity("Oggio.Infrastructure.CollectionMemberRow", b =>
+                {
+                    b.Property<Guid>("CollectionId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EventId")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("EndsTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("JoinedTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("CollectionId", "EventId");
+
+                    b.HasIndex("EndsTicks");
+
+                    b.ToTable("CollectionMembers");
+                });
+
             modelBuilder.Entity("Oggio.Infrastructure.CollectionSendRow", b =>
                 {
                     b.Property<Guid>("Id")
