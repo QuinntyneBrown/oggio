@@ -134,6 +134,9 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Member row](components/member-row.html) | Oggio Admin | Remove | Default, Hover, Focus | pages/admin-admins/default, pages/admin-admins/read-only, pages/admin-admins/single |
 | [Publish bar](components/publish-bar.html) | Oggio Admin | — | — | pages/admin-home-page/printmaking, pages/admin-home-page/dino, dialogs/admin-set-home/default |
 | [Role choice](components/role-choice.html) | Oggio Admin | — | — | dialogs/admin-invite/default |
+| [Score factors](components/score-factors.html) | Oggio Admin | — | — | pages/admin-event-score/default, pages/admin-event-score/seashore, pages/admin-event-score/overridden |
+| [Score panel](components/score-panel.html) | Oggio Admin | — | — | pages/admin-event-score/default, pages/admin-event-score/overridden, dialogs/admin-override-score/default |
+| [Score swing notice](components/score-swing.html) | Oggio Admin | — | — | pages/admin-event-score/review |
 | [Source card](components/source-card.html) | Oggio Admin | — | — | pages/admin-sources/default, pages/admin-sources/failed, pages/admin-sources/awaiting-approval |
 | [Source wizard](components/source-wizard.html) | Oggio Admin | — | — | pages/admin-add-source/default, pages/admin-add-source/preview, pages/admin-add-source/mapping |
 | [Status flag](components/status-flag.html) | Oggio Admin | — | — | pages/admin-import/default, pages/admin-admins/default, pages/admin-sign-in/denied |
@@ -194,6 +197,11 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | none | The two dark blocks differed: the system-preference block missed brand, solid-status and shadow overrides. | Identical blocks. |
 
 ## Changelog
+
+**16 December 2026: Admin score.** No token, style or existing page changed.
+
+- Three components added: [Score panel](components/score-panel.html), [Score factors](components/score-factors.html) and [Score swing notice](components/score-swing.html).
+- `assets/admin.css` names their sections. Only comments were added.
 
 **16 December 2026: Admin roster.** No token, style or existing page changed.
 
@@ -305,5 +313,4 @@ Run on 15 December 2026, after the Oggio score update:
 - Fonts are named, not shipped; system stacks stand in.
 - `select`, `switch`, `table`, `menu`, `tabs`, `breadcrumb`, `pagination`, `tooltip` and `drawer` are core-set components no mock uses yet.
 - The Angular app in `frontend/` has not adopted these styles.
-- The admin score layouts in `assets/admin.css` have no component pages of their own; the patterns cite their mocks.
 - The carousel form layout (`.adm-editor`, `.adm-form`, kind and size choices) and the Add events sheet have no component pages; they compose [Form field](components/form-field.html), [Radio group](components/radio-group.html), [Dialog](components/dialog.html) and the pages above.

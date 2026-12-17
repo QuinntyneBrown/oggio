@@ -39,6 +39,11 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**16 December 2026: Admin score.** No token, style or existing page changed.
+
+- Three components added: [Score panel](components/score-panel.html), [Score factors](components/score-factors.html) and [Score swing notice](components/score-swing.html).
+- `assets/admin.css` names their sections. Only comments were added.
+
 **16 December 2026: Admin roster.** No token, style or existing page changed.
 
 - Two components added: [Member row](components/member-row.html) and [Role choice](components/role-choice.html).
@@ -149,5 +154,4 @@ Run on 15 December 2026, after the Oggio score update:
 - Fonts are named, not shipped; system stacks stand in.
 - `select`, `switch`, `table`, `menu`, `tabs`, `breadcrumb`, `pagination`, `tooltip` and `drawer` are core-set components no mock uses yet.
 - The Angular app in `frontend/` has not adopted these styles.
-- The admin score layouts in `assets/admin.css` have no component pages of their own; the patterns cite their mocks.
 - The carousel form layout (`.adm-editor`, `.adm-form`, kind and size choices) and the Add events sheet have no component pages; they compose [Form field](components/form-field.html), [Radio group](components/radio-group.html), [Dialog](components/dialog.html) and the pages above.
