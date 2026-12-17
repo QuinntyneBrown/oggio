@@ -1,29 +1,37 @@
 @if (film().poster) {
-  <img
-    [src]="film().poster"
-    alt=""
-    width="48"
-    height="72"
-    [class.large]="detail()"
-    loading="lazy"
-  />
+  <img class="poster" [src]="film().poster" alt="" width="48" height="72" loading="lazy" />
 } @else {
-  <span class="blank"><og-icon name="ticket" /></span>
+  <span class="poster blank"><og-icon name="ticket" /></span>
 }
-<div>
-  <span class="opening">{{ opening() }} {{ date() }}</span>
-  @if (detail()) {
+@if (detail()) {
+  <div class="head">
+    <p class="opening">{{ opening() }} {{ date() }}</p>
     <ng-content />
-  } @else {
+    <p class="facts">
+      <span class="certificate">{{ rating() }}</span>
+      @if (duration()) {
+        <span>{{ duration() }}</span>
+      }
+      @if (film().genres) {
+        <span>{{ film().genres }}</span>
+      }
+    </p>
+  </div>
+  @if (film().overview) {
+    <p class="overview">{{ film().overview }}</p>
+  }
+} @else {
+  <div>
+    <span class="opening">{{ opening() }} {{ date() }}</span>
     <strong>{{ film().title }}</strong>
-  }
-  <span>{{ facts() }}</span>
-  @if ((detail() || coming()) && film().genres) {
-    · {{ film().genres }}
-  }
-  @if (!coming()) {
-    <span class="where">{{
-      film().ratingSource ? 'In Canadian theatres' : 'Playing at theatres near you'
-    }}</span>
-  }
-</div>
+    <span>{{ facts() }}</span>
+    @if (coming() && film().genres) {
+      · {{ film().genres }}
+    }
+    @if (!coming()) {
+      <span class="where">{{
+        film().ratingSource ? 'In Canadian theatres' : 'Playing at theatres near you'
+      }}</span>
+    }
+  </div>
+}

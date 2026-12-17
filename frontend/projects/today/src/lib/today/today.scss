@@ -90,7 +90,10 @@ h1 {
   margin-top: var(--space-6);
   max-width: var(--layout-content-max);
   h2 {
-    font: var(--text-h3);
+    font: var(--text-label);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: normal;
+    color: var(--color-fg-muted);
     margin-bottom: var(--space-2);
   }
   .film {

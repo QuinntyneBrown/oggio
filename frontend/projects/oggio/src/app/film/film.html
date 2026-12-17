@@ -1,46 +1,79 @@
 <main>
-  <a ogDestination="/today"><og-icon name="arrow-left" /> Today</a>
-  @if (day.error()) {
-    <h1 ogPageHeading>Film</h1>
-    <p role="alert">We couldn’t load this film.</p>
-    <og-button (activated)="day.reload()">Try again</og-button>
-  } @else if (release(); as film) {
-    <og-film-summary [film]="film" [detail]="true"
-      ><h1 ogPageHeading>{{ film.title }}</h1></og-film-summary
-    >
-    @if (film.overview) {
-      <p>{{ film.overview }}</p>
-    }
-    <p class="why">
-      <strong>Why it fits</strong> · Your family chose Films and this rating fits everyone.
-    </p>
-    @if (share(); as address) {
-      <og-share-link size="md" [href]="address" [title]="film.title" />
-    }
-    <p>Your travel limit doesn’t apply to films. You choose where to watch.</p>
-    <og-not-interested variant="label" [eventId]="'film-' + film.id" [title]="film.title" />
-    <h2>Where to watch</h2>
-    @if (day.value()?.filmSearch) {
-      <og-form-field
-        label="Near (optional)"
-        help="Google will receive the film title and any place you enter when you open the search."
-      >
-        <og-text-field [(value)]="place" [maxLength]="100" autocomplete="off" />
-      </og-form-field>
-      <og-link variant="primary" [external]="true" [href]="search()">Find showtimes</og-link>
-    }
-    <p>Check times and prices with the cinema.</p>
-    @if (film.ratingSource) {
-      <og-link [external]="true" [href]="film.ratingSource"
-        >Alberta film rating and advisories</og-link
-      >
+  <div class="page">
+    <div class="bar">
+      <a class="back" ogDestination="/today"><og-icon name="arrow-left" />Today</a>
+      @if (release(); as film) {
+        <div class="actions">
+          <og-not-interested variant="label" [eventId]="'film-' + film.id" [title]="film.title" />
+          @if (share(); as address) {
+            <og-share-link [href]="address" [title]="film.title" />
+          }
+        </div>
+      }
+    </div>
+    @if (day.error()) {
+      <h1 ogPageHeading>Film</h1>
+      <p role="alert">We couldn’t load this film.</p>
+      <og-button (activated)="day.reload()">Try again</og-button>
+    } @else if (release(); as film) {
+      <div class="columns">
+        <div class="about">
+          <og-film-summary [film]="film" [detail]="true"
+            ><h1 ogPageHeading>{{ film.title }}</h1></og-film-summary
+          >
+          <p class="why">
+            <og-brand-mark aria-hidden="true" /><span
+              ><span class="sr-only">Why it fits: </span>Your family chose Films and this rating
+              fits everyone.</span
+            >
+          </p>
+          <p class="travel">
+            <og-icon name="globe" />Your travel limit doesn’t apply to films. You choose where to
+            watch.
+          </p>
+        </div>
+        <div class="side">
+          <section class="where" aria-labelledby="where">
+            <h2 id="where">Where to watch</h2>
+            @if (day.value()?.filmSearch) {
+              <og-form-field
+                label="Near (optional)"
+                help="Google will receive the film title and any place you enter when you open the search."
+              >
+                <og-text-field
+                  icon="map-pin"
+                  [(value)]="place"
+                  [maxLength]="100"
+                  autocomplete="off"
+                />
+              </og-form-field>
+              <og-link variant="accent" [block]="true" [external]="true" [href]="search()"
+                >Find showtimes</og-link
+              >
+            }
+            <p>Check times and prices with the cinema.</p>
+            @if (film.ratingSource) {
+              <og-link [external]="true" [href]="film.ratingSource"
+                >Alberta film rating and advisories</og-link
+              >
+            }
+          </section>
+          @if (!film.ratingSource) {
+            <og-film-credits />
+          }
+        </div>
+      </div>
+    } @else if (day.isLoading()) {
+      <div class="columns" aria-hidden="true">
+        <div class="about">
+          <og-skeleton shape="title" width="70%" /><og-skeleton shape="art" />
+        </div>
+        <div class="side"><og-skeleton shape="card" /></div>
+      </div>
+      <p role="status">Checking today’s films…</p>
     } @else {
-      <og-film-credits />
+      <h1 #gone ogPageHeading>This film is no longer on Today.</h1>
+      <a ogDestination="/personalisation">Change personalisation</a>
     }
-  } @else if (day.isLoading()) {
-    <p role="status">Checking today’s films…</p>
-  } @else {
-    <h1 #gone ogPageHeading>This film is no longer on Today.</h1>
-    <a ogDestination="/personalisation">Change personalisation</a>
-  }
+  </div>
 </main>

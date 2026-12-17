@@ -5,20 +5,23 @@ import { Icon } from '../icon/icon';
 
 @Component({
   selector: 'og-film-summary',
+  host: { '[class.detail]': 'detail()' },
   imports: [Icon],
   styleUrl: './film-summary.scss',
   templateUrl: './film-summary.html',
 })
 export class FilmSummary {
   readonly film = input.required<FilmRelease>();
+  /** The head of the film's own page: a larger poster, the projected title, the facts and the overview. */
   readonly detail = input(false);
   /** The film has not opened yet. */
   readonly coming = input(false);
   protected readonly opening = computed(() =>
     !this.coming() ? 'In theatres ·' : this.film().expected ? 'Expected' : 'Opens',
   );
+  protected readonly rating = computed(() => this.film().certificate || 'Not yet rated');
   protected readonly facts = computed(() =>
-    [this.film().certificate || 'Not yet rated', this.duration()].filter(Boolean).join(' · '),
+    [this.rating(), this.duration()].filter(Boolean).join(' · '),
   );
   protected readonly date = computed(() =>
     new Intl.DateTimeFormat('en-GB', {

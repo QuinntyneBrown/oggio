@@ -25,16 +25,13 @@
   </header>
   <main id="main" class="app__main">
       <div class="page page--wide">
-        <a class="back-link" href="../../pages/today/films.html">← Today</a><h1 class="page-title">Coming to theatres</h1>
-        <p>Films opening in the next year. Dates can change.</p>
         
-        <p><a href="#july">July 2026</a> · <a href="#june">June 2027</a></p>
-        <section class="film-list"><h2 id="july">July 2026</h2>
-        <div class="film-row"><img src="../../assets/lighthouse-fox.jpg" alt="" width="48" height="72"><span>Opens 17 July 2026<strong>The Kite Makers</strong>G · 1h 28m · Family</span></div></section>
-        <section class="film-list"><h2 id="june">June 2027</h2>
-        <div class="film-row"><img src="../../assets/lighthouse-fox.jpg" alt="" width="48" height="72"><span>Expected 4 June 2027<strong>The Lighthouse Fox 2</strong>Not yet rated · Animation, Adventure</span></div></section>
-        <p>“Expected” means only a United States date is listed. Check the rating before you book.</p><footer class="film-credit"><img src="../../assets/tmdb.svg" alt="TMDB" width="77" height="10">
-Film credits · This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
+        <div class="film-page"><div class="film-page__bar"><a class="back-link" href="../../pages/today/films.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>Today</a></div><header><h1 class="page-title">Coming to theatres</h1>
+        <p class="film-lead">Films opening in the next year. Dates can change.</p></header>
+        <nav class="film-months" aria-label="Months"><a href="#july">July 2026</a><a href="#june">June 2027</a></nav>
+        <section class="film-month" aria-labelledby="july"><h2 id="july">July 2026</h2><ul><li class="film-row"><img src="../../assets/lighthouse-fox.jpg" alt="" width="48" height="72"><span><span class="film-row__opening">Opens 3 July 2026</span><strong>Harbour Mice</strong>G · 1h 22m · Animation, Family</span></li><li class="film-row"><img src="../../assets/lighthouse-fox.jpg" alt="" width="48" height="72"><span><span class="film-row__opening">Opens 17 July 2026</span><strong>The Kite Makers</strong>G · 1h 28m · Family</span></li><li class="film-row"><img src="../../assets/lighthouse-fox.jpg" alt="" width="48" height="72"><span><span class="film-row__opening">Opens 24 July 2026</span><strong>Night Train to Gander</strong>PG · 1h 41m · Adventure</span></li><li class="film-row"><img src="../../assets/lighthouse-fox.jpg" alt="" width="48" height="72"><span><span class="film-row__opening">Opens 31 July 2026</span><strong>Moss and the Moon</strong>Not yet rated · Animation</span></li></ul></section><section class="film-month" aria-labelledby="june"><h2 id="june">June 2027</h2><ul><li class="film-row"><img src="../../assets/lighthouse-fox.jpg" alt="" width="48" height="72"><span><span class="film-row__opening">Expected 4 June 2027</span><strong>The Lighthouse Fox 2</strong>Not yet rated · Animation, Adventure</span></li></ul></section>
+        <p class="film-note">“Expected” means only a United States date is listed. Check the rating before you book.</p><footer class="film-credit"><img src="../../assets/tmdb.svg" alt="TMDB" width="77" height="10">
+Film credits · This product uses the TMDB API but is not endorsed or certified by TMDB.</footer></div>
 
       </div>
   </main>
