@@ -1,8 +1,14 @@
-namespace Oggio.Domain;
+using Oggio.Domain;
 
-/// <summary>The fixed rules of L2-318 and L2-319. A fact nobody knows scores nothing, for or against.</summary>
-public sealed class SimilarEventsEngine : IRecommendationEngine
+namespace Oggio.Application.Recommendations;
+
+/// <summary>
+/// The fixed points of L2-318 and the reasons of L2-319, for local runs without Azure. A fact nobody knows scores
+/// nothing, for or against. Production never registers it.
+/// </summary>
+public sealed class OfflineRecommendationEngine(RecommendationCandidates candidates) : IRecommendationEngine
 {
+    public const string Name = "similar-events-v1";
     public const int MostAtOneVenue = 4, Popular = 88;
 
     private static readonly Dictionary<string, string[]> Related = new()
@@ -18,9 +24,17 @@ public sealed class SimilarEventsEngine : IRecommendationEngine
 
     private static readonly Signal[] All = [.. Enum.GetValues<Signal>().Where(signal => signal != Signal.None)];
 
-    public string Model => "similar-events-v1";
+    public string Model => Name;
 
-    public Recommendation[] Recommend(SimilarEvent seed, IEnumerable<SimilarEvent> candidates, int limit)
+    public async Task<Recommendation[]> Recommend(string eventId, RecommendationFilter filter, int limit, CancellationToken token)
+    {
+        if (await candidates.Seed(eventId, token) is not { } seed) return [];
+        var eligible = await candidates.Eligible(seed, filter, token);
+        return Rank(seed, filter.Fits?.Invoke(eligible) ?? eligible, limit);
+    }
+
+    /// <summary>The best of the candidates, best first. A pure function of its arguments.</summary>
+    public static Recommendation[] Rank(SimilarEvent seed, IEnumerable<SimilarEvent> candidates, int limit)
     {
         var taken = new HashSet<(string, string)>();
         var venues = new Dictionary<string, int>();

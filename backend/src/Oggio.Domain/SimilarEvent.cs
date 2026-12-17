@@ -25,11 +25,27 @@ public sealed record SimilarEvent(Listing Item, string Id, string Title, string 
 /// <summary>An event to suggest, how well it matched, the few words that say why, and the facts it matched on.</summary>
 public sealed record Recommendation(SimilarEvent Event, int Score, string Reason, string[] Signals);
 
-/// <summary>Chooses events like another one. A different engine can replace this one without a change to its callers.</summary>
+/// <summary>
+/// What a caller allows an engine to suggest, beyond what every engine leaves out (L2-318 criteria 4 and 5).
+/// </summary>
+/// <param name="ScoreFloor">Under this Oggio score an event is left out. A visitor's is 60, and a household's own rules decide.</param>
+/// <param name="Fits">The household's own rules, or the events a carousel may show. Run on the engine's best matches only.</param>
+public sealed record RecommendationFilter(int? ScoreFloor = null, Func<IEnumerable<SimilarEvent>, IEnumerable<SimilarEvent>>? Fits = null)
+{
+    /// <summary>Under this, an event is left out of a visitor's suggestions (L2-127).</summary>
+    public const int WorthTheTrip = 60;
+
+    /// <summary>The same for every visitor: the event alone decides (L2-322 criterion 1).</summary>
+    public static readonly RecommendationFilter Visitor = new(WorthTheTrip);
+}
+
+/// <summary>Chooses events like another one, by its ID. A different engine can replace this one without a change to its callers.</summary>
 public interface IRecommendationEngine
 {
     /// <summary>The engine and its version.</summary>
     string Model { get; }
-    /// <summary>The best of the candidates, best first.</summary>
-    Recommendation[] Recommend(SimilarEvent seed, IEnumerable<SimilarEvent> candidates, int limit);
+
+    /// <summary>The best events like this one, best first. Empty when the event is unknown or nothing is alike.</summary>
+    /// <param name="eventId">The event's full ID (<see cref="Verification.EventId"/>).</param>
+    Task<Recommendation[]> Recommend(string eventId, RecommendationFilter filter, int limit, CancellationToken token);
 }
