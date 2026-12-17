@@ -25,7 +25,7 @@ REVIEWED = part(PAGE + "overridden", "adm-scorecard")
 SET = part("dialogs/admin-override-score/default", "adm-setscore")
 LINK = part("pages/admin-events/default", "adm-scorelink")
 CARD_CODE = """<section class="adm-scorecard" aria-labelledby="live-title">
-  <h2 id="live-title">Live score</h2>
+  <p id="live-title" class="adm-scorecard__label">Live score</p>
   <p class="adm-scorecard__value">…mark…<span>91</span></p>
   <p class="adm-scorecard__verdict">Family favourite</p>
   <div class="adm-scorecard__source"><p>Engine score from 23 sources · Today, 04:10</p></div>

@@ -1,4 +1,4 @@
-<a class="text-action" routerLink="/events"><og-icon name="arrow-left" /> Events</a>
+<a class="text-action back" routerLink="/events"><og-icon name="arrow-left" />Events</a>
 <og-load-state
   [loading]="list.source.isLoading()"
   [error]="list.source.error()"
@@ -28,13 +28,16 @@
     </div>
     <og-event-tabs [event]="event.id" />
     @if (info.missing) {
-      <og-alert tone="warning"
-        ><strong
-          >{{ info.missing }} {{ info.missing === 1 ? 'image needs' : 'images need' }} alt
-          text.</strong
+      <p class="needs-alt" role="status">
+        <og-icon name="alert-triangle" />
+        <span
+          ><strong
+            >{{ info.missing }} {{ info.missing === 1 ? 'image needs' : 'images need' }} alt
+            text.</strong
+          >
+          Screen readers read it out on Today and the home page.</span
         >
-        Screen readers read it aloud to families.</og-alert
-      >
+      </p>
     }
     @if (!event.images.length) {
       <div class="empty" (dragover)="$event.preventDefault()" (drop)="uploader.drop($event)">
@@ -50,9 +53,11 @@
       </div>
     } @else {
       <div class="layout">
-        <section>
+        <section aria-labelledby="gallery-title">
           <div class="spread">
-            <h2>{{ event.images.length }} {{ event.images.length === 1 ? 'image' : 'images' }}</h2>
+            <h2 id="gallery-title">
+              {{ event.images.length }} {{ event.images.length === 1 ? 'image' : 'images' }}
+            </h2>
             <p class="muted small">
               {{ info.live ? 'The cover shows on the home page' : 'Choose a cover for this event' }}
             </p>
@@ -74,7 +79,7 @@
                 >
                   <img [src]="photo.src" [alt]="photo.alt" />
                   @if (isCover) {
-                    <span class="chip"><og-icon name="star" /> Cover</span>
+                    <span class="chip star"><og-icon name="star" /> Cover</span>
                   }
                   @if (!photo.alt) {
                     <span class="chip warning"><og-icon name="alert-triangle" /> No alt</span>
@@ -192,7 +197,7 @@
         <dd>{{ photo.uploadedBy }}, {{ photo.uploadedAt }}</dd>
       </dl>
       @if (cover()) {
-        <p class="cover-label inline"><og-icon name="star" /> This is the cover</p>
+        <p class="cover-label star inline"><og-icon name="star" /> This is the cover</p>
       } @else {
         <og-button
           size="sm"
@@ -206,6 +211,7 @@
       <og-button
         size="sm"
         variant="danger-quiet"
+        class="ghost"
         [block]="true"
         [disabled]="task.busy()"
         (activated)="task.error.set(''); deleting.set(true)"

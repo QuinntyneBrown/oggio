@@ -253,6 +253,11 @@ h2 .chip {
 .text-action:hover {
   text-decoration: underline;
 }
+// The way back above a page's title is quieter than its other links.
+.text-action.back {
+  --icon-size: 1rem;
+  color: var(--muted);
+}
 .empty {
   display: grid;
   justify-items: center;
