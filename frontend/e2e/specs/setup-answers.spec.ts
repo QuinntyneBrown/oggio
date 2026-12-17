@@ -63,7 +63,7 @@ const states: Record<string, State> = {
   'setup-location/locating': {
     group: 'location',
     saved: places,
-    device: 'silent',
+    device: 'waiting',
     act: (setup) => setup.useMyLocation.click(),
   },
   'setup-location/located': {
