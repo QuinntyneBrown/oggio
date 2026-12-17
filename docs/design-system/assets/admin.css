@@ -524,7 +524,7 @@
   .adm-side { position: sticky; top: var(--space-6); }
 }
 
-/* Discovery and calendar review */
+/* == component: source-card == a calendar source and the boxes of the Sources page */
 .src-stack, .src-wizard, .src-wizard form, .src-wizard section, .src-grid {
   display: grid;
   gap: var(--space-4);
@@ -539,12 +539,15 @@
 .src-grid aside { background: var(--color-accent-subtle); }
 .src-line { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-3); justify-content:space-between }
 .src-line input.input { flex:1 1 15rem; min-width:0 }
+/* == component: activity-chart == events read on each of the last seven days */
 .src-bars { height:10rem; display:flex; align-items:end; gap:var(--space-2); margin-block:var(--space-4) }
 .src-bars span { flex:1; border-radius:var(--radius-sm); background:linear-gradient(var(--color-border-strong) 15%,var(--color-brand-sun) 15% 50%,var(--color-accent) 50%) }
+/* == component: source-wizard == add a calendar in four steps, ending in approval */
 .src-wizard { min-height:90dvh; grid-template-rows:auto 1fr }
 .src-wizard form { grid-template-rows:1fr auto }
 .src-wizard section { max-width:46rem; padding:var(--space-5); align-content:start }
 .src-wizard .input { width:100%; min-width:0 }
+/* == layout: sources responsive == */
 @media (min-width: 50rem) { .src-grid { grid-template-columns:2fr 1fr } }
 .adm .bottom-nav ul:has(li:nth-child(5)) { grid-template-columns: repeat(5,minmax(0,1fr)); }
 

@@ -39,6 +39,11 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**16 December 2026: Sources.** No token, style or existing page changed.
+
+- Three components added: [Source card](components/source-card.html), [Activity chart](components/activity-chart.html) and [Source wizard](components/source-wizard.html).
+- `assets/admin.css` names their sections. Only comments were added.
+
 **16 December 2026: Admin shell pieces.** No token, style or existing page changed.
 
 - Four components added: [Admin logo](components/admin-logo.html), [Account menu](components/account-menu.html), [Status flag](components/status-flag.html) and [Admin back link](components/back-link-admin.html).
@@ -96,6 +101,8 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 Not changed; they are behaviour or content decisions.
 
+- Sources shows Failed in the neutral flag, while imports show Failed in red.
+- The Add a source steps mark the current step by its fill only.
 - The import mocks use sample places in Sussex, England (Hove, Brighton) and prices in pounds; the product is for Ottawa.
 - Toasts, including Undo, close after 4.5 s (a WCAG 2.2.1 risk).
 - Invalid-field states say focus moves to the message, but `.field__error` cannot take focus.
