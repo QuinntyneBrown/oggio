@@ -36,6 +36,18 @@ public sealed class AdminCollectionsController(AdminCollections collections) : C
     public Task<ActionResult<CollectionDetail>> Unschedule(Guid id, CollectionVersion opened, CancellationToken token) =>
         Answer(() => collections.Unschedule(id, opened.Version, token));
 
+    [HttpPost("{id:guid}/unpublish")]
+    public Task<ActionResult<CollectionDetail>> Unpublish(Guid id, CollectionVersion opened, CancellationToken token) =>
+        Answer(() => collections.Unpublish(id, opened.Version, token));
+
+    [HttpDelete("{id:guid}")]
+    public async Task<ActionResult> Delete(Guid id, [FromQuery] int version, CancellationToken token)
+    {
+        try { await collections.Delete(id, version, token); }
+        catch (StaleCollectionException stale) { return Conflict(stale); }
+        return NoContent();
+    }
+
     private async Task<ActionResult<CollectionDetail>> Answer(Func<Task<CollectionDetail>> change)
     {
         try { return await change(); }
@@ -43,12 +55,11 @@ public sealed class AdminCollectionsController(AdminCollections collections) : C
         {
             return Problem(statusCode: 400, detail: broken.Message, extensions: new Dictionary<string, object?> { ["field"] = broken.Field });
         }
-        catch (StaleCollectionException stale)
-        {
-            return Problem(statusCode: 409, detail: stale.Message,
-                extensions: new Dictionary<string, object?> { ["actor"] = stale.Last.Actor, ["at"] = stale.Last.At });
-        }
+        catch (StaleCollectionException stale) { return Conflict(stale); }
     }
+
+    private ObjectResult Conflict(StaleCollectionException stale) => Problem(statusCode: 409, detail: stale.Message,
+        extensions: new Dictionary<string, object?> { ["actor"] = stale.Last.Actor, ["at"] = stale.Last.At });
 
     [HttpPost]
     public async Task<ActionResult<CollectionRow>> Create(NewCollection request, CancellationToken token)

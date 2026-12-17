@@ -207,6 +207,14 @@ public class AdminJobsTests
                 var data = await owner.GetFromJsonAsync<JsonElement>(path);
                 Assert.Equal(path == Root ? 360 : 21600, (path == Root ? data.GetProperty("runs") : data).GetArrayLength());
                 samples.Add(watch.ElapsedMilliseconds);
+                if (path != Root || n > 0) continue;
+                // L2-353 criterion 3: 60 sources read 10 events each, four times a day, on each of 14 days.
+                var read = data.GetProperty("read").EnumerateArray().ToArray();
+                var yesterday = site.Clock.GetUtcNow().AddDays(-1).ToString("yyyy-MM-dd");
+                Assert.Equal(14, read.Length);
+                Assert.All(read, r => Assert.Equal(sources[0].Format, r.GetProperty("format").GetString()));
+                Assert.Equal(2400, read.Single(r => r.GetProperty("day").GetString() == yesterday)
+                    .GetProperty("count").GetInt32());
             }
             if (samples.Count == 20) Console.WriteLine("Jobs p95 {0} {1} ms", path, samples.Order().ElementAt(18));
         }

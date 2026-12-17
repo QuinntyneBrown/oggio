@@ -1,4 +1,12 @@
-import { Component, computed, inject, resource, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  inject,
+  resource,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Button, Icon, Link, PageHeading, TextField } from '@oggio/components';
 import { described, plain } from './collection-words';
@@ -55,6 +63,14 @@ export class Collections {
       (row) => (!this.status() || row.status === this.status()) && plain(row.name).includes(words),
     );
   });
+  private readonly feedback = viewChild.required(Feedback);
+
+  constructor() {
+    // The editor deletes and comes back here.
+    const gone = this.router.currentNavigation()?.extras.info as { deleted?: string } | undefined;
+    if (gone?.deleted) afterNextRender(() => this.feedback().show(gone.deleted + ' deleted'));
+  }
+
   protected open(made: CollectionRow) {
     void this.router.navigate(['/collections', made.id]);
   }

@@ -13,7 +13,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   Alert,
   Button,
@@ -22,6 +22,7 @@ import {
   Icon,
   Link,
   Menu,
+  type MenuItem,
   PageHeading,
   Tabs,
   Textarea,
@@ -41,6 +42,7 @@ import { CollectionEventsTab } from './collection-events-tab';
 import { CollectionHero } from './collection-hero';
 import { CollectionPreview } from './collection-preview';
 import { CollectionPublish } from './collection-publish';
+import { CollectionRetire } from './collection-retire';
 import { CollectionSections } from './collection-sections';
 import {
   CollectionsApi,
@@ -75,6 +77,7 @@ function without(problems: Problems, ...groups: string[]): Problems {
     CollectionHero,
     CollectionPreview,
     CollectionPublish,
+    CollectionRetire,
     CollectionSections,
     CopyLink,
     Dialog,
@@ -99,6 +102,7 @@ export class Collection {
   private readonly session = inject(AdminApi).session;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
   private readonly messages = viewChild.required(Feedback);
   readonly id = input.required<string>();
   protected readonly source = resource({
@@ -188,7 +192,17 @@ export class Collection {
   protected readonly asking = signal(false);
   /** Why the time in the question was refused. */
   protected readonly timeProblem = signal('');
-  protected readonly more = [{ label: 'Cancel schedule', icon: 'x' as const }];
+  /** What More actions offers. The last two ask first. */
+  protected readonly more = computed(() => {
+    const row = this.detail()?.row;
+    const items: MenuItem[] = [];
+    if (row?.goesLiveAt) items.push({ label: 'Cancel schedule', icon: 'x' });
+    if (row?.status === 'published')
+      items.push({ label: 'Unpublish', icon: 'eye-off', opens: true });
+    items.push({ label: 'Delete collection', icon: 'trash', danger: true, opens: true });
+    return items;
+  });
+  protected readonly retiring = signal<'unpublish' | 'delete' | null>(null);
   private readonly sections = viewChild(CollectionSections);
   /** Who saved first, once a save was refused for it. */
   protected readonly stale = linkedSignal({ source: this.detail, computation: () => '' });
@@ -246,19 +260,45 @@ export class Collection {
     this.timeProblem.set('');
     return this.send({ at });
   }
-  /** Returns a scheduled collection to a draft. Anything typed stays. */
-  protected unschedule() {
+  protected chooseMore(index: number) {
+    const { label, opens } = this.more()[index];
+    if (opens) this.retiring.set(label === 'Unpublish' ? 'unpublish' : 'delete');
+    else void this.withdraw('unschedule');
+  }
+  protected retire(action: 'unpublish' | 'delete') {
+    return action === 'unpublish' ? this.withdraw(action) : this.remove();
+  }
+  private remove(): Promise<void> | undefined {
+    const row = this.detail()?.row;
+    const version = this.detail()?.version;
+    if (!row || !version) return;
+    return this.task.run(async () => {
+      try {
+        await this.api.remove(row.id, version);
+      } catch (error) {
+        this.retiring.set(null);
+        this.explain(error, () => this.remove());
+        return;
+      }
+      // Nothing is left to save, so leaving asks nothing.
+      this.values.set(this.saved());
+      await this.router.navigate(['/collections'], { info: { deleted: row.name } });
+    });
+  }
+  /** Returns a collection to a draft. Anything typed stays. */
+  private withdraw(action: 'unschedule' | 'unpublish') {
     const version = this.detail()?.version;
     if (!version) return;
     return this.task.run(async () => {
       try {
-        const saved = await this.api.unschedule(this.id(), version);
+        const saved = await this.api.withdraw(this.id(), action, version);
         this.accept(saved, this.dirty());
-        // More actions has gone with the schedule.
+        this.retiring.set(null);
         this.focusAfterRender('h1');
-        this.messages().show('Schedule cancelled');
+        this.messages().show(action === 'unpublish' ? 'Unpublished' : 'Schedule cancelled');
       } catch (error) {
-        this.explain(error, () => this.unschedule());
+        this.retiring.set(null);
+        this.explain(error, () => this.withdraw(action));
       }
     });
   }

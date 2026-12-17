@@ -20,7 +20,6 @@ test('schedules a page for tomorrow morning in Toronto (L2-330 criteria 3 and 6)
 }) => {
   api.collections.rows[1] = { ...api.collections.rows[1], status: 'draft', goesLiveAt: null };
   await collection.openAt(little);
-  await expect(collection.more).toBeHidden();
   await collection.askToPublish();
   await expect(collection.when).toHaveCount(2);
   await expect(collection.when.first()).toBeChecked();
@@ -95,7 +94,6 @@ test('a schedule can be moved, or published now (L2-330 criteria 3 and 5)', asyn
   await collection.chooseNow();
   await collection.confirmPublish();
   await expect(collection.flag).toHaveText('Published');
-  await expect(collection.more).toBeHidden();
   expect(api.collections.published.map((x) => x.goesLiveAt)).toEqual(['2027-01-11T09:30', null]);
 });
 
@@ -131,7 +129,6 @@ test('cancels a schedule and keeps what was typed (L2-330 criteria 7 and 11)', a
   await collection.act('Try again');
   await expect(collection.status.filter({ hasText: 'Schedule cancelled' })).toBeVisible();
   await expect(collection.flag).toHaveText('Draft');
-  await expect(collection.more).toBeHidden();
   await expect(collection.title).toBeFocused();
   await expect(collection.tagline).toHaveValue('Gentle outings');
   await expect(collection.foot).toContainText(

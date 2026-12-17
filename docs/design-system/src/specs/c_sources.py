@@ -21,9 +21,8 @@ def bare(markup):
 
 
 # ------------------------------------------------------------ source card ----
-CARDS = [bare(part(LIST + "default", "src-card", i)) for i in range(6)]
-ATTENTION = CARDS[1]
-ROWS = CARDS[2:6]
+ROWS = [bare(part(LIST + "default", "src-card", i)) for i in range(4)]
+ATTENTION = bare(part(LIST + "default", "src-attention"))
 LISTING = f'<div class="src-stack">{"".join(ROWS)}</div>'
 ROW_CODE = """<div class="src-line src-card">
   <label><input type="checkbox"> Bay Library</label>
@@ -45,60 +44,106 @@ source_card = {
                                                   ("Live", "How many events it has live."), ("Run", "Disabled while running or awaiting approval.")]},
     "variants": [
         {"html": adm(LISTING), "caption": "Failed, awaiting approval, healthy and running.", "code": ROW_CODE},
-        {"title": "Needs attention", "html": adm(ATTENTION), "caption": "On the accent tint: each problem with its one action."},
     ],
     "sizes": {"na": "One size."},
     "states": {"na": "The card is static; its checkbox and button have their own states."},
     "responsive": ["The row wraps: name, flag, count and button move to new lines when narrow.", "Cards span the column at every width."],
-    "theming": "Surface with a hairline border; the attention box uses <code>--color-accent-subtle</code>.",
+    "theming": "Surface with a hairline border.",
     "themes": adm(ROWS[0]),
     "a11y": a11y("Ordinary content with native controls.", "The checkbox is named by the source's name. The Run button reads “Run”, "
-                 "so it relies on the order of the row.", [ON_SURFACE, MUTED_SURFACE, ("Text on accent tint", "--color-fg-default", "--color-accent-subtle", 4.5)],
+                 "so it relies on the order of the row.", [ON_SURFACE, MUTED_SURFACE],
                  keys=BUTTON_KEYS, focus=RING, touch="Buttons are at least 44px tall."),
-    "content": ["Health: Healthy, Running, Failed, Awaiting approval.", "Say why something needs attention: “Bay Library · Timed out”."],
+    "content": ["Health: Healthy, Running, Failed, Awaiting approval."],
     "dos": [
         (adm(ROWS[1]), "Disable Run until the source is approved.", adm(ROWS[1].replace(" disabled", "")),
          "Running an unapproved source would publish without permission."),
-        (adm(ATTENTION), "Give each problem its reason.", adm(ATTENTION.replace("Bay Library · Timed out", "Bay Library")),
-         "A name with no reason cannot be judged."),
     ],
     "code": ROW_CODE,
     "classes": [(".src-card", "A bordered box."), (".src-line", "A wrapping row that spreads its items."), (".src-stack / .src-grid", "Column and 2:1 layouts.")],
     "sources": [LIST + s for s in ("default", "failed", "awaiting-approval", "running")],
 }
 
+# ------------------------------------------------------- source attention ----
+ATTENTION_CODE = """<section class="src-attention" aria-labelledby="attention">
+  <h2 id="attention">Needs attention</h2>
+  <ul><li>
+    <span class="src-failed"><svg class="icon icon--sm">…</svg></span>
+    <div><a href="/jobs/sources/bay">Bay Library</a><p>Publisher unavailable</p><p class="src-count">3 runs in a row</p></div>
+    <button type="button" class="src-action">Retry<span class="sr-only"> Bay Library</span></button>
+  </li></ul>
+</section>"""
+CALM = bare(part(LIST + "healthy", "src-attention"))
+
+source_attention = {
+    "slug": "source-attention",
+    "name": "Source attention",
+    "group": "Oggio Admin",
+    "admin": True,
+    "lead": "The sources a person should look at, worst first, each with its one action.",
+    "native": "<code>&lt;section&gt;</code> with a list",
+    "overview": "<p>Use beside the activity chart on Sources. It lists up to five; a button opens the rest.</p>",
+    "anatomy": {"figure": adm(ATTENTION), "parts": [("Icon", "Circle for a failure, triangle for a doubt, shield for an approval."), ("Name", "Opens the source."),
+                                                    ("Reason", "What happened, in a few words."), ("Action", "Retry or Review.")]},
+    "variants": [
+        {"title": "With problems", "html": adm(ATTENTION), "code": ATTENTION_CODE},
+        {"title": "Nothing to do", "html": adm(CALM), "caption": "Says what would show up here."},
+    ],
+    "sizes": {"na": "One size: 20px of padding, 24px from MD."},
+    "states": {"na": "The panel is static; its links and buttons have their own states."},
+    "responsive": ["Under the chart below LG and beside it from LG, four columns of twelve.", "When the panel is narrower than 14rem inside, the action moves under the words."],
+    "theming": "The subtle tint, without a border.",
+    "themes": adm(ATTENTION),
+    "a11y": a11y("A named region with a list.", "Each action ends with the source’s name for screen readers, so ten Retry buttons differ.",
+                 [TEXT, ON_SURFACE], keys=BUTTON_KEYS, focus=RING, touch="Actions are 44px tall."),
+    "content": ["Give the reason: “Publisher unavailable”, not “Error”."],
+    "dos": [
+        (adm(ATTENTION), "Give each problem its reason.", adm(ATTENTION.replace("Publisher unavailable", "")), "A name with no reason cannot be judged."),
+    ],
+    "code": ATTENTION_CODE,
+    "classes": [(".src-attention", "The panel."), (".src-action / .src-action--review", "The action of a row."), (".src-count", "Failures in a row.")],
+    "sources": [LIST + s for s in ("default", "healthy", "failed")],
+}
+
 # --------------------------------------------------------- activity chart ----
+TREND = bare(part(LIST + "default", "src-trend"))
 BARS = part(LIST + "default", "src-bars")
-BARS_CODE = """<div class="src-bars" role="img" aria-label="Events read peaked on Thursday">
-  <span style="height:62%"></span> … seven bars
-</div>"""
+KEYS = part(LIST + "default", "src-legend")
+BARS_CODE = """<section class="src-trend" aria-label="Reading over time">
+  <header>… title, total, change and controls …</header>
+  <div class="src-bars" role="img" aria-label="1,903 events read over the last 14 days">
+    <span class="src-bar"><span style="height:58%"><i class="src-kind-0" style="flex-grow:51"></i> …</span><b class="src-tip">Jun 1: 115</b></span> …
+  </div>
+  <p class="src-ends"><span>Jun 1</span><span>Today</span></p>
+  <ul class="src-legend"><li><i class="src-kind-0"></i>Web page</li> …</ul>
+  <details><summary>Every day’s numbers</summary> … table … </details>
+</section>"""
 
 activity_chart = {
     "slug": "activity-chart",
     "name": "Activity chart",
     "group": "Oggio Admin",
     "admin": True,
-    "lead": "Seven bars: the events read on each of the last seven days.",
-    "native": '<code>&lt;div role="img"&gt;</code>',
-    "overview": "<p>A small shape of the week, beside the total in words. It is not for reading values: there is no axis.</p>",
-    "anatomy": {"figure": adm(BARS), "parts": [("Bars", "One per day, height relative to the busiest."), ("Bands", "Three decorative colour bands.")]},
-    "variants": [{"html": adm(BARS), "caption": "A week of reads.", "code": BARS_CODE}],
-    "sizes": {"na": "10rem tall, as wide as its card."},
-    "states": {"na": "Not interactive."},
-    "responsive": ["The bars share the width equally at every size."],
-    "theming": "The bands are border, sun and accent tokens.",
-    "themes": adm(BARS),
-    "a11y": a11y("One image.", "Its name states the finding, “Events read peaked on Thursday”. The total is in the heading above.",
-                 [("Accent band on surface", "--color-accent", "--color-bg-surface", 3), TEXT]),
-    "content": ["The name says what the shape shows, not “bar chart”."],
+    "lead": "One bar a day for what Oggio read, split by the kind of source.",
+    "native": '<code>&lt;section&gt;</code> with a <code>role="img"</code> and a table',
+    "overview": "<p>Use on Sources for the last 7 or 14 days. The total is in words above it, and a table under it holds every number.</p>",
+    "anatomy": {"figure": adm(TREND), "parts": [("Total", "What the bars add up to, and the change."), ("Controls", "Measure, days and By type."), ("Bars", "One per day, height relative to the busiest. Today is paler, because it is not over."),
+                                                ("Legend", "A colour for each kind, always in the same order."), ("Table", "The same numbers, behind a disclosure.")]},
+    "variants": [{"html": adm(TREND), "caption": "Two weeks of reads, by kind.", "code": BARS_CODE}],
+    "sizes": {"na": "The bars are 11rem tall, and up to 26rem beside a taller panel."},
+    "states": {"na": "Hovering a bar shows its day and total. The controls have their own states."},
+    "responsive": ["The bars share the width equally: 4px apart, 6px from SM.", "The controls wrap under the total when narrow."],
+    "theming": "Ink, violet, light blue and pink in light. Ink becomes pale grey and violet becomes lighter in dark, so all four stay apart.",
+    "themes": adm(TREND),
+    "a11y": a11y("An image with a name, and a table.", "Light blue and pink are under 3:1 on white. The legend, the gaps between segments and the table carry what the colours cannot.",
+                 [TEXT], keys=BUTTON_KEYS, focus=RING, touch="Controls are 44px tall."),
+    "content": ["The name gives the total and the days, not “bar chart”."],
     "dos": [
-        (adm(BARS), "State the finding in the name.", adm(BARS.replace("Events read peaked on Thursday", "Chart")), "“Chart” tells a screen reader user nothing."),
-        (adm("<h3>1,903 events read</h3>" + BARS), "Keep the total in text.", adm(BARS), "Bars alone give no number at all."),
+        (adm(BARS + KEYS), "Name every colour in a legend.", adm(BARS), "Colours without names say nothing."),
     ],
     "code": BARS_CODE,
-    "classes": [(".src-bars", "The chart. Each child span sets its height.")],
+    "classes": [(".src-trend", "The panel."), (".src-bar", "A day. Its child sets the height."), (".src-kind-0 to .src-kind-3", "Web page, iCal feed, open data and RSS feed."), (".src-numbers", "The table, which scrolls inside itself.")],
     "sources": [LIST + "default"],
-    "drift": "none. The bars carry their heights as inline styles, which are data.",
+    "drift": "none. The bars carry their heights and shares as inline styles, which are data.",
 }
 
 # ---------------------------------------------------------- source wizard ----
@@ -157,4 +202,4 @@ source_wizard = {
     "sources": [ADD + s for s in ("default", "preview", "mapping", "approve", "error")],
 }
 
-COMPONENTS = [source_card, activity_chart, source_wizard]
+COMPONENTS = [source_card, source_attention, activity_chart, source_wizard]

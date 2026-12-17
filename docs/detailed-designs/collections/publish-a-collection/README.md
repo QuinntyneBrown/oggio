@@ -1,6 +1,6 @@
 # Publish a collection
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The bar with Discard and Save draft, the question before leaving and the loading, failed and missing states are built. So is publishing now or at a time, with the list of what is missing, the schedule job and "Cancel schedule". Unpublishing and deleting are not.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The bar with Discard and Save draft, the question before leaving and the loading, failed and missing states are built. So is publishing now or at a time, with the list of what is missing, the schedule job, "Cancel schedule", unpublishing and deleting. What unpublishing and deleting do to subscribers and to carousels on Today comes with those features.
 
 ## Overview
 
@@ -44,10 +44,11 @@ A scheduled collection publishes its latest saved draft. While a time is set, ev
 
 ### Unpublishing and deleting
 
-"More actions" on a published collection offers "Unpublish" and "Delete collection" (L2-330 criteria 9 and 10).
+"More actions" on a published collection offers "Unpublish" and "Delete collection" (L2-330 criteria 9 and 10). Any other collection offers "Delete collection" only, with "Cancel schedule" while a time is set. `CollectionRetire` asks first, and starts on the button that changes nothing. Both requests carry the version that was opened and answer 409 when it is old.
 
-- `POST api/admin/collections/{id}/unpublish` clears `Live`. The page answers 404, carousels on Today stop using the collection and its subscribers stay on the list without emails. The editor announces "Unpublished".
-- `DELETE api/admin/collections/{id}` removes the `StoredCollection` and keeps its slugs in `Slugs` with no owner, so the link is never used again. In the same transaction it deletes the collection's `CollectionSubscriptions`, its waiting `CollectionSends` and its `CollectionMembers`. The hero's photo is deleted unless another collection uses it. The admin returns to Collections and "{name} deleted" is announced.
+- `POST api/admin/collections/{id}/unpublish` clears `Live`, `PublishedAt` and `GoesLiveAt`. The page answers 404, carousels on Today stop using the collection and its subscribers stay on the list without emails. Its addresses stay its own, so publishing it again brings the same page back. The editor keeps what was typed and announces "Unpublished".
+- `DELETE api/admin/collections/{id}?version={version}` removes the `StoredCollection`. The slugs it was ever published at stay in `Slugs` with no owner, so those links are never used again. `UnpublishedSlug`, which families never had, is let go. A hero uploaded for a collection is deleted unless another one uses it. The cover of an event stays, because it belongs to the event. The admin returns to Collections, which announces "{name} deleted".
+- Once subscribers exist, the same transaction as a delete also removes the collection's `CollectionSubscriptions`, its waiting `CollectionSends` and its `CollectionMembers`.
 
 ### Failures and loading
 
@@ -58,16 +59,18 @@ A save, publish, unpublish or delete that fails, or gets no answer, leaves every
 | `POST api/admin/collections/{id}/publish` | Saves the draft and publishes it now or at a time |
 | `POST api/admin/collections/{id}/unschedule` | Cancels a scheduled time and keeps the draft |
 | `POST api/admin/collections/{id}/unpublish` | Returns a published collection to a draft |
-| `DELETE api/admin/collections/{id}` | Deletes the collection and its subscribers |
+| `DELETE api/admin/collections/{id}?version={version}` | Deletes the collection and its subscribers |
 
 | Outcome | Result |
 |---|---|
 | Published or scheduled | 200 with the detail and the new `Version` |
 | Something to fix before publishing, or a time out of range | 400 with the first problem and its field |
 | Another admin saved first | 409 with their name and the time |
-| The collection was deleted | 404 |
+| Unpublished | 200 with the detail |
+| Deleted | 204 |
+| The collection was deleted before | 404 |
 
-**Proposed design elements** — `CollectionPublish`, `publishProblems`, `PublishCheck`, `keepCollectionChanges`, `CollectionSchedule`, `PublishRequest`, `UnpublishDialog`, `DeleteCollectionDialog`, and the `Save`, `Unschedule`, `Unpublish` and `Delete` methods of `AdminCollections`.
+**Proposed design elements** — `CollectionPublish`, `publishProblems`, `PublishCheck`, `keepCollectionChanges`, `CollectionSchedule`, `PublishRequest`, `CollectionRetire`, and the `Save`, `Unschedule`, `Unpublish` and `Delete` methods of `AdminCollections`.
 
 | Mock | States |
 |---|---|
@@ -101,8 +104,8 @@ Mocks: [unsaved](../../../mocks/pages/admin-collection/unsaved.html), [saved but
 6. Given "Schedule", when the time is less than 5 minutes ahead or more than 365 days, then "Choose a time at least 5 minutes from now." or "Choose a time within a year." shows and nothing changes. Given no date or no time, then "Choose a date." or "Choose a time." shows. Otherwise the status reads "Goes live {Mon 15 Jun}, {07:00}", or stays "Published" when only changes wait, and "Scheduled for {Mon 15 Jun}, {07:00}" is announced.
 7. Given a scheduled time, when it arrives, then a server job publishes the collection within 1 minute, whether or not anyone is signed in. "More actions" offers "Cancel schedule", which returns it to a draft, or leaves the changes of a published collection unpublished, and announces "Schedule cancelled". Anything typed stays.
 8. Given "Discard", when it is activated, then the editor returns to the last saved version. Given unsaved changes, when the admin leaves the page or signs out, then "Discard your changes?" asks first (L2-144 criterion 8).
-9. Given "More actions", when it is opened on a published collection, then it offers "Unpublish" and "Delete collection". "Unpublish {name}?" says "Its page will say this collection isn’t available, and carousels on Today stop using it. Its {n} subscribers stay on the list but get nothing until you publish it again." "Unpublish" makes it a draft and announces "Unpublished".
-10. Given "Delete collection", when it is opened, then "Delete {name}?" says "Its page and link stop working for good, and the link is never used again. Carousels on Today stop using it, and its {n} subscribers are removed with their addresses. This can’t be undone." "Delete collection" returns to Collections and announces "{name} deleted".
+9. Given "More actions", when it is opened on a published collection, then it offers "Unpublish" and "Delete collection". "Unpublish {name}?" says "Its page will say this collection isn’t available, and carousels on Today stop using it. Its {n} subscribers stay on the list but get nothing until you publish it again." Without subscribers the question leaves them out. "Unpublish" makes it a draft, drops a set time, keeps its address and announces "Unpublished". Anything typed stays.
+10. Given "Delete collection", when it is opened, then "Delete {name}?" says "Its page and link stop working for good, and the link is never used again. Carousels on Today stop using it, and its {n} subscribers are removed with their addresses. This can’t be undone." On a collection that is not published, "More actions" offers "Delete collection" too, and the question says "Its details, sections and history are removed. This can’t be undone." "Delete collection" returns to Collections and announces "{name} deleted". Every address it was ever published at stays retired. One that families never had can be used again.
 11. Given a save, publish, unpublish or delete fails, when the server answers with an error or not at all, then every value stays on screen and "Couldn’t save. Try again." shows with "Try again".
 12. Given the editor is loading, fails to load or the collection no longer exists, when it renders, then it shows placeholders of the same layout, "Couldn’t load this collection" with "Try again", or "This collection doesn’t exist any more" with a link back to Collections.
 
