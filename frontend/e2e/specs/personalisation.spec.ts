@@ -256,6 +256,8 @@ test('Cancel changes nothing and returns focus to the button', async ({ page, ap
   const more = page.getByRole('button', { name: 'Not interested: Outing p1', exact: true });
   await more.click();
   const sheet = page.getByRole('dialog', { name: 'Not interested?' });
+  // The sheet is made on this first press. Focus still moves into it.
+  await expect(sheet.getByRole('button', { name: 'Close' })).toBeFocused();
   await sheet.getByRole('button', { name: 'Cancel' }).click();
   await expect(sheet).toBeHidden();
   await expect(more).toBeFocused();

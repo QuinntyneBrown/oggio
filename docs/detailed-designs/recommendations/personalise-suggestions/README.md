@@ -47,7 +47,7 @@ Mocks: [default](../../../mocks/pages/personalisation/default.html), [films only
 
 **Acceptance Criteria:**
 1. Given a household that has finished setup, when it opens `/personalisation`, then the page shows a "Household" back link, the heading "Personalisation", the line "What you’re into decides your For You row and every suggestion. Changes save as you make them." and the sections "What you’re into", "Your limits", "Something new?" and "Not interested", in that order.
-2. Given a completed household, when Household or My Account opens, then a Personalisation link opens the same page.
+2. Given a completed household, when Household opens, then a "Personalisation" section between "Appearance" and "Your data" links to the same page as the Personalisation link on My Account.
 3. Given any control on the page is changed, when the change is made, then it is saved with `PUT /api/personalisation` without a Save button. While saving the status reads "Saving…", then "Saved" with a check, announced politely.
 4. Given a save fails, when the API answers with an error or not at all, then the status reads "Couldn’t save. Try again." with a "Try again" button that resends the latest choices, and the controls keep what was chosen.
 5. Given the page is loading, when the household has not answered yet, then each section shows a placeholder of its own height and no control can be used.

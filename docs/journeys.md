@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 278 of 303 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **18 partial requirements**. The planned requirements cover [sharing](#share-an-event) and [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 279 of 303 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **17 partial requirements**. The planned requirements cover [sharing](#share-an-event) and [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -23,7 +23,7 @@
 | [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 2/12 | 3 | 0 | 0 |
 | [Canadian films](#canadian-films) | `L2-277–L2-280` | 4/4 | 0 | 0 | 0 |
 | [Find events](#find-events) | `L2-281–L2-284` | 4/4 | 0 | 0 | 0 |
-| [Share an event](#share-an-event) | `L2-285–L2-292` | 6/8 | 2 | 0 | 0 |
+| [Share an event](#share-an-event) | `L2-285–L2-292` | 7/8 | 1 | 0 | 0 |
 | [Personalisation](#personalisation) | `L2-305–L2-316` | 12/12 | 0 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
@@ -68,11 +68,11 @@ The [discovery checks](test-plans/discovery.md) use simulated models. Search qua
 
 ## Share an event
 
-**6 of 8 implemented (75%).** A signed-in family can email an event to people at home and to anyone else it adds. Each person gets their own email and needs no account. [Detailed design](detailed-designs/share/share-an-event/README.md) · [#532](https://github.com/QuinntyneBrown/oggio/issues/532)
+**7 of 8 implemented (88%).** A signed-in family can email an event to people at home and to anyone else it adds. Each person gets their own email and needs no account. [Detailed design](detailed-designs/share/share-an-event/README.md) · [#532](https://github.com/QuinntyneBrown/oggio/issues/532)
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
-| [Start from an event](mocks/pages/today/default.html) | Press **Share** on Today, a film, a carousel card, Ahead or Explore. If you are signed out, sign in and come back to the same event. | `L2-285` | 0% |
+| [Start from an event](mocks/pages/today/default.html) | Press **Share** on Today, a film, a carousel card, Ahead or Explore. If you are signed out, sign in and come back to the same event. | `L2-285` | 100% |
 | [Share with your family](mocks/pages/share/default.html) | Add an email for anyone at home, if you like. It is saved for next time. Tick who should get this one. | `L2-286` | 100% |
 | [Share with other people](mocks/pages/share/adding.html) | Add a grandparent or friend. Save them for next time or use the address once. | `L2-287` | 100% |
 | [Send it](mocks/pages/share/sent.html) | Add a note and press **Share with 2 people**. Read who it went to. If it fails, your choices are still there. | `L2-288`, `L2-292` | 100% |

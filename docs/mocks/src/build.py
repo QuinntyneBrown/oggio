@@ -1644,6 +1644,11 @@ def household_page(groups, household=HOUSEHOLD_LINE, toast_html=""):
               <p>Auto follows this device’s setting.</p>
               {appearance()}
             </section>
+            <section class="appearance-section" aria-labelledby="personalisation">
+              <h2 id="personalisation">Personalisation</h2>
+              <p>Choose the activities, limits and surprises Oggio suggests.</p>
+              <a class="row-link" href="{P("personalisation")}"><span class="row-link__text"><span class="row-link__label">Personalisation</span><span class="row-link__value">What you’re into</span></span>{icon("chevron-right")}</a>
+            </section>
             <section class="data-section" aria-labelledby="data">
               <h2 id="data">Your data</h2>
               <p>There's no account. Your answers are tied to this browser and used only to choose picks. Anyone using this browser can see them.</p>

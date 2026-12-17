@@ -16,7 +16,7 @@ Today and Ahead recommend, so they drop an event that nobody has checked for 48 
 
 **Area files.** `AreaEvents` builds a file the first time an area is asked for and keeps it in the replica's memory, already compressed. Every ten seconds one request asks the index whether anything changed. A change builds the file again, and so does the passing of five minutes, so that ended events leave and new scores arrive. While one request builds, the others use the previous file for up to 20 seconds and then wait. A database failure leaves the previous file in use.
 
-Sessions of one activity share their title, venue, link, price, ages, category, interests, source credit and check time. Each session adds its start and end, and its score when it has one. A full event ID is 32 random bytes and does not compress, so a scored session carries the first 16 characters. `GET /api/scores/{id}` accepts them.
+Sessions of one activity share their title, venue, link, price, ages, category, interests, source credit and check time. Each session adds its start and end, a short ID, and its score when it has one. A full event ID is 32 random bytes and does not compress, so a session carries the first 16 characters. `GET /api/scores/{id}` and [Share](../../share/share-an-event/README.md) accept them.
 
 **Times that may be wrong.** A pick leaves out a library session on a day when a holiday probably closes the branch, and says "Check start time" when two sources disagree. Explore shows both events, and `check` in the answer says what the visitor should confirm: `opening hours` or `start time`. The card puts those words after the time.
 
