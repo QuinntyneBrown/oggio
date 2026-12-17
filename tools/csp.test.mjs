@@ -1,6 +1,6 @@
 // Acceptance Test
 // Traces to: L2-090, L2-181
-// Description: Check the content security policies of the published app, the Explore entry point and the static build agree with each other and with the calendar providers the browser may call.
+// Description: Check the content security policy of the published app against the calendar providers the browser may call.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -22,8 +22,6 @@ const policyCs = read('backend/src/Oggio.Api/BrowserPolicy.cs');
 const listed = (text) => [...text.matchAll(/https:\/\/[a-z0-9.-]+/g)].map((m) => m[0]).sort();
 const calendars = policyCs.match(/Calendars =\n\s+((?:"[^"]*"\s*\+?\s*)+);/)[1];
 const apiOrigins = listed(calendars);
-const html = read('frontend/projects/oggio/src/calendars.html');
-const staticPolicy = directives(html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/)[1]);
 // The policy is built from string literals: the shared directives, then the family site's images and connections.
 const literals = (text) => [...text.matchAll(/"([^"\n]*)"/g)].map((m) => m[1]);
 const body = policyCs.slice(policyCs.indexOf('headers.ContentSecurityPolicy ='), policyCs.indexOf('else if'));
@@ -57,18 +55,6 @@ test('the page may connect only to itself and the explicitly listed calendar pro
   assert.deepEqual(family['img-src'], ["'self'", 'data:', 'https://*.googleusercontent.com']);
 });
 
-test('the static Explore build allows the same providers, no form posts and no other base', () => {
-  assert.deepEqual(staticPolicy['default-src'], ["'self'"]);
-  assert.equal(staticPolicy['script-src'], undefined); // falls back to default-src 'self'
-  assert.deepEqual(staticPolicy['object-src'], ["'none'"]);
-  assert.deepEqual(staticPolicy['base-uri'], ["'self'"]);
-  assert.deepEqual(staticPolicy['form-action'], ["'none'"]);
-  assert.deepEqual(listed(staticPolicy['connect-src'].join(' ')), apiOrigins);
-  assert.deepEqual(staticPolicy['connect-src'].slice(0, 1), ["'self'"]);
-  // A meta policy cannot carry frame-ancestors, so the static host must send it as a header (documented).
-  assert.equal(staticPolicy['frame-ancestors'], undefined);
-});
-
 test('every allowed provider origin is one the browser code calls, and no call goes elsewhere', () => {
   const dir = join(root, 'frontend/projects/forecast/src/lib/web-calendars');
   // areas.ts holds links shown to people, not requests.
@@ -80,7 +66,7 @@ test('every allowed provider origin is one the browser code calls, and no call g
 });
 
 test('the shipped pages have no inline script or inline event handler', () => {
-  for (const page of ['frontend/projects/oggio/src/index.html', 'frontend/projects/oggio/src/calendars.html', 'frontend/projects/admin/src/index.html']) {
+  for (const page of ['frontend/projects/oggio/src/index.html', 'frontend/projects/admin/src/index.html']) {
     const text = read(page);
     for (const script of text.matchAll(/<script\b[^>]*>/g)) assert.match(script[0], /\bsrc=/, `${page} has an inline script`);
     assert.doesNotMatch(text, /\son[a-z]+\s*=/i, `${page} has an inline event handler`);

@@ -277,18 +277,6 @@ do
         foreach (var source in sources) Console.WriteLine("{0} {1} {2}", source.Region, source.Format, source.Url.Host);
         return;
     }
-    var includeLibraries = builder.Configuration["export-ontario"] != null;
-    var output = builder.Configuration["export-ontario"] ?? builder.Configuration["export-toronto"];
-    if (output != null)
-    {
-        if (watch || !string.IsNullOrWhiteSpace(sql) || !Path.IsPathFullyQualified(output) || !Directory.Exists(output))
-            throw new ArgumentException("Calendar exports require an existing absolute directory and local SQLite.");
-        if (region != null || sourceId != null || familyFile != null)
-            throw new ArgumentException("Calendar exports always include every region.");
-        sources = CalendarExport.Sources(registry);
-        if (includeLibraries)
-            sources = [..sources, ..PublicLibrary.Approved.SelectMany(library => CalendarExport.Sources(registry, library))];
-    }
     if (watch && (!builder.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(sql)))
         throw new InvalidOperationException("Continuous calendar refresh requires local development with SQLite.");
     builder.Services.AddOggioData(sql, builder.Configuration["LocalDatabase"], registry);
@@ -326,7 +314,7 @@ do
             return;
         }
         var run = await host.Services.GetRequiredService<DiscoveryWorker>().Execute(sources,
-            output == null && region == null && sourceId == null && familyFile == null,
+            region == null && sourceId == null && familyFile == null,
             builder.Configuration["DiscoveryRunId"], watch || sql != null ? "Scheduled" : "CLI", token);
         if (run == null)
         {
@@ -335,7 +323,7 @@ do
             return;
         }
         if (!watch && (run.Status is "Timed out" or "Cancelled" || run.Results.Any(r =>
-            r.Status == "Failed" && (output != null || r.Reason != "Publisher unavailable")))) Environment.ExitCode = 1;
+            r.Status == "Failed" && r.Reason != "Publisher unavailable"))) Environment.ExitCode = 1;
         if (host.Services.GetRequiredService<IFetcher>() is PoliteFetcher publisher)
         {
             Console.WriteLine("Calendar traffic {0}", System.Text.Json.JsonSerializer.Serialize(publisher.Totals));
@@ -345,35 +333,6 @@ do
         catch (Exception error) when (watch && !token.IsCancellationRequested)
         {
             Console.Error.WriteLine("Could not read source health: {0}", error.GetType().Name);
-        }
-        if (output != null && Environment.ExitCode == 0)
-        {
-            await using var scope = host.Services.CreateAsyncScope();
-            var store = scope.ServiceProvider.GetRequiredService<IFeedStore>();
-            var now = DateTimeOffset.UtcNow;
-            var files = new Dictionary<string, CityCalendar>
-            {
-                ["toronto-v1.json"] = await CalendarExport.Create(registry, store, now, token)
-            };
-            if (includeLibraries)
-            {
-                foreach (var library in PublicLibrary.Approved)
-                    files[$"calendars/{library.Key}-v1.json"] = await CalendarExport.Create(registry, store, now, token, library);
-                Directory.CreateDirectory(Path.Combine(output, "calendars"));
-            }
-            // Validate the entire set before replacing any existing file.
-            foreach (var (name, file) in files)
-            {
-                var path = Path.Combine(output, name);
-                var temp = path + "." + Guid.NewGuid().ToString("N");
-                try
-                {
-                    await File.WriteAllBytesAsync(temp, file.Bytes, token);
-                    File.Move(temp, path, overwrite: true);
-                }
-                finally { File.Delete(temp); }
-                Console.WriteLine("Wrote {0} public calendar bytes to {1}.", file.Bytes.Length, name);
-            }
         }
         if (!watch) break;
         Console.WriteLine("Next local calendar check in two hours.");

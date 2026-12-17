@@ -18,16 +18,11 @@ import {
   Select,
   type Choice,
 } from '@oggio/components';
-import { FAMILY } from '@oggio/api';
 import { areas } from './areas';
 import { CalendarClient, type Progress, type PublicCollection } from './calendar-client';
 import { openFiles } from './import-client';
 import { domains } from './public-feeds';
 import { libraries, type CalendarKey } from './published-calendar';
-
-// Set only for the static build that includes an operator-generated city file.
-declare const OGGIO_TORONTO: boolean;
-declare const OGGIO_LIBRARIES: boolean;
 
 @Component({
   imports: [Button, Field, FileField, FormField, InlineMessage, Link, Select],
@@ -45,42 +40,33 @@ export class WebCalendars {
   readonly dismissed = output<void>();
   private readonly client = new CalendarClient();
   private controller?: AbortController;
-  private readonly bundled = typeof OGGIO_TORONTO !== 'undefined' && OGGIO_TORONTO;
-  private readonly app = !!inject(FAMILY, { optional: true });
-  private readonly hasLibraries =
-    this.app || (typeof OGGIO_LIBRARIES !== 'undefined' && OGGIO_LIBRARIES);
-  protected readonly cityAvailable = this.bundled || this.app;
   protected readonly libraries = libraries;
-  private readonly choice = signal({ area: '', domain: this.cityAvailable ? 'city' : 'music' });
+  private readonly choice = signal({ area: '', domain: 'city' });
   protected readonly areaChoices: Choice[] = areas.map(({ name }) => ({
     value: name,
     label: name,
   }));
   protected readonly fields = form(this.choice);
   protected readonly area = computed(() => areas.find((area) => area.name === this.choice().area));
-  protected readonly branches = computed(() =>
-    this.hasLibraries ? (this.area()?.libraries ?? []) : [],
-  );
+  protected readonly branches = computed(() => this.area()?.libraries ?? []);
   protected readonly domainChoices = computed((): Choice[] => {
     const toronto = this.area()?.extra === 'toronto';
     return [
-      ...(this.cityAvailable && toronto
-        ? [{ value: 'city', label: 'Toronto recreation & library' }]
-        : []),
-      { value: 'all', label: this.cityAvailable ? 'All calendars' : 'All categories' },
+      ...(toronto ? [{ value: 'city', label: 'Toronto recreation & library' }] : []),
+      { value: 'all', label: 'All calendars' },
       ...this.branches().map((key) => ({ value: key, label: libraries[key].provider })),
       ...(toronto
         ? domains.map((domain) => ({
             value: domain,
             // The picker names every site it contacts below, so the choice stays short.
-            label: this.cityAvailable ? 'Togather · ' + domain : domain,
+            label: 'Togather · ' + domain,
           }))
         : []),
     ];
   });
   private readonly localFiles = computed<CalendarKey[]>(() => {
     const keys: CalendarKey[] = [...this.branches()];
-    if (this.cityAvailable && this.area()?.extra === 'toronto') keys.unshift('city');
+    if (this.area()?.extra === 'toronto') keys.unshift('city');
     return keys;
   });
   protected readonly selectedFile = computed(() =>
@@ -99,7 +85,7 @@ export class WebCalendars {
 
   protected resetCalendar(area: string) {
     const toronto = areas.find((entry) => entry.name === area)?.extra === 'toronto';
-    this.fields.domain().value.set(toronto ? (this.cityAvailable ? 'city' : 'music') : 'all');
+    this.fields.domain().value.set(toronto ? 'city' : 'all');
     this.failed.set(false);
   }
   protected readonly sites = computed(() => {
@@ -191,7 +177,7 @@ export class WebCalendars {
     try {
       const file = this.selectedFile();
       const result = file
-        ? await this.client.publishedFile(file, this.days(), this.controller.signal, this.bundled)
+        ? await this.client.publishedFile(file, this.days(), this.controller.signal)
         : await this.client.load(
             area,
             domain === 'city' ? 'music' : domain,
@@ -199,7 +185,7 @@ export class WebCalendars {
             this.currentTime(),
             this.controller.signal,
             (value) => this.progress.set(value),
-            this.combined() ? { bundled: this.bundled, keys: this.localFiles() } : undefined,
+            this.combined() ? this.localFiles() : undefined,
           );
       if (!this.controller.signal.aborted) this.opened.emit(result);
     } catch {

@@ -11,12 +11,12 @@ import { affected, alwaysRun, core, fingerprint, inputs, journeys, slots } from 
 
 // The audit and the trace check run on every revision, so most cases leave them out of the comparison.
 const names = (...files) => affected(files).names.filter((name) => !alwaysRun.includes(name));
-const browser = ['build', 'build-admin', 'calendars', 'e2e'];
+const browser = ['build', 'build-admin', 'e2e'];
 const units = ['unit', 'unit-admin'];
 
 test('selects only the checks that read a changed file', () => {
   assert.deepEqual(names('backend/src/Oggio.Domain/Ranking.cs'), ['backend', 'tool']);
-  assert.deepEqual(names('frontend/projects/today/src/lib/reasons.ts'), ['lint', 'unit', 'build', 'calendars', 'e2e']);
+  assert.deepEqual(names('frontend/projects/today/src/lib/reasons.ts'), ['lint', 'unit', 'build', 'e2e']);
   assert.deepEqual(names('frontend/projects/admin/src/main.ts'), ['lint', 'unit-admin', 'build-admin', 'e2e']);
   for (const file of ['projects/components/src/lib/chip/chip.ts', 'projects/api/src/public-api.ts', 'projects/oggio/public/favicon.svg', 'angular.json'])
     assert.deepEqual(names('frontend/' + file), ['lint', ...units, ...browser], file);

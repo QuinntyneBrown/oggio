@@ -403,7 +403,7 @@ Every shipped screen passes the [small-screen, zoom and axe checks](test-plans/s
 | Layout and reflow | `L2-082–L2-085` | 4/4 | 0 | 0 | 100% |
 | [Accessibility](../ACCESSIBILITY.md) | `L2-086–L2-089` | 4/4 | 0 | 0 | 100% |
 | [Security](../SECURITY.md) | `L2-090–L2-096` | 6/7 | 1 | 0 | 86% |
-| [Performance](test-plans/discovery.md#static-build-and-workload-checks) | `L2-097–L2-100` | 4/4 | 0 | 0 | 100% |
+| [Performance](test-plans/discovery.md#workload-checks) | `L2-097–L2-100` | 4/4 | 0 | 0 | 100% |
 | [Operations and deployment](deployment.md) | `L2-101–L2-105` | 5/5 | 0 | 0 | 100% |
 | [Traceability, CI and coverage](specs/L2.md#l2-106-acceptance-test-traceability) | `L2-106–L2-108` | 3/3 | 0 | 0 | 100% |
 

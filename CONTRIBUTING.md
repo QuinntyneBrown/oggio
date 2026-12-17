@@ -49,7 +49,7 @@ runs any browser spec you edited. An edit to one app skips the other's checks,
 and a backend edit skips the core journeys. Unchanged results are reused, and a computer
 with fewer processors or less memory runs fewer checks at once. To compare with
 another commit, use `./ci essential HEAD`. `./ci fast` leaves out the core journeys
-and adds the dependency audit and the calendar build.
+and adds the dependency audit.
 
 [GitHub Actions](.github/workflows/ci.yml) runs the complete browser suite, the
 dependency audit, coverage and the live API journeys. To run the complete suite

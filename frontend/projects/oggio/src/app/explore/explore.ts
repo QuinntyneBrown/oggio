@@ -1,5 +1,4 @@
-import { Component, inject } from '@angular/core';
-import { FAMILY } from '@oggio/api';
+import { Component } from '@angular/core';
 import { Header, Link, PageHeading } from '@oggio/components';
 import { Discover } from '@oggio/forecast';
 
@@ -9,6 +8,4 @@ import { Discover } from '@oggio/forecast';
   styleUrl: './explore.scss',
   templateUrl: './explore.html',
 })
-export class Explore {
-  protected readonly hasApp = !!inject(FAMILY, { optional: true });
-}
+export class Explore {}

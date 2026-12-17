@@ -76,7 +76,7 @@ A slower computer gains little from overlap, so `./ci` and `ci.cmd` now do less.
 
 The small computer is the same Mac told that it has four processors and 8 GB, with every process at background priority. It is a guide, not a measurement of real hardware. Packages and Chromium were already installed.
 
-- **Left to GitHub and `./ci full`:** the other browser specs, the live API journeys, coverage and the calendar build. The dependency audit runs locally only when a package file changes.
+- **Left to GitHub and `./ci full`:** the other browser specs, the live API journeys and coverage. The dependency audit runs locally only when a package file changes.
 - **Heavy checks take turns.** One runs at a time for every four processors and 8 GB of memory. Vitest uses at most half the processors.
 - **Unknown files no longer start the complete suite.** They run every essential check.
 
