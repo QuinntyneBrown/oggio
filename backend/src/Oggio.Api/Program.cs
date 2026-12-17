@@ -79,13 +79,12 @@ if (app.Environment.IsDevelopment())
         await Oggio.Infrastructure.Transfer.TransferPolicy.Sync(database, Oggio.Application.Discovery.Registry.Load(includeLocal: true), [], default);
     app.MapOpenApi();
 }
-// The index and read-only calendar reflect no search input or credentials.
+// The index reflects no search input or credentials.
 // The SDK precompresses the family site's scripts, styles and workers.
 app.UseWhen(context => HttpMethods.IsGet(context.Request.Method) &&
     (AdminHost.IsAdmin(context.Request) && (!context.Request.Path.StartsWithSegments("/api") ||
         context.Request.Path.StartsWithSegments("/api/admin/jobs")) ||
      context.Request.Path.StartsWithSegments("/api/discovery") ||
-     context.Request.Path == "/toronto-v1.json" || context.Request.Path.StartsWithSegments("/calendars") ||
      !context.Request.Path.StartsWithSegments("/api") && !Path.HasExtension(context.Request.Path.Value)) ||
     // L2-222: the family's own file, the one POST that answers with a large body.
     context.Request.Path == "/api/account/export/download",

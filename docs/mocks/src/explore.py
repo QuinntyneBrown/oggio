@@ -38,6 +38,8 @@ LONG = [
      (None, "new"), "Apr 30"),
     ("Thu, Dec 31", "From $1,249.50", "Réveillon familial : spectacle, patinage et feu d’artifice au parc Jacques-Cartier",
      "5:00 pm – 11:59 pm", "Parc Jacques-Cartier, Gatineau", "All ages", (58, "skip"), "Jun 13"),
+    ("Fri, Jan 1, 2027", "Free", "Festival of stories", "10:30 am – 11:30 am · check opening hours", "Main branch, Ottawa Public Library", "Ages 3–5",
+     (None, "new"), "Jun 13"),
 ]
 
 
@@ -157,5 +159,5 @@ def register(g):
         <h2 class="empty-card__title">No events yet</h2>
         <p>Oggio has no upcoming events right now. New ones are added every day.</p>
       </div>'''))
-    add("explore", "edge", "Long titles, long venues and a large price wrap inside their cards.",
+    add("explore", "edge", "Long titles, long venues and a large price wrap inside their cards. A holiday may close a library, so its time says what to check.",
         page(chooser(CHOSEN), results(LONG, len(LONG), query="festival")))
