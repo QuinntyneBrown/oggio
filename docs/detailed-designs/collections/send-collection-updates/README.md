@@ -1,6 +1,6 @@
 # Send collection updates
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The Email updates tab, the email, the test email, the schedule and sending are built. Stopping is not, so `Collections:Emails` stays unset, the tab says that emails can’t go out yet and every count is 0.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The Email updates tab, the email, the test email, the schedule, sending and stopping are built, behind `Collections:Emails`. Not built: ending a subscription after a bounce or a complaint, which needs a mail provider that reports them.
 
 ## Overview
 
@@ -89,12 +89,12 @@ The [Update email](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=
 
 `EmailController` learns the new kind:
 
-- `GET api/unsubscribe` answers `{ kind: "collection", name }` for a valid token. The page asks "Stop {name} emails?" and says "You’ll stop getting {name} updates. Other Oggio emails don’t change." with "Stop emails" and "Keep them". Opening it changes nothing (L2-338 criterion 3).
+- `GET api/unsubscribe` answers `{ kind: "collection", name, slug }` for a valid token, with `slug` null unless the collection is published. The page asks "Stop {name} emails?" and says "You’ll stop getting {name} updates. Other Oggio emails don’t change." with "Stop emails" and "Keep them". Opening it changes nothing (L2-338 criterion 3).
 - `POST /unsubscribe`, from that page or a mail app's one-click request, deletes the subscription and its address before the next email is built, and its waiting send is not sent. The page reads "You won’t get {name} emails any more" and "Changed your mind? Sign up again on the collection page." with a link while it is published (L2-338 criterion 4).
 
 "Stop all Oggio emails" is the existing link of `ShareStops` for the empty account. Saving it also deletes every collection subscription whose `AddressHash` matches, and no later signup from that address gets an email (L2-338 criterion 5). The page never shows the address, needs no sign-in and answers `Cache-Control: no-store` and `Referrer-Policy: no-referrer`. An expired or tampered link reads "This link has expired" (L2-338 criterion 7).
 
-When the mail provider reports a permanent bounce or a spam complaint for an address, `CollectionSignups.EndAll` deletes every collection subscription of that address (L2-338 criterion 6). How the provider reports them is `<TO SUPPLY>`. L2-194 is waiting for the same hook.
+Ending every subscription of an address after a permanent bounce or a spam complaint (L2-338 criterion 6) is not built: the mail relay reports neither to Oggio. L2-194 is waiting for the same hook.
 
 | Endpoint | Purpose |
 |---|---|
@@ -134,7 +134,7 @@ When the mail provider reports a permanent bounce or a spam complaint for an add
 | [`L2-339`](../../../specs/L2.md#l2-339-email-updates-in-oggio-admin) | `L1-037` | The Email updates tab shall turn signups on or off, set how often updates go, show counts only and send a test. |
 
 <details>
-<summary>L2-336: The update email · Planned</summary>
+<summary>L2-336: The update email · Implemented</summary>
 
 The [Update email](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=o4QwVfshEUxMUB8H9jcpkx) is the design. Mocks: [an update](../../../mocks/notifications/collection-email/default.html), [no headline written](../../../mocks/notifications/collection-email/generated.html).
 
@@ -171,7 +171,7 @@ Building this changes [L2-194](../../../specs/L2.md#l2-194-sending-safeguards) c
 </details>
 
 <details>
-<summary>L2-338: Stop collection emails · Planned</summary>
+<summary>L2-338: Stop collection emails · Partial</summary>
 
 Mocks: [stop one collection](../../../mocks/pages/unsubscribe/collection.html), [stopped](../../../mocks/pages/unsubscribe/collection-done.html), [the footer](../../../mocks/notifications/collection-email/default.html).
 

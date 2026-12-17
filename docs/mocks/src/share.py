@@ -222,6 +222,6 @@ def register(g):
     ALL = "If you have an Oggio account, your morning email and Sunday look-ahead stay as they are in My Account."
     add("unsubscribe", "share", "Derived: one sender. Opening the page changes nothing.",
         ask("Stop emails from Maya?", "Maya won’t be able to share events with you by email. Other families still can.", "share-done"))
-    add("unsubscribe", "share-all", "Derived: every family.", ask("Stop all Oggio emails?", f"Nobody will be able to share events with you by email. {ALL}", "share-all-done"))
+    add("unsubscribe", "share-all", "Derived: every family.", ask("Stop all Oggio emails?", f"Nobody will be able to share events with you by email, and collection updates stop. {ALL}", "share-all-done"))
     add("unsubscribe", "share-done", "Derived: that sender is stopped.", done("Maya can’t share events with this address."))
-    add("unsubscribe", "share-all-done", "Derived: every sender is stopped.", done(f"Nobody can share events with this address. {ALL}"))
+    add("unsubscribe", "share-all-done", "Derived: every sender is stopped.", done(f"Nobody can share events with this address, and collection updates to it have stopped. {ALL}"))

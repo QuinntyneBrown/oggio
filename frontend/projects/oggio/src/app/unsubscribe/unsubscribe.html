@@ -1,4 +1,4 @@
-<og-welcome-screen [heading]="heading()" [lead]="lead()">
+<og-welcome-screen [heading]="heading()" [lead]="lead()" [leadLink]="leadLink()">
   @if (failed()) {
     <og-alert tone="danger">Couldn’t stop the emails. Please try again.</og-alert>
   }
@@ -7,10 +7,10 @@
       <og-button size="lg" [block]="true" [loading]="busy()" [keepFocus]="true" (activated)="stop()"
         >Stop emails</og-button
       >
-      <og-link href="/">Keep them</og-link>
+      <og-link [href]="collection()?.page ?? '/'">Keep them</og-link>
     }
     @case ('done') {
-      @if (shared()) {
+      @if (shared() || collection()) {
         <og-link href="/" [primary]="true">Open Oggio</og-link>
       } @else {
         <og-link href="/account" [primary]="true">Open My Account</og-link>
