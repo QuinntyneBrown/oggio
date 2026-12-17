@@ -36,14 +36,6 @@
             ]
           },
           "configurations": {
-            "calendars": {
-              "browser": "projects/oggio/src/calendars.ts",
-              "index": {
-                "input": "projects/oggio/src/calendars.html",
-                "output": "index.html"
-              },
-              "outputPath": "dist/calendars"
-            },
             "catalog": {
               "browser": "projects/components/catalog/main.ts",
               "tsConfig": "projects/components/catalog/tsconfig.json",

@@ -2,8 +2,6 @@
 
 Every commit to `main` that passes its checks is released to Azure. Pull requests never are.
 
-The [static site](discovery.md#static-site) runs from ordinary file hosting and is the cheapest option for public event search. The Azure setup supports households and personalised picks.
-
 One HTTPS Container App serves the two Angular apps and the API. The family site uses the public web root. Only `admin.oggio.ca` serves the separate admin build and its deep links. A scheduled Container Apps job runs the same image at 10, 12, 16 and 21 UTC to refresh the calendars. A manual job runs it to apply migrations. The app and the two jobs have separate identities. Probes use `/health`, which never opens the database. No browser telemetry is installed.
 
 ## First setup

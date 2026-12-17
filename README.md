@@ -95,9 +95,7 @@ To add or remove people, open **Household → You → Who's at home?**
   search with a compatible model already installed in the browser.
   Every result still comes from a listing. Empty days stay empty.
 
-See the [discovery guide](docs/discovery.md) for search examples, coverage
-limits and the [static website build](docs/discovery.md#static-site)
-that runs without an Oggio server or database.
+See the [discovery guide](docs/discovery.md) for search examples and coverage limits.
 
 ## How it works
 
