@@ -1,5 +1,5 @@
 @let item = event();
-<a class="card" [attr.href]="url()" target="_blank" rel="noopener noreferrer">
+<a class="card" [ogDestination]="page()">
   <!-- The name is read in the order L2-137 gives, which is not the order the card draws. -->
   <span class="sr-only">{{ name() }}</span>
   <span class="visual" aria-hidden="true">
@@ -22,3 +22,18 @@
     <span class="where">{{ item.venue }}</span>
   </span>
 </a>
+@if (url(); as listing) {
+  <span class="tools">
+    <a
+      class="listing"
+      [href]="listing"
+      target="_blank"
+      rel="noopener noreferrer"
+      [attr.aria-label]="item.title + ' on the organiser’s site (opens in a new tab)'"
+    >
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M7 7h10v10M7 17 17 7" />
+      </svg>
+    </a>
+  </span>
+}

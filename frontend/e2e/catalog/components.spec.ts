@@ -76,4 +76,18 @@ test('interactive controls and keyboard focus', async ({ page }) => {
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(open).toBeFocused();
+  // The event page's pieces: change the photo, then open and close the share sheet.
+  const second = page.getByRole('button', { name: /^Photo 2/ });
+  await second.click();
+  await expect(second).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('dl dt').filter({ hasText: 'When' })).toBeAttached();
+  const share = page.getByRole('button', { name: 'Share this event' });
+  await share.click();
+  const sheet = page.getByRole('dialog', { name: 'Share this event' });
+  await expect(sheet.getByLabel('Link')).toHaveValue(
+    'oggio.ca/e/animal-tales-3f9a1c2b4d5e6f70',
+  );
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(share).toBeFocused();
 });

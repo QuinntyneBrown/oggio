@@ -3,14 +3,21 @@
   [reload]="reload() || external()"
   [class.btn]="pill() || primary() || !!variant()"
   [class.btn--primary]="primary() || variant() === 'primary'"
+  [class.btn--accent]="variant() === 'accent'"
+  [class.btn--ghost]="variant() === 'ghost'"
   [class.btn--lg]="primary()"
-  [class.btn--block]="primary()"
+  [class.btn--sm]="!!variant() && size() === 'sm'"
+  [class.btn--block]="primary() || block()"
+  [attr.download]="download() ? '' : null"
   [class.link--block-below-sm]="blockBelow() === 'sm'"
   [class.link--external]="external()"
   [attr.target]="external() ? '_blank' : null"
   [attr.rel]="external() ? 'noopener noreferrer' : null"
   ><ng-content />
   @if (external()) {
-    <og-icon name="arrow-up-right" /><span class="sr-only"> (opens in a new tab)</span>
+    @if (arrow()) {
+      <og-icon name="arrow-up-right" />
+    }
+    <span class="sr-only"> (opens in a new tab)</span>
   }
 </a>

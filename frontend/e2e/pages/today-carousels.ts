@@ -12,9 +12,11 @@ export class TodayCarouselsPage extends TodayPage {
     return this.page.getByRole('region', { name: title, exact: true });
   }
   cards(title: string) {
-    return this.row(title)
-      .getByRole('list')
-      .getByRole('link', { name: /new tab/ });
+    return this.row(title).getByRole('list').locator('a.card');
+  }
+  /** The link beside a card that opens the organiser's own listing (L2-300). */
+  organiser(title: string) {
+    return this.link(title + ' on the organiser’s site (opens in a new tab)');
   }
   items(title: string) {
     return this.row(title).getByRole('listitem');

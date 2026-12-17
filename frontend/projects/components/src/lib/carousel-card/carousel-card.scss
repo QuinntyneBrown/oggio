@@ -1,6 +1,48 @@
 :host {
+  position: relative;
   display: block;
   min-width: 0;
+}
+// The organiser's listing sits over the corner of the image, beside the card's own link.
+.tools {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  aspect-ratio: var(--card-ratio, var(--carousel-ratio));
+  padding: var(--space-1);
+  pointer-events: none;
+}
+.listing {
+  display: grid;
+  place-items: center;
+  width: var(--target-comfortable);
+  height: var(--target-comfortable);
+  border-radius: var(--radius-full);
+  color: var(--color-fg-default);
+  pointer-events: auto;
+}
+.listing:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+}
+.listing .icon {
+  box-sizing: content-box;
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  padding: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-1);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.listing:hover .icon {
+  background: var(--color-bg-subtle-hover);
 }
 .card {
   display: flex;

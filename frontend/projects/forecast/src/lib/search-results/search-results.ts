@@ -12,7 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { DOCUMENT, formatDate } from '@angular/common';
-import { EventScore, Icon, ListingSource } from '@oggio/components';
+import { Destination, eventLink, EventScore, Icon, ListingSource } from '@oggio/components';
 import type { SearchEvent } from '../search/event-index';
 
 /** A first guess at a card row's height in pixels, used until the row has been measured. */
@@ -37,7 +37,7 @@ function clock(instant: string) {
  * the scrollbar covers the whole list.
  */
 @Component({
-  imports: [EventScore, Icon, ListingSource],
+  imports: [Destination, EventScore, Icon, ListingSource],
   selector: 'og-search-results',
   styleUrl: './search-results.scss',
   templateUrl: './search-results.html',
@@ -155,6 +155,7 @@ export class SearchResults {
       day,
       when: item.start.length === 10 ? 'Date only · check start time' : clock(item.start) + end,
       price,
+      page: eventLink(item.title, item.venue, item.id),
     };
   }
 
@@ -241,6 +242,8 @@ interface Entry {
   day: string;
   when: string;
   price: string;
+  /** The event's own page, when the event has an id (L2-300). */
+  page: string | null;
   spacer?: undefined;
 }
 type Block = Entry | { key: string; spacer: number };

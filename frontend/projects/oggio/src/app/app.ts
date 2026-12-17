@@ -22,6 +22,7 @@ import { NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { product, ACCOUNTS, FAMILY, OutingsClient } from '@oggio/api';
 import { keepTypingInView } from './keep-typing-in-view';
 import { googleArrival } from './auth/google-trip';
+import { EventReturn } from './event/event-return';
 
 @Component({
   imports: [RouterOutlet, AppShell, Header, Privacy, Spinner],
@@ -38,6 +39,8 @@ export class App {
   protected readonly api = inject(FAMILY);
   protected readonly todayDate = inject(OutingsClient).todayDate;
   private readonly router = inject(Router);
+  /** Starts watching for a list left for an event's page (L2-300). */
+  protected readonly eventReturn = inject(EventReturn);
   private readonly navigation = this.router.lastSuccessfulNavigation;
   protected readonly path = computed(
     () => this.navigation()?.finalUrl?.toString().split(/[?#]/)[0],
@@ -46,8 +49,7 @@ export class App {
   private readonly editing = computed(() => !!this.path()?.startsWith('/household/edit/'));
   protected readonly tabs = computed(
     () =>
-      (this.api.state()?.next === null || !!this.api.state()?.returnToHousehold) &&
-      this.appPage(),
+      (this.api.state()?.next === null || !!this.api.state()?.returnToHousehold) && this.appPage(),
   );
   /** L2-169: My Account sits in the shell and is not a tab, so none is current there. */
   private readonly appPage = computed(
@@ -64,7 +66,8 @@ export class App {
       ...item,
       current:
         this.path() === item.href ||
-        (item.href === '/today' && !!this.path()?.startsWith('/today/')) ||
+        (item.href === '/today' &&
+          (!!this.path()?.startsWith('/today/') || !!this.path()?.startsWith('/e/'))) ||
         (this.editing() && item.href === '/household'),
     })),
   );

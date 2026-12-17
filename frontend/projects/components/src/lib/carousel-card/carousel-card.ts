@@ -1,13 +1,18 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
 import type { CarouselEvent } from '@oggio/api';
+import { eventLink } from '../event-link';
+import { Destination } from '../destination';
 import { Landscape } from '../landscape/landscape';
 import { ScoreMark } from '../score/score-mark';
 import { scoreVerdict } from '../score/verdict';
 
-/** One event of a carousel. The whole card is one link to the listing. */
+/**
+ * One event of a carousel. The whole card is one link to the event's page. The organiser's listing
+ * has its own link beside the card, never inside it (L2-300).
+ */
 @Component({
   selector: 'og-carousel-card',
-  imports: [Landscape, ScoreMark],
+  imports: [Destination, Landscape, ScoreMark],
   styleUrl: './carousel-card.scss',
   templateUrl: './carousel-card.html',
 })
@@ -18,6 +23,10 @@ export class CarouselCard {
   protected readonly url = computed(() =>
     /^https?:\/\//i.test(this.event().url) ? this.event().url : null,
   );
+  protected readonly page = computed(() => {
+    const { title, venue, id } = this.event();
+    return eventLink(title, venue, id) ?? '';
+  });
   protected readonly image = linkedSignal(() => {
     const path = this.event().imagePath;
     return path?.startsWith('/images/') ? path : null;
@@ -53,6 +62,6 @@ export class CarouselCard {
       score === null
         ? 'New: not enough to score yet'
         : `Oggio score ${score}, ${scoreVerdict(score).verdict}`;
-    return `${title}, ${this.when().name}, ${minutes}-minute ${mode}, ${this.price()}, ${venue}, ${rated} (opens in a new tab)`;
+    return `${title}, ${this.when().name}, ${minutes}-minute ${mode}, ${this.price()}, ${venue}, ${rated}`;
   });
 }

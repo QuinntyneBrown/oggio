@@ -96,6 +96,16 @@ const signedIn: CanActivateFn = async () => {
   await family.restore().catch(() => undefined);
   return true;
 };
+/**
+ * L2-296: anyone may open an event. A browser that holds a household is shown its shell, so the
+ * household is read first. A failed read leaves the visitor's view.
+ */
+const anyone: CanActivateFn = async () => {
+  await inject(FAMILY)
+    .restore()
+    .catch(() => undefined);
+  return true;
+};
 export const routes: Routes = [
   {
     path: '',
@@ -109,6 +119,12 @@ export const routes: Routes = [
     path: 'explore',
     title: 'Explore public events · Oggio',
     loadComponent: () => import('./explore/explore').then((m) => m.Explore),
+  },
+  {
+    // L2-293: an event's public page. Its title is the event's own, set once the facts arrive.
+    path: 'e/:slug',
+    canActivate: [anyone],
+    loadComponent: () => import('./event/event').then((m) => m.EventPage),
   },
   {
     path: 'unavailable',

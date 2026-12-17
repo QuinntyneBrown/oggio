@@ -1,0 +1,30 @@
+@if (related().length) {
+  <section class="event-more" aria-labelledby="event-more">
+    <h2 id="event-more">More like this nearby</h2>
+    <ul class="event-more__grid">
+      @for (other of related(); track other.href) {
+        <li>
+          <a class="event-mini" [ogDestination]="other.href">
+            @if (other.photo) {
+              <img [src]="other.photo" alt="" loading="lazy" />
+            }
+            <span class="event-mini__when">{{ other.when }}</span>
+            <span class="event-mini__title">{{ other.title }}</span>
+            <span class="event-mini__meta">{{ other.price }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}
+<footer class="event-foot">
+  <p class="event-foot__address">oggio.ca/e/{{ slug() }}</p>
+  @if (organiser()) {
+    <p>
+      Details from {{ organiser() }}.
+      @if (listing()) {
+        Check their site before you go.
+      }
+    </p>
+  }
+</footer>

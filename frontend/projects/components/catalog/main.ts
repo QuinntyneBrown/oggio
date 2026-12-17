@@ -74,6 +74,12 @@ import {
   TopBar,
   WelcomeScreen,
   Icon,
+  ActionBar,
+  FactList,
+  PhotoGallery,
+  ShareSheet,
+  StatusBanner,
+  type Fact,
 } from '../src/public-api';
 document.title = 'Oggio component catalog';
 @Component({
@@ -150,6 +156,11 @@ document.title = 'Oggio component catalog';
     TopBar,
     WelcomeScreen,
     Icon,
+    ActionBar,
+    FactList,
+    PhotoGallery,
+    ShareSheet,
+    StatusBanner,
     BindField,
     AppearanceSwitch,
   ],
@@ -175,6 +186,15 @@ class Catalog {
   readonly screen = location.hash;
   readonly dialog = signal(false);
   readonly toast = signal(false);
+  readonly sharing = signal(false);
+  readonly photos = [
+    { src: '/images/charlie-brown-christmas.jpg', alt: 'A low table set with a picture book' },
+    { src: '/images/charlie-brown-christmas.jpg?2', alt: 'A soft play corner with a slide' },
+  ];
+  readonly facts: Fact[] = [
+    { term: 'When', icon: 'clock', value: 'Sat 13 June · 11:00 AM – 11:45 AM' },
+    { term: 'Where', icon: 'map-pin', value: 'Rockcliffe Park branch', note: '380 Springfield Rd' },
+  ];
   readonly interests = [
     { label: 'Art', value: 'art' },
     { label: 'Sports', value: 'sports' },

@@ -23,3 +23,28 @@ a:not(.btn):hover {
     width: 100%;
   }
 }
+.btn--accent {
+  --btn-bg: var(--color-brand-accent);
+  --btn-fg: var(--color-fg-on-brand-accent);
+  --btn-border: var(--color-brand-accent);
+  --btn-bg-hover: var(--color-brand-accent-hover);
+  --btn-bg-active: var(--color-brand-accent-hover);
+  @media (forced-colors: active) {
+    --color-brand-accent: Highlight;
+    --color-brand-accent-hover: Highlight;
+    --color-fg-on-brand-accent: HighlightText;
+  }
+}
+.btn--ghost {
+  --btn-bg: transparent;
+  --btn-border: transparent;
+  --btn-fg: var(--color-fg-muted);
+}
+.btn--ghost:hover {
+  --btn-border: var(--color-border-control);
+  color: var(--color-fg-default);
+}
+.btn--sm {
+  --btn-height: var(--control-height-md);
+  padding-inline: var(--space-4);
+}

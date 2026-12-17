@@ -17,7 +17,15 @@ export class Link {
   readonly primary = input(false);
   readonly external = input(false);
   /** Styles the link as a button of this variant, at the button's default size and as wide as its label. */
-  readonly variant = input<'primary' | 'secondary' | null>(null);
+  readonly variant = input<'primary' | 'secondary' | 'accent' | 'ghost' | null>(null);
+  /** The height of a button-styled link. */
+  readonly size = input<'sm' | 'lg'>('lg');
+  /** A button-styled link that fills its row. */
+  readonly block = input(false);
+  /** Saves the destination as a file instead of opening it. */
+  readonly download = input(false);
+  /** Set to false for an external link that has an icon of its own, so no arrow follows the words. */
+  readonly arrow = input(true);
   /** Set to `sm` for a button-styled link that fills its row below SM, as page actions do on a phone. */
   readonly blockBelow = input<'' | 'sm'>('');
 }

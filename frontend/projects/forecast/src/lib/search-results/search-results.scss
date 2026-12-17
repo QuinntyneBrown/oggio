@@ -66,3 +66,21 @@ og-icon {
   margin-top: auto;
   padding-top: var(--space-3);
 }
+
+// A card's title is the way to its event page (L2-300).
+.event-link {
+  // The title reads as text, as the mock draws it, but is one box a full target tall (L2-302).
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--target-comfortable);
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+.event-link:hover {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: var(--border-width-thick);
+}
