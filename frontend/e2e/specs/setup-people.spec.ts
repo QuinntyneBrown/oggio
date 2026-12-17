@@ -116,7 +116,15 @@ for (const [width, colorScheme] of [
       await setup.older.click();
       await expect(setup.years).toHaveValue('120');
       await expect(setup.older).toBeDisabled();
-      for (const age of ['0', '17', '121', 'abc', '']) {
+      // An empty age is only missing. It is an error once Continue asks for it (L2-224).
+      await setup.years.fill('');
+      await expect(setup.older).toBeEnabled();
+      await setup.years.press('Tab');
+      await expect(setup.older).toBeFocused();
+      await expect(setup.years).not.toHaveAttribute('aria-invalid');
+      await expect(setup.alert).toHaveCount(0);
+      await expect(setup.continue).toBeDisabled();
+      for (const age of ['0', '17', '121', 'abc']) {
         await setup.years.fill(age);
         await expect(setup.years).toHaveValue(age);
         await setup.years.press('Tab');
@@ -124,6 +132,7 @@ for (const [width, colorScheme] of [
         await expect(setup.alert).toContainText('Enter an age from 18 to 120.');
         await expect(setup.continue).toBeDisabled();
       }
+      await setup.years.fill('');
       await setup.years.pressSequentially('3');
       await expect(setup.years).toHaveValue('3');
       await expect(setup.alert).toHaveCount(0);
@@ -143,6 +152,30 @@ for (const [width, colorScheme] of [
         { key: 'PUT /api/steps/partner', body: { name: 'Luca', age: 38, interests: [] } },
       ]);
     });
+  });
+}
+
+for (const width of [768, 1280]) {
+  test(`"+" counts a press on its edge straight after a wrong age at ${width}`, async ({
+    page,
+    setup,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await peopleSetup(page, 'partner');
+    await setup.open('partner');
+    await setup.years.fill('17');
+    // The question is centred, so an error here would move "+" away while it is held down.
+    const box = (await setup.older.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height - 4);
+    await page.mouse.down();
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    );
+    expect((await setup.older.boundingBox())!.y).toBe(box.y);
+    await page.mouse.up();
+    await expect(setup.years).toHaveValue('18');
+    await expect(setup.years).toBeFocused();
+    await expect(setup.alert).toHaveCount(0);
   });
 }
 
@@ -233,11 +266,19 @@ for (const [width, colorScheme] of [
       await setup.older.click();
       await expect(setup.years).toHaveValue('17');
       await expect(setup.older).toBeDisabled();
-      for (const value of ['18', '-1', '']) {
+      for (const value of ['18', '-1']) {
         await setup.years.fill(value);
         await setup.years.press('Tab');
         await expect(setup.years).toHaveAccessibleDescription('Enter an age from 0 to 17.');
       }
+      // A cleared age is an error once Continue asks for it, not before.
+      await setup.years.fill('');
+      await setup.years.press('Tab');
+      await expect(setup.alert).toHaveCount(0);
+      await setup.continue.press('Enter');
+      await expect(setup.years).toBeFocused();
+      await expect(setup.years).toHaveAccessibleDescription('Enter an age from 0 to 17.');
+      expect(writes).toEqual([]);
       await setup.years.fill('8');
       await setup.toggle('Swimming');
       await setup.toggle('Books');

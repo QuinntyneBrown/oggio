@@ -55,13 +55,13 @@ For setup, `PUT /api/steps/about` saves both fields together. The next screen is
 </details>
 
 <details>
-<summary>L2-014: Ages · Partial in the spec baseline</summary>
+<summary>L2-014: Ages · Implemented</summary>
 
 An age is chosen with a stepper: a "−" button, a numeric field and a "+" button, 48 px tall.
 
 1. Given an age control, when it renders, then it is labelled "How old is {name}?", or "How old is your partner?" or "How old is this child?" until a name is typed, the buttons are named "One year younger" and "One year older", and the field has `inputmode="numeric"`, `pattern="[0-9]*"` and a limit of 3 characters. An unset age shows "–".
 2. Given the partner's age, when "+" is activated while unset, then it becomes 18; "−" never goes below 18 and "+" never above 120. Given a child's age, then "−" never goes below 0 and "+" never above 17.
-3. Given digits are typed outside the range, when the field loses focus or "Continue" is activated, then the group shows "Enter an age from 18 to 120." (partner) or "Enter an age from 0 to 17." (child) under the control and nothing is sent. The value is not changed while typing, so "38" can be typed.
+3. Given digits are typed outside the range, when the field loses focus or "Continue" is activated, then the group shows "Enter an age from 18 to 120." (partner) or "Enter an age from 0 to 17." (child) under the control and nothing is sent. The value is not changed while typing, so "38" can be typed. An empty age is reported only when "Continue" is activated (L2-224). Pressing "−" or "+" while the field has focus keeps it there, so a message cannot move the button during the press.
 4. Given 17, 121, "abc" or a blank value for the partner, or -1, 18 or a blank value for a child, when it reaches the API, then the API returns 400 "Enter an age from 18 to 120." or "Enter an age from 0 to 17.".
 5. Given a new child, when the card opens, then the age is 0, shown as "–", and means a child under one. It is accepted. A new partner's age is unset and "Continue" stays disabled until it is set.
 
