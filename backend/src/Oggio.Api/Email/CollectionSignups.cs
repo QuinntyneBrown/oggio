@@ -14,6 +14,9 @@ public sealed record ConfirmState(string State, string? Name, string? Slug, stri
     public const string Waiting = "waiting", Confirmed = "confirmed", Expired = "expired";
 }
 
+/// <summary>What a stop link would end. <c>Slug</c> is null unless the collection is published.</summary>
+public sealed record CollectionStop(string Name, string? Slug);
+
 public enum SignupAnswer { Accepted, NoSignup, BadAddress }
 
 /// <summary>
@@ -96,6 +99,23 @@ public sealed class CollectionSignups(FamilyDb db, CollectionPages pages, IColle
             ? As(found.Confirmed ? ConfirmState.Confirmed : ConfirmState.Waiting)
             : As(ConfirmState.Expired);
     }
+
+    /// <summary>
+    /// What a stop link would end, or null when there is nothing left to name. It changes nothing (L2-338 criterion 3),
+    /// and works whether or not emails can go out now.
+    /// </summary>
+    public async Task<CollectionStop?> Stopping(Guid subscription, CancellationToken token)
+    {
+        if (await db.CollectionSubscriptions.AsNoTracking().Where(x => x.Id == subscription).Select(x => (Guid?)x.CollectionId)
+            .SingleOrDefaultAsync(token) is not { } collection) return null;
+        if (await pages.Live(collection, store, token) is { } page) return new(page.Name, page.Slug);
+        return (await store.Read(token)).Collections.FirstOrDefault(item => item.Id == collection) is { } unpublished
+            ? new(unpublished.Draft.Name, null) : null;
+    }
+
+    /// <summary>Deletes the address, and with it any email still waiting. Asking twice is harmless (L2-338 criterion 4).</summary>
+    public Task Stop(Guid subscription, CancellationToken token) =>
+        db.CollectionSubscriptions.Where(x => x.Id == subscription).ExecuteDeleteAsync(token);
 
     /// <summary>
     /// Deletes every address that was not confirmed in time, with its emails (L2-335 criterion 13), and any that signed

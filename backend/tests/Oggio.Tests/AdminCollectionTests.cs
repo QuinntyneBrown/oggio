@@ -309,6 +309,24 @@ public sealed class AdminCollectionTests : IAsyncLifetime
         await Created("By the water");
     }
 
+    // L2-341 criterion 7.
+    [Fact]
+    public async Task ARemovedAdminsCollectionsStayAndTheHistoryKeepsTheirName()
+    {
+        const string admins = "/api/admin/admins";
+        var members = await (await admin.PostAsJsonAsync(admins, new { email = "editor@example.org", role = "Editor" }))
+            .Content.ReadFromJsonAsync<JsonElement>();
+        var other = members.EnumerateArray().Single(member => member.GetProperty("email").GetString() == "editor@example.org").GetProperty("id").GetString();
+        using var editor = site.Browser();
+        await site.SignIn(editor, "editor@example.org");
+        var made = await (await editor.PostAsJsonAsync(Path, new { name = "Summer" })).Content.ReadFromJsonAsync<JsonElement>();
+        (await admin.DeleteAsync($"{admins}/{other}")).EnsureSuccessStatusCode();
+
+        var opened = await admin.GetFromJsonAsync<JsonElement>(Path + "/" + made.GetProperty("id").GetGuid());
+        Assert.Equal(["Test Editor created it"], History(opened));
+        Assert.Equal("Test Editor", Assert.Single(await Rows()).GetProperty("editedBy").GetString());
+    }
+
     [Fact]
     public async Task OnlyAnAdminSavesAndOnlyKnownFields()
     {

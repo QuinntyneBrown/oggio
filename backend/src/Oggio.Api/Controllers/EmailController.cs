@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Oggio.Api.Accounts;
+using Oggio.Api.Email;
 using Oggio.Api.Push;
 using Oggio.Api.Share;
 
@@ -8,7 +9,7 @@ namespace Oggio.Api.Controllers;
 
 [ApiController]
 public sealed class EmailController(AccountStore accounts, EmailPreferences preferences, UnsubscribeTokens tokens,
-    ShareStops stops, ShareContacts contacts, IConfiguration config) : ControllerBase
+    ShareStops stops, ShareContacts contacts, CollectionTokens collectionTokens, CollectionSignups subscriptions, IConfiguration config) : ControllerBase
 {
     private Guid SignedIn => AccountSession.Current(HttpContext)?.Account ?? throw new UnauthorizedAccessException();
 
@@ -63,6 +64,10 @@ public sealed class EmailController(AccountStore accounts, EmailPreferences pref
             if (stop.Account == Guid.Empty) return Ok(new { kind = "share-all" });
             return await contacts.Sender(stop.Account, token) is { } sender ? Ok(new { kind = "share", name = sender }) : Problem(statusCode: 404);
         }
+        // L2-338: a collection's link names the collection and never the address.
+        if (collectionTokens.ReadStop(link) is { } subscription)
+            return await subscriptions.Stopping(subscription, token) is { } found
+                ? Ok(new { kind = "collection", name = found.Name, slug = found.Slug }) : Problem(statusCode: 404);
         if (tokens.Read(link) is not { } named || await accounts.Find(named.Account, token) is not { } account)
             return Problem(statusCode: 404);
         return Ok(new { kind = named.Kind, email = account.Email });
@@ -79,6 +84,11 @@ public sealed class EmailController(AccountStore accounts, EmailPreferences pref
         if (stops.Read(link) is { } stop)
         {
             await stops.Save(stop, token);
+            return Ok();
+        }
+        if (collectionTokens.ReadStop(link) is { } subscription)
+        {
+            await subscriptions.Stop(subscription, token);
             return Ok();
         }
         if (tokens.Read(link) is not { } named) return Problem(statusCode: 404);

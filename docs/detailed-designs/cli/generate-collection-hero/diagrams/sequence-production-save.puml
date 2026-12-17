@@ -1,0 +1,22 @@
+@startuml
+title Save in production — Generate a collection's hero
+participant "og" as cmd
+participant "TargetResolver" as target
+database "Azure SQL" as db
+
+cmd -> target : Open(production, write, probe of dbo.CollectionBook) (L2-357)
+target -> db : Entra sign-in; SELECT TOP 0 FROM dbo.CollectionBook
+alt not a collection writer
+ db --> target : permission denied (229)
+ target --> cmd : exit 3, nothing changed
+end
+cmd -> db : BEGIN TRANSACTION (serializable)
+cmd -> db : EXEC dbo.AddCollectionHero @Id, @Bytes, @ContentType
+cmd -> db : EXEC dbo.SaveCollectionHero @Data, @Expected, @Version
+db --> cmd : 1, or 0 when the version, a slug, a published version or the set of collections changed
+alt 1
+ cmd -> db : COMMIT
+else 0
+ cmd -> db : ROLLBACK; read and set the hero again
+end
+@enduml

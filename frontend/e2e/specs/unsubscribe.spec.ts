@@ -66,8 +66,8 @@ for (const [details, question, words, done] of [
   [
     { kind: 'share-all' },
     'Stop all Oggio emails?',
-    'Nobody will be able to share events with you by email. If you have an Oggio account, your morning email and Sunday look-ahead stay as they are in My Account.',
-    'Nobody can share events with this address. If you have an Oggio account, your morning email and Sunday look-ahead stay as they are in My Account.',
+    'Nobody will be able to share events with you by email, and collection updates stop. If you have an Oggio account, your morning email and Sunday look-ahead stay as they are in My Account.',
+    'Nobody can share events with this address, and collection updates to it have stopped. If you have an Oggio account, your morning email and Sunday look-ahead stay as they are in My Account.',
   ],
 ] as const) {
   test(`a ${details.kind} link asks first and needs no account`, async ({ page }) => {

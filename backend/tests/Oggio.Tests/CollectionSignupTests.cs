@@ -202,7 +202,9 @@ public sealed class CollectionSignupTests : IAsyncLifetime
         await SignUp("sam@example.test");
         await stops.Save(stops.Read(stops.Link("sam@example.test", Guid.Empty))!, default);
         Assert.Empty(await Deliver());
-        Assert.Equal(ShareState.Skipped, (await db.CollectionSends.AsNoTracking().SingleAsync()).State);
+        // L2-338 criterion 5: the subscription goes, and its waiting email with it.
+        Assert.Empty(await Stored());
+        Assert.Empty(await db.CollectionSends.AsNoTracking().ToArrayAsync());
     }
 
     // L2-335 criterion 2 and L2-341 criterion 2.

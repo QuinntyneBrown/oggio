@@ -147,9 +147,15 @@ The relay must also be allowed to send from `hello@oggio.ca`, sign it for SPF, D
 
 Production sets `Collections__Enabled` to `true`, so Oggio Admin shows collections. The [template](../infra/platform.bicep) sets it on provisioning, and [each release](../tools/deploy.mjs) sets it on the new revision. Elsewhere collections stay hidden until it is set. Published collections need no setting: their pages answer as soon as one is published.
 
-The [collection subscriptions migration](../backend/src/Oggio.Infrastructure/Migrations/20261217194406_CollectionSubscriptions.cs) adds `dbo.CollectionSubscriptions` and `dbo.CollectionSends`, and the [collection updates migration](../backend/src/Oggio.Infrastructure/Migrations/20261217202615_CollectionUpdates.cs) `dbo.CollectionMembers` and `dbo.CollectionMailings`. Until `Collections__Emails` is `true`, nothing reads them except deleting a collection, which carries on without the grants. Before setting it, reapply [SQL permissions](../infra/permissions.sql) with `./infra/setup.ps1 -PermissionsOnly` as the SQL server’s Entra administrator. Leave the setting off until the signup box, sending and stopping are all built.
+The [collection subscriptions migration](../backend/src/Oggio.Infrastructure/Migrations/20261217194406_CollectionSubscriptions.cs) adds `dbo.CollectionSubscriptions` and `dbo.CollectionSends`, and the [collection updates migration](../backend/src/Oggio.Infrastructure/Migrations/20261217202615_CollectionUpdates.cs) `dbo.CollectionMembers` and `dbo.CollectionMailings`. Until `Collections__Emails` is `true`, nothing reads them except deleting a collection, which carries on without the grants. Before setting it, reapply [SQL permissions](../infra/permissions.sql) with `./infra/setup.ps1 -PermissionsOnly` as the SQL server’s Entra administrator.
 
-`Collections__Emails` is for email updates from a collection. Leave it unset: stopping these emails is not built yet, and [PRIVACY.md](../PRIVACY.md) does not cover them. Without it Oggio Admin says that updates can’t go out yet, and no page shows a signup box. Once they work, it also needs the settings that [sharing](#sharing-and-admin-imports) uses.
+`Collections__Emails` set to `true` switches on email updates from collections: the signup box, confirmation emails and updates. Without it Oggio Admin says that updates can’t go out yet, and no page shows a signup box. It is off in production. Before setting it:
+
+1. Reapply the SQL permissions, as above.
+2. Set up [email delivery](#family-emails) with `Email__PostalAddress` and `Email__UnsubscribeKey`. The relay must sign with DKIM and add no open or click tracking. **Never change the key** once an address has stopped all Oggio emails: Oggio keeps only a hash made with it.
+3. Sign up on a published collection with an address you own, confirm it, send yourself a test from Oggio Admin and stop the emails from a real update.
+
+Oggio does not hear of bounces or spam complaints from the relay, so it cannot yet end a subscription for either ([L2-338](specs/L2.md#l2-338-stop-collection-emails) criterion 6). Watch the relay’s reports once this is on.
 
 ### What CI proves
 
@@ -203,7 +209,7 @@ Production always uses the vector engine. Until the grants are applied, event pa
 [`og`](detailed-designs/cli/README.md) reads and writes production with the operator's own Microsoft Entra identity. Set it up once:
 
 1. Apply the grants with `./infra/setup.ps1 -PermissionsOnly`. This gives the web app and discovery job access to the source directory, and creates the roles in [transfer-roles.sql](../infra/transfer-roles.sql).
-2. As the SQL server's Entra administrator, create a database user for the operator with `CREATE USER [name@example.com] FROM EXTERNAL PROVIDER`. Add it to `oggio_transfer_reader` for export and preview, or to `oggio_transfer_writer` for import as well. Add it to `oggio_image_writer` to add or remove event pictures with `og events images` (L2-351).
+2. As the SQL server's Entra administrator, create a database user for the operator with `CREATE USER [name@example.com] FROM EXTERNAL PROVIDER`. Add it to `oggio_transfer_reader` for export and preview, or to `oggio_transfer_writer` for import as well. Add it to `oggio_image_writer` to add or remove event pictures with `og events images` (L2-351). Add it to `oggio_collection_writer` to generate a collection's hero with `og collections hero generate` (L2-357).
 3. Allow the operator's address through the SQL firewall for the length of the transfer, then remove the rule.
 4. Install with `./install-og.ps1` or `./install-og.sh`. Set `ConnectionStrings__Sql` to `Server=tcp:<server>.database.windows.net,1433;Database=oggio` and sign in with `az login`.
 5. Run `og events import --production --input events.json --dry-run` before any run with `--confirm`.

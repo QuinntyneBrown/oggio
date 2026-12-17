@@ -182,6 +182,15 @@ og events images generate --production --missing-only --limit 20 --dry-run
 
 In production, changing pictures needs the `oggio_image_writer` role and `--confirm`. See [Add pictures to events](docs/detailed-designs/cli/attach-event-images/README.md).
 
+`og collections hero generate` makes a collection's hero with Nano Banana Pro from its name, tagline and description, checks it like an uploaded hero (at least 2400 × 1000 px) and saves it to the collection's draft with alt text. Families see it once the collection is published in Oggio Admin. A dry run shows the prompt and the cost (about US$0.13) without calling the model.
+
+```sh
+og collections hero generate --production --collection winter-weekends --dry-run
+og collections hero generate --production --collection winter-weekends --keep-in-view bottom --confirm
+```
+
+In production, it needs the `oggio_collection_writer` role and `--confirm`. See [Generate a collection's hero](docs/detailed-designs/cli/generate-collection-hero/README.md).
+
 ## Privacy
 
 A browser cookie gives access to the household without a sign-in. Anyone

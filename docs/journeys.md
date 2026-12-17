@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**17 December 2026 · 319 of 356 requirements implemented (90%).** The [L2 register](specs/L2.md) lists **0 gaps** and **29 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**17 December 2026 · 327 of 357 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **23 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -20,7 +20,7 @@
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 3/4 | 1 | 0 | 0 |
 | [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 5/5 | 0 | 0 | 0 |
 | [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 12/12 | 0 | 0 | 0 |
-| [CLI event images](#cli-event-images) | `L2-345–L2-352` | 7/8 | 0 | 0 | 0 |
+| [CLI event images](#cli-event-images) | `L2-345–L2-352`, `L2-357` | 8/9 | 0 | 0 | 0 |
 | [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 2/12 | 4 | 0 | 0 |
 | [Canadian films](#canadian-films) | `L2-277–L2-280`, `L2-317` | 5/5 | 0 | 0 | 0 |
 | [Find events](#find-events) | `L2-281–L2-284` | 4/4 | 0 | 0 | 0 |
@@ -28,7 +28,7 @@
 | [Event pages](#event-pages) | `L2-293–L2-304` | 9/12 | 3 | 0 | 0 |
 | [Personalisation](#personalisation) | `L2-305–L2-316` | 12/12 | 0 | 0 | 0 |
 | [You may also like](#you-may-also-like) | `L2-318–L2-324`, `L2-344` | 8/8 | 0 | 0 | 0 |
-| [Collections](#collections) | `L2-325–L2-343` | 9/19 | 9 | 0 | 0 |
+| [Collections](#collections) | `L2-325–L2-343` | 16/19 | 3 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -498,7 +498,7 @@ Operators use [`og`](detailed-designs/cli/README.md) to copy events from local S
 
 ## CLI event images
 
-**7 of 8 implemented (88%).** All trace to [L1-038](specs/L1.md#l1-038-event-images-from-the-command-line), tracked in [issue 563](https://github.com/QuinntyneBrown/oggio/issues/563). The collection commands wait for [collections](https://github.com/QuinntyneBrown/oggio/issues/555).
+**8 of 9 implemented (89%).** All trace to [L1-038](specs/L1.md#l1-038-event-images-from-the-command-line), tracked in [issue 563](https://github.com/QuinntyneBrown/oggio/issues/563). Generating a collection's hero is tracked in [issue 632](https://github.com/QuinntyneBrown/oggio/issues/632).
 
 Operators use [`og events images`](detailed-designs/cli/attach-event-images/README.md) to give events pictures without opening Oggio Admin, one event at a time or in batches. Each picture passes the checks of Event Images and appears there with where it came from. Choose exactly one target (`--local` or `--production`), preview with `--dry-run` and confirm production changes with `--confirm`. Effort is the estimated days left for one intermediate developer to implement and test each journey.
 
@@ -510,7 +510,8 @@ Operators use [`og events images`](detailed-designs/cli/attach-event-images/READ
 | [Generate a picture with Nano Banana](detailed-designs/cli/attach-event-images/README.md#description) | Set `GEMINI_API_KEY`, preview with `og events images generate --missing-only --limit 20 --dry-run` to see the cost, then run it. Prompts use only public facts and ask for no people, logos or text. Pictures are labelled AI-generated in Event Images. | `L2-349` | 100% | 0 |
 | [Remove a picture or recover from a clash](detailed-designs/cli/attach-event-images/README.md#description) | Run `og events images remove --event <id> --image <image id>`. The next described picture becomes the cover. If Oggio Admin saves at the same time, og merges into the newer catalogue instead of overwriting it. | `L2-350` | 100% | 0 |
 | [Change pictures in production](detailed-designs/cli/attach-event-images/README.md#security) | Join `oggio_image_writer` and use your Microsoft Entra sign-in. The role reads the catalogue through one view and writes through two procedures. | `L2-351` | 100% | 0 |
-| [Give collections pictures and update them](detailed-designs/cli/manage-collections/README.md) | Once collections exist, list, export and update them from `og`, generate a hero and fill in pictures for a collection's events. | `L2-352` | 0% | 6 |
+| [Give collections pictures and update them](detailed-designs/cli/manage-collections/README.md) | List, export and update collections from `og` and fill in pictures for a collection's events. | `L2-352` | 0% | 6 |
+| [Generate a collection's hero](detailed-designs/cli/generate-collection-hero/README.md) | Set `GEMINI_API_KEY`, preview with `og collections hero generate --production --collection <slug> --dry-run` to see the prompt and the cost, then run it with `--confirm`. The hero is made from the collection's name, tagline and description, checked like an upload and saved to the draft with alt text and Keep in view. The team reviews and publishes it in Oggio Admin. | `L2-357` | 100% | 0 |
 
 ## Admin event imports
 
@@ -561,27 +562,27 @@ A household opens Personalisation from Household or My Account. The preview upda
 
 ## Collections
 
-**9 of 19 implemented (47%).** The Oggio team gathers events into themed collections, such as “Summer by the Water”. Each has a page at its own link that anyone can open and share, an email list that anyone can join, and it can fill carousels on Today. [Detailed designs](detailed-designs/README.md#feature-directory) · [#555](https://github.com/QuinntyneBrown/oggio/issues/555)
+**16 of 19 implemented (84%).** The Oggio team gathers events into themed collections, such as “Summer by the Water”. Each has a page at its own link that anyone can open and share, an email list that anyone can join, and it can fill carousels on Today. [Detailed designs](detailed-designs/README.md#feature-directory) · [#555](https://github.com/QuinntyneBrown/oggio/issues/555)
 
 ### For families and visitors
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
-| [Open a collection](mocks/pages/collection/default.html) | Open oggio.ca/c/summer-by-the-water from a link, a search or an email, with no account and no household. See the hero, why the team made it, its carousels and its pick. A family that uses Oggio gets [**Today**](mocks/pages/collection/member.html) to go back. The page loads quickly on a phone and works by keyboard and screen reader. | `L2-332`, `L2-342`, `L2-343` | 33% |
+| [Open a collection](mocks/pages/collection/default.html) | Open oggio.ca/c/summer-by-the-water from a link, a search or an email, with no account and no household. See the hero, why the team made it, its carousels and its pick. A family that uses Oggio gets [**Today**](mocks/pages/collection/member.html) to go back. The page loads quickly on a phone and works by keyboard and screen reader. | `L2-332`, `L2-342`, `L2-343` | 67% |
 | [Follow any link](mocks/pages/collection/unavailable.html) | An old link still opens the page after the team changes it. A collection that isn’t published says so and points to what’s on near you. | `L2-333` | 100% |
 | [Share it](mocks/dialogs/collection-share/default.html) | Copy the link, or send it by WhatsApp or email. Messaging apps show the hero and the name. | `L2-334` | 100% |
 | [Sign up for updates](mocks/pages/collection/signup-sent.html) | Leave your email in the signup box and [confirm](mocks/pages/collection-confirm/default.html) from your inbox. Nothing else arrives until you do. Oggio keeps only what it needs to send what you asked for. | `L2-335`, `L2-340` | 50% |
-| [Get the update email](mocks/notifications/collection-email/default.html) | Hear from a collection only when new events join, at the time the team chose. See up to six of them, each linking to its page. | `L2-336`, `L2-337` | 50% |
+| [Get the update email](mocks/notifications/collection-email/default.html) | Hear from a collection only when new events join, at the time the team chose. See up to six of them, each linking to its page. | `L2-336`, `L2-337` | 100% |
 | [Stop the emails](mocks/pages/unsubscribe/collection.html) | Stop one collection, or every Oggio email, in one click and without an account. | `L2-338` | 0% |
 
 ### In Oggio Admin
 
 | Journey | What the team will be able to do | Requirements | Completion |
 |---|---|---|---:|
-| [Find and start collections](mocks/pages/admin-collections/default.html) | Open **Collections** after Carousels, or from [**More**](mocks/pages/admin-collections/more.html) on a phone. Filter by status, search by name, copy a link and start a new collection from its name. | `L2-325` | 0% |
-| [Build the page](mocks/pages/admin-collection/default.html) | Write the name, tagline, introduction and link. Choose a [hero image](mocks/dialogs/admin-collection-hero/default.html) with alt text. Arrange carousels, text, a featured pick and a signup box, and watch the page follow as you type. | `L2-326`, `L2-327`, `L2-329` | 33% |
+| [Find and start collections](mocks/pages/admin-collections/default.html) | Open **Collections** after Carousels, or from [**More**](mocks/pages/admin-collections/more.html) on a phone. Filter by status, search by name, copy a link and start a new collection from its name. | `L2-325` | 100% |
+| [Build the page](mocks/pages/admin-collection/default.html) | Write the name, tagline, introduction and link. Choose a [hero image](mocks/dialogs/admin-collection-hero/default.html) with alt text. Arrange carousels, text, a featured pick and a signup box, and watch the page follow as you type. | `L2-326`, `L2-327`, `L2-329` | 100% |
 | [Choose the events](mocks/pages/admin-collection/events.html) | Write a rule in the event picker’s language so new events join by themselves, or [hand-pick](mocks/pages/admin-collection/hand-picked.html) up to 100 in order. | `L2-328` | 100% |
-| [Publish it](mocks/dialogs/admin-publish-collection/default.html) | Save a draft, publish now or [at a time](mocks/dialogs/admin-publish-collection/schedule.html), unpublish or delete. Every change is in the history, and a second admin’s save never overwrites the first. | `L2-330`, `L2-341` | 0% |
+| [Publish it](mocks/dialogs/admin-publish-collection/default.html) | Save a draft, publish now or [at a time](mocks/dialogs/admin-publish-collection/schedule.html), unpublish or delete. Every change is in the history, and a second admin’s save never overwrites the first. | `L2-330`, `L2-341` | 100% |
 | [Fill a Today carousel](mocks/pages/admin-carousel/collections.html) | Choose up to five collections, mix them or show one after another, and see the order a sample family would get. | `L2-331` | 100% |
 | [Run the email list](mocks/pages/admin-collection/email.html) | Turn signups on or off, choose how often updates go, write the next headline and send yourself a test. See counts only, never an address. | `L2-339` | 100% |
 

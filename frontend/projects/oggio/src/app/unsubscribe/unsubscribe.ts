@@ -8,7 +8,7 @@ const ACCOUNT_EMAILS =
 
 type State = 'loading' | 'ask' | 'done' | 'expired';
 
-/** L2-192, L2-290: the page an email links to. It needs no sign-in and changes nothing until asked. */
+/** L2-192, L2-290, L2-338: the page an email links to. It needs no sign-in and changes nothing until asked. */
 @Component({
   imports: [Alert, Button, Link, WelcomeScreen],
   selector: 'og-unsubscribe',
@@ -31,11 +31,15 @@ export class Unsubscribe {
 
   protected readonly heading = computed(() => {
     const state = this.state();
-    if (state === 'done')
+    if (state === 'done' && this.details().kind !== 'collection')
       return this.shared() ? 'You won’t get these any more' : 'You’re unsubscribed';
     if (state === 'expired') return 'This link has expired';
     if (state === 'loading') return 'Checking your link…';
     const details = this.details();
+    if (details.kind === 'collection') {
+      if (state === 'done') return `You won’t get ${details.name} emails any more`;
+      return `Stop ${details.name} emails?`;
+    }
     switch (details.kind) {
       case 'share':
         return `Stop emails from ${details.name}?`;
@@ -58,8 +62,13 @@ export class Unsubscribe {
     }
     if (details.kind === 'share-all') {
       if (state === 'ask')
-        return `Nobody will be able to share events with you by email. ${ACCOUNT_EMAILS}`;
-      return state === 'done' ? `Nobody can share events with this address. ${ACCOUNT_EMAILS}` : '';
+        return `Nobody will be able to share events with you by email, and collection updates stop. ${ACCOUNT_EMAILS}`;
+      return state === 'done' ? `Nobody can share events with this address, and collection updates to it have stopped. ${ACCOUNT_EMAILS}` : '';
+    }
+    if (details.kind === 'collection') {
+      if (state === 'ask')
+        return `You’ll stop getting ${details.name} updates. Other Oggio emails don’t change.`;
+      return state === 'done' && details.slug ? 'Changed your mind?' : '';
     }
     const { kind, email } = details;
     const morning = kind === 'morning';
@@ -71,6 +80,17 @@ export class Unsubscribe {
       default:
         return '';
     }
+  });
+
+  /** The collection's page, while it is published. */
+  protected readonly collection = computed(() => {
+    const details = this.details();
+    if (details.kind !== 'collection') return undefined;
+    return { page: details.slug ? `/c/${details.slug}` : null };
+  });
+  protected readonly leadLink = computed(() => {
+    const page = this.state() === 'done' ? this.collection()?.page : null;
+    return page ? { words: 'Sign up again on the collection page', href: page } : undefined;
   });
 
   constructor() {

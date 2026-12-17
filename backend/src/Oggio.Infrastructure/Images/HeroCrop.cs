@@ -12,6 +12,38 @@ public static class HeroCrop
         ["og"] = (1200, 630, true), ["email"] = (1200, 600, true)
     };
 
+    public const int MinimumWidth = 2400;
+    public const int MinimumHeight = 1000;
+
+    /// <summary>
+    /// A generated picture checked with the hero rules of an upload (L2-327, L2-357): landscape, at least
+    /// 2400 × 1000 px, then encoded again by <see cref="PhotoEncoder"/>. A PNG over 8 MiB is first encoded as a JPEG.
+    /// </summary>
+    /// <exception cref="ArgumentException">The picture breaks a rule. The message says which.</exception>
+    public static EncodedPhoto Encode(byte[] original)
+    {
+        var (width, height) = Size(original);
+        if (width <= height) throw new ArgumentException("The picture is not wider than it is tall.");
+        if (width < MinimumWidth || height < MinimumHeight)
+            throw new ArgumentException($"The picture is {width} × {height}. A hero needs at least {MinimumWidth} × {MinimumHeight}.");
+        if (original.Length > PhotoEncoder.MaximumBytes)
+        {
+            using var bitmap = SKBitmap.Decode(original) ?? throw new ArgumentException("The picture could not be read.");
+            using var jpeg = bitmap.Encode(SKEncodedImageFormat.Jpeg, 92);
+            original = jpeg.ToArray();
+        }
+        return PhotoEncoder.Encode(original, MinimumWidth);
+    }
+
+    private static (int Width, int Height) Size(byte[] original)
+    {
+        using var stream = new MemoryStream(original, writable: false);
+        using var codec = SKCodec.Create(stream);
+        if (codec?.EncodedFormat is not (SKEncodedImageFormat.Jpeg or SKEncodedImageFormat.Png))
+            throw new ArgumentException("The picture is not a JPEG or PNG.");
+        return (codec.Info.Width, codec.Info.Height);
+    }
+
     public static bool Known(string focus, string size) => focus is "top" or "middle" or "bottom" && Sizes.ContainsKey(size);
 
     public static byte[] Render(byte[] photo, string focus, string size)

@@ -98,11 +98,17 @@ public sealed class CollectionUpdateTests : IAsyncLifetime
         var now = site.Clock.GetUtcNow().UtcTicks;
         db.CollectionSubscriptions.AddRange(names.Select(name => new CollectionSubscriptionRow
         {
-            Id = Guid.NewGuid(), CollectionId = Swims, Email = name + "@example.test", AddressHash = name,
+            Id = Guid.NewGuid(), CollectionId = Swims, Email = name + "@example.test", AddressHash = Hash(name + "@example.test"),
             SourcePage = "https://oggio.ca/c/swims", SignedUpTicks = now, ConfirmSentTicks = now, ConfirmedTicks = now
         }));
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
+    }
+
+    private string Hash(string email)
+    {
+        var stops = scope.ServiceProvider.GetRequiredService<ShareStops>();
+        return stops.Read(stops.Link(email, Guid.Empty))!.AddressHash;
     }
 
     private async Task<List<Mail>> Run()
@@ -299,9 +305,80 @@ public sealed class CollectionUpdateTests : IAsyncLifetime
         }
         if (reason == "left") await db.CollectionSubscriptions.ExecuteDeleteAsync();
         Assert.Empty(await RunAt(Thursday.AddMinutes(1)));
-        Assert.Equal(reason == "left" ? [] : [ShareState.Skipped], await db.CollectionSends.AsNoTracking().Select(x => x.State).ToArrayAsync());
+        // A stopped or departed subscriber takes their waiting email with them.
+        Assert.Equal(reason is "left" or "stopped" ? [] : [ShareState.Skipped], await db.CollectionSends.AsNoTracking().Select(x => x.State).ToArrayAsync());
         // Nor is another planned.
         if (reason != "left" && reason != "stopped") Assert.Empty(await RunAt(NextThursday));
+    }
+
+    private HttpClient Visitor() => site.CreateClient(new() { BaseAddress = new("https://localhost") });
+    private string StopLink(Guid subscription) =>
+        Uri.EscapeDataString(scope.ServiceProvider.GetRequiredService<CollectionTokens>().Unsubscribe(subscription));
+
+    // L2-338 criteria 2, 3, 4 and 7.
+    [Fact]
+    public async Task TheStopLinkChangesNothingUntilItIsPostedAndThenTheAddressIsGone()
+    {
+        await Subscribe("alex", "sam");
+        site.Clock.Advance(TimeSpan.FromHours(1));
+        await Publish(1, 2, 3);
+        outbox.Answer = _ => new TransientMailException();
+        await RunAt(Thursday);
+        outbox.Answer = _ => null;
+        var alex = (await db.CollectionSubscriptions.AsNoTracking().SingleAsync(x => x.Email == "alex@example.test")).Id;
+        var link = StopLink(alex);
+        var visitor = Visitor();
+
+        var page = await visitor.GetAsync("/api/unsubscribe?t=" + link);
+        Assert.Equal("no-store", page.Headers.CacheControl!.ToString());
+        Assert.Equal("no-referrer", Assert.Single(page.Headers.GetValues("Referrer-Policy")));
+        var shown = await page.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("alex", shown);
+        var details = JsonDocument.Parse(shown).RootElement;
+        Assert.Equal(("collection", "Swims <3", "swims"), (details.GetProperty("kind").GetString(), details.GetProperty("name").GetString(), details.GetProperty("slug").GetString()));
+        Assert.Equal(2, await db.CollectionSubscriptions.CountAsync());
+
+        // A mail app posts the link alone, maybe twice.
+        for (var press = 0; press < 2; press++)
+            Assert.Equal(HttpStatusCode.OK, (await visitor.PostAsync("/unsubscribe?t=" + link, new FormUrlEncodedContent([new("List-Unsubscribe", "One-Click")]))).StatusCode);
+        Assert.Equal("sam@example.test", (await db.CollectionSubscriptions.AsNoTracking().SingleAsync()).Email);
+        Assert.Equal("sam@example.test", Assert.Single(await RunAt(Thursday.AddMinutes(1))).To);
+        // Nothing is left to name, so the page says the link has ended.
+        Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync("/api/unsubscribe?t=" + link)).StatusCode);
+    }
+
+    // L2-338 criteria 4 and 7.
+    [Fact]
+    public async Task AnUnpublishedCollectionCanStillBeStoppedAndAnOldOrChangedLinkCannot()
+    {
+        await Subscribe("alex");
+        var id = (await db.CollectionSubscriptions.AsNoTracking().SingleAsync()).Id;
+        var link = StopLink(id);
+        var visitor = Visitor();
+        Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync("/api/unsubscribe?t=x" + link)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await visitor.PostAsync("/unsubscribe?t=x" + link, null)).StatusCode);
+
+        var book = Book(new(true, "weekly"), 1, 2);
+        book.Collections[0] = book.Collections[0] with { Live = null, PublishedAt = null };
+        await Save(book);
+        var details = await visitor.GetFromJsonAsync<JsonElement>("/api/unsubscribe?t=" + link);
+        Assert.Equal(("Swims <3", JsonValueKind.Null), (details.GetProperty("name").GetString(), details.GetProperty("slug").ValueKind));
+
+        site.Clock.Advance(TimeSpan.FromDays(91));
+        Assert.Equal(HttpStatusCode.NotFound, (await visitor.PostAsync("/unsubscribe?t=" + link, null)).StatusCode);
+        Assert.Equal(1, await db.CollectionSubscriptions.CountAsync());
+    }
+
+    // L2-338 criterion 5 and L2-340 criterion 3.
+    [Fact]
+    public async Task StoppingEveryOggioEmailEndsEachSubscriptionOfThatAddressAlone()
+    {
+        await Subscribe("alex", "sam");
+        var stops = scope.ServiceProvider.GetRequiredService<ShareStops>();
+        var link = Uri.EscapeDataString(stops.Link("alex@example.test", Guid.Empty));
+        var visitor = Visitor();
+        Assert.Equal(HttpStatusCode.OK, (await visitor.PostAsync("/unsubscribe?t=" + link, null)).StatusCode);
+        Assert.Equal("sam@example.test", (await db.CollectionSubscriptions.AsNoTracking().SingleAsync()).Email);
     }
 
     // L2-339 criteria 2 and 5, and L2-340 criterion 3.
