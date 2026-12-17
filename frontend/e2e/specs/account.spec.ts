@@ -105,7 +105,7 @@ test('the Google row stacks below 576 px and Manage opens a private new tab by k
     .locator('path[fill]')
     .evaluateAll((paths) => paths.map((path) => path.getAttribute('fill')));
   expect(colours).toEqual(['#FFC107', '#FF3D00', '#4CAF50', '#1976D2']);
-  await expect(account.manage.locator('og-icon[name="arrow-up-right"]')).toBeVisible();
+  await expect(account.manage.locator('og-icon[name="external-link"]')).toBeVisible();
   await page.setViewportSize({ width: 575, height: 800 });
   const stacked = (await account.googleDetails.boundingBox())!;
   expect((await account.manage.boundingBox())!.y).toBeGreaterThanOrEqual(
@@ -328,10 +328,10 @@ test('the sections stack on small screens and sit side by side from 992 px', asy
   await page.setViewportSize({ width: 800, height: 900 });
   at = await boxes();
   expect(at.signOut.y).toBeGreaterThan(at.signIn.y + at.signIn.height);
-  expect([at.avatar.width, at.name]).toEqual([72, '40px']);
+  expect([at.avatar.width, at.name]).toEqual([72, '42px']);
   // LG and XL: Sign out sits beside the first section, which takes two thirds of the width.
   for (const [width, name] of [
-    [1000, '40px'],
+    [1000, '42px'],
     [1280, '52px'],
   ] as const) {
     await page.setViewportSize({ width, height: 900 });

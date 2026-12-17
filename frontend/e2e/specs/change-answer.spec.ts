@@ -72,9 +72,9 @@ for (const solo of [false, true]) {
       await expect(household.row(row)).toBeFocused();
     }
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('radio', { name: 'Auto', exact: true })).toBeFocused();
-    await page.keyboard.press('Tab');
     await expect(page.getByRole('link', { name: /^Personalisation/ })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('radio', { name: 'Auto', exact: true })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(household.privacy.deleteEverything).toBeFocused();
     await expect(household.yourData).toContainText(

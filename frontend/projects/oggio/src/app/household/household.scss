@@ -16,7 +16,7 @@ main {
     padding-block: var(--space-10) var(--space-12);
   }
   h1 {
-    font-size: var(--font-size-4xl);
+    font-size: var(--font-size-page-md);
   }
   .page-sub {
     font-size: var(--font-size-lg);
@@ -30,10 +30,13 @@ main {
     font-size: var(--font-size-6xl);
   }
 }
-.groups {
+.groups,
+.groups__answers {
   display: flex;
   flex-direction: column;
-  gap: var(--space-7, var(--space-8));
+  gap: var(--space-8);
+}
+.groups {
   margin-top: var(--space-6);
 }
 .groups h2 {
@@ -54,7 +57,7 @@ main {
 }
 .appearance-section,
 .data-section {
-  margin-top: var(--space-14);
+  margin-top: var(--space-10);
 }
 .appearance-section og-appearance-switch {
   display: block;
@@ -62,13 +65,17 @@ main {
 }
 .appearance-section h2,
 .data-section h2 {
-  font: var(--text-h3);
+  font: var(--text-h4);
+  font-size: var(--font-size-xl);
 }
 .appearance-section p,
 .data-section p {
-  margin-top: var(--space-2);
+  margin-top: var(--space-1);
   font: var(--text-body-compact);
   color: var(--color-fg-muted);
+}
+.data-section p {
+  margin-top: var(--space-2);
 }
 // Leave enough room for all three appearance choices on a landscape tablet.
 @media (62rem <= width < 75rem) {
@@ -92,15 +99,20 @@ main {
     position: sticky;
     top: calc(var(--og-header-height, 0px) + var(--space-8));
   }
+  // Appearance keeps to the same inner edge as the raised panel under it.
   .appearance-section {
     margin-top: var(--space-6);
-  }
-  // The heading lines up with "Your data"; the switch takes the whole column.
-  .appearance-section h2,
-  .appearance-section p {
-    padding-inline: var(--space-5);
+    padding-inline: var(--space-6);
   }
   .data-section {
     margin-top: var(--space-6);
+  }
+}
+@media (min-width: 75rem) {
+  .appearance-section {
+    padding-inline: var(--space-8);
+  }
+  section.data-section {
+    --panel-padding: var(--space-8);
   }
 }

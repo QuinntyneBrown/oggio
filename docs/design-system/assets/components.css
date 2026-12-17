@@ -172,6 +172,8 @@ a:hover, a[data-state="hover"] { color: var(--color-fg-link-hover); text-decorat
 
 /* == component: select ===================================================== */
 .select { appearance: none; padding-right: var(--space-10); background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+/* A small choice beside a switch, such as the email time on My Account. */
+.select--pill { width: auto; min-height: var(--target-comfortable); padding-left: var(--space-4); border-color: var(--color-border-default); border-radius: var(--radius-full); font: var(--text-label); font-weight: var(--font-weight-semibold); }
 
 /* == component: checkbox =================================================== */
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -1097,17 +1099,19 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .rows > li:has(+ .plan-row[aria-current="true"]) { border-bottom-color: transparent; }
 
 /* == component: row-link =================================================== */
-.row-link { display: flex; align-items: center; gap: var(--space-4); width: 100%; padding: var(--space-4) var(--space-2); color: var(--color-fg-default); text-decoration: none; border-radius: var(--radius-md); transition: background-color var(--duration-fast) var(--ease-standard); }
+.row-link { display: flex; align-items: center; gap: var(--space-4); width: calc(100% + 2 * var(--space-3)); margin-inline: calc(-1 * var(--space-3)); padding: var(--space-4) var(--space-3); color: var(--color-fg-default); text-decoration: none; border-radius: var(--radius-md); transition: background-color var(--duration-fast) var(--ease-standard); }
 .row-link:hover, .row-link[data-state="hover"] { background: var(--color-bg-row-hover); color: var(--color-fg-default); }
 .row-link__text { flex: 1; min-width: 0; }
 .row-link__label { display: block; font: var(--text-body-sm); color: var(--color-fg-muted); }
 .row-link__value { display: block; margin-top: var(--space-0-5); font-weight: var(--font-weight-semibold); }
+@media (min-width: 48rem) { .row-link__label { font-size: var(--font-size-compact); } .row-link__value { font-size: var(--font-size-title-sm); } }
 .row-link .icon { color: var(--color-fg-subtle); }
-.data-section { margin-top: var(--space-14); }
-.appearance-section { margin-top: var(--space-14); }
+.data-section { margin-top: var(--space-10); }
+.appearance-section { margin-top: var(--space-10); }
 .appearance-section .appearance { margin-top: var(--space-4); }
-.data-section h2, .appearance-section h2 { font: var(--text-h3); }
-.data-section p, .appearance-section p { margin-top: var(--space-2); font: var(--text-body-compact); color: var(--color-fg-muted); }
+.data-section h2, .appearance-section h2 { font: var(--text-h4); font-size: var(--font-size-xl); }
+.data-section p, .appearance-section p { margin-top: var(--space-1); font: var(--text-body-compact); color: var(--color-fg-muted); }
+.data-section p { margin-top: var(--space-2); }
 .data-section .btn { margin-top: var(--space-5); }
 
 /* == component: plans layout ===================================================
@@ -1178,7 +1182,8 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
   .plan-pane { display: block; padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-surface); box-shadow: 0 0 0 var(--border-width-hairline) var(--color-border-default); }
   .plan-add-tile { display: none; }
 }
-@media (min-width: 62rem) { .answers-layout { display: grid; grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr)); gap: 0 var(--layout-gutter); align-items: start; } .answers-layout > .rows, .answers-layout > .answers-groups { grid-column: span var(--layout-region-main); } .answers-layout > .answers-side { grid-column: span var(--layout-region-side); position: sticky; top: var(--space-8); } .answers-side > .appearance-section { margin-top: var(--space-6); } .answers-side > .appearance-section > h2, .answers-side > .appearance-section > p { padding-inline: var(--space-5); } .answers-side > .data-section { margin-top: var(--space-6); padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-subtle); } }
+@media (min-width: 62rem) { .answers-layout { display: grid; grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr)); gap: 0 var(--layout-gutter); align-items: start; } .answers-layout > .rows, .answers-layout > .answers-groups { grid-column: span var(--layout-region-main); } .answers-layout > .answers-side { grid-column: span var(--layout-region-side); position: sticky; top: var(--space-8); } .answers-side > .appearance-section { margin-top: var(--space-6); } .answers-side > .appearance-section { padding-inline: var(--space-6); } .answers-side > .data-section { margin-top: var(--space-6); padding: var(--space-6); border-radius: var(--radius-xl); background: var(--color-bg-subtle); } }
+@media (min-width: 75rem) { .answers-side > .appearance-section { padding-inline: var(--space-8); } .answers-side > .data-section { padding: var(--space-8); } }
 @media (62rem <= width < 75rem) { .answers-layout { --layout-region-main: 7; --layout-region-side: 5; } }
 
 /* == component: event-carousel ============================================== */
@@ -1363,7 +1368,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .account-header__name { font: var(--text-h1); font-size: var(--font-size-3xl); line-height: var(--line-height-tight); letter-spacing: var(--letter-spacing-tight); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .account-header__name:focus { outline: none; }
 .account-header__email { margin-top: var(--space-0-5); font: var(--text-body-compact); color: var(--color-fg-muted); overflow-wrap: anywhere; }
-@media (min-width: 48rem) { .account-header { gap: var(--space-6); } .account-header__name { font-size: var(--font-size-4xl); } .account-header__email { font-size: var(--font-size-lg); } }
+@media (min-width: 48rem) { .account-header { gap: var(--space-6); } .account-header__name { font-size: var(--font-size-page-md); } .account-header__email { font-size: var(--font-size-lg); } }
 @media (min-width: 75rem) { .account-header__name { font-size: var(--font-size-6xl); } }
 
 /* == component: settings-section =========================================== */
@@ -1376,7 +1381,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .settings__action { display: inline-flex; align-items: center; gap: var(--space-1-5); min-height: var(--target-comfortable); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-full); background: none; color: var(--color-fg-accent); font: var(--text-label); font-weight: var(--font-weight-semibold); text-decoration: none; white-space: nowrap; cursor: pointer; }
 .settings__action:hover, .settings__action[data-state="hover"] { background: var(--color-accent-subtle); }
 .settings__action .icon { width: var(--icon-size-sm); height: var(--icon-size-sm); }
-.setting-row { display: flex; align-items: center; gap: var(--space-3) var(--space-4); padding: var(--space-3) 0; }
+.setting-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; }
 @media (min-width: 48rem) { .setting-row { padding-block: var(--space-4); } }
 .setting-row__icon { display: grid; place-items: center; width: var(--space-10); height: var(--space-10); flex: none; border-radius: var(--radius-full); background: var(--color-bg-subtle); color: var(--color-fg-muted); }
 .setting-row__icon .icon { width: var(--icon-size-md); height: var(--icon-size-md); }
@@ -1449,8 +1454,9 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .account__side { display: flex; flex-direction: column; gap: var(--space-6); }
 /* == component: data-panel ============================================== */
 .account__panel { padding-bottom: var(--space-4); }
+.account__panel > p:first-of-type { margin-top: var(--space-2); }
 .account__panel .btn { margin-top: var(--space-4); }
-.account__panel .btn--ghost { margin-left: calc(-1 * var(--space-4)); }
+.account__panel .btn--ghost { margin-left: calc(-1 * (var(--space-6) + var(--border-width-hairline))); }
 .account__panel hr { margin: var(--space-5) 0 0; border: 0; border-top: var(--border-width-hairline) solid var(--color-border-default); }
 .account__panel hr + p { margin-top: var(--space-5); font: var(--text-body-compact); color: var(--color-fg-muted); }
 .account__signout .btn { margin-top: var(--space-4); width: 100%; }
@@ -1472,7 +1478,6 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
   .account__signout { padding-inline: var(--space-6); }
   .account__panel { padding: var(--space-6); border-radius: var(--radius-xl); background: var(--color-bg-subtle); }
 }
-@media (62rem <= width < 75rem) { .account__grid { --layout-region-main: 7; --layout-region-side: 5; } }
 @media (min-width: 75rem) { .account__signout { padding-inline: var(--space-8); } .account__panel { padding: var(--space-8); } }
 
 /* == component: level-picker ============================================== */
@@ -1852,10 +1857,10 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 
 /* == component: answers-group =============================================== */
 /* Household lists its answers under People, Place & travel and Faith (L2-064). */
-.answers-groups { display: flex; flex-direction: column; gap: var(--space-7, var(--space-8)); margin-top: var(--space-6); }
+.answers-groups { display: flex; flex-direction: column; gap: var(--space-8); margin-top: var(--space-6); }
 .answers-group__title { font: var(--text-label); font-family: var(--font-family-brand); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); }
 .answers-group .rows { margin-top: var(--space-2); }
-@media (min-width: 36rem) { .answers-group .row-link__text { display: grid; grid-template-columns: 9rem minmax(0, 1fr); align-items: baseline; gap: var(--space-6); } .answers-group .row-link__value { margin-top: 0; } }
+@media (min-width: 36rem) { .answers-group .row-link__text, .row-link--columns .row-link__text { display: grid; grid-template-columns: 9rem minmax(0, 1fr); align-items: baseline; gap: var(--space-6); } .answers-group .row-link__value, .row-link--columns .row-link__value { margin-top: 0; } }
 
 /* == component: edit-answer ================================================= */
 /* A group opened from Household: breadcrumb heading, the form, "Your other answers" and Save changes (L2-229). */

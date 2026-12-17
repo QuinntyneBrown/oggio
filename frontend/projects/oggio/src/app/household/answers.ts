@@ -1,4 +1,4 @@
-import type { Household } from '@oggio/api';
+import type { Activity, Household, Personalisation } from '@oggio/api';
 
 export const sections = {
   about: 'You',
@@ -55,6 +55,30 @@ export function householdAnswers(state: Household) {
     },
     { title: 'Faith', rows: [link('faith', value('faith') || 'Not shared')] },
   ];
+}
+
+/** One line for the Personalisation row: what the family likes, how far it goes and what it hid (L2-305). */
+export function tasteSummary(view: Personalisation) {
+  const named = (chosen: (id: Activity) => boolean) =>
+    view.activities
+      .filter((activity) => chosen(activity.id))
+      .map((activity) => activity.label.toLowerCase())
+      .join(', ');
+  const only = named((id) => view.only.includes(id));
+  const loved = named((id) => view.level[id] === 'love');
+  const taste =
+    view.mode === 'only'
+      ? only
+        ? 'Only ' + only
+        : 'Nothing chosen yet'
+      : loved
+        ? 'Loves ' + loved
+        : 'A bit of everything';
+  return [
+    taste,
+    'up to ' + view.travel + ' min',
+    ...(view.hidden.length ? [view.hidden.length + ' hidden'] : []),
+  ].join(' · ');
 }
 
 export function childShortcuts(state: Household, index: number): AnswerLink[] {

@@ -1,9 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { ACCOUNTS, FAMILY } from '@oggio/api';
+import { ACCOUNTS, FAMILY, PersonalisationClient } from '@oggio/api';
 import { AppearanceSwitch, List, PageHeading, Panel, RowLink, Toast } from '@oggio/components';
 import { Privacy } from '../privacy/privacy';
-import { householdAnswers } from './answers';
+import { householdAnswers, tasteSummary } from './answers';
 
 @Component({
   selector: 'og-household',
@@ -21,8 +21,19 @@ export class Household {
     const state = this.state();
     return state ? householdAnswers(state) : [];
   });
+  /** The row works without its summary, so a failed read keeps the general words (L2-305). */
+  protected readonly taste = signal('What you’re into');
   // Navigation info lasts for a single transition. Refresh and Back never replay the toast.
   protected readonly saved = signal(
     inject(Router).currentNavigation()?.extras.info === 'household-saved',
   );
+
+  constructor() {
+    inject(PersonalisationClient)
+      .read()
+      .then(
+        (view) => this.taste.set(tasteSummary(view)),
+        () => undefined,
+      );
+  }
 }

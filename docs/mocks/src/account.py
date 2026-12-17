@@ -68,10 +68,14 @@ def register(g):
               <span class="setting-row__text"><span class="setting-row__label">Google</span><span class="setting-row__hint">{EMAIL} · since {ACCOUNT["since"]}</span></span>
               <a class="settings__action" href="https://myaccount.google.com" target="_blank" rel="noopener noreferrer">Manage on Google{icon("external-link")}<span class="visually-hidden"> (opens in a new tab)</span></a>
             </li>'''
+        taste = ('<span class="skeleton skeleton--text" aria-hidden="true" style="width: 12rem"></span>' if loading else
+                 f'<ul class="settings__list"><li><a class="row-link row-link--columns" href="{P("personalisation")}"><span class="row-link__text"><span class="row-link__label">Personalisation</span>'
+                 f'<span class="row-link__value">What you’re into</span></span>{icon("chevron-right")}</a></li></ul>')
         return f'''<section class="settings" aria-labelledby="acc-signin">
             <div class="settings__head"><h2 class="settings__title" id="acc-signin">Sign-in</h2></div>
             <ul class="settings__list">{row}</ul>
             <p class="settings__note">Oggio has no password of its own. Your name and photo come from Google — change them there.</p>
+            {taste}
           </section>'''
 
     def pref(pid, label, hint, on, extra="", *, busy=False, disabled=False):
@@ -100,7 +104,7 @@ def register(g):
             email_on = variant not in ("email-off", "saving")
             def sel(disabled=False):
                 opts = "".join(f'<option{" selected" if t == "07:00" else ""}>{t}</option>' for t in TIMES)
-                return (f'<select class="select" aria-label="Email time" style="width: auto; min-height: var(--target-comfortable);"{" disabled" if disabled else ""}>{opts}</select>')
+                return (f'<select class="select select--pill" aria-label="Email time"{" disabled" if disabled else ""}>{opts}</select>')
             if variant == "saving":
                 email = pref("acc-email", "Email me today’s pick", H_OFF, False, busy=True) + '<li class="visually-hidden" role="status">Saving</li>'
             else:
@@ -197,7 +201,6 @@ def register(g):
         <div class="account__grid">
           <div class="account__sections">
           {signin(loading)}
-          {'<span class="skeleton skeleton--text" aria-hidden="true" style="width: 12rem"></span>' if loading else f'<a class="settings__action" href="{P("personalisation")}">Personalisation</a>'}
           {morning(loading, variant)}
           {devices("loading" if loading else dev_variant, others)}
           </div>

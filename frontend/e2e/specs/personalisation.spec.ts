@@ -9,6 +9,7 @@ import { signedIn } from '../fixtures/account';
 import { freeToday } from '../fixtures/carousels';
 import { day } from '../fixtures/day';
 import { expect, test } from '../fixtures/app';
+import { freshChoices as fresh } from '../fixtures/personalisation';
 import { bareEvent } from '../fixtures/event';
 /** The event page reads the public facts first (L2-293). Only a household then asks for its own view. */
 const publicFacts = (page: import('@playwright/test').Page) =>
@@ -25,35 +26,6 @@ const publicFacts = (page: import('@playwright/test').Page) =>
   );
 
 test.use({ complete: true, viewport: { width: 1280, height: 900 } });
-
-const activities: Personalisation['activities'] = [
-  { id: 'films', label: 'Films' },
-  { id: 'nature', label: 'Nature' },
-  { id: 'animals', label: 'Animals' },
-  { id: 'arts', label: 'Arts & crafts' },
-  { id: 'books', label: 'Books & stories' },
-  { id: 'museums', label: 'Museums' },
-  { id: 'music', label: 'Music & dance' },
-  { id: 'theatre', label: 'Theatre' },
-  { id: 'sport', label: 'Sport' },
-  { id: 'swimming', label: 'Swimming' },
-  { id: 'festivals', label: 'Festivals' },
-];
-
-const fresh: Personalisation = {
-  mode: 'mix',
-  level: {},
-  only: [],
-  priceMax: null,
-  timesOfDay: ['morning', 'afternoon', 'evening'],
-  setting: 'any',
-  discovery: 'balanced',
-  mutedOrganisers: [],
-  hidden: [],
-  travel: 25,
-  canUndo: false,
-  activities,
-};
 
 /** The personalisation API in memory. Returns every saved body. */
 async function serve(page: Page, start: Personalisation = fresh) {

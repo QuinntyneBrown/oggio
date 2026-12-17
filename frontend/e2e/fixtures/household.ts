@@ -1,5 +1,6 @@
 import type { Household, Step } from '@oggio/api';
 import { expect, type Page } from '@playwright/test';
+import { freshChoices, mayasChoices } from './personalisation';
 import { setup } from './setup';
 
 // Saved steps in the same order as the two Household mocks.
@@ -41,9 +42,18 @@ export async function editHousehold(page: Page, state = household()) {
   return editGroups(page, state);
 }
 
+/** Answers on the context for Personalisation, so a route a test adds to the page comes first. */
+export function answerChoices(page: Page, state: Household) {
+  const value = (key: string) => state.steps.find((step) => step.key === key)?.values?.[0];
+  const choices = value('home') === 'Just me' ? freshChoices : mayasChoices;
+  const json = { ...choices, travel: Number(value('travel') ?? 25) };
+  return page.context().route('**/api/personalisation', (route) => route.fulfill({ json }));
+}
+
 /** Each write acknowledges the next group. A read returns the saved household. */
 export async function editGroups(page: Page, state = household(), ...responses: Household[]) {
   const writes: [string, unknown][] = [];
+  await answerChoices(page, state);
   await page.route('**/api/household', (route) => route.fulfill({ json: state }));
   await page.route('**/api/steps/*', (route) => {
     const request = route.request();

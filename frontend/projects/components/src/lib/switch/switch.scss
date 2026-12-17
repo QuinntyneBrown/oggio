@@ -5,6 +5,10 @@
   cursor: pointer;
   min-height: var(--target-comfortable);
 }
+// A switch named by its row has no words of its own, so it ends where the row does.
+.switch:not(:has(.choice__text:not(:empty))) {
+  gap: 0;
+}
 .switch input {
   appearance: none;
   margin: 0;
