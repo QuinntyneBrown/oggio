@@ -81,3 +81,25 @@ export function validateCarousel(fields: Fields) {
     errors.collections = 'Choose 1 to 5 published or scheduled collections.';
   return errors;
 }
+
+/** What each kind means, on its card and under the heading of a saved carousel. */
+export const kindHints: Record<string, string> = {
+  editorial: 'You choose the events and their order. AI can suggest more.',
+  automatic: 'A rule fills it from the catalogue every day.',
+  personal: 'A template that Oggio fills for each family from their own answers.',
+  collections: 'Fills itself from one or more collections',
+};
+
+export const topUps = [
+  { value: 'off', label: 'Off', hint: 'Only the events you choose.' },
+  {
+    value: 'approve',
+    label: 'Suggest events for me to approve',
+    hint: 'New events that fit wait here for you to add or skip.',
+  },
+  {
+    value: 'automatic',
+    label: 'Add matching events automatically',
+    hint: 'Up to 5 a night join the end.',
+  },
+];

@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   afterNextRender,
@@ -35,7 +34,14 @@ import { CarouselActions } from './carousel-actions';
 import { CarouselConfirm } from './carousel-confirm';
 import { CarouselEvent } from './carousel-event';
 import { CarouselOrder } from './carousel-order';
-import { ruleHints, signalHint, validateCarousel } from './carousel-editor-fields';
+import { CarouselSide } from './carousel-side';
+import {
+  kindHints,
+  ruleHints,
+  signalHint,
+  topUps,
+  validateCarousel,
+} from './carousel-editor-fields';
 import {
   CarouselsApi,
   kinds,
@@ -63,9 +69,9 @@ const choices = (items: Record<string, string>) =>
     CarouselConfirm,
     CarouselEvent,
     CarouselOrder,
+    CarouselSide,
     CollectionSource,
     DatePicker,
-    DatePipe,
     Dialog,
     Feedback,
     FormField,
@@ -97,29 +103,18 @@ export class CarouselEditor {
   protected readonly collectionSource = viewChild(CollectionSource);
   private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
   protected readonly kinds = kinds;
-  protected readonly kindOptions = computed(() => [
-    {
-      value: 'editorial',
-      label: kinds['editorial'],
-      hint: 'You choose the events and their order.',
-    },
-    { value: 'automatic', label: kinds['automatic'], hint: 'A rule fills the carousel each day.' },
-    { value: 'personal', label: kinds['personal'], hint: 'Oggio matches events to each family.' },
-    ...(this.session()?.collections
-      ? [
-          {
-            value: 'collections',
-            label: kinds['collections'],
-            hint: 'Fills itself from one or more collections',
-          },
-        ]
-      : []),
-  ]);
-  protected readonly topUps = [
-    { value: 'off', label: 'Off' },
-    { value: 'approve', label: 'Suggest events for me to approve' },
-    { value: 'automatic', label: 'Add matching events automatically' },
-  ];
+  protected readonly kindHints = kindHints;
+  protected readonly kindOptions = computed(() =>
+    Object.entries(kindHints)
+      .filter(([value]) => value !== 'collections' || this.session()?.collections)
+      .map(([value, hint]) => ({ value, label: kinds[value], hint })),
+  );
+  protected readonly topUps = topUps;
+  /** Whose carousel the preview shows, for the kinds that depend on the household. */
+  protected readonly samples: Record<string, string> = {
+    personal: 'Sample family',
+    collections: 'Sample household',
+  };
   protected readonly sizes = [
     { value: 'standard', label: 'Standard', hint: 'Small cards. Best for most carousels.' },
     { value: 'wide', label: 'Wide', hint: 'Large cards. Use for one or two that lead.' },
@@ -192,6 +187,16 @@ export class CarouselEditor {
       picked.length !== saved.length ||
       picked.some((item, i) => item.id !== saved[i].id)
     );
+  });
+  /** Where it stands in the list, which is the order families see. */
+  private readonly list = resource({
+    params: () => (this.detail() ? this.status() : undefined),
+    loader: () => this.api.list(),
+  });
+  protected readonly position = computed(() => {
+    const rows = this.list.hasValue() ? this.list.value().rows : [];
+    const index = rows.findIndex((row) => row.id === this.id());
+    return index < 0 ? '' : `Position ${index + 1} of ${rows.length}`;
   });
   /** False when the model is switched off. */
   private readonly ai = resource({
@@ -284,6 +289,14 @@ export class CarouselEditor {
         ? this.picks()
         : [],
   );
+
+  /** What stands under the preview: how it was filled, or what is still missing. */
+  protected readonly caption = computed(() => {
+    if (this.preview.hasValue()) return this.preview.value().coverage;
+    if (this.preview.isLoading()) return 'Updating preview…';
+    if (this.values().kind !== 'editorial') return 'Complete the fields to see a preview.';
+    return this.picks().length ? 'All chosen events.' : 'Add events to see the carousel.';
+  });
 
   /** What collections fill the carousel with. The last answer stays while the next is worked out. */
   protected readonly order = linkedSignal<CarouselPreview | undefined, CarouselPreview | undefined>(

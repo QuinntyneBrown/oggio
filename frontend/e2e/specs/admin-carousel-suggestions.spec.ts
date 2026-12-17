@@ -63,7 +63,7 @@ test('review fills the editor, and saving keeps the AI mark in History', async (
   await carousels.expectSavedUrl();
   await expect(shell.title).toHaveText('Beside the sea');
   await expect(carousels.stage).toHaveText('Draft');
-  await expect(carousels.history).toContainText(['Priya Shah Started from an AI suggestion']);
+  await expect(carousels.history).toContainText(['Priya Shah started it from an AI suggestion']);
   await shell.navigate('Carousels');
   await expect(carousels.titles).toHaveText(['Beside the sea']);
   await expect(carousels.firstRow).toContainText('Draft');
