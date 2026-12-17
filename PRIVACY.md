@@ -190,11 +190,37 @@ answers, plans, saved events, sitter dates, the picks Oggio stored, email and no
 settings and your signed-in devices. It holds no cookie, token, hash, push
 address or address of any device, and nothing about another family.
 
+### Share an event (planned)
+
+Planned: **Share** appears only where the operator has set it up. When you are
+signed in, you can email an event to your family and to other people.
+
+| Where | Data and purpose |
+| --- | --- |
+| Server database, saved people | The email address you add for someone in your household, and the name and email of anyone else you save. You can save up to 50 other people. Adding an address is always your choice. |
+| Server database, shares | While an email waits to go: the person's name and address, your note and which event it is. The name, address and note are erased as soon as it is sent or has failed. The rest is deleted after 30 days. |
+| Server database, people who stopped | A keyed hash of the address of anyone who asks for no more of these emails. It can't be read back as an address. |
+
+You may save an address for a child in your household. Do so only if you are
+their parent or guardian and want them to get these emails.
+
+Each person gets their own email with your first name, your note and the
+event. Nobody sees who else you shared with. The mail provider receives
+the address and the text of the email. Contacts and notes are never written
+to logs or sent to a language model.
+
+Change or remove an address on the Share page. When someone leaves your
+household, their address is deleted with them. **Household → Delete
+everything** deletes your family's addresses and keeps the other people you
+saved. Deleting your account deletes them all, with anything still waiting to
+be sent. **Download my data** includes everyone you saved.
+
 ### Delete your account
 
 In **My Account → Your data**, choose **Delete account** and confirm. This
 erases the account, its sessions and devices, notification settings, any
-pending export, and the household with its answers and plans, at once and
+pending export, the people you saved for sharing, and the household with its
+answers and plans, at once and
 permanently. There is no undo and no grace period. You are signed out
 everywhere. Your Google account is not touched. Encrypted backups keep a copy
 for up to 35 days and are used only to restore the service. An account deleted

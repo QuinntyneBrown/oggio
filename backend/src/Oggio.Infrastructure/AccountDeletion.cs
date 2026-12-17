@@ -23,6 +23,10 @@ public static class AccountDeletion
         await db.EmailSends.Where(x => x.AccountId == id).ExecuteDeleteAsync(ct);
         await db.PushSends.Where(x => x.AccountId == id).ExecuteDeleteAsync(ct);
         await db.Exports.Where(x => x.AccountId == id).ExecuteDeleteAsync(ct);
+        await db.ShareContacts.Where(x => x.AccountId == id).ExecuteDeleteAsync(ct);
+        await db.Shares.Where(x => x.AccountId == id).ExecuteDeleteAsync(ct);
+        // Only this sender's stops. A stop for every sender names no account and stays (L2-290).
+        await db.ShareStops.Where(x => x.AccountId == id).ExecuteDeleteAsync(ct);
         await db.PendingIdentities.Where(x => x.Subject == account.Subject).ExecuteDeleteAsync(ct);
         await db.Accounts.Where(x => x.Id == id).ExecuteDeleteAsync(ct);
         if (household != null)

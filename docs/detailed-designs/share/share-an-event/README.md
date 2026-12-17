@@ -1,6 +1,6 @@
 # Share an event
 
-**Status:** Planned in [#532](https://github.com/QuinntyneBrown/oggio/issues/532).
+**Status:** In progress in [#532](https://github.com/QuinntyneBrown/oggio/issues/532). Saved contacts are built: [ShareController](../../../../backend/src/Oggio.Api/Controllers/ShareController.cs), [ShareContacts](../../../../backend/src/Oggio.Api/Share/ShareContacts.cs). Sending and the page are planned.
 
 ## Overview
 
@@ -18,7 +18,7 @@ Signing in and returning to the page belong to [Sign in with Google](../../accou
 
 ### The page
 
-`SharePage` opens at `/share/event/:id` or `/share/film/:id`. One read returns the event, the household's people, the saved contacts and who has stopped these emails. Names and ages of family members come from the household each time, so a changed name never goes stale. Both addresses join the list of places sign-in may return to, and neither needs a household.
+`SharePage` opens at `/share/event/:id` or `/share/film/:id`. It makes two reads at once: the event, and the household's people with the saved contacts and who has stopped these emails. Saving a contact then refreshes only the second. Names and ages of family members come from the household each time, so a changed name never goes stale. Both addresses join the list of places sign-in may return to, and neither needs a household.
 
 The preview beside the form is a small Angular copy of the email's layout. It follows the note as it is typed and is left out below LG.
 
@@ -26,7 +26,7 @@ The preview beside the form is a small Angular copy of the email's layout. It fo
 
 `ShareContacts` holds one row per saved address and belongs to the account, so Explore can share without a household. A family row stores the member slot and no name. Any other row stores the name.
 
-Saving the household moves or deletes family rows in the same transaction, with the same `PreviousIndices` mapping that keeps weekly plans on the right child. "Delete everything" on Household deletes family rows and keeps other people. Deleting the account deletes every contact and queued share through `AccountDeletion`, which the offline restore also uses.
+Saving the household moves or deletes family rows in the same transaction, with the same `PreviousIndices` mapping that keeps weekly plans on the right child. A moved address gets a new contact ID, so a page opened before the change is refused instead of reaching the wrong child. Saving a family address also renews the household's version. If the household is being edited at that moment, the second save is refused, so an address never outlives its person. "Delete everything" on Household deletes family rows and keeps other people. Deleting the account deletes every contact and queued share through `AccountDeletion`, which the offline restore also uses.
 
 ### Sending
 
@@ -55,7 +55,8 @@ Sharing is on when `Share:Enabled`, email delivery and `Email:PostalAddress` are
 | Endpoint | Purpose |
 |---|---|
 | `GET /api/share` | Says whether sharing is available. No account needed. |
-| `GET /api/share/{kind}/{id}` | The event, the family, the saved people and who has stopped these emails. |
+| `GET /api/share/{kind}/{id}` | The event. |
+| `GET /api/share/people` | The family, the saved people and who has stopped these emails. |
 | `PUT /api/share/family/{member}` | Saves an address, or removes it when empty. |
 | `POST`, `PUT` and `DELETE /api/share/people` | Adds, changes or removes another person. |
 | `POST /api/share` | Queues the emails. Needs an `Idempotency-Key`. |
@@ -65,6 +66,7 @@ Sharing is on when `Share:Enabled`, email delivery and `Email:PostalAddress` are
 |---|---|
 | Accepted | 202, then "Shared with {names}" |
 | Invalid email, name or note | 400 ProblemDetails beside the field |
+| The household changed at the same moment | 409, and the page reads the people again |
 | Not signed in | 401, then sign-in and back to this event |
 | Another account's contact, or sharing is off | 404 |
 | Someone has stopped these emails | 409, and the row reads "Doesn’t want these emails" |

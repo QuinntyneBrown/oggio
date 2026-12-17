@@ -106,7 +106,7 @@ app.Use(async (context, next) =>
     context.Response.OnStarting(() =>
     {
         // The session determines the answer even when a limiter or the 401 handler answers first.
-        if (account) context.Response.Headers.AppendCommaSeparatedValues("Vary", "Cookie");
+        if (account || context.Request.Path.StartsWithSegments("/api/share")) context.Response.Headers.AppendCommaSeparatedValues("Vary", "Cookie");
         if (unsubscribe || exportPage) context.Response.Headers.CacheControl = "no-store";
         if (exportPage) context.Response.Headers["X-Robots-Tag"] = "noindex";
         BrowserPolicy.Apply(context, app.Environment.IsDevelopment());

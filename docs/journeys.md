@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 255 of 291 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **19 partial requirements**. The planned requirements cover [finding events](#find-events), [sharing](#share-an-event) and [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 255 of 291 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **22 partial requirements**. The planned requirements cover [finding events](#find-events), [sharing](#share-an-event) and [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -23,7 +23,7 @@
 | [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 2/12 | 3 | 0 | 0 |
 | [Canadian films](#canadian-films) | `L2-277–L2-280` | 4/4 | 0 | 0 | 0 |
 | [Find events](#find-events) | `L2-281–L2-284` | 1/4 | 1 | 0 | 0 |
-| [Share an event](#share-an-event) | `L2-285–L2-292` | 0/8 | 0 | 0 | 0 |
+| [Share an event](#share-an-event) | `L2-285–L2-292` | 0/8 | 3 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 

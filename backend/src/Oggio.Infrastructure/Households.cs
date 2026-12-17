@@ -21,6 +21,25 @@ public sealed class Households(FamilyDb db) : IHouseholds
         await db.SaveChangesAsync(token);
     }
 
+    public async Task Save(string id, Household household, IReadOnlyDictionary<string, string> moved, CancellationToken token)
+    {
+        var contacts = await db.ShareContacts.Where(x => x.Member != null &&
+            db.Accounts.Any(a => a.Id == x.AccountId && a.HouseholdId == id)).ToListAsync(token);
+        foreach (var contact in contacts)
+        {
+            var place = moved.GetValueOrDefault(contact.Member!);
+            if (place == contact.Member) continue;
+            db.ShareContacts.Remove(contact);
+            // A new row, because two people may have changed places. A page opened before the change then
+            // names a contact that is gone, and can't reach the wrong person.
+            if (place != null)
+                db.ShareContacts.Add(new ShareContactRow
+                    { Id = Guid.NewGuid(), AccountId = contact.AccountId, Member = place, Email = contact.Email });
+        }
+        // One SaveChanges, so the household and the addresses change together or not at all.
+        await Save(id, household, token);
+    }
+
     public async Task<bool> Delete(string id, CancellationToken token) =>
         await db.Families.Where(x => x.Id == id).ExecuteDeleteAsync(token) == 1;
 
