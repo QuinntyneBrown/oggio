@@ -94,6 +94,9 @@ level_picker = {
     "dos": [
         (box(card(chosen="never"), "18rem"), "Let Never dim the card so the grid shows at a glance what is left out.",
          box(card(chosen="never").replace(" activity-card--never", ""), "18rem"), "Don't leave a never card looking the same as the others."),
+        (box(card("Animals", "Farms, zoos, feeding time", "love"), "18rem"), "Let the hint say what the activity covers.",
+         box(card("Animals", "Great fun for the whole family!", "love"), "18rem"),
+         "Don't pitch the activity; a family can't choose a level without knowing what it covers."),
     ],
     "code": '<div class="activity-card"><p class="activity-card__name">Films</p><p class="activity-card__hint">…</p>\n'
             '  <div class="level-picker" role="radiogroup" aria-label="Films">\n'
@@ -145,6 +148,9 @@ not_interested = {
     "dos": [
         (box(reason("Too far (27 min)", "Keeps suggestions under 20 min", True)), "Say what the reason will change.",
          box(reason("Too far", "", True)), "Don't leave the family guessing what a reason does."),
+        (box(reason("Not into animals", "Stops suggesting animals", True)), "Keep each reason short and in the family's words.",
+         box(reason("Set Animals to Never", "Stops suggesting animals", True)),
+         "Don't word a reason as a setting; the effect line already says what changes."),
     ],
     "code": '<button class="ni-button" type="button" aria-label="Not interested: Farm feeding time"><svg class="icon" aria-hidden="true">…</svg></button>',
     "classes": [(".ni-button", "36px round ⋯ button."), (".ni-event", "Event summary in the sheet."), (".reason-list", "Fieldset of reasons."),
