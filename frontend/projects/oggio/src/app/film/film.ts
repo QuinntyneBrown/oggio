@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { OutingsClient, shareAddress, SharingClient } from '@oggio/api';
+import { OutingsClient, SharingClient } from '@oggio/api';
 import {
   Button,
   Destination,
@@ -11,6 +11,7 @@ import {
   Icon,
   Link,
   PageHeading,
+  ShareLink,
   TextField,
 } from '@oggio/components';
 
@@ -24,6 +25,7 @@ import {
     Icon,
     Link,
     PageHeading,
+    ShareLink,
     TextField,
   ],
   selector: 'og-film',
@@ -39,9 +41,7 @@ export class Film {
       : undefined,
   );
   private readonly sharing = inject(SharingClient);
-  protected readonly share = computed(() =>
-    this.sharing.available() ? shareAddress('film', this.release()?.id) : null,
-  );
+  protected readonly share = computed(() => this.sharing.address('film', this.release()?.id));
   protected readonly place = signal('');
   protected readonly search = computed(() => {
     const near = this.place().trim();

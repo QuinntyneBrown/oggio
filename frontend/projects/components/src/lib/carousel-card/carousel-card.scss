@@ -1,4 +1,5 @@
 :host {
+  position: relative;
   display: block;
   min-width: 0;
 }
@@ -75,4 +76,17 @@ og-landscape {
   margin-top: var(--space-0-5);
   font: var(--font-weight-semibold) var(--title-size, var(--font-size-compact)) /
     var(--line-height-snug) var(--font-family-brand);
+}
+.share {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  place-items: end;
+  aspect-ratio: var(--card-ratio, var(--carousel-ratio));
+  padding: var(--space-1);
+  pointer-events: none;
+  og-share-link {
+    display: block;
+    pointer-events: auto;
+  }
 }

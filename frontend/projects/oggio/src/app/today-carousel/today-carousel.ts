@@ -4,7 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
-import { OutingsClient } from '@oggio/api';
+import { OutingsClient, SharingClient } from '@oggio/api';
 import {
   Button,
   CarouselCard,
@@ -29,6 +29,8 @@ export class TodayCarouselPage {
     inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('slug') ?? '')),
     { requireSync: true },
   );
+  private readonly sharing = inject(SharingClient);
+  protected readonly share = (id: string) => this.sharing.address('event', id);
   protected readonly source = inject(OutingsClient).carousel(this.slug);
   /** A row that has gone is named only by its address. */
   protected readonly when = computed(() =>
@@ -54,6 +56,7 @@ export class TodayCarouselPage {
   );
 
   constructor() {
+    void this.sharing.check();
     const title = inject(Title);
     // The tab and the history entry carry the carousel's own title.
     effect(() => {
