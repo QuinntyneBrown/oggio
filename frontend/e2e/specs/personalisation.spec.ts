@@ -579,7 +579,11 @@ test('L2-309 and L2-311 a member hides a shared event and Undo brings it back', 
   await publicFacts(page);
   await page.route('**/api/events/0000000000000001/fit', (route) => route.fulfill({ status: 204 }));
   await page.goto('/e/swim-pool-0000000000000001');
-  await page.getByRole('button', { name: 'Not interested: Swim 1' }).click();
+  // It comes after the page's main actions.
+  const hide = page.getByRole('button', { name: 'Not interested: Swim 1' });
+  const actions = (await page.locator('.event-actions').boundingBox())!;
+  expect((await hide.boundingBox())!.y).toBeGreaterThanOrEqual(actions.y + actions.height);
+  await hide.click();
   await page.getByRole('button', { name: 'Hide it' }).click();
   await expect(page.getByRole('button', { name: 'Bring back' })).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();

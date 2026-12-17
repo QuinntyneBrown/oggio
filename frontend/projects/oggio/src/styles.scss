@@ -1,5 +1,10 @@
 @use '../../components/src/tokens';
 
+// A link outside a component takes the colour of the words around it, never the browser's blue.
+:where(a:any-link) {
+  color: inherit;
+}
+
 @media (width < 48rem) {
   html:has(og-welcome) {
     scroll-padding-bottom: calc(9rem + env(safe-area-inset-bottom));
