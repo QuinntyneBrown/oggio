@@ -49,6 +49,7 @@
 .adm-flag.adm-warning { background: var(--color-danger-bg); color: var(--color-danger-fg); padding: var(--space-4); border-radius: var(--radius-lg); }
 .adm-flag.adm-warning .icon { width: var(--space-6); height: var(--space-6); }
 .adm-flag.adm-white { background: var(--color-bg-surface); color: var(--color-fg-default); }
+.adm-flag.adm-white .icon, .adm-cover .icon { fill: currentColor; }
 .adm-flag.adm-muted, .adm-avatar--muted { color: var(--color-fg-muted); background: var(--color-bg-subtle); }
 .adm-avatar { width: var(--admin-avatar); height: var(--admin-avatar); }
 /* == layout: admin messages == */
