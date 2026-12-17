@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 250 of 275 requirements implemented (91%).** The [L2 register](specs/L2.md) lists **0 gaps** and **15 partial requirements**. The 12 planned requirements cover [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 250 of 275 requirements implemented (91%).** The [L2 register](specs/L2.md) lists **0 gaps** and **17 partial requirements**. The 12 planned requirements cover [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -20,7 +20,7 @@
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 3/4 | 1 | 0 | 0 |
 | [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 5/5 | 0 | 0 | 0 |
 | [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 12/12 | 0 | 0 | 0 |
-| [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 0/12 | 2 | 0 | 0 |
+| [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 0/12 | 4 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -431,7 +431,7 @@ Operators use [`og`](detailed-designs/cli/README.md) to copy events from local S
 
 **0 of 12 implemented (0%).** These [planned requirements](specs/L2.md#l2-265-enter-through-sources) describe the browser workflow in Sources. The offline mocks use sample data.
 
-Admins can now open **Import events** from Sources, read the file format, download the template and choose a destination. Editors can choose drafts only. Choosing and uploading a file is not built yet.
+Admins can now open **Import events** from Sources, read the file format, download the template and choose a destination. Editors can choose drafts only. The server now accepts a file in 16 KiB parts, checks its limits and JSON shape, and cancels without writing events. Choosing a file in the page is not built yet.
 
 The design system documents the [file upload](design-system/components/file-upload.html), [import progress](design-system/components/import-progress.html), [import stats](design-system/components/import-stats.html), [import table](design-system/components/import-table.html), [import checks](design-system/components/import-checks.html) and the [importing pattern](design-system/patterns/imports.html), including its file format help.
 It also documents the Admin [logo](design-system/components/admin-logo.html), [account menu](design-system/components/account-menu.html), [status flag](design-system/components/status-flag.html) and [back link](design-system/components/back-link-admin.html).
