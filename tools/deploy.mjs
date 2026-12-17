@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
-import { queue, rehearse, release } from './release.mjs';
+import { migrationInputs, queue, rehearse, release } from './release.mjs';
 
 const need = (name) => process.env[name] || (() => { throw Error('Missing ' + name); })();
 const repository = need('GITHUB_REPOSITORY');
@@ -49,10 +49,10 @@ async function setImage(path, next) {
 
 const azure = {
   wait,
-  // The live commit's migrations already ran. An unknown commit or a Git error must run them again.
+  // The live commit's migration job already ran. An unknown commit or a Git error must run them again.
   async schemaChanged(from, to) {
     try {
-      return git('diff', '--name-only', from, to, '--', 'backend/src/Oggio.Infrastructure/Migrations') !== '';
+      return git('diff', '--name-only', from, to, '--', ...migrationInputs) !== '';
     } catch {
       return true;
     }

@@ -3,7 +3,8 @@
 // Description: Release passing main commits in order, skip failed ones and restore the previous image when a revision is unhealthy.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { queue, rehearse, release } from './release.mjs';
+import { existsSync } from 'node:fs';
+import { migrationInputs, queue, rehearse, release } from './release.mjs';
 
 const statuses = (map) => async (commit) => map[commit] ?? { state: 'pending' };
 const passed = { state: 'verified', digest: 'sha256:1' };
@@ -86,6 +87,12 @@ test('an unhealthy revision leaves or returns both workloads to the previous ima
     assert.equal(azure.state.discovery, 'image-old');
     assert.equal(azure.state.actions.at(-1), 'retire new');
   }
+});
+
+test('runs the migration job for every input of the source directory', () => {
+  for (const input of migrationInputs) assert.ok(existsSync(new URL('../' + input, import.meta.url)), input);
+  for (const name of ['TransferPolicy.cs', 'sources.json', 'publication-grants.json'])
+    assert.ok(migrationInputs.some((input) => input.endsWith(name)), name);
 });
 
 test('skips the migration job when the schema is unchanged', async () => {

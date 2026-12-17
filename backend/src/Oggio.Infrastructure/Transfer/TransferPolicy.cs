@@ -6,6 +6,7 @@ namespace Oggio.Infrastructure.Transfer;
 /// <summary>
 /// Projects this environment's approved calendars into the table transfers read. Built-in current and
 /// former addresses take precedence over managed calendars, as they do in the catalogue.
+/// A release runs this only when an input listed in tools/release.mjs changes.
 /// </summary>
 public static class TransferPolicy
 {

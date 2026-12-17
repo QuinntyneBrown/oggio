@@ -12,6 +12,14 @@ export async function queue(commits, status) {
   return { ready, waiting: null };
 }
 
+// The migration job applies the schema and refreshes the source directory, so a change to either runs it.
+export const migrationInputs = [
+  'backend/src/Oggio.Infrastructure/Migrations',
+  'backend/src/Oggio.Infrastructure/Transfer/TransferPolicy.cs',
+  'backend/src/Oggio.Discovery/sources.json',
+  'backend/src/Oggio.Discovery/publication-grants.json',
+];
+
 // Put one image live. On failure, restore both workloads and throw.
 export async function release({ commit, image }, azure, log = console.log) {
   const started = Date.now();
