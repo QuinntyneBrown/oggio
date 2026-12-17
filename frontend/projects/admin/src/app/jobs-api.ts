@@ -20,7 +20,14 @@ export type Run = Row & {
   queuedAt: string;
   endedAt: string | null;
   checked: number | null;
+  failed?: number;
 };
+/** What one format of source supplied on one day, in UTC. The format is null once the source is gone. */
+export interface Read {
+  day: string;
+  format: string | null;
+  count: number;
+}
 export type Attempt = Row & { source: string; status: string; startedAt: string; run: string };
 export interface Detail {
   job: string;
@@ -44,6 +51,7 @@ export interface Dashboard {
   sources: Source[];
   unavailable: Source[];
   runs: Run[];
+  read?: Read[];
 }
 export interface Mapping {
   url: string;

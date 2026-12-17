@@ -1,4 +1,25 @@
-@if (error()) {
+@if (!id) {
+  <div class="page-heading">
+    <div class="title">
+      <h1 ogPageHeading>Sources</h1>
+      <p>
+        Where Oggio’s events come from. Each one is read on a schedule and checked on every run.
+      </p>
+    </div>
+    <div class="actions">
+      <og-link href="/jobs/import" variant="ghost"><og-icon name="upload" />Import events</og-link>
+      @if (owner) {
+        <og-button variant="secondary" (activated)="review(null)"
+          ><og-icon name="play" />Run all</og-button
+        >
+        <og-link href="/jobs/new" variant="accent"><og-icon name="plus" />Add source</og-link>
+      } @else {
+        <span class="muted small">Owners add new sources</span>
+      }
+    </div>
+  </div>
+}
+@if (error() && (id || data())) {
   <p role="alert">{{ error() }} <button (click)="refresh()">Retry</button></p>
 }
 @if (data(); as d) {
@@ -128,120 +149,68 @@
       <p>This source is outside the active registry.</p>
     }
   } @else {
-    <header class="line">
-      <div>
-        <h1 ogPageHeading>Sources</h1>
-        <p class="muted">{{ d.environment }} · Updated {{ time(d.now) }}</p>
-      </div>
-      <div class="line">
-        <og-button variant="secondary" (activated)="refresh()"
-          ><og-icon name="refresh" />Refresh</og-button
-        >
-        <og-link href="/jobs/import" variant="secondary">Import events</og-link>
-        @if (owner) {
-          <og-button variant="secondary" (activated)="review(null)">▷ Run all</og-button>
-          <og-link href="/jobs/new" variant="primary"><og-icon name="plus" />Add source</og-link>
-        }
-      </div>
-    </header>
-    <a class="card" routerLink="/jobs/films">
-      <strong>Films from TMDB</strong>
-      <span
-        >Canadian theatres · Anywhere · {{ d.filmStatus ?? 'Not connected' }} · View film feed
-        →</span
-      >
-    </a>
-    @if (running(); as live) {
-      <a aria-live="polite" class="card" [routerLink]="['/jobs/runs', live.id]"
-        >↻ Discovery {{ live.status }} · {{ live['progress'] }} of {{ live['total'] }} · Follow
-        run</a
-      >
-    }
-    <section class="line">
-      <div>
-        <h2>
-          {{
-            problems().length
-              ? '⚠ ' + problems().length + ' sources need attention'
-              : '✓ No outstanding exceptions'
-          }}
-        </h2>
+    @if (d.sources.length || d.runs.length) {
+      <section class="state" data-testid="summary" aria-label="How reading is going">
+        <p class="headline">
+          <span class="dot" [class.failed]="failures()" [class.good]="!problem()"></span
+          >{{ problem() || 'Everything’s running' }}
+        </p>
         <p>
-          {{ last()?.status ?? 'Never run' }} · {{ latestInventory() ?? 'Unknown' }} unique upcoming
-          events · Next {{ time(schedules()[0].next) }}
-        </p>
-        <p class="muted">
-          Last finished {{ time(last()?.endedAt) }} · Last successful {{ time(success()?.endedAt) }}
-        </p>
-      </div>
-      <button (click)="search.open('Runs'); list.scrollIntoView()">Run history →</button>
-    </section>
-    <div class="grid">
-      <section class="card trend">
-        <div class="line">
-          <h2>{{ trend().total ?? 'Unknown' }} occurrences checked</h2>
-          <div>
-            @for (n of [7, 30]; track n) {
-              <button [attr.aria-pressed]="n === days()" (click)="days.set(n)">{{ n }}d</button>
-            }
-          </div>
-        </div>
-        <p>
-          <strong>{{ trend().added ?? 'Unknown' }} new</strong> · Prior {{ days() }} days ·
-          {{ trend().prior ?? 'Unknown' }} checked
-        </p>
-        <div class="bars" aria-hidden="true">
-          @for (bar of trend().bars; track $index) {
-            <span [title]="bar.label" [style.height.%]="bar.height"
-              ><i [style.height.%]="bar.added"></i
-            ></span>
+          {{ tally('Healthy') }} healthy · {{ tally('Awaiting approval') }} awaiting approval ·
+          {{ tally('Paused') }} paused ·
+          @if (latestInventory() !== undefined) {
+            <strong>{{ latestInventory()!.toLocaleString('en-CA') }} live events</strong>
+          } @else {
+            live events not counted yet
           }
-        </div>
-        <small class="line"
-          ><span>{{ trend().first }}</span
-          ><span class="legend">■ New</span>Today</small
-        >
-        <details>
-          <summary>Daily totals in UTC</summary>
-          @for (bar of trend().bars; track $index) {
-            <p>{{ bar.label }}</p>
-          }
-        </details>
-      </section>
-      <aside class="card" aria-label="Source health">
-        <h2>Needs attention</h2>
-        @if (problems().length) {
-          <p>{{ failures() }} failed · {{ never() }} never run</p>
-        }
-        @for (s of problems().slice(0, 4); track s.id) {
-          <div class="line">
-            <a [routerLink]="['/jobs/sources', s.id]"
-              ><strong>{{ s.name }}</strong
-              ><small>{{ s.status }} {{ s['reason'] }}</small></a
+        </p>
+        @if (running(); as live) {
+          <p aria-live="polite">
+            <a [routerLink]="['/jobs/runs', live.id]"
+              >Reading {{ live['progress'] }} of {{ live['total'] }} sources now</a
             >
-            @if (owner && s.status === 'Failed') {
-              <button (click)="review([s.id])">Retry</button>
-            } @else {
-              <a [routerLink]="['/jobs/sources', s.id]">Review</a>
-            }
-          </div>
-        } @empty {
-          <p>No issues reported.</p>
+          </p>
         }
-        @if (problems().length) {
-          <button
-            (click)="
-              search.apply(
-                'Sources | where NOT status IN (\u0022Healthy\u0022, \u0022Paused\u0022)'
-              );
-              list.scrollIntoView()
-            "
-          >
-            See all affected
+        <p class="when">
+          Last run {{ time(last()?.endedAt) }} · Next {{ time(schedules()[0].next) }} · Updated
+          {{ time(d.now) }}
+          <button type="button" class="text-action" (click)="refresh()">
+            <og-icon name="refresh" />Refresh
           </button>
-        }
-      </aside>
-    </div>
+          <button
+            type="button"
+            class="text-action"
+            (click)="search.open('Runs'); list.scrollIntoView()"
+          >
+            Run history
+          </button>
+        </p>
+      </section>
+      <div class="overview">
+        <og-source-trend [runs]="discovery()" [read]="d.read ?? []" [now]="d.now" />
+        <og-source-attention
+          [problems]="problems()"
+          [owner]="owner"
+          (retry)="review([$event])"
+          (all)="seeAll(); list.scrollIntoView()"
+        />
+      </div>
+    } @else {
+      <div class="empty">
+        <span class="symbol"><og-icon name="refresh" /></span>
+        <h2>No sources yet</h2>
+        <p>Add a feed or an events page, and Oggio reads it on a schedule.</p>
+      </div>
+    }
+    <a class="films" routerLink="/jobs/films">
+      <span class="symbol"><og-icon name="ticket" /></span>
+      <span
+        ><strong>Films from TMDB</strong
+        ><small>Canadian theatres · {{ d.filmStatus ?? 'Not connected' }}</small></span
+      >
+      <span class="chip">Anywhere</span>
+      <og-icon name="chevron-right" />
+    </a>
     <details>
       <summary>Schedules and deployment</summary>
       @for (j of schedules(); track j.job) {
@@ -530,6 +499,8 @@
       >
     </div>
   </dialog>
+} @else if (!id) {
+  <og-load-state label="sources" [loading]="!error()" [error]="error()" (retry)="again()" />
 } @else if (!error()) {
   <p role="status">Loading sources…</p>
 }

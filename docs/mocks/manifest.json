@@ -684,7 +684,8 @@
         "error",
         "failed",
         "running",
-        "awaiting-approval"
+        "awaiting-approval",
+        "healthy"
       ],
       "route": "/jobs",
       "requirements": [
@@ -698,6 +699,7 @@
         "GH-438",
         "L2-265",
         "L2-280",
+        "L2-353",
         "L2-119"
       ],
       "not_applicable": {}
