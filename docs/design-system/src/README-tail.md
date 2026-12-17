@@ -1,6 +1,6 @@
 ## Shared picker review · 16 December 2026
 
-[Event pick list](components/event-pick-list.html) now includes the filter sidebar, removable criteria, query suggestions, numbered choices, readiness and selection tray. The [source design in the mock guide](../mocks/README.md#shared-picker) uses a sun wash. Oggio uses its accent surface and existing contrast pairs. Wide dialogs use the content-wide token. The filter rail uses the sidebar width. No new token is needed. The example score cutoff is optional. Cover descriptions gate Welcome only.
+[Event pick list](components/event-pick-list.html) now includes the filter sidebar, removable criteria, query suggestions, numbered choices, readiness and selection tray. The [source design in the mock guide](../mocks/README.md#shared-picker) uses a sun wash. Oggio uses its accent surface and existing contrast pairs. Since 17 December the picker fills the window with `.dialog--full`. No new token is needed. The example score cutoff is optional. Cover descriptions gate Welcome only.
 
 ## Tokens
 

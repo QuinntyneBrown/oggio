@@ -136,7 +136,7 @@ describe('event query', () => {
   });
   it('builds a date range and an hour’s drive from a postal code as removable criteria', () => {
     const search = new EventSearch();
-    search.toggle('driveMinutes <= 30');
+    search.setLimit('driveMinutes', '<=', 30);
     search.range('2026-06-13', '2026-06-20');
     expect(search.days()).toEqual({ from: '2026-06-13', to: '2026-06-20' });
     search.range('', '2026-06-14');

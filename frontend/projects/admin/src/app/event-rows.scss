@@ -1,0 +1,238 @@
+// One row for each event: cards below XL, a table from there.
+.columns,
+.rows label {
+  grid-template-columns: 1.5rem 4rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+}
+.rows li {
+  border: var(--admin-line);
+  border-radius: 1rem;
+  background: var(--color-bg-surface);
+}
+.rows li:hover {
+  border-color: var(--color-border-strong);
+}
+.rows li.blocked,
+.rows li.none {
+  border-color: transparent;
+  background: none;
+}
+.rows li:has(input:checked:enabled) {
+  border-color: var(--color-brand-accent);
+  box-shadow: 0 0 0 1px var(--color-brand-accent);
+}
+.rows label {
+  position: relative;
+  display: grid;
+  align-items: center;
+  padding: 0.625rem;
+  border-radius: 1rem;
+  cursor: pointer;
+}
+.rows label:has(:disabled) {
+  cursor: default;
+}
+.rows label:has(:focus-visible) {
+  outline: var(--ring) solid var(--focus);
+}
+.box {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.box > * {
+  grid-area: 1 / 1;
+}
+.box input {
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 2px solid var(--color-border-strong);
+  border-radius: 0.375rem;
+  background: var(--color-bg-surface);
+  cursor: inherit;
+}
+.box input[type='radio'] {
+  border-radius: 50%;
+}
+.box input:disabled {
+  border-width: 1px;
+  background: var(--soft);
+}
+.box input:checked {
+  border-color: transparent;
+  background: var(--color-brand-accent);
+}
+.box input:checked:disabled {
+  background: var(--color-fg-muted);
+}
+.box input:focus-visible {
+  outline: none;
+}
+.box span {
+  display: grid;
+  place-items: center;
+  color: var(--color-fg-on-brand-accent);
+  font: 700 0.6875rem/1 var(--sans);
+  pointer-events: none;
+  --icon-size: 0.875rem;
+}
+.rows .wrong {
+  font-weight: 500;
+  font-size: 0.8125rem;
+}
+.rows .text-action {
+  display: inline-flex;
+  min-height: 2.75rem;
+  margin: -0.5rem 0 0 7.5rem;
+}
+.none {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  max-width: 28rem;
+  padding-block: 1.5rem;
+}
+.none p {
+  font: 600 1.25rem/1.25 var(--brand);
+}
+
+// What is chosen so far, and the one action that uses it.
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+.actions .wrong {
+  flex: 1 0 100%;
+}
+.tray {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.tray p {
+  min-width: 0;
+  font: 400 0.875rem/1.3 var(--sans);
+}
+.tray small {
+  display: block;
+  font-size: 0.75rem;
+}
+.tray .trim {
+  font-size: 0.9375rem;
+}
+.count strong {
+  font: 600 1.25rem/1.2 var(--brand);
+}
+.count {
+  flex: none;
+}
+.meter {
+  display: block;
+  width: 5rem;
+  height: 0.25rem;
+  margin-top: 0.25rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--line);
+}
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-brand-accent);
+}
+.thumbs {
+  display: flex;
+  gap: 0.375rem;
+  min-width: 0;
+  padding: 0.375rem 0.25rem;
+  overflow-x: auto;
+}
+.thumbnail {
+  position: relative;
+  flex: none;
+  width: 3.5rem;
+  height: 2.75rem;
+  border-radius: 0.5rem;
+  overflow: visible;
+  background: var(--soft);
+  --icon-size: 1rem;
+}
+.thumbnail img {
+  border-radius: inherit;
+}
+.thumbnail > span {
+  position: absolute;
+  top: -0.25rem;
+  left: -0.25rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  padding-inline: 0.25rem;
+  border-radius: 1rem;
+  background: var(--ink);
+  color: var(--on-action);
+  font: 700 0.6875rem/1 var(--sans);
+}
+.thumbnail og-icon {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--color-bg-surface) 80%, transparent);
+}
+.thumbnail:is(:hover, :focus-visible) og-icon {
+  display: grid;
+}
+.go {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+@media (min-width: 36rem) {
+  .columns,
+  .rows label {
+    grid-template-columns: 1.5rem 5rem minmax(0, 1fr);
+  }
+  .rows .text-action {
+    margin-left: 8.5rem;
+  }
+}
+@media (min-width: 48rem) {
+  .actions {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .go {
+    display: flex;
+  }
+}
+@media (min-width: 75rem) {
+  .columns,
+  .rows label {
+    grid-template-columns: 1.5rem 5rem minmax(0, 1fr) 8.75rem 4.75rem 4rem 4rem 6.875rem 4.5rem;
+    column-gap: 1rem;
+  }
+  .columns {
+    display: grid;
+    padding-inline: calc(0.625rem + 1px);
+    margin-bottom: 0.5rem;
+    font: 600 0.75rem/1.3 var(--sans);
+    color: var(--muted);
+  }
+  .box {
+    grid-row: 1 / 3;
+  }
+  .rows .text-action {
+    margin-left: 9.125rem;
+  }
+}

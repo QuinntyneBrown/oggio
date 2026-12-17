@@ -1,4 +1,13 @@
-import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  type ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Button } from '@oggio/components';
 import { compile, keys, QueryError } from './event-query';
 
@@ -63,6 +72,7 @@ const grammar = [
         autocomplete="off"
         spellcheck="false"
         [placeholder]="example()"
+        [value]="prompt()"
         (input)="prompt.set(words.value)"
         [disabled]="busy()"
       ></textarea>
@@ -71,13 +81,15 @@ const grammar = [
       Chrome processes your words on this device and may download its model. Review and apply the
       query yourself.
     </p>
-    @if (busy()) {
-      <og-button variant="secondary" (activated)="cancel()">Cancel request</og-button>
-    } @else {
-      <og-button size="sm" [disabled]="!prompt().trim()" (activated)="ask()"
-        >Suggest query</og-button
-      >
-    }
+    <div class="go">
+      @if (busy()) {
+        <og-button size="sm" variant="secondary" (activated)="cancel()">Cancel request</og-button>
+      } @else {
+        <og-button size="sm" [disabled]="!prompt().trim()" (activated)="ask()"
+          >Suggest query</og-button
+        >
+      }
+    </div>
     <p role="status">{{ message() }}</p>
   `,
   styles: `
@@ -85,6 +97,9 @@ const grammar = [
       display: grid;
       gap: 0.75rem;
       overflow-wrap: anywhere;
+    }
+    .go {
+      justify-self: start;
     }
     textarea {
       display: block;
@@ -111,6 +126,14 @@ export class AskEvents {
   constructor() {
     inject(DestroyRef).onDestroy(() => this.request?.abort());
   }
+
+  /** Put an example in the field, ready to change or send. */
+  use(words: string) {
+    if (this.busy()) return;
+    this.prompt.set(words);
+    this.field().nativeElement.focus();
+  }
+  private readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('words');
 
   protected cancel() {
     this.request?.abort();
