@@ -1,0 +1,28 @@
+[
+  {
+    "externalId": "clay-15",
+    "title": "Clay creatures workshop",
+    "venue": "Phoenix Art Space",
+    "organiser": "Phoenix Brighton",
+    "start": "2025-06-15T11:00:00+01:00",
+    "end": "2025-06-15T12:00:00+01:00",
+    "ageMin": 5,
+    "ageMax": 11,
+    "price": "free",
+    "category": "Arts & crafts",
+    "url": "https://example.org/events/clay"
+  },
+  {
+    "externalId": "bugs-18",
+    "title": "Bug hotel building",
+    "venue": "Stanmer Park",
+    "organiser": "",
+    "start": "2025-06-18T11:00:00+01:00",
+    "end": "2025-06-18T12:30:00+01:00",
+    "ageMin": 5,
+    "ageMax": 12,
+    "price": 3,
+    "category": "Nature",
+    "url": "http://example.org/events/bugs"
+  }
+]

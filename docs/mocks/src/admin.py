@@ -209,6 +209,8 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
 
     import sources
     sources.register(group, shell, skeleton)
+    import imports
+    imports.register(group, shell, icon, dialog, toast_region, toast)
 
     def sign_in(state):
         denied, busy = state == "denied", state == "signing-in"

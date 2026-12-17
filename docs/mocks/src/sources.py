@@ -36,7 +36,7 @@ def register(group, shell, skeleton):
 
     def sources(state):
         body = summary("Sources", "Production · Updated at 8:40 am EDT", '<div class="src-line">' +
-                       button("▷ Run all", run, "btn") + button("+ Add source", path("add-source"), "btn btn--accent") + "</div>")
+                       button("Import events", path("import"), "btn") + button("▷ Run all", run, "btn") + button("+ Add source", path("add-source"), "btn btn--accent") + "</div>")
         if state in ("loading", "empty", "error"):
             return shell("sources", body + {"loading": skeleton(), "empty": "<h2>No calendars yet</h2>",
                 "error": '<p role="alert">Couldn’t load sources.</p>' + button("Retry", home)}[state])
@@ -59,7 +59,7 @@ def register(group, shell, skeleton):
             {flag(status)}<span>{count} live</span>{button("Run", run if status in ("Failed", "Healthy") else "", "btn")}</div>"""
         return shell("sources", '<div class="src-stack">' + body + '</div>')
 
-    group("sources", "Sources", "GH-438", {s: sources(s) for s in
+    group("sources", "Sources", "GH-438 L2-265", {s: sources(s) for s in
           ("default", "loading", "empty", "error", "failed", "running", "awaiting-approval")}, route="/jobs")
     group("add-source", "Add a source", "GH-438", {s: wizard(s) for s in states + ["empty", "loading", "error"]},
           route="/jobs/new", origin="sources")
