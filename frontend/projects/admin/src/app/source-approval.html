@@ -1,0 +1,60 @@
+<ul aria-label="Checked">
+  <li>
+    <og-icon name="check-circle" />
+    <div>
+      <p class="strong">The source can be read</p>
+      <p>{{ preview().accepted }} events read from {{ host() }}</p>
+    </div>
+  </li>
+  <li>
+    <og-icon name="check-circle" />
+    <div>
+      <p class="strong">Every setting is filled</p>
+      <p>{{ mapping().region }} · {{ mapping().zone }} · credit to {{ mapping().credit }}</p>
+    </div>
+  </li>
+  <li>
+    <og-icon
+      [name]="preview().rejected ? 'alert-triangle' : 'check-circle'"
+      [class.some]="preview().rejected"
+    />
+    <div>
+      <p class="strong">What is left out</p>
+      <p>
+        {{ preview().rejected }} events Oggio can’t use and {{ preview().duplicates }}
+        listed twice
+      </p>
+    </div>
+  </li>
+</ul>
+<section aria-label="What approval does">
+  <dl>
+    <div>
+      <dt>Reads</dt>
+      <dd>With every other source, several times a day</dd>
+    </div>
+    <div>
+      <dt>New events</dt>
+      <dd>Go live as they are read</dd>
+    </div>
+    <div>
+      <dt>Use</dt>
+      <dd>{{ mapping().usage }}</dd>
+    </div>
+    <div>
+      <dt>Terms</dt>
+      <dd>{{ mapping().terms }}</dd>
+    </div>
+  </dl>
+  <label class="permit"
+    ><input
+      #agree
+      type="checkbox"
+      [checked]="permission()"
+      (change)="permission.set(agree.checked)"
+    />I confirm publisher permission for hosted use, this scope and attribution.</label
+  >
+  <p class="quiet">
+    Approved by {{ me?.name }} ({{ me?.role }}). Logged with the time and these settings.
+  </p>
+</section>

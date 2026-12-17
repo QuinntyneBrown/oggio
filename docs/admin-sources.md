@@ -71,12 +71,18 @@ Choose a group to inspect its contributing attempts. Dates accept ISO timestamps
 
 ## Adding and managing a source
 
-1. Enter a direct public HTTPS feed or events page. Save draft persists a pending entry. Read events sends an explicit request to Oggio, which checks the destination at connection time and honours robots rules. Redirects are refused. Select a candidate link and read it separately.
-2. Inspect detected iCalendar, RSS or Atom, or HTML with JSON-LD events. Check samples and rejected counts. Unsupported pages need a direct feed or a new adapter. A valid but empty feed cannot establish a working mapping.
-3. Set the IANA time zone, region and attribution. Supply an exact venue and coordinates if the publisher omits them. Verify parsed dates against the publisher and revalidate after edits.
-4. Confirm hosted use, scope, attribution and permission. Approval re-reads the feed. Run just that source or leave it until the next scheduled check. An edit saved as a draft or a rollback disables the entry and requires new approval. Resume rechecks the saved mapping. Competing writes must reopen the latest revision.
+Adding follows [L2-356](specs/L2.md#l2-356-add-a-source-in-four-steps). `SourceWizard` (`source-wizard.ts`) fills the window at `/jobs/new` and `/jobs/sources/{id}/edit`, outside the Admin shell. Editing starts at step 3. Only owners see the steps.
 
-**Suggest settings** is optional. Chrome may download Gemini Nano on explicit consent. For Gemma choose a compatible MediaPipe text model file on the device. The Admin build supplies the WebAssembly runtime. Model weights are separate. The model receives a small structured sample of dates, flags, counts and venue indexes. Publisher text, addresses, raw responses and personal data stay out of the prompt. Suggestions must match the schema and detected format. The user applies fields and reviews them before activation. Neither provider calls a cloud inference endpoint.
+1. **Source address.** Enter a direct public HTTPS feed or events page. **Read events** sends an explicit request to Oggio, which checks the destination at connection time and honours robots rules. Redirects are refused. If a web page links to feeds, choose one to read it. A source that Oggio already has links to it.
+2. **Preview events.** Up to six events show as families would see them, with missing ages and prices flagged, and the number left out. Unsupported pages need a direct feed or a new adapter. A valid but empty feed cannot establish a working mapping.
+3. **Review settings.** Oggio finds the type of feed. Set the IANA time zone, name, region, credit, terms page and intended use. Supply an exact venue and coordinates if the publisher omits them. A change to the address, time zone or place needs **Check again**, and **Test with** shows what the settings give for one event.
+4. **Approve.** Confirm hosted use, scope, attribution and permission. Approval reads the feed again. **Approve and run now** runs just that source. **Approve for the next run** leaves it until the next scheduled check.
+
+**Save draft** keeps a pending entry from any step. A saved draft or a restored version disables the entry until it is approved again. `SourceApproval` (`source-approval.ts`) draws step 4. Resume is in the source's drawer and rechecks the saved mapping. Competing writes must reopen the latest revision.
+
+The type that a read finds replaces the saved one, and the page then ignores the blocker about a different type. The server still checks the type on approval.
+
+**Suggest settings** (`SourceAssist`, `source-assist.ts`) is optional. Chrome may download Gemini Nano on explicit consent. For Gemma choose a compatible MediaPipe text model file on the device. The Admin build supplies the WebAssembly runtime. Model weights are separate. The model receives a small structured sample of dates, flags, counts and venue indexes. Publisher text, addresses, raw responses and personal data stay out of the prompt. Suggestions must match the schema and detected format. The user applies fields and reviews them before activation. Neither provider calls a cloud inference endpoint.
 
 ## Operations and retention
 
@@ -94,7 +100,7 @@ dotnet test backend/tests/Oggio.Tests -c Release --filter FullyQualifiedName~Adm
 Set-Location frontend
 npm run build:admin
 npm run test:admin
-npx playwright test admin-jobs.spec --workers=1
+npx playwright test admin-jobs.spec admin-add-source.spec --workers=1
 ```
 
 On 16 December 2026, 20 local measurements with 60 sources, four runs daily for 90 days and 21,600 attempts gave these p95 values.

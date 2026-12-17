@@ -152,57 +152,60 @@ activity_chart = {
 # ---------------------------------------------------------- source wizard ----
 
 
-def wizard(state, tag):
-    return bare(clean(re.search(rf"<{tag}\b.*?</{tag}>", raw(ADD + state, "src-wizard"), re.S).group(0)))
-
-
 def screen(state):
-    inner = re.search(r'<main[^>]*class="[^"]*src-wizard[^"]*"[^>]*>(.*)</main>', raw(ADD + state, "src-wizard"), re.S)
-    body = inner.group(1) if inner else raw(ADD + state, "src-wizard")
-    return adm(f'<div class="src-wizard" style="min-height: 0">{bare(clean(body))}</div>')
+    return adm(bare(clean(raw(ADD + state, "src-wizard"))).replace('class="src-wizard"', 'class="src-wizard" style="min-height: 0"', 1))
 
 
-STEPS = wizard("default", "header")
-WIZARD_CODE = """<main class="src-wizard">
-  <header class="src-card"><h1>Add a source</h1>… the four steps …</header>
-  <form>
-    <section>… one step …</section>
-    <footer class="src-line src-card"><a href="/sources">Cancel</a><button class="btn btn--primary">Preview events</button></footer>
-  </form>
-</main>"""
+def cut(state, tag):
+    part = re.search(rf"<{tag}\b.*?</{tag}>", raw(ADD + state, "src-wizard"), re.S).group(0)
+    return adm(f'<div class="src-wizard" style="min-height: 0">{bare(clean(part))}</div>')
+
+
+STEPS = cut("preview", "header")
+WIZARD_CODE = """<div class="src-wizard">
+  <header>
+    <div class="src-top"><a class="src-close" href="/jobs" aria-label="Close">…</a><div><h1>Add a source</h1><p>…</p></div></div>
+    <ol aria-label="Steps"><li><button type="button" aria-current="step"><span class="src-mark">1</span>Source address</button></li>…</ol>
+  </header>
+  <main id="main"><div class="src-question"><h2>Where are the events?</h2><p>…</p></div>… one step …</main>
+  <footer><a class="btn btn--ghost" href="/jobs">Cancel</a><p></p><div class="src-next"><button class="btn btn--primary">Preview events</button></div></footer>
+</div>"""
 
 source_wizard = {
     "slug": "source-wizard",
     "name": "Source wizard",
     "group": "Oggio Admin",
     "admin": True,
-    "lead": "Add a source in four steps: address, preview, mappings, approval.",
-    "native": "<code>&lt;form&gt;</code>",
-    "overview": "<p>Full screen, without the Admin navigation, because nothing is saved until the owner approves. Cancel is always in the footer.</p>",
-    "anatomy": {"figure": adm(f'<div class="src-wizard" style="min-height: 0">{STEPS}</div>'),
-                "parts": [("Title", "“Add a source”."), ("Promise", "Nothing is published until approval."), ("Steps", "Four; the current one is filled.")]},
+    "lead": "Add a source in four steps: address, preview, settings, approval.",
+    "native": "<code>&lt;ol&gt;</code> of <code>&lt;button&gt;</code>, <code>&lt;main&gt;</code>",
+    "overview": "<p>Full screen, without the Admin navigation, because nothing is published until the owner approves. The header and the footer stay in view while a step scrolls.</p>",
+    "anatomy": {"figure": STEPS,
+                "parts": [("Close", "Back to Sources."), ("Title and promise", "“Add a source”, or the source’s name. The promise needs 576px."), ("Save draft", "Once there is an address."),
+                          ("Steps", "Four. A finished one has a green check and leads back; a later one waits until it can be opened."), ("Footer", "Back or Cancel, what is still needed, and the next step.")]},
     "variants": [
         {"title": "Source address", "html": screen("default"), "code": WIZARD_CODE},
-        {"title": "Review mappings", "html": screen("mapping")},
-        {"title": "Approve", "html": screen("approve"), "caption": "Approval needs the permission checkbox."},
+        {"title": "Preview events", "html": screen("preview"), "caption": "What the feed leaves out is flagged on the event."},
+        {"title": "Review settings", "html": screen("mapping"), "caption": "A setting that is still needed has a violet edge."},
+        {"title": "Approve", "html": screen("approve"), "caption": "Both buttons need the permission checkbox."},
+        {"title": "Wrong address", "html": screen("error"), "caption": "The reason, and the feeds that the page links to."},
+        {"title": "Editing", "html": screen("editing"), "caption": "Starts on the settings, with the history under them."},
     ],
-    "sizes": {"na": "One size: a 46rem column."},
-    "states": {"na": "Fields and buttons have their own states."},
-    "responsive": ["One column at every width; the steps and rows wrap.", "The footer stays after the step's content."],
-    "theming": "Header and footer are cards; the step sits on the page.",
-    "themes": adm(f'<div class="src-wizard" style="min-height: 0">{STEPS}</div>'),
-    "a11y": a11y("A form with one step at a time.", "Fields have labels or <code>aria-label</code>. The current step is shown only by its fill, "
-                 "so it needs <code>aria-current=\"step\"</code> when built.", [TEXT, ON_SURFACE, ("Current step", "--color-fg-on-accent", "--color-accent", 4.5)],
-                 keys=BUTTON_KEYS, focus=RING),
-    "content": ["Number the steps: “1 · Source address”.", "The last button says what happens: “Approve and run”."],
+    "sizes": {"na": "One size: the window, with content up to 80rem and the address up to 42rem."},
+    "states": {"na": "Its own states are whole steps, shown under Variants. Buttons and fields have theirs."},
+    "responsive": ["The steps scroll sideways when they don’t fit, and the current one stays in view.", "Events take one column, two from MD and three from XL.",
+                   "A setting is a card, then a row of five columns from LG.", "A window under 32rem tall lets the header and footer scroll away."],
+    "theming": "Header, footer and cards use the surface colour on the canvas. The current step is ink in light and cream in dark.",
+    "themes": STEPS,
+    "a11y": a11y("A list of buttons named “Steps”, then one step.", "The current step has <code>aria-current=\"step\"</code>. Its heading takes focus when the step changes. A finished step says “Done”.",
+                 [TEXT, ON_SURFACE, ("Current step", "--color-fg-inverse", "--color-bg-inverse", 4.5)], keys=BUTTON_KEYS, focus=RING, touch="Steps and fields are 44px tall."),
+    "content": ["Each step asks a question: “Do these look right?”", "The last button says what happens: “Approve and run now”."],
     "dos": [
-        (screen("approve"), "Require the permission statement.", screen("approve").replace("<input required", "<input"),
-         "Approval without consent publishes someone else's listings."),
-        (screen("approve"), "Name the result on the button.", screen("approve").replace("Approve and run", "OK"), "“OK” hides that events will be published."),
+        (cut("approve", "footer"), "Name the result on the button.", cut("approve", "footer").replace("Approve and run now", "OK"), "“OK” hides that events will be published."),
     ],
     "code": WIZARD_CODE,
-    "classes": [(".src-wizard", "The full-screen flow.")],
-    "sources": [ADD + s for s in ("default", "preview", "mapping", "approve", "error")],
+    "classes": [(".src-wizard", "The full-screen flow."), (".src-top", "Close, title and Save draft."), (".src-mark, .src-mark--done", "A step’s number or check."), (".src-question", "The step’s heading and intro."),
+                (".src-events", "The event cards."), (".src-gap", "Something the feed leaves out."), (".src-settings, .src-needed", "The settings, and one still to fill."), (".src-permit", "The permission statement.")],
+    "sources": [ADD + s for s in ("default", "preview", "mapping", "approve", "error", "empty", "duplicate", "editing")],
 }
 
 COMPONENTS = [source_list, source_attention, activity_chart, source_wizard]

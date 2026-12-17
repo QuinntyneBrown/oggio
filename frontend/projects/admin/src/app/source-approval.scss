@@ -1,0 +1,89 @@
+:host {
+  display: grid;
+  gap: 2rem;
+}
+ul {
+  align-self: start;
+  border-block: var(--admin-line);
+}
+li {
+  --icon-size: 1.25rem;
+  display: flex;
+  gap: 0.75rem;
+  padding-block: 0.875rem;
+}
+li + li {
+  border-top: var(--admin-line);
+}
+li og-icon {
+  color: var(--color-success-fg);
+}
+li .some {
+  color: var(--admin-accent);
+}
+li .strong {
+  font-size: 1rem;
+}
+li p:not(.strong) {
+  color: var(--muted);
+  font: var(--secondary);
+  overflow-wrap: anywhere;
+}
+section {
+  display: grid;
+  gap: 1.25rem;
+  align-self: start;
+  padding: 1.25rem;
+  border-radius: 1.5rem;
+  background: var(--soft);
+}
+.permit {
+  display: flex;
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.875rem;
+  border-radius: 1rem;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line);
+  font: 600 0.9375rem/1.5 var(--sans);
+  cursor: pointer;
+}
+.permit:has(:checked) {
+  box-shadow: 0 0 0 2px var(--color-brand-accent);
+}
+.permit input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.2rem 0 0;
+}
+.strong {
+  font-weight: 600;
+}
+.quiet {
+  color: var(--muted);
+  font: var(--caption);
+}
+dl {
+  display: grid;
+  gap: 0.75rem;
+  font: var(--secondary);
+}
+dt {
+  color: var(--muted);
+  font: var(--caption);
+}
+dd {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 48rem) {
+  section {
+    padding: 1.5rem;
+  }
+}
+@media (min-width: 62rem) {
+  :host {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
