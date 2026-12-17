@@ -1,9 +1,11 @@
-"""Components extracted from "Your morning pick" and its derived previews: the preference row, the email preview and the push
+"""Components extracted from "Your morning pick" and the messages it sends: the preference row, the emails and the push
 notification preview (L2-182 to L2-196).
 
-Every specimen is lifted from a built mock with mockparts.part(). The email and push previews are derived from Today and Ahead copy;
-the Magic Patterns design does not draw them (see docs/mocks/README.md).
+Every specimen is lifted from a built mock with mockparts.part(). The push preview is derived from Today's copy; the Magic Patterns
+design does not draw it (see docs/mocks/README.md).
 """
+import re
+
 from mockparts import part
 
 RING = "A 2px <code>--color-focus-ring</code> outline with a 2px offset."
@@ -97,61 +99,90 @@ pref_row = {
 }
 
 # --------------------------------------------------------------- email ----
-EM_MORNING = part("notifications/morning-email/default", "email")
+def mail(markup, light=False):
+    """An email on the colour of its own page."""
+    theme = ' data-theme="light"' if light else ""
+    return (f'<div class="ds-block"{theme} style="display: grid; justify-items: center; padding: var(--space-6) var(--space-3); '
+            f'background: var(--color-bg-subtle); color: var(--color-fg-default)">{markup}</div>')
+
+
+EM_MORNING = part("notifications/morning-email/one", "email")
+EM_TWO = part("notifications/morning-email/likely", "email")
 EM_SUNDAY = part("notifications/sunday-email/default", "email")
-EMAIL_CODE = """<article class="email">
-  <dl class="email__meta"><div><dt>From</dt><dd>Oggio &lt;picks@oggio.ca&gt;</dd></div>…<div><dt>Subject</dt><dd><strong>Today: Animal tales storytime</strong></dd></div></dl>
-  <div class="email__body">
-    <h2 class="email__title">Two good things today, Maya.</h2>
-    <section class="email__pick">…</section>
-    <div class="email__actions"><a class="btn btn--primary btn--lg" href="/">Open Oggio</a></div>
+EM_DATA = part("notifications/export-email/default", "email")
+EM_SHARE = part("notifications/share-email/default", "email")
+EMAIL_CODE = """<article class="email" aria-label="Morning email">
+  <div class="email__inbox"><p><strong>Oggio</strong> &lt;picks@oggio.ca&gt;</p><p>To maya.rossi@gmail.com</p>
+    <p class="email__subject">Today: Animal tales storytime</p><p>11:00 AM – 11:45 AM · Rockcliffe Park branch</p></div>
+  <div class="email__card">
+    <a class="email__logo" href="https://oggio.ca" aria-label="Oggio">…wordmark…</a>
+    <p class="email__lead">Saturday 13 June</p>
+    <h2 class="email__title">One good thing today, Maya.</h2>
+    <ul class="email__list"><li>
+      <h3 class="email__event">Animal tales storytime <span class="email__label">Likely</span></h3>
+      <p class="email__lead">11:00 AM – 11:45 AM · 6 min drive · Free<br>Rockcliffe Park branch</p>
+      <p class="email__note">Ada loves animals, a 6-minute drive away.</p>
+      <a class="btn btn--block" href="…">See the details</a></li></ul>
+    <div class="email__close"><p class="email__lead">Plans can change. Open Oggio for the latest.</p>
+      <a class="btn btn--accent btn--block" href="https://oggio.ca/today">Open Oggio</a></div>
   </div>
-  <p class="email__foot">You get this because you turned on Oggio’s morning email. <a href="/unsubscribe?t=…">Unsubscribe</a></p>
+  <div class="email__foot"><p>You get this because you turned on Oggio’s morning email.</p>
+    <p><a href="…">Unsubscribe</a> · <a href="https://oggio.ca/account">Change in My Account</a></p></div>
 </article>"""
 
 email_preview = {
     "slug": "email-preview",
     "name": "Email preview",
     "group": "Oggio",
-    "lead": "What the family’s mail app shows for the morning email and the Sunday look-ahead. Derived, not in Magic Patterns.",
-    "native": "<code>&lt;article&gt;</code>",
-    "overview": "<p>The design does not draw the emails; this is the smallest layout that keeps the promise of “Your morning pick”. It is one column at most 600px wide, with the header lines, "
-                "a brand line, a heading, the picks or the week, one primary button and a footer with the reason and an unsubscribe link. It is a spec for the real email template, not product UI "
-                "inside the app. It reuses the <a href=\"button.html\">button</a>, <a href=\"confidence-meter.html\">confidence</a> and the brand mark.</p>",
+    "lead": "The frame of every email Oggio sends: the logo at the top of a card, on a quiet page, with the small print under it.",
+    "native": "<code>&lt;article&gt;</code>; the real email has the same parts in tables",
+    "overview": "<p>Use for the morning email, the Sunday look-ahead, the email with a family’s data and the one that shares an event. Each has one thing to do, "
+                "in a violet button as wide as the card. It is a spec for the real emails, not product UI inside the app: those write every value here into the "
+                "element that needs it, because mail apps leave out style sheets (L2-189 criterion 10). "
+                "Drawn in the design as <a href=\"https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=ebvLFxcit3ok1ptDJFBUE8\">Account Emails</a> and the "
+                "<a href=\"https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=aLxacxMiNWacpHB4g6S2wW\">Share Email</a>. "
+                "The <a href=\"collection-email.html\">collection email</a> adds pictures to the same frame.</p>",
     "anatomy": {
-        "figure": block(EM_MORNING),
-        "callouts": [(8, 8), (8, 22), (8, 70), (8, 92)],
-        "parts": [("Header lines", "From, To, Date and Subject. The subject names the lead pick and no person."),
-                  ("Body", "Heading, the picks with their reasons, a closing line and one primary button."),
-                  ("Footer", "Why the family gets it, “Unsubscribe” and “Change in My Account”.")],
+        "figure": mail(EM_MORNING),
+        "callouts": [(4, 8), (4, 25), (4, 52), (4, 82), (4, 95)],
+        "parts": [("Inbox lines", "From, To, the subject and the line beside it. They name no one in the family."),
+                  ("Logo and title", "The wordmark opens Oggio. The title says what the email is, in the brand’s typeface."),
+                  ("Body", "Picks, the week or an event’s facts. A reason or a note sits on the page’s palest colour."),
+                  ("Main button", "One per email: violet, 52px tall and as wide as the card."),
+                  ("Small print", "Under the card: why it came and how to stop it.")],
     },
     "variants": [
-        {"title": "Morning email", "html": block(EM_MORNING), "caption": "One or two picks, each with a reason and a link to its listing.", "code": EMAIL_CODE},
-        {"title": "Sunday look-ahead", "html": block(EM_SUNDAY), "caption": "Ahead’s seven days with the top pick of each, or “A day at home”. No reasons, no names."},
+        {"title": "Morning email", "html": mail(EM_TWO), "caption": "One or two picks, each with its reason and a quiet button. A pick below Verified has a label.", "code": EMAIL_CODE},
+        {"title": "Sunday look-ahead", "html": mail(EM_SUNDAY), "caption": "Ahead’s seven days in a table, with the top pick of each or “A day at home”. No reasons, no names."},
+        {"title": "Your data", "html": mail(EM_DATA), "caption": "A link to the file and its rules. There is nothing to unsubscribe from."},
+        {"title": "Share an event", "html": mail(EM_SHARE, light=True), "caption": "The sender’s note, the event’s picture and facts. It stays light for someone who may never have seen Oggio."},
     ],
     "sizes": {"na": "One column, at most 600px wide; the width of the mail app below that."},
     "states": {"na": "A message has no interactive states of its own; its buttons are the standard <a href=\"button.html\">button</a>."},
-    "responsive": ["One column at every width; the body keeps 20px of side padding.", "Day rows keep the day name at 6rem and let the pick wrap."],
-    "theming": "Uses the surface, subtle and border tokens. Real mail clients may force their own dark mode; text and buttons keep 4.5:1 either way.",
+    "responsive": ["One column at every width. The card keeps 24px at its sides, and 40px from SM (576px).", "The title is 26px, and 30px from SM.",
+                   "The day column of the week stays 104px wide; a label that doesn’t fit beside the place goes under it."],
+    "theming": "The account’s emails follow the device, with the app’s light and dark colours and a logo for each. Gmail shows them light. The share email stays light.",
     "a11y": {
-        "role": "An <code>&lt;article&gt;</code> with a heading; in a real email the structure is the same with a plain-text twin.",
+        "role": "An <code>&lt;article&gt;</code> with a heading; the real email has a plain-text twin, and its layout tables have <code>role=\"presentation\"</code>. The week and the facts are real tables with row headers.",
         "keys": NONE_KEYS, "focus": "Links and buttons use the mail app’s focus ring; targets are at least 44px tall.",
-        "labelling": "Links that open another site say “(opens in a new tab)” in the web version. Images, if any, have <code>alt</code>; there is no tracking pixel.",
-        "contrast": [("Body on the card", "--color-fg-default", "--color-bg-surface", 4.5), ("Facts on the pick panel", "--color-fg-muted", "--color-bg-subtle", 4.5),
-                     ("Footer on the card", "--color-fg-muted", "--color-bg-surface", 4.5)],
-        "motion": "None.", "touch": "Buttons are at least 44px tall.",
+        "labelling": "The wordmark is a picture with <code>alt=\"Oggio\"</code>. How sure Oggio is is a word, never bars. There is no tracking pixel.",
+        "contrast": [("Text on the card", "--color-fg-default", "--color-bg-surface", 4.5), ("Facts on the card", "--color-fg-muted", "--color-bg-surface", 4.5),
+                     ("Reason on its note", "--color-fg-default", "--color-bg-canvas", 4.5), ("Label", "--color-fg-muted", "--color-bg-subtle", 4.5),
+                     ("Small print on the page", "--color-fg-muted", "--color-bg-subtle", 4.5), ("Main button", "--color-fg-on-brand-accent", "--color-brand-accent", 4.5)],
+        "motion": "None.", "touch": "Buttons are 48 and 52px tall.",
     },
-    "content": ["The subject is the lead pick’s title only; no child’s name and no reason.", "The footer says why the family gets the email and always offers Unsubscribe.",
+    "content": ["The subject is the lead pick’s title only; no child’s name and no reason.", "The small print says why the family gets the email and how to stop it.",
                 "No email is sent on a day with no pick; there is no “nothing today” email."],
     "dos": [
-        (block(EM_SUNDAY), "Show Ahead’s days as Ahead does, including “A day at home”.", block(EM_SUNDAY.replace("A day at home", "")), "A blank day looks like a bug."),
-        (block(EM_MORNING), "End with the reason and an unsubscribe link.", block(EM_MORNING.replace('<a href="#">Unsubscribe</a> · ', "")), "Every email must offer a way to stop."),
+        (mail(EM_SUNDAY), "Show Ahead’s days as Ahead does, including “A day at home”.", mail(EM_SUNDAY.replace("A day at home", "")), "A blank day looks like a bug."),
+        (mail(EM_MORNING), "End with the reason and a way to stop.", mail(re.sub(r'<a href="#">Unsubscribe</a> · ', "", EM_MORNING)), "Every email must offer a way to stop."),
     ],
     "code": EMAIL_CODE,
-    "classes": [(".email / __meta / __body / __title / __lead", "Card, header lines, body, heading, muted line."), (".email__pick / __pick-title / __facts", "A pick panel."),
-                (".email__days / __day / __pickline", "The week list."), (".email__actions / __foot", "Buttons and footer.")],
-    "sources": ["notifications/morning-email/default", "notifications/sunday-email/default"],
-    "drift": "none. Derived from Today and Ahead copy; not in the Magic Patterns design. The share email (notifications/share-email/default) is drawn there and uses the same frame with its own body.",
+    "classes": [(".email / __inbox / __subject", "The email, and the lines a mail app shows above it."), (".email__card / __logo / __title / __lead", "Card, wordmark, heading, muted line."),
+                (".email__list / __event / __label / __note", "Picks: title, how sure, reason."), (".email__week / __place / __home", "The week."),
+                (".email__photo / __facts / __address / __about", "A shared event."), (".email__close / __rules / __foot", "The last line and button, rules under a line, small print.")],
+    "sources": ["notifications/morning-email/default", "notifications/morning-email/one", "notifications/morning-email/likely", "notifications/sunday-email/default",
+                "notifications/export-email/default", "notifications/share-email/default"],
 }
 
 # ----------------------------------------------------------------- push ----

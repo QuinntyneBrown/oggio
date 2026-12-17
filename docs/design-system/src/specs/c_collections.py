@@ -1071,24 +1071,29 @@ MAIL = lift("notifications/collection-email/default", "email")
 MAIL_PLAIN = lift("notifications/collection-email/generated", "email")
 MAIL_CONFIRM = lift("notifications/collection-email/confirm", "email")
 MAIL_CODE = """<article class="email" aria-label="Collection email">
-  <dl class="email__meta">…From Oggio &lt;collections@oggio.ca&gt;, To, Subject “3 new in Summer by the Water”, Preview…</dl>
-  <div class="email__body"><div class="collection-mail">
-    <p class="collection-mail__top"><a href="https://oggio.ca" aria-label="Oggio">…wordmark…</a><a href="https://oggio.ca/c/summer-by-the-water">View in browser</a></p>
-    <a class="collection-mail__hero" href="…"><img src="…" alt="…"></a>
-    <p class="collection-mail__name">Summer by the Water</p>
-    <h2 class="collection-mail__title">Three new ways to cool off</h2>
-    <p>Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.</p>
-    <ul class="collection-mail__events"><li><img src="…" alt=""><p class="collection-mail__when">SUN 14 JUN · 10:00 AM</p><h3>Beach day at Petrie Island</h3>
-      <p class="collection-mail__where">Petrie Island Beach · Free</p><a class="btn btn--primary" href="…">See the event</a></li>…</ul>
-    <div class="collection-mail__oggio"><p>Want one good thing picked for your family every day?</p><a class="btn" href="https://oggio.ca">Try Oggio, free</a></div>
-  </div></div>
-  <p class="email__foot">You’re getting this because you signed up for Summer by the Water updates (every Thursday).<br>
-    <a href="…/unsubscribe?t=…">Unsubscribe from Summer by the Water</a> · <a href="…">Stop all Oggio emails</a><br>Oggio · {postal address}</p>
+  <div class="email__inbox">…From Oggio &lt;collections@oggio.ca&gt;, To, the subject “3 new in Summer by the Water” and the line beside it…</div>
+  <div class="email__card email__card--update">
+    <div class="email__top"><a class="email__logo email__logo--collection" href="https://oggio.ca" aria-label="Oggio">…wordmark…</a>
+      <a href="https://oggio.ca/c/summer-by-the-water">View in browser</a></div>
+    <a class="email__hero" href="…"><img src="…" alt="…"></a>
+    <p class="email__name">Summer by the Water</p>
+    <h2 class="email__title">Three new ways to cool off</h2>
+    <p class="email__lead">Petrie Island opens for the season, and there’s a sandcastle contest at Britannia.</p>
+    <ul class="email__list email__list--events"><li><img class="email__photo" src="…" alt="…"><p class="email__when">SUN 14 JUN · 10:00 AM</p>
+      <h3 class="email__event">Beach day at Petrie Island</h3><p class="email__where">Petrie Island Beach · Free</p>
+      <a class="email__more" href="…">See the event</a></li>…</ul>
+    <a class="btn btn--accent btn--block" href="…">See all 18 in Summer by the Water</a>
+    <div class="email__about"><p>Want one good thing picked for your family every day?</p><a href="https://oggio.ca">Try Oggio, free</a></div>
+  </div>
+  <div class="email__foot"><p>You’re getting this because you signed up for Summer by the Water updates (every Thursday).</p>
+    <p><a href="…/unsubscribe?t=…">Unsubscribe from Summer by the Water</a> · <a href="…">Stop all Oggio emails</a></p><p>Oggio · {postal address}</p></div>
 </article>"""
 
 
 def mail(markup):
-    return f'<div class="ds-block" data-theme="light" style="width: min(100%, 37.5rem)">{markup}</div>'
+    """An email on the colour of its own page. It stays light."""
+    return ('<div class="ds-block" data-theme="light" style="display: grid; justify-items: center; padding: var(--space-6) var(--space-3); '
+            f'background: var(--color-bg-subtle); color: var(--color-fg-default)">{markup}</div>')
 
 
 collection_email = {
@@ -1097,16 +1102,16 @@ collection_email = {
     "group": "Oggio",
     "lead": "The update a collection sends and the email that confirms a signup: one column of at most 600px that stays light.",
     "native": "<code>&lt;article&gt;</code>; in a real email the same structure in tables, with a plain-text twin",
-    "overview": "<p>Use for the HTML email of a collection. The update leads with the hero, the collection’s name and a headline, then each "
-                "new event with its day, place and a button, and ends with a word about Oggio and the unsubscribe link. The confirmation "
-                "is the same frame with one button. Both stay light whatever the mail app’s theme, carry no tracking pixel or tracked "
-                "link, and load pictures only from Oggio’s own host. It reuses the <a href=\"email-preview.html\">email preview</a> frame "
+    "overview": "<p>Use for the HTML email of a collection. The update leads with the hero from edge to edge, the collection’s name and a "
+                "headline, then each new event with its day, place and a link, and ends with a word about Oggio and the unsubscribe link. The "
+                "confirmation is the same frame with one button. Both stay light whatever the mail app’s theme, carry no tracking pixel or tracked "
+                "link, and load pictures only from Oggio’s own host. The frame is that of the <a href=\"email-preview.html\">other emails</a> "
                 "(L2-335, L2-336, L2-337).</p>",
     "anatomy": {
         "figure": mail(MAIL),
         "parts": [("Header lines", "From, To, Subject and the preview text."), ("Top", "The wordmark and “View in browser”."),
                   ("Hero and headline", "The collection’s picture, its name and the headline."),
-                  ("Events", "Each new event: picture, day and time, title, place and price, and a button."),
+                  ("Events", "Each new event: picture, day and time, title, place and price, and a link."),
                   ("About Oggio", "One line and “Try Oggio, free”."), ("Footer", "Why they get it, Unsubscribe from {name}, Stop all Oggio emails, and the postal address.")],
     },
     "variants": [
@@ -1116,30 +1121,31 @@ collection_email = {
     ],
     "sizes": {"na": "One column, at most 600px wide; the width of the mail app below that."},
     "states": {"na": "A message has no interactive states of its own; its buttons are the standard <a href=\"button.html\">button</a>."},
-    "responsive": ["One column at every width; the body keeps 20px of side padding.", "Pictures fill the column; long words and links wrap anywhere."],
+    "responsive": ["One column at every width. The card keeps 24px at its sides, and 40px from SM (576px).", "The hero fills the card’s width; other pictures fill the column. Long words and links wrap anywhere."],
     "theming": "Always light: the frame sets the light theme so mail apps that force a dark mode still keep 4.5:1.",
     "a11y": {
         "role": "An <code>&lt;article&gt;</code> with a heading per event; the plain-text twin has the same order.",
-        "keys": [], "focus": "Links and buttons use the mail app’s focus ring; targets are at least 44px tall.",
-        "labelling": "The hero carries the team’s alt text; event pictures have <code>alt=\"\"</code> because the title follows. "
+        "keys": [], "focus": "Links and buttons use the mail app’s focus ring.",
+        "labelling": "The hero carries the team’s alt text; each event’s picture has its own. "
                      "There is no tracking pixel and no tracked link.",
         "contrast": [("Body on the card", "--color-fg-default", "--color-bg-surface", 4.5), ("Day and time", "--color-fg-accent", "--color-bg-surface", 4.5),
-                     ("Footer on the card", "--color-fg-muted", "--color-bg-surface", 4.5)],
-        "motion": "None.", "touch": "Buttons are at least 44px tall.",
+                     ("Small print on the page", "--color-fg-muted", "--color-bg-subtle", 4.5)],
+        "motion": "None.", "touch": "Buttons are 52px tall.",
     },
     "content": ["Subject: “{n} new in {name}” unless the team wrote a headline. Confirmation: “Confirm your {name} updates”.",
                 "From: “Oggio &lt;collections@oggio.ca&gt;”. The footer says why they get it and how often, and offers “Unsubscribe from {name}” and “Stop all Oggio emails”; neither needs a sign-in.",
                 "The day and time are written in capitals in the markup, because mail apps ignore <code>text-transform</code>.",
                 "No email goes out when nothing is new."],
     "dos": [
-        (mail(MAIL), "End with the reason and a way to stop.", mail(re.sub(r'<br><a href="#">Unsubscribe.*?</a><br>', "<br>", MAIL, count=1, flags=re.S)),
+        (mail(MAIL), "End with the reason and a way to stop.", mail(re.sub(r'<p><a href="#">Unsubscribe.*?</p>', "", MAIL, count=1, flags=re.S)),
          "Every email must offer a way to stop, in one step."),
         (mail(MAIL), "Lead each event with its day.", mail(swap(MAIL, "SUN 14 JUN · 10:00 AM", "10:00 AM")),
          "An update is read days later; a time alone reads as today."),
     ],
     "code": MAIL_CODE,
-    "classes": [(".collection-mail", "The body of either email."), (".collection-mail__top / __hero / __name / __title", "The head of the email."),
-                (".collection-mail__events / __when / __where", "The new events."), (".collection-mail__oggio", "About Oggio."), (".collection-mail__link", "The confirmation link written out, under its button."), (".email__foot", "The shared footer.")],
+    "classes": [(".email__top / __hero / __name", "The head of an update: logo and link, hero, the collection’s name."),
+                (".email__list--events / __when / __where / __more", "The new events."), (".email__photo--wide", "The confirmation’s picture."),
+                (".email__rules--small", "The rules under the confirmation’s button."), (".email__card / __title / __about / __foot", "Shared with the other emails.")],
     "sources": ["notifications/collection-email/default", "notifications/collection-email/generated", "notifications/collection-email/confirm"],
 }
 
