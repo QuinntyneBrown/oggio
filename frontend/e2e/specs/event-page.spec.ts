@@ -106,6 +106,24 @@ test('Bare facts and member travel, calendar, sharing fallback', async ({ page }
   await expect(page.getByRole('textbox')).toBeFocused();
   await expect(page.getByText(/Copy the selected/)).toBeVisible();
 });
+test('Household without a home keeps member actions and omits unknown travel and fit', async ({
+  page,
+}) => {
+  await open(page, story);
+  await page.route('**/api/event-pages/*/member', (route) =>
+    route.fulfill({ json: { available: true, interests: [], minutes: null } }),
+  );
+  await page.reload();
+  await expect(page.getByRole('link', { name: /Today/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: story.title })).toBeVisible();
+  await expect(page.getByText(/Why it fits|Getting there|Find your family/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Share' }).click();
+  await expect(page.getByRole('link', { name: 'Email' })).toHaveAttribute(
+    'href',
+    '/share/event/' + story.id,
+  );
+});
+
 for (const [status, label] of [
   ['sold-out', 'Sold out'],
   ['cancelled', 'Cancelled'],

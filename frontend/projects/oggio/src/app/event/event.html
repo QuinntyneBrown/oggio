@@ -126,19 +126,21 @@
       </div>
       <div>
         @if (member(); as m) {
-          <section class="fit">
-            <h2>Why it fits your family</h2>
-            @if (m.interests?.length) {
-              <p>Matches your interests in {{ m.interests?.join(', ') }}.</p>
-            }
-            @if (m.minutes != null) {
-              <p>A {{ m.minutes }} minute {{ m.mode }} from home.</p>
-            } @else {
-              @if (p.ages || p.category) {
-                <p>{{ p.ages || p.category }}</p>
+          @if (m.interests?.length || m.minutes != null || d['ages'] || p.ages || p.category) {
+            <section class="fit">
+              <h2>Why it fits your family</h2>
+              @if (m.interests?.length) {
+                <p>Matches your interests in {{ m.interests?.join(', ') }}.</p>
               }
-            }
-          </section>
+              @if (m.minutes != null) {
+                <p>A {{ m.minutes }} minute {{ m.mode }} from home.</p>
+              } @else {
+                @if (d['ages'] || p.ages || p.category) {
+                  <p>{{ d['ages'] || p.ages || p.category }}</p>
+                }
+              }
+            </section>
+          }
         } @else {
           <section class="invite">
             <h2>Find your family’s next outing</h2>
