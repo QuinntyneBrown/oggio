@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="360" viewBox="0 0 240 360">
+  <rect width="240" height="360" fill="#e58548"/>
+  <circle cx="120" cy="139" r="86" fill="#ffe2a0"/>
+  <path d="M0 110Q88 200 240 201V360H0Z" fill="#b44a25"/>
+  <path d="M240 139Q135 171 0 239V360H240Z" fill="#762e26"/>
+  <path d="M0 190Q106 239 240 255V360H0Z" fill="#2f1b22"/>
+  <g text-anchor="middle" fill="#ffe9bb" font-family="serif">
+    <text x="124" y="290" font-size="56" letter-spacing="7">DUNE</text>
+    <text x="122" y="321" font-family="sans-serif" font-size="16" letter-spacing="4">PART THREE</text>
+  </g>
+</svg>

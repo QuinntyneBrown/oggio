@@ -14,6 +14,18 @@ for changes, closures, prices, registration and admission rules.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB. Free use is non-commercial with attribution. Obtain a commercial licence before commercial launch. See [licence and logo requirements](licenses/tmdb.md).
 
+### Oggio selections before connection
+
+The [reviewed list](../backend/src/Oggio.Application/Outings/GetToday/ReviewedFilms.cs) contains factual Canadian openings checked on 16 December 2026. Oggio supplies the summaries and original title art. The links document the dates, runtimes, certificates and advisories. There is no automated collection from these sites.
+
+| Release | Canadian opening | Alberta classification |
+|---|---|---|
+| Flavia Girl Detective | [4 December 2026](https://www.cineplex.com/movie/flavia-girl-detective) | [PG, 96 min](https://www.alberta.ca/search-movie-ratings.aspx?fid=33906) |
+| Ink | [11 December 2026](https://www.cineplex.com/movie/ink) | [14A, 116 min](https://www.alberta.ca/search-movie-ratings.aspx?fid=33933) |
+| Dune: Part Three | [18 December 2026](https://www.cineplex.com/movie/dune-part-three) | [PG, 150 min](https://www.alberta.ca/search-movie-ratings.aspx?fid=33856) |
+
+Each entry expires 21 days after opening. Actual cinema availability varies. Check both sources and add local artwork before including another release. A connected TMDB catalogue takes precedence even when disabled, empty or stale.
+
 ## Optional school calendar
 
 The [family search](../tools/families/README.md#school-holidays) can read a school year table once
