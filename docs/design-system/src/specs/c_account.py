@@ -200,7 +200,7 @@ account_header = {
         {"title": "Long name and email", "html": block(HEAD_LONG), "caption": "The name wraps over at most two lines and the email wraps; the avatar stays 72px."},
         {"title": "Loading", "html": block(HEAD_SKEL), "caption": "After 200ms show a circle and two lines in the reserved space. Keep the <code>h1</code> and the “Loading your account…” status visually hidden."},
     ],
-    "sizes": {"na": "One size. The name is 30px on phones, 40px from MD and 46px from XL; the gap to the avatar grows from 16px to 24px at MD."},
+    "sizes": {"na": "One size. The name is 30px on phones, 40px from MD and 52px from XL; the gap to the avatar grows from 16px to 24px at MD."},
     "states": {"na": "The header is not interactive. Loading is shown above."},
     "responsive": ["The avatar and text stay on one row at every width; the text takes the rest of the row.", "A 60-character email wraps at 320px."],
     "theming": "Text uses the default and muted foreground tokens in both themes.",

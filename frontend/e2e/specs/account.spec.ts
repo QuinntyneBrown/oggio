@@ -332,7 +332,7 @@ test('the sections stack on small screens and sit side by side from 992 px', asy
   // LG and XL: Sign out sits beside the first section, which takes two thirds of the width.
   for (const [width, name] of [
     [1000, '40px'],
-    [1280, '46px'],
+    [1280, '52px'],
   ] as const) {
     await page.setViewportSize({ width, height: 900 });
     at = await boxes();

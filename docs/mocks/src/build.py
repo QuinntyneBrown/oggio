@@ -76,6 +76,7 @@ ICONS = {
     "chevron-right": '<path d="m9 18 6-6-6-6"/>',
     "chevron-left": '<path d="m15 18-6-6 6-6"/>',
     "chevron-down": '<path d="m6 9 6 6 6-6"/>',
+    "search": '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
     "plus": '<path d="M12 5v14M5 12h14"/>',
     "pencil": '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
     "trash": '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
@@ -1355,7 +1356,7 @@ EXPLAIN = [("verified", "The organiser’s listing was checked again today and i
 
 
 def sure_side() -> str:
-    """The confidence key beside the week from XL (L2-043); the How sure? dialog covers smaller screens."""
+    """The confidence key under the week from MD and beside it from LG (L2-043). Phones use the How sure? dialog."""
     levels = "".join(f"<div><dt>{confidence(c)}</dt><dd>{t}</dd></div>" for c, t in EXPLAIN)
     return f'''<aside class="sure" aria-labelledby="sure-title">
           <h2 class="sure__title" id="sure-title">How sure are we?</h2>
@@ -1364,11 +1365,15 @@ def sure_side() -> str:
         </aside>'''
 
 
-def ahead(inner, current="week", legend=True):
+def ahead(inner, current="week", legend=True, browse=False):
+    top = browse_button() if browse else ""
     if current == "month":
-        return app("ahead", f'''      <div class="page">
-        <h1 class="page-title">Coming up</h1>
-        {range_bar(current)}
+        return app("ahead", f'''      <div class="page page--wide">
+        <div class="heading-bar">
+          <h1 class="page-title page-title--tab">Coming up</h1>
+          {range_bar(current)}
+        </div>
+        {top}
         {inner}
       </div>''')
     body = f'''<div class="page-grid">
@@ -1376,8 +1381,11 @@ def ahead(inner, current="week", legend=True):
         {sure_side()}
       </div>''' if legend else inner
     return app("ahead", f'''      <div class="page page--wide">
-        <h1 class="page-title">Coming up</h1>
-        {range_bar(current)}
+        <div class="heading-bar">
+          <h1 class="page-title page-title--tab">Coming up</h1>
+          {range_bar(current)}
+        </div>
+        {top}
         {body}
       </div>''')
 
@@ -1393,7 +1401,12 @@ def week_list():
     return f'<ol class="days">{"".join(items)}</ol>'
 
 
-AHEAD_DEFAULT = ahead(week_list())
+def browse_button():
+    """Opens every outing for the period (L2-041 criterion 4)."""
+    return f'<p style="margin-top: var(--space-4);"><button class="btn" type="button" data-mock-href="{P("ahead", "outings")}">{icon("search")}Browse 196 outings</button></p>'
+
+
+AHEAD_DEFAULT = ahead(week_list(), browse=True)
 add("ahead", "default", "The next seven days: a pick or “A day at home”, how sure we are, and the plan it follows.", AHEAD_DEFAULT)
 
 
@@ -1434,7 +1447,7 @@ def month_view():
         <p class="mock-note" style="position: static; margin-top: var(--space-6); max-width: none;">A day with no pick shows “Nothing yet — we’ll keep looking.” in the panel.</p>'''
 
 
-add("ahead", "month", "Thirty days on a Monday-first grid with a dot per day, a key, and details for the chosen day.", ahead(month_view(), "month"))
+add("ahead", "month", "Thirty days on a Monday-first grid with a dot per day, a key, and details for the chosen day.", ahead(month_view(), "month", browse=True))
 OUTINGS = [
     ("Sat, Jun 13", "Free", "Family splash", "10:00 am – 11:00 am", "Plant Recreation Centre · 4 min drive", "All ages"),
     ("Sat, Jun 13", "$12", "Dinosaur dig workshop", "1:30 pm – 3:00 pm", "Canadian Museum of Nature · 14 min drive", "Ages 6–10"),
@@ -1487,7 +1500,7 @@ add("ahead", "outings-scrolled", "Find outings scrolled to the middle: rows abov
     note("Scrolled to item 97 of 196. A focused card stays in the page even when scrolled away, so keyboard focus is never lost. Tab past the last rendered card scrolls the next one in.", "top: 5rem; right: 1rem;"))
 add("ahead", "loading", "Placeholder rows shaped like the week list.", ahead(
     '<ol class="days" aria-hidden="true">' + "".join(
-        '<li style="padding: var(--space-4) 0;"><span class="skeleton skeleton--text" style="width: 30%;"></span><span class="skeleton skeleton--text" style="width: 75%;"></span></li>' for _ in range(5))
+        '<li class="day"><div class="day__row"><span class="skeleton skeleton--text"></span><span><span class="skeleton skeleton--text" style="width: 75%;"></span></span></div></li>' for _ in range(7))
     + "</ol>" + status("Checking the forecast…"), legend=False))
 add("ahead", "error", "The forecast failed: the switch stays; retry or go back to Today.", ahead(
     page_error("We couldn’t load the forecast.", "Today’s picks still work. Try again in a moment.",
@@ -1583,7 +1596,7 @@ def plans_page(inner, *, add_disabled=False, sub_extra="", plans=None, glance=Tr
     return app("plans", f'''      <div class="page page--plans">
         <div class="page-head">
           <div>
-            <h1 class="page-title">Plans</h1>
+            <h1 class="page-title page-title--tab">Plans</h1>
             <p class="page-sub">What you do every week. Picks always leave room for these, travel included.</p>
           </div>
           {btn}
@@ -1646,7 +1659,7 @@ def household_page(groups, household=HOUSEHOLD_LINE, toast_html=""):
         lists += (f'<section class="answers-group" aria-labelledby="group-{gi}"><h2 class="answers-group__title" id="group-{gi}">{title}</h2>'
                   f'<ul class="rows">{items}</ul></section>')
     return app("household", f'''      <div class="page page--wide">
-        <h1 class="page-title">Your household</h1>
+        <h1 class="page-title page-title--tab">Your household</h1>
         <p class="page-sub">Change an answer and tomorrow's picks follow.</p>
         <div class="answers-layout">
           <div class="answers-groups">{lists}</div>
@@ -1678,13 +1691,13 @@ HH_DEFAULT = household_page(HH_GROUPS)
 add("household", "default", "Each answer opens its group as an edit page. From LG, Appearance and Your data sit beside the answers.", HH_DEFAULT,
     note("After an edit, Continue returns here with the new value (L2-065). Where you live opens the “Saved location” state.", "top: 5rem; right: 1rem;"))
 add("household", "loading", "Placeholder rows while answers load.", app("household", '''      <div class="page">
-        <h1 class="page-title">Your household</h1>
+        <h1 class="page-title page-title--tab">Your household</h1>
         <p class="page-sub">Change an answer and tomorrow's picks follow.</p>
         <ul class="rows" aria-hidden="true">''' + "".join(
     '<li style="padding: var(--space-4) 0;"><span class="skeleton skeleton--text" style="width: 25%;"></span><span class="skeleton skeleton--text" style="width: 60%;"></span></li>' for _ in range(6))
     + "</ul>" + status("Loading your answers…") + "</div>"))
 add("household", "error", "Answers failed to load; deleting still works.", app("household", f'''      <div class="page">
-        <h1 class="page-title">Your household</h1>
+        <h1 class="page-title page-title--tab">Your household</h1>
         {page_error("Couldn’t load your answers.", "Nothing has changed. Try again, or delete everything if that’s what you came to do.",
                     f'<button class="btn btn--primary" type="button" data-mock-href="{P("household", "loading")}">{icon("refresh")}Try again</button>'
                     f'<button class="btn btn--danger-quiet" type="button" data-mock-href="{D("delete-household")}">{icon("trash")}Delete everything</button>')}

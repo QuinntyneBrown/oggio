@@ -1,6 +1,4 @@
 <main class="forecast">
-  <h1 #title ogPageHeading>Coming up</h1>
-
   <og-tabs
     [panelTabStop]="!browse() || awaiting()"
     [segmented]="true"
@@ -8,18 +6,20 @@
     [items]="ranges"
     [(selected)]="range"
   >
-    <og-button
-      tabActions
-      variant="ghost"
-      size="sm"
-      (activated)="browsing() === null ? explaining.set(true) : closeSearch()"
-    >
-      @if (browsing() === null) {
-        <og-icon name="info" />How sure?
-      } @else {
-        <og-icon name="arrow-left" />Back to forecast
-      }
-    </og-button>
+    <h1 tabHeading #title ogPageHeading>Coming up</h1>
+    <span tabActions class="explain-button">
+      <og-button
+        variant="ghost"
+        size="sm"
+        (activated)="browsing() === null ? explaining.set(true) : closeSearch()"
+      >
+        @if (browsing() === null) {
+          <og-icon name="info" />How sure?
+        } @else {
+          <og-icon name="arrow-left" />Back to forecast
+        }
+      </og-button>
+    </span>
     <div class="results">
       @if (days.error() && !days.isLoading()) {
         <og-inline-message tone="danger">We couldn’t load the forecast.</og-inline-message>
@@ -40,7 +40,7 @@
           }
           @if (total() || !empty()) {
             <div class="browse">
-              <og-button #browse (activated)="browsing.set('')" [block]="true">
+              <og-button #browse variant="secondary" (activated)="browsing.set('')">
                 <og-icon name="search" />
                 @if (total()) {
                   Browse {{ total() | number }} {{ total() === 1 ? 'outing' : 'outings' }}

@@ -6,14 +6,30 @@
 }
 h1 {
   font: var(--text-h1);
+  letter-spacing: var(--letter-spacing-tight);
 }
-.forecast:has(.calendar, og-discover) {
-  max-width: var(--layout-container-max);
-}
-@media (width < 48rem) {
+@media (min-width: 48rem) {
   .forecast {
-    padding-top: var(--space-2);
+    padding-block: var(--space-10) var(--space-12);
   }
+  h1 {
+    font-size: var(--font-size-4xl);
+  }
+  .results {
+    padding-top: var(--space-4);
+  }
+}
+@media (min-width: 75rem) {
+  .forecast {
+    padding-top: var(--space-12);
+  }
+  h1 {
+    font-size: var(--font-size-6xl);
+  }
+}
+// Lines the words up with the page edge, and leaves room beside the switch on a phone.
+.explain-button {
+  margin-inline-end: calc(-1 * var(--space-4));
 }
 .month-intro {
   font: var(--text-body-compact);
@@ -75,8 +91,8 @@ ul {
   color: var(--color-fg-muted);
   font: var(--text-caption);
 }
-// From XL the week takes the main region of the 12-column grid and the
-// confidence key sits beside it (L2-043, L2-084).
+// The confidence key follows the week from MD. From LG the week takes the main region of the
+// 12-column grid and the key sits beside it (L2-043).
 .week {
   display: grid;
   gap: var(--space-10) var(--layout-gutter);
@@ -84,7 +100,12 @@ ul {
 .sure {
   display: none;
 }
-@media (min-width: 75rem) {
+@media (min-width: 48rem) {
+  .sure {
+    display: block;
+  }
+}
+@media (min-width: 62rem) {
   .week {
     grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr));
     align-items: start;
@@ -93,13 +114,12 @@ ul {
     grid-column: span var(--layout-region-main);
   }
   .sure {
-    display: block;
     grid-column: span var(--layout-region-side);
-    margin-top: var(--space-4);
+    margin-top: var(--space-6);
   }
 }
 .sure__title {
-  font: var(--text-h3);
+  font: var(--text-h4);
 }
 .sure__lead {
   margin-top: var(--space-2);
@@ -113,8 +133,9 @@ ul {
 }
 .sure__levels div {
   display: grid;
-  gap: var(--space-1);
-  font: var(--text-body-compact);
+  grid-template-columns: var(--layout-col-confidence) minmax(0, 1fr);
+  gap: var(--space-3);
+  font: var(--text-body-sm);
 }
 .sure__levels dd {
   margin: 0;

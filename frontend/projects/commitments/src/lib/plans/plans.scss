@@ -39,10 +39,16 @@ header p,
   h1 {
     font-size: var(--font-size-4xl);
   }
+  header p {
+    font-size: var(--font-size-lg);
+  }
 }
 @media (min-width: 75rem) {
   main {
     padding-top: var(--space-12);
+  }
+  h1 {
+    font-size: var(--font-size-6xl);
   }
 }
 .layout {

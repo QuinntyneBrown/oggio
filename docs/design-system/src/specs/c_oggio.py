@@ -172,7 +172,7 @@ app_shell = {
     ],
     "code": '<div class="app">\n  <header class="app__top">…</header>\n  <main class="app__main">…</main>\n  <footer class="app__foot">…</footer>\n  <nav class="bottom-nav" aria-label="Primary">…</nav>\n</div>',
     "classes": [(".app", "Column."), (".app__top / __top-inner / __top-end", "Header."), (".app__foot", "Footer, from MD."), (".app__main", "Content column."),
-                (".page / .page--wide", "Content width."), (".page-head / .page-title / .page-sub", "Page heading block."),
+                (".page / .page--wide", "Content width."), (".page-head / .page-title / .page-sub", "Page heading block."), (".page-title--tab", "The larger title of Ahead, Plans and Household: 52px from XL."),
                 (".banner-slot", "Sticky slot above the content for banners.")],
     "sources": ["pages/today/default", "pages/today/signed-in", "pages/household/default", "pages/plans/default"],
 }
@@ -885,8 +885,8 @@ day_list = {
                           '    <span><span class="day__pick">Animal tales storytime, Rockcliffe Park branch</span><span class="day__tags">…</span></span>\n  </div></li>\n</ol>'}],
     "sizes": {"na": "One density."},
     "states": {"na": "Rows are not interactive."},
-    "responsive": ["Phones show one row per day. From MD, Today spans the available width and the next six days form two or three columns.", "Tags wrap under the title."],
-    "theming": "Hairlines separate rows on phones. Cards highlight Today and use a muted background for quiet days.",
+    "responsive": ["Phones show one card per day, with the date beside the pick. From MD, Today spans the full width with a larger title, and the next six days sit two to a row, or three from XL. Their confidence lines up at the foot of each card.", "Tags wrap under the title."],
+    "theming": "Each day is a card with a hairline. Today has an ink outline and a quiet day has a muted background.",
     "a11y": a11y("An ordered list; each item reads day, date, pick, confidence.", "Text only, so no extra labels are needed. Icons are hidden.",
                  [TEXT, MUTED, ("Tag text", "--color-fg-muted", "--color-bg-subtle", 4.5)]),
     "content": ["Today, Tomorrow, then weekday names; dates as <code>Sat 13</code>.", "A quiet day reads \"A day at home\" and \"Nothing fits yet\"."],
@@ -899,7 +899,7 @@ day_list = {
     ],
     "code": '<ol class="days"><li class="day"><div class="day__row">…</div></li></ol>',
     "classes": [(".days", "The list."), (".day__row / __name / __date", "Row and date column."), (".day__pick / --none / __note / __tags", "Pick column."),
-                (".range-bar", "Range switch row above the list."), (".month-intro", "Note above the month view.")],
+                (".heading-bar", "Puts the page title and the range switch on one row from MD."), (".range-bar", "Range switch row above the list."), (".month-intro", "Note above the month view.")],
     "sources": ["pages/ahead/default"],
 }
 
