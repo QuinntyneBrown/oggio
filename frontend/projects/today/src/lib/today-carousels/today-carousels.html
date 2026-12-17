@@ -32,6 +32,7 @@
           [attr.data-slug]="row.slug"
           [carousel]="row"
           [today]="day().date"
+          [share]="share"
           (opened)="leave(row.slug)"
         />
       }

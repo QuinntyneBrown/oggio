@@ -37,7 +37,7 @@
   <ul #track (scroll)="measure()">
     @for (item of row.events; track item.id) {
       <li (focusin)="reveal($event)">
-        <og-carousel-card [event]="item" [today]="today()" />
+        <og-carousel-card [event]="item" [today]="today()" [share]="share()(item.id)" />
       </li>
     }
     @if (more()) {

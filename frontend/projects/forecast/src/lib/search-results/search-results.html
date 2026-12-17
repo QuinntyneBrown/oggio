@@ -32,7 +32,11 @@
             }
           </p>
           <div class="listing">
-            <og-listing-source [pick]="item" [checked]="block.checked" [compact]="true" />
+            <og-listing-source [pick]="item" [checked]="block.checked" [compact]="true">
+              @if (sharing.address('event', item.id); as address) {
+                <og-share-link [href]="address" [title]="item.title" />
+              }
+            </og-listing-source>
           </div>
         </article>
       </li>
