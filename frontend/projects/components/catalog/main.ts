@@ -264,6 +264,13 @@ class Catalog {
       { kind: 'featured', event: this.outings[0], why: 'Calm water and patient instructors.' },
       { kind: 'carousel', title: 'Everything in this collection', events: this.outings },
       { kind: 'text', heading: 'Before you go', paragraphs: ['Pack sunscreen and water.'] },
+      {
+        kind: 'signup',
+        heading: 'Get updates',
+        text: 'We’ll email you when new events are added.',
+        often: 'Every Thursday',
+        inside: 'every Thursday',
+      },
     ],
   };
   readonly facts: Fact[] = [

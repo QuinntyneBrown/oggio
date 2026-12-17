@@ -79,6 +79,7 @@ export type IconName =
   | 'ban'
   | 'globe'
   | 'mail'
+  | 'mail-check'
   | 'message'
   | 'layers'
   | 'gallery'

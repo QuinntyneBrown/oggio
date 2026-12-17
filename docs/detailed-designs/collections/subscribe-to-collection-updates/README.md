@@ -1,6 +1,6 @@
 # Subscribe to collection updates
 
-**Status:** Partial, tracked in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The server stores signups, sends the confirmation email and confirms an address ([tests](../../../../backend/tests/Oggio.Tests/CollectionSignupTests.cs)), behind `Collections:Emails`, which production leaves off. The signup box and the confirm page are not built.
+**Status:** Partial, tracked in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The server stores signups, sends the confirmation email and confirms an address ([tests](../../../../backend/tests/Oggio.Tests/CollectionSignupTests.cs)), behind `Collections:Emails`, which production leaves off. The signup box and the confirm page are built ([checks](../../../../frontend/e2e/specs/collection-signup.spec.ts)). Not built: the PRIVACY.md section.
 
 ## Overview
 
@@ -117,8 +117,6 @@ A subscriber's address is never logged, measured, reported or sent to a language
 | More than 10 signups, or 20 confirms and unsubscribes, a minute from one client IP | 429 |
 | A confirm token that is expired, tampered with or for another collection | 200 with the expired state |
 
-**Proposed design elements** — `og-signup-box`, `CollectionClient.signUp` and `CollectionConfirm`.
-
 | Mock | States |
 |---|---|
 | Collection | [the signup box](../../../mocks/pages/collection/default.html) · [signing up](../../../mocks/pages/collection/signup-sending.html) · [the inbox message](../../../mocks/pages/collection/signup-sent.html) · [a mistyped email](../../../mocks/pages/collection/signup-invalid.html) · [failed](../../../mocks/pages/collection/signup-error.html) |
@@ -128,7 +126,7 @@ A subscriber's address is never logged, measured, reported or sent to a language
 
 **Design system** — [Signup box](../../../design-system/components/signup-box.html) · [Collection email](../../../design-system/components/collection-email.html) · [Text field](../../../design-system/components/text-field.html) · [Button](../../../design-system/components/button.html)
 
-**Implementation references** — [CollectionSignups.cs](../../../../backend/src/Oggio.Api/Email/CollectionSignups.cs) · [CollectionTokens.cs](../../../../backend/src/Oggio.Api/Email/CollectionTokens.cs) · [CollectionConfirmEmail.cs](../../../../backend/src/Oggio.Api/Email/CollectionConfirmEmail.cs) · [CollectionUpdateJob.cs](../../../../backend/src/Oggio.Api/Email/CollectionUpdateJob.cs) · [CollectionRows.cs](../../../../backend/src/Oggio.Infrastructure/CollectionRows.cs) · [ShareStops.cs](../../../../backend/src/Oggio.Api/Share/ShareStops.cs) · [EmailPreferences.cs](../../../../backend/src/Oggio.Api/Accounts/EmailPreferences.cs) · [AdminDirectory.cs](../../../../backend/src/Oggio.Api/Admin/AdminDirectory.cs) · [CreationLimiter.cs](../../../../backend/src/Oggio.Api/CreationLimiter.cs) · [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [PRIVACY.md](../../../../PRIVACY.md) · [Keep sensitive data out of logs](../../security/keep-sensitive-data-out-of-logs/README.md)
+**Implementation references** — [signup-box.ts](../../../../frontend/projects/components/src/lib/signup-box/signup-box.ts) · [collection-client.ts](../../../../frontend/projects/api/src/lib/collection-client.ts) · [collection-confirm.ts](../../../../frontend/projects/oggio/src/app/collection-confirm/collection-confirm.ts) · [CollectionSignups.cs](../../../../backend/src/Oggio.Api/Email/CollectionSignups.cs) · [CollectionTokens.cs](../../../../backend/src/Oggio.Api/Email/CollectionTokens.cs) · [CollectionConfirmEmail.cs](../../../../backend/src/Oggio.Api/Email/CollectionConfirmEmail.cs) · [CollectionUpdateJob.cs](../../../../backend/src/Oggio.Api/Email/CollectionUpdateJob.cs) · [CollectionRows.cs](../../../../backend/src/Oggio.Infrastructure/CollectionRows.cs) · [ShareStops.cs](../../../../backend/src/Oggio.Api/Share/ShareStops.cs) · [EmailPreferences.cs](../../../../backend/src/Oggio.Api/Accounts/EmailPreferences.cs) · [AdminDirectory.cs](../../../../backend/src/Oggio.Api/Admin/AdminDirectory.cs) · [CreationLimiter.cs](../../../../backend/src/Oggio.Api/CreationLimiter.cs) · [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [PRIVACY.md](../../../../PRIVACY.md) · [Keep sensitive data out of logs](../../security/keep-sensitive-data-out-of-logs/README.md)
 
 ## Requirements
 
@@ -138,7 +136,7 @@ A subscriber's address is never logged, measured, reported or sent to a language
 | [`L2-340`](../../../specs/L2.md#l2-340-subscriber-privacy-and-consent) | `L1-037`, `L1-015` | Oggio shall keep only what it needs to send what a subscriber asked for, record their consent and delete the address when the subscription ends. |
 
 <details>
-<summary>L2-335: Sign up and confirm · Partial</summary>
+<summary>L2-335: Sign up and confirm · Implemented</summary>
 
 Mocks: [the signup box](../../../mocks/pages/collection/default.html), [signing up](../../../mocks/pages/collection/signup-sending.html), [check your inbox](../../../mocks/pages/collection/signup-sent.html), [a mistyped email](../../../mocks/pages/collection/signup-invalid.html), [failed](../../../mocks/pages/collection/signup-error.html), [the confirmation email](../../../mocks/notifications/collection-email/confirm.html), [confirm](../../../mocks/pages/collection-confirm/default.html), [confirmed](../../../mocks/pages/collection-confirm/done.html), [expired](../../../mocks/pages/collection-confirm/expired.html), [loading](../../../mocks/pages/collection-confirm/loading.html), [could not confirm](../../../mocks/pages/collection-confirm/error.html). The [Confirm email](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=sjAC4mcanNDHWorToYhmMn) is the design of the message.
 

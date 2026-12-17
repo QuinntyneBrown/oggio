@@ -34,6 +34,7 @@ export interface CollectionView {
     | { kind: 'carousel'; title: string; events: CollectionCard[] }
     | { kind: 'text'; heading: string; paragraphs: string[] }
     | { kind: 'featured'; event: CollectionCard; why: string }
+    | { kind: 'signup'; heading: string; text: string; every: string }
   )[];
 }
 

@@ -52,7 +52,7 @@ export const sections = {
       'Check the <b>swim</b> advisory.',
     ],
   },
-  signup: { kind: 'signup', heading: 'Get updates', text: 'We’ll email you.' },
+  signup: { kind: 'signup', heading: 'Get updates', text: 'We’ll email you.', every: 'weekly' },
 } as const;
 
 export const collection = {

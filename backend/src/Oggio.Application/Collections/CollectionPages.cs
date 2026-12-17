@@ -24,6 +24,9 @@ public sealed record CollectionBlock(string Kind)
     public string[]? Paragraphs { get; init; }
     public CollectionCard? Event { get; init; }
     public string? Why { get; init; }
+    /// <summary>The words of a signup, and how often its emails go.</summary>
+    public string? Text { get; init; }
+    public string? Every { get; init; }
 }
 
 /// <summary>
@@ -52,7 +55,13 @@ public sealed record CollectionAnswer(CollectionFile? File, string? MovedTo)
 }
 
 /// <summary>The scoped services one answer is built from.</summary>
-public sealed record CollectionSources(ICollectionStore Store, EventSources Events);
+public sealed record CollectionSources(ICollectionStore Store, EventSources Events, ICollectionMail Mail);
+
+/// <summary>Whether a collection's emails can go out. Until then no page offers them (L2-339 criterion 7).</summary>
+public interface ICollectionMail
+{
+    bool Ready { get; }
+}
 
 /// <summary>
 /// Published collections for anyone (L2-332, L2-333, L2-342), built from the live version and never the draft. Each
@@ -93,7 +102,7 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
         if (found.Live!.Slug != slug) return slug == found.UnpublishedSlug ? CollectionAnswer.None : new(null, found.Live.Slug);
         if (now.Files.TryGetValue(id, out var ready) && clock.GetUtcNow() - ready.BuiltAt < AnswerFor) return new(ready.File, null);
         var file = await Draw(found.Live, found.PublishedAt!.Value, other => Live(now.Book, other)?.Live!.Events, Public,
-            await events.Read(sources.Events, token), token);
+            await events.Read(sources.Events, token), sources.Mail.Ready, token);
         now.Files[id] = (file, clock.GetUtcNow());
         return new(file, null);
     }
@@ -134,11 +143,12 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
 
     /// <summary>
     /// A draft as families would see it if it were published now (L2-333 criterion 6). <paramref name="photos"/> is where
-    /// its pictures are, and <paramref name="other"/> gives the events of another collection that a carousel shows.
+    /// its pictures are, <paramref name="other"/> gives the events of another collection that a carousel
+    /// shows, and <paramref name="mail"/> says whether emails can go out.
     /// </summary>
-    public async Task<CollectionFile> Preview(CollectionDraft draft, Func<Guid, EventChoice?> other, string photos, EventSources sources, CancellationToken token) =>
+    public async Task<CollectionFile> Preview(CollectionDraft draft, Func<Guid, EventChoice?> other, string photos, EventSources sources, bool mail, CancellationToken token) =>
         await Draw(draft, clock.GetUtcNow(), other, new(hero => [new(photos + hero.PhotoId, Widths[^1])], _ => null, entry => photos + entry.Photo.Src),
-            await events.Read(sources, token), token);
+            await events.Read(sources, token), mail, token);
 
     /// <summary>Every published collection's address and its last publish, for the sitemap (L2-334).</summary>
     public async Task<(string Slug, DateTimeOffset PublishedAt)[]> Published(ICollectionStore store, CancellationToken token)
@@ -180,7 +190,7 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
         Picture);
 
     private static async Task<CollectionFile> Draw(CollectionDraft page, DateTimeOffset updated, Func<Guid, EventChoice?> other, Pictures pictures,
-        CollectionEvents.Open open, CancellationToken token)
+        CollectionEvents.Open open, bool mail, CancellationToken token)
     {
         var self = (await open.Of(page.Events, token)).Events;
         // Keyed by the source and the query, so that one chosen twice is worked out once.
@@ -200,7 +210,8 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
                 case "carousel":
                     return rows[(section.Source, section.Query)] is { Length: > 0 } row
                         ? new("carousel") { Title = section.Title, Events = [.. row.Take(section.Limit).Select(entry => Card(entry, pictures))] } : null;
-                // A signup waits for email updates (L2-335).
+                case "signup":
+                    return mail && page.Emails.On ? new("signup") { Heading = section.Heading, Text = section.Text, Every = page.Emails.Every } : null;
                 default:
                     return null;
             }

@@ -19,7 +19,8 @@ export interface CollectionEvent {
 export type CollectionSection =
   | { kind: 'carousel'; title: string; events: readonly CollectionEvent[] }
   | { kind: 'text'; heading: string; paragraphs: readonly string[] }
-  | { kind: 'featured'; event: CollectionEvent; why: string };
+  | { kind: 'featured'; event: CollectionEvent; why: string }
+  | { kind: 'signup'; heading: string; text: string; often: string; inside: string };
 
 export interface CollectionHeroImage {
   src: string;

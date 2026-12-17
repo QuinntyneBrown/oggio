@@ -26,6 +26,9 @@
   font: var(--text-body-lg);
   color: var(--color-fg-muted);
 }
+.welcome__lead a {
+  color: var(--color-fg-link);
+}
 .welcome__quote {
   overflow-wrap: anywhere;
   margin-top: var(--space-1);
