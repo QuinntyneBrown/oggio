@@ -46,32 +46,16 @@
           <og-announcement [message]="found()" />
         }
         @case ('Query') {
-          <label class="query"
-            ><span class="sr-only">Event query</span>
-            <textarea
-              #editor
-              rows="2"
-              spellcheck="false"
-              [value]="search.draft()"
-              (input)="search.edit(editor.value)"
-              [attr.aria-invalid]="!!search.error()"
-              aria-describedby="query-help"
-              placeholder="price = 0 AND eligible = true ORDER BY startTime ASC"
-            ></textarea>
-          </label>
-          <div class="tools">
-            <div class="words" role="group" aria-label="Suggestions">
-              @for (value of search.suggestions(); track value) {
-                <button type="button" (click)="search.suggest(value); editor.focus()">
-                  {{ value }}
-                </button>
-              }
-            </div>
-            <og-button size="sm" (activated)="applyQuery(editor)">Apply query</og-button>
-          </div>
-          @if (search.error(); as error) {
-            <p role="alert" class="wrong"><og-icon name="alert-circle" />{{ error.message }}</p>
-          }
+          <og-query-field
+            #query
+            label="Event query"
+            placeholder="price = 0 AND eligible = true ORDER BY startTime ASC"
+            [words]="words()"
+            [error]="search.error()"
+            [value]="search.draft()"
+            (valueChange)="search.edit($event)"
+            (applied)="search.apply($event)"
+          />
         }
         @case ('Ask') {
           @if (open()) {

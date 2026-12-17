@@ -1,8 +1,9 @@
 """Static states of the shared Admin picker. All times are local to Toronto."""
 from html import escape
+from query import query_field, FIELD, OP, VALUE, KEYWORD, ERROR
 
 STATES = ("default", "selected", "filters", "suggesting", "ai-failed", "no-results", "busy", "failed",
-          "query", "invalid", "ask", "proposal", "unavailable", "declined", "saved", "limit", "loading")
+          "query", "next-word", "invalid", "ask", "proposal", "unavailable", "declined", "saved", "limit", "loading")
 ROWS = (
     ("seashore", "Pond life at Maple Park", "9:00 AM", "Maple Park", "Free", "Nature", "Leave by 8:30 AM. It’s too late to arrive.", 30),
     ("printmaking", "Print your own postcards", "2:00 PM", "Oak Studio", "$8 CAD", "Art", "", 12),
@@ -23,7 +24,7 @@ def render(k, state, under, home=False):
     i = lambda symbol: k.icon(symbol, "icon icon--sm")
     busy = state == "busy"
     selected = state in ("selected", "busy", "limit", "filters")
-    mode = "Query" if state in ("query", "invalid", "proposal") else "Ask" if state in ("ask", "unavailable", "declined") else "Filters"
+    mode = "Query" if state in ("query", "next-word", "invalid", "proposal") else "Ask" if state in ("ask", "unavailable", "declined") else "Filters"
     word = "Ready" if home else "Eligible"
 
     def plain(label, target="default", cls="", attrs=""):
@@ -45,11 +46,12 @@ def render(k, state, under, home=False):
     modes = "".join(plain(i(symbol) + tab, target, attrs=f' aria-pressed="{str(mode == tab).lower()}"') for tab, target, symbol in
                     (("Filters", "default", "sliders"), ("Query", "query", "code"), ("Ask", "ask", "sparkles")))
     if mode == "Query":
-        expression = "prize = 0" if state == "invalid" else 'price = 0 AND city = "Toronto" ORDER BY startTime ASC'
-        error = f'<p role="alert" class="pick-wrong">{i("alert-circle")}Unknown field. Try price. (column 1)</p>' if state == "invalid" else ""
-        words = "".join(plain(text, "query") for text in (("=", "!=", "IN (") if state == "invalid" else ("AND", "OR", "ORDER BY")))
-        ways = (f'<textarea class="pick-query" aria-label="Event query" rows="2" spellcheck="false"{" aria-invalid=true" if error else ""}>{expression}</textarea>'
-                f'<div class="pick-tools"><div class="pick-words" role="group" aria-label="Suggestions">{words}</div>{action("Apply query", kind="primary")}</div>{error}')
+        free = [(FIELD, "price"), (OP, "="), (VALUE, "0"), (KEYWORD, "AND")]
+        words = {"invalid": [(ERROR, "prize"), (OP, "="), (VALUE, "0")], "next-word": [*free, (None, "c")]}.get(
+            state, [*free, (FIELD, "city"), (OP, "="), (VALUE, '"Toronto"'), (KEYWORD, "ORDER BY"), (FIELD, "startTime"), (KEYWORD, "ASC")])
+        ways = query_field(i, "Event query", words, "price = 0 AND eligible = true ORDER BY startTime ASC", link(),
+                           "Unknown field. Try price. (column 1)" if state == "invalid" else "",
+                           (("city", "City"), ("category", "Category")) if state == "next-word" else (), 0)
     elif mode == "Ask":
         message = {"unavailable": "Ask is unavailable on this device. Filters and Query are still available.",
                    "declined": "Permission declined. Filters and Query are still available."}.get(state, "")

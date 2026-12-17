@@ -177,8 +177,8 @@ test('Query lists its fields and Ask offers examples', async ({ shell, carousels
   await picker.act('price Price (CAD)');
   await expect(picker.query).toBeFocused();
   await expect(picker.query).toHaveValue('price ');
-  await picker.act('=');
-  await picker.act('0');
+  await picker.field.choose('=');
+  await picker.field.choose('0');
   await picker.act('city City');
   await expect(picker.query).toHaveValue('price = 0 AND city ');
   await picker.act('Ask');

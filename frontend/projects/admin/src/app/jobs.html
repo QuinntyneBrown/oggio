@@ -199,30 +199,15 @@
           </button>
         </p>
       }
-      <div class="query" [class.wrong]="search.error()">
-        <textarea
-          #editor
-          aria-label="Query"
-          rows="1"
-          maxlength="2000"
-          spellcheck="false"
-          placeholder='Filter with a query, e.g. status = "Failed"'
-          [attr.aria-invalid]="!!search.error()"
-          [attr.aria-describedby]="search.error() ? 'mistake' : null"
-          [value]="search.draft()"
-          (input)="search.draft.set(editor.value)"
-          (keydown.enter)="$event.preventDefault(); apply()"
-        ></textarea>
-        @if (search.draft()) {
-          <button type="button" class="clear" aria-label="Clear query" (click)="search.apply('')">
-            <og-icon name="x" />
-          </button>
-        }
-        <og-button variant="secondary" (activated)="apply()">Apply</og-button>
-      </div>
-      @if (search.error(); as e) {
-        <p id="mistake" role="alert">{{ e.message }}</p>
-      }
+      <og-query-field
+        #editor
+        label="Query"
+        placeholder='Filter with a query, e.g. status = "Failed"'
+        [words]="words()"
+        [error]="search.error()"
+        [(value)]="search.draft"
+        (applied)="search.apply($event)"
+      />
       <details class="ways">
         <summary>More ways to search</summary>
         <div class="line">
@@ -304,12 +289,6 @@
             {{ search.plan().desc ? 'Descending' : 'Ascending' }}
           </button>
         </div>
-        <details>
-          <summary>Complete field or value</summary>
-          @for (option of completions(); track option) {
-            <button type="button" (click)="complete(option)">{{ option }}</button>
-          }
-        </details>
         <details>
           <summary>Example queries</summary>
           @for (q of search.examples; track q) {

@@ -1,0 +1,64 @@
+<div class="frame">
+  <div class="box" data-testid="query-field" [class.wrong]="error()">
+    <div class="text">
+      <div class="ink" aria-hidden="true">
+        @for (piece of pieces(); track $index) {
+          <span [attr.data-kind]="piece.kind" [textContent]="piece.text"></span>
+        }
+        @if (!value()) {
+          <span class="sizer" [textContent]="placeholder()"></span>
+        }
+        <span>&#8203;</span>
+      </div>
+      <textarea
+        #editor
+        rows="1"
+        maxlength="2000"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        aria-autocomplete="list"
+        [attr.aria-label]="label()"
+        [attr.aria-controls]="open() ? id : null"
+        [attr.aria-activedescendant]="open() && active() >= 0 ? id + '-' + active() : null"
+        [attr.aria-invalid]="!!error()"
+        [attr.aria-describedby]="error() ? id + '-error' : null"
+        [placeholder]="placeholder()"
+        [value]="value()"
+        (input)="type(editor.value)"
+        (focus)="enter()"
+        (blur)="leave()"
+        (click)="follow()"
+        (keyup)="follow()"
+        (keydown)="key($event)"
+      ></textarea>
+    </div>
+    @if (value()) {
+      <button type="button" class="clear" aria-label="Clear query" (click)="clear()">
+        <og-icon name="x" />
+      </button>
+    }
+    <og-button variant="secondary" size="sm" (activated)="apply()">Apply</og-button>
+  </div>
+  @if (open()) {
+    <ul role="listbox" aria-label="Suggestions" [id]="id">
+      @for (item of items(); track item.label) {
+        <li
+          role="option"
+          [id]="id + '-' + $index"
+          [attr.aria-selected]="$index === active()"
+          (mousedown)="$event.preventDefault()"
+          (click)="choose(item)"
+        >
+          <code>{{ item.label }}</code>
+          @if (item.hint) {
+            <span>{{ item.hint }}</span>
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>
+@if (error(); as e) {
+  <p role="alert" [id]="id + '-error'"><og-icon name="alert-circle" />{{ e.message }}</p>
+}

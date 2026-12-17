@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { AdminPage } from './admin';
+import { QueryField } from './query-field';
 
 /** The Sources page: its summary, chart and list of what needs attention (L2-353). */
 export class SourcesPage extends AdminPage {
@@ -24,6 +25,7 @@ export class SourcesPage extends AdminPage {
   readonly list = this.page.getByRole('region', { name: 'All sources' });
   readonly filters = this.list.getByRole('group', { name: 'Status' }).getByRole('button');
   readonly query = this.page.getByRole('textbox', { name: 'Query' });
+  readonly field = new QueryField(this.main, this.query);
   readonly mistake = this.list.getByRole('alert');
   readonly films = this.list.getByRole('link', { name: 'Films from TMDB' });
   readonly selection = this.page.getByRole('region', { name: 'Selected sources' });
