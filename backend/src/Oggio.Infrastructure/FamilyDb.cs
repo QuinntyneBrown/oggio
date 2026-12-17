@@ -32,6 +32,8 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
     public DbSet<ShareStopRow> ShareStops => Set<ShareStopRow>();
     public DbSet<CollectionSubscriptionRow> CollectionSubscriptions => Set<CollectionSubscriptionRow>();
     public DbSet<CollectionSendRow> CollectionSends => Set<CollectionSendRow>();
+    public DbSet<CollectionMemberRow> CollectionMembers => Set<CollectionMemberRow>();
+    public DbSet<CollectionMailingRow> CollectionMailings => Set<CollectionMailingRow>();
     public DbSet<Recommendations.EventEmbeddingRow> EventEmbeddings => Set<Recommendations.EventEmbeddingRow>();
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -172,6 +174,15 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
         mailed.HasIndex(x => new { x.SubscriptionId, x.Kind, x.Date }).IsUnique();
         mailed.HasIndex(x => new { x.State, x.NextAttemptTicks });
         mailed.HasOne<CollectionSubscriptionRow>().WithMany().HasForeignKey(x => x.SubscriptionId).OnDelete(DeleteBehavior.Cascade);
+        var member = model.Entity<CollectionMemberRow>();
+        member.HasKey(x => new { x.CollectionId, x.EventId });
+        member.Property(x => x.EventId).HasMaxLength(64);
+        member.HasIndex(x => x.EndsTicks);
+        var mailing = model.Entity<CollectionMailingRow>();
+        // Two replicas cannot plan one day twice.
+        mailing.HasKey(x => new { x.CollectionId, x.Date });
+        mailing.Property(x => x.Headline).HasMaxLength(80);
+        mailing.Property(x => x.Intro).HasMaxLength(300);
         var document = model.Entity<AdminDocument>();
         document.Property(x => x.Id).HasMaxLength(64);
         document.Property(x => x.Version).IsConcurrencyToken();

@@ -16,9 +16,9 @@ box "Backend — Oggio Infrastructure" #FFF4E5
   database "Oggio database" as db
 end box
 loop every 5 seconds
-  j -> db : Up to 200 waiting rows, oldest first
+  j -> db : Up to 200 waiting rows: confirmations, then updates, oldest first
   loop each row
-    j -> m : TryTakeForExport (L2-337 criterion 5)
+    j -> m : TryTakeForUpdate: 15 of the 20 a minute (L2-337 criterion 5)
     alt no slot this minute
       m --> j : Wait for the next sweep
     else slot
@@ -30,9 +30,9 @@ loop every 5 seconds
         j -> e : Build HTML and plain text with List-Unsubscribe (L2-336, L2-338 criterion 1)
         j -> s : Send
         alt delivered
-          j -> db : Sent; LastSentAt = when the events were read
+          j -> db : Sent; LastSentTicks = when the events were read
         else temporary refusal
-          j -> db : Queued again after 1, 2, 4 or 8 minutes, for up to 30 minutes
+          j -> db : Queued again after 1, 2, 4, 8 and 8 minutes, then Failed
         else unconfirmed
           j -> db : Failed, never sent again
         end

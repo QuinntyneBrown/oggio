@@ -12,28 +12,27 @@ skinparam class {
 title Class structure — Send collection updates
 class CollectionEmails <<record>> {
   +On: bool
-  +Cadence: string
-  +NextEmail: NextEmail?
-}
-class NextEmail <<record>> {
-  +Headline: string?
-  +Intro: string?
-  +SetAt: DateTimeOffset
+  +Every: string
+  +Headline: string
+  +Intro: string
+  +SetAt: DateTimeOffset?
+  +Next(every, now, zone): DateTimeOffset
+  +Without(used): CollectionEmails
 }
 class CollectionMailingRow {
-  +Id: Guid
   +CollectionId: Guid
   +Date: DateOnly
-  +PlannedAt: DateTimeOffset
-  +Headline: string?
-  +Intro: string?
+  +PlannedTicks: long
+  +Emails: int
+  +Headline: string
+  +Intro: string
+  +WordsTicks: long?
 }
 class CollectionSendRow {
   +Id: Guid
   +SubscriptionId: Guid
   +Kind: string
   +Date: DateOnly
-  +MailingId: Guid?
   +State: string
   +Attempts: int
   +NextAttemptTicks: long?
@@ -43,32 +42,45 @@ class CollectionSendRow {
 class CollectionSubscriptionRow {
   +Id: Guid
   +CollectionId: Guid
-  +ConfirmedAt: DateTimeOffset?
-  +LastSentAt: DateTimeOffset?
+  +ConfirmedTicks: long?
+  +LastSentTicks: long?
 }
 class CollectionUpdateJob {
-  +Plan(now): Task
-  +Send(now): Task
+  +Run(token): Task
+}
+class CollectionUpdates {
+  +Record(token): Task
+  +Plan(token): Task
+  +Compose(subscription, date, token): Mail?
+  +Used(collection, token): HashSet<long>
+  +Last(collection, token): (Sent, Told)
+}
+class CollectionMemberRow {
+  +CollectionId: Guid
+  +EventId: string
+  +JoinedTicks: long
+  +EndsTicks: long
 }
 class CollectionUpdateEmail <<static>> {
   +Build(to, collection, mailing, events, links, postal): Mail
 }
-class EmailSummary <<record>> {
+class CollectionEmailSummary <<record>> {
   +Subscribers: int
   +ThisWeek: int
-  +LastSent: DateOnly?
-  +Next: string
-  +Subject: string
-  +Events: PickedEvent[]
-  +Ready: bool
+  +LastSent: DateTimeOffset?
+  +Weekly: DateTimeOffset
+  +Monthly: DateTimeOffset
+  +New: int
+  +Events: CollectionEvent[]
 }
-CollectionEmails *-- NextEmail
-CollectionUpdateJob ..> CollectionEmails : reads the live version
-CollectionUpdateJob --> CollectionMailingRow : plans once per date
-CollectionUpdateJob --> CollectionSendRow : queues and claims
+CollectionUpdateJob --> CollectionUpdates
+CollectionUpdates ..> CollectionEmails : reads the live version
+CollectionUpdates --> CollectionMailingRow : plans once per date
+CollectionUpdates --> CollectionMemberRow : records
+CollectionUpdates --> CollectionSendRow : queues
+CollectionUpdateJob --> CollectionSendRow : claims
 CollectionSendRow --> CollectionSubscriptionRow
-CollectionSendRow --> CollectionMailingRow
-CollectionUpdateJob ..> CollectionUpdateEmail
-note bottom of CollectionMailingRow : Unique on CollectionId and Date
+CollectionUpdates ..> CollectionUpdateEmail
+note bottom of CollectionMailingRow : Its key is CollectionId and Date
 note bottom of CollectionSendRow : Unique on SubscriptionId, Kind and Date. Kind is confirm or update
 @enduml

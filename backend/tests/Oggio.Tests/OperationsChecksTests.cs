@@ -88,7 +88,7 @@ public class OperationsChecksTests
     [Fact]
     public void OnlyTheApiCanKeepCollectionSubscribers()
     {
-        foreach (var table in new[] { "CollectionSubscriptions", "CollectionSends" })
+        foreach (var table in new[] { "CollectionSubscriptions", "CollectionSends", "CollectionMembers", "CollectionMailings" })
         {
             Assert.Equal(["DELETE", "INSERT", "SELECT", "UPDATE"], Grants("oggio-api", table).Order());
             Assert.Empty(Grants("oggio-job", table));
@@ -120,8 +120,8 @@ public class OperationsChecksTests
         await database.Execute(grants);
 
         await database.Execute("EXECUTE AS USER = 'oggio-api'; SELECT TOP 1 * FROM dbo.ShareContacts; DELETE FROM dbo.Shares;" +
-            "DELETE FROM dbo.ShareStops; DELETE FROM dbo.CollectionSubscriptions; DELETE FROM dbo.CollectionSends; REVERT");
-        foreach (var table in new[] { "ShareContacts", "Shares", "ShareStops", "CollectionSubscriptions", "CollectionSends" })
+            "DELETE FROM dbo.ShareStops; DELETE FROM dbo.CollectionSubscriptions; DELETE FROM dbo.CollectionSends; DELETE FROM dbo.CollectionMembers; DELETE FROM dbo.CollectionMailings; REVERT");
+        foreach (var table in new[] { "ShareContacts", "Shares", "ShareStops", "CollectionSubscriptions", "CollectionSends", "CollectionMembers", "CollectionMailings" })
         {
             var refused = await Assert.ThrowsAsync<SqlException>(() =>
                 database.Execute($"EXECUTE AS USER = 'oggio-job'; SELECT * FROM dbo.{table}"));

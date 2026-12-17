@@ -48,7 +48,7 @@ A scheduled collection publishes its latest saved draft. While a time is set, ev
 
 - `POST api/admin/collections/{id}/unpublish` clears `Live`, `PublishedAt` and `GoesLiveAt`. The page answers 404, carousels on Today stop using the collection and its subscribers stay on the list without emails. Its addresses stay its own, so publishing it again brings the same page back. The editor keeps what was typed and announces "Unpublished".
 - `DELETE api/admin/collections/{id}?version={version}` removes the `StoredCollection`. The slugs it was ever published at stay in `Slugs` with no owner, so those links are never used again. `UnpublishedSlug`, which families never had, is let go. A hero uploaded for a collection is deleted unless another one uses it. The cover of an event stays, because it belongs to the event. The admin returns to Collections, which announces "{name} deleted".
-- Once subscribers exist, the same transaction as a delete also removes the collection's `CollectionSubscriptions`, its waiting `CollectionSends` and its `CollectionMembers`.
+- A delete then removes the collection's `CollectionSubscriptions`, with their `CollectionSends`, its `CollectionMembers` and its `CollectionMailings`. The hourly sweep removes any that a failure left.
 
 ### Failures and loading
 

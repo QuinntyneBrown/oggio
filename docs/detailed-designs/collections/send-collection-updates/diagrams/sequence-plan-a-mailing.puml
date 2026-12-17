@@ -9,7 +9,8 @@ skinparam maxMessageSize 240
 box "Backend — Oggio API" #D1FADF
   participant "CollectionUpdateJob" as j
   participant "CollectionMail" as r
-  participant "AdminCollections" as ac
+  participant "CollectionUpdates" as u
+  participant "CollectionPages" as ac
 end box
 box "Backend — Oggio Infrastructure" #FFF4E5
   database "Oggio database" as db
@@ -19,17 +20,21 @@ loop every minute
   alt delivery, sender or postal address missing (L2-337 criterion 8)
     r --> j : No: nothing is planned
   else ready
-    j -> ac : Published collections with email updates on
-    loop each collection whose time in Toronto has passed (L2-337 criterion 1)
-      j -> db : Insert CollectionMailings for the collection and the Toronto date
-      alt already planned by another replica
-        db --> j : Unique key: nothing to do
-      else planned
-        j -> j : Headline and intro if NextEmail.SetAt is after the last mailing
-        j -> db : Confirmed subscribers with a member that joined after max(LastSentAt, ConfirmedAt) (L2-337 criterion 2)
-        j -> db : One CollectionSends row of kind update for each, unique by subscription, kind and date (L2-337 criterion 3)
+    j -> u : Plan
+    u -> ac : Published collections with email updates on
+    loop each collection whose time in Toronto passed in the last 30 minutes (L2-337 criterion 1)
+      u -> db : Is there a CollectionMailings row for the collection and the Toronto date?
+      alt already planned
+        db --> u : Yes: nothing to do
+      else not yet
+        u -> ac : Its events, read now
+        u -> db : Add a CollectionMembers row for each event without one
+        u -> db : Confirmed subscribers with a member that joined after max(LastSentTicks, ConfirmedTicks) (L2-337 criterion 2)
+        u -> u : Headline and intro, unless a mailing has used them
+        u -> db : In one transaction, the CollectionMailings row and one CollectionSends row of kind update for each, unique by subscription, kind and date (L2-337 criterion 3)
       end
     end
   end
 end
+note over u, db : The mailing's key is the collection and the date, so a second replica's transaction fails whole
 @enduml

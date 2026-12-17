@@ -109,7 +109,8 @@ public sealed class TakenSlugException(string slug) : Exception($"oggio.ca/c/{sl
 /// The team's collections (L2-325). They share one document, whose version protects each write across replicas.
 /// </summary>
 public sealed class AdminCollections(FamilyDb db, CollectionEvents events, CollectionPages pages, IListings listings, IEventPhotos photos,
-    IScores scores, AdminDirectory directory, AdminCatalogue catalogue, CollectionMail mail, CollectionSignups signups, ICollectionStore store, TimeProvider clock)
+    IScores scores, AdminDirectory directory, AdminCatalogue catalogue, CollectionMail mail, CollectionSignups signups, CollectionUpdates updates,
+    ICollectionStore store, TimeProvider clock)
 {
     private const int LongestName = 60;
     private const int LongestTagline = 100;
@@ -163,6 +164,8 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
     private async Task<CollectionDetail> Detail(StoredCollection item, CollectionBook book, CancellationToken token)
     {
         var draft = item.Draft;
+        var used = await updates.Used(item.Id, token);
+        var emails = draft.Emails.Without(used);
         var others = Others(item, book).OrderBy(other => other.Draft.Name, StringComparer.InvariantCultureIgnoreCase).ToArray();
         var open = await Open(token);
         var mine = await open.Of(draft.Events, token);
@@ -174,7 +177,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
         }
         return new(Row(item, await signups.Count(clock.GetUtcNow(), token), mine.Events.Length), Words(draft), Events(mine), draft.Events.Rule, mine.NoPicture, draft.Sections,
             [.. open.Showing(Featured(draft.Sections)).Select(Event)], [.. choices],
-            new(draft.Emails.On, draft.Emails.Every, draft.Emails.Headline, draft.Emails.Intro), mail.Ready, item.Live != null && !Same(item.Live, draft), item.Version,
+            new(emails.On, emails.Every, emails.Headline, emails.Intro), mail.Ready, item.Live != null && !Same(item.Live, draft, used), item.Version,
             [.. item.History.AsEnumerable().Reverse()]);
     }
 
@@ -182,13 +185,13 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
     internal async Task<CollectionEmailSummary> Email(Guid id, CancellationToken token)
     {
         var item = Book(await Load(token)).Collections.Find(item => item.Id == id) ?? throw new KeyNotFoundException();
-        var shown = (await (await Open(token)).Of(item.Draft.Events, token)).Events;
+        var (sent, told) = await updates.Last(id, token);
+        CollectionEntry[] shown = [.. (await (await Open(token)).Of(item.Draft.Events, token)).Events.Where(entry => !told.Contains(entry.Id))];
         var now = clock.GetUtcNow();
         var local = TimeZoneInfo.ConvertTime(now, Toronto).Date;
         var monday = local.AddDays(-(((int)local.DayOfWeek + 6) % 7));
         var (all, since) = (await signups.Count(new(monday, Toronto.GetUtcOffset(monday)), token)).GetValueOrDefault(id);
-        // No update has been sent yet, so every event is still new.
-        return new(all, since, null, CollectionEmails.Next(CollectionEmails.Weekly, now, Toronto),
+        return new(all, since, sent, CollectionEmails.Next(CollectionEmails.Weekly, now, Toronto),
             CollectionEmails.Next(CollectionEmails.Monthly, now, Toronto), shown.Length, [.. shown.Take(CollectionUpdateEmail.MostEvents).Select(Event)]);
     }
 
@@ -202,12 +205,13 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
         var draft = (Book(await Load(token)).Collections.Find(item => item.Id == id) ?? throw new KeyNotFoundException()).Draft;
         if (!mail.Ready) throw new CannotTestException("Email updates can’t go out yet.");
         var shown = (await (await Open(token)).Of(draft.Events, token)).Events;
-        if (shown.Length == 0) throw new CannotTestException("There is nothing new to send yet.");
+        var (_, told) = await updates.Last(id, token);
+        CollectionEntry[] news = [.. shown.Where(entry => !told.Contains(entry.Id))];
+        if (news.Length == 0) throw new CannotTestException("There is nothing new to send yet.");
+        var words = draft.Emails.Without(await updates.Used(id, token));
         var hero = draft.Hero is { } image && await pages.Uses(image.PhotoId, store, token) ? image : null;
-        return mail.Test(directory.Me.Email, new(draft.Name, draft.Tagline, draft.Slug, draft.Emails.Headline, draft.Emails.Intro,
-            draft.Emails.Every, hero == null ? null : CollectionPages.Crop(hero, "email"), hero?.Alt ?? "", shown.Length, shown.Length,
-            [.. shown.Take(CollectionUpdateEmail.MostEvents).Select(entry => new MailedEvent(entry.Item.Title, entry.Item.Venue, entry.Start,
-                entry.Item.Price, EventAddress.Slug(entry.Item.Title, entry.Item.Venue, entry.Id), CollectionPages.Picture(entry)))]));
+        return mail.Test(directory.Me.Email, new(draft.Name, draft.Tagline, draft.Slug, words.Headline, words.Intro,
+            draft.Emails.Every, hero == null ? null : CollectionPages.Crop(hero, "email"), hero?.Alt ?? "", shown.Length, news.Length, CollectionMail.Listed(news)));
     }
 
     private static IEnumerable<string> Featured(IEnumerable<CollectionSection?> sections) =>
@@ -255,7 +259,12 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
     private static CollectionWords Words(CollectionDraft draft) => new(draft.Name, draft.Tagline, draft.Intro, draft.Slug, draft.Hero);
 
     // A record compares its arrays by reference, so the two are compared as they are stored.
-    private static bool Same(CollectionDraft one, CollectionDraft other) => JsonSerializer.Serialize(one) == JsonSerializer.Serialize(other);
+    // Words an email has used are gone from both.
+    private static bool Same(CollectionDraft one, CollectionDraft other, HashSet<long> used)
+    {
+        string Text(CollectionDraft draft) => JsonSerializer.Serialize(draft with { Emails = draft.Emails.Without(used) });
+        return Text(one) == Text(other);
+    }
 
     /// <summary>
     /// Saves the details to the draft. Families see them after the next publish. A <see cref="PublishRequest"/> makes that
@@ -277,7 +286,9 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
             var choice = typed.Mode == "rule" ? ByRule(rule, item.Draft.Events) : Picked(typed.EventIds!, rule, item.Draft.Events, open.Shows);
             var sections = CollectionSections.Checked(typed.Sections, item.Draft.Sections,
                 [.. others.Select(other => other.Id.ToString())], open.Shows);
-            var emails = Emails(typed.Emails, item.Draft.Emails);
+            var used = await updates.Used(id, token);
+            var sending = item.Draft.Emails.Without(used);
+            var emails = Emails(typed.Emails, sending);
             var draft = new CollectionDraft(next.Name, next.Tagline, next.Intro, next.Slug, next.Hero, choice, sections) { Emails = emails };
             // The job publishes the latest saved draft, so nothing may go missing while it waits.
             if (publish != null || item.GoesLiveAt != null)
@@ -290,8 +301,8 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
                     if ((await open.Of(query, token)).Events.Length > 0) queries.Add(query);
                 PublishCheck.Ensure(draft, open.Shows, section => section.Source == "query" ? queries.Contains(section.Query) : filled.Contains(section.Source));
             }
-            var changed = before != next || choice != item.Draft.Events || sections != item.Draft.Sections || emails != item.Draft.Emails;
-            var waiting = item.Live == null || !Same(item.Live, draft);
+            var changed = before != next || choice != item.Draft.Events || sections != item.Draft.Sections || emails != sending;
+            var waiting = item.Live == null || !Same(item.Live, draft, used);
             var goesLive = publish != null && time == null && waiting;
             var goesLiveAt = goesLive || !waiting ? null : time ?? item.GoesLiveAt;
             var scheduled = goesLiveAt != null && goesLiveAt != item.GoesLiveAt;
@@ -306,7 +317,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
                 Draft = draft,
                 GoesLiveAt = goesLiveAt,
                 History = changed ? [.. item.History, new(Changes(before, next, choice == item.Draft.Events ? null
-                    : choice.Mode == "rule" && item.Draft.Events.Mode == "rule" ? "rule" : "events", sections != item.Draft.Sections, emails != item.Draft.Emails),
+                    : choice.Mode == "rule" && item.Draft.Events.Mode == "rule" ? "rule" : "events", sections != item.Draft.Sections, emails != sending),
                     directory.Me.Name, clock.GetUtcNow())] : item.History
             };
             if (goesLive) item = GoLive(item, directory.Me.Name);

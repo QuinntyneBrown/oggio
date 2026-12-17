@@ -26,6 +26,7 @@ public sealed class CollectionSubscriptionRow
 public sealed class CollectionSendRow
 {
     public const string Confirm = "confirm";
+    public const string Update = "update";
     public Guid Id { get; set; }
     public Guid SubscriptionId { get; set; }
     public required string Kind { get; set; }
@@ -35,4 +36,31 @@ public sealed class CollectionSendRow
     public long CreatedTicks { get; set; }
     public long? NextAttemptTicks { get; set; }
     public long? EndedTicks { get; set; }
+}
+
+/// <summary>
+/// When an event joined a published collection (L2-337 criterion 2). It is kept until the event ends, so one that leaves
+/// and comes back is not new again.
+/// </summary>
+public sealed class CollectionMemberRow
+{
+    public Guid CollectionId { get; set; }
+    public required string EventId { get; set; }
+    public long JoinedTicks { get; set; }
+    public long EndsTicks { get; set; }
+}
+
+/// <summary>One collection's update on one Toronto date, planned once however many servers run.</summary>
+public sealed class CollectionMailingRow
+{
+    public Guid CollectionId { get; set; }
+    public DateOnly Date { get; set; }
+    /// <summary>When its events were read.</summary>
+    public long PlannedTicks { get; set; }
+    /// <summary>How many subscribers had something new.</summary>
+    public int Emails { get; set; }
+    public required string Headline { get; set; }
+    public required string Intro { get; set; }
+    /// <summary>When that headline and intro were written. They are for one mailing only (L2-339 criterion 5).</summary>
+    public long? WordsTicks { get; set; }
 }

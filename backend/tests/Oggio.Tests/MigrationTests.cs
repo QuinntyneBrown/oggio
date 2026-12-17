@@ -116,6 +116,24 @@ public class MigrationTests
     }
 
     [Fact]
+    public void CollectionUpdatesAddTwoTablesToSqlServerAndChangeNoOther()
+    {
+        using var services = Services("Server=localhost;Database=OggioScript;Integrated Security=True");
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
+        var script = db.GetService<IMigrator>().GenerateScript("CollectionSubscriptions", "CollectionUpdates",
+            MigrationsSqlGenerationOptions.Idempotent);
+        foreach (var table in new[] { "CollectionMembers", "CollectionMailings" })
+            Assert.Contains($"CREATE TABLE [{table}]", script);
+        // L2-337.3: two servers cannot plan one day twice.
+        Assert.Contains("PRIMARY KEY ([CollectionId], [Date])", script);
+        Assert.Contains("[EventId] nvarchar(64) NOT NULL", script);
+        Assert.DoesNotContain(" TEXT", script);
+        Assert.DoesNotContain("ALTER TABLE", script);
+        Assert.DoesNotContain("DROP TABLE", script);
+    }
+
+    [Fact]
     public void EveryModelChangeHasAMigration()
     {
         using var services = Services(null);
