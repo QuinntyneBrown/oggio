@@ -197,6 +197,8 @@ for (const width of [320, 390, 767]) {
       const box = (await tab.boundingBox())!;
       expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
       await expect(tab).toBeInViewport({ ratio: 1 });
+      // L2-343 criterion 2: the label stays readable.
+      expect(await collections.labelSize(tab)).toBeGreaterThanOrEqual(12);
     }
     expect(new Set(await collections.tabIcons()).size).toBe(1);
     await collections.openMore();

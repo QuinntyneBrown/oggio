@@ -30,6 +30,27 @@ test('lists the events in their order, under a tab that counts them (L2-326 crit
   await expect(collection.control('Move down: Parent and tot swim')).toBeDisabled();
 });
 
+test('moves between the tabs with the arrow keys, and Tab enters the panel (L2-343 criterion 3)', async ({
+  collection,
+}) => {
+  await collection.openAt();
+  const [first, events, emails] = [0, 1, 2].map((index) => collection.tabs.nth(index));
+  await first.focus();
+  await collection.tapKey('ArrowRight');
+  await expect(events).toBeFocused();
+  await expect(events).toHaveAttribute('aria-selected', 'true');
+  await collection.tapKey('End');
+  await expect(emails).toBeFocused();
+  await collection.tapKey('ArrowRight');
+  await expect(first).toBeFocused();
+  await collection.tapKey('ArrowLeft');
+  await expect(emails).toBeFocused();
+  await collection.tapKey('Home');
+  await expect(first).toHaveAttribute('aria-selected', 'true');
+  await collection.tapKey('Tab');
+  await expect(collection.panel).toBeFocused();
+});
+
 test('adds an event from a search and saves the list (L2-328 criterion 6)', async ({
   api,
   collection,

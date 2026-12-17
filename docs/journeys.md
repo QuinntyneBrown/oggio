@@ -28,7 +28,7 @@
 | [Event pages](#event-pages) | `L2-293–L2-304` | 9/12 | 3 | 0 | 0 |
 | [Personalisation](#personalisation) | `L2-305–L2-316` | 12/12 | 0 | 0 | 0 |
 | [You may also like](#you-may-also-like) | `L2-318–L2-324`, `L2-344` | 8/8 | 0 | 0 | 0 |
-| [Collections](#collections) | `L2-325–L2-343` | 10/19 | 9 | 0 | 0 |
+| [Collections](#collections) | `L2-325–L2-343` | 16/19 | 3 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -562,13 +562,13 @@ A household opens Personalisation from Household or My Account. The preview upda
 
 ## Collections
 
-**10 of 19 implemented (53%).** The Oggio team gathers events into themed collections, such as “Summer by the Water”. Each has a page at its own link that anyone can open and share, an email list that anyone can join, and it can fill carousels on Today. [Detailed designs](detailed-designs/README.md#feature-directory) · [#555](https://github.com/QuinntyneBrown/oggio/issues/555)
+**16 of 19 implemented (84%).** The Oggio team gathers events into themed collections, such as “Summer by the Water”. Each has a page at its own link that anyone can open and share, an email list that anyone can join, and it can fill carousels on Today. [Detailed designs](detailed-designs/README.md#feature-directory) · [#555](https://github.com/QuinntyneBrown/oggio/issues/555)
 
 ### For families and visitors
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
-| [Open a collection](mocks/pages/collection/default.html) | Open oggio.ca/c/summer-by-the-water from a link, a search or an email, with no account and no household. See the hero, why the team made it, its carousels and its pick. A family that uses Oggio gets [**Today**](mocks/pages/collection/member.html) to go back. The page loads quickly on a phone and works by keyboard and screen reader. | `L2-332`, `L2-342`, `L2-343` | 33% |
+| [Open a collection](mocks/pages/collection/default.html) | Open oggio.ca/c/summer-by-the-water from a link, a search or an email, with no account and no household. See the hero, why the team made it, its carousels and its pick. A family that uses Oggio gets [**Today**](mocks/pages/collection/member.html) to go back. The page loads quickly on a phone and works by keyboard and screen reader. | `L2-332`, `L2-342`, `L2-343` | 67% |
 | [Follow any link](mocks/pages/collection/unavailable.html) | An old link still opens the page after the team changes it. A collection that isn’t published says so and points to what’s on near you. | `L2-333` | 100% |
 | [Share it](mocks/dialogs/collection-share/default.html) | Copy the link, or send it by WhatsApp or email. Messaging apps show the hero and the name. | `L2-334` | 100% |
 | [Sign up for updates](mocks/pages/collection/signup-sent.html) | Leave your email in the signup box and [confirm](mocks/pages/collection-confirm/default.html) from your inbox. Nothing else arrives until you do. Oggio keeps only what it needs to send what you asked for. | `L2-335`, `L2-340` | 50% |
@@ -579,10 +579,10 @@ A household opens Personalisation from Household or My Account. The preview upda
 
 | Journey | What the team will be able to do | Requirements | Completion |
 |---|---|---|---:|
-| [Find and start collections](mocks/pages/admin-collections/default.html) | Open **Collections** after Carousels, or from [**More**](mocks/pages/admin-collections/more.html) on a phone. Filter by status, search by name, copy a link and start a new collection from its name. | `L2-325` | 0% |
-| [Build the page](mocks/pages/admin-collection/default.html) | Write the name, tagline, introduction and link. Choose a [hero image](mocks/dialogs/admin-collection-hero/default.html) with alt text. Arrange carousels, text, a featured pick and a signup box, and watch the page follow as you type. | `L2-326`, `L2-327`, `L2-329` | 33% |
+| [Find and start collections](mocks/pages/admin-collections/default.html) | Open **Collections** after Carousels, or from [**More**](mocks/pages/admin-collections/more.html) on a phone. Filter by status, search by name, copy a link and start a new collection from its name. | `L2-325` | 100% |
+| [Build the page](mocks/pages/admin-collection/default.html) | Write the name, tagline, introduction and link. Choose a [hero image](mocks/dialogs/admin-collection-hero/default.html) with alt text. Arrange carousels, text, a featured pick and a signup box, and watch the page follow as you type. | `L2-326`, `L2-327`, `L2-329` | 100% |
 | [Choose the events](mocks/pages/admin-collection/events.html) | Write a rule in the event picker’s language so new events join by themselves, or [hand-pick](mocks/pages/admin-collection/hand-picked.html) up to 100 in order. | `L2-328` | 100% |
-| [Publish it](mocks/dialogs/admin-publish-collection/default.html) | Save a draft, publish now or [at a time](mocks/dialogs/admin-publish-collection/schedule.html), unpublish or delete. Every change is in the history, and a second admin’s save never overwrites the first. | `L2-330`, `L2-341` | 0% |
+| [Publish it](mocks/dialogs/admin-publish-collection/default.html) | Save a draft, publish now or [at a time](mocks/dialogs/admin-publish-collection/schedule.html), unpublish or delete. Every change is in the history, and a second admin’s save never overwrites the first. | `L2-330`, `L2-341` | 100% |
 | [Fill a Today carousel](mocks/pages/admin-carousel/collections.html) | Choose up to five collections, mix them or show one after another, and see the order a sample family would get. | `L2-331` | 100% |
 | [Run the email list](mocks/pages/admin-collection/email.html) | Turn signups on or off, choose how often updates go, write the next headline and send yourself a test. See counts only, never an address. | `L2-339` | 100% |
 

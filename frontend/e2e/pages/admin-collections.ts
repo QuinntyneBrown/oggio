@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { AdminPage } from './admin';
 
@@ -20,6 +21,9 @@ export class AdminCollectionsPage extends AdminPage {
     .locator('a, summary')
     .filter({ visible: true });
 
+  labelSize(tab: Locator) {
+    return tab.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+  }
   /** How far down each tab's icon sits. A label that breaks onto two lines pushes its icon up. */
   tabIcons() {
     return this.visibleTabs.evaluateAll((tabs) =>
