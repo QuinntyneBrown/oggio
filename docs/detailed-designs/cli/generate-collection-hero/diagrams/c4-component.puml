@@ -1,0 +1,24 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Generate a collection's hero
+
+Container_Boundary(cli, "Oggio.Cli") {
+ Component(host, "CliHost", "C#", "Finds the command, checks flags before any read")
+ Component(cmd, "CollectionHero", "C#", "Finds the collection, writes the prompt, saves the draft hero")
+ Component(report, "TransferReport", "C#", "One line on standard error, one summary on standard output")
+}
+Container_Boundary(infra, "Oggio.Infrastructure") {
+ Component(model, "NanoBanana", "HttpClient", "gemini-3-pro-image-preview, 21:9, 2K")
+ Component(crop, "HeroCrop", "SkiaSharp", "Hero rules of L2-327 through PhotoEncoder")
+ Component(store, "CollectionHeroStore", "ADO.NET", "Collections copy with its version; photo and versioned save")
+}
+ContainerDb(db, "Selected database", "SQLite or Azure SQL")
+
+Rel(host, cmd, "Runs")
+Rel(cmd, model, "Generate")
+Rel(cmd, crop, "Encode")
+Rel(cmd, store, "Reads and saves")
+Rel(store, db, "Tables locally; view and procedures in production")
+Rel(cmd, report, "Outcome")
+@enduml

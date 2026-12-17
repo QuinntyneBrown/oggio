@@ -1,0 +1,63 @@
+@startuml
+title Class structure — Generate a collection's hero
+skinparam classAttributeIconSize 0
+
+class CollectionBook {
+ Collections : List<StoredCollection>
+ Slugs : Dictionary<string, Guid?>
+ Uploads : Dictionary<string, DateTimeOffset>
+ Generated : Dictionary<string, GeneratedHero>
+}
+class StoredCollection {
+ Id : Guid
+ Draft : CollectionDraft
+ Live : CollectionDraft?
+ Version : int
+ History : List<CollectionChange>
+}
+class CollectionDraft {
+ Name, Tagline, Intro, Slug : string
+ Hero : HeroImage?
+}
+class HeroImage {
+ PhotoId, Alt : string
+ Focus : top | middle | bottom
+}
+class GeneratedHero {
+ Model, Prompt : string
+ At : DateTimeOffset
+}
+class CollectionsCopy {
+ Book : CollectionBook
+ Version : Guid
+}
+class CollectionHeroStore <<static>> {
+ Probe(production) : string
+ Read(connection, production) : CollectionsCopy
+ Save(connection, production, book, expected, photo) : bool
+}
+class NanoBanana {
+ HeroModel = gemini-3-pro-image-preview
+ HeroPricePerImage = 0.134
+ {static} HeroPrompt(name, tagline, description, template)
+ Generate(prompt) : GeneratedImage
+}
+class HeroCrop <<static>> {
+ MinimumWidth = 2400
+ MinimumHeight = 1000
+ Encode(byte[]) : EncodedPhoto
+}
+class CollectionHero <<static>> {
+ Run(command, flags, output, error, environment) : int
+}
+
+CollectionBook "1" *-- "*" StoredCollection
+CollectionBook "1" *-- "*" GeneratedHero
+StoredCollection "1" *-- "1..2" CollectionDraft
+CollectionDraft "1" *-- "0..1" HeroImage
+CollectionsCopy --> CollectionBook
+CollectionHeroStore ..> CollectionsCopy
+CollectionHero ..> NanoBanana
+CollectionHero ..> HeroCrop
+CollectionHero ..> CollectionHeroStore
+@enduml

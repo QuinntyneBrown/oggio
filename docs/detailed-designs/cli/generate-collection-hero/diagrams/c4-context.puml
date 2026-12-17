@@ -1,0 +1,16 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Generate a collection's hero
+
+Person(operator, "Operator", "Runs og with a Microsoft Entra sign-in and GEMINI_API_KEY")
+System(og, "og", "Generates, checks and saves a collection's hero")
+System(oggio, "Oggio", "Collections document and photos in SQLite or Azure SQL")
+System_Ext(gemini, "Gemini API", "Nano Banana Pro image model")
+Person(editor, "Admin editor", "Reviews the hero and publishes the collection")
+
+Rel(operator, og, "collections hero generate", "L2-357")
+Rel(og, gemini, "Prompt from the name, tagline and description", "HTTPS")
+Rel(og, oggio, "Reads the collection; saves the photo and the draft hero", "L2-357")
+Rel(editor, oggio, "Sees the draft hero and publishes", "L2-327, L2-330")
+@enduml

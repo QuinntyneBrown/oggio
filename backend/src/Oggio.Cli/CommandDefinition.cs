@@ -8,6 +8,7 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
 {
     public string[] Optional { get; init; } = [];
     public bool Images => Name.StartsWith("events images ", StringComparison.Ordinal);
+    public bool Collections => Name.StartsWith("collections ", StringComparison.Ordinal);
     private static readonly string[] Write = ["--local", "--production", "--dry-run", "--confirm", "--json"];
 
     public static readonly CommandDefinition[] All =
@@ -41,7 +42,13 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
             ["og events images apply --production --input images.json --dry-run"]),
         new("events images remove", "Remove one picture from an event.",
             Write, ["--event", "--image"],
-            ["og events images remove --production --event <id> --image <image id> --confirm"])
+            ["og events images remove --production --event <id> --image <image id> --confirm"]),
+        new("collections hero generate", "Generate a collection's hero with Nano Banana (needs GEMINI_API_KEY).",
+            Write, ["--collection"],
+            ["og collections hero generate --production --collection winter-weekends --dry-run",
+             "og collections hero generate --production --collection winter-weekends --keep-in-view bottom --confirm",
+             "og collections hero generate --local --collection winter-weekends --tagline \"Warm ideas for cold days\""])
+            { Optional = ["--name", "--tagline", "--description", "--keep-in-view", "--prompt-template"] }
     ];
 
     private static readonly Dictionary<string, string> Flags = new()
@@ -59,7 +66,12 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
         ["--cover"] = "Make the new picture the event's cover.",
         ["--missing-only"] = "Every upcoming event without a cover, soonest first.",
         ["--limit"] = "The most events to change, 1 to 500.",
-        ["--prompt-template"] = "Your own prompt, with {title}, {venue} and {category}.",
+        ["--prompt-template"] = "Your own prompt: {title}, {venue} and {category} for an event; {name}, {tagline} and {description} for a hero.",
+        ["--collection"] = "The collection's link, as Oggio Admin shows it: oggio.ca/c/<link>.",
+        ["--name"] = "The name the prompt uses, 1 to 60 characters. The collection keeps its own.",
+        ["--tagline"] = "The tagline the prompt uses, up to 100 characters.",
+        ["--description"] = "The description the prompt uses, up to 600 characters. Its introduction by default.",
+        ["--keep-in-view"] = "The edge every crop keeps: top, middle (the default) or bottom.",
         ["--image"] = "The picture's ID from Oggio Admin or the last summary."
     };
 
@@ -67,11 +79,12 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
     {
         var commands = All.Where(c => name == null || c.Name == name).ToArray();
         var text = new System.Text.StringBuilder();
-        text.AppendLine("og moves Oggio events between a local database and production, and adds pictures to them.");
+        text.AppendLine("og moves Oggio events between a local database and production, adds pictures to them and");
+        text.AppendLine("generates heroes for collections.");
         text.AppendLine();
         text.AppendLine("Commands:");
         foreach (var command in commands)
-            text.AppendLine($"  og {command.Name,-23} {command.Summary}");
+            text.AppendLine($"  og {command.Name,-26} {command.Summary}");
         text.AppendLine();
         text.AppendLine("Examples:");
         foreach (var example in commands.SelectMany(c => c.Examples))
@@ -88,6 +101,12 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
         {
             text.AppendLine("Fetch and generate need exactly one of --event or --missing-only. Generating for more than");
             text.AppendLine("one event needs --limit. A dry run never calls Nano Banana and shows what it would cost.");
+        }
+        if (commands.Any(c => c.Collections))
+        {
+            text.AppendLine("A hero is made from the collection's name, tagline and description and saved to its draft.");
+            text.AppendLine("Families see it once the collection is published in Oggio Admin. A dry run never calls");
+            text.AppendLine("Nano Banana and shows the prompt and what it would cost.");
         }
         text.AppendLine();
         text.AppendLine("Exit codes:");
