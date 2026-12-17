@@ -25,6 +25,9 @@ for (const width of [390, 1280]) {
       'error',
       'similar-loading',
       'similar-failed',
+      'collection',
+      'collection-loading',
+      'collection-missing',
     ]) {
       const page = await context.newPage();
       const errors: string[] = [];

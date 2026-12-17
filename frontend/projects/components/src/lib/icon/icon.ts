@@ -60,7 +60,8 @@ export type IconName =
   | 'ban'
   | 'globe'
   | 'mail'
-  | 'message';
+  | 'message'
+  | 'layers';
 @Component({
   styleUrl: './icon.scss',
   selector: 'og-icon',

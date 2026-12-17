@@ -1,6 +1,6 @@
 # Open a collection page
 
-**Status:** Planned in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The specification, mocks and design system pages exist. No code exists yet.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The page, its states and the share sheet are built in the family app. The server’s side is not: the public API, the shell with link-preview tags, redirects, the sitemap and the team’s preview. Until the API exists, every address reads as not available.
 
 ## Overview
 
@@ -67,7 +67,7 @@ The header depends only on the household (L2-332 criterion 2). A browser without
 
 The page itself is `og-collection-page` in `@oggio/components`, so the family app and the team's preview draw the same thing from the same view.
 
-- **Hero** (`og-collection-hero`): the picture spans the width, cropped on the focus, with "Collection · {n} events", the name as the page's only `h1` and the tagline on a dark band. The band keeps the text at 4.5:1 or more whatever the picture (L2-332 criterion 3, L2-343 criterion 5). The picture uses `srcset` with the three widths and `fetchpriority="high"`.
+- **Hero** (`og-collection-hero`): the picture spans the width, cropped on the focus, with "Collection · {n} events", the name as the page's only `h1` and the tagline on a dark band. The band keeps the text at 4.5:1 or more whatever the picture (L2-332 criterion 3, L2-343 criterion 5): 75% ink under cream text in both themes. The picture uses `srcset` with the three widths and `fetchpriority="high"`.
 - **Introduction**: the paragraphs, then "Share" and "Get updates". "Get updates" shows only while the view has a signup section. It scrolls the signup box into view, without animation when the device asks for reduced motion, and moves focus to its email field (L2-332 criterion 4, L2-343 criterion 7).
 - **Carousel** (`og-collection-carousel`): its title, its count and cards with the picture, "{Sat 13 Jun} · {11:30 AM}", the title and "{venue} · {price} · {ages}". Each card is one link named "{title}, {Saturday 13 June}, {11:30 AM}, {venue}, {price}, {ages}". The carousel scrolls with its own buttons (L2-332 criterion 5, L2-343 criterion 5).
 - **Featured event** (`og-featured-pick`): the picture, "Our pick", the title, "Why we picked it", "{Sat 13 Jun} · {3:30 PM}", the venue and "See the event" (L2-332 criterion 6).

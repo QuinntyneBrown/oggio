@@ -1,0 +1,41 @@
+import { Component, computed, input } from '@angular/core';
+import { eventCount, type CollectionHeroImage } from '../collection-page/collection';
+import { PageHeading } from '../page-heading/page-heading';
+
+/**
+ * A collection's picture from edge to edge, with its count, name and tagline on a dark band across the
+ * bottom (L2-332 criterion 3). The band keeps the text readable on any picture (L2-343 criterion 5).
+ */
+@Component({
+  selector: 'og-collection-hero',
+  imports: [PageHeading],
+  host: { class: 'og-ui' },
+  styleUrl: './collection-hero.scss',
+  template: `
+    @if (image(); as picture) {
+      <img
+        [src]="picture.src"
+        [srcset]="picture.srcset"
+        sizes="100vw"
+        [alt]="picture.alt"
+        [class]="picture.focus"
+        fetchpriority="high"
+      />
+      <div class="band">
+        <p class="count">{{ line() }}</p>
+        <h1 ogPageHeading>{{ name() }}</h1>
+        <p class="tagline">{{ tagline() }}</p>
+      </div>
+    } @else {
+      <div class="waiting" aria-hidden="true"></div>
+    }
+  `,
+})
+export class CollectionHero {
+  /** Leave it out while the collection loads. A placeholder keeps the picture's place. */
+  readonly image = input<CollectionHeroImage>();
+  readonly name = input('');
+  readonly tagline = input('');
+  readonly count = input(0);
+  protected readonly line = computed(() => 'Collection · ' + eventCount(this.count()));
+}

@@ -1,0 +1,84 @@
+@if (events(); as list) {
+  <section [attr.aria-labelledby]="id">
+    <div class="head">
+      <h2 [id]="id">{{ heading() }}</h2>
+      <p>
+        {{ list.length }}<span class="unit"> {{ unit() }}</span>
+      </p>
+      @if (row(); as track) {
+        @if (!track.atStart() || !track.atEnd()) {
+          <span class="nav">
+            <button
+              type="button"
+              [disabled]="track.atStart()"
+              [attr.aria-label]="'Scroll ' + heading() + ' back'"
+              (click)="track.move(-1)"
+            >
+              <og-icon class="back" name="chevron-right" />
+            </button>
+            <button
+              type="button"
+              [disabled]="track.atEnd()"
+              [attr.aria-label]="'Scroll ' + heading() + ' forward'"
+              (click)="track.move(1)"
+            >
+              <og-icon name="chevron-right" />
+            </button>
+          </span>
+        }
+      }
+    </div>
+    <ul class="track" [ogScrollRow]="list">
+      @for (item of list; track item.id) {
+        <li class="item">
+          <a class="card" [ogDestination]="item.href">
+            <span class="sr-only">{{ item.name }}</span>
+            <span class="visual" aria-hidden="true">
+              <span class="art">
+                @if (item.photo && !broken().has(item.id)) {
+                  <img
+                    [src]="item.photo"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    (error)="lose(item.id)"
+                  />
+                } @else {
+                  <og-landscape />
+                }
+              </span>
+              <span class="when">{{ item.when }}</span>
+              <span class="title">{{ item.title }}</span>
+              <span class="where">{{ item.where }}</span>
+            </span>
+          </a>
+          @if (item.listing; as listing) {
+            <span class="tools">
+              <a
+                [href]="listing"
+                target="_blank"
+                rel="noopener noreferrer"
+                [attr.aria-label]="item.title + ' on the organiser’s site (opens in a new tab)'"
+                ><span class="disc"><og-icon name="arrow-up-right" /></span
+              ></a>
+            </span>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+} @else {
+  <div aria-hidden="true">
+    <og-skeleton shape="title" width="14rem" />
+    <div class="track">
+      @for (n of blank; track n) {
+        <div class="item">
+          <div class="art"></div>
+          <og-skeleton width="50%" />
+          <og-skeleton width="83%" />
+          <og-skeleton width="66%" />
+        </div>
+      }
+    </div>
+  </div>
+}

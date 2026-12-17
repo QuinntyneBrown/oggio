@@ -107,7 +107,7 @@ const signedIn: CanActivateFn = async () => {
   return true;
 };
 /**
- * L2-296: anyone may open an event. A browser that holds a household is shown its shell, so the
+ * L2-296, L2-332: anyone may open an event or a collection. A browser that holds a household is shown its shell, so the
  * household is read first. A failed read leaves the visitor's view.
  */
 const anyone: CanActivateFn = async () => {
@@ -155,6 +155,12 @@ export const routes: Routes = [
     canActivate: [anyone],
     providers: hideable,
     loadComponent: () => import('./event/event').then((m) => m.EventPage),
+  },
+  {
+    // L2-332: a collection's public page. Its title is the collection's own name.
+    path: 'c/:slug',
+    canActivate: [anyone],
+    loadComponent: () => import('./collection/collection').then((m) => m.CollectionRoute),
   },
   {
     path: 'unavailable',
