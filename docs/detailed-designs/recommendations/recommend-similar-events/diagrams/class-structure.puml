@@ -1,0 +1,51 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Recommend similar events
+interface "IRecommendationEngine" as eng {
+  +Model: string
+  +Recommend(seed, candidates, limit): Recommendation[]
+}
+class "SimilarEventsEngine" as v1 {
+  +Model = "similar-events-v1"
+}
+class "SimilarEvent" as ev {
+  +Item: Listing
+  +Id: string
+  +Activities: string[]
+  +Place: string?
+  +Day: DateOnly
+  +Score: int?
+}
+class "Recommendation" as rec {
+  +Event: SimilarEvent
+  +Score: int
+  +Reason: string
+  +Signals: string[]
+}
+class "SimilarEvents" as svc {
+  +ForVisitor(id, limit): RecommendationFile?
+  +ForHousehold(id, limit, family): RecommendationFile?
+}
+class "EventPages" as pages {
+  +Event(shortId): Found?
+}
+class "EventRecommendationsController" as ctl {
+  +Get(id, limit): IActionResult
+}
+eng <|.. v1
+v1 ..> ev : compares
+v1 ..> rec : returns
+rec o-- ev
+svc o-- eng
+svc ..> pages : seed
+ctl ..> svc
+@enduml

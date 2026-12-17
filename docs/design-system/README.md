@@ -118,6 +118,8 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Score breakdown](components/score-breakdown.html) | Oggio | — | — | pages/score-concept/default, pages/score-concept/overridden, pages/score-concept/new |
 | [Settings section](components/settings-section.html) | Oggio | — | — | pages/account/default, pages/account/loading |
 | [Share sheet](components/share-sheet.html) | Oggio | Tile | Default, Hover, Focus | dialogs/event-share/default, dialogs/event-share/copied, dialogs/event-share/blocked |
+| [Similar event card](components/similar-card.html) | Oggio | Card, Not interested | Default, Hover, Focus | pages/event/default, pages/event/member, pages/event/also-like-long |
+| [Similar events](components/similar-events.html) | Oggio | Scroll button | Default, Hover, Focus, Disabled | pages/event/default, pages/event/member, pages/event/also-like-few |
 | [Status banner](components/status-banner.html) | Oggio | — | — | pages/event/sold-out, pages/event/cancelled, pages/event/past |
 | [Status pill](components/status-pill.html) | Oggio | — | — | pages/setup-location/located, pages/welcome/deleted |
 | [Week at a glance](components/week-glance.html) | Oggio | — | — | pages/plans/default, pages/plans/limit |
@@ -205,6 +207,11 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | none | The two dark blocks differed: the system-preference block missed brand, solid-status and shadow overrides. | Identical blocks. |
 
 ## Changelog
+
+**17 December 2026: You may also like.** Two tokens added, `--carousel-card-similar` and `--carousel-card-similar-sm`, for the width of its cards (L1-036).
+
+- Two components added from the [event mocks](../mocks/pages/event/default.html): [Similar events](components/similar-events.html), the row, and [Similar event card](components/similar-card.html).
+- The row is the [Event carousel](components/event-carousel.html) with `.carousel--similar`. It replaces “More like this nearby”, so `.event-more__grid` and `.event-mini` are gone.
 
 **17 December 2026: event pages.** No token changed. Six components added from the [event mocks](../mocks/README.md#event-pages) (L1-034).
 

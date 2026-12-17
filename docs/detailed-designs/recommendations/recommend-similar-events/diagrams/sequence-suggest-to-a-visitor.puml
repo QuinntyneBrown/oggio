@@ -1,0 +1,43 @@
+@startuml
+title UML sequence behaviour — Suggest events to a visitor
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Visitor" as n0
+box "Frontend — Oggio web app" #EFF8FF
+  participant "EventPage" as page
+  participant "SimilarEventsRow" as row
+end box
+box "Backend — Oggio API and Domain" #ECFDF3
+  participant "EventRecommendations\nController" as ctl
+  participant "SimilarEvents" as svc
+  participant "SimilarEventsEngine" as eng
+end box
+n0 -> page : Open /e/{slug}
+page -> page : L2-294 Event facts
+page -> row : L2-321 Loading
+page -> ctl : L2-344 GET recommendations, no cookie
+ctl -> svc : ForVisitor(id, limit)
+alt Unknown or expired event
+svc --> ctl : nothing
+ctl --> page : 404
+page -> row : L2-321 Failed, with Try again
+else Answered in the last 60 seconds
+svc --> ctl : L2-323 The kept answer
+else First request
+svc -> svc : Not started, within 25 km, certain
+svc -> eng : L2-318 Recommend(seed, candidates, limit)
+eng --> svc : Ordered, with L2-319 reasons
+svc -> svc : Leave out cancelled, sold out, under 60
+svc --> ctl : The answer, kept for 60 seconds
+end
+ctl --> page : 200, public, max-age=60
+alt Three or more
+page -> row : L2-320 Cards in order
+else Fewer
+page -> page : L2-321 No section
+end
+@enduml
