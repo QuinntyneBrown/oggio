@@ -517,14 +517,14 @@ def side(markup):
 MINI_CODE = """<section class="adm-previewbox" aria-labelledby="preview-title">
   <h2 id="preview-title">Page preview</h2>
   <div class="adm-mini">
-    <p class="adm-mini__url">…oggio.ca/c/summer-by-the-water</p>
+    <p class="adm-mini__url">oggio.ca/c/summer-by-the-water</p>
     <div class="adm-mini__hero"><img src="…" alt="" data-focus="bottom">
-      <div class="adm-mini__band"><small>Collection · 18 events</small><b>Summer by the Water</b><span>Beaches, splash pads and paddling around Ottawa</span></div></div>
+      <div class="adm-mini__band"><b>Summer by the Water</b><span>Beaches, splash pads and paddling around Ottawa</span></div></div>
     <ul class="adm-mini__sections">
       <li class="adm-mini__pick">…</li>
-      <li><small>This weekend</small><span class="adm-mini__thumbs">…four pictures…</span></li>
+      <li><p><b>This weekend</b> · 4</p><span class="adm-mini__thumbs">…up to five pictures…</span></li>
       <li class="adm-mini__text"><b>Before you go</b><small>…</small></li>
-      <li class="adm-mini__signup"><b>New dates every week</b><small>Email · Sign up</small></li>
+      <li class="adm-mini__signup"><b>New dates every week</b><span class="adm-mini__field"></span></li>
     </ul>
   </div>
 </section>"""
@@ -536,32 +536,32 @@ page_preview = {
     "admin": True,
     "lead": "The collection page in miniature beside the editor: its address, the hero and band, and each section, following every edit before it is saved.",
     "native": "<code>&lt;section&gt;</code> with a heading; the miniature is plain text and pictures",
-    "overview": "<p>Use beside the Page tab from 992px. It answers “where does this edit land?” without leaving the editor: the address shows a "
-                "changed link, the band shows the name and tagline as typed, and each section appears in order as a few words or four pictures. "
+    "overview": "<p>Use beside every tab of the editor from 992px. It answers “where does this edit land?” without leaving the editor: the address shows a "
+                "changed link, the band shows the name and tagline as typed, and each section appears in order as a few words or up to five pictures. "
                 "It is not the page: Preview and View page open the real one (L2-329 criterion 11).</p>",
     "anatomy": {
         "figure": side(MINI),
         "parts": [("Address", "<code>oggio.ca/c/{slug}</code>, with the link as typed."), ("Hero", "The picture and the band, as on the page."),
-                  ("Sections", "A featured event as a picture and its title; a carousel as its title and four pictures; a text as its heading and two lines."),
-                  ("Signup", "An ink pill, while email updates are on.")],
+                  ("Sections", "A featured event as a card with its picture and title; a carousel as its title, how many events it shows and up to five pictures; a text as its heading and two lines."),
+                  ("Signup", "An ink box with its heading and an empty field, while email updates are on.")],
     },
     "variants": [
         {"title": "Published", "html": side(MINI), "caption": "Summer by the Water.", "code": MINI_CODE},
         {"title": "New draft", "html": side(MINI_NEW), "caption": "No hero and no events yet: the band still shows the name."},
-        {"title": "Emails off", "html": side(MINI_OFF), "caption": "The signup pill goes, as the box goes from the page."},
+        {"title": "Emails off", "html": side(MINI_OFF), "caption": "The signup goes, as the box goes from the page."},
     ],
     "sizes": {"na": "As wide as the side column; at most 352px here."},
     "states": {"na": STATIC},
     "responsive": ["From 992px it sits beside the form and stays in view while the form scrolls.",
                    "Below 992px it follows the form, before History.",
-                   "Pictures keep their ratios: 16:9 for the hero, 4:3 for events."],
-    "theming": "The band and the signup pill use <code>--color-bg-inverse</code> and <code>--color-fg-inverse</code>, as on the page, so they flip with the theme.",
+                   "Pictures keep their size: 16:9 for the hero, 64 × 48px for events. A row that is too long is cut at the edge and never scrolls."],
+    "theming": "The band is ink over the picture in both themes, as on the page. The signup uses <code>--color-bg-inverse</code> and <code>--color-fg-inverse</code>, so it flips with the theme.",
     "a11y": a11y("A labelled <code>&lt;section&gt;</code>. A screen reader can read the miniature as text; its pictures are decorative.",
                  "The heading “Page preview” names it. Pictures have <code>alt=\"\"</code>: the editor already describes the hero.",
-                 [("Band text", "--color-fg-inverse", "--color-bg-inverse", 4.5), ("Address", "--color-fg-muted", "--color-bg-surface", 4.5),
+                 [("Signup text", "--color-fg-inverse", "--color-bg-inverse", 4.5), ("Address", "--color-fg-muted", "--color-bg-subtle", 4.5),
                   ("Section text", "--color-fg-default", "--color-bg-canvas", 4.5)]),
     "content": ["Show the team’s words as they type them; never fill gaps with sample text.",
-                "A carousel shows its first four events, in the order families will see them."],
+                "A carousel shows its first five events, in the order families will see them, and says “No events” when it has none."],
     "dos": [
         (side(MINI), "Follow the edit before it is saved.", side(swap(MINI, "Beaches, splash pads and paddling around Ottawa", "Tagline")),
          "Placeholder text in the preview hides what families will read."),

@@ -77,7 +77,9 @@ describe('a page section', () => {
   });
   it('says where its events come from', () => {
     expect(sourceName('self', [])).toBe('this collection');
-    expect(sourceName('c1', [{ id: 'c1', name: 'Rainy Days' }])).toBe('Rainy Days');
+    expect(sourceName('c1', [{ id: 'c1', name: 'Rainy Days', events: 0, photos: [] }])).toBe(
+      'Rainy Days',
+    );
     expect(sourceName('c2', [])).toBe('a collection that isn’t published');
   });
 });
