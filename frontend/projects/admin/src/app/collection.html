@@ -116,6 +116,13 @@
                 [problem]="problems().hero ?? problems().focus ?? ''"
                 [altProblem]="problems().alt ?? ''"
               />
+              <og-collection-sections
+                [sections]="draft.sections"
+                (sectionsChange)="setSections($event)"
+                [others]="detail()?.others ?? []"
+                [emailsOff]="item()?.subscribers === null"
+                [problems]="problems()"
+              />
             } @else {
               <og-collection-events-tab
                 [events]="draft.events"
