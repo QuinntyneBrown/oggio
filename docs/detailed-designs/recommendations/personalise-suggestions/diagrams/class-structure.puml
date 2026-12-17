@@ -1,0 +1,63 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Personalise suggestions
+class "Household" as hh {
+  +Answers: Dictionary<string, string[]>
+  +Personalisation: Personalisation?
+  +Undo: PersonalisationUndo?
+  +Personal: Personalisation
+}
+class "Personalisation" as per {
+  +Mode: string
+  +Level: Dictionary<string, string>
+  +Only: string[]
+  +PriceMax: int?
+  +TimesOfDay: string[]
+  +Setting: string
+  +Discovery: string
+  +MutedOrganisers: string[]
+  +Hidden: HiddenEvent[]
+  +Allows(item: Listing, hour: int, id: string): bool
+  +Boost(item: Listing): int
+  +NotInterested(id, item, minutes, travel, reason, now): (Personalisation, string?)
+  +ReasonsFor(item: Listing, minutes: int): ReasonChoice[]
+  +Problem(): string?
+}
+class "HiddenEvent" as he {
+  +Id: string
+  +Title: string
+  +Reason: string
+  +Detail: string
+  +At: DateTimeOffset
+}
+class "PersonalisationUndo" as un {
+  +Before: Personalisation
+  +Travel: string?
+}
+class "Ranking" as rk {
+  +Evaluate(family: Household, ...): Pick[]
+}
+class "PersonalisationController" as ctl {
+  +Get(): View
+  +Put(input: Input): View
+  +Reasons(eventId: string): Reasons
+  +NotInterested(body): Answer
+  +Undo(): View
+  +BringBack(eventId: string): View
+  +StartAgain(): View
+}
+hh *-- per
+hh *-- un
+per *-- "0..200" he
+rk ..> hh : Personal
+ctl ..> hh
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+title UML sequence behaviour — Filter a suggestion
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Household member" as n0
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "Schedule" as sch
+  participant "Ranking" as rk
+  participant "Personalisation" as per
+end box
+n0 -> sch : Today, a carousel, Ahead or the morning email
+sch -> rk : L2-044 Evaluate candidates
+loop each eligible candidate
+rk -> per : L2-309 Allows(item, hour, id)
+alt hidden, muted, Never, not chosen, over price, wrong time or setting
+rk -> rk : Leave out
+else allowed
+rk -> per : Boost(item)
+per --> rk : +22 love, +10 like, +8 or -12 by discovery
+rk -> rk : Score and rank
+end
+end
+rk --> sch : Picks
+sch --> n0 : Suggestions
+note over n0, per : The home page's featured pick does not pass through here (L2-310).
+@enduml

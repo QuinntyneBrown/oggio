@@ -108,6 +108,9 @@ ICONS = {
     "minus": '<path d="M5 12h14"/>',
     "calendar-plus": '<path d="M8 2v4M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18M16 19h6M19 16v6"/>',
     "calendar-clock": '<path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4M8 2v4M3 10h5"/><circle cx="16" cy="16" r="6"/><path d="M16 14v2l1 1"/>',
+    "more": '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+    "eye-off": '<path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.2"/><path d="M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m2 2 20 20"/>',
+    "rotate-ccw": '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
     "share": '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
     "send": '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
     "mail": '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
@@ -916,6 +919,12 @@ def save_event(p, status):
             f'{label}<span class="visually-hidden"> for {esc(p["title"])}</span></button>')
 
 
+def not_interested(p):
+    """Opens the Not interested sheet (L2-311)."""
+    return (f'<button class="btn btn--ghost btn--sm" type="button" data-mock-href="{D("not-interested")}">{icon("eye-off")}Not interested'
+            f'<span class="visually-hidden">: {esc(p["title"])}</span></button>')
+
+
 def pick_card(p, n, *, state="idle", rephrase="idle", why_text=None, why_extra="", sample=False, clash=None, save="idle"):
     """One card of the swipeable strip (L2-236, L2-237)."""
     check = (f'<span class="verified verified--sample">{icon("info")}Sample only</span>' if sample else
@@ -934,7 +943,7 @@ def pick_card(p, n, *, state="idle", rephrase="idle", why_text=None, why_extra="
             <p class="pick-card__facts"><span>{p.get("ages", "All ages")}</span>{check}</p>
             <div class="pick-card__foot">
               {add_plan(p, state, clash)}
-              <div class="pick-card__links">{link}{"" if sample else share.button(globals(), p["title"], small=True) + save_event(p, save)}{reph}</div>
+              <div class="pick-card__links">{link}{"" if sample else share.button(globals(), p["title"], small=True) + save_event(p, save) + not_interested(p)}{reph}</div>
             </div>
           </div>
         </article>'''
@@ -1856,6 +1865,8 @@ def main() -> None:
     import account
     account.register(globals())
     share.register(globals())
+    import personalisation
+    personalisation.register(globals())
     for sub in FOLDER.values():
         folder = ROOT / sub
         if folder.exists():
