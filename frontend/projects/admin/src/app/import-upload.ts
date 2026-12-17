@@ -8,12 +8,14 @@ import {
   inject,
   Injector,
   input,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
 import { Button, Icon } from '@oggio/components';
 import { Subject } from 'rxjs';
 import { failure } from './admin-api';
+import { fileSize } from './import-words';
 import { ImportsApi, partBytes, type Reservation } from './imports-api';
 
 type Phase = 'choose' | 'transfer' | 'checking' | 'ready' | 'lost' | 'cancelled';
@@ -35,6 +37,8 @@ export class ImportUpload {
   private readonly picker = viewChild<ElementRef<HTMLInputElement>>('picker');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   readonly destination = input.required<'drafts' | 'live'>();
+  /** The server has a new outcome to list: the files were read, or the upload was cancelled. */
+  readonly settled = output();
 
   readonly phase = signal<Phase>('choose');
   protected readonly error = signal('');
@@ -88,9 +92,7 @@ export class ImportUpload {
     return rows === 1 ? '1 event' : `${rows.toLocaleString('en')} events`;
   }
 
-  protected size(bytes: number) {
-    return bytes < 1048576 ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / 1048576).toFixed(1)} MB`;
-  }
+  protected readonly size = fileSize;
 
   protected enter(event: DragEvent) {
     event.preventDefault();
@@ -158,6 +160,7 @@ export class ImportUpload {
       this.results.update((done) => [...done, { name: file.name, rows: run.rows, note: run.note }]);
       if (this.queue.length) return this.next();
       this.show('ready');
+      this.settled.emit();
     } catch (error) {
       if (stale()) return;
       const lost =
@@ -168,7 +171,7 @@ export class ImportUpload {
   }
 
   protected async cancel() {
-    void this.discard();
+    void this.discard().then(() => this.settled.emit());
     this.reset();
     this.show('cancelled');
   }

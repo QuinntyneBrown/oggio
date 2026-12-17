@@ -2,12 +2,13 @@ import { Component, computed, inject, resource, signal, viewChild } from '@angul
 import { RouterLink } from '@angular/router';
 import { Button, Dialog, Icon, PageHeading } from '@oggio/components';
 import { ImportsApi, importsRoot } from './imports-api';
+import { ImportHistory } from './import-history';
 import { ImportUpload } from './import-upload';
 import { LoadState } from './load-state';
 
 @Component({
   selector: 'og-import-events',
-  imports: [Button, Dialog, Icon, PageHeading, RouterLink, LoadState, ImportUpload],
+  imports: [Button, Dialog, Icon, PageHeading, RouterLink, LoadState, ImportHistory, ImportUpload],
   templateUrl: './import-events.html',
   styleUrl: './import-events.scss',
 })
