@@ -1,4 +1,4 @@
-import { Component, inject, Service, signal } from '@angular/core';
+import { afterNextRender, Component, inject, Injector, Service, signal } from '@angular/core';
 import {
   PersonalisationClient,
   type NotInterestedReason,
@@ -11,6 +11,7 @@ import { Destination } from '@oggio/components';
 @Service()
 export class NotInterested implements NotInterestedOpener {
   private readonly api = inject(PersonalisationClient);
+  private readonly injector = inject(Injector);
   readonly sheetOpen = signal(false);
   /** The sheet joins the page when it is first asked for, so no other page carries a second dialog. */
   readonly asked = signal(false);
@@ -55,10 +56,17 @@ export class NotInterested implements NotInterestedOpener {
       this.toast.set(answer.message);
       this.undoFailed.set(false);
       this.toastOpen.set(true);
-      // The sheet gives focus back to the card's button. When the card has gone, so has the focus.
-      setTimeout(() => {
-        if (document.activeElement === document.body) this.closed();
-      });
+      // The sheet gives focus back to the card's button. When the card has gone, focus stays on the
+      // closed sheet's hidden button until the browser's next frame, and then goes to the body.
+      afterNextRender(
+        {
+          read: () => {
+            const active = document.activeElement;
+            if (!active || active === document.body || !active.checkVisibility()) this.closed();
+          },
+        },
+        { injector: this.injector },
+      );
     } catch {
       this.error.set('We couldn’t hide this. Try again.');
     } finally {
