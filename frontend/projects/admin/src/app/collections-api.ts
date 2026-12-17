@@ -15,7 +15,7 @@ export interface CollectionRow {
   /** The events its page would show now. */
   events: number;
   mode: 'rule' | 'picked';
-  /** Null while its emails are off. */
+  /** Null while its emails are off or cannot go out. */
   subscribers: number | null;
   editedAt: string;
   editedBy: string;
@@ -77,6 +77,26 @@ export interface CollectionChoice {
   /** The pictures of the first five. */
   photos: string[];
 }
+/** What the Email updates tab changes (L2-339). The headline and intro are for the next email only. */
+export interface CollectionEmails {
+  on: boolean;
+  every: 'added' | 'weekly' | 'monthly';
+  headline: string;
+  intro: string;
+}
+/** What stands beside them: counts and times, never an address. */
+export interface EmailSummary {
+  subscribers: number;
+  /** Since Monday. */
+  thisWeek: number;
+  lastSent: string | null;
+  /** The next time of each of these. */
+  weekly: string;
+  monthly: string;
+  /** How many events would go now, and the first six. */
+  new: number;
+  events: CollectionEvent[];
+}
 export interface CollectionDetail {
   row: CollectionRow;
   draft: CollectionWords;
@@ -90,6 +110,9 @@ export interface CollectionDetail {
   featured: CollectionEvent[];
   /** The other published and scheduled collections. */
   others: CollectionChoice[];
+  emails: CollectionEmails;
+  /** False until the server can send emails. Until then no signup box shows. */
+  emailsReady: boolean;
   /** A published collection has saved changes that families don’t see yet. */
   unpublished: boolean;
   /** Goes up with each save. A save must carry the one it was made from. */
@@ -103,6 +126,7 @@ export type CollectionSave = CollectionWords & {
   rule: string;
   eventIds: string[];
   sections: CollectionSection[];
+  emails: CollectionEmails;
 };
 
 const root = '/api/admin/collections';
@@ -118,6 +142,12 @@ export class CollectionsApi {
   }
   get(id: string) {
     return firstValueFrom(this.http.get<CollectionDetail>(root + '/' + encodeURIComponent(id)));
+  }
+  /** The counts and the next email of the Email updates tab. */
+  email(id: string) {
+    return firstValueFrom(
+      this.http.get<EmailSummary>(root + '/' + encodeURIComponent(id) + '/email'),
+    );
   }
   /** The saved draft as families would see it. */
   preview(id: string) {

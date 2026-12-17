@@ -46,6 +46,13 @@
   .choice small {
     font-weight: var(--font-weight-regular);
   }
+  // A choice that can't change now still has to be read.
+  .choice input:disabled + * {
+    color: inherit;
+  }
+  .choice input:disabled:checked::before {
+    background: var(--color-fg-muted);
+  }
   .choice:has(input:checked) {
     box-shadow: 0 0 0 var(--border-width-thick) var(--color-brand-accent);
     background: var(--color-bg-surface);

@@ -57,6 +57,9 @@ export type Problems = Partial<
     | 'events'
     | 'rule'
     | 'sections'
+    | 'every'
+    | 'headline'
+    | 'mailIntro'
     | `sections.${number}.${keyof CollectionSection}`,
     string
   >

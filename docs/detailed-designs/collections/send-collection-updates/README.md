@@ -1,6 +1,6 @@
 # Send collection updates
 
-**Status:** Planned in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The specification, mocks and design system pages exist. No code exists yet.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The Email updates tab is built, with its choices, its counts and the next email. The test email, the schedule, the send job, the email and stopping are not, so `Collections:Emails` stays unset, the tab says that emails can’t go out yet and every count is 0.
 
 ## Overview
 
@@ -19,7 +19,7 @@ This feature changes three earlier rules. L2-192 criteria 1 and 2 gain a kind of
 
 ### The Email updates tab
 
-The third tab of the collection editor holds `EmailSettings`, drawn as the [Email settings](../../../design-system/components/email-settings.html) page shows. Its values are part of `CollectionDraft.Emails`, so they are saved and published with the rest of the collection, and the job reads only the published version.
+The third tab of the collection editor holds `CollectionEmailsTab`, drawn as the [Email settings](../../../design-system/components/email-settings.html) page shows. Its values are part of `CollectionDraft.Emails`, so they are saved and published with the rest of the collection, and the job reads only the published version.
 
 - **The switch** "Let families sign up for updates" with "Shows a signup box on the page and sends an HTML email to everyone on the list." A new collection has it on (L2-339 criterion 1). Turned off and published, the page loses its signup box and "Get updates", nothing is sent, the list is kept and the row in Collections reads "Emails off" (L2-339 criterion 6).
 - **The counts** "Subscribers" (confirmed addresses, with "+{n} this week" since Monday or "None yet"), "Last sent" (a date or "Never") and "Next" ("Thu 18 Jun, 17:00", "When events are added" or "Mon 6 Jul, 08:00"). No open rate, click rate or other measure of reading is shown, because no email is tracked (L2-339 criteria 2 and 3).
@@ -27,11 +27,11 @@ The third tab of the collection editor holds `EmailSettings`, drawn as the [Emai
 - **Next email** shows the subject and the events that would go now, up to 6, with an optional "Headline" (up to 80 characters) and "Intro" (up to 300) (L2-339 criterion 5).
 - **Send me a test** sends the next email at once to the signed-in admin's own address and announces "Test email sent to {the admin’s email}".
 
-`GET api/admin/collections/{id}/email` returns an `EmailSummary`: the counts, the next time, the subject, the events and whether email can go out. It never holds, lists or downloads a subscriber's address; only counts appear, on every admin screen and in every export (L2-339 criterion 8).
+`GET api/admin/collections/{id}/email` returns an `EmailSummary` of the saved draft: the subscribers and this week's, the last time, the next weekly and monthly times, how many events would go and the first 6. The tab writes the subject from that number and the name being typed. Both times come back so that a choice shows its next time before it is saved. Whether email can go out comes with the collection, as `emailsReady`, because the Page tab and the preview need it too. The summary never holds, lists or downloads a subscriber's address; only counts appear, on every admin screen and in every export (L2-339 criterion 8).
 
-`CollectionMail.Ready` holds when `IMailSender.Ready`, `UnsubscribeTokens.Ready` and `Email:PostalAddress` are all set. While it is false, the tab reads "Email updates can’t go out yet" and "Oggio’s email delivery, sender and postal address need setting up on the server first. Until then the page shows no signup box." (L2-339 criterion 7). Nothing is sent and no signup box shows (L2-337 criterion 8).
+`CollectionMail.Ready` holds when `Collections:Emails` is `true` and `IMailSender.Ready`, `UnsubscribeTokens.Ready` and `Email:PostalAddress` are all set. The switch is there because production already has the other three, for sharing. It stays unset until signing up, sending and stopping all work. While it is false, the tab reads "Email updates can’t go out yet" and "Oggio’s email delivery, sender and postal address need setting up on the server first. Until then the page shows no signup box." (L2-339 criterion 7). Nothing is sent and no signup box shows (L2-337 criterion 8).
 
-The headline and intro are for the next email only. `NextEmail` keeps them with `SetAt`, the time they were saved. A mailing uses them only when `SetAt` is later than the collection's previous mailing, and the tab then shows the fields as empty again. The job therefore never writes to the collections document, and an admin's save is never refused because an email went.
+The headline and intro are for the next email only. `CollectionEmails` keeps them with `SetAt`, the time they were saved. A mailing uses them only when `SetAt` is later than the collection's previous mailing, and the tab then shows the fields as empty again. The job therefore never writes to the collections document, and an admin's save is never refused because an email went.
 
 ### The schedule
 

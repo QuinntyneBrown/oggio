@@ -12,6 +12,9 @@ public sealed class AdminCollectionsController(AdminCollections collections) : C
     [HttpGet("{id:guid}")]
     public Task<CollectionDetail> Read(Guid id, CancellationToken token) => collections.Read(id, token);
 
+    [HttpGet("{id:guid}/email")]
+    public Task<CollectionEmailSummary> Email(Guid id, CancellationToken token) => collections.Email(id, token);
+
     [HttpGet("{id:guid}/page")]
     public async Task<FileContentResult> Preview(Guid id, CancellationToken token) =>
         File(await collections.Preview(id, token), "application/json; charset=utf-8");

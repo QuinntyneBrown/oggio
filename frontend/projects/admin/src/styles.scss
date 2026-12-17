@@ -402,6 +402,13 @@ og-admin-root og-event-finder .search .input {
   background: var(--color-accent-subtle);
   color: var(--color-fg-accent);
 }
+// The name of the switch stands at the left of its row and the switch at the right.
+og-collection-emails .switch {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  font: var(--secondary);
+  font-weight: 600;
+}
 // The editor's actions fill their rows on a phone.
 @media (max-width: 35.99rem) {
   og-carousel-editor .publishing .btn {
