@@ -115,6 +115,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Week at a glance](components/week-glance.html) | Oggio | — | — | pages/plans/default, pages/plans/limit |
 | [Welcome screen](components/welcome-screen.html) | Oggio | — | — | pages/welcome/default, pages/welcome/resume, pages/welcome/deleted |
 | [Account menu](components/account-menu.html) | Oggio Admin | Trigger | Default, Hover, Focus | pages/admin-events/account, pages/admin-events/default, pages/admin-import/default |
+| [Activity chart](components/activity-chart.html) | Oggio Admin | — | — | pages/admin-sources/default |
 | [Admin back link](components/back-link-admin.html) | Oggio Admin | Link | Default, Hover, Focus | pages/admin-import/default, pages/admin-carousel/default |
 | [Admin banner](components/admin-banner.html) | Oggio Admin | — | — | pages/admin-carousels/default, pages/admin-carousels/ai-unavailable, pages/admin-carousel/thin |
 | [Admin logo](components/admin-logo.html) | Oggio Admin | — | — | pages/admin-events/default, pages/admin-sign-in/default, pages/admin-import/default |
@@ -126,6 +127,8 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Import progress](components/import-progress.html) | Oggio Admin | — | — | pages/admin-import/uploading, pages/admin-import/checking, pages/admin-import/preview |
 | [Import stats](components/import-stats.html) | Oggio Admin | — | — | pages/admin-import/success, pages/admin-import/live-success, pages/admin-import/clean |
 | [Import table](components/import-table.html) | Oggio Admin | — | — | pages/admin-import/default, pages/admin-import/long, pages/admin-import/filtered |
+| [Source card](components/source-card.html) | Oggio Admin | — | — | pages/admin-sources/default, pages/admin-sources/failed, pages/admin-sources/awaiting-approval |
+| [Source wizard](components/source-wizard.html) | Oggio Admin | — | — | pages/admin-add-source/default, pages/admin-add-source/preview, pages/admin-add-source/mapping |
 | [Status flag](components/status-flag.html) | Oggio Admin | — | — | pages/admin-import/default, pages/admin-admins/default, pages/admin-sign-in/denied |
 | [Suggestion card](components/suggestion-card.html) | Oggio Admin | — | — | pages/admin-carousels/suggested, pages/admin-carousels/suggesting, pages/admin-carousel/suggested |
 
@@ -185,6 +188,11 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**16 December 2026: Sources.** No token, style or existing page changed.
+
+- Three components added: [Source card](components/source-card.html), [Activity chart](components/activity-chart.html) and [Source wizard](components/source-wizard.html).
+- `assets/admin.css` names their sections. Only comments were added.
+
 **16 December 2026: Admin shell pieces.** No token, style or existing page changed.
 
 - Four components added: [Admin logo](components/admin-logo.html), [Account menu](components/account-menu.html), [Status flag](components/status-flag.html) and [Admin back link](components/back-link-admin.html).
@@ -242,6 +250,8 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 Not changed; they are behaviour or content decisions.
 
+- Sources shows Failed in the neutral flag, while imports show Failed in red.
+- The Add a source steps mark the current step by its fill only.
 - The import mocks use sample places in Sussex, England (Hove, Brighton) and prices in pounds; the product is for Ottawa.
 - Toasts, including Undo, close after 4.5 s (a WCAG 2.2.1 risk).
 - Invalid-field states say focus moves to the message, but `.field__error` cannot take focus.
