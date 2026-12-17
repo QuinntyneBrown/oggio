@@ -5,7 +5,7 @@ title Container — Measure API response times
 Person(person, "Test engineer")
 System_Boundary(og, "Oggio") {
   Container(cC, "CI runner", "GitHub Actions", "latency.mjs")
-  ContainerDb(sql, "Disposable database", "SQL Server 2022", "Synthetic listings and families")
+  ContainerDb(sql, "Disposable database", "SQL Server 2025", "Synthetic listings and families")
   Container(cA, "Oggio API", "ASP.NET Core", "FamilyDb, Program")
 }
 Rel(person, cC, "Start benchmark")
