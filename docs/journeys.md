@@ -431,13 +431,14 @@ Operators use [`og`](detailed-designs/cli/README.md) to copy events from local S
 
 **0 of 12 implemented (0%).** These [planned requirements](specs/L2.md#l2-265-enter-through-sources) describe the browser workflow in Sources. The offline mocks use sample data.
 
-The design system documents the [file upload](design-system/components/file-upload.html), [import progress](design-system/components/import-progress.html), [import stats](design-system/components/import-stats.html), [import table](design-system/components/import-table.html), [import checks](design-system/components/import-checks.html) and the [importing pattern](design-system/patterns/imports.html).
+The design system documents the [file upload](design-system/components/file-upload.html), [import progress](design-system/components/import-progress.html), [import stats](design-system/components/import-stats.html), [import table](design-system/components/import-table.html), [import checks](design-system/components/import-checks.html) and the [importing pattern](design-system/patterns/imports.html), including its file format help.
 It also documents the Admin [logo](design-system/components/admin-logo.html), [account menu](design-system/components/account-menu.html), [status flag](design-system/components/status-flag.html) and [back link](design-system/components/back-link-admin.html).
 For Sources it documents the [source card](design-system/components/source-card.html), [activity chart](design-system/components/activity-chart.html) and [source wizard](design-system/components/source-wizard.html).
 For event images it documents the [image gallery](design-system/components/image-gallery.html) and [image details](design-system/components/image-details.html).
 For the home page it documents the [home preview](design-system/components/home-preview.html), [event chooser](design-system/components/event-chooser.html) and [publish bar](design-system/components/publish-bar.html).
 For admins it documents the [member row](design-system/components/member-row.html) and [role choice](design-system/components/role-choice.html).
 For Admin scores it documents the [score panel](design-system/components/score-panel.html), [score factors](design-system/components/score-factors.html) and [score swing notice](design-system/components/score-swing.html).
+The [form layout](design-system/components/form-layout.html), [slider](design-system/components/slider.html), [row link](design-system/components/row-link.html), [welcome screen](design-system/components/welcome-screen.html) and [layout](design-system/foundations/layout.html) pages now show the remaining shared styles.
 
 | Journey | Expected result | Requirements | Implemented |
 |---|---|---|---:|

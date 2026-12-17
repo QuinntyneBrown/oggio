@@ -710,6 +710,12 @@ def imported(state, cls):
             f'<div class="imp">{markup}</div></div>')
 
 
+def format_help():
+    """The Format dialog's field list and example, lifted from its mock."""
+    body = part("dialogs/admin-import-format/default", "dialog__body").replace('id="example"', 'id="example-{n}"')
+    return f'<div class="ds-block">{body}</div>'
+
+
 IMPORTS = {
     "slug": "imports",
     "name": "Importing events",
@@ -730,7 +736,9 @@ IMPORTS = {
     "states": "<h3>Upload failed</h3>" + ex(imported("upload-failed", "imp-panel"))
               + "<h3>Nothing ready to import</h3><p>Import is disabled and the reason sits beside it.</p>" + ex(imported("none-ready", "imp-panel"))
               + "<h3>Cancelled part way</h3><p>What was written is counted, and the rest can be retried.</p>" + ex(imported("stopped", "imp-panel"))
-              + "<h3>No history</h3>" + ex(imported("empty", "imp-list")),
+              + "<h3>No history</h3>" + ex(imported("empty", "imp-list"))
+              + "<h3>File format</h3><p>The body of the Format dialog: each field with its type and rule, then an example.</p>"
+              + ex(format_help()),
     "responsive": [
         "From 992px the picker sits beside the checks list; below it they stack.",
         "Tables become stacked cards below 992px, with every value still labelled.",

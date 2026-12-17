@@ -323,6 +323,8 @@ welcome_screen = {
                   ("Primary action", "Inline beside the event from 768px; sticky bottom bar on phones.")],
     },
     "variants": [
+            {"title": "Side panel", "html": '<div class="ds-contain ds-force" style="height: 22rem">' + part("pages/unavailable/default", "welcome-side") + "</div>",
+             "caption": "<code>.welcome-side</code>: the illustration beside the message from 768px, on Unavailable, Unsubscribe and Export download."},
         {"title": "First visit", "html": W_FIRST, "caption": "Featured pick directly under the top bar with Find events.",
          "code": '<main id="main" class="landing">\n  <header class="landing__header">…</header>\n'
                  '  <div class="landing__scroll"><div class="landing__inner">\n    <h1 class="visually-hidden">Oggio — today’s pick</h1>\n'
@@ -1084,7 +1086,9 @@ row_link = {
         "callouts": [(12, 22), (18, 56), (94, 36)],
         "parts": [("Label", "What the answer is."), ("Value", "The current answer, truncated to one line."), ("Chevron", "Decorative.")],
     },
-    "variants": [{"html": HH, "caption": "A ruled list of answers.",
+    "variants": [
+            {"title": "Grouped answers", "html": '<div class="ds-block">' + part("pages/household/default", "answers-groups") + "</div>",
+             "caption": "<code>.answers-group</code>: rows under small group titles, label beside value from 576px."},{"html": HH, "caption": "A ruled list of answers.",
                   "code": '<ul class="rows"><li><a class="row-link" href="/setup/name">\n  <span class="row-link__text"><span class="row-link__label">You</span>'
                           '<span class="row-link__value truncate">Maya</span></span><svg class="icon" aria-hidden="true">…</svg>\n</a></li></ul>'}],
     "sizes": {"na": "One density."},
