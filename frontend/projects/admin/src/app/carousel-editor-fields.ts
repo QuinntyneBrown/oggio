@@ -51,12 +51,13 @@ interface Fields {
   note: string;
   showFrom: string;
   showUntil: string;
+  collections: string[];
 }
 
 export function validateCarousel(fields: Fields) {
-  const { kind, signal, note, showFrom, showUntil } = fields;
+  const { kind, signal, note, showFrom, showUntil, collections } = fields;
   const title = fields.title.trim();
-  const errors: Partial<Record<'title' | 'note' | 'showUntil', string>> = {};
+  const errors: Partial<Record<'title' | 'note' | 'showUntil' | 'collections', string>> = {};
   const template = kind === 'personal' ? templates[signal] : undefined;
   const allowed = template ? [...template.title, template.note, template.extra] : [];
   const unknown = (text: string) =>
@@ -76,5 +77,7 @@ export function validateCarousel(fields: Fields) {
   if (showFrom && showUntil && showUntil < showFrom) {
     errors.showUntil = '“Show until” must be on or after “Show from”.';
   }
+  if (kind === 'collections' && !collections.length)
+    errors.collections = 'Choose 1 to 5 published or scheduled collections.';
   return errors;
 }

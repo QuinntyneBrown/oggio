@@ -14,6 +14,9 @@ export class AdminCarouselsPage extends AdminPage {
   readonly selectedTitles = this.picks.locator('strong');
   readonly summary = this.main.getByRole('alert').filter({ hasText: /Check \d+ things?\./ });
   readonly search = this.picker.getByRole('searchbox');
+  openProblem(message: string) {
+    return this.summary.getByRole('link', { name: message }).click();
+  }
 
   readonly dialog = this.page.getByRole('alertdialog');
   readonly stage = this.main.locator('.page-heading .chip');
@@ -39,6 +42,37 @@ export class AdminCarouselsPage extends AdminPage {
   readonly fill = this.button('Fill with suggestions');
   readonly topUps = this.main.getByRole('region', { name: /could fit$/ });
   readonly tryAgain = this.page.getByRole('button', { name: 'Try again' });
+  // The Source, Combine and Order of a carousel from collections.
+  readonly source = this.main.getByRole('region', { name: 'Source' });
+  readonly sourceRows = this.source.getByRole('listitem');
+  readonly sourceLinks = this.sourceRows.getByRole('link');
+  readonly sourceMoves = this.source.getByRole('button', { name: /^Move/ });
+  readonly limit = this.main.getByRole('slider', { name: 'Show up to' });
+  readonly order = this.main.getByRole('region', { name: /^Order/ });
+  readonly orderRows = this.order.getByRole('listitem');
+  readonly kinds = this.main.getByRole('radiogroup', { name: 'Kind' }).getByRole('radio');
+  useBox(name: string) {
+    return this.source.getByRole('checkbox', { name: 'Use ' + name });
+  }
+  use(...names: string[]) {
+    return names.reduce<Promise<void>>(
+      (before, name) => before.then(() => this.useBox(name).check()),
+      Promise.resolve(),
+    );
+  }
+  leaveOut(name: string) {
+    return this.useBox(name).uncheck();
+  }
+  moveSource(name: string, way: 'up' | 'down') {
+    return this.source.getByRole('button', { name: `Move ${way}: ${name}` }).click();
+  }
+  showUpTo(count: number) {
+    return this.limit.fill(`${count}`);
+  }
+  openSource(name: string) {
+    return this.source.getByRole('link', { name }).click();
+  }
+
   topUp(name: string) {
     return this.main.getByRole('radio', { name });
   }

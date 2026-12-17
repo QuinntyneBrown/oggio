@@ -49,7 +49,7 @@ function clippedText(page: Page) {
       if (owner.closest('.sr-only, .visually-hidden, .skip-link, [aria-hidden=true]')) continue;
       // Inspect every line of both cards at its snap position, including the one left offscreen
       // after the last keyboard action. An unreachable card still fails the same clipping check.
-      const card = owner.closest('og-today-pick');
+      const card = owner.closest('og-today-pick, .cards > li');
       if (card && card !== visibleCard) {
         visibleCard = card;
         card.scrollIntoView({ block: 'nearest', inline: 'start', behavior: 'instant' });

@@ -2,6 +2,7 @@ using MediatR;
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Oggio.Application;
+using Oggio.Application.Collections;
 using Oggio.Application.Outings;
 using Oggio.Domain;
 
@@ -19,7 +20,8 @@ public sealed record CarouselPageView(string Slug, string Title, string Note, st
 [ApiController, Route("api/today/carousels")]
 public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCatalogue catalogue, IMediator bus,
     IHouseholds homes, IListings listings, ITravel travel, TimeProvider clock, Catalog catalog, IScores scores,
-    IConfiguration config, IRecommendationEngine engine) : ControllerBase
+    IConfiguration config, IRecommendationEngine engine,
+    CollectionPages collections, CollectionSources sources) : ControllerBase
 {
     private const int Fewest = 3, Shown = 10, Rows = 15, PageLimit = 200;
     private const string WeekendSlug = "this-weekend";
@@ -113,6 +115,14 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
         var saved = live.FirstOrDefault(item => item.Draft.Signal == "somethingYouSaved");
         var similar = saved == null ? null : await Similar(family, events, published, Ids(ranked), token);
 
+        var gathered = new Dictionary<Guid, string[]>();
+        foreach (var item in live.Where(item => item.Draft.Kind == "collections"))
+        {
+            var lists = await collections.Events(item.Draft.Collections!, sources, token);
+            gathered[item.Id] = [.. CollectionMix.Combine([.. lists.Select(list => list.EventIds.Where(onToday.Contains).ToArray())],
+                item.Draft.Combine!, item.Draft.Limit!.Value).Select(x => x.Id)];
+        }
+
         // Each definition's rows, in the team's order. Nothing filled here is ever stored (L2-142).
         IEnumerable<Row> Fill(AdminCarousels.StoredCarousel item)
         {
@@ -130,6 +140,7 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
             return draft.Kind switch
             {
                 "editorial" => [Make(draft.Title, draft.Note, [.. draft.EventIds.Where(onToday.Contains)])],
+                "collections" => [Make(draft.Title, draft.Note, gathered[item.Id])],
                 "automatic" when draft.Rule != "thisWeekend" => [Make(draft.Title, draft.Note,
                     Ids(CarouselRules.Automatic(draft.Rule!, ranked, clock.GetUtcNow(), zone,
                         x => found.GetValueOrDefault(Verification.EventId(x.Event))?.Number)))],

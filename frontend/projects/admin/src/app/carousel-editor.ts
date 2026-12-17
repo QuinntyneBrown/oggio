@@ -14,7 +14,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { FormField as BindField, form } from '@angular/forms/signals';
+import { FormField as BindField, form, max, min } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import {
   Alert,
@@ -26,6 +26,7 @@ import {
   PageHeading,
   RadioGroup,
   Select,
+  Slider,
   TextField,
 } from '@oggio/components';
 import { Action, AdminApi } from './admin-api';
@@ -33,6 +34,7 @@ import { EventPicker } from './event-picker';
 import { CarouselActions } from './carousel-actions';
 import { CarouselConfirm } from './carousel-confirm';
 import { CarouselEvent } from './carousel-event';
+import { CarouselOrder } from './carousel-order';
 import { ruleHints, signalHint, validateCarousel } from './carousel-editor-fields';
 import {
   CarouselsApi,
@@ -42,8 +44,10 @@ import {
   type CarouselDraft,
   type CarouselMatch,
   type CarouselList,
+  type CarouselPreview,
   type PickedEvent,
 } from './carousels-api';
+import { CollectionSource } from './collection-source';
 import { Feedback } from './feedback';
 import { LoadState } from './load-state';
 
@@ -58,6 +62,8 @@ const choices = (items: Record<string, string>) =>
     Button,
     CarouselConfirm,
     CarouselEvent,
+    CarouselOrder,
+    CollectionSource,
     DatePicker,
     DatePipe,
     Dialog,
@@ -69,6 +75,7 @@ const choices = (items: Record<string, string>) =>
     RadioGroup,
     RouterLink,
     Select,
+    Slider,
     TextField,
   ],
   selector: 'og-carousel-editor',
@@ -87,9 +94,10 @@ export class CarouselEditor {
   private readonly feedback = viewChild.required(Feedback);
   private readonly summary = viewChild<ElementRef<HTMLElement>>('summary');
   private readonly picker = viewChild(EventPicker);
+  protected readonly collectionSource = viewChild(CollectionSource);
   private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
   protected readonly kinds = kinds;
-  protected readonly kindOptions = [
+  protected readonly kindOptions = computed(() => [
     {
       value: 'editorial',
       label: kinds['editorial'],
@@ -97,13 +105,29 @@ export class CarouselEditor {
     },
     { value: 'automatic', label: kinds['automatic'], hint: 'A rule fills the carousel each day.' },
     { value: 'personal', label: kinds['personal'], hint: 'Oggio matches events to each family.' },
-  ];
+    ...(this.session()?.collections
+      ? [
+          {
+            value: 'collections',
+            label: kinds['collections'],
+            hint: 'Fills itself from one or more collections',
+          },
+        ]
+      : []),
+  ]);
   protected readonly topUps = [
     { value: 'off', label: 'Off' },
     { value: 'approve', label: 'Suggest events for me to approve' },
     { value: 'automatic', label: 'Add matching events automatically' },
   ];
-  protected readonly sizes = choices({ standard: 'Standard', wide: 'Wide' });
+  protected readonly sizes = [
+    { value: 'standard', label: 'Standard', hint: 'Small cards. Best for most carousels.' },
+    { value: 'wide', label: 'Wide', hint: 'Large cards. Use for one or two that lead.' },
+  ];
+  protected readonly combines = [
+    { value: 'mix', label: 'Mix them', hint: 'One from each in turn' },
+    { value: 'sequence', label: 'One after another', hint: 'All of the first, then the next' },
+  ];
   protected readonly rules = choices(rules);
   protected readonly signals = choices(signals);
   protected readonly ruleHints = ruleHints;
@@ -147,10 +171,16 @@ export class CarouselEditor {
       rule: saved?.rule ?? 'thisMorning',
       signal: saved?.signal ?? 'personInterest',
       topUp: saved?.topUp ?? 'approve',
+      collections: saved?.collections ?? [],
+      combine: saved?.combine ?? 'mix',
+      limit: saved?.limit ?? 20,
     };
   });
   protected readonly values = linkedSignal(this.initial);
-  protected readonly fields = form(this.values);
+  protected readonly fields = form(this.values, ({ limit }) => {
+    min(limit, 6);
+    max(limit, 30);
+  });
   /** The events on screen before any edit: the saved carousel's, or the suggestion's. */
   private readonly given = computed(() => this.detail()?.events ?? this.origin()?.events ?? []);
   protected readonly picks = linkedSignal(() => this.given());
@@ -196,7 +226,8 @@ export class CarouselEditor {
     ),
   }));
   private readonly draft = computed<CarouselDraft>(() => {
-    const { kind, size, title, note, showFrom, showUntil, rule, signal, topUp } = this.values();
+    const { kind, size, title, note, showFrom, showUntil, rule, signal, topUp, ...source } =
+      this.values();
     return {
       kind,
       size,
@@ -209,6 +240,7 @@ export class CarouselEditor {
       eventIds: kind === 'editorial' ? this.picks().map((item) => item.id) : [],
       version: this.detail()?.draft.version ?? 0,
       topUp: kind === 'editorial' ? topUp : null,
+      ...(kind === 'collections' ? source : {}),
     };
   });
   private readonly attempted = linkedSignal({ source: this.detail, computation: () => false });
@@ -253,6 +285,14 @@ export class CarouselEditor {
         : [],
   );
 
+  /** What collections fill the carousel with. The last answer stays while the next is worked out. */
+  protected readonly order = linkedSignal<CarouselPreview | undefined, CarouselPreview | undefined>(
+    {
+      source: () => (this.preview.hasValue() ? this.preview.value() : undefined),
+      computation: (now, before) => now ?? before?.value,
+    },
+  );
+
   constructor() {
     const info = this.router.currentNavigation()?.extras.info as
       'draft-created' | { published?: string; unpublished?: string } | undefined;
@@ -289,6 +329,9 @@ export class CarouselEditor {
       }
     });
   }
+  protected chooseCollections(collections: string[]) {
+    this.values.update((values) => ({ ...values, collections }));
+  }
   private valid() {
     if (this.stale()) return false;
     this.attempted.set(true);
@@ -316,6 +359,7 @@ export class CarouselEditor {
         signal: draft.signal,
         status: this.status(),
         eventCount: draft.eventIds.length,
+        collections: draft.collections?.length,
         issue: null,
         toReview: 0,
       };

@@ -131,7 +131,9 @@ test('editing starts on the settings, with the history', async ({ wizard, publis
   await wizard.choose('Save draft and stop reading');
   await expect(wizard.said).toContainText('Saved as a draft');
   await wizard.choose('Restore the version before');
-  expect(publisher.saved).toEqual(['draft Salt Bay Lido false', 'rollback Salt Bay Lido false']);
+  await expect
+    .poll(() => publisher.saved)
+    .toEqual(['draft Salt Bay Lido false', 'rollback Salt Bay Lido false']);
 });
 
 test('an editor reads that only owners add sources', async ({ wizard, api }) => {
