@@ -118,7 +118,7 @@ test('the API and the jobs embed events with Azure OpenAI through their own iden
   const platform = read('infra/platform.bicep');
   assert.match(platform, /kind: 'OpenAI'/);
   assert.match(platform, /disableLocalAuth: true/);
-  assert.match(platform, /name: 'text-embedding-3-small'\n  sku: \{ name: 'Standard'/);
+  assert.match(platform, /name: 'text-embedding-3-small'\n  sku: \{ name: 'GlobalStandard'/);
   // Cognitive Services OpenAI User, for the API and for the jobs.
   for (const identity of ['apiIdentity', 'jobIdentity'])
     assert.match(platform, new RegExp(`guid\\(openai\\.id, ${identity}\\.id, openAiUser\\)`), identity);
@@ -128,7 +128,10 @@ test('the API and the jobs embed events with Azure OpenAI through their own iden
     assert.match(block, /embeddings[,)]/, name);
     assert.match(block, /Embeddings__ClientId/, name);
   }
-  assert.match(read('infra/setup.ps1'), /'--args', '\/job\/Oggio\.Discovery\.dll --embed-events'/);
+  // Two arguments, started with the job's own container so the run keeps its database settings.
+  const setup = read('infra/setup.ps1');
+  assert.match(setup, /Start-Job-AndWait "discover-\$suffix" 10 @\('\/job\/Oggio\.Discovery\.dll', '--embed-events'\)/);
+  assert.match(setup, /\$container\.args = \$arguments/);
 });
 
 test('pull requests can smoke test the image but only main exports it', () => {
