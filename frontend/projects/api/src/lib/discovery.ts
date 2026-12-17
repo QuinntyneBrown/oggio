@@ -5,7 +5,7 @@ export interface PublicEvent {
   title: string;
   venue: string;
   url: string;
-  /** ISO with an explicit offset in the calendar's local zone. */
+  /** ISO with an explicit offset in the event's local time zone. */
   start: string;
   end: string | null;
   price: number | null;
