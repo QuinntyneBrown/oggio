@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-327, L2-341
+// Traces to: L2-327, L2-341, L2-357
 // Description: An admin uploads a hero or takes one from the library, describes it, and it stays while a collection uses it.
 using System.Net;
 using System.Net.Http.Json;
@@ -170,6 +170,44 @@ public sealed class AdminCollectionHeroTests : IAsyncLifetime
         await Used(id, 2, new { photoId = await Uploaded(), alt = "", focus = "middle" });
         await Cover("Swimming", "Purges again");
         Assert.False(await Stored(cover));
+    }
+
+    private async Task<Oggio.Application.Collections.CollectionBook> Book(
+        Func<Oggio.Application.Collections.CollectionBook, bool>? change = null)
+    {
+        await using var scope = site.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
+        var row = await db.AdminDocuments.SingleAsync(doc => doc.Id == "collections");
+        var book = JsonSerializer.Deserialize<Oggio.Application.Collections.CollectionBook>(row.Data)!;
+        if (change?.Invoke(book) == true)
+        {
+            row.Data = JsonSerializer.Serialize(book);
+            row.Version = Guid.NewGuid();
+            await db.SaveChangesAsync();
+        }
+        return book;
+    }
+
+    [Fact]
+    public async Task L2_357_8_AHeroOgGeneratedKeepsItsRecordThroughSavesAndLosesItWithItsPhoto()
+    {
+        var id = await Collection("Summer");
+        // og saves a generated hero as an upload, with the model and prompt beside it.
+        var generated = await Uploaded();
+        await Book(book =>
+        {
+            book.Generated[generated] = new("gemini-3-pro-image-preview", "A wide picture of summer", site.Clock.GetUtcNow());
+            return true;
+        });
+        await Used(id, 1, new { photoId = generated, alt = "Children on a beach", focus = "middle" });
+        Assert.Equal("gemini-3-pro-image-preview", (await Book()).Generated[generated].Model);
+
+        await Used(id, 2, new { photoId = await Uploaded(), alt = "A pier", focus = "middle" });
+        site.Clock.Advance(TimeSpan.FromHours(25));
+        await site.SignIn(admin, "owner@example.org");
+        await Uploaded();
+        Assert.False(await Stored(generated));
+        Assert.Empty((await Book()).Generated);
     }
 
     [Fact]

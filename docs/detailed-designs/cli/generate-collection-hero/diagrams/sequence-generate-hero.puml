@@ -1,0 +1,37 @@
+@startuml
+title Generate a hero — Generate a collection's hero
+skinparam sequenceMessageAlign left
+actor Operator
+box "Workstation · Oggio.Cli" #EEF4FB
+ participant "CollectionHero" as cmd
+ participant "NanoBanana" as model
+ participant "HeroCrop" as crop
+ participant "CollectionHeroStore" as store
+end box
+box "Backend · Selected database" #FDF3E7
+ database "AdminDocuments\nAdminPhotos" as db
+end box
+participant "Gemini API" as gemini
+
+Operator -> cmd : og collections hero generate --collection <slug> (L2-357)
+cmd -> cmd : flags, confirmation and key checked before any read
+cmd -> store : Read()
+store -> db : collections document and its version
+cmd -> cmd : collection by draft or published slug; prompt from name, tagline, description
+alt --dry-run
+ cmd --> Operator : prompt and estimated cost; nothing written
+else generate
+ cmd -> model : Generate(prompt)
+ model -> gemini : 21:9 at 2K, key in x-goog-api-key
+ gemini --> model : picture and one sentence of alt text
+ cmd -> crop : Encode(bytes) (L2-327 rules)
+ crop --> cmd : encoded photo, or the broken rule (exit 4)
+ cmd -> store : Save(book with draft hero, expected version, photo)
+ store -> db : add photo; update document if the version is unchanged
+ alt Oggio Admin saved in between
+  store --> cmd : false
+  cmd -> store : Read() again and set the hero again (up to 3 times)
+ end
+ cmd --> Operator : hero added to the draft
+end
+@enduml
