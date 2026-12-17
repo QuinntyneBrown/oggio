@@ -1,6 +1,6 @@
 # Recommend similar events
 
-**Status:** Being built in [#544](https://github.com/QuinntyneBrown/oggio/issues/544). The endpoint answers a visitor. The row on the page comes next.
+**Status:** Being built in [#544](https://github.com/QuinntyneBrown/oggio/issues/544). The endpoint answers visitors and households. The row on the page comes next.
 
 ## Overview
 
@@ -57,7 +57,7 @@ The address is the same and the answer differs.
 | Cache | `public, max-age=60`, ETag, kept in memory for 60 seconds | `private, no-store`, never kept |
 | Not interested | No | On each card |
 
-Both carry `Vary: Cookie`, so no cache gives one the other's answer. The page sends no cookie for a visitor.
+Both carry `Vary: Cookie`, so no cache gives one the other's answer. Any request with a household cookie gets `no-store`, even before setup is finished. The page sends no cookie for a visitor.
 
 ### The row
 
@@ -74,7 +74,7 @@ The request starts when the event has loaded. A new event clears the old row fir
 
 ### Order of work
 
-The endpoint and engine come first, with no page. The row follows, loaded, in place of "More like this nearby". Then its loading, failed and empty states, the household's answer with Not interested, and last the caching and the measured response time.
+The endpoint and engine come first, then the household's answer, caching and the measured response time. The row follows in place of "More like this nearby", with its loading, failed and empty states and Not interested. The server goes first so that a household never loses its own suggestions.
 
 **Mocks** — [Visitor](../../../mocks/pages/event/default.html) · [Member](../../../mocks/pages/event/member.html) · [Short row](../../../mocks/pages/event/also-like-few.html) · [Long text](../../../mocks/pages/event/also-like-long.html) · [Loading](../../../mocks/pages/event/also-like-loading.html) · [Couldn’t load](../../../mocks/pages/event/also-like-error.html) · [Left out](../../../mocks/pages/event/also-like-none.html) · [Phone](../../../mocks/pages/event/phone.html)
 
