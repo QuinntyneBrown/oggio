@@ -24,7 +24,8 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 | Collection page: the count on the hero in violet | Cream, like the rest of the text | Violet on ink is hard to read, and L2-343 asks for a contrast of 4.5:1 |
 | Collection page: rows with no scroll buttons or listing link | Both are there | L2-343 criterion 5 and L2-300 |
 | Collections in Oggio Admin: six tabs on a phone | Five, with Sources and Admins under More | Six do not fit at 320 px (L2-325 criterion 2) |
-| Collections in Oggio Admin: buttons, filters and search 36 to 40 px high | 44 px | L2-343 criterion 7 |
+| Collections in Oggio Admin: buttons, filters, search and Keep in view 32 to 40 px high | 44 px | L2-343 criterion 7 |
+| Collection editor: fields with no counters and no history | Both are there | L2-326 criterion 2 and L2-341 criterion 4 |
 | Choices 32 to 40 pixels tall | At least 44 pixels to press. The Love, Like and Never track is drawn at the design's size inside that | L2-316 |
 | Household: Personalisation is the last row of the answers | A section beside the answers, between Appearance and Your data | L2-305 criterion 2 places it there |
 | Ahead: no way to see every outing | A "Browse outings" button after the days | L2-041 criterion 4 |
@@ -49,7 +50,7 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 | Film | The star rating beside the genres | The TMDB score in the film catalogue |
 | Collection | "Get updates" and the signup box | Email updates for collections (L2-335 to L2-340) |
 | Collection | Any published collection to show | The Admin editor, which publishes them (L2-326 to L2-331) |
-| Collections in Oggio Admin | The editor behind "Edit" | Details, hero, events, sections and publishing (L2-326 to L2-331) |
+| Collection editor | Three tabs, the hero, page sections, the page preview and Publish | The next slices of [#555](https://github.com/QuinntyneBrown/oggio/issues/555) (L2-327 to L2-331) |
 
 ## Log
 
@@ -66,3 +67,4 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 | 9 | 17 December 2026 | Collection | The server now fills the page: a published collection opens with its real events and pictures, an old address moves to the new one, and a shared link shows the collection’s own picture, name and tagline. On phones the hero was soft, because the browser chose a file for the screen’s width and the page then cropped it. It now asks for a larger one. |
 | 10 | 17 December 2026 | Collections in Oggio Admin | The page did not exist in the app. It now has the design’s violet "New collection", filled filter pills, search at the right, and cards with a rounded, inset picture, the status beside the name and the actions at the right, or under the text below 992 px. "New collection" shows the address as the name is typed. The mock had drifted: a navy button as wide as a phone, underlined tabs, and pictures to the edge of the card and across the top on a phone. It now follows the design too. |
 | 11 | 17 December 2026 | Ahead | The next 30 days were small squares with a tinted box beside them. From 768 pixels they have the design's wider cells under Mon to Sun, and from 1200 each names its event. The chosen day is a white card beside them. "How sure?" is now a panel beside the days in both views, so its button shows on smaller screens only. In the next 7 days, each card has one line about its event, the design's type sizes, the confidence and plan at its foot, and "Not interested" as ⋯ in the corner. Loading shows seven blank cards where there was a line of text, and a failed load looks as it does on the other pages. Coming back from a day's outings returns to the button that opened them. The mocks had the same gaps and changed with the app. The design had no loading, empty or failed state for this page and now has all three. |
+| 12 | 17 December 2026 | Collection editor | "Edit" opened a page with no form. It now has the design’s Details group: name, tagline, introduction and a link that starts with oggio.ca/c/, with the history beside it from 992 px and a bar across the foot of the page while changes are unsaved. The mock had drifted and changed first. "Replace" is violet text, Keep in view is three pills with the chosen one filled, a section’s kind sits over its title so its buttons stay on one line of a phone, the preview has no tinted box around it, and more space separates the groups in place of lines. |

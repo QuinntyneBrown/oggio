@@ -1,5 +1,11 @@
 @if (icon(); as name) {
   <div class="search"><og-icon [name]="name" /><ng-container [ngTemplateOutlet]="field" /></div>
+} @else if (prefix()) {
+  <div class="input-group">
+    <span class="addon" aria-hidden="true">{{ prefix() }}</span><ng-container
+      [ngTemplateOutlet]="field"
+    />
+  </div>
 } @else {
   <ng-container [ngTemplateOutlet]="field" />
 }
@@ -20,7 +26,7 @@
     [disabled]="disabled()"
     (blur)="touch.emit()"
     [value]="value()"
-    (input)="value.set(el.value)"
+    (input)="typed(el)"
     [readOnly]="readonly()"
     [placeholder]="placeholder()"
     [attr.maxlength]="maxLength()"

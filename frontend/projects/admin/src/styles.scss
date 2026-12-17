@@ -28,6 +28,17 @@ html {
 html:has(.publish-bar) {
   scroll-padding-bottom: calc(var(--tabs-height) + 10rem);
 }
+html:has(.save-bar) {
+  scroll-padding-bottom: calc(var(--tabs-height) + 8rem);
+}
+:root:has(.save-bar) {
+  --toast-bottom: calc(var(--tabs-height) + 7.5rem);
+}
+@media (min-width: 48rem) {
+  :root:has(.save-bar) {
+    --toast-bottom: 6rem;
+  }
+}
 // A toast sits over the bottom of the page. Keep the focused control clear of it.
 html:has(og-toast) {
   scroll-padding-bottom: calc(var(--tabs-height) + 6rem);
@@ -315,4 +326,17 @@ og-collections .tools .search,
 og-collections .tools .input {
   width: 100%;
   max-width: none;
+}
+// The editor's counters sit across from their labels, and an address is typed in plain letters.
+og-collection .field {
+  position: relative;
+}
+og-collection .field__counter {
+  position: absolute;
+  inset: 0 0 auto auto;
+}
+og-collection .link .addon.addon,
+og-collection .link .input.input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875rem;
 }

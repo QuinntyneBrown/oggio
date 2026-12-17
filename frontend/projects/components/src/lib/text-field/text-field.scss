@@ -13,6 +13,7 @@
   align-items: stretch;
 }
 .input-group .input {
+  flex: 1;
   border-radius: 0;
 }
 .input-group > :first-child {
@@ -29,6 +30,7 @@
   border: var(--border-width-hairline) solid var(--color-border-strong);
   color: var(--color-fg-muted);
   font: var(--text-body-sm);
+  white-space: nowrap;
 }
 .input-group .addon + .input {
   margin-left: -1px;
