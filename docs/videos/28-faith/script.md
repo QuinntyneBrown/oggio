@@ -20,7 +20,7 @@ Look at the two actions in the onboarding shell. Continue has the strongest emph
 
 ## Implementation
 
-Follow the save sequence in the detailed design. The service accepts an empty array or one value from the catalogue. Skipping stores the empty answer and marks this question complete. When Maya skips from Household, that same operation clears the previous preference. Keep the answer inside Oggio's household data. Public calendar requests, event links, server logs and telemetry should all stay free of the value she selected.
+Follow the save sequence in the detailed design. The service accepts one value from the catalogue, or no value at all. Skipping stores the empty answer and marks this question complete. When Maya skips from Household, that same operation clears the previous preference. Keep the answer inside Oggio's household data. Requests to publishers, event links, server logs and telemetry should all stay free of the value she selected.
 
 Now consider a listing whose title matches a Catholic festival or community keyword. The ranking service adds ten points. For a separate example, imagine a Sunday outing starting just after noon, with a journey that begins before noon. Include the travel time at both ends. Overlapping the Sunday window from nine until noon subtracts fifteen points. The outing can still appear if its score clears the threshold and ranks highly enough.
 
