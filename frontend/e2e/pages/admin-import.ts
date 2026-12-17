@@ -10,14 +10,17 @@ export class AdminImport extends AdminPage {
   readonly live = this.page.getByRole('radio', { name: /Go live straight away/ });
   readonly template = this.page.getByRole('link', { name: 'Download template' }).first();
 
-  readonly picker = this.page.getByLabel('Choose a file');
-  readonly zone = this.page.getByRole('heading', { name: 'Drop a JSON file here' });
+  readonly picker = this.page.getByLabel('Choose files');
+  readonly zone = this.page.getByRole('heading', { name: 'Drop event files here' });
   readonly problem = this.page.getByRole('alert');
   readonly progress = this.page.getByRole('progressbar');
   readonly cancelButton = this.button('Cancel');
   readonly retryButton = this.button('Retry');
-  readonly again = this.button('Choose another file');
-  readonly found = this.page.getByRole('heading', { name: / found$/ });
+  readonly again = this.button('Choose more files');
+  readonly found = this.page.getByRole('heading', { name: /accepted$/ });
+  result(name: string) {
+    return this.page.getByRole('listitem').filter({ hasText: name });
+  }
   readonly cancelled = this.text('Upload cancelled. Nothing was imported.');
 
   choose(name: string, bytes: number | string) {

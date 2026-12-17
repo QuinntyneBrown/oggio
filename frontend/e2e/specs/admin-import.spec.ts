@@ -38,31 +38,25 @@ test('a signed-out visitor sees no import page', async ({ imports, api }) => {
   expect(api.requests.filter((request) => request.includes('/imports'))).toEqual([]);
 });
 
-test('a file that cannot be right is refused before anything is sent', async ({ imports, api }) => {
+test('no file is turned away, and several go one after another', async ({ imports, api }) => {
   await imports.open('/jobs/import');
-  await imports.choose('events.csv', 10);
-  await expect(imports.problem).toContainText('events.csv isn’t a .json file.');
-  await expect(imports.problem).toBeFocused();
-  await imports.choose('big.json', 10 * 1024 * 1024 + 1);
-  await expect(imports.problem).toContainText('big.json is over the 10 MB limit.');
+  api.imports.rows = null;
+  api.imports.note = 'It’s kept, but no events could be read from it.';
+  await imports.choose('notes.csv', 10);
+  await expect(imports.found).toHaveText('File accepted');
+  await expect(imports.result('notes.csv')).toContainText('no events could be read');
+  await imports.chooseAnother();
   await imports.drop('one.json', 'two.json');
-  await expect(imports.problem).toContainText('Choose one file at a time.');
+  await expect(imports.found).toHaveText('2 files accepted');
   await imports.checkAccessibility();
-  expect(api.requests.filter((request) => /^(POST|PUT) .*imports/.test(request))).toEqual([]);
-  expect(api.imports.length).toBe(0);
 });
 
-test('a file travels in parts and reports its rows or its problem', async ({ imports, api }) => {
+test('a large file travels in parts and reports its events', async ({ imports, api }) => {
   await imports.open('/jobs/import');
   await imports.choose('big.json', 40 * 1024);
-  await expect(imports.found).toHaveText('3 events found');
+  await expect(imports.result('big.json')).toContainText('3 events found');
   expect(api.imports.received).toBe(40 * 1024);
   await expect(imports.drafts).toBeDisabled();
-
-  api.imports.rejection = 'The file isn’t valid JSON. Check line 2, column 1.';
-  await imports.chooseAnother();
-  await imports.drop('broken.json');
-  await expect(imports.problem).toContainText('broken.json: The file isn’t valid JSON.');
 });
 
 test('cancelling stops the upload and allows another', async ({ imports, api }) => {

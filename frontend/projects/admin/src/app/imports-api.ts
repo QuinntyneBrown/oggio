@@ -11,10 +11,11 @@ export interface ImportOptions {
 
 export interface ImportRun {
   id: string;
-  status: 'Uploading' | 'Checked' | 'Failed' | 'Cancelled';
+  status: 'Uploading' | 'Checked' | 'Cancelled';
   received: number;
   rows: number | null;
-  error: string | null;
+  /** Why no events could be read. The file is kept either way. */
+  note: string | null;
 }
 
 export interface Reservation {

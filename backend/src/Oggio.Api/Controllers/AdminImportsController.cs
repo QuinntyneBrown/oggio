@@ -30,13 +30,11 @@ public sealed class AdminImportsController(AdminDirectory directory, FamilyDb db
     [HttpPost]
     public async Task<IActionResult> Reserve(Reservation request, CancellationToken token)
     {
-        if (request.RequestId == Guid.Empty || request.Destination is not ("drafts" or "live"))
+        if (request.RequestId == Guid.Empty || request.Length < 0 || request.Destination is not ("drafts" or "live"))
             return BadRequest();
         if (request.Destination == "live" && !Owner) return Forbid();
-        if (request.FileName.Length > 255 || !request.FileName.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
-            return Problem("Choose a file ending in .json.", statusCode: 400);
-        if (request.Length is < 0 or > ImportFile.MaxBytes)
-            return Problem("Choose a file of 10 MB or less.", statusCode: 400);
+        // L2-267: no file is turned away. A long name is shortened to fit.
+        if (request.FileName.Length > 255) request = request with { FileName = request.FileName[^255..] };
         var actor = directory.Me.Id;
         var same = db.ImportRuns.AsNoTracking().Where(x => x.Actor == actor && x.RequestId == request.RequestId);
         if (await same.SingleOrDefaultAsync(token) is { } known)
@@ -89,25 +87,25 @@ public sealed class AdminImportsController(AdminDirectory directory, FamilyDb db
     public async Task<IActionResult> Check(string id, CancellationToken token)
     {
         if (await Find(id, token) is not { } run) return NotFound();
-        if (run.Status is "Checked" or "Failed") return Ok(View(run));
+        if (run.Status == "Checked") return Ok(View(run));
         if (run.Status != "Uploading" || run.Received != run.Length) return Conflict();
-        var parts = await db.ImportParts.AsNoTracking().Where(x => x.RunId == id).OrderBy(x => x.Start)
-            .Select(x => x.Bytes).ToListAsync(token);
-        var file = new byte[run.Length];
-        var at = 0;
-        foreach (var part in parts)
+        (run.Rows, run.Error) = (null, ImportFile.Unread);
+        if (run.Length <= ImportFile.ReadLimit)
         {
-            part.CopyTo(file, at);
-            at += part.Length;
+            var parts = await db.ImportParts.AsNoTracking().Where(x => x.RunId == id).OrderBy(x => x.Start)
+                .Select(x => x.Bytes).ToListAsync(token);
+            var file = new byte[run.Length];
+            var at = 0;
+            foreach (var part in parts)
+            {
+                part.CopyTo(file, at);
+                at += part.Length;
+            }
+            if (at != run.Length) return Conflict();
+            (run.Rows, run.Error) = ImportFile.Read(file);
         }
-        if (at != run.Length) return Conflict();
-        (run.Rows, run.Error) = ImportFile.Read(file);
-        run.Status = run.Error == null ? "Checked" : "Failed";
-        var result = await Save(run, token);
-        // A file that failed is replaced, never retried, so its bytes go now.
-        if (run.Status == "Failed" && result is OkObjectResult)
-            await db.ImportParts.Where(x => x.RunId == id).ExecuteDeleteAsync(token);
-        return result;
+        run.Status = "Checked";
+        return await Save(run, token);
     }
 
     [HttpPost("{id:length(32)}/cancel")]
@@ -139,5 +137,5 @@ public sealed class AdminImportsController(AdminDirectory directory, FamilyDb db
     }
 
     private static object View(ImportRun run) =>
-        new { run.Id, run.Status, run.Received, run.Rows, run.Error };
+        new { run.Id, run.Status, run.Received, run.Rows, Note = run.Error };
 }

@@ -45,6 +45,13 @@ h2:focus {
   opacity: 0.5;
   cursor: not-allowed;
 }
+ul {
+  display: grid;
+  gap: 0.5rem;
+}
+li {
+  display: grid;
+}
 progress {
   width: 100%;
   accent-color: var(--admin-accent);

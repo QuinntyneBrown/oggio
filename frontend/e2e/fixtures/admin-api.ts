@@ -136,8 +136,14 @@ export class AdminServer {
   /** What the next re-scores answer, oldest first. With none left the score does not change. */
   readonly rescores: { outcome: 'unchanged' | 'scored' | 'held'; page: ScorePage }[] = [];
   readonly requests: string[] = [];
-  /** Uploaded event files. `rejection` is the problem the next check finds. */
-  readonly imports = { received: 0, length: 0, cancelled: 0, rows: 3, rejection: '' };
+  /** Uploaded event files. `rows` and `note` answer the next check. */
+  readonly imports = {
+    received: 0,
+    length: 0,
+    cancelled: 0,
+    rows: 3 as number | null,
+    note: null as string | null,
+  };
   readonly errors: string[] = [];
   private readonly uploads = new Map<string, File>();
   private previous?: AdminEvent;
@@ -477,7 +483,7 @@ export class AdminServer {
     const state = this.imports;
     const reply = (status: string, extra: object = {}) =>
       route.fulfill({
-        json: { id: 'r1', status, received: state.received, rows: null, error: null, ...extra },
+        json: { id: 'r1', status, received: state.received, rows: null, note: null, ...extra },
       });
     if (!run) {
       const { requestId, length } = request.postDataJSON();
@@ -494,9 +500,7 @@ export class AdminServer {
       state.cancelled++;
       return reply('Cancelled');
     }
-    return state.rejection
-      ? reply('Failed', { error: state.rejection })
-      : reply('Checked', { rows: state.rows });
+    return reply('Checked', { rows: state.rows, note: state.note });
   }
   private reserved = '';
 

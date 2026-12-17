@@ -3,8 +3,7 @@
   <div>
     <h1 ogPageHeading>Import events</h1>
     <p>
-      Upload a JSON file, check every row in a preview, then import. Rows with problems are listed
-      so you can fix and re-upload just those.
+      Upload event files. Every file is accepted, and nothing is imported until you’ve checked it.
     </p>
   </div>
 </div>
@@ -58,36 +57,18 @@
         </fieldset>
       </section>
       <aside aria-labelledby="checks">
-        <h2 id="checks">What we check</h2>
+        <h2 id="checks">What happens</h2>
         <ul>
           <li>
             <og-icon name="check" /><span
-              ><strong>A .json file</strong
-              ><span class="small muted"
-                >An array of events, or {{ '{ "events": […] }' }}</span
-              ></span
+              ><strong>Every file is accepted</strong
+              ><span class="small muted">Any name or size, one file or many</span></span
             >
           </li>
           <li>
             <og-icon name="check" /><span
-              ><strong>10 MB at most</strong
-              ><span class="small muted">and up to 5,000 events</span></span
-            >
-          </li>
-          <li>
-            <og-icon name="check" /><span
-              ><strong>Every row checked</strong
-              ><span class="small muted"
-                >Required fields, dates, ages, price, category, HTTPS links</span
-              ></span
-            >
-          </li>
-          <li>
-            <og-icon name="check" /><span
-              ><strong>Duplicates caught</strong
-              ><span class="small muted"
-                >Same title and start in the file. A matching externalId updates an event.</span
-              ></span
+              ><strong>Events are counted</strong
+              ><span class="small muted">From an array, or {{ '{ "events": […] }' }}</span></span
             >
           </li>
         </ul>
@@ -96,13 +77,14 @@
     </div>
     <og-dialog heading="File format" [(open)]="format" size="lg">
       <p>
-        Use a JSON array or an object with an <code>events</code> array. Unknown fields are ignored.
+        A JSON array, or an object with an <code>events</code> array, is read best. These fields are
+        recognised. A file that differs is still accepted.
       </p>
       <ul class="fields">
         @for (field of options.value().fields; track field.name) {
           <li>
             <code>{{ field.name }}</code> · {{ field.type }} ·
-            {{ field.required ? 'required' : 'optional' }}
+            {{ field.required ? 'expected' : 'optional' }}
             <p class="small muted">{{ field.note }}</p>
           </li>
         }

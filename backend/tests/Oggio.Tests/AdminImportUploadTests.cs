@@ -16,7 +16,7 @@ public class AdminImportUploadTests
     private const string Root = "/api/admin/jobs/imports";
     private const int Part = 16 * 1024;
 
-    private sealed record Run(string Id, string Status, int Received, int? Rows, string? Error);
+    private sealed record Run(string Id, string Status, int Received, int? Rows, string? Note);
 
     private static object Reservation(int length, string name = "events.json", string destination = "drafts",
         Guid? request = null) =>
@@ -67,15 +67,11 @@ public class AdminImportUploadTests
     }
 
     [Fact]
-    public async Task ReservationsKeepTheLimitsAndRepeatSafely()
+    public async Task ReservationsAndPartsRepeatSafely()
     {
         await using var site = new Site();
         using var owner = site.Browser();
         await site.SignIn(owner, AdminApiTests.Owner);
-        await Read(owner.PostAsJsonAsync(Root, Reservation(ImportFile.MaxBytes, "EVENTS.JSON")));
-        foreach (var bad in new[] { Reservation(ImportFile.MaxBytes + 1), Reservation(2, "events.csv") })
-            Assert.Equal(HttpStatusCode.BadRequest, (await owner.PostAsJsonAsync(Root, bad)).StatusCode);
-
         var request = Guid.NewGuid();
         var first = await Read(owner.PostAsJsonAsync(Root, Reservation(4, request: request)));
         Assert.Equal(first.Id, (await Read(owner.PostAsJsonAsync(Root, Reservation(4, request: request)))).Id);
@@ -88,32 +84,29 @@ public class AdminImportUploadTests
         Assert.Equal(HttpStatusCode.Conflict, (await Put(owner, first.Id, 3, "]"u8.ToArray())).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await Put(owner, first.Id, 2, "}]]"u8.ToArray())).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await owner.PostAsync($"{Root}/{first.Id}/check", null)).StatusCode);
-        Assert.Equal(HttpStatusCode.RequestEntityTooLarge,
-            (await Put(owner, first.Id, 2, new byte[Part + 1])).StatusCode);
     }
 
+    // L2-267: no name, size or content turns a file away.
     [Fact]
-    public async Task TheServerCountsRowsAndExplainsEachFileProblem()
+    public async Task EveryFileIsAcceptedAndReadAsFarAsItCanBe()
     {
         await using var site = new Site();
         using var owner = site.Browser();
         await site.SignIn(owner, AdminApiTests.Owner);
-        Assert.Equal(5000, (await Upload(owner, Events(5000))).Rows);
-        // A two-byte character split between parts arrives whole, after a byte order mark.
-        var split = Encoding.UTF8.GetPreamble().Concat("[\"é\"]"u8.ToArray()).ToArray();
-        var checkedRun = await Upload(owner, split, 6);
-        Assert.Equal(("Checked", 1), (checkedRun.Status, checkedRun.Rows));
+        await Read(owner.PostAsJsonAsync(Root, Reservation(ImportFile.ReadLimit + 1, "huge.csv")));
+        await Read(owner.PostAsJsonAsync(Root, Reservation(2, new string('a', 300) + ".json")));
 
-        foreach (var (file, words) in new[]
+        var utf16 = Encoding.Unicode.GetPreamble().Concat(Encoding.Unicode.GetBytes("[{},{}]")).ToArray();
+        foreach (var (file, rows) in new (byte[], int?)[]
         {
-            (Events(5001), "5,001 events"), (Events(0), "no events"), ("{}"u8.ToArray(), "“events” array"),
-            ("[{},\n oops]"u8.ToArray(), "line 2, column 2"), (new byte[] { 0x5B, 0xFF, 0x5D }, "UTF-8"),
-            (Array.Empty<byte>(), "valid JSON")
+            (Events(5001), 5001), (Events(0), 0), ("{}"u8.ToArray(), 1), ("[{},{},] // two"u8.ToArray(), 2),
+            (utf16, 2), ("title,start"u8.ToArray(), null), (new byte[] { 0x5B, 0xFF, 0x5D }, null),
+            (Array.Empty<byte>(), null)
         })
         {
-            var failed = await Upload(owner, file);
-            Assert.Equal("Failed", failed.Status);
-            Assert.Contains(words, failed.Error);
+            var accepted = await Upload(owner, file);
+            Assert.Equal(("Checked", rows), (accepted.Status, accepted.Rows));
+            Assert.Equal(rows == null ? ImportFile.Unread : null, accepted.Note);
         }
     }
 

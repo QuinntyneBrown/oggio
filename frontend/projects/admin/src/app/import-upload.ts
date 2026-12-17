@@ -16,15 +16,6 @@ import { Subject } from 'rxjs';
 import { failure } from './admin-api';
 import { ImportsApi, partBytes, type Reservation } from './imports-api';
 
-/** L2-267: what the page can know before it sends a byte. The server checks again. */
-export function fileProblem(file: { name: string; size: number }) {
-  if (!file.name.toLowerCase().endsWith('.json'))
-    return `${file.name} isn’t a .json file. Choose a file ending in .json.`;
-  if (file.size > 10 * 1024 * 1024)
-    return `${file.name} is over the 10 MB limit. Split it and choose a smaller file.`;
-  return '';
-}
-
 type Phase = 'choose' | 'transfer' | 'checking' | 'ready' | 'lost' | 'cancelled';
 
 @Component({
@@ -50,8 +41,12 @@ export class ImportUpload {
   protected readonly online = signal(navigator.onLine);
   protected readonly over = signal(false);
   protected readonly file = signal<File | null>(null);
+  /** Chosen files not yet sent, in the order they were chosen. */
+  private queue: File[] = [];
+  protected readonly results = signal<{ name: string; rows: number | null; note: string | null }[]>(
+    [],
+  );
   protected readonly sent = signal(0);
-  protected readonly rows = signal(0);
   protected readonly percent = computed(() => {
     const size = this.file()?.size;
     return size ? Math.floor((100 * this.sent()) / size) : 0;
@@ -89,6 +84,10 @@ export class ImportUpload {
     this.picker()?.nativeElement.focus();
   }
 
+  protected count(rows: number) {
+    return rows === 1 ? '1 event' : `${rows.toLocaleString('en')} events`;
+  }
+
   protected size(bytes: number) {
     return bytes < 1048576 ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / 1048576).toFixed(1)} MB`;
   }
@@ -110,10 +109,13 @@ export class ImportUpload {
 
   protected choose(files: FileList | null | undefined) {
     if (!files?.length || !this.online()) return;
-    if (files.length > 1) return this.refuse('Choose one file at a time.');
-    const file = files[0];
-    const problem = fileProblem(file);
-    if (problem) return this.refuse(problem);
+    this.queue = Array.from(files);
+    this.results.set([]);
+    this.next();
+  }
+
+  private next() {
+    const file = this.queue.shift()!;
     this.file.set(file);
     this.reservation = {
       requestId: crypto.randomUUID(),
@@ -153,8 +155,8 @@ export class ImportUpload {
         run = await this.api.check(run.id, this.stop);
         if (stale()) return;
       }
-      if (run.status !== 'Checked') return this.refuse(`${file.name}: ${run.error}`);
-      this.rows.set(run.rows!);
+      this.results.update((done) => [...done, { name: file.name, rows: run.rows, note: run.note }]);
+      if (this.queue.length) return this.next();
       this.show('ready');
     } catch (error) {
       if (stale()) return;
@@ -179,6 +181,7 @@ export class ImportUpload {
   private reset() {
     this.attempt++;
     this.file.set(null);
+    this.queue = [];
     this.reservation = undefined;
     this.runId = '';
     this.error.set('');
