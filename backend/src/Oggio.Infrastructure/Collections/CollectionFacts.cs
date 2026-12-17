@@ -29,7 +29,7 @@ public static class CollectionFacts
     public static EventPhoto[] Photos(Catalogue catalogue, string eventId) =>
         catalogue.Edits.GetValueOrDefault(eventId) is not { } item ? []
             : [.. item.Images.Where(image => image.Alt.Length > 0 && Guid.TryParse(image.Id, out _))
-                .OrderByDescending(image => image.Id == item.CoverId).Select(image => new EventPhoto(image.Id, image.Alt))];
+                .OrderByDescending(image => image.Id == item.CoverId).Select(image => new EventPhoto(image.Id, image.Alt) { Illustration = image.Origin == "generated" ? true : null })];
 
     /// <summary>The described covers of events. Each can be a collection's hero (L2-327 criterion 2).</summary>
     public static HashSet<string> Covers(Catalogue catalogue) =>

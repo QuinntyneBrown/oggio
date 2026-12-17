@@ -3,7 +3,11 @@ using Oggio.Domain;
 namespace Oggio.Application.Events;
 
 /// <summary>A photo Oggio hosts for an event, with the words that describe it.</summary>
-public sealed record EventPhoto(string Src, string Alt);
+public sealed record EventPhoto(string Src, string Alt)
+{
+    /// <summary>True for a picture made with Nano Banana, which the page labels "Illustration" (L2-367). Absent otherwise.</summary>
+    public bool? Illustration { get; init; }
+}
 
 /// <summary>The photos staff attached to an event (L2-116). Only those with alt text are public.</summary>
 public interface IEventPhotos

@@ -148,7 +148,8 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
         var book = Book(await Load(token));
         var item = book.Collections.Find(item => item.Id == id) ?? throw new KeyNotFoundException();
         var others = CollectionEditor.Others(item, book).ToDictionary(other => other.Id, CollectionEditor.Shown);
-        return (await pages.Preview(item.Draft, others.GetValueOrDefault, PhotoPath, new(listings, photos, scores), mail.Ready, token)).Bytes;
+        return (await pages.Preview(item.Draft, others.GetValueOrDefault, PhotoPath, new(listings, photos, scores), mail.Ready,
+            CollectionPages.Generated(book, item.Draft), token)).Bytes;
     }
 
     private async Task<CollectionDetail> Detail(StoredCollection item, CollectionBook book, CancellationToken token)
@@ -444,7 +445,9 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
         if (!book.Uploads.ContainsKey(photoId) && !book.Uses(photoId))
         {
             await catalogue.Load(token);
-            if (!catalogue.Covers().Any(image => image.Id == photoId)) return false;
+            if (catalogue.Covers().FirstOrDefault(image => image.Id == photoId) is not { } cover) return false;
+            // A generated cover stays an illustration as a hero (L2-367).
+            if (cover.Origin == "generated") book.Generated[photoId] = new(cover.Model ?? "", cover.Prompt ?? "", clock.GetUtcNow());
         }
         return await db.AdminPhotos.AnyAsync(photo => photo.Id == id, token);
     }

@@ -15,6 +15,6 @@ public sealed class CataloguePhotos(AdminCatalogue catalogue, IConfiguration con
         if (!AdminServices.Configured(config)) return new Dictionary<string, EventPhoto[]>();
         await catalogue.Load(token);
         return eventIds.ToDictionary(id => id, id => catalogue.Described(id).Where(image => Guid.TryParse(image.Id, out _))
-            .Select(image => new EventPhoto(image.Id, image.Alt)).ToArray()).Where(pair => pair.Value.Length > 0).ToDictionary();
+            .Select(image => new EventPhoto(image.Id, image.Alt) { Illustration = image.Origin == "generated" ? true : null }).ToArray()).Where(pair => pair.Value.Length > 0).ToDictionary();
     }
 }

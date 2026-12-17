@@ -14,7 +14,11 @@ public sealed record CollectionAges(int Min, int Max);
 public sealed record CollectionCard(string Id, string Slug, string Title, DateTimeOffset Start, string Venue, decimal? Price,
     CollectionAges? Ages, CollectionPhoto Photo, string? Url);
 public sealed record CollectionPicture(string Src, int Width);
-public sealed record CollectionHero(CollectionPicture[] Images, string Alt, string Focus);
+public sealed record CollectionHero(CollectionPicture[] Images, string Alt, string Focus)
+{
+    /// <summary>True for a hero made with Nano Banana, which the page labels "Illustration" (L2-367). Absent otherwise.</summary>
+    public bool? Illustration { get; init; }
+}
 public sealed record CollectionShare(string Photo);
 public sealed record CollectionBlock(string Kind)
 {
@@ -114,7 +118,7 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
         if (found.Live!.Slug != slug) return slug == found.UnpublishedSlug ? CollectionAnswer.None : new(null, found.Live.Slug);
         if (now.Files.TryGetValue(id, out var ready) && clock.GetUtcNow() - ready.BuiltAt < AnswerFor) return new(ready.File, null);
         var file = await Draw(found.Live, found.PublishedAt!.Value, other => Live(now.Book, other)?.Live!.Events, Public,
-            await events.Read(sources.Events, token), sources.Mail.Ready, token);
+            await events.Read(sources.Events, token), sources.Mail.Ready, Generated(now.Book, found.Live), token);
         now.Files[id] = (file, clock.GetUtcNow());
         return new(file, null);
     }
@@ -168,9 +172,10 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
     /// its pictures are, <paramref name="other"/> gives the events of another collection that a carousel
     /// shows, and <paramref name="mail"/> says whether emails can go out.
     /// </summary>
-    public async Task<CollectionFile> Preview(CollectionDraft draft, Func<Guid, EventChoice?> other, string photos, EventSources sources, bool mail, CancellationToken token) =>
+    public async Task<CollectionFile> Preview(CollectionDraft draft, Func<Guid, EventChoice?> other, string photos, EventSources sources, bool mail,
+        bool illustration, CancellationToken token) =>
         await Draw(draft, clock.GetUtcNow(), other, new(hero => [new(photos + hero.PhotoId, Widths[^1])], _ => null, entry => photos + entry.Photo.Src),
-            await events.Read(sources, token), mail, token);
+            await events.Read(sources, token), mail, illustration, token);
 
     /// <summary>Every published collection's address and its last publish, for the sitemap (L2-334).</summary>
     public async Task<(string Slug, DateTimeOffset PublishedAt)[]> Published(ICollectionStore store, CancellationToken token)
@@ -187,6 +192,9 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
     /// <summary>Whether a photo is the hero of a published collection. No other photo is public here.</summary>
     public async Task<bool> Uses(string photoId, ICollectionStore store, CancellationToken token) =>
         await Read(store, token) is { } now && now.Book.Collections.Any(item => Shows(item) && item.Live!.Hero!.PhotoId == photoId);
+
+    /// <summary>Whether a page's hero was made with Nano Banana (L2-367).</summary>
+    public static bool Generated(CollectionBook book, CollectionDraft page) => page.Hero is { } hero && book.Generated.ContainsKey(hero.PhotoId);
 
     private static bool Shows(StoredCollection item) => item is { Live.Hero: not null, PublishedAt: not null };
     private static StoredCollection? Live(CollectionBook book, Guid id) => book.Collections.FirstOrDefault(item => item.Id == id && Shows(item));
@@ -213,7 +221,7 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
         entry => Picture(entry) + "?w=640");
 
     private static async Task<CollectionFile> Draw(CollectionDraft page, DateTimeOffset updated, Func<Guid, EventChoice?> other, Pictures pictures,
-        CollectionEvents.Open open, bool mail, CancellationToken token)
+        CollectionEvents.Open open, bool mail, bool illustration, CancellationToken token)
     {
         var self = (await open.Of(page.Events, token)).Events;
         // Keyed by the source and the query, so that one chosen twice is worked out once.
@@ -242,7 +250,7 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
 
         var view = new CollectionView(page.Slug, page.Name, page.Tagline, Paragraphs(page.Intro), self.Length,
             TimeZoneInfo.ConvertTime(updated, Toronto).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-            page.Hero is { } hero ? new(pictures.Hero(hero), hero.Alt, hero.Focus) : null, page.Hero is { } shared ? pictures.Share(shared) : null,
+            page.Hero is { } hero ? new(pictures.Hero(hero), hero.Alt, hero.Focus) { Illustration = illustration ? true : null } : null, page.Hero is { } shared ? pictures.Share(shared) : null,
             [.. page.Sections.Select(Block).OfType<CollectionBlock>()]);
         var bytes = JsonSerializer.SerializeToUtf8Bytes(view, Json);
         return new(view, bytes, Convert.ToHexString(SHA256.HashData(bytes))[..32]);

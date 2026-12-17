@@ -245,4 +245,42 @@ public sealed class EventDetailTests
         Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync($"/api/events/{id[..16]}/photos/{silent.Id}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync($"/api/events/0000000000000000/photos/{second.Id}")).StatusCode);
     }
+
+    // L2-367 criteria 1 and 4.
+    [Fact]
+    public async Task AGeneratedPhotoIsMarkedAsAnIllustrationAndNothingElseIsSaid()
+    {
+        await using var site = Site();
+        using var browser = site.Browser();
+        await site.SignIn(browser, "owner@example.org");
+        var (id, _) = await Swimming(browser);
+        var gallery = $"{Events}/{id}/images";
+        var made = (await AdminApiTests.Upload(browser, gallery)).Images.Last();
+        var taken = (await AdminApiTests.Upload(browser, gallery)).Images.Last();
+        await browser.PutAsJsonAsync($"{gallery}/{made.Id}/alt", new { alt = "A drawing of a pool" });
+        await browser.PutAsJsonAsync($"{gallery}/{taken.Id}/alt", new { alt = "The slide" });
+        await using (var scope = site.Services.CreateAsyncScope())
+        {
+            // As Oggio Admin and og record a picture from Nano Banana (L2-350, L2-364).
+            var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
+            var row = await db.AdminDocuments.SingleAsync(doc => doc.Id == "catalogue");
+            var state = JsonSerializer.Deserialize<Catalogue>(row.Data)!;
+            state.Edits[id] = state.Edits[id] with
+            {
+                Images = [.. state.Edits[id].Images.Select(image => image.Id != made.Id ? image
+                    : image with { Origin = "generated", Model = "gemini-2.5-flash-image", Prompt = "A private prompt" })]
+            };
+            row.Data = JsonSerializer.Serialize(state);
+            row.Version = Guid.NewGuid();
+            await db.SaveChangesAsync();
+        }
+
+        using var visitor = site.CreateClient();
+        var body = await visitor.GetStringAsync("/api/events/" + id[..16]);
+        var photos = JsonDocument.Parse(body).RootElement.GetProperty("photos").EnumerateArray().ToArray();
+        Assert.True(photos[0].GetProperty("illustration").GetBoolean());
+        Assert.False(photos[1].TryGetProperty("illustration", out _));
+        Assert.DoesNotContain("A private prompt", body);
+        Assert.DoesNotContain("gemini", body);
+    }
 }
