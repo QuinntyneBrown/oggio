@@ -17,14 +17,26 @@ public sealed class RuleProblemException(string message, int offset) : Exception
 /// </summary>
 public sealed partial class CollectionRule
 {
-    private const int Longest = 2000;
+    public const int Longest = 2000;
     private const int Deepest = 12;
     private enum Kind { Text, Date, Time, Number, Flag }
     private static readonly Dictionary<string, Kind> Fields = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["text"] = Kind.Text, ["title"] = Kind.Text, ["venue"] = Kind.Text, ["organiser"] = Kind.Text, ["date"] = Kind.Date,
-        ["startTime"] = Kind.Time, ["city"] = Kind.Text, ["age"] = Kind.Number, ["minAge"] = Kind.Number, ["maxAge"] = Kind.Number,
-        ["activity"] = Kind.Text, ["category"] = Kind.Text, ["price"] = Kind.Number, ["score"] = Kind.Number, ["verified"] = Kind.Flag
+        ["text"] = Kind.Text,
+        ["title"] = Kind.Text,
+        ["venue"] = Kind.Text,
+        ["organiser"] = Kind.Text,
+        ["date"] = Kind.Date,
+        ["startTime"] = Kind.Time,
+        ["city"] = Kind.Text,
+        ["age"] = Kind.Number,
+        ["minAge"] = Kind.Number,
+        ["maxAge"] = Kind.Number,
+        ["activity"] = Kind.Text,
+        ["category"] = Kind.Text,
+        ["price"] = Kind.Number,
+        ["score"] = Kind.Number,
+        ["verified"] = Kind.Flag
     };
     private static readonly string[] Household = ["eligible", "distance", "driveMinutes"];
 

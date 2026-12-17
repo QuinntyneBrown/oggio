@@ -73,6 +73,7 @@ public static class DataServices
         services.AddSingleton<Oggio.Application.Areas.AreaEvents>();
         services.AddSingleton<Oggio.Application.Events.EventPages>();
         services.AddSingleton<Oggio.Application.Events.EventDetailsCache>();
+        services.AddSingleton<Oggio.Application.Collections.CollectionEvents>();
         services.AddSingleton<Oggio.Application.Collections.CollectionPages>();
         services.AddScoped<Oggio.Application.Collections.ICollectionStore, Collections.CollectionStore>();
         services.AddSingleton<Oggio.Application.Recommendations.RecommendationPool>();

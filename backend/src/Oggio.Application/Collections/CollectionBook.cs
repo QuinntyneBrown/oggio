@@ -6,8 +6,12 @@ namespace Oggio.Application.Collections;
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record HeroImage(string PhotoId, string Alt, string Focus);
 
-/// <summary>How a collection's events are chosen (L2-328). Only a hand-picked list has any so far.</summary>
-public sealed record EventChoice(string Mode, string[] EventIds);
+/// <summary>How a collection's events are chosen (L2-328): <c>picked</c>, by ID and in order, or by a <c>rule</c>.</summary>
+public sealed record EventChoice(string Mode, string[] EventIds)
+{
+    /// <summary>The rule, or the one last used while the events are hand-picked.</summary>
+    public string Rule { get; init; } = "";
+}
 
 /// <summary>One block of the page under the hero. Each kind uses its own members (L2-329).</summary>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
