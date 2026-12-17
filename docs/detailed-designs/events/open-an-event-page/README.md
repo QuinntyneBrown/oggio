@@ -25,7 +25,7 @@ An event's ID comes from its title, start and venue. When one of those changes a
 
 ### Public facts
 
-`EventPages` is a singleton beside `AreaEvents`. It keeps a dictionary from short ID to event, rebuilt only when the store hands back a different array of upcoming events. A request therefore reads memory and never the database. The same build groups sessions by title and venue for "Other dates". "You may also like" reads the same events through [its own endpoint](../../recommendations/recommend-similar-events/README.md). Until it ships, this build also picks up to three related events.
+`EventPages` is a singleton beside `AreaEvents`. It keeps a dictionary from short ID to event, rebuilt only when the store hands back a different array of upcoming events. A request therefore reads memory and never the database. The same build groups sessions by title and venue for "Other dates". "You may also like" reads the same events through [its own endpoint](../../recommendations/recommend-similar-events/README.md).
 
 `EventDetailsCache` holds every stored detail in memory and asks the database for one revision number at most every 30 seconds. `KeptEvents` does the same for events that ended or left their source.
 
@@ -39,7 +39,7 @@ An event's ID comes from its title, start and venue. When one of those changes a
 | `score`, `tier`, `sources` | The live score, if any |
 | `details` | The detail store, known keys only |
 | `status` | `sold-out` or `cancelled` from the details, `sold-out` when registration closed, `past` when ended |
-| `otherDates`, `related` | Other upcoming events, each with its slug |
+| `otherDates` | Its other sessions, each with its slug |
 
 ### Keeping finished events
 
@@ -49,7 +49,7 @@ The discovery job already replaces a source's events on every refresh. `FeedStor
 
 `EventPage` is a lazy route at `e/:slug` outside the household guard. It asks for the facts, then, only when the browser holds a finished household, for the fit. The public call can be cached by anyone. The fit is `private, no-store` and is never merged into the public answer on the server.
 
-The layout comes from four new components in `@oggio/components`: `PhotoGallery`, `FactList`, `StatusBanner` and `ActionBar`. `ShareSheet` reuses the existing sheet. The side panels and the related cards reuse the card and score components.
+The layout comes from four new components in `@oggio/components`: `PhotoGallery`, `FactList`, `StatusBanner` and `ActionBar`. `ShareSheet` reuses the existing sheet. The side panels reuse the card and score components.
 
 "Add to calendar" is a plain link to `/api/events/{id}/calendar.ics`, so it works before the app has started and can be tested as a file. "Directions" is a link to a map with the venue's coordinates as the destination. Neither sends anything about the visitor.
 

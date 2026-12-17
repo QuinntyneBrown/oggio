@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-318, L2-319, L2-344
+// Traces to: L2-318, L2-319, L2-323, L2-344
 // Description: Anyone reads up to fifteen events like one event by its ID. The server chooses, orders and explains them.
 using System.Net;
 using System.Net.Http.Json;
@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Oggio.Api;
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 using Oggio.Infrastructure;
@@ -196,5 +197,36 @@ public sealed class EventRecommendationsTests : IAsyncLifetime
         Assert.Contains("soon", answer.GetProperty("items")[0].GetProperty("signals").EnumerateArray().Select(x => x.GetString()));
         clock.Advance(TimeSpan.FromDays(30));
         Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync(Path_(story))).StatusCode);
+    }
+
+    // L2-323 criterion 4.
+    [Fact]
+    public async Task ARepeatedVisitorAnswerReadsOnlyWhetherEventsChanged()
+    {
+        var story = Event("Animal tales", Now.AddDays(3));
+        await Save(story, Event("Puppets", Now.AddDays(4)));
+        var first = await visitor.GetStringAsync(Path_(story));
+        reads.Commands.Clear();
+        Assert.Equal(first, await visitor.GetStringAsync(Path_(story)));
+        Assert.Empty(reads.Commands);
+        clock.Advance(TimeSpan.FromSeconds(11));
+        Assert.Equal(first, await visitor.GetStringAsync(Path_(story)));
+        Assert.DoesNotContain(reads.Commands, sql => sql.Contains("EventScores") || sql.Contains("EventDetails") || sql.Contains("Households"));
+        // A new event shows as soon as a check finds it, inside the minute an answer is kept.
+        clock.Advance(TimeSpan.FromSeconds(35));
+        await Save(story, Event("Puppets", Now.AddDays(4)), Event("Songs", Now.AddDays(4)));
+        Assert.Equal(["Puppets", "Songs"], Titles(await Read(story)));
+    }
+
+    // L2-323 criterion 5.
+    [Fact]
+    public async Task SuggestionsCountTowardsTheEventPageLimit()
+    {
+        var story = Event("Animal tales", Now.AddDays(3));
+        await Save(story);
+        for (var i = 0; i < EventPageLimiter.Default; i++) Assert.Equal(HttpStatusCode.OK, (await visitor.GetAsync(Path_(story))).StatusCode);
+        using var refused = await visitor.GetAsync(Path_(story));
+        Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
+        Assert.NotNull(refused.Headers.RetryAfter);
     }
 }

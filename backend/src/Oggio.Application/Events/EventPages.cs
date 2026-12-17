@@ -128,18 +128,6 @@ public sealed class EventPages(Catalog catalog, EventDetailsCache detailsCache, 
         var dates = open.Where(other => Verification.Key(other.Item) is var (title, _, venue) && title == key.Item1 && venue == key.Item3)
             .OrderBy(other => other.Item.Start).Take(6)
             .Select(other => new { Slug = Slug(other.Item), Start = Local(other.Item.Start) }).ToArray();
-        // L2-294 criterion 10: something of the same kind, close by, that is not just another date of this.
-        var here = new Place(item.Latitude, item.Longitude, zone.Id);
-        var related = open.Where(other => (other.Item.Title, other.Item.Venue) != (item.Title, item.Venue) &&
-                (other.Item.Category != null && other.Item.Category == item.Category || other.Item.Interests.Intersect(item.Interests).Any()) &&
-                here.KilometresTo(other.Item.Latitude, other.Item.Longitude) <= Area.Kilometres)
-            .OrderBy(other => other.Item.Start).ThenBy(other => other.Item.Title, StringComparer.Ordinal)
-            .DistinctBy(other => (other.Item.Title, other.Item.Venue)).Take(3)
-            .Select(other => new
-            {
-                Slug = Slug(other.Item), other.Item.Title, Start = Local(other.Item.Start), Area = AreaOf(other.Item)?.Name,
-                other.Item.Price, Photo = Hosted(other.Item.ImagePath)
-            }).ToArray();
 
         var bytes = JsonSerializer.SerializeToUtf8Bytes(new
         {
@@ -163,8 +151,7 @@ public sealed class EventPages(Catalog catalog, EventDetailsCache detailsCache, 
             Photos = photos.Length == 0 ? null : photos,
             Score = score?.Number is { } number ? new { Number = number, score.Sources } : null,
             Details = details is null || details with { Status = null } is { Empty: true } ? null : details,
-            OtherDates = dates.Length == 0 ? null : dates,
-            Related = related.Length == 0 ? null : related
+            OtherDates = dates.Length == 0 ? null : dates
         }, Json);
         return new(bytes, Convert.ToHexString(SHA256.HashData(bytes)));
     }

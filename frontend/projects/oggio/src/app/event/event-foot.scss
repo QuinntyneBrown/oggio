@@ -1,0 +1,17 @@
+.event-foot {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: var(--border-width-hairline) solid var(--color-border-default);
+  font: var(--text-caption);
+  color: var(--color-fg-muted);
+}
+.event-foot p {
+  max-width: none;
+  font: inherit;
+}
+.event-foot__address {
+  font-family: var(--font-family-mono);
+  overflow-wrap: anywhere;
+}

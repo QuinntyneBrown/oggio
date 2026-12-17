@@ -2,6 +2,7 @@ import type { Commitment, Household, PersonAnswer } from '@oggio/api';
 import type { Page } from '@playwright/test';
 import { day } from './day';
 import { setup } from './setup';
+import { suggestions } from './similar';
 
 export interface MockOptions {
   /** Start with a finished household for Ada, living alone in Toronto. */
@@ -71,6 +72,9 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
       const call = req.method() + ' ' + url.pathname;
       if (call === 'GET /api/home-pick/photo/original') return route.continue();
       if (call === 'GET /api/home-pick') return route.fulfill({ status: 204 });
+      // An event has nothing similar unless the test says so.
+      if (/^GET \/api\/events\/[0-9a-f]{16}\/recommendations$/.test(call))
+        return route.fulfill({ json: suggestions([]) });
       // Accounts are optional. The sign-in page asks only whether Google sign-in is switched on.
       if (call === 'GET /api/auth/state')
         return route.fulfill({ json: { configured: true, pendingEmail: null } });

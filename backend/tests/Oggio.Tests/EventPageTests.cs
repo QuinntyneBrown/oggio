@@ -134,7 +134,7 @@ public sealed class EventPageTests : IAsyncLifetime
         var bare = Event("Bare", Now.AddDays(1), price: null) with { Category = null, UnknownEnd = true };
         await Save(bare);
         using var json = JsonDocument.Parse(await visitor.GetStringAsync("/api/events/" + Short(bare)));
-        foreach (var absent in new[] { "end", "price", "category", "status", "details", "photos", "score", "otherDates", "related" })
+        foreach (var absent in new[] { "end", "price", "category", "status", "details", "photos", "score", "otherDates" })
             Assert.False(json.RootElement.TryGetProperty(absent, out _), absent);
     }
 
@@ -224,18 +224,15 @@ public sealed class EventPageTests : IAsyncLifetime
         Assert.Equal("past", (await Read(before)).Status);
     }
 
-    // L2-294 criteria 4, 8 and 10.
+    // L2-294 criteria 4 and 8.
     [Fact]
-    public async Task OtherSessionsAndNearbyEventsOfTheSameKindAreListedWithTheirAddresses()
+    public async Task OtherSessionsAreListedWithTheirAddresses()
     {
         var story = Event("Animal tales storytime", Now.AddDays(1)) with { MinAge = 3, MaxAge = 10, Provider = "Ottawa Public Library" };
         var second = story with { Start = Now.AddDays(8), End = Now.AddDays(8).AddHours(2) };
         var third = story with { Start = Now.AddDays(15), End = Now.AddDays(15).AddHours(2) };
-        var puppets = Event("Puppet show", Now.AddDays(3), "Theatre", 6) with { ImagePath = "/images/puppets.jpg" };
-        var remote = Event("Puppets in Ottawa", Now.AddDays(3)) with { Latitude = 45.42, Longitude = -75.70 };
         var other = Event("Skating", Now.AddDays(2)) with { Category = "Sport" };
-        var borrowed = Event("Borrowed picture", Now.AddDays(4)) with { ImagePath = "https://elsewhere.example.org/a.jpg" };
-        await Save(third, puppets, remote, story, other, second, borrowed);
+        await Save(third, story, other, second);
 
         using var json = JsonDocument.Parse(await visitor.GetStringAsync("/api/events/" + Short(story)));
         var page = json.RootElement;
@@ -243,14 +240,9 @@ public sealed class EventPageTests : IAsyncLifetime
         Assert.Equal("Ottawa Public Library", page.GetProperty("provider").GetString());
         Assert.Equal([Short(second), Short(third)], page.GetProperty("otherDates").EnumerateArray().Select(d => d.GetProperty("slug").GetString()![^16..]));
         Assert.Equal(second.Start, page.GetProperty("otherDates")[0].GetProperty("start").GetDateTimeOffset());
-        var related = page.GetProperty("related").EnumerateArray().ToArray();
-        Assert.Equal(["Puppet show", "Borrowed picture"], related.Select(r => r.GetProperty("title").GetString()));
-        Assert.Equal(("puppet-show-theatre-" + Short(puppets), 6m, "/images/puppets.jpg"), (related[0].GetProperty("slug").GetString(),
-            related[0].GetProperty("price").GetDecimal(), related[0].GetProperty("photo").GetString()));
-        Assert.False(related[1].TryGetProperty("photo", out _));
 
         using var plain = JsonDocument.Parse(await visitor.GetStringAsync("/api/events/" + Short(other)));
-        foreach (var absent in new[] { "ages", "otherDates", "related", "provider" })
+        foreach (var absent in new[] { "ages", "otherDates", "provider" })
             Assert.False(plain.RootElement.TryGetProperty(absent, out _), absent);
     }
 

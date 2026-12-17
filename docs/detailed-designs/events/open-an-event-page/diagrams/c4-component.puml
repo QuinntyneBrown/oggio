@@ -11,7 +11,7 @@ Container_Boundary(web, "Family web app") {
 Container_Boundary(api, "Oggio API") {
   Component(doc, "EventDocument", "Endpoint", "index.html with the event's tags; sitemap")
   Component(ctrl, "EventsController", "ASP.NET Core controller", "Facts, calendar file, fit")
-  Component(pages, "EventPages", "C# singleton", "Short ID to event, other dates, related")
+  Component(pages, "EventPages", "C# singleton", "Short ID to event, other dates")
   Component(details, "EventDetailsCache", "C# singleton", "Every detail, in memory")
   Component(kept, "KeptEvents", "C# singleton", "Events that ended or left, 30 days")
   Component(fit, "GetEventFit", "MediatR handler", "Reason and travel for one household")
