@@ -10,7 +10,7 @@ A theatrical opening has a date across Canada. A screening has a venue and a sta
 
 **Acquisition.** The owner opens [Film feed](../../../mocks/pages/admin-film-feed/default.html) at `/jobs/films`. An authenticated GET to `/api/admin/films` returns settings, a masked suffix, run times and a 30-day preview. POST checks and replaces the credential, PUT updates settings and POST to `/run` refreshes. Owner writes carry the same cross-site protections and admin header as source changes. The first successful connection enables publication. A protected token lives separately from the catalogue.
 
-**Release identity.** `TmdbReader` unions positive movie IDs from both Canadian lists. Each list has a 25-page safety limit. The reader bounds concurrency at four and each response at 1 MiB. It takes the earliest date from Canadian limited or general theatrical entries and the strictest recorded cinema certificate. Unsupported certificates, missing ratings, adult flags and missing runtime or artwork disqualify a card. Poster paths accept a single JPEG filename on a fixed image host. The bearer is confined to the API host. Requests carry no household data.
+**Release identity.** `TmdbReader` unions positive movie IDs from both Canadian lists. Each list has a 25-page safety limit. The reader bounds concurrency at four and each response at 1 MiB. It takes the earliest date from Canadian limited or general theatrical entries and the strictest recorded cinema certificate. The reader also takes the 40 most popular films of each quarter of the next 365 days, for Canada and the United States, from TMDB’s discover list. Unsupported certificates and adult flags disqualify a card. Once a film has opened, so do a missing rating, runtime or poster. Poster paths accept a single JPEG filename on a fixed image host. The bearer is confined to the API host. Requests carry no household data.
 
 **Storage and recovery.** `FilmRefresh` checks every 15 minutes. A timestamp and version on the access record coordinate scheduled attempts across replicas. A refresh has three minutes. `FilmFeed` saves the catalogue, local poster records and connection in one EF Core commit using versioned `AdminDocument` rows. It removes obsolete posters. A failed replacement leaves the existing token intact. Failed upstream calls retain the last successful snapshot for up to 48 hours. A disabled source stays out of Today. The [operator guide](../../../admin-sources.md#canadian-films) describes recovery and the [licence record](../../../licenses/tmdb.md) covers launch conditions.
 
@@ -18,9 +18,11 @@ A theatrical opening has a date across Canada. A screening has a venue and a sta
 
 **Recommendation.** `GetTodayHandler` builds the timed schedule as before. Only a Films household needs the extra snapshot read. `FilmCatalogue.For` checks the home date, enabled flag, freshness, ceiling and ages. G and PG have no numeric floor. The conservative 14A and 18A floors are 14 and 18. The default ceiling is 14A. By default only opening day qualifies. The weekend option adds the first Saturday and Sunday on or after opening through that week’s Sunday. The three-week option ends after day 21. A release never enters venue verification, route estimation, clash checks, timed plan creation or local pick counts.
 
+**Looking ahead.** `GET /api/films` runs `GetComingFilmsHandler`, which returns the snapshot’s films that open after the home date. `FilmCatalogue.Ahead` keeps the age limits and the feed’s ceiling, but needs no Films interest because the family opened the page. An unrated film has an empty certificate, so it never reaches Today. If only the United States lists a date, `Expected` marks it and the United States rating is dropped. Unrated horror is hidden when the youngest child is under 14. `FilmCatalogue.Days` records how far a snapshot looked, so `FilmRefresh` replaces an older one without waiting a day. [Coming to theatres](../../../mocks/pages/films/default.html) at `/films` groups the list by month.
+
 **Presentation.** `OutingDay.Films` carries independent date-only recommendations. [Today](../../../mocks/pages/today/films.html) places them ahead of carousels and suppresses the quiet-day message when films stand alone. `FilmSummary` formats the date without browser time-zone conversion. [Film](../../../mocks/pages/film/default.html) at `/today/films/:id` rechecks Today so a withdrawn or newly ineligible release disappears. The optional Google search encodes the title and a place entered for that search alone. No search runs until the link opens. Oggio serves the image and credits TMDB on both surfaces.
 
-**Verification.** `FilmReaderTests` exercises pagination, regional release evidence and poster isolation. `FilmFeedTests` connects the owner and family HTTP paths through SQLite. `FilmDayTests` checks dates and sibling ages. The Playwright cases in `films.spec.ts` and `admin-films.spec.ts` exercise both apps.
+**Verification.** `FilmReaderTests` exercises pagination, regional release evidence and poster isolation. `FilmFeedTests` connects the owner and family HTTP paths through SQLite. `FilmDayTests` checks dates and sibling ages. The Playwright cases in `films.spec.ts`, `films-ahead.spec.ts` and `admin-films.spec.ts` exercise both apps.
 
 ## Requirements
 
@@ -30,6 +32,7 @@ A theatrical opening has a date across Canada. A screening has a venue and a sta
 | `L2-278` | `L1-031` | Today shall recommend films by home date, Films interest and the youngest child’s age independently of local outing travel checks. |
 | `L2-279` | `L1-031` | The family shall be able to open a film from Today and decide where to watch. |
 | `L2-280` | `L1-031` | Authorised staff shall connect, preview, configure and refresh Canadian cinema releases from Sources and Add Source. |
+| `L2-317` | `L1-031` | A family shall be able to see films that open in the next 365 days. |
 
 ## Diagrams
 

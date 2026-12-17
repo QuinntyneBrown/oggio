@@ -19,4 +19,5 @@ public static class ReviewedFilms
     ];
 
     public static Film[] For(Household family, DateOnly day) => Settings.Match(Openings, family, day);
+    public static Film[] Ahead(Household family, DateOnly day) => Settings.Ahead(Openings, family, day);
 }

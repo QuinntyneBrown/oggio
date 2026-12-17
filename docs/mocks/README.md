@@ -13,7 +13,7 @@ The mocks follow three sources, in this order:
 
 ## Canadian theatres
 
-For this variation Luca also chooses Films. [Today](pages/today/films.html) opens [The Lighthouse Fox](pages/film/default.html), a fictional PG film from the Magic Patterns fixture opening on 13 June. The poster is the design’s example, separate from live TMDB data. The offline search example uses Ottawa. The live field starts blank. From [Sources](pages/admin-sources/default.html) or [Add source](pages/admin-add-source/default.html), open the [film feed](pages/admin-film-feed/default.html) to review connection and refresh states. The feed uses Canadian certificates and excludes streaming.
+For this variation Luca also chooses Films. [Today](pages/today/films.html) opens [The Lighthouse Fox](pages/film/default.html), a fictional PG film from the Magic Patterns fixture opening on 13 June. The poster is the design’s example, separate from live TMDB data. The offline search example uses Ottawa. The live field starts blank. Today also leads to [Coming to theatres](pages/films/default.html), which lists films for the next year by month. From [Sources](pages/admin-sources/default.html) or [Add source](pages/admin-add-source/default.html), open the [film feed](pages/admin-film-feed/default.html) to review connection and refresh states. The feed uses Canadian certificates and excludes streaming.
 
 ## Shared picker
 
