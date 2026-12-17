@@ -19,11 +19,15 @@ actor "Household member" as n0
 box "Frontend — Oggio Angular" #E0F2FE
   participant "Forecast" as nfc
   participant "OutingsClient" as noc
-  participant "MonthGrid" as ncal
+  participant "DatePicker" as ncal
+  participant "DayPanel" as npl
 end box
 n0 -> nfc : Choose 30 days
 nfc -> noc : Request 30 days
+nfc --> n0 : Intro and a blank grid
 noc --> nfc : Consecutive dates
 nfc -> ncal : L2-042 Align Monday-first grid
-ncal --> n0 : Days with legend
+nfc -> npl : The first date
+ncal --> n0 : 30 days with a key
+npl --> n0 : Today's card
 @enduml

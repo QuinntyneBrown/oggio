@@ -264,7 +264,7 @@ Setup is seven grouped screens, taken from the Magic Patterns design “Landing�
   - Below MD, phones get bottom tabs and dialogs open as bottom sheets. One column with a 20 px gutter; the main button of a group is full width in a sticky footer and Back shows only the arrow.
   - From MD the top navigation replaces the bottom bar (there is no sidebar in the family app), a footer holds the household line and the Appearance switch, and Welcome places the featured event details and primary action side by side while hiding its sticky mobile footer. Setup groups sit in the middle of the space above the footer, and the footer buttons sit side by side, each at least 220 px wide.
   - From LG, setup groups use the split view with the step list and “{n} of {m}”: a left panel (38%, at most 520 px) and a pane whose content block grows to 768 px. Below LG a bar and “{n}/{m}” show instead.
-  - From XL, app pages that have something to put beside their main content use the 12-column grid: a main region of 8 columns and a side region of 4 (`.page-grid`, `--layout-region-main`, `--layout-region-side`).
+  - From LG, app pages that have something to put beside their main content use the 12-column grid: a main region of 8 columns and a side region of 4 (`.page-grid`, `--layout-region-main`, `--layout-region-side`).
 - Space rules, checked at the four sizes above: from LG no blank side gutter is wider than 20% of the viewport and the content (panel or sidebar plus pane) spans at least 60% of the width; at MD the content does not hug the top over an empty bottom half; at every size the main action and any skip link are visible without scrolling, and nothing scrolls sideways at 320 px.
 
 ## Structure

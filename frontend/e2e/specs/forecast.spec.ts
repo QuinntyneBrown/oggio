@@ -1,6 +1,7 @@
 // Acceptance Test
 // Traces to: L2-041, L2-042, L2-043, L2-053, L2-086
 // Description: Read a local week, switch ranges and inspect confidence.
+import { hold } from '../fixtures/announcements';
 import { expect, test } from '../fixtures/app';
 import { day } from '../fixtures/day';
 
@@ -42,7 +43,9 @@ test('shows the top pick and plan on seven consecutive local dates', async ({
   await page.keyboard.press('Tab');
   await expect(ahead.howSure).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(ahead.button('Find outings')).toBeFocused();
+  await expect(page.getByRole('tabpanel')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(ahead.button('Not interested: Animal tales storytime, Library')).toBeFocused();
   const list = ahead.list;
   await expect(list.locator('.day__name')).toHaveText([
     'Today',
@@ -66,7 +69,17 @@ test('shows the top pick and plan on seven consecutive local dates', async ({
     week.map((d) => (d.picks.length ? d.picks[0].title + ', Library' : 'A day at home')),
   );
   await expect(list.locator('.tag')).toHaveText(['After Ballet', 'After Mass', 'After Swimming']);
-  await expect(list.locator('.day__note')).toHaveText(['Nothing fits yet', 'Nothing fits yet']);
+  // Today names its other pick. Any other day says why its pick fits.
+  const reason = day.picks[0].reason;
+  await expect(list.locator('.day__note')).toHaveText([
+    'Plus Splash morning at 11:00 AM',
+    reason,
+    'Nothing fits yet',
+    reason,
+    reason,
+    'Nothing fits yet',
+    reason,
+  ]);
   await expect(list.getByRole('button', { name: /^Not interested: / })).toHaveCount(5);
   await expect(list.locator('.confidence')).toHaveText([
     'Verified',
@@ -102,6 +115,22 @@ test('shows the top pick and plan on seven consecutive local dates', async ({
   await expect(ahead.detail.locator('og-confidence-meter')).toHaveText('Verified');
   await seven.click();
   await expect(ahead.days).toHaveCount(7);
+});
+
+test('holds the place of all seven days while they load', async ({ ahead, page }) => {
+  await page.route('**/api/forecast?days=7', (r) => r.fulfill({ json: week }));
+  const loaded = await hold(page, '**/api/forecast?days=7');
+  await ahead.open();
+  await expect(ahead.text('Checking the forecast…')).toBeVisible();
+  const blanks = ahead.list.locator('.day');
+  await expect(blanks).toHaveCount(7);
+  // They are drawn, not read.
+  await expect(ahead.days).toHaveCount(0);
+  const first = (await blanks.first().boundingBox())!;
+  loaded();
+  await expect(ahead.days).toHaveCount(7);
+  const today = (await ahead.days.first().boundingBox())!;
+  expect([today.x, today.y, today.width]).toEqual([first.x, first.y, first.width]);
 });
 
 test('keeps all seven dates under the quiet week introduction', async ({ ahead, page }) => {
@@ -149,9 +178,18 @@ for (const width of [320, 1280]) {
           'An early look. Most of these will change as organisers publish and confirm.',
         ),
       ).toBeVisible();
-      await expect(grid.locator('.cal__dow')).toHaveText([...'MTWTFSS']);
+      // A phone has room for a letter.
+      await expect(grid.locator('.cal__dow')).toHaveText(
+        width < 768 ? [...'MTWTFSS'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        { useInnerText: true },
+      );
       await expect(buttons).toHaveText(dates.map((d) => String(+d.date.slice(-2))));
-      await expect(buttons.first()).toHaveCSS('grid-column-start', '6');
+      await expect(grid.locator('.cal__cell').first()).toHaveCSS('grid-column-start', '6');
+      // From XL a date also shows its pick.
+      const titles = grid.locator('.cal__pick').filter({ visible: true });
+      await expect(titles).toHaveText(
+        width < 1200 ? [] : dates.flatMap((d) => d.picks.slice(0, 1).map((pick) => pick.title)),
+      );
       await expect(buttons.first()).toHaveAttribute('aria-pressed', 'true');
       const formatter = new Intl.DateTimeFormat('en-GB', {
         weekday: 'long',
@@ -161,7 +199,14 @@ for (const width of [320, 1280]) {
       });
       expect(
         await buttons.evaluateAll((cells) => cells.map((c) => c.getAttribute('aria-label'))),
-      ).toEqual(dates.map((d) => formatter.format(new Date(d.date)) + ': ' + d.confidence));
+      ).toEqual(
+        dates.map(({ date, confidence, picks }) =>
+          [
+            formatter.format(new Date(date)) + ': ' + confidence,
+            ...picks.slice(0, 1).map((pick) => pick.title),
+          ].join(', '),
+        ),
+      );
       const legend = ahead.picker.locator('.legend span');
       await expect(legend).toHaveText(['Verified', 'Likely', 'Early look']);
       // Each level has its own number of dots, and a day with no picks has none.
@@ -181,12 +226,13 @@ for (const width of [320, 1280]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await expect(detail).toContainText('Animal tales storytime');
       await expect(detail.locator('.confidence')).toHaveText('Verified');
-      await expect(detail.getByRole('link', { name: /See the listing/ })).toHaveAttribute(
-        'href',
-        day.picks[0].url,
-      );
-      await expect(detail.locator('a.pill svg')).toHaveCSS('width', '16px');
-      await expect(detail.locator('a.pill svg')).toHaveCSS('fill', 'none');
+      // The day's other pick sits in the same card.
+      await expect(detail.getByRole('article')).toHaveCount(2);
+      await expect(detail.getByRole('heading', { name: 'Splash morning' })).toBeVisible();
+      const listing = detail.getByRole('link', { name: /See the listing/ }).first();
+      await expect(listing).toHaveAttribute('href', day.picks[0].url);
+      await expect(listing.locator('svg')).toHaveCSS('width', '16px');
+      await expect(listing.locator('svg')).toHaveCSS('fill', 'none');
       await buttons.nth(1).click();
       await expect(detail.locator('.confidence')).toHaveText('Likely');
       await buttons.nth(2).press('Enter');
@@ -204,11 +250,13 @@ for (const width of [320, 1280]) {
         await Promise.all(tabs.getAnimations({ subtree: true }).map((a) => a.finished));
       });
       expect(await ahead.accessibilityIssues()).toEqual([]);
-      await ahead.howSure.click();
-      await expect(page.getByRole('dialog')).toBeVisible();
-      await page.keyboard.press('Escape');
-      await expect(ahead.howSure).toBeFocused();
-      await expect(buttons.last()).toHaveAttribute('aria-pressed', 'true');
+      if (width < 992) {
+        await ahead.howSure.click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(ahead.howSure).toBeFocused();
+        await expect(buttons.last()).toHaveAttribute('aria-pressed', 'true');
+      }
       expect(requests).toBe(1);
       await ahead.week.click();
       await expect(ahead.days).toHaveCount(7);
@@ -218,10 +266,16 @@ for (const width of [320, 1280]) {
   );
 }
 
-for (const width of [320, 768, 1280]) {
+const levels = [
+  "VerifiedThe organiser's listing was checked again today and it fits everyone's plans.",
+  'LikelyListed recently and a good fit, but not yet checked again for that day.',
+  'Early lookAn early look from listings further out. Expect it to change.',
+];
+
+for (const width of [320, 768]) {
   test('explains confidence and restores focus at ' + width, async ({ ahead, page }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.emulateMedia({ colorScheme: width === 1280 ? 'dark' : 'light' });
+    await page.emulateMedia({ colorScheme: width === 768 ? 'dark' : 'light' });
     await ahead.open();
     const help = ahead.howSure;
     await help.click();
@@ -233,11 +287,7 @@ for (const width of [320, 768, 1280]) {
         { exact: true },
       ),
     ).toBeVisible();
-    await expect(dialog.locator('li')).toHaveText([
-      "VerifiedThe organiser's listing was checked again today and it fits everyone's plans.",
-      'LikelyListed recently and a good fit, but not yet checked again for that day.',
-      'Early lookAn early look from listings further out. Expect it to change.',
-    ]);
+    await expect(dialog.locator('li')).toHaveText(levels);
     const panel = dialog.locator('.dialog__panel');
     await expect(panel).toHaveCSS('animation-name', width < 768 ? /slide-up/ : /scale-in/);
     await panel.evaluate(async (el) => {
@@ -262,3 +312,25 @@ for (const width of [320, 768, 1280]) {
     await expect(help).toBeFocused();
   });
 }
+
+test('explains confidence beside the days from LG, in both views, without a button', async ({
+  ahead,
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await ahead.open();
+  for (const range of [ahead.week, ahead.month]) {
+    await range.click();
+    await expect(ahead.sure.getByText(/^Picks firm up as the day gets closer\./)).toBeVisible();
+    await expect(ahead.sure.getByRole('listitem')).toHaveText(levels);
+    await expect(ahead.howSure).toBeHidden();
+    expect(await ahead.accessibilityIssues()).toEqual([]);
+  }
+  // Below LG the button comes back, and a phone has no room for the panel.
+  await page.setViewportSize({ width: 991, height: 800 });
+  await expect(ahead.howSure).toBeVisible();
+  await expect(ahead.sure).toBeVisible();
+  await page.setViewportSize({ width: 767, height: 800 });
+  await expect(ahead.howSure).toBeVisible();
+  await expect(ahead.sure).toBeHidden();
+});

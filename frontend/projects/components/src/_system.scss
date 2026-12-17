@@ -355,12 +355,7 @@ og-icon.og-ui {
     height: var(--space-3);
   }
   .explain .confidence {
-    width: var(--layout-col-confidence);
-    flex: none;
-    margin-top: var(--space-1);
-  }
-  .day-panel .confidence {
-    margin-top: var(--space-3);
+    margin-top: var(--space-0-5);
   }
   .coming-up .confidence {
     grid-column: 2;

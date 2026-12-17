@@ -17,16 +17,22 @@ skinparam package {
 }
 actor "Household member" as n0
 box "Frontend — Oggio Angular" #E0F2FE
-  participant "MonthGrid" as ncal
-  participant "ConfidenceMeter" as ncm
+  participant "DatePicker" as ncal
+  participant "Forecast" as nfc
+  participant "DayPanel" as npl
+  participant "EventCard" as nec
 end box
-n0 -> ncal : Activate a cell
-ncal -> ncal : L2-042 Select by date
-alt pick
-ncal -> ncm : Render confidence
-ncm --> ncal : Meter
-ncal --> n0 : Date and pick
+n0 -> ncal : Choose a date
+ncal -> nfc : L2-042 The chosen date
+nfc -> npl : That day, without a request
+alt has pick
+npl --> n0 : Announce date, title and confidence
+nfc -> npl : Place, time, travel, price, reason and listing
+opt a second pick
+nfc -> nec : Second pick
+nec --> npl : Inside the same card
+end
 else empty
-ncal --> n0 : Date and empty message
+npl --> n0 : Date and "Nothing yet — we'll keep looking."
 end
 @enduml

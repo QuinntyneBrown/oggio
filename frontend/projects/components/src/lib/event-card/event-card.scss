@@ -1,22 +1,41 @@
-.event-card {
-  display: grid;
-  gap: var(--s2);
-  &__meta {
-    color: var(--action);
-    font-size: var(--small);
-  }
-  &__why {
-    font-weight: 600;
-  }
-}
-
 :host {
   display: block;
+}
+.event-card {
+  display: grid;
+  gap: var(--space-1);
+  font: var(--text-body-compact);
+}
+.event-card > p {
+  color: var(--color-fg-muted);
+}
+.event-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+h3 {
+  min-width: 0;
+  font: var(--text-h4);
+}
+// The ⋯ button's target reaches past the text it lines up with.
+.event-card__hide {
+  flex: none;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) calc(-1 * var(--space-2)) 0;
+}
+// The score's mark lines up with the words, and its own 44px target makes the space around it.
+.event-card__score {
+  margin: 0 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-2));
+}
+.event-card__source {
+  margin-top: var(--space-2);
 }
 
 // A card's title is the way to its event page (L2-300).
 .event-link {
   // The title is one box of text, as the mock draws it. A layer behind it makes the target full height (L2-302).
+  // It reaches up into the space above the card, because the score's target starts right below.
   position: relative;
   display: block;
   min-width: 0;
@@ -27,9 +46,8 @@
 }
 .event-link::before {
   position: absolute;
-  inset: 50% 0 auto;
+  inset: auto 0 0;
   height: max(100%, var(--target-comfortable));
-  transform: translateY(-50%);
   content: '';
 }
 .event-link:hover {

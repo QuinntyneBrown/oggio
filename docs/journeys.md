@@ -155,7 +155,7 @@ The following 29 journeys match the [video series](videos/README.md) in episode 
 | [Go to the event](test-plans/go-to-the-event.md) | Open the original listing to confirm details before leaving. | L2-039, L2-061 | 100% | 0.5 |
 | [See why it fits](test-plans/see-why-it-fits.md) | See who each outing suits, how long the trip takes and which plan it follows. | L2-048 | 100% | 1.5 |
 | [Nothing today](test-plans/nothing-today.md) | Know when nothing nearby fits, with the real number checked and tomorrow's pick. | L2-035 | 100% | 1.5 |
-| [Week ahead](test-plans/week-ahead.md) | Plan the next seven days with a confidence meter and plan tags. | L2-040, L2-041, L2-043 | 100% | 3 |
+| [Week ahead](test-plans/week-ahead.md) | See each of the next seven days on a card of its own: the pick, one line about it, how sure Oggio is and the weekly plan it follows. | L2-040, L2-041, L2-043 | 100% | 3 |
 | [Change an answer](test-plans/change-an-answer.md) | Review every answer on the Household screen and change any of them. | L2-064, L2-065 | 100% | 3 |
 | [Add children](test-plans/household-setup.md#about-you-partner-and-children) | Add up to ten children in order. Age zero means under one. Interests are optional. | L2-014–L2-016 | 100% | 2.5 |
 | [Location](test-plans/household-setup.md#faith-location-and-travel) | Enter a city or postal code, or share approximate location, and see where Oggio found you. | L2-019–L2-021 | 100% | 3 |
@@ -163,12 +163,12 @@ The following 29 journeys match the [video series](videos/README.md) in episode 
 | [Regular plans](test-plans/weekly-plans.md) | Add a weekly plan, check how many have been saved, or finish with a free week. | L2-030 | 100% | 1 |
 | [Travel limit](test-plans/household-setup.md#faith-location-and-travel) | Choose the number of cars and set a one-way limit of 5 to 60 minutes together. Changing car availability keeps the time. | L2-022–L2-024 | 100% | 2 |
 | [Add a plan](test-plans/weekly-plans.md) | Choose Activity, Who goes, Where, a weekday and times in the Plans editor. | L2-025–L2-027, L2-029, L2-031 | 100% | 2.5 |
-| [Check confidence](test-plans/check-confidence.md) | See which days are verified, likely or an early look, and why. | L2-043, L2-050, L2-053 | 100% | 1.5 |
+| [Check confidence](test-plans/check-confidence.md) | See which days are verified, likely or an early look. What each one means is beside the days, or behind **How sure?** on a phone. | L2-043, L2-050, L2-053 | 100% | 1.5 |
 | [Change a plan](test-plans/weekly-plans.md) | Change a weekly plan, correct a rejected time without retyping, and see picks follow. | L2-025, L2-026, L2-029 | 100% | 1 |
 | [Delete everything](test-plans/household-setup.md#review-privacy-and-delete-everything) | Erase answers, location, weekly and one-off plans, saved events, sitter dates and this tab’s drafts. Return to Welcome. An attached account stays open. | L2-004, L2-070, L2-071 | 100% | 2 |
 | [Add a partner](test-plans/household-setup.md#about-you-partner-and-children) | Enter your partner’s name and age together. Choose any interests, or leave them blank. | L2-005, L2-012, L2-014, L2-015 | 100% | 1 |
 | [Remove a plan](test-plans/weekly-plans.md) | Confirm removing a weekly plan, with Undo. | L2-028 | 100% | 1.5 |
-| [Month ahead](test-plans/month-ahead.md) | Preview thirty days on a calendar and open any day. | L2-042 | 100% | 2 |
+| [Month ahead](test-plans/month-ahead.md) | Look over the next thirty days in one grid. Choose a day to see its picks, with the place, time, travel and price. | L2-042 | 100% | 2 |
 | [Go back](test-plans/household-setup.md#start-leave-and-resume) | Go back without saving. Revisit earlier answers on [all four paths](../frontend/e2e/live/setup-navigation.spec.ts). Removing someone keeps the other people’s answers in order. | L2-007, L2-009 | 100% | 1.5 |
 | [Start](test-plans/household-setup.md#start-leave-and-resume) | Choose Find events on Welcome to start household setup without an account. | L2-001 | 100% | 2.5 |
 | [Start over](test-plans/household-setup.md#start-leave-and-resume) | Discard an unfinished setup and begin again. | L2-003 | 100% | 0.5 |

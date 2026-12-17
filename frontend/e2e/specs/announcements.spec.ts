@@ -106,15 +106,11 @@ test('Today announces a check, its failure and the retry once each', async ({ to
 test('Ahead announces a failed check, and a retry that fails again', async ({ ahead, page }) => {
   await page.route('**/api/forecast**', (route) => route.fulfill({ status: 503, json: {} }));
   await ahead.open();
-  await expectHeard(ahead, [
-    'status: Checking the forecast…',
-    'alert: We couldn’t load the forecast.',
-  ]);
+  const failed =
+    'alert: We couldn’t load the forecast. Today’s picks still work. Try again in a moment.';
+  await expectHeard(ahead, ['status: Checking the forecast…', failed]);
   await ahead.button('Try again').press('Enter');
-  await expectHeard(ahead, [
-    'status: Checking the forecast…',
-    'alert: We couldn’t load the forecast.',
-  ]);
+  await expectHeard(ahead, ['status: Checking the forecast…', failed]);
   await expect(ahead.title).toBeFocused();
 });
 

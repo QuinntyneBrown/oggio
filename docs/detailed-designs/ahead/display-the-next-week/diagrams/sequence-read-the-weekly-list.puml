@@ -19,18 +19,27 @@ actor "Household member" as n0
 box "Frontend — Oggio Angular" #E0F2FE
   participant "Forecast" as nfc
   participant "OutingsClient" as noc
+  participant "DayList" as ndl
   participant "ConfidenceMeter" as ncm
 end box
 n0 -> nfc : Open Ahead
 nfc -> noc : Load seven days
+nfc -> ndl : L2-041 Loading
+ndl --> n0 : Seven blank cards
+alt loaded
 noc --> nfc : Seven dated entries
+nfc -> ndl : Seven day previews, each with one line
 loop each entry
 alt has pick
-nfc -> ncm : L2-041 Show label and bars
-ncm --> nfc : Meter
+ndl -> ncm : Show label and bars
+ncm --> ndl : Meter
 else empty
-nfc -> nfc : Display home-day note
+ndl -> ndl : Display home-day note
 end
 end
-nfc --> n0 : Seven rows and plan tags
+ndl --> n0 : Seven cards and plan tags
+else failed
+noc --> nfc : Error
+nfc --> n0 : Try again or Back to Today
+end
 @enduml

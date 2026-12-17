@@ -31,11 +31,6 @@
     <ng-content select="[tabActions]" />
   </div>
 </div>
-<div
-  role="tabpanel"
-  [attr.tabindex]="panelTabStop() ? 0 : null"
-  [id]="id + '-panel'"
-  [attr.aria-labelledby]="id + '-' + active()"
->
+<div role="tabpanel" tabindex="0" [id]="id + '-panel'" [attr.aria-labelledby]="id + '-' + active()">
   <ng-content />
 </div>

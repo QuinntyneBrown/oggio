@@ -11,18 +11,22 @@ skinparam class {
 }
 title Class structure — Explain forecast confidence
 class "Forecast" as nfc {
-  +count: Signal<7 or 30>
-  +days: HttpResourceRef<Day[]>
+  #levels: level and text[3]
+  #explaining: Signal<boolean>
 }
-class "ConfidenceMeter" as ncm <<proposed>> {
-  +label: string
-  +bars(): number
+class "ConfidenceMeter" as ncm {
+  +level: ConfidenceLevel
 }
-class "DialogFrame" as ndlg <<proposed>> {
-  +opener: HTMLElement
-  +open(): void
-  +close(): void
+class "Panel" as npn {
+  +padding: sm, md or lg
+  +from: lg or always
+}
+class "Dialog" as ndlg {
+  +open: boolean
+  +heading: string
+  +stacked: boolean
 }
 nfc --> ncm : Map label to filled bars
-nfc ..> ndlg : Open explanations
+nfc --> npn : Show explanations
+nfc --> ndlg : Open explanations
 @enduml

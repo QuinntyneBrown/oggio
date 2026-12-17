@@ -2,16 +2,20 @@
 !include <C4/C4_Component>
 LAYOUT_WITH_LEGEND()
 title Component — Browse the 30-day calendar
+Person(person, "Household member")
 Container_Boundary(cF, "Oggio web app") {
-  Component(nfc, "Forecast", "Angular", "range selection")
+  Component(nfc, "Forecast", "Angular", "range and chosen date")
   Component(noc, "OutingsClient", "Angular", "reactive outing queries")
-  Component(ncal, "MonthGrid", "Angular", "date navigation")
+  Component(ncal, "DatePicker", "Angular", "30-day grid")
+  Component(npl, "DayPanel", "Angular", "chosen day")
+  Component(nec, "EventCard", "Angular", "second pick")
   Component(ncm, "ConfidenceMeter", "Angular", "certainty indicator")
 }
-Person(person, "Household member")
 Rel(person, nfc, "Choose 30 days")
-Rel(person, ncal, "Activate a cell")
+Rel(person, ncal, "Choose a date")
 Rel(nfc, noc, "Request 30 days")
-Rel(nfc, ncal, "Align Monday-first grid")
-Rel(ncal, ncm, "Render confidence")
+Rel(nfc, ncal, "Pass 30 dates")
+Rel(nfc, npl, "Pass the chosen day")
+Rel(nfc, nec, "Place in the panel")
+Rel(npl, ncm, "Render confidence")
 @enduml

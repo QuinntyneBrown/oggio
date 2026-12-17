@@ -86,7 +86,10 @@ for (const width of [320, 390, 768, 1280]) {
         );
         await ahead.open();
         await expect(ahead.days).toHaveCount(7);
-        await expectFullTargets(ahead, 'Next 7 days', ['How sure?', 'Find outings']);
+        await expectFullTargets(ahead, 'Next 7 days', [
+          ...(width < 992 ? ['How sure?'] : []),
+          'Find outings',
+        ]);
         await ahead.month.click();
         await expect(ahead.picker.getByRole('button').first()).toBeVisible();
         const sunday = (await ahead.picker

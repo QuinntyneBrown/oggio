@@ -120,7 +120,7 @@ page("layout", "Layout", "One readable column, three shells and four breakpoints
      ("templates", "Page templates",
       "<p>Page-level layouts are classes that place components. They are not components themselves.</p>"
       + table(["Template", "Used by", "From 992px"], [
-          ["<code>.page-grid</code>, <code>.page-grid__main</code>", "Ahead", "Main column with a side panel"],
+          ["<code>.page-grid</code>, <code>.page-grid__main</code>, <code>.page-grid__side</code>", "Ahead", "Eight columns for the days and four for the chosen day and the confidence key"],
           ["<code>.plans-layout</code>, <code>.plans-main</code>", "Plans", "Plan list with the editor pane"],
           ["<code>.answers-layout</code>, <code>.answers-side</code>", "Household", "Answers beside appearance and data"],
           ["<code>.account__grid</code>, <code>.account__side</code>, <code>.account__sections</code>", "My Account", "Profile beside settings"],
@@ -230,7 +230,7 @@ page("content", "Content", "Plain, warm and specific: one good thing, and why it
      "<p>Oggio speaks to the person, in the present tense, and only claims what it knows.</p>",
      ("voice", "Voice and casing", ul("Sentence case everywhere.", "Second person and short sentences: “Change an answer and tomorrow’s picks follow.”", "Say what is uncertain: “An early look. Most of these will change.”")),
      ("formulas", "Formulas", table(["Thing", "Formula", "Example"], [
-         ["Why this pick", "{Name} loves {interest}, a {n}-minute {drive|walk} away.", "Ada loves animals, a 6-minute drive away."],
+         ["Why this pick", "{Name} loves {interest}, a {minutes}-minute {drive|walk} away.", "Ada loves animals, a 6-minute drive away."],
          ["Time", "h:mm AM – h:mm PM", "11:00 AM – 11:45 AM"], ["Price", "Free, $4 or Check price", "Free"],
          ["Confidence", "Verified, Likely, Early look", confidence("likely")],
          ["Save error", "What failed, then what to do.", "Couldn’t save. Please try again."],
