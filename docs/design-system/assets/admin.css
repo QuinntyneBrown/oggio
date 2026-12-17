@@ -270,7 +270,7 @@
   .adm-wide { grid-row: auto; }
 }
 
-/* Home page preview, event chooser and publish controls */
+/* == component: home-preview == the home page as visitors will see it, desktop or phone */
 .adm-home { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10); margin-top: var(--space-8); }
 .adm-home .search, .adm-choices, .adm-preview { margin-top: var(--space-3); }
 .adm-toggle { display: flex; border-radius: var(--radius-full); border: var(--admin-line); padding: var(--space-1); background: var(--color-bg-subtle); }
@@ -298,6 +298,7 @@
 .adm-meta .icon { width: var(--font-size-xs); height: var(--font-size-xs); }
 .adm-preview--phone .adm-meta { align-items: start; }
 .adm-preview--phone .adm-meta p { font-size: var(--font-size-compact); }
+/* == component: event-chooser == one event chosen from a short list */
 .adm-choice { display: flex; gap: var(--space-2); align-items: center; width: 100%; padding: var(--space-3); border-radius: var(--radius-lg); }
 .adm-choice:hover:not(:disabled) { background: var(--color-bg-subtle); }
 .adm-choice[aria-checked="true"] { box-shadow: var(--admin-ring); background: var(--color-bg-surface); }
@@ -308,6 +309,7 @@
 .adm-choice[aria-checked="true"] .adm-radio { border-color: transparent; color: var(--color-fg-on-brand-accent); background: var(--color-brand-accent); }
 .adm-choices li + li { margin-top: var(--space-1); }
 .adm-choices a { display: inline-block; margin-left: calc(var(--space-20) + var(--space-1)); font: var(--text-overline); color: var(--color-fg-accent); min-height: var(--target-comfortable); }
+/* == component: publish-bar == the unpublished choice, with its way out and its way live */
 .adm-pending { position: sticky; bottom: var(--layout-bottom-nav-height); background: var(--color-bg-surface); border-top: var(--admin-line);
   display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) var(--layout-margin); font: var(--text-body-sm); }
 .adm-pending div { display: flex; gap: var(--space-2); }
