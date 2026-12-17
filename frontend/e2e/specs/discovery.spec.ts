@@ -353,6 +353,8 @@ test('builds a different outing each day from local matches with no extra API re
 
 // Traces to: L2-110, L2-111
 test('orders outings by price or occasion on this device', async ({ ahead, page }) => {
+  // Only the cards near the screen are in the page, so make room for all three.
+  await page.setViewportSize({ width: 390, height: 1800 });
   const calls = await setup(page);
   await page.route(
     '**/api/discovery?days=7',
@@ -383,8 +385,6 @@ test('orders outings by price or occasion on this device', async ({ ahead, page 
   );
   await ahead.button('Browse 10 outings').click();
   await ahead.button('Filters').click();
-  // Only the cards near the screen are in the page.
-  await toBottom(page);
   const sort = page.getByRole('combobox', { name: 'Sort by' });
   const titles = page.getByRole('article').getByRole('heading');
   await sort.selectOption({ label: 'Highest price' });
