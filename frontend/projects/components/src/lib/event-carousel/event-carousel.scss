@@ -45,8 +45,13 @@ p {
   min-height: var(--target-min);
   font: var(--text-label);
   font-weight: var(--font-weight-semibold);
+  color: var(--color-fg-accent);
   white-space: nowrap;
   text-decoration: none;
+}
+.all:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .nav {
   display: none;
@@ -99,6 +104,8 @@ li {
 }
 .more a {
   display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   align-items: center;
   justify-content: center;
   aspect-ratio: var(--card-ratio, var(--carousel-ratio));
@@ -111,6 +118,19 @@ li {
   font-weight: var(--font-weight-semibold);
   text-align: center;
   text-decoration: none;
+}
+.more a:hover {
+  background: var(--color-bg-row-hover);
+}
+.more__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
 }
 :host(.wide) .more a {
   height: calc(var(--card) * 10 / 16);

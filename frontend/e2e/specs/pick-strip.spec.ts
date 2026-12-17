@@ -29,6 +29,21 @@ test('the strip snaps on phones and fits two equal cards from 576px', async ({ p
   for (const width of [320, 360, 575, 576, 768, 991, 992, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await expect(page.getByRole('banner').getByText('Saturday 11 July')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCSS(
+      'font-size',
+      width < 768 ? '34px' : '44px',
+    );
+    // The actions start at the card's text, also on a new line (L2-237).
+    const starts = await first.locator('.links').evaluate((links) => {
+      const row = links.getBoundingClientRect().left;
+      const lines = new Map<number, number>();
+      for (const item of links.querySelectorAll('a, button')) {
+        const { left, top } = item.getBoundingClientRect();
+        lines.set(Math.round(top), Math.min(lines.get(Math.round(top)) ?? Infinity, left - row));
+      }
+      return [...lines.values()].map(Math.round);
+    });
+    expect(new Set(starts)).toEqual(new Set([0]));
     const [one, two] = await strip
       .getByRole('article')
       .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));

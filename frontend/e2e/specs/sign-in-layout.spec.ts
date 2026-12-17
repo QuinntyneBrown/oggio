@@ -21,6 +21,7 @@ for (const [width, side, title] of [
     await screen.open('sign-up');
     await expect(screen.title).toHaveCSS('font-size', title);
     const header = page.locator('.auth__header');
+    await expect(header.locator('.auth__home')).toHaveCSS('text-decoration-line', 'none');
     await expect(header).toHaveCSS('padding-left', side);
     await expect(header).toHaveCSS('padding-right', side);
   });

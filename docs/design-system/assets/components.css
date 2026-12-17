@@ -505,6 +505,9 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
 .page-title { font: var(--text-h1); letter-spacing: var(--letter-spacing-tight); }
 @media (min-width: 48rem) { .page-title { font-size: var(--font-size-4xl); } }
+/* Today's headline (L2-032). */
+.page-title--today { font-size: var(--font-size-auth-title); line-height: 1.05; }
+@media (min-width: 48rem) { .page-title--today { font-size: var(--font-size-landing-title-md); } }
 .page-sub { margin-top: var(--space-1); font-size: var(--font-size-compact); color: var(--color-fg-muted); }
 /* The four tab pages have the largest titles. */
 @media (min-width: 48rem) { .page-title--tab + .page-sub { font-size: var(--font-size-lg); } }
@@ -923,6 +926,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .pick-card__foot { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3); margin-top: auto; padding-top: var(--space-2); }
 .pick-card__foot .attribution { display: block; }
 .pick-card__links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); }
+.pick-card__links .btn--ghost { padding-inline: 0; }
 .pick-card__links .btn--link { --btn-height: var(--target-comfortable); padding-inline: 0; }
 .pick-card__links .btn--link:hover { --btn-bg-hover: transparent; text-decoration-thickness: 2px; }
 
@@ -1143,7 +1147,8 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 
 /* == component: event-carousel ============================================== */
 /* Today's browse section (L2-135 to L2-139): a heading, then carousels of event cards. Only the track scrolls sideways. */
-.browse { margin-top: var(--space-14); padding-top: var(--space-8); border-top: var(--border-width-hairline) solid var(--color-border-default); }
+.browse { margin-top: var(--space-12); padding-top: var(--space-8); border-top: var(--border-width-hairline) solid var(--color-border-default); }
+@media (min-width: 62rem) { .browse { margin-top: var(--space-10); } }
 .browse__title { font: var(--text-h2); }
 .browse__sub { margin-top: var(--space-1); font: var(--text-body-sm); color: var(--color-fg-muted); }
 .browse__rows { display: flex; flex-direction: column; gap: var(--space-8); margin-top: var(--space-6); }
@@ -1157,7 +1162,8 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .carousel__title { font: var(--text-h4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .carousel__note { margin-top: var(--space-0-5); font: var(--text-caption); color: var(--color-fg-muted); }
 .carousel__tools { display: flex; flex: none; align-items: center; gap: var(--space-2); }
-.carousel__all { display: inline-flex; align-items: center; gap: var(--space-0-5); min-height: var(--target-min); font: var(--text-label); font-weight: var(--font-weight-semibold); white-space: nowrap; text-decoration: none; }
+.carousel__all { display: inline-flex; align-items: center; gap: var(--space-0-5); min-height: var(--target-min); font: var(--text-label); font-weight: var(--font-weight-semibold); color: var(--color-fg-accent); white-space: nowrap; text-decoration: none; }
+.carousel__all:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 .carousel__all .icon { width: var(--icon-size-sm); height: var(--icon-size-sm); }
 .carousel__nav { display: none; gap: var(--space-1-5); }
 @media (min-width: 48rem) { .carousel__nav { display: inline-flex; } }
@@ -1274,6 +1280,8 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .auth__switch { margin-top: var(--space-8); padding-top: var(--space-3); border-top: var(--border-width-hairline) solid var(--color-border-default); font: var(--text-body-compact); color: var(--color-fg-muted); }
 .auth__switch a { display: inline-flex; align-items: center; min-height: var(--target-comfortable); padding-inline: var(--space-1); font-weight: var(--font-weight-semibold); color: var(--color-fg-accent); text-underline-offset: 0.25em; }
 .auth__legal { margin-top: var(--space-4); font: var(--text-caption); color: var(--color-fg-muted); }
+.auth__legal a { color: inherit; text-underline-offset: 0.2em; }
+.auth__legal a:hover { color: var(--color-fg-default); }
 .auth__aside { display: none; }
 @media (min-width: 48rem) {
   .auth__header { padding: var(--space-4) var(--space-10); }
