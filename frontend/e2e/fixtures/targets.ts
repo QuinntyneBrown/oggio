@@ -81,6 +81,8 @@ export function measureTargets(page: Page) {
       if (waiting) {
         control.blur();
         focused?.focus();
+        // Let it slide away, or it covers the next control while that is measured.
+        await Promise.allSettled(shown.getAnimations().map((animation) => animation.finished));
       }
     }
     return found;

@@ -72,7 +72,8 @@ export class App {
         // L2-317: what is coming to theatres opens from Today and stays in the shell.
         (item.href === '/today' && this.path() === '/films') ||
         (item.href === '/today' && /^\/(today|share)\//.test(this.path() ?? '')) ||
-        (this.editing() && item.href === '/household'),
+        // L2-305: Personalisation opens from Household and stays in the shell.
+        (item.href === '/household' && (this.editing() || this.path() === '/personalisation')),
     })),
   );
   private readonly accounts = inject(ACCOUNTS);

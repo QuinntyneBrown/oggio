@@ -55,7 +55,7 @@ def register(g):
               <span class="activity-toggle__box" aria-hidden="true">{icon("check") if aid in chosen else ""}</span>
               <span><span class="activity-card__name">{name}</span><span class="activity-card__hint">{hint}</span></span></button></li>'''
             for aid, name, hint in ACTIVITIES)
-        warn = ('<p class="alert alert--warning personalise__warning" role="alert">'
+        warn = ('<p class="personalise__warning" role="alert">'
                 'Choose at least one activity, or only the featured pick will show.</p>') if not chosen else ""
         return f'<ul class="activity-grid activity-grid--only">{rows}</ul>{warn}'
 
@@ -82,11 +82,22 @@ def register(g):
         hidden_attr = "" if saved == "Failed" else ' aria-hidden="true"'
         failed = " personalise__status--failed" if saved == "Failed" else ""
         into = mix(levels) if mode == "mix" else only(chosen)
-        examples = [("Animal tales storytime", "11:00 AM · Rockcliffe Park branch"), ("Farm feeding time", "2:00 PM · Riverdale Farm")]
+        examples = [("Animal tales storytime", "11:00 AM · Rockcliffe Park branch", "toddler"),
+                    ("River walk with a ranger", "10:00 AM · Gatineau Park", "outdoors"),
+                    ("Family splash session", "1:00 PM · Plant Bath", "swim"),
+                    ("Print a poster", "2:30 PM · Ottawa Art Gallery", "crafts"),
+                    ("Fossil dig morning", "9:30 AM · Museum of Nature", "museum"),
+                    ("Ball hockey for beginners", "4:00 PM · Jules Morin Park", "hockey")]
+        count = 33
         if mode == "only":
-            examples = [("Lighthouse Fox", "In cinemas · G")] if chosen else []
-        rows = "".join(f'<li><p class="hidden-row__title">{title}</p><p class="text-caption">{detail}</p></li>' for title, detail in examples)
-        preview = f'<ul class="stack">{rows}</ul>' if rows else '<p>Nothing fits all of these at once. Loosen a limit or add an activity.</p>'
+            examples = [("Lighthouse Fox", "In cinemas · G", "")] if chosen else []
+            count = len(examples)
+        picture = lambda name: f"../../assets/carousels/{name}.jpg" if name else "../../assets/lighthouse-fox.jpg"
+        rows = "".join(f'''<li><img src="{picture(image)}" alt="" width="44" height="44">
+              <a class="preview-panel__pick" href="#"><strong>{title}</strong><small>{detail}</small></a>
+              <button class="ni-button" type="button" aria-label="Not interested: {title}">{icon("more")}</button></li>''' for title, detail, image in examples)
+        more = f"<p><small>and {count - len(examples)} more</small></p>" if count > len(examples) else ""
+        preview = f"<ol>{rows}</ol>{more}" if rows else "<p>Nothing fits all of these at once. Loosen a limit or add an activity.</p>"
         reason = "Outside your chosen activities" if mode == "only" else "Over your price"
         form = body or f'''<div class="personalise__form">
             <section aria-labelledby="into"><h2 class="section-title" id="into">What you’re into</h2>
@@ -95,7 +106,7 @@ def register(g):
               <p class="hint">{icon("info")}Today’s featured pick is the same for every family, so it always shows.</p>
               {into}
             </section>
-            <section aria-labelledby="limits" class="stack"><h2 class="section-title" id="limits">Your limits</h2>
+            <section aria-labelledby="limits" class="personalise__limits"><h2 class="section-title" id="limits">Your limits</h2>
               <div class="personalise__row"><div class="personalise__row-head"><label for="travel">How far you’ll travel</label><span class="text-muted">Up to 25 min</span></div>
                 <input class="range" id="travel" type="range" min="5" max="60" step="5" value="25" aria-valuetext="25 minutes"></div>
               {pills("Price per child", ["Free only", "Up to $5", "Up to $10", "Up to $20", "Any"], ["Up to $10"])}
@@ -112,10 +123,11 @@ def register(g):
               <button class="link-danger" type="button" data-mock-href="{P("personalisation", "reset")}">Start personalisation again</button>
             </section>
           </div>
-          <aside class="personalise__preview" aria-labelledby="preview-title"><h2 class="section-title" id="preview-title">What you’ll see</h2>
-            <p class="text-caption">Featured pick · always shows</p><p class="hidden-row__title">Charlie Brown Christmas</p>
-            <h3>{len(examples)} {"suggestion" if len(examples)==1 else "suggestions"} for you</h3>{preview}
-            <details open><summary>3 left out</summary><ul><li>{reason} · 2</li><li>Too far · 1</li></ul></details></aside>'''
+          <aside class="preview-panel" aria-labelledby="preview-title"><h2 id="preview-title">What you’ll see</h2>
+            <div class="preview-panel__featured"><img src="../../assets/charlie-brown-christmas.jpg" alt="" width="48" height="48">
+              <div><small>Featured pick · always shows</small><strong>Charlie Brown Christmas</strong></div></div>
+            <h3>{count} {"suggestion" if count == 1 else "suggestions"} for you</h3>{preview}
+            <details><summary>3 left out{icon("chevron-down")}</summary><ul><li>{reason}<span>2</span></li><li>Too far<span>1</span></li></ul></details></aside>'''
         return app("household", f'''      <div class="page page--wide personalise">
         <a class="back-link" href="{P("household")}">{icon("arrow-left")}Household</a>
         <div class="personalise__top"><div><h1 class="page-title" tabindex="-1">Personalisation</h1>

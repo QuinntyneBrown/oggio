@@ -20,14 +20,15 @@
               @if (item.image) {
                 <img [src]="item.image" alt="" width="44" height="44" />
               }
-              <div class="summary">
-                @if (destination(item.id); as href) {
-                  <a [ogDestination]="href">{{ item.title }}</a>
-                } @else {
-                  <strong>{{ item.title }}</strong>
-                }
-                <small>{{ item.detail }}</small>
-              </div>
+              @if (destination(item.id); as href) {
+                <a class="summary" [ogDestination]="href"
+                  ><strong>{{ item.title }}</strong> <small>{{ item.detail }}</small></a
+                >
+              } @else {
+                <div class="summary">
+                  <strong>{{ item.title }}</strong> <small>{{ item.detail }}</small>
+                </div>
+              }
               @if (item.id) {
                 <og-not-interested [eventId]="item.id" [title]="item.title" />
               }
@@ -35,14 +36,14 @@
           }
         </ol>
         @if (result.count > result.suggestions.length) {
-          <p>And {{ result.count - result.suggestions.length }} more</p>
+          <p class="more">and {{ result.count - result.suggestions.length }} more</p>
         }
       } @else {
         <p>Nothing fits all of these at once. Loosen a limit or add an activity.</p>
       }
       @if (leftOut()) {
         <details>
-          <summary>{{ leftOut() }} left out</summary>
+          <summary>{{ leftOut() }} left out<og-icon name="chevron-down" /></summary>
           <ul>
             @for (group of result.excluded; track group.reason) {
               <li>
