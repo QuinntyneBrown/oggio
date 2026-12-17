@@ -35,7 +35,7 @@ export function operators(key: Field) {
       return [...common, '<', '<=', '>', '>='];
   }
 }
-export function condition(key: Field, op: string, value: string) {
+export function condition(key: Field, op: string, value: string | string[]) {
   const format = (s: string) => {
     const v = s.trim();
     if (
@@ -52,7 +52,7 @@ export function condition(key: Field, op: string, value: string) {
     ' ' +
     op +
     ' ' +
-    (op === 'IN' ? '(' + value.split(',').map(format).join(', ') + ')' : format(value))
+    (Array.isArray(value) ? '(' + value.map(format).join(', ') + ')' : format(value))
   );
 }
 

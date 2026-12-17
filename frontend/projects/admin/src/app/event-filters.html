@@ -1,0 +1,273 @@
+@let find = search();
+<div class="head">
+  <p>Filters</p>
+  <button type="button" class="quiet" (click)="reset()">Reset</button>
+</div>
+
+<div class="group" role="group" [attr.aria-label]="home() ? 'Ready' : 'Eligibility'">
+  <p class="name">{{ home() ? 'Ready' : 'Eligibility' }}</p>
+  <div class="switch">
+    @for (choice of checks(); track choice.value) {
+      <button
+        type="button"
+        [attr.aria-pressed]="find.eligible() === choice.value"
+        (click)="find.setEligible(choice.value)"
+      >
+        {{ choice.label }}
+      </button>
+    }
+  </div>
+</div>
+
+<div class="group" role="group" aria-label="Dates">
+  <p class="name">Date</p>
+  <div class="pills">
+    @for (preset of presets(); track preset.label) {
+      <button
+        type="button"
+        class="pill"
+        [attr.aria-pressed]="find.onDates(preset.from, preset.to)"
+        (click)="find.setDates(preset.from, preset.to)"
+      >
+        {{ preset.label }}
+      </button>
+    }
+  </div>
+  <div class="pair">
+    <label
+      >From<input
+        #from
+        type="date"
+        [value]="find.days().from"
+        (change)="find.range(from.value, to.value)"
+    /></label>
+    <label
+      >To<input
+        #to
+        type="date"
+        [value]="find.days().to"
+        (change)="find.range(from.value, to.value)"
+    /></label>
+  </div>
+</div>
+
+<div class="group" role="group" aria-label="Time of day">
+  <p class="name">Time of day</p>
+  <div class="pills">
+    @for (time of timeNames; track time) {
+      <button
+        type="button"
+        class="pill"
+        [attr.aria-pressed]="find.times().includes(time)"
+        (click)="find.toggleTime(time)"
+      >
+        {{ time }}
+      </button>
+    }
+  </div>
+</div>
+
+<div class="group" role="group" aria-label="Travel time">
+  <p class="name">
+    Travel time <span>{{ travel() === null ? 'Any' : 'Up to ' + travel() + ' min' }}</span>
+  </p>
+  <input
+    #minutes
+    type="range"
+    min="5"
+    [max]="farthest"
+    step="5"
+    aria-label="Longest drive in minutes"
+    [attr.aria-valuetext]="travel() === null ? 'Any' : travel() + ' minutes'"
+    [value]="travel() ?? farthest"
+    (input)="setTravel(minutes.valueAsNumber)"
+  />
+  <p class="hint">By car from {{ find.applied().origin || 'central Toronto' }}</p>
+  <label
+    >Within an hour’s drive of<input
+      #postal
+      autocomplete="postal-code"
+      placeholder="Such as M5V 2T6"
+      maxlength="7"
+      [value]="find.applied().origin ?? ''"
+      [attr.aria-invalid]="!!place()"
+      (input)="place.set('')"
+      (keydown.enter)="$event.preventDefault(); near(postal)"
+  /></label>
+  <og-button size="sm" variant="secondary" (activated)="near(postal)"
+    >Show within an hour</og-button
+  >
+  @if (place()) {
+    <p role="alert" class="wrong">{{ place() }}</p>
+  }
+</div>
+
+<div class="group" role="group" aria-label="Ages it suits">
+  <p class="name">Ages it suits</p>
+  <div class="range">
+    <select
+      #youngest
+      aria-label="From age"
+      (change)="find.setLimit('maxAge', '>=', age(youngest.value))"
+    >
+      <option value="" [selected]="find.limit('maxAge', '>=') === null">From</option>
+      @for (years of ages; track years) {
+        <option [value]="years" [selected]="find.limit('maxAge', '>=') === years">
+          {{ years || 'Under 1' }}
+        </option>
+      }
+    </select>
+    <span aria-hidden="true">–</span>
+    <select #oldest aria-label="To age" (change)="find.setLimit('minAge', '<=', age(oldest.value))">
+      <option value="" [selected]="find.limit('minAge', '<=') === null">To</option>
+      @for (years of ages; track years) {
+        <option [value]="years" [selected]="find.limit('minAge', '<=') === years">
+          {{ years || 'Under 1' }}
+        </option>
+      }
+    </select>
+  </div>
+</div>
+
+<div class="group" role="group" aria-label="Price">
+  <p class="name">Price</p>
+  <div class="pills">
+    @for (price of prices; track price.label) {
+      <button
+        type="button"
+        class="pill"
+        [attr.aria-pressed]="find.price() === price.value"
+        (click)="find.setPrice(price.value)"
+      >
+        {{ price.label }}
+      </button>
+    }
+  </div>
+</div>
+
+<div class="group" role="group" aria-label="Oggio score">
+  <p class="name">
+    Oggio score <span>{{ score() === null ? 'Any' : score() + '+' }}</span>
+  </p>
+  <input
+    #least
+    type="range"
+    min="0"
+    max="95"
+    step="5"
+    aria-label="Lowest Oggio score"
+    [attr.aria-valuetext]="score() === null ? 'Any' : score() + ' or more'"
+    [value]="score() ?? 0"
+    (input)="find.setScore(least.valueAsNumber || null)"
+  />
+  <p class="hint ends"><span>Any</span><span>60 worth it</span><span>85 favourite</span></p>
+  <div class="pills">
+    <button
+      type="button"
+      class="pill"
+      [attr.aria-pressed]="find.has('score = null')"
+      (click)="find.unrated()"
+    >
+      Not rated yet
+    </button>
+    <button
+      type="button"
+      class="pill"
+      [attr.aria-pressed]="find.has('verified = true')"
+      (click)="find.toggle('verified = true')"
+    >
+      Verified today
+    </button>
+  </div>
+</div>
+
+@for (list of lists(); track list.field) {
+  @if (list.choices.length) {
+    <div class="group" role="group" [attr.aria-label]="list.label">
+      <p class="name">{{ list.label }}</p>
+      @for (
+        choice of whole().has(list.field) ? list.choices : list.choices.slice(0, list.first);
+        track choice.value
+      ) {
+        <label class="tick">
+          <input
+            type="checkbox"
+            [checked]="choice.on"
+            (change)="find.toggleValue(list.field, choice.value)"
+          />
+          <span [class.none]="!choice.count && !choice.on">{{ choice.value }}</span>
+          <small>{{ choice.count }}<span class="sr-only"> events</span></small>
+        </label>
+      }
+      @if (list.choices.length > list.first) {
+        <button type="button" class="more" (click)="expand(list.field)">
+          {{ whole().has(list.field) ? 'Show fewer' : 'Show all ' + list.choices.length }}
+        </button>
+      }
+    </div>
+  }
+}
+
+@for (list of finders(); track list.field) {
+  <div class="group" role="group" [attr.aria-label]="list.label">
+    <p class="name">{{ list.label }}</p>
+    <span class="find">
+      <og-icon name="search" />
+      <input
+        #words
+        [placeholder]="list.find"
+        [attr.aria-label]="list.find"
+        (input)="look(list.field, words.value)"
+        (keydown.enter)="$event.preventDefault()"
+      />
+    </span>
+    @for (choice of list.choices; track choice.value) {
+      <label class="tick">
+        <input
+          type="checkbox"
+          [checked]="choice.on"
+          (change)="find.toggleValue(list.field, choice.value)"
+        />
+        <span>{{ choice.value }}</span>
+      </label>
+    } @empty {
+      <p class="hint">No matches</p>
+    }
+  </div>
+}
+
+<div class="group" role="group" aria-label="Another condition">
+  <p class="name">Another condition</p>
+  <label
+    >Filter field<select #field [value]="find.field()" (change)="find.selectField(field.value)">
+      @for (key of find.keys; track key) {
+        <option [value]="key" [selected]="key === find.field()">{{ find.labels[key] }}</option>
+      }
+    </select></label
+  >
+  <label
+    >Comparison<select #op [value]="find.op()" (change)="find.op.set(op.value)">
+      @for (key of find.operators(); track key) {
+        <option [value]="key" [selected]="key === find.op()">{{ key }}</option>
+      }
+    </select></label
+  >
+  <label
+    >Filter value<input
+      #criterion
+      [placeholder]="find.hint()"
+      [value]="find.value()"
+      (input)="find.value.set(criterion.value)"
+      (keydown.enter)="$event.preventDefault(); find.add()"
+  /></label>
+  <og-button
+    size="sm"
+    variant="secondary"
+    [disabled]="!find.value().trim()"
+    (activated)="find.add()"
+    >Add filter</og-button
+  >
+  @if (find.error(); as error) {
+    <p role="alert" class="wrong">{{ error.message }}</p>
+  }
+</div>

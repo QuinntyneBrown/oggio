@@ -1,0 +1,205 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  min-width: 0;
+}
+.head,
+.name,
+.ends {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.head p {
+  font: 600 1.125rem/1.2 var(--brand);
+}
+.quiet,
+.more {
+  min-height: 2rem;
+  font: 600 0.875rem/1.3 var(--sans);
+  color: var(--muted);
+}
+.more {
+  justify-self: start;
+  padding-inline: 0.25rem;
+  color: var(--admin-accent);
+}
+.quiet:hover {
+  color: var(--ink);
+}
+.more:hover {
+  text-decoration: underline;
+}
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.name {
+  margin-bottom: 0.625rem;
+  font: 600 0.875rem/1.3 var(--sans);
+}
+.name span {
+  font-weight: 400;
+  color: var(--muted);
+}
+.hint {
+  margin-top: 0.25rem;
+  font: 400 0.75rem/1.35 var(--sans);
+  color: var(--muted);
+}
+.wrong {
+  margin-top: 0.5rem;
+  color: var(--error);
+  overflow-wrap: anywhere;
+}
+.switch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0.25rem;
+  border: var(--admin-line);
+  border-radius: var(--pill);
+  background: var(--soft);
+}
+.switch button {
+  min-height: 2rem;
+  border-radius: var(--pill);
+  font: 600 0.75rem/1.2 var(--sans);
+  color: var(--muted);
+}
+.switch button:hover,
+.switch button[aria-pressed='true'] {
+  color: var(--ink);
+}
+.switch button[aria-pressed='true'] {
+  background: var(--color-bg-surface);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.ends + .pills {
+  margin-top: 0.75rem;
+}
+.pill {
+  min-height: 2rem;
+  padding-inline: 0.75rem;
+  border: var(--admin-line);
+  border-radius: var(--pill);
+  background: var(--color-bg-surface);
+  font: 600 0.8125rem/1.2 var(--sans);
+  white-space: nowrap;
+}
+.pill:hover {
+  border-color: var(--color-border-strong);
+}
+.pill[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--ink);
+  color: var(--on-action);
+}
+label:not(.tick) {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  min-width: 0;
+  font: 400 0.8125rem/1.35 var(--sans);
+  color: var(--muted);
+}
+label + og-button,
+.pair + og-button {
+  display: block;
+  margin-top: 0.75rem;
+}
+input:not([type='checkbox'], [type='range']),
+select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.75rem;
+  background: var(--color-bg-surface);
+  color: var(--ink);
+  font: 400 0.875rem/1.3 var(--sans);
+}
+input[type='range'] {
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--color-brand-accent);
+  cursor: pointer;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0 0.5rem;
+}
+.range {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+.tick {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.25rem;
+  padding-inline: 0.25rem;
+  border-radius: 0.5rem;
+  font: 400 0.875rem/1.3 var(--sans);
+  cursor: pointer;
+}
+.tick:hover {
+  background: var(--color-bg-surface);
+}
+.tick input {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-brand-accent);
+}
+.tick > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tick .none,
+.tick small {
+  color: var(--muted);
+}
+.tick small {
+  font: 400 0.75rem/1.3 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.find {
+  position: relative;
+  margin-bottom: 0.375rem;
+  --icon-size: 1rem;
+  color: var(--muted);
+}
+.find og-icon {
+  position: absolute;
+  display: block;
+  left: 0.75rem;
+  top: 0.875rem;
+  line-height: 0;
+  pointer-events: none;
+}
+.find input:not([type='checkbox'], [type='range']) {
+  padding-left: 2.25rem;
+}
+// A finger needs more room than a pointer.
+@media (pointer: coarse) {
+  .pill,
+  .tick,
+  .more,
+  .quiet,
+  .switch button {
+    min-height: 2.75rem;
+  }
+}

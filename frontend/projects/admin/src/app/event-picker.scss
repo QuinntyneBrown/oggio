@@ -18,251 +18,329 @@
 .opener:hover span {
   color: var(--admin-accent);
 }
-li label {
+
+// The header: its rule under the title, saved searches beside it, and how to search below.
+.rule {
+  grid-area: 2 / 2;
+  display: none;
+  font: 400 0.875rem/1.4 var(--sans);
+  color: var(--muted);
+}
+.saved {
+  grid-area: 1 / 3 / 3;
+}
+.how {
+  grid-area: 3 / 1 / auto / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.modes {
+  display: inline-flex;
+  justify-self: start;
+  align-self: start;
+  max-width: 100%;
+  padding: 0.25rem;
+  border: var(--admin-line);
+  border-radius: var(--pill);
+  background: var(--soft);
+  --icon-size: 1rem;
+}
+.modes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding-inline: 0.875rem;
+  border-radius: var(--pill);
+  font: 600 0.875rem/1.3 var(--sans);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.modes button:hover,
+.modes button[aria-pressed='true'] {
+  color: var(--ink);
+}
+.modes button[aria-pressed='true'] {
+  background: var(--color-bg-surface);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.ways,
+.ways og-text-field {
+  display: block;
+  min-width: 0;
+}
+.query textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 1rem;
+  background: var(--color-bg-surface);
+  color: inherit;
+  font:
+    400 0.875rem/1.5 ui-monospace,
+    monospace;
+}
+.tools,
+.words,
+.bar,
+.order,
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tools,
+.bar {
+  justify-content: space-between;
+}
+.tools {
+  margin-top: 0.5rem;
+}
+.words button {
+  min-height: 2.25rem;
+  padding-inline: 0.75rem;
+  border: var(--admin-line);
+  border-radius: var(--pill);
+  font:
+    600 0.8125rem/1.2 ui-monospace,
+    monospace;
+}
+.wrong {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--error);
+  --icon-size: 1rem;
+}
+.ways .wrong {
+  margin-top: 0.5rem;
+}
+
+// The rail and the results, each with its own scroll where there is room for both.
+.bench {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+aside {
+  display: none;
+  min-width: 0;
+  padding: 1.25rem 1rem 0;
+  background: var(--color-bg-canvas);
+}
+aside.shown {
+  display: block;
+  grid-area: 1 / 1;
+  z-index: 1;
+}
+aside:focus {
+  outline: none;
+}
+.shown ~ .results {
+  display: none;
+}
+.back {
+  position: sticky;
+  bottom: 0;
+  margin: 1.5rem -1rem 0;
+  padding: 0.75rem 1rem;
+  border-top: var(--admin-line);
+  background: var(--color-bg-canvas);
+}
+.title {
+  font: 600 1.125rem/1.2 var(--brand);
+}
+.title + .small {
+  margin-top: 0.25rem;
+}
+.fields,
+.examples {
+  display: grid;
+  gap: 0.375rem;
+  margin-block: 0.75rem 1.5rem;
+}
+.fields {
+  gap: 0.125rem;
+}
+.fields button,
+.examples button {
+  display: grid;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  text-align: left;
+  font: 400 0.875rem/1.35 var(--sans);
+}
+.examples button {
+  padding: 0.625rem 0.875rem;
+  border: var(--admin-line);
+  background: var(--color-bg-surface);
+}
+.fields button:hover {
+  background: var(--color-bg-surface);
+}
+.examples button:hover {
+  border-color: var(--color-brand-accent);
+}
+.fields code {
+  padding: 0;
+  background: none;
+  font:
+    600 0.875rem/1.4 ui-monospace,
+    monospace;
+  color: var(--admin-accent);
+}
+.fields span {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem;
+}
+.bar p {
+  font: 400 0.875rem/1.4 var(--sans);
+}
+.results > p {
+  max-width: none;
+}
+.round {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 0.875rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--pill);
+  background: var(--color-bg-surface);
+  font: 600 0.875rem/1.3 var(--sans);
+  --icon-size: 1rem;
+}
+.round select {
+  align-self: stretch;
+  max-width: 11rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.round:has(:focus-visible) {
+  outline: var(--ring) solid var(--focus);
+  outline-offset: 0.15rem;
+}
+.round option {
+  background: var(--color-bg-surface);
+}
+.chips button:not(.clear) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: 100%;
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--sun-wash);
+  color: var(--admin-accent);
+  font: 500 0.875rem/1.3 var(--sans);
+  text-align: left;
+  --icon-size: 0.875rem;
+}
+.clear {
+  min-height: 2rem;
+  padding-inline: 0.5rem;
+  color: var(--muted);
+  font: 600 0.875rem/1.3 var(--sans);
+}
+.clear:hover {
+  color: var(--ink);
+}
+.note {
+  max-width: none;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  background: var(--soft);
+  font: 400 0.875rem/1.4 var(--sans);
+}
+.suggested {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--soft);
+}
+.suggested label {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.75rem 0.25rem;
-  border-bottom: var(--admin-line);
-  border-radius: 0.5rem;
+  padding-block: 0.5rem;
   cursor: pointer;
 }
-li label:has(:disabled) {
-  cursor: default;
-}
-li label:has(:focus-visible) {
-  outline: var(--ring) solid var(--focus);
-}
-li label:has(:checked) {
-  background: var(--soft);
-}
-li input {
+.suggested input {
   flex: none;
   width: 1.25rem;
   height: 1.25rem;
 }
-p {
-  overflow-wrap: anywhere;
+.columns {
+  display: none;
 }
-:host {
-  --layout-dialog-lg: var(--layout-content-wide, 72rem);
-}
-.tray,
-.thumbs {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-  max-width: 100%;
-}
-.tray {
-  flex: 1;
-  flex-basis: 12rem;
-  // A grid, so the strip takes the room left by the count and Clear, which the footer stretches.
+.rows {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-}
-.tray strong {
-  white-space: nowrap;
-}
-.thumbs {
-  overflow-x: auto;
-  padding: 0.25rem;
-}
-.thumbnail {
-  position: relative;
-  width: 2.75rem;
-  height: 2.75rem;
-  flex: none;
-}
-.thumbnail img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.thumbnail span {
-  position: absolute;
-  inset: auto 0.125rem 0.125rem auto;
-  display: grid;
-  place-items: center;
-  min-width: 1.25rem;
-  height: 1.25rem;
-  padding-inline: 0.25rem;
-  color: var(--color-fg-on-brand-accent);
-  background: var(--color-brand-accent);
-  border-radius: 1rem;
-  font: 600 0.75rem/1 var(--sans);
-}
-
-.actions {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  max-width: 100%;
-}
-
-.toolbar,
-.modes,
-.tools {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
   gap: 0.5rem;
 }
-.toolbar og-text-field {
-  display: block;
-  flex: 1 1 16rem;
-  min-width: 0;
-}
-.modes,
-aside,
-.query {
-  background: var(--color-bg-subtle);
-  border-radius: 1rem;
-  padding: 0.75rem;
-}
-.modes {
-  border-radius: 2rem;
-  padding: 0.25rem;
-  gap: 0;
-}
-.modes button,
-button.chip {
-  min-height: 2.75rem;
-  padding: 0.5rem 0.85rem;
-  border-radius: 2rem;
-  font-weight: 600;
-}
-.modes button[aria-pressed='true'] {
-  background: var(--color-brand-accent);
-  color: var(--color-fg-on-brand-accent);
-}
-.tools {
-  justify-content: space-between;
-  margin-bottom: 0.75rem;
-}
-.tools label {
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.tools button {
-  white-space: normal;
-  overflow-wrap: anywhere;
-  max-width: 100%;
-}
-.workbench {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-  align-items: start;
-}
-.workbench,
-.query {
-  overflow-wrap: anywhere;
-}
-aside,
-details,
-summary {
-  min-width: 0;
-}
-summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-details[open] summary {
-  margin-bottom: 0.75rem;
-}
-aside label,
-.query label,
-aside small {
-  display: grid;
-  gap: 0.25rem;
-  margin-bottom: 0.75rem;
-}
-aside .small,
-.query .tools {
-  margin-top: 0.75rem;
-}
-aside input,
-select,
-textarea {
-  width: 100%;
-  min-width: 0;
-  font: inherit;
-  color: inherit;
-  background: var(--color-bg-surface);
-  border: 1px solid var(--color-border-strong);
-  border-radius: 0.75rem;
-  min-height: 2.75rem;
-  padding: 0.5rem;
-}
-textarea {
-  resize: vertical;
-  font-family: monospace;
-}
-.results li {
-  border: var(--admin-line);
-  border-radius: 1rem;
-  margin-block: 0.5rem;
-  padding-inline: 0.5rem;
-}
-.results li label {
-  border: 0;
-}
-@media (min-width: 62rem) {
-  .workbench.filters {
-    grid-template-columns: 14rem minmax(0, 1fr);
+@media (min-width: 36rem) {
+  .rule {
+    display: block;
   }
 }
-
-.tools select {
-  width: auto;
-  max-width: 100%;
+@media (min-width: 48rem) {
+  .results {
+    padding: 1rem 2rem;
+  }
 }
-.shortcuts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-  margin-bottom: 1rem;
+@media (min-width: 62rem) {
+  .how {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .bench {
+    grid-template-columns: 18.75rem minmax(0, 1fr);
+    min-height: 0;
+  }
+  aside {
+    display: block;
+    padding: 1.25rem;
+    border-right: var(--admin-line);
+    background: color-mix(in srgb, var(--soft) 45%, var(--color-bg-canvas));
+  }
+  .shown ~ .results {
+    display: grid;
+  }
+  .narrow,
+  .back {
+    display: none;
+  }
 }
-.shortcuts button {
-  border: var(--admin-line);
-  border-radius: 2rem;
-  background: var(--color-bg-surface);
-  padding: 0.375rem 0.625rem;
-  min-height: 2.25rem;
-  font: var(--text-body-compact);
+@media (min-width: 62rem) and (min-height: 34.01rem) {
+  aside,
+  .results {
+    overflow-y: auto;
+  }
 }
-.shortcuts button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--on-action);
-}
-.results li:has(input:checked) {
-  border-color: var(--color-brand-accent);
-}
-.results li {
-  background: var(--color-bg-surface);
-}
-.results li label:has(:checked) {
-  background: transparent;
-}
-fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-legend {
-  padding: 0;
-  margin-bottom: 0.25rem;
-  font-weight: 600;
-}
-aside hr {
-  margin-block: 1rem;
-  border: 0;
-  border-top: var(--admin-line);
+@media (min-width: 75rem) {
+  .bench {
+    grid-template-columns: 20rem minmax(0, 1fr);
+  }
+  aside {
+    padding: 1.5rem;
+  }
 }
