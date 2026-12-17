@@ -50,6 +50,15 @@ export class AdminPage extends Screen {
   }
 
   async checkAccessibility() {
+    // A colour read halfway through a fade is neither the one before nor the one after.
+    await this.page.evaluate(() =>
+      Promise.allSettled(
+        document
+          .getAnimations()
+          .filter((running) => running instanceof CSSTransition)
+          .map((running) => running.finished),
+      ),
+    );
     expect(await this.accessibilityIssues()).toEqual([]);
   }
 
