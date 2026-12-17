@@ -136,6 +136,8 @@ export class AdminServer {
   /** What the next re-scores answer, oldest first. With none left the score does not change. */
   readonly rescores: { outcome: 'unchanged' | 'scored' | 'held'; page: ScorePage }[] = [];
   readonly requests: string[] = [];
+  /** Uploaded event files. `rejection` is the problem the next check finds. */
+  readonly imports = { received: 0, length: 0, cancelled: 0, rows: 3, rejection: '' };
   readonly errors: string[] = [];
   private readonly uploads = new Map<string, File>();
   private previous?: AdminEvent;
@@ -469,6 +471,35 @@ export class AdminServer {
     return route.fulfill({ status: existing ? 200 : 201, json: detail });
   }
 
+  private upload(route: Route, path: string) {
+    const request = route.request();
+    const [run, step] = path.split('/').slice(5);
+    const state = this.imports;
+    const reply = (status: string, extra: object = {}) =>
+      route.fulfill({
+        json: { id: 'r1', status, received: state.received, rows: null, error: null, ...extra },
+      });
+    if (!run) {
+      const { requestId, length } = request.postDataJSON();
+      // The same reservation resolves the same attempt, with what it has already received.
+      if (requestId !== this.reserved) Object.assign(state, { received: 0, length });
+      this.reserved = requestId;
+      return reply('Uploading');
+    }
+    if (step === 'parts') {
+      state.received += request.postDataBuffer()?.length ?? 0;
+      return reply('Uploading');
+    }
+    if (step === 'cancel') {
+      state.cancelled++;
+      return reply('Cancelled');
+    }
+    return state.rejection
+      ? reply('Failed', { error: state.rejection })
+      : reply('Checked', { rows: state.rows });
+  }
+  private reserved = '';
+
   async route(route: Route) {
     const request = route.request();
     const method = request.method();
@@ -522,6 +553,8 @@ export class AdminServer {
     if (method !== 'GET' && request.headers()['x-oggio-admin'] !== '1')
       return this.unexpected(route);
     if (resource === 'carousels') return this.carousels(route, id, action, imageId);
+    if (resource === 'jobs' && id === 'imports' && method !== 'GET')
+      return this.upload(route, path);
     if (resource === 'jobs' && id === 'imports' && method === 'GET') {
       const example = '[{ "title": "Rock pool rummage" }]';
       if (action === 'template')
