@@ -1,0 +1,169 @@
+using System.Globalization;
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Mvc;
+using Oggio.Application;
+using Oggio.Domain;
+
+namespace Oggio.Api.Controllers;
+
+// L2-305 to L2-315: one household's personalisation. It is the household's own, so nothing here is cached.
+[ApiController, Route("api/personalisation")]
+public sealed class PersonalisationController(IHouseholds homes, IListings listings, ITravel travel, TimeProvider clock)
+    : ControllerBase
+{
+    public sealed record Activity(string Id, string Label);
+
+    public sealed record View(string Mode, Dictionary<string, string> Level, string[] Only, int? PriceMax,
+        string[] TimesOfDay, string Setting, string Discovery, string[] MutedOrganisers, HiddenEvent[] Hidden,
+        int Travel, bool CanUndo, Activity[] Activities);
+
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    public sealed record Input(string? Mode, Dictionary<string, string>? Level, string[]? Only, int? PriceMax,
+        string[]? TimesOfDay, string? Setting, string? Discovery, string[]? MutedOrganisers, int? Travel);
+
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    public sealed record NotInterestedInput(string? EventId, string? Reason);
+
+    public sealed record Hidden(string Message, View Personalisation);
+
+    private static readonly Activity[] Catalogue =
+        [.. Personalisation.Activities.Select(a => new Activity(a, Personalisation.Label(a)))];
+
+    [HttpGet]
+    public async Task<View> Read(CancellationToken token)
+    {
+        var (_, family) = await Open(token);
+        return Body(family);
+    }
+
+    // Save as you go (L2-305). Hidden events are kept; muted organisers can only be taken away here.
+    [HttpPut]
+    public async Task<ActionResult<View>> Save(Input input, CancellationToken token)
+    {
+        var (id, family) = await Open(token);
+        var current = family.Personal;
+        var next = current with
+        {
+            Mode = input.Mode ?? current.Mode,
+            Level = input.Level is { } level
+                ? level.Where(x => x.Value != "neutral").ToDictionary() : current.Level,
+            Only = input.Only ?? current.Only,
+            PriceMax = input.PriceMax,
+            TimesOfDay = input.TimesOfDay ?? current.TimesOfDay,
+            Setting = input.Setting ?? current.Setting,
+            Discovery = input.Discovery ?? current.Discovery,
+            MutedOrganisers = input.MutedOrganisers is { } muted
+                ? [.. current.MutedOrganisers.Where(muted.Contains)] : current.MutedOrganisers,
+        };
+        if (input.Level?.Any(x => !Personalisation.Activities.Contains(x.Key) || !Personalisation.Levels.Contains(x.Value)) == true)
+            return Invalid("Choose an option.");
+        if (next.Problem() is { } problem) return Invalid(problem);
+        if (input.Travel is { } minutes && (minutes is < 5 or > 60 || minutes % 5 != 0))
+            return Invalid("Choose a travel time from 5 to 60 minutes.");
+        var answers = WithTravel(family, input.Travel);
+        family = family with { Personalisation = next, Answers = answers, Undo = null };
+        await homes.Save(id, family, token);
+        return Body(family);
+    }
+
+    // L2-311, L2-312: hide one event and learn from the reason, keeping what it replaced for Undo.
+    [HttpPost("not-interested")]
+    public async Task<ActionResult<Hidden>> NotInterested(NotInterestedInput input, CancellationToken token)
+    {
+        var reason = input.Reason ?? "once";
+        if (!Personalisation.Reasons.Contains(reason)) return Invalid("Choose a reason.");
+        if (input.EventId is not { Length: > 0 and <= 80 } eventId) return Invalid("Choose an event.");
+        var (id, family) = await Open(token);
+        var now = clock.GetUtcNow();
+        var item = (await listings.Read(token)).FirstOrDefault(e => e.End > now.AddDays(-1) &&
+            string.Equals(TodayPlan.EventIdOf(e), eventId, StringComparison.OrdinalIgnoreCase));
+        if (item == null) return NotFound();
+        var walk = family.Answer("cars") == "None";
+        var minutes = travel.Minutes(family.ReadyHome(), item, walk);
+        var (next, limit) = family.Personal.NotInterested(eventId, item, minutes, family.TravelLimit(), reason, now);
+        family = family with
+        {
+            Undo = new(family.Personal, family.Answer("travel")),
+            Personalisation = next,
+            Answers = WithTravel(family, limit),
+        };
+        await homes.Save(id, family, token);
+        var kinds = Personalisation.ActivitiesOf(item);
+        var message = reason switch
+        {
+            "activity" when kinds.Length > 0 =>
+                $"No more {string.Join(" or ", kinds.Select(k => Personalisation.Label(k).ToLowerInvariant()))} suggestions.",
+            "organiser" => $"Muted {Personalisation.OrganiserOf(item)}.",
+            "once" => "Hidden. We won’t suggest it again.",
+            _ => "Hidden, and your picks are updated."
+        };
+        return new Hidden(message, Body(family));
+    }
+
+    [HttpPost("undo")]
+    public async Task<ActionResult<View>> Undo(CancellationToken token)
+    {
+        var (id, family) = await Open(token);
+        if (family.Undo is not { } undo) return Conflict();
+        var answers = new Dictionary<string, string[]>(family.Answers);
+        if (undo.Travel is { } travelAnswer) answers["travel"] = [travelAnswer];
+        else answers.Remove("travel");
+        family = family with { Personalisation = undo.Before, Answers = answers, Undo = null };
+        await homes.Save(id, family, token);
+        return Body(family);
+    }
+
+    // L2-313: bring one hidden event back.
+    [HttpDelete("hidden/{eventId}")]
+    public async Task<ActionResult<View>> BringBack(string eventId, CancellationToken token)
+    {
+        var (id, family) = await Open(token);
+        var personal = family.Personal;
+        family = family with
+        {
+            Personalisation = personal with
+            {
+                Hidden = [.. personal.Hidden.Where(h => !string.Equals(h.Id, eventId, StringComparison.OrdinalIgnoreCase))]
+            },
+            Undo = null
+        };
+        await homes.Save(id, family, token);
+        return Body(family);
+    }
+
+    // L2-314: start again. Every activity goes back to neutral and everything hidden comes back.
+    // The household, its travel limit and weekly plans stay as they are.
+    [HttpDelete]
+    public async Task<ActionResult<View>> StartAgain(CancellationToken token)
+    {
+        var (id, family) = await Open(token);
+        family = family with { Personalisation = null, Undo = null };
+        await homes.Save(id, family, token);
+        return Body(family);
+    }
+
+    private async Task<(string Id, Household Family)> Open(CancellationToken token)
+    {
+        HttpContext.Response.Headers.CacheControl = "private, no-store";
+        var id = HttpContext.Require();
+        var family = await homes.Require(id, token);
+        family.ReadyHome();
+        return (id, family);
+    }
+
+    private static Dictionary<string, string[]> WithTravel(Household family, int? minutes)
+    {
+        var answers = new Dictionary<string, string[]>(family.Answers);
+        if (minutes is { } value) answers["travel"] = [value.ToString(CultureInfo.InvariantCulture)];
+        return answers;
+    }
+
+    private ActionResult Invalid(string detail) => Problem(statusCode: 400, detail: detail);
+
+    private static View Body(Household family)
+    {
+        var p = family.Personal;
+        return new(p.Mode, p.Level, p.Only, p.PriceMax, p.TimesOfDay, p.Setting, p.Discovery, p.MutedOrganisers,
+            p.Hidden, family.TravelLimit(), family.Undo != null, Catalogue);
+    }
+}

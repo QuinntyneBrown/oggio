@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-176, L2-211, L2-212, L2-213, L2-214
+// Traces to: L2-176, L2-211, L2-212, L2-213, L2-214, L2-315
 // Description: A family asks for its data once, a job builds an encrypted file of its own account and emails a single link.
 using System.Buffers.Binary;
 using System.Diagnostics;
@@ -321,7 +321,7 @@ public sealed class ExportTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal("oggio-data-2026-12-18.json", name);
         Assert.StartsWith("{\n  \"about\":", text.ReplaceLineEndings("\n"));
         Assert.Equal(["about", "version", "exportedAt", "account", "household", "plans", "saved", "sitterBookings",
-            "picks", "preferences", "devices"], file.EnumerateObject().Select(x => x.Name));
+            "picks", "preferences", "personalisation", "devices"], file.EnumerateObject().Select(x => x.Name));
         Assert.Equal(1, file.GetProperty("version").GetInt32());
         Assert.Equal(["name", "email", "createdAt", "photo"],
             file.GetProperty("account").EnumerateObject().Select(x => x.Name));

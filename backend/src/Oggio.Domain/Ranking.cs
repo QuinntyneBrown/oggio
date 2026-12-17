@@ -62,6 +62,10 @@ public static class Ranking
                 WeeklyClash(family.Plans, buffers, zone, leave, item.End.AddMinutes(minutes)) != null ||
                 TodayClash(planned, item, leave, item.End.AddMinutes(minutes)) != null) continue;
 
+            // L2-309: personalisation filters every suggestion, including a selection kept from earlier today.
+            var personal = family.Personal;
+            if (!personal.Allows(item, start.Hour, TodayPlan.EventIdOf(item))) continue;
+
             var matches = 0;
             (string? Name, string? Interest) first = default;
             foreach (var interest in interests)
@@ -71,6 +75,7 @@ public static class Ranking
             }
             var ageHours = !outdated && item.VerifiedAt is { } at ? (now - at).TotalHours : 168;
             var score = Score(matches, minutes, limit, item.Price, ageHours);
+            score += personal.Boost(item);
             if (faith != null) score += faith.Adjustment(item.Title, Local(leave), Local(item.End.AddMinutes(minutes)));
             var label = item.StartConflict != null ? "Check start time" :
                 outdated ? "Check availability" :

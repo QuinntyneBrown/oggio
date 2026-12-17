@@ -25,7 +25,8 @@ public sealed class ExportBuilder(FamilyDb db, AccountStore accounts, IHousehold
         "Your Oggio data. account: who you signed in as. household: what you told us about your family and home. " +
         "plans: your weekly plans and the plans added from picks. saved: events you saved. sitterBookings: sitter " +
         "dates you recorded. picks: empty, because Oggio works picks out when you ask and keeps none. " +
-        "preferences: your email and notification choices. devices: where you are signed in.";
+        "preferences: your email and notification choices. personalisation: what you asked Oggio to suggest and " +
+        "everything you said you were not interested in. devices: where you are signed in.";
 
     public async Task<(string Name, byte[] Content)> Build(Guid id, DateTimeOffset requestedAt, CancellationToken token)
     {
@@ -86,6 +87,14 @@ public sealed class ExportBuilder(FamilyDb db, AccountStore accounts, IHousehold
                 morningEmail = account.EmailPick, notifications = notified > 0, weeklyLookAhead = account.WeeklyLookAhead,
                 emailTime = account.EmailTime, devicesWithNotifications = notified,
             },
+            // L2-315: the household's own personalisation, with the titles of what it hid.
+            personalisation = family?.Personalisation is { } personal ? new
+            {
+                personal.Mode, level = personal.Level, only = personal.Only, priceMaxDollars = personal.PriceMax,
+                timesOfDay = personal.TimesOfDay, personal.Setting, personal.Discovery,
+                mutedOrganisers = personal.MutedOrganisers,
+                notInterested = personal.Hidden.Select(h => new { h.Title, reason = h.Detail, on = h.At }),
+            } : null,
             devices,
         };
         var content = JsonSerializer.SerializeToUtf8Bytes(file, Format);
