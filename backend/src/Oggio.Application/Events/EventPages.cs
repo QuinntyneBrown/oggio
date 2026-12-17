@@ -33,6 +33,8 @@ public sealed class EventPages(Catalog catalog, EventDetailsCache detailsCache, 
 
     private readonly SemaphoreSlim gate = new(1);
     private readonly ConcurrentDictionary<string, Answer> answers = new();
+    // Many events share a venue, so each position is measured once.
+    private readonly ConcurrentDictionary<(double, double), Whereabouts> whereabouts = new();
     private readonly (Area Area, Place[] Places)[] areas = [.. catalog.Areas.Select(area => (area,
         area.Places.Select(name => Place.Find(name, catalog) ??
             throw new InvalidDataException($"{area.Name} names an unknown place, {name}.")).ToArray()))];
@@ -73,7 +75,26 @@ public sealed class EventPages(Catalog catalog, EventDetailsCache detailsCache, 
     }
 
     private static string Slug(Listing item) => EventAddress.Slug(item.Title, item.Venue, Verification.EventId(item));
-    private static string? Hosted(string? path) => path?.StartsWith("/images/", StringComparison.Ordinal) == true ? path : null;
+    /// <summary>The path of a photo Oggio hosts. One from anywhere else is never shown.</summary>
+    public static string? Hosted(string? path) => path?.StartsWith("/images/", StringComparison.Ordinal) == true ? path : null;
+
+    /// <summary>Where an event is: the nearest place of its area, and the zone its day is counted in.</summary>
+    public readonly record struct Whereabouts(string? Place, TimeZoneInfo Zone)
+    {
+        public DateOnly Day(DateTimeOffset instant) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(instant, Zone).DateTime);
+    }
+
+    public Whereabouts Near(Listing item) => whereabouts.GetOrAdd((item.Latitude, item.Longitude), _ =>
+    {
+        var area = AreaOf(item);
+        var at = Array.FindIndex(areas, a => a.Area == area);
+        var place = area == null ? null : area.Places.Zip(areas[at].Places)
+            .MinBy(pair => pair.Second.KilometresTo(item.Latitude, item.Longitude)).First;
+        return new(place, TimeZoneInfo.FindSystemTimeZoneById(area?.Zone ?? "America/Toronto"));
+    });
+
+    /// <summary>Every event that had not ended when it was read. The same array until something changes.</summary>
+    public async Task<KnownEvent[]> Stored(IListings listings, CancellationToken token) => (await Read(listings, token)).Upcoming;
 
     private Area? AreaOf(Listing item) => areas.FirstOrDefault(a => a.Places.Any(place =>
         place.KilometresTo(item.Latitude, item.Longitude) <= Area.Kilometres)).Area;
