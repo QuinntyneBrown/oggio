@@ -40,7 +40,7 @@ A 301 is cached for 60 seconds only, so a collection that returns to a slug it h
 
 `GET /api/collections/{slug}` answers with a `CollectionView`. It is the same for everyone, carries an `ETag` and `Cache-Control: public, max-age=60`, which replaces the API's usual `no-store`, and holds nothing about a household (L2-342 criterion 1). `If-None-Match` with the current tag answers 304. An old slug answers 301 to `/api/collections/{current}` and anything else 404, as the shell does.
 
-`CollectionPages` builds the view from the live version, never the draft. It works out a hand-picked list itself. Once rules arrive it will read the events from `CollectionEvents`, so the page, Today's carousels and the update emails share one evaluation. It keeps each view in memory for 60 seconds, under the collections document's `Version`, which every request checks. A publish, unpublish or delete changes the `Version`, so it shows within 1 minute, the longest a public answer is cached. A change in the catalogue shows within 2 minutes, inside the 5 that L2-342 criterion 3 allows.
+`CollectionPages` builds the view from the live version, never the draft. It reads the events from `CollectionEvents`, whichever way they are chosen. It keeps each view in memory for 60 seconds, under the collections document's `Version`, which every request checks. A publish, unpublish or delete changes the `Version`, so it shows within 1 minute, the longest a public answer is cached. A change in the catalogue shows within 2 minutes, inside the 5 that L2-342 criterion 3 allows.
 
 `CollectionView` holds:
 

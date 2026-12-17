@@ -12,18 +12,15 @@ skinparam class {
 title Class structure — Choose collection events
 class EventChoice {
   +Mode: "rule"|"picked"
-  +Rule: string?
-  +LastRule: string?
+  +Rule: string
   +EventIds: string[]
 }
 class CollectionRule {
-  {static} +Parse(text): CollectionRule | RuleProblem
-  +Matches(candidate): bool
-  +Order(candidates): CollectionCandidate[]
+  {static} +Parse(text): CollectionRule
+  +Choose(candidates, today): CollectionCandidate[]
 }
-class RuleProblem {
+class RuleProblemException {
   +Message: string
-  +Position: int
 }
 class CollectionCandidate {
   +Id: string
@@ -31,23 +28,33 @@ class CollectionCandidate {
   +Venue: string
   +Organiser: string
   +City: string
-  +Activity: string
-  +Category: string
-  +Start: DateTimeOffset
-  +Price: decimal?
-  +MinAge: int?
-  +MaxAge: int?
+  +Activity: string[]
+  +Category: string?
+  +Date: string
+  +StartTime: string
+  +Price: double?
+  +MinAge: int
+  +MaxAge: int
   +Score: int?
   +Verified: bool
-  +Text: string
 }
 class CollectionEvents {
-  +Resolve(choice, now): CollectionMatch
-  +Live(collectionId): CollectionMatch
+  +Read(sources): Open
+}
+class Open {
+  +Of(choice): CollectionMatch
+  +Shows(id): bool
+  +Showing(ids): CollectionEntry[]
+  +Search(words, except, most): CollectionEntry[]
+}
+class CollectionEntry {
+  +Id: string
+  +Item: Listing
+  +Start: DateTimeOffset
+  +Photo: EventPhoto
 }
 class CollectionMatch {
-  +Events: CollectionCandidate[]
-  +Count: int
+  +Events: CollectionEntry[]
   +NoPicture: int
 }
 class CollectionMemberRow {
@@ -59,20 +66,16 @@ class CollectionMatcher {
   +Run(): Task
 }
 class CollectionPages {
-  +Showing(ids): Listing and EventPhoto by ID
-  +Search(words, except, most): Listing and EventPhoto[]
+  +Find(slug, sources): CollectionAnswer
 }
-class AdminCatalogue {
-  +Load(): Task
-}
-CollectionEvents ..> EventChoice : reads
-CollectionEvents ..> CollectionRule : parses
-CollectionRule ..> RuleProblem : or
+CollectionEvents ..> Open : reads once
+Open ..> EventChoice : reads
+Open ..> CollectionRule : parses
+CollectionRule ..> RuleProblemException : throws
 CollectionRule ..> CollectionCandidate : tests
-CollectionEvents --> CollectionPages : qualifying events
-CollectionPages ..> AdminCatalogue : described pictures
-CollectionEvents ..> CollectionMatch : returns
-CollectionMatch "1" o-- "*" CollectionCandidate
+CollectionPages --> CollectionEvents : the events it shows
+Open ..> CollectionMatch : returns
+CollectionMatch "1" o-- "*" CollectionEntry
 CollectionMatcher --> CollectionEvents
 CollectionMatcher --> CollectionMemberRow : adds
 note bottom of CollectionMatch : A rule keeps at most 200 events, a hand-picked list at most 100
