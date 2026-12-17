@@ -468,12 +468,6 @@
       "bg": "--color-bg-subtle",
       "min": 3,
       "note": "ticks on the import checks"
-    },
-    {
-      "fg": "--color-fg-subtle",
-      "bg": "--color-bg-bar",
-      "min": 4.5,
-      "note": "bottom navigation tab labels"
     }
   ]
 }

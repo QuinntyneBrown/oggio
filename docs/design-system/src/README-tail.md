@@ -48,7 +48,7 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
   - `.toast__body` gained `min-width: 0` and `overflow-wrap: anywhere`, so a long message wraps instead of pushing the close button out of a 320px toast.
   - `.adm-picks` and the children of an editor's form gained `min-width: 0`, so a long caption no longer widens the editor past a 320px screen.
   - `.adm-pending--wrap` lets the collection editor's three buttons keep their labels and wrap on a small phone. The Home page's publish bar is unchanged.
-- `tokens/contrast-pairs.json` gained one pair: tab labels on the bottom navigation bar.
+- No contrast pair was added. The bottom bar is the canvas colour at 95% opacity, so its tab labels are covered by `--color-fg-subtle` on `--color-bg-canvas`, and the e2e theme check accepts only opaque colours.
 
 | Mock | Issue | Resolution |
 |---|---|---|
