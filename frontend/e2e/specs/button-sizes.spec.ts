@@ -3,6 +3,7 @@
 // Description: Every button style is a pill with a 15px semibold label and a full-size target.
 import { expect, test } from '../fixtures/app';
 import { ButtonAudit } from '../fixtures/buttons';
+import { openResults } from '../fixtures/events';
 import { test as pages } from '../fixtures/pages';
 import { openToday } from '../fixtures/today';
 
@@ -10,6 +11,7 @@ for (const width of [320, 390, 1280]) {
   test(`sizes the buttons on Welcome and in setup at ${width}px`, async ({
     welcome,
     setup,
+    explore,
     page,
   }) => {
     const audit = new ButtonAudit();
@@ -20,9 +22,8 @@ for (const width of [320, 390, 1280]) {
     await welcome.start();
     await expect(setup.answer).toBeVisible();
     await audit.measure(setup, 'First name');
-    await page.goto('/explore');
-    await expect(welcome.button('Check calendars')).toBeVisible();
-    await audit.measure(welcome, 'Explore');
+    await openResults(explore);
+    await audit.measure(explore, 'Explore');
     expect([...audit.kinds]).toEqual(expect.arrayContaining(['accent', 'primary']));
   });
 

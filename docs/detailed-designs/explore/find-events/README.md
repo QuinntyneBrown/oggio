@@ -27,7 +27,7 @@ Both are public facts and need no cookie. They are the only `/api` answers that 
 
 **The page.** `Explore` loads the areas when it opens. **Find events** asks `EventsClient` for the chosen area's file, which checks every field before use. The result goes to `EventSearch`, the same component that shows Find outings in Ahead. It holds the search box, filters, order, on-device AI and the virtually scrolled list. Explore passes no home, so "Closest" and "Within 15 min" are left out and each card shows "Last checked {date}".
 
-**Any length of time.** Ahead searches 7 or 30 days. An area file can reach years ahead, so the search code takes the number of days from the last event. "Day" is a date field. "Next month" ends with that month. An event stays in the results until it ends, not until it starts, because the visitor has no travel time to plan around.
+**Any length of time.** Ahead searches 7 or 30 days. An area file can reach years ahead, so `EventSearch` takes the number of days from the last event. A date without a year means the next one to come. "Day" is a date field. "Next month" ends with that month. An event stays in the results until it ends, not until it starts, because the visitor has no travel time to plan around.
 
 **Films.** A film in theatres has no venue or start time ([Recommend theatrical openings](../../discovery/recommend-theatrical-openings/README.md)). It stays on Today.
 
@@ -35,11 +35,9 @@ Both are public facts and need no cookie. They are the only `/api` answers that 
 |---|---|
 | Explore | [default](../../../mocks/pages/explore/default.html) · [opening](../../../mocks/pages/explore/opening.html) · [chosen](../../../mocks/pages/explore/chosen.html) · [loading](../../../mocks/pages/explore/loading.html) · [results](../../../mocks/pages/explore/results.html) · [filters](../../../mocks/pages/explore/filters.html) · [no-results](../../../mocks/pages/explore/no-results.html) · [error](../../../mocks/pages/explore/error.html) · [unavailable](../../../mocks/pages/explore/unavailable.html) · [empty](../../../mocks/pages/explore/empty.html) · [edge](../../../mocks/pages/explore/edge.html) |
 
-**Proposed design elements** — `EventsClient`, `EventSearch`.
+**Implementation references** — [AreaEvents.cs](../../../../backend/src/Oggio.Application/Areas/AreaEvents.cs) · [EventsController.cs](../../../../backend/src/Oggio.Api/Controllers/EventsController.cs) · [PublicCalendarIndex.cs](../../../../backend/src/Oggio.Infrastructure/Discovery/PublicCalendarIndex.cs) · [Verification.cs](../../../../backend/src/Oggio.Domain/Verification.cs) · [Place.cs](../../../../backend/src/Oggio.Domain/Place.cs) · [events-client.ts](../../../../frontend/projects/api/src/lib/events-client.ts) · [events.ts](../../../../frontend/projects/api/src/lib/events.ts) · [explore.ts](../../../../frontend/projects/oggio/src/app/explore/explore.ts) · [event-search.ts](../../../../frontend/projects/forecast/src/lib/event-search/event-search.ts) · [event-index.ts](../../../../frontend/projects/forecast/src/lib/search/event-index.ts) · [search-results.ts](../../../../frontend/projects/forecast/src/lib/search-results/search-results.ts)
 
-**Implementation references** — [AreaEvents.cs](../../../../backend/src/Oggio.Application/Areas/AreaEvents.cs) · [EventsController.cs](../../../../backend/src/Oggio.Api/Controllers/EventsController.cs) · [PublicCalendarIndex.cs](../../../../backend/src/Oggio.Infrastructure/Discovery/PublicCalendarIndex.cs) · [Verification.cs](../../../../backend/src/Oggio.Domain/Verification.cs) · [Place.cs](../../../../backend/src/Oggio.Domain/Place.cs) · [explore.ts](../../../../frontend/projects/oggio/src/app/explore/explore.ts) · [event-index.ts](../../../../frontend/projects/forecast/src/lib/search/event-index.ts) · [search-results.ts](../../../../frontend/projects/forecast/src/lib/search-results/search-results.ts)
-
-**Acceptance tests** — [AreaEventsTests.cs](../../../../backend/tests/Oggio.Tests/AreaEventsTests.cs)
+**Acceptance tests** — [AreaEventsTests.cs](../../../../backend/tests/Oggio.Tests/AreaEventsTests.cs) · [explore.spec.ts](../../../../frontend/e2e/specs/explore.spec.ts) · [explore-reflow.spec.ts](../../../../frontend/e2e/specs/explore-reflow.spec.ts) · [event-index.spec.ts](../../../../frontend/projects/forecast/src/lib/search/event-index.spec.ts) · [events.spec.ts](../../../../frontend/projects/api/src/lib/events.spec.ts)
 
 ### Alternatives considered
 

@@ -1,5 +1,5 @@
 import type { CalendarEvent, PublicScore } from '@oggio/api';
-import { parseIntent, type Refinement, type SearchFilters, timeOfDay } from './intent';
+import { addDays, parseIntent, type Refinement, type SearchFilters, timeOfDay } from './intent';
 import { activityKey, occasionScore } from './occasion';
 import { classify, contains, fold, type Topic, topics } from './topics';
 
@@ -7,8 +7,11 @@ export interface SearchEvent extends CalendarEvent {
   id?: string;
   score?: PublicScore;
   city?: string;
-  minutes: number | null;
-  verifiedToday: boolean;
+  /** Travel time from home. Missing when there is no home to measure from. */
+  minutes?: number | null;
+  verifiedToday?: boolean;
+  /** When an event found by area was last checked. */
+  checkedAt?: string;
 }
 
 export interface SearchRequest {
@@ -21,7 +24,7 @@ export interface SearchResult {
   ids: number[];
   counts: { name: Topic; count: number }[];
   constraints: string[];
-  /** First departure deadline affecting this result or its activity counts. */
+  /** When the first event leaves this result or its activity counts. */
   validUntil?: number;
 }
 
@@ -46,8 +49,8 @@ function indexEvent(event: SearchEvent, id: number) {
   const timed = event.start.length > 10;
   const hour = Number(event.start.slice(11, 13));
   const minute = hour * 60 + Number(event.start.slice(14, 16));
-  const starts = Date.parse(event.start);
-  const leaveBy = !timed ? Infinity : starts - (event.minutes ?? 0) * 60000;
+  // A date alone sorts into its own morning, not the evening before.
+  const starts = Date.parse(timed ? event.start : date + 'T12:00:00Z');
   return {
     id,
     event,
@@ -58,7 +61,7 @@ function indexEvent(event: SearchEvent, id: number) {
     date,
     minute,
     starts,
-    leaveBy,
+    expires: expiry(event, starts),
     period: timeOfDay(hour),
     kinds,
     occasion: 0,
@@ -66,6 +69,19 @@ function indexEvent(event: SearchEvent, id: number) {
 }
 
 type Indexed = ReturnType<typeof indexEvent>;
+
+/**
+ * A household must leave in time for the start. Anyone else can drop in until the end or, when
+ * nobody published one, until the day is over. A date alone has no zone to say when that is, so it
+ * stays until the next day's events replace it.
+ */
+function expiry({ minutes, start, end }: SearchEvent, starts: number) {
+  if (start.length === 10) return Infinity;
+  if (typeof minutes === 'number') return starts - minutes * 60000;
+  if (end) return Date.parse(end);
+  const zone = /(?:Z|[+-]\d\d:\d\d)$/.exec(start)?.[0] ?? 'Z';
+  return Date.parse(addDays(start.slice(0, 10), 1) + 'T00:00:00' + zone);
+}
 
 const audiences = new Map<string, [number, number]>([
   ['baby', [0, 1]],
@@ -157,7 +173,7 @@ export class EventIndex {
   constructor(
     events: SearchEvent[],
     private readonly first: string,
-    private readonly days: 7 | 30 = 30,
+    private readonly days = 30,
   ) {
     this.records = events.map(indexEvent);
     // Rarity counts every loaded session, so a filter never makes a daily swim look rare.
@@ -194,7 +210,7 @@ export class EventIndex {
     for (const item of this.records) {
       const { event, date, period, minute, kinds } = item;
       if (
-        item.leaveBy < now ||
+        item.expires <= now ||
         intent.ages.some(
           (age) =>
             event.minAge === undefined ||
@@ -221,7 +237,7 @@ export class EventIndex {
         minute >= intent.until ||
         (intent.paid && !event.price) ||
         (budget !== undefined && (event.price === null || event.price > budget)) ||
-        (Number.isFinite(distance) && (event.minutes === null || event.minutes > distance)) ||
+        (Number.isFinite(distance) && (event.minutes ?? Infinity) > distance) ||
         exclude.some((term) => matches(item, term))
       )
         continue;
@@ -239,7 +255,7 @@ export class EventIndex {
       )
         continue;
 
-      validUntil = Math.min(validUntil, item.leaveBy);
+      validUntil = Math.min(validUntil, item.expires);
       for (const kind of kinds) counts.set(kind, (counts.get(kind) ?? 0) + 1);
       if (filters.topic && !kinds.some((kind) => kind === filters.topic)) continue;
       hits.push(item);
@@ -272,7 +288,9 @@ export class EventIndex {
       (filters.sort === 'variety' && (intent.onePerDay || plan?.onePerDay));
     if (perDay)
       constraints.push(
-        'One per day from ' + hits.length + ' ' + (hits.length === 1 ? 'match' : 'matches'),
+        'One per day from ' +
+          hits.length.toLocaleString('en-CA') +
+          (hits.length === 1 ? ' match' : ' matches'),
       );
     if (plan?.topics?.length || keywords.length)
       constraints.push('Related to ' + [...(plan?.topics ?? []), ...keywords].join(' or '));

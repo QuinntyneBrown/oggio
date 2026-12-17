@@ -1,7 +1,7 @@
 # Event discovery acceptance checks
 
 Run `./ci full` from the repository root. The automated checks use isolated test
-data and make no requests to real calendar providers. The manual checks below
+data and make no requests to real publishers. The manual checks below
 use current public listings. Don't assume a fixed count or that any one
 publisher will be online.
 
@@ -11,12 +11,12 @@ publisher will be online.
    `.oggio/calendars.log` for a result per source. Restarting before a source
    is due should log `Not due`. The app must be usable while a check runs.
 2. With no household, open `/explore`. Inspect the browser network panel.
-   Opening the picker and selecting an area must make no calendar requests.
-   **Greater Toronto → Toronto recreation & library → Check calendars**
-   should request only `toronto-v1.json`. Inspect its public cache lifetime,
-   ETag and compression. It must have no cookies, household facts, provider
-   credentials or coordinates. An empty installation may return 503 until
-   both calendars are ready. The other options must remain available.
+   Opening the page should request `/api/events/areas` and no other site.
+   **Area** should list only areas with upcoming events. Choose **Greater
+   Toronto** and press **Find events**. One request to
+   `/api/events?area=greater-toronto` should bring every event. Inspect its
+   60 second cache lifetime, ETag and compression. It must set no cookie and
+   hold no household facts. An empty installation says **No events yet**.
 3. Complete setup with a supported city. For an isolated smoke test, choose
    a new browser profile and a fresh SQLite path in `LocalDatabase` before
    starting. Record the date, approximate location, travel mode and limit.
@@ -64,65 +64,49 @@ Covers L2-080, L2-085 and L2-086 for outing search in Ahead. Each state passed o
 
 **Real zoom:** on 15 December 2026 open filters, no matches, unavailable on-device search and the last result were opened in a visible Chromium 160 window 1280 px wide, with the browser's zoom set to 200%. The page measured 633 px wide. Every search control was fully in view when focused, in light and dark. Tab reached all 40 results with focus always in view, in light. A script drove the browser. The light screens were then checked by eye from pictures.
 
-## Public calendars and saved files
+## Events in an area
 
-- Check **Ottawa & Gatineau**, **Greater Toronto**, a Québec area and an
-  Alberta city. Compare disclosure with requested hosts, including query
-  parameters and referrer. Only explicit public selections should leave
-  the device. Check the credits and source links. Confirm that a public
-  card shows no household verification, trip estimate or invented finish.
-- Check the seven [library choices](../discovery.md) independently.
-  Expect one public file from the Oggio origin with no referrer or cookies.
-  Check attribution, age labels, the subscription limit and the direct
-  calendar links. Switch from Greater Toronto to Waterloo. Brampton choices
-  and results should disappear.
-- Select **All calendars** in Greater Toronto. Verify the city file, Ajax,
-  Brampton, Oakville and regional listings share one search without duplicates.
-  Repeat with one file missing.
-  View results early, then try cancelling
-  a second scan. Late results must never replace the current calendar.
-  Simulate one offline site, a 429 and a partial page in tests. Expect a
-  source warning, retained good results and bounded request counts.
-- On a completed check with a valid Togather continuation, type a search.
-  Activate **Check next Togather page**. Verify one request to that
-  endpoint with a page token and no search text. The other providers
-  should receive no new requests. Check that earlier results and filters
-  remain and new sessions are deduplicated. Repeat with **Stop checking**,
-  a repeated token and a failed response.
-- Import a saved Has Things JSON file in its city. Confirm the credit,
-  licence link, local date, age limits, missing prices and truncation notice.
-  No requests should run when reading it. Cancelled and sold-out sessions
-  must not appear. Reject expired, truncated-in-transit and out-of-zone files.
-- Open your own saved calendar and event page together. Verify local time
-  and links. Confirm that the files, scripts, images, styles and embedded
-  URLs make no requests. Repeat with no usable dates, an invalid time,
-  a private invitation, a recurring rule and an oversized file.
+- Compare the number above the results with the area's `count` in
+  `/api/events/areas`. Search for an event more than 30 days ahead and for
+  one last checked more than 48 hours ago. Both should show with
+  **Last checked** and a date. No card should show a household verification
+  or a trip estimate.
+- Type a search, change every filter and order, and scroll to the last
+  event. None of them should make a request. **Closest** and **Within 15
+  min** need a home and must be absent. **Day** should reach from today to
+  the area's last event. Try `next month` and a named date several months
+  ahead.
+- Choose another area. The results must stay until **Find events** is
+  pressed. Then the new area's events replace them and the search stays.
+- Import an event with `og events import` into the local database. Within
+  two minutes, **Find events** should include it.
+- Stop the API and press **Find events**. Expect a message and **Try
+  again**, with the area still chosen. Start the API and retry.
+- Open a listing. The publisher should receive no referring page.
 - Check light and dark themes at 320, 390, 768 and 1280 pixels. Test keyboard
   navigation, announcements, enlarged text and horizontal overflow. Use
   the [accessibility checklist](../../ACCESSIBILITY.md).
 
-### Public calendars on small screens and under zoom
+### Explore on small screens and under zoom
 
-Covers L2-080, L2-085 and L2-086. Each state passed on 15 December 2026 at 320 × 640 and 640 × 400 px, in Light, Auto-dark and Dark. The second size is a 1280 × 800 window at 200%.
+Covers L2-080, L2-085 and L2-086. Each state passed on 16 December 2026 at 320 × 640 and 640 × 400 px, in Light, Auto-dark and Dark. The second size is a 1280 × 800 window at 200%.
 
 | Area | States |
 |---|---|
-| Picker | Arrival, Greater Toronto with every section and link open, opened from Ahead above the tabs |
-| Checking | In progress, every calendar failed, one failed and one loaded, no listings |
-| Credits | Ottawa, with the longest addresses |
-| Saved files | Broken, without events, readable |
+| Choosing | Areas failed, arrival, area chosen |
+| Finding | In progress, failed |
+| Results | 2,408 events, open filters, a long title and venue, no match |
 
-[calendars-reflow.spec.ts](../../frontend/e2e/specs/calendars-reflow.spec.ts) checks each state. The page does not scroll sideways and no text is cut off. The picker, its sections and links, the file control, **Check calendars**, **Cancel** and each source link take focus and then show in full. Every area and calendar name fits its box. Axe finds no violations. Publishers are simulated, and no real site is contacted.
+[explore-reflow.spec.ts](../../frontend/e2e/specs/explore-reflow.spec.ts) checks each state. The page does not scroll sideways and no text is cut off. **Back to Oggio**, **Area**, **Find events**, **Try again**, the search box, every filter and the listing link take focus and then show in full. Every area, activity and order fits its box. Axe finds no violations.
 
-**Real zoom:** on 15 December 2026 the open picker, an unreadable file and partial results were opened in a visible Chromium 160 window 1280 px wide, with the browser's zoom set to 200%. The page measured 633 px wide. Every control was fully in view when focused, in light and dark. A script drove the browser. The dark screens were then checked by eye from pictures, which showed a calendar name cut off. The name was shortened, and the test above now measures every choice.
-
+**Real zoom:** on 16 December 2026 the same states were opened in a visible Chromium 160 window 1280 px wide, with the browser's zoom set to 200%, in Light, Auto-dark and Dark. A script drove the browser and all three runs passed.
 ## On-device model
 
 1. Search on a browser without an available model. Nothing should download.
    Activate **Ask on-device AI**. Search must remain usable with an explanation.
 2. On a secure origin with a compatible installed English model, try a
    natural-language request and inspect the selected results. Confirm
-   that IDs exist in the loaded calendar and explicit exclusions hold.
+   that IDs exist in the loaded events and explicit exclusions hold.
    Cancel a second request and edit a query during a third one. No stale
    suggestion may replace the new results.
 3. Run the [tool tests](../../frontend/projects/forecast/src/lib/search/prompt-search.spec.ts)

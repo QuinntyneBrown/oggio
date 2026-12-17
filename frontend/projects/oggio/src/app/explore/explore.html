@@ -1,11 +1,88 @@
 <og-header>
-  <og-link href="/">Back to Oggio</og-link>
+  <a class="back" ogDestination="/"><og-icon name="arrow-left" />Back to Oggio</a>
 </og-header>
 <main>
-  <h1 ogPageHeading>Find local events</h1>
-  <p>
-    Search public calendars without setting up a household. Your searches and files stay in this
-    tab.
-  </p>
-  <og-discover [days]="30" />
+  <h1 #title ogPageHeading>Find local events</h1>
+  <p class="lead">Choose an area to see everything coming up. You don’t need an account.</p>
+  @if (areas.hasValue() && !choices().length) {
+    <og-empty-state
+      [card]="true"
+      heading="No events yet"
+      message="Oggio has no upcoming events right now. New ones are added every day."
+    />
+  } @else {
+    <div class="chooser">
+      <div class="area">
+        <og-form-field label="Area">
+          <og-select
+            [(value)]="area"
+            [options]="choices()"
+            [placeholder]="slow() ? 'Loading areas…' : 'Choose an area'"
+            [disabled]="!choices().length || found.isLoading()"
+          />
+        </og-form-field>
+      </div>
+      <og-button
+        #findButton
+        class="busy-label"
+        size="lg"
+        [disabled]="!area()"
+        [loading]="found.isLoading()"
+        [keepFocus]="true"
+        (activated)="find()"
+      >
+        @if (found.isLoading()) {
+          <og-icon class="spin" name="loader" />Finding events…
+        } @else {
+          Find events
+        }
+      </og-button>
+    </div>
+    @if (slow()) {
+      <og-inline-message tone="pending" icon="loader">Loading areas…</og-inline-message>
+    } @else if (areas.error() && !areas.isLoading()) {
+      <og-empty-state
+        [error]="true"
+        heading="We couldn’t load the areas."
+        message="Check your connection and try again."
+      >
+        <og-button (activated)="retryAreas()"><og-icon name="refresh" />Try again</og-button>
+      </og-empty-state>
+    }
+  }
+  @if (found.hasValue()) {
+    @let here = found.value();
+    <section aria-labelledby="area-name">
+      <h2 id="area-name">{{ here.name }}</h2>
+      <p class="note">Times are local to the venue. Check the listing before you go.</p>
+      <og-event-search
+        kind="event"
+        [window]="here"
+        [(filters)]="filters"
+        (dayEnded)="found.reload()"
+      >
+        <p class="note">Nothing is coming up here right now. Try another area.</p>
+      </og-event-search>
+    </section>
+  } @else if (found.isLoading()) {
+    <og-inline-message tone="pending" icon="loader">Finding events…</og-inline-message>
+    <ol class="placeholders" aria-hidden="true">
+      @for (card of [1, 2, 3, 4, 5, 6]; track card) {
+        <li>
+          <og-skeleton width="35%" />
+          <og-skeleton shape="title" width="80%" />
+          <og-skeleton width="60%" />
+          <og-skeleton width="70%" />
+        </li>
+      }
+    </ol>
+  } @else if (found.error()) {
+    <og-empty-state
+      [error]="true"
+      heading="We couldn’t load events."
+      message="Check your connection and try again."
+    >
+      <og-button (activated)="retryEvents()"><og-icon name="refresh" />Try again</og-button>
+    </og-empty-state>
+  }
 </main>

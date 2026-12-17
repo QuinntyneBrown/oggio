@@ -3,6 +3,7 @@
 // Description: Every family control shows its whole focus ring at 3:1 or more in both themes.
 import { signedIn } from '../fixtures/account';
 import { expect, test } from '../fixtures/app';
+import { openResults } from '../fixtures/events';
 import { expectClearFocus } from '../fixtures/focus-ring';
 import { resumeSetup } from '../fixtures/household';
 import { test as pages } from '../fixtures/pages';
@@ -22,13 +23,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
       test.use(look);
       test.slow();
 
-      test('Welcome and public events', async ({ welcome, page }) => {
+      test('Welcome and public events', async ({ welcome, explore, page }) => {
         await welcome.open();
         await expect(welcome.findEvents).toBeVisible();
         await expectClearFocus(page, 'Welcome', ['Find events', 'Browse public events']);
-        await page.goto('/explore');
-        await expect(welcome.button('Check calendars')).toBeVisible();
-        await expectClearFocus(page, 'Explore', ['Area', 'Open a calendar file']);
+        await openResults(explore);
+        await expectClearFocus(page, 'Explore', ['Area', 'Find events', 'Day', 'Free only']);
       });
 
       test('setup fields, errors and chosen answers', async ({ setup, page }) => {
