@@ -21,11 +21,11 @@ if ($PermissionsOnly) {
     if ($app) {
       # Certificate bindings and the optional login configuration are added after initial setup.
       $domains = @($app.properties.configuration.ingress.customDomains | Where-Object name)
-      # Admin and family sign-in are both configured on the live app, not in the template.
+      # These features are configured on the live app, not in the template. Keep every one of them.
       $admin.env = @($app.properties.template.containers[0].env |
-        Where-Object { $_.name -like 'Admin__*' -or $_.name -like 'Accounts__*' })
+        Where-Object { $_.name -match '^(Admin|Accounts|Email|Export|Push|Share)__' })
       foreach ($setting in $admin.env) {
-        if ($setting.name -in 'Admin__Google__ClientSecret', 'Admin__Smtp__Password', 'Accounts__Google__ClientSecret' -and !$setting.secretRef) {
+        if ($setting.name -in 'Admin__Google__ClientSecret', 'Admin__Smtp__Password', 'Accounts__Google__ClientSecret', 'Email__Smtp__Password', 'Email__UnsubscribeKey', 'Push__PrivateKey' -and !$setting.secretRef) {
           throw "Use a Key Vault reference for $($setting.name)."
         }
         if (!$setting.secretRef) { continue }
@@ -62,7 +62,13 @@ $server = $result.AZURE_SQL_SERVER.value
 $serverName = $server.Split('.')[0]
 $suffix = $serverName.Substring('oggio-'.Length)
 
-function Invoke-Permissions {
+function Read-Names($command) {
+  $reader = $command.ExecuteReader()
+  try { while ($reader.Read()) { $reader.GetString(0) } }
+  finally { $reader.Dispose() }
+}
+# -Check fails when a table was left out: by a missing migration, a missing grant or an old checkout.
+function Invoke-Permissions([switch]$Check) {
   $token = az account get-access-token --resource https://database.windows.net/ --query accessToken -o tsv
   $roles = Get-Content "$PSScriptRoot/transfer-roles.sql" -Raw
   $text = ((Get-Content "$PSScriptRoot/permissions.sql" -Raw) + "`nGO`n" + $roles).
@@ -77,11 +83,21 @@ function Invoke-Permissions {
       foreach ($batch in ($text -split '(?m)^GO\s*$')) {
         if ($batch.Trim()) { $run.CommandText = $batch; [void]$run.ExecuteNonQuery() }
       }
-      return
+      if (!$Check) { return }
+      $run.CommandText = Get-Content "$PSScriptRoot/tables-without-grants.sql" -Raw
+      $ungranted = Read-Names $run
+      $run.CommandText = 'SELECT name FROM sys.objects'
+      $present = Read-Names $run
     }
     # A new firewall rule can take a minute to apply.
-    catch { if ($try -ge 12) { throw }; Start-Sleep 10 }
+    catch { if ($try -ge 12) { throw }; Start-Sleep 10; continue }
     finally { $db.Dispose() }
+    $absent = @([regex]::Matches($text, "OBJECT_ID\('dbo\.(\w+)'\) IS NOT NULL") | ForEach-Object { $_.Groups[1].Value } |
+      Where-Object { $_ -notin $present })
+    if ($absent) { throw "Not in the database yet: $($absent -join ', '). Release the migration, then run this again." }
+    if ($ungranted) { throw "No grant for: $($ungranted -join ', '). Pull main, then run this again." }
+    Write-Host 'Every table has its grants.'
+    return
   }
 }
 function Start-Job-AndWait([string]$job, [int]$minutes) {
@@ -99,11 +115,11 @@ $rule = 'setup-' + [guid]::NewGuid().ToString('N')
 az sql server firewall-rule create -g $group -s $serverName -n $rule --start-ip-address $ip --end-ip-address $ip -o none
 try {
   Write-Host 'Setting up the database…'
-  Invoke-Permissions
+  Invoke-Permissions -Check:$PermissionsOnly
   if ($PermissionsOnly) { return }
   $state = Start-Job-AndWait "migrate-$suffix" 6
   if ($state -ne 'Succeeded') { throw "Migration $state" }
-  Invoke-Permissions
+  Invoke-Permissions -Check
 }
 finally { az sql server firewall-rule delete -g $group -s $serverName -n $rule -o none }
 

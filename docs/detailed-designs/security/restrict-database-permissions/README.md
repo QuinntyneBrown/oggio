@@ -6,7 +6,7 @@ The API and scheduled job use different managed identities. Each identity receiv
 
 ## Description
 
-After migrations an administrator applies [permissions.sql](../../../../infra/permissions.sql) with the managed identities’ client IDs. The script creates external users when absent and applies grants to each table.
+After migrations an administrator applies [permissions.sql](../../../../infra/permissions.sql) with the managed identities’ client IDs. The script creates external users when absent and applies grants to each table. `setup.ps1` then lists any table [without a grant](../../../../infra/tables-without-grants.sql) and any named table that does not exist yet, and fails if it finds one.
 
 The API reads and changes Families and reads Feeds. The worker reads, inserts and updates Feeds. A permission review also checks inherited rights because reapplying a grant alone does not remove additional privileges.
 
