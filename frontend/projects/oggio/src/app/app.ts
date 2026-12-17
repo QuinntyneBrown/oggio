@@ -1,4 +1,3 @@
-import { Privacy } from './privacy/privacy';
 import {
   Header,
   AppShell,
@@ -25,8 +24,12 @@ import { googleArrival } from './auth/google-trip';
 import { EventReturn } from './event/event-return';
 import { NotInterestedHost } from './not-interested/not-interested-host';
 
+/** The pages that place the wordmark themselves. Setup shows it in its side panel from LG only. */
+const brandedPages =
+  /^\/($|(unavailable|explore|terms|privacy|account\/export|sign-in|sign-up|unsubscribe)$|(e|c|setup)\/)/;
+
 @Component({
-  imports: [RouterOutlet, AppShell, Header, NotInterestedHost, Privacy, Spinner],
+  imports: [RouterOutlet, AppShell, Header, NotInterestedHost, Spinner],
   selector: 'og-root',
   host: {
     '(document:visibilitychange)': 'resumeShell()',
@@ -46,6 +49,8 @@ export class App {
   protected readonly path = computed(
     () => this.navigation()?.finalUrl?.toString().split(/[?#]/)[0],
   );
+  /** The wordmark stands alone only while the first page opens, or on a page with no shell (L2-075). */
+  protected readonly branded = computed(() => brandedPages.test(this.path() ?? ''));
   /** An answer opened from Household keeps the app shell, with Household selected (#22). */
   private readonly editing = computed(() => !!this.path()?.startsWith('/household/edit/'));
   protected readonly tabs = computed(

@@ -9,7 +9,6 @@ import { groups } from './groups';
   imports: [Footer, HouseholdFields, OnboardingShell],
   host: { class: 'og-ui' },
   selector: 'og-setup-group',
-  styleUrl: './setup-group.scss',
   templateUrl: './setup-group.html',
 })
 export class SetupGroup {

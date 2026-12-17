@@ -3,21 +3,24 @@ import {
   input,
   output,
   computed,
+  inject,
   viewChild,
   ElementRef,
   afterRenderEffect,
 } from '@angular/core';
+import { NgComponentOutlet } from '@angular/common';
 import { Alert } from '../alert/alert';
 import { BrandMark } from '../brand-mark/brand-mark';
 import { AppearanceSwitch } from '../appearance/appearance-switch';
 import { Stepper } from '../stepper/stepper';
 import { Icon } from '../icon/icon';
+import { SETUP_ACTION } from './setup-action';
 
 @Component({
-  styleUrls: ['./onboarding-shell.scss', './onboarding-shell-embedded.scss'],
+  styleUrl: './onboarding-shell.scss',
   selector: 'og-onboarding-shell',
   host: { class: 'og-ui' },
-  imports: [Alert, AppearanceSwitch, BrandMark, Stepper, Icon],
+  imports: [Alert, AppearanceSwitch, BrandMark, Icon, NgComponentOutlet, Stepper],
   templateUrl: './onboarding-shell.html',
 })
 export class OnboardingShell {
@@ -31,14 +34,8 @@ export class OnboardingShell {
   readonly total = input<number>();
   readonly back = input(true);
   readonly backDisabled = input(false);
-  readonly backLabel = input('Back to the previous question');
-  /**
-   * An answer edited from Household: the page sits in the app shell, so the setup
-   * panel and progress give way to the question and a side column from LG.
-   */
-  readonly embedded = input(false);
-  readonly wide = input(false);
   readonly previous = output<void>();
+  protected readonly action = inject(SETUP_ACTION, { optional: true });
   protected progress = computed(() =>
     Math.max(
       6,

@@ -1,18 +1,5 @@
-<!-- The public pages bring their own wordmark. -->
-@if (
-  !tabs() &&
-  path() !== '/' &&
-  path() !== '/unavailable' &&
-  path() !== '/explore' &&
-  !path()?.startsWith('/e/') &&
-  !path()?.startsWith('/c/') &&
-  path() !== '/terms' &&
-  path() !== '/privacy' &&
-  path() !== '/account/export' &&
-  path() !== '/sign-in' &&
-  path() !== '/sign-up'
-) {
-  <og-header [class.setup]="path()?.startsWith('/setup/')"><og-privacy /></og-header>
+@if (!tabs() && !branded()) {
+  <og-header />
 }
 <og-app-shell
   [enabled]="tabs()"

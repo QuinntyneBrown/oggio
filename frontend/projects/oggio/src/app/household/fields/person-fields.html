@@ -32,6 +32,7 @@
         type="button"
         aria-label="One year younger"
         [disabled]="!age || +age <= min()"
+        (mousedown)="hold($event, years)"
         (click)="step(-1)"
       >
         −
@@ -54,6 +55,7 @@
         type="button"
         aria-label="One year older"
         [disabled]="+age >= max()"
+        (mousedown)="hold($event, years)"
         (click)="step(1)"
       >
         +

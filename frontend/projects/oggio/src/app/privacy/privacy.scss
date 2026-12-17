@@ -1,6 +1,10 @@
 :host {
   display: inline-block;
 }
+// In setup's header row the host is only as tall as its button.
+:host:has(.onboard__privacy) {
+  display: flex;
+}
 p {
   overflow-wrap: anywhere;
 }

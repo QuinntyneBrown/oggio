@@ -59,8 +59,8 @@
 .onboard__steps {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  margin-top: var(--space-8);
+  gap: var(--space-0-5);
+  margin-top: calc(var(--space-6) + var(--space-1));
   padding: 0;
   list-style: none;
 }
@@ -97,7 +97,7 @@
   font-weight: var(--font-weight-semibold);
 }
 .onboard__steps li[aria-current='step'] .onboard__num {
-  background: var(--color-accent-subtle);
-  border: var(--border-width-thick) solid var(--color-brand-sun);
-  color: var(--color-fg-default);
+  background: var(--color-brand-accent);
+  border-color: var(--color-brand-accent);
+  color: var(--color-fg-on-brand-accent);
 }

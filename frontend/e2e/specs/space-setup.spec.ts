@@ -101,8 +101,8 @@ for (const count of [0, 3]) {
         shell: width >= 992 ? setup.aside : undefined,
         footer: setup.footer,
       });
-      await expect(page.getByRole('img', { name: 'Oggio', exact: true }).first()).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Privacy' }).first()).toBeVisible();
+      await expect(setup.wordmark).toBeVisible({ visible: width >= 992 });
+      await expect(setup.privacy.privacy).toBeVisible();
       if (width >= 992) await expect(page.getByText('7 of 7')).toBeVisible();
       // Adding a plan is secondary: only Finish is a filled button.
       await expect(page.locator('.onboard__bar og-button')).toHaveCount(1);
@@ -202,6 +202,8 @@ test('shows the home choices in two columns from 576px and answers by keyboard',
   expect(await setup.accessibilityIssues()).toEqual([]);
   await setup.previous.focus();
   await setup.tab();
+  await expect(setup.privacy.privacy).toBeFocused();
+  await setup.tab();
   await expect(setup.answer).toBeFocused();
   await setup.answer.fill('Ada');
   await setup.tab();
@@ -250,6 +252,13 @@ for (const solo of [false, true]) {
       }),
     );
     await expect(setup.currentSection).toHaveText(/Where you live/);
+    // A tick on ink for what is done, a violet circle for this one and a plain ring for the rest.
+    const ink = { tick: true, fill: 'rgb(0, 43, 128)' };
+    const violet = { tick: false, fill: 'rgb(126, 46, 233)' };
+    const plain = { tick: false, fill: 'rgb(255, 255, 255)' };
+    expect(await setup.stepMarks()).toEqual(
+      sections.map((_, i) => (i < at ? ink : i === at ? violet : plain)),
+    );
     await expect(setup.count).toHaveText(`${at + 1} of ${sections.length}`);
     await expect(setup.aside).toContainText('Setting up your household');
     await expect(setup.aside).toContainText(

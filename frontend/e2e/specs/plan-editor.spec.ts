@@ -173,6 +173,8 @@ test.describe('setup beside the list', () => {
     await expect(editor.saved).toBeVisible();
     await expect(setup.question('Anything you do every week?')).toBeFocused();
     await setup.previous.focus();
+    await page.keyboard.press('Tab');
+    await expect(setup.privacy.privacy).toBeFocused();
     for (const name of ['Dancing', 'Swimming']) {
       await page.keyboard.press('Tab');
       await expect(editor.plan(name)).toBeFocused();
