@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, CanMatchFn, Router, Routes } from '@angular/router';
+import { CanActivateFn, Router, Routes } from '@angular/router';
 import {
   ACCOUNTS,
   FAMILY,
@@ -116,13 +116,6 @@ const anyone: CanActivateFn = async () => {
     .catch(() => undefined);
   return true;
 };
-// L2-309. Leave shared links to the public route unless a signed-in household is ready.
-const memberEvent: CanMatchFn = async () => {
-  const accounts = inject(ACCOUNTS);
-  const family = inject(FAMILY);
-  if (!(await accounts.identify().catch(() => null))) return false;
-  return (await family.restore().catch(() => undefined))?.next === null;
-};
 
 /** L2-311: "Not interested" shows only on a household's own suggestions. */
 const hideable = [{ provide: NOT_INTERESTED, useExisting: NotInterested }];
@@ -160,6 +153,7 @@ export const routes: Routes = [
     // L2-293: an event's public page. Its title is the event's own, set once the facts arrive.
     path: 'e/:slug',
     canActivate: [anyone],
+    providers: hideable,
     loadComponent: () => import('./event/event').then((m) => m.EventPage),
   },
   {
@@ -314,14 +308,6 @@ export const routes: Routes = [
     title: 'Today · Oggio',
     canActivate: [resume],
     loadComponent: () => import('./today-carousel/today-carousel').then((m) => m.TodayCarouselPage),
-  },
-  {
-    path: 'e/:slug',
-    title: 'Event · Oggio',
-    providers: hideable,
-    canMatch: [memberEvent],
-    loadComponent: () =>
-      import('./personalisation/event-suggestions').then((m) => m.EventSuggestions),
   },
   { path: '**', redirectTo: 'today' },
 ];
