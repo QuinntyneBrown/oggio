@@ -4,7 +4,7 @@ tablet:ahead	Start with today	The week opens first, with thirty days one switch 
 dark:ahead	Monday stays in place	Leave room for a quiet day between two outings
 component:day-list	One row per date	A fixed date column leaves room for titles and plan tags
 component:confidence-meter	Three levels of confidence	The words beside the bars explain what each level means
-flow:resolve-the-requested-horizon	A local calendar	Start from one clock reading in the household’s time zone
+flow:resolve-the-requested-horizon	Dates in local time	Start from one clock reading in the household’s time zone
 flow:read-the-weekly-list	Where the tag comes from	The leading pick carries a separate plan title
 phone:how-sure	How firm is Sunday?	Verified, Likely and Early look describe different evidence
 wide:ahead.empty	A quiet week	Keep the seven dated rows beneath the introduction

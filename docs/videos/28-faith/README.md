@@ -2,7 +2,7 @@
 
 Choose a faith from a list or skip it, and get picks that respect it.
 
-**[Narrated video](28-faith.mp4) · 05:15.433** · 12 scenes · 814 script words
+**[Narrated video](28-faith.mp4) · 05:15.433** · 12 scenes · 815 script words
 
 [Slides](slides.html) · [Script](script.md) · [Narration](28-faith.mp3) · [Storyboard](storyboard.tsv)
 
@@ -14,18 +14,18 @@ Narration-based scene times include three seconds of music at the end. Select a 
 
 | Time | Scene | What to look for | Visual source |
 |---|---|---|---|
-| 00:00.000–00:25.643 | [01](slides.html#1) · [Faith](script.md#the-journey) | Each family decides whether a preference affects its picks | [Setup · Faith](../../mocks/pages/setup-faith/empty.html) · Phone, empty |
-| 00:25.643–00:50.815 | [02](slides.html#2) · [Maya’s Sunday morning](script.md#the-journey) | A saved Mass reserves time on the family calendar | [Setup · Weekly plans](../../mocks/pages/setup-plans/default.html) · Desktop, default |
-| 00:50.815–01:15.790 | [03](slides.html#3) · [An optional answer](script.md#the-experience) | Explain the benefit and the way to remove a preference | [Setup · Faith](../../mocks/pages/setup-faith/default.html) · Phone, default |
-| 01:15.790–01:42.978 | [04](slides.html#4) · [Nine choices and a way to skip](script.md#the-experience) | Clearing the selected chip leaves Skip available | [Setup · Faith](../../mocks/pages/setup-faith/empty.html) · Dark phone, empty |
-| 01:42.978–02:08.604 | [05](slides.html#5) · [One choice at a time](script.md#design-system) | Clear the active chip and check the announced state | [Setup · Faith](../../mocks/pages/setup-faith/default.html) · Detail, default |
-| 02:08.604–02:33.027 | [06](slides.html#6) · [An equally reachable skip](script.md#design-system) | The quieter action lets the family continue privately | [Footer](../../design-system/components/footer.html) · Component |
-| 02:33.027–03:00.477 | [07](slides.html#7) · [Remove a saved preference](script.md#implementation) | An empty answer completes the question and clears the value | [Save or skip faith](../../detailed-designs/household/record-or-remove-faith/diagrams/sequence-save-or-skip-faith.png) · [UML](../../detailed-designs/household/record-or-remove-faith/diagrams/sequence-save-or-skip-faith.puml) |
-| 03:00.477–03:28.548 | [08](slides.html#8) · [A change in score](script.md#implementation) | A title match adds 10 · A travel overlap subtracts 15 | [Apply preference weights](../../detailed-designs/recommendations/score-and-rank-candidates/diagrams/sequence-apply-preference-weights.png) · [UML](../../detailed-designs/recommendations/score-and-rank-candidates/diagrams/sequence-apply-preference-weights.puml) |
-| 03:28.548–03:57.704 | [09](slides.html#9) · [Typical worship hours](script.md#exceptions) | Only the specified windows affect a score | [Setup · Faith](../../mocks/pages/setup-faith/default.html) · Tablet, default |
-| 03:57.704–04:22.766 | [10](slides.html#10) · [Handle conflicts and failures](script.md#exceptions) | Exclude plan clashes first and preserve failed edits | [Setup · Faith](../../mocks/pages/setup-faith/error.html) · Phone, error |
-| 04:22.766–04:47.476 | [11](slides.html#11) · [Compare the same listings](script.md#acceptance) | Hold family and time constant, then vary one preference | [Today](../../mocks/pages/today/default.html) · Desktop, default |
-| 04:47.476–05:15.432 | [12](slides.html#12) · [Back to neutral ranking](script.md#acceptance) | After a skip, Household shows Not shared | [Household](../../mocks/pages/household/edge.html) · Dark phone, edge |
+| 00:00.000–00:25.626 | [01](slides.html#1) · [Faith](script.md#the-journey) | Each family decides whether a preference affects its picks | [Setup · Faith](../../mocks/pages/setup-faith/empty.html) · Phone, empty |
+| 00:25.626–00:50.783 | [02](slides.html#2) · [Maya’s Sunday morning](script.md#the-journey) | A saved Mass reserves time on the family calendar | [Setup · Weekly plans](../../mocks/pages/setup-plans/default.html) · Desktop, default |
+| 00:50.783–01:15.743 | [03](slides.html#3) · [An optional answer](script.md#the-experience) | Explain the benefit and the way to remove a preference | [Setup · Faith](../../mocks/pages/setup-faith/default.html) · Phone, default |
+| 01:15.743–01:42.908 | [04](slides.html#4) · [Nine choices and a way to skip](script.md#the-experience) | Clearing the selected chip leaves Skip available | [Setup · Faith](../../mocks/pages/setup-faith/empty.html) · Dark phone, empty |
+| 01:42.908–02:08.512 | [05](slides.html#5) · [One choice at a time](script.md#design-system) | Clear the active chip and check the announced state | [Setup · Faith](../../mocks/pages/setup-faith/default.html) · Detail, default |
+| 02:08.512–02:32.922 | [06](slides.html#6) · [An equally reachable skip](script.md#design-system) | The quieter action lets the family continue privately | [Footer](../../design-system/components/footer.html) · Component |
+| 02:32.922–03:00.583 | [07](slides.html#7) · [Remove a saved preference](script.md#implementation) | An empty answer completes the question and clears the value | [Save or skip faith](../../detailed-designs/household/record-or-remove-faith/diagrams/sequence-save-or-skip-faith.png) · [UML](../../detailed-designs/household/record-or-remove-faith/diagrams/sequence-save-or-skip-faith.puml) |
+| 03:00.583–03:28.628 | [08](slides.html#8) · [A change in score](script.md#implementation) | A title match adds 10 · A travel overlap subtracts 15 | [Apply preference weights](../../detailed-designs/recommendations/score-and-rank-candidates/diagrams/sequence-apply-preference-weights.png) · [UML](../../detailed-designs/recommendations/score-and-rank-candidates/diagrams/sequence-apply-preference-weights.puml) |
+| 03:28.628–03:57.765 | [09](slides.html#9) · [Typical worship hours](script.md#exceptions) | Only the specified windows affect a score | [Setup · Faith](../../mocks/pages/setup-faith/default.html) · Tablet, default |
+| 03:57.765–04:22.810 | [10](slides.html#10) · [Handle conflicts and failures](script.md#exceptions) | Exclude plan clashes first and preserve failed edits | [Setup · Faith](../../mocks/pages/setup-faith/error.html) · Phone, error |
+| 04:22.810–04:47.499 | [11](slides.html#11) · [Compare the same listings](script.md#acceptance) | Hold family and time constant, then vary one preference | [Today](../../mocks/pages/today/default.html) · Desktop, default |
+| 04:47.499–05:15.436 | [12](slides.html#12) · [Back to neutral ranking](script.md#acceptance) | After a skip, Household shows Not shared | [Household](../../mocks/pages/household/edge.html) · Dark phone, edge |
 
 ## Requirements and detailed designs
 
