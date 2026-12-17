@@ -77,7 +77,7 @@ internal sealed class ShareSite : IAsyncDisposable
         await using var scope = Site.Services.CreateAsyncScope();
         var registry = scope.ServiceProvider.GetRequiredService<Registry>();
         var source = registry.Sources.First(s => s.Approved && s.Format == "toronto-drop-in");
-        using var index = new PublicCalendarIndex(Site.Clock, registry);
+        using var index = new PublicEventIndex(Site.Clock, registry);
         // A new check is a new revision, so the site reads the events again.
         Site.Clock.Advance(TimeSpan.FromMinutes(1));
         await new FeedStore(scope.ServiceProvider.GetRequiredService<FamilyDb>(), index)
