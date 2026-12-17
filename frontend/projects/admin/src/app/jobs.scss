@@ -20,8 +20,7 @@
   min-width: 0;
   max-width: 100%;
 }
-.card,
-dialog {
+.card {
   background: var(--paper);
   color: var(--ink);
   border: var(--admin-line);
@@ -71,14 +70,6 @@ summary {
 }
 details p {
   margin-block: 0.65rem;
-}
-dialog {
-  max-width: min(92%, 38rem);
-  max-height: 80dvh;
-  line-height: 1.8;
-}
-dialog::backdrop {
-  background: var(--color-bg-backdrop);
 }
 label {
   display: grid;
@@ -224,26 +215,6 @@ code {
   border-radius: 1rem;
   background: var(--soft);
   color: var(--muted);
-}
-dialog ul {
-  display: grid;
-  gap: 0.5rem;
-  max-height: 14rem;
-  margin: 1rem 0;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
-}
-dialog li {
-  display: grid;
-  line-height: 1.5;
-}
-dialog li span {
-  color: var(--muted);
-  font: var(--secondary);
-}
-dialog .actions {
-  justify-content: flex-end;
 }
 .save-bar {
   position: fixed;

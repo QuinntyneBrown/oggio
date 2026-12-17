@@ -261,4 +261,62 @@ film_feed = {
     "sources": [FEED + s for s in ("default", "no-key", "failed", "paused", "empty")],
 }
 
-COMPONENTS = [source_list, source_attention, activity_chart, source_wizard, film_feed]
+# ------------------------------------------------------------- run report ----
+RUN = "pages/admin-run/"
+
+
+def report(state, cls="run-parts"):
+    return adm(bare(clean(raw(RUN + state, cls))))
+
+
+RUN_CODE = """<section class="run-outcome" aria-label="How it went">
+  <p class="src-headline" role="status"><span class="src-dot src-dot--bad"></span>2 of 6 sources failed</p>
+  <p class="run-about">2 read · 1 partly read · 1 skipped · It took 3 min 27 s</p>
+  <dl class="run-figures"><div><dt>New events</dt><dd>6</dd></div>…</dl>
+</section>
+<section class="run-list" aria-labelledby="results">
+  <h2 id="results">Sources in this run</h2>
+  <div class="src-tabs" role="group" aria-label="Result"><button type="button" aria-pressed="true">All <span>6</span></button>…</div>
+  <div class="run-heads" aria-hidden="true"><span>Source</span>…</div>
+  <ul><li><span class="run-mark" data-result="bad">…</span><div class="run-name"><a href="/jobs/sources/…">Bay Library</a><p>baylibrary.example</p></div>
+    <p class="run-result"><b data-result="bad">Failed</b> <span>Publisher unavailable</span></p><div class="run-counts">…</div></li></ul>
+</section>"""
+
+run_report = {
+    "slug": "run-report",
+    "name": "Run report",
+    "group": "Oggio Admin",
+    "admin": True,
+    "lead": "One run of the sources in full: whether it worked, what it changed and how each source did.",
+    "native": "<code>&lt;section&gt;</code>, <code>&lt;dl&gt;</code>, <code>&lt;ul&gt;</code> and <code>&lt;details&gt;</code>",
+    "overview": "<p>The first card answers “did it work?”. The sources follow, those that need a person first. Times, IDs and the numbers few need are last.</p>",
+    "anatomy": {"figure": report("default"),
+                "parts": [("Outcome", "A dot, the answer in a few words, then the results and how long the run took."), ("Figures", "What changed for families. A dash is a value never measured."),
+                          ("Progress", "A bar while the run is under way."), ("Sources", "Filters with counts, then each source with its result, reason, counts and length."),
+                          ("Times and details", "When it ran and what ran it, with every other number in a table.")]},
+    "variants": [
+        {"title": "Some sources failed", "html": report("default"), "code": RUN_CODE},
+        {"title": "Under way", "html": report("running", "run-outcome"), "caption": "The page follows the run until it ends."},
+        {"title": "Everything read", "html": report("completed", "run-outcome")},
+        {"title": "Stopped early", "html": report("stopped", "run-outcome"), "caption": "The reason, and what is kept."},
+        {"title": "Never started", "html": report("not-started", "run-outcome")},
+        {"title": "A run of the score", "html": report("scoring", "run-outcome"), "caption": "Its scores in place of events, and no sources."},
+    ],
+    "sizes": {"na": "One size. The list chooses cards or columns by its own width."},
+    "states": {"na": "Filters, buttons and links have their own states."},
+    "responsive": ["Figures in two columns, three from SM and five from LG.", "Sources are cards, and columns once the list is 832px wide.", "The table of numbers scrolls inside its box."],
+    "theming": "The outcome and each source stand on the surface colour with a hairline. The details are on the subtle one.",
+    "themes": report("default", "run-outcome"),
+    "a11y": a11y("Sections with headings, a description list for the figures and a list for the sources.", "The headline is a live region and the bar has its values. An icon, a word and a colour give each result.", [TEXT, ON_SURFACE],
+                 keys=BUTTON_KEYS, focus=RING, touch="Filters and buttons are at least 44px tall."),
+    "content": ["Lead with what failed: “2 of 6 sources failed”.", "Say who asked as “you” or “an owner”."],
+    "dos": [
+        (report("stopped", "run-outcome"), "Say why, and what was kept.", report("loading", "adm-placeholder"), "Blank rows after the run has ended."),
+    ],
+    "code": RUN_CODE,
+    "classes": [(".run-outcome, .run-about", "The card and its second line."), (".run-bar", "Progress."), (".run-figures", "What changed."), (".run-list, .run-heads", "The sources and their column names."),
+                (".run-mark, .run-result", "A result’s icon and words."), (".run-details, .run-numbers", "The details and the table.")],
+    "sources": [RUN + s for s in ("default", "running", "completed", "stopped", "not-started", "scoring")],
+}
+
+COMPONENTS = [source_list, source_attention, activity_chart, source_wizard, film_feed, run_report]

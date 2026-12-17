@@ -34,8 +34,15 @@ export type Attempt = Row & { source: string; status: string; startedAt: string;
 export interface Detail {
   job: string;
   id: string;
+  trigger: string;
+  scope: string;
   selected: string[];
   status: string;
+  queuedAt: string;
+  startedAt: string | null;
+  endedAt: string | null;
+  upcoming: number | null;
+  uniqueChecked: number | null;
   version: string | null;
   execution: string | null;
   platform: string | null;

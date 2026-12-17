@@ -1,0 +1,93 @@
+<a class="text-action back" routerLink="/jobs"><og-icon name="arrow-left" />Sources</a>
+@if (missing()) {
+  <div class="empty">
+    <span class="symbol"><og-icon name="clock" /></span>
+    <h1 ogPageHeading>This run isn’t here.</h1>
+    <p>Runs are kept for 90 days, or the link may be wrong.</p>
+    <og-link href="/jobs" variant="secondary">Back to Sources</og-link>
+  </div>
+} @else {
+  <div class="page-heading" [class.sr-only]="!run()">
+    <div class="title">
+      <h1 ogPageHeading>{{ title() }}</h1>
+      @if (run()) {
+        <p data-testid="how">{{ how() }}</p>
+      }
+    </div>
+    @if (run()?.results?.length) {
+      <div class="actions">
+        <og-link [href]="'/events?run=' + id()" variant="secondary"
+          ><og-icon name="calendar" />See its events</og-link
+        >
+        @if (again().length; as n) {
+          <og-button (activated)="question.ask(again())"
+            ><og-icon name="rotate-ccw" />Retry {{ n }} source{{ n === 1 ? '' : 's' }}</og-button
+          >
+        }
+      </div>
+    }
+  </div>
+  <og-load-state
+    label="this run"
+    [loading]="!run() && !failed()"
+    [error]="!run() && failed()"
+    (retry)="load()"
+  >
+    @if (run(); as r) {
+      <div class="parts">
+        @if (existing()) {
+          <og-alert>A run was already under way, so this page follows that one.</og-alert>
+        }
+        @if (failed()) {
+          <og-alert tone="danger">Couldn’t update this page. It tries again by itself.</og-alert>
+        }
+        <section class="outcome" aria-label="How it went">
+          <p class="headline" role="status">
+            <span class="dot" [attr.data-tone]="outcome().tone"></span>{{ outcome().words }}
+          </p>
+          <p class="about" data-testid="about">{{ about() }}</p>
+          @if (live() && total()) {
+            <div
+              class="bar"
+              role="progressbar"
+              aria-label="Sources read"
+              aria-valuemin="0"
+              [attr.aria-valuemax]="total()"
+              [attr.aria-valuenow]="r.results.length"
+            >
+              <span [style.width.%]="(100 * r.results.length) / total()"></span>
+            </div>
+          }
+          @if (r.results.length || r.scores) {
+            <dl>
+              @for (f of figures(); track f.label) {
+                <div>
+                  <dt>{{ f.label }}</dt>
+                  <dd>{{ f.value }}</dd>
+                </div>
+              }
+            </dl>
+          }
+        </section>
+        @if (r.results.length) {
+          <og-run-results
+            role="region"
+            aria-labelledby="run-results"
+            [run]="id()"
+            [results]="r.results"
+            [names]="names()"
+          />
+        }
+        <og-run-details
+          role="region"
+          aria-labelledby="run-details"
+          [run]="r"
+          [names]="names()"
+          [time]="time()"
+          [(utc)]="utc"
+        />
+      </div>
+    }
+  </og-load-state>
+}
+<og-run-sources #question [sources]="board()?.sources ?? []" [time]="time()" />

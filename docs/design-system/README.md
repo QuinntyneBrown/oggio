@@ -158,6 +158,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Page preview](components/page-preview.html) | Oggio Admin | — | — | pages/admin-collection/default, pages/admin-collection/new, pages/admin-collection/emails-off |
 | [Publish bar](components/publish-bar.html) | Oggio Admin | — | — | pages/admin-home-page/printmaking, pages/admin-home-page/dino, dialogs/admin-set-home/default |
 | [Role choice](components/role-choice.html) | Oggio Admin | — | — | dialogs/admin-invite/default |
+| [Run report](components/run-report.html) | Oggio Admin | — | — | pages/admin-run/default, pages/admin-run/running, pages/admin-run/completed |
 | [Score factors](components/score-factors.html) | Oggio Admin | — | — | pages/admin-event-score/default, pages/admin-event-score/seashore, pages/admin-event-score/overridden |
 | [Score panel](components/score-panel.html) | Oggio Admin | — | — | pages/admin-event-score/default, pages/admin-event-score/overridden, dialogs/admin-override-score/default |
 | [Score swing notice](components/score-swing.html) | Oggio Admin | — | — | pages/admin-event-score/review |
