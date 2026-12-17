@@ -27,9 +27,12 @@
             ><og-icon name="eye" />View page</og-link
           >
         }
-        @if (row.goesLiveAt) {
-          <og-menu label="More actions" [compact]="true" [items]="more" (chosen)="unschedule()" />
-        }
+        <og-menu
+          label="More actions"
+          [compact]="true"
+          [items]="more()"
+          (chosen)="chooseMore($event)"
+        />
       </div>
     }
   </div>
@@ -214,6 +217,15 @@
     (changed)="timeProblem.set('')"
     [busy]="task.busy()"
     (confirmed)="publish($event)"
+  />
+}
+@if (detail(); as detail) {
+  <og-collection-retire
+    [action]="retiring()"
+    [row]="detail.row"
+    [busy]="task.busy()"
+    (cancelled)="retiring.set(null)"
+    (confirmed)="retire(retiring()!)"
   />
 }
 <og-dialog

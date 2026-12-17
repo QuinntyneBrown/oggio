@@ -118,13 +118,19 @@ export class CollectionsApi {
       ),
     );
   }
-  unschedule(id: string, version: number) {
+  /** Cancels a set time, or takes the page down. Both return the collection to a draft. */
+  withdraw(id: string, action: 'unschedule' | 'unpublish', version: number) {
     return firstValueFrom(
       this.http.post<CollectionDetail>(
-        root + '/' + encodeURIComponent(id) + '/unschedule',
+        root + '/' + encodeURIComponent(id) + '/' + action,
         { version },
         { headers },
       ),
+    );
+  }
+  remove(id: string, version: number) {
+    return firstValueFrom(
+      this.http.delete<void>(root + '/' + encodeURIComponent(id), { headers, params: { version } }),
     );
   }
   heroes() {

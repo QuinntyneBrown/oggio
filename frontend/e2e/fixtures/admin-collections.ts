@@ -106,6 +106,8 @@ export class CollectionServer {
   readonly saved: CollectionSave[] = [];
   readonly published: (CollectionSave & { goesLiveAt: string | null })[] = [];
   readonly unscheduled: number[] = [];
+  readonly unpublished: number[] = [];
+  readonly deleted: { id: string; version: number }[] = [];
   /** Answers the next saves in place of the server, oldest first. */
   readonly refusals: { status: number; json?: object }[] = [];
   readonly library = [
@@ -180,19 +182,32 @@ export class CollectionServer {
       );
       return route.fulfill({ json: found });
     }
-    if (action === 'unschedule') {
-      this.unscheduled.push((request.postDataJSON() as { version: number }).version);
+    if (request.method() === 'DELETE') {
+      const version = Number(new URL(request.url()).searchParams.get('version'));
+      this.deleted.push({ id: key!, version });
+      const refused = this.refusals.shift();
+      if (refused) return route.fulfill(refused);
+      this.rows = this.rows.filter((row) => row.id !== key);
+      return route.fulfill({ status: 204 });
+    }
+    if (action === 'unschedule' || action === 'unpublish') {
+      const { version } = request.postDataJSON() as { version: number };
+      (action === 'unpublish' ? this.unpublished : this.unscheduled).push(version);
       const refused = this.refusals.shift();
       if (refused) return route.fulfill(refused);
       const index = this.rows.findIndex((row) => row.id === key);
       const { row, ...before } = this.detail(this.rows[index]);
-      const status = row.status === 'scheduled' ? 'draft' : row.status;
+      const status = action === 'unpublish' || row.status === 'scheduled' ? 'draft' : row.status;
       this.rows[index] = { ...row, status, goesLiveAt: null };
       this.more.set(key!, {
         ...before,
         version: before.version + 1,
         history: [
-          { summary: 'cancelled the schedule', actor: me, at: new Date().toISOString() },
+          {
+            summary: action === 'unpublish' ? 'unpublished it' : 'cancelled the schedule',
+            actor: me,
+            at: new Date().toISOString(),
+          },
           ...before.history,
         ],
       });

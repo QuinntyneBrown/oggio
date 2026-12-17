@@ -195,9 +195,25 @@ export class AdminCollectionPage extends AdminPage {
     const box = (await this.main.getByRole('menu', { name: 'More actions' }).boundingBox())!;
     return box.x >= 0 && box.x + box.width <= this.page.viewportSize()!.width;
   }
-  async cancelSchedule() {
+  readonly moreItems = this.main.getByRole('menuitem');
+  readonly retiring = this.page.getByRole('alertdialog', { name: /^(Unpublish|Delete) / });
+  readonly unpublishing = this.retiring.getByRole('button', { name: 'Unpublishing…' });
+  openMore() {
+    return this.more.press('Enter');
+  }
+  pressLastMore() {
+    return this.moreItems.last().press('Enter');
+  }
+  /** Opens More actions and chooses one. */
+  async chooseMore(action: string) {
     await this.more.press('Enter');
-    await this.main.getByRole('menuitem', { name: 'Cancel schedule' }).press('Enter');
+    await this.moreItems.filter({ hasText: action }).press('Enter');
+  }
+  cancelSchedule() {
+    return this.chooseMore('Cancel schedule');
+  }
+  answerRetiring(choice: string) {
+    return this.retiring.getByRole('button', { name: choice, exact: true }).click();
   }
   /** Follows one line of the list of things to fix. */
   fix(words: string) {

@@ -579,7 +579,7 @@
 /* == component: activity-chart == what was read on each of the last days, by kind, with its table */
 .src-trend {
   --src-web: light-dark(var(--palette-ink), var(--palette-night-muted));
-  --src-ical: light-dark(var(--palette-sun), color-mix(in srgb, var(--palette-sun) 70%, white));
+  --src-ical: light-dark(var(--palette-sun), color-mix(in srgb, var(--palette-sun) 70%, var(--palette-white)));
   --src-data: var(--palette-illo-cloud);
   --src-rss: var(--palette-illo-sun);
 }
