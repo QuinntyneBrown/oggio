@@ -9,7 +9,7 @@ import {
   input,
   untracked,
 } from '@angular/core';
-import { OutingsClient, type Day, type Pick } from '@oggio/api';
+import { OutingsClient, SharingClient, type Day, type Pick } from '@oggio/api';
 import {
   Announcement,
   Button,
@@ -31,6 +31,8 @@ import { TodayReturn } from '../today-return';
 export class TodayCarousels {
   readonly day = input.required<Day>();
   protected readonly source = inject(OutingsClient).carousels();
+  private readonly sharing = inject(SharingClient);
+  protected readonly share = (id: string) => this.sharing.address('event', id);
   private readonly place = inject(TodayReturn);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   /** Set on the way back from a carousel's page: its rows show at once, where they were. */
@@ -59,6 +61,7 @@ export class TodayCarousels {
 
   constructor() {
     const injector = inject(Injector);
+    void this.sharing.check();
     if (this.left) {
       const { slug, scroll } = this.left;
       afterNextRender(

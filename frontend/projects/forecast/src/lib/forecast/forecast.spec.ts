@@ -4,10 +4,18 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { SharingClient } from '@oggio/api';
 import { Forecast } from './forecast';
 
+const sharingOff = {
+  provide: SharingClient,
+  useValue: { check: () => Promise.resolve(false), address: () => null },
+};
+
 it('shows the first pick’s full plan in the summary independently of its shortened reason', async () => {
-  TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+  TestBed.configureTestingModule({
+    providers: [provideHttpClient(), provideHttpClientTesting(), sharingOff],
+  });
   const f = TestBed.createComponent(Forecast);
   const afterPlan = 'Art & music rehearsal with the neighbourhood orchestra';
   const reason = 'A 9-minute walk that fits your schedule. It starts after Art & music…';
@@ -38,7 +46,9 @@ it('shows the first pick’s full plan in the summary independently of its short
 });
 
 it('keeps the newest range when requests race and retries that range', async () => {
-  TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+  TestBed.configureTestingModule({
+    providers: [provideHttpClient(), provideHttpClientTesting(), sharingOff],
+  });
   const f = TestBed.createComponent(Forecast);
   const http = TestBed.inject(HttpTestingController);
   TestBed.tick();

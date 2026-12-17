@@ -15,9 +15,7 @@
       <strong>Why it fits</strong> · Your family chose Films and this rating fits everyone.
     </p>
     @if (share(); as address) {
-      <og-link variant="secondary" [href]="address"
-        ><og-icon name="share" />Share<span class="sr-only"> {{ film.title }}</span></og-link
-      >
+      <og-share-link size="md" [href]="address" [title]="film.title" />
     }
     <p>Your travel limit doesn’t apply to films. You choose where to watch.</p>
     <og-not-interested variant="label" [eventId]="'film-' + film.id" [title]="film.title" />

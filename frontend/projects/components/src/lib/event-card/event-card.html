@@ -11,7 +11,7 @@
       }
       <p>{{ item.venue }} · {{ item.minutes }} min {{ item.travel }} · {{ item.price }}</p>
       <p class="event-card__why"><span class="sr-only">Why it fits: </span>{{ item.reason }}</p>
-      <og-listing-source [pick]="item" /></article
+      <og-listing-source [pick]="item"><ng-content select="[share]" /></og-listing-source></article
   ></og-card>
 } @else {
   <og-pick-card [pick]="item" [summary]="variant() === 'compact'" [reworded]="reworded()"

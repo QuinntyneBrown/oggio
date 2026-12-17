@@ -1445,7 +1445,7 @@ def outing_card(o, n, total):
             <p class="meta"><span>{icon("clock")}{when}</span></p>
             <p class="meta"><span>{icon("map-pin")}{where}</span></p>
             <p class="text-caption">{ages}</p>
-            <div class="event__foot"><p class="verified">{icon("badge-check")}Verified today</p><span class="cluster">{share.button(globals(), title, small=True)}{listing(title, primary=False)}</span></div>
+            <div class="event__foot"><p class="verified">{icon("badge-check")}Verified today</p><span class="cluster">{listing(title, primary=False)}{share.button(globals(), title, small=True)}</span></div>
             {LICENCE}
           </article></li>'''
 

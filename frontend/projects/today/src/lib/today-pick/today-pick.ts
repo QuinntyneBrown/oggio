@@ -1,13 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
-import {
-  HouseholdRecordsClient,
-  OutingsClient,
-  shareAddress,
-  SharingClient,
-  type Pick,
-} from '@oggio/api';
-import { Button, Icon, Link, NotInterestedButton, PickCard } from '@oggio/components';
+import { HouseholdRecordsClient, OutingsClient, SharingClient, type Pick } from '@oggio/api';
+import { Button, Icon, NotInterestedButton, PickCard, ShareLink } from '@oggio/components';
 import { REASONS } from '../reasons';
 
 export interface PickNotice {
@@ -24,7 +18,7 @@ interface Clash {
 
 @Component({
   selector: 'og-today-pick',
-  imports: [Button, Icon, Link, NotInterestedButton, PickCard],
+  imports: [Button, Icon, NotInterestedButton, PickCard, ShareLink],
   templateUrl: './today-pick.html',
   styleUrl: './today-pick.scss',
 })
@@ -36,9 +30,7 @@ export class TodayPick {
   private readonly records = inject(HouseholdRecordsClient);
   private readonly sharing = inject(SharingClient);
   /** L2-285: where Share goes, once the server says sharing is on. */
-  protected readonly share = computed(() =>
-    this.sharing.available() ? shareAddress('event', this.pick().id) : null,
-  );
+  protected readonly share = computed(() => this.sharing.address('event', this.pick().id));
   protected readonly saveState = signal<'idle' | 'pending' | 'saved' | 'failed'>('idle');
   protected readonly saveLabel = computed(
     () =>

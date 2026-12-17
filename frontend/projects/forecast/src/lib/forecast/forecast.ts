@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { Discover } from '../discover/discover';
 import { DecimalPipe, formatDate, NgTemplateOutlet } from '@angular/common';
-import { OutingsClient, type Day } from '@oggio/api';
+import { OutingsClient, SharingClient, type Day } from '@oggio/api';
 import {
   Button,
   ConfidenceMeter,
@@ -30,6 +30,7 @@ import {
   ListingSource,
   PageHeading,
   Panel,
+  ShareLink,
   Tabs,
   type ConfidenceLevel,
   NotInterestedButton,
@@ -61,6 +62,7 @@ function preview(day: Day, index: number): DayPreview {
     NgTemplateOutlet,
     PageHeading,
     Panel,
+    ShareLink,
     ContainerGridStack,
     DatePicker,
     DayPanel,
@@ -92,6 +94,7 @@ export class Forecast {
     },
     { level: 'early', text: 'An early look from listings further out. Expect it to change.' },
   ];
+  protected readonly sharing = inject(SharingClient);
   protected readonly range = signal(0);
   protected readonly browsing = linkedSignal<number, string | null>({
     source: this.range,
@@ -149,6 +152,10 @@ export class Forecast {
   private readonly browse = viewChild<Button>('browse');
   private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
   private readonly injector = inject(Injector);
+
+  constructor() {
+    void this.sharing.check();
+  }
 
   protected closeSearch() {
     this.browsing.set(null);

@@ -20,7 +20,11 @@ Signing in and returning to the page belong to [Sign in with Google](../../accou
 
 `SharePage` opens at `/share/event/:id` or `/share/film/:id`. It makes two reads at once: the event, and the household's people with the saved contacts and who has stopped these emails. Saving a contact then refreshes only the second. Names and ages of family members come from the household each time, so a changed name never goes stale. Both addresses join the list of places sign-in may return to, and neither needs a household.
 
-A pick shows **Share** only when its ID is one Oggio can look up again, so samples never offer it. "Back" and "Back to today" open the page Share came from and put focus on the same Share button. Someone who arrived from an address or from signing in goes to Today, or to Explore when there is no household.
+A pick shows **Share** only when its ID is one Oggio can look up again, so samples never offer it. "Back" and "Back to today" open the page Share came from.
+
+`KeepOpener` is the router's reuse strategy. When Share opens, it sets that page aside instead of closing it, with its scroll, the place of each sideways row and the button that was pressed. Coming back to the same address, by "Back" or by the browser, puts it all back, so a search in Ahead is still there. Going anywhere else closes the waiting page. Nothing else is ever kept.
+
+Someone who arrived from an address or from signing in goes to Today, or to Explore when there is no household.
 
 `ShareList` holds the people and who is chosen for as long as the page is open. One editor is open at a time. The browser checks a name, email or note before asking the server, with the same words, because a one-time person is not saved and so has no earlier check. An unchanged request keeps its `Idempotency-Key` when it is tried again. Any change to it gets a new key.
 

@@ -91,7 +91,7 @@ def register(g):
             <p class="meta"><span>{icon("clock")}{when}</span></p>
             <p class="meta"><span>{icon("map-pin")}{where}</span></p>
             <p class="text-caption">{ages}</p>
-            <div class="event__foot"><p class="text-caption">Last checked {checked}</p><span class="cluster">{share.button(g, title, small=True)}{listing(title, primary=False)}</span></div>
+            <div class="event__foot"><p class="text-caption">Last checked {checked}</p><span class="cluster">{listing(title, primary=False)}{share.button(g, title, small=True)}</span></div>
             {LICENCE}
           </article></li>'''
 
