@@ -13,7 +13,7 @@ or coverage of every neighbourhood.
 | --- | --- | --- |
 | A quick decision | Today or Ahead | Up to two recommended outings per day, checked against household constraints |
 | More options that fit | Ahead → Browse outings, or a count for a particular date | Every matching session in the selected 7 or 30 days, including lower-scoring ones |
-| A wider search | Browse public events, or More calendars in Ahead | Public listings for the area you choose. Check the trip, age rules and your other plans yourself |
+| A wider search | Browse public events, or Find events when nothing fits in Ahead | Public listings for the area you choose. Check the trip, age rules and your other plans yourself |
 | A venue missing from the directory | Open a calendar file | Local search of dates in the saved files. No upload or website visit |
 
 Choose **Greater Toronto** and **Toronto recreation & library** to search
@@ -46,9 +46,9 @@ For later dates or registration, open **Local calendars to open directly**.
 
 For other areas, the picker lists the publishers it will contact. **Check
 calendars** starts the search. The browser sends the selected public area
-or calendar, never your search or household. Select **My schedule** to
-return to household results. An unreachable publisher leaves other sources
-usable. The [privacy notice](../PRIVACY.md) covers what sites can see.
+or calendar, never your search or household. An unreachable publisher leaves
+other sources usable. The [privacy notice](../PRIVACY.md) covers what sites
+can see.
 
 ## On-device search
 

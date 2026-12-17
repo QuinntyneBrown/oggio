@@ -29,28 +29,25 @@
         <og-inline-message tone="pending">Checking the forecast…</og-inline-message>
       } @else {
         @if (browsing() === null) {
-          @if (days.hasValue() && days.value()[0]?.awaitingCalendars) {
-            <p role="status">Checking public calendars. This page will update automatically.</p>
+          @if (awaiting()) {
+            <p role="status">Getting the latest events. This page will update automatically.</p>
           }
-          <div class="browse">
-            <og-button #browse (activated)="browsing.set('')" [block]="true">
-              <og-icon name="search" />
-              @if (total()) {
-                Browse {{ total() | number }} {{ total() === 1 ? 'outing' : 'outings' }}
-              } @else {
-                Find outings
-              }
-            </og-button>
-          </div>
+          @if (total() || !empty()) {
+            <div class="browse">
+              <og-button #browse (activated)="browsing.set('')" [block]="true">
+                <og-icon name="search" />
+                @if (total()) {
+                  Browse {{ total() | number }} {{ total() === 1 ? 'outing' : 'outings' }}
+                } @else {
+                  Find outings
+                }
+              </og-button>
+            </div>
+          }
         }
         @if (browsing() !== null) {
           @defer (when browsing() !== null) {
-            <og-discover
-              [listings]="listings"
-              [days]="count()"
-              [initialDay]="browsing() ?? ''"
-              [openCalendars]="empty() && !total()"
-            />
+            <og-discover [listings]="listings" [days]="count()" [initialDay]="browsing() ?? ''" />
           } @loading {
             <og-inline-message tone="pending">Opening search…</og-inline-message>
           } @error {
@@ -61,12 +58,7 @@
         } @else if (count() === 7) {
           <div class="week">
             <div class="week__main">
-              @if (empty() && !total()) {
-                <p>
-                  No nearby matches yet in our approved public calendars. Choose Find outings to
-                  check more calendars or open a saved event file.
-                </p>
-              }
+              <ng-container [ngTemplateOutlet]="quiet" />
               <og-day-list
                 [days]="week()"
                 emptyText="A day at home"
@@ -89,6 +81,7 @@
             </aside>
           </div>
         } @else {
+          <ng-container [ngTemplateOutlet]="quiet" />
           <p class="month-intro">
             An early look. Most of these will change as organisers publish and confirm.
           </p>
@@ -136,6 +129,22 @@
       }
     </div>
   </og-tabs>
+  <ng-template #quiet>
+    @if (!awaiting() && empty() && !total()) {
+      <og-empty-state
+        [card]="true"
+        heading="Nothing nearby fits yet"
+        [message]="
+          'No event near you suits your family in the next ' +
+          count() +
+          ' days. We look for new ones every morning. You can also search everything in your area.'
+        "
+      >
+        <og-link variant="primary" href="/explore">Find events</og-link>
+        <og-link variant="secondary" href="/household">Review your household</og-link>
+      </og-empty-state>
+    }
+  </ng-template>
   <og-dialog heading="How sure are we?" [(open)]="explaining" [stacked]="true">
     <p>Picks firm up as the day gets closer. Today's are always checked that morning.</p>
     <ul class="explain">

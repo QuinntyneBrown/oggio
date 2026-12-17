@@ -30,7 +30,7 @@
   } @else if (scheduled(); as data) {
     <p>
       @if (data.awaitingCalendars) {
-        Checking public calendars. Nearby results will update automatically.
+        Getting the latest events. Nearby results will update automatically.
       } @else if (data.events.length) {
         Fits your plans and a {{ data.travelLimit }} min {{ data.travel }}. Check the listing for
         tickets and age limits.
@@ -39,40 +39,35 @@
       }
     </p>
   }
-  <div class="sources" [hidden]="!listings() && !external()">
-    @if (canContinue()) {
-      <og-button #moreButton size="sm" variant="secondary" (activated)="nextPage()">
-        {{ checking() ? 'Stop checking' : 'Check next Togather page' }}
-      </og-button>
-    }
-    @if (listings() && external()) {
-      <og-button size="sm" variant="secondary" (activated)="switchCalendar()"
-        >My schedule</og-button
+  @if (external()) {
+    <div class="sources">
+      @if (canContinue()) {
+        <og-button #moreButton size="sm" variant="secondary" (activated)="nextPage()">
+          {{ checking() ? 'Stop checking' : 'Check next Togather page' }}
+        </og-button>
+      }
+      <og-button
+        #moreCalendars
+        size="sm"
+        variant="link"
+        [expanded]="choosing()"
+        (activated)="toggleCalendars()"
       >
-    }
-    <og-button
-      #moreCalendars
-      size="sm"
-      variant="link"
-      [expanded]="choosing()"
-      (activated)="toggleCalendars()"
-    >
-      <og-icon name="calendar" />{{
-        choosing() ? 'Close calendars' : external() ? 'Change calendar' : 'More calendars'
-      }}
-    </og-button>
-  </div>
+        <og-icon name="calendar" />{{ choosing() ? 'Close calendars' : 'Change calendar' }}
+      </og-button>
+    </div>
+  }
 </header>
 @defer (when choosing()) {
   <og-web-calendars
     [visible]="choosing()"
     [hidden]="!choosing()"
-    [homeZone]="scheduled()?.timeZone ?? deviceZone"
-    [dismissible]="!!listings() || !!external()"
+    [homeZone]="deviceZone"
+    [dismissible]="!!external()"
     [days]="days()"
     [currentTime]="currentTime()"
     (opened)="switchCalendar($event)"
-    (dismissed)="choosing.set(false); moreCalendars.focus()"
+    (dismissed)="closeCalendars()"
   />
 } @loading {
   <og-inline-message tone="pending">Opening calendars…</og-inline-message>
@@ -199,10 +194,9 @@
               We didn’t find listings for these dates. Check another calendar or try the next 30
               days.
             </p>
-          } @else {
-            @if (!choosing()) {
-              <p>Try More calendars for events beyond your schedule.</p>
-            }
+          } @else if (!scheduled()?.awaitingCalendars) {
+            <p>You can also search everything in your area.</p>
+            <og-link variant="primary" href="/explore">Find events</og-link>
           }
         }
       }
@@ -220,7 +214,7 @@
     />
   }
 } @else if (listings()) {
-  <og-inline-message tone="pending">Checking calendars…</og-inline-message>
+  <og-inline-message tone="pending">Getting the latest events…</og-inline-message>
 }
 
 @if (external()?.sources?.includes('OttRec')) {

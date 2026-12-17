@@ -66,7 +66,7 @@ for future terminals. The installer leaves your profile unchanged.
 - **I'm only seeing swims.** Ahead highlights up to two options per day.
   Use **Browse outings** to see all qualifying times. An activity can
   repeat when the other listings fall outside your travel limit, age
-  ranges or plans. **More calendars** lets you check the wider area.
+  ranges or plans. Open `/explore` to search the wider area.
 - **Nothing today after a fresh install.** A first observation can populate
   future dates. Today needs the same listing again on today's local date.
   Leave Oggio running for the next check. Manually repeating the command

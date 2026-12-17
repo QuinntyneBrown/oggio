@@ -89,8 +89,8 @@ To add or remove people, open **Household → You → Who's at home?**
 - **With a household**, open **Ahead**. Choose **Browse outings** to
   search all the events that fit your schedule over 7 or 30 days. Try
   `free this weekend except swimming`, `music or theatre` or
-  `one thing each day`. **More calendars** opens the public search
-  separately. Those events have no household checks.
+  `one thing each day`. If nothing fits, **Find events** opens the public
+  search. Those events have no household checks.
 - Ordinary search works without AI. **Ask on-device AI** can refine a
   search with a compatible model already installed in the browser.
   Every result still comes from a listing. Empty days stay empty.

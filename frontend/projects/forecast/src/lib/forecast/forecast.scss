@@ -36,8 +36,11 @@ article {
   margin-top: var(--space-3);
   font: var(--text-body-compact);
 }
-.results > :not(og-day-list, .week),
-.week__main > p {
+.results > :not(og-day-list, .week) {
+  margin-top: var(--space-4);
+}
+og-empty-state {
+  display: block;
   margin-top: var(--space-4);
 }
 .results > og-inline-message {

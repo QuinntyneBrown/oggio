@@ -841,7 +841,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .empty-card { padding: var(--space-6); border-radius: var(--radius-xl); background: var(--color-bg-subtle); }
 .empty-card__title { font: var(--text-h3); }
 .empty-card p { margin-top: var(--space-2); font: var(--text-body-compact); color: var(--color-fg-muted); }
-.empty-card .btn { margin-top: var(--space-5); }
+.empty-card > :is(.btn, .cluster) { margin-top: var(--space-5); }
 .quiet-day { max-width: var(--layout-content-max); }
 .quiet-day .mark { --mark-size: var(--size-mark-lg); }
 .quiet-day :is(h1, h2) { margin-top: var(--space-6); }

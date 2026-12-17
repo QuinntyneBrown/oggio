@@ -10,7 +10,7 @@
     <og-today-status [failed]="true" (retry)="day.reload()" />
   } @else if (day.value(); as result) {
     @if (result.awaitingCalendars) {
-      <p role="status">Checking public calendars. This page will update automatically.</p>
+      <p role="status">Getting the latest events. This page will update automatically.</p>
     }
     @if (result.picks.length) {
       <h1 ogPageHeading>

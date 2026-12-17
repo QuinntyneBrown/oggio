@@ -68,10 +68,9 @@ const calendarInterval = (starting?: boolean) => (starting ? 20_000 : 2 * 60 * 6
 })
 export class Discover {
   readonly days = input.required<7 | 30>();
-  // The public calendar page works without a household, HTTP client or API.
+  // Ahead passes the household's outings. Explore works without a household.
   readonly listings = input<ResourceRef<DiscoveryWindow | undefined>>();
   readonly initialDay = input('');
-  readonly openCalendars = input(false);
   private readonly heading = viewChild.required<ElementRef<HTMLHeadingElement>>('heading');
   protected readonly deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   protected readonly filters = signal(emptyFilters());
@@ -85,6 +84,7 @@ export class Discover {
   private readonly moreButton = viewChild<Button, ElementRef<HTMLElement>>('moreButton', {
     read: ElementRef,
   });
+  private readonly moreCalendars = viewChild<Button>('moreCalendars');
   protected readonly checking = signal<AbortController | undefined>(undefined);
   protected readonly pageNote = signal('');
   protected readonly canContinue = computed(
@@ -271,13 +271,13 @@ export class Discover {
 
   ngOnInit() {
     this.filters.set(emptyFilters(this.initialDay()));
-    this.choosing.set(this.openCalendars());
+    this.choosing.set(!this.listings());
   }
 
   protected switchCalendar(next?: PublicCollection) {
     this.stopChecking();
     this.pageNote.set('');
-    this.choosing.set(!next && !this.listings());
+    this.choosing.set(!next);
     this.refresh.cancel();
     const previous = this.external();
     this.external.set(next);
@@ -295,6 +295,11 @@ export class Discover {
   private stopChecking() {
     this.checking()?.abort();
     this.checking.set(undefined);
+  }
+
+  protected closeCalendars() {
+    this.choosing.set(false);
+    this.moreCalendars()?.focus();
   }
 
   protected toggleCalendars() {

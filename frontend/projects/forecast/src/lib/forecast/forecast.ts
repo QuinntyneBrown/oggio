@@ -2,6 +2,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  ElementRef,
   inject,
   Injector,
   linkedSignal,
@@ -9,7 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Discover } from '../discover/discover';
-import { DecimalPipe, formatDate } from '@angular/common';
+import { DecimalPipe, formatDate, NgTemplateOutlet } from '@angular/common';
 import { OutingsClient, type Day } from '@oggio/api';
 import {
   Button,
@@ -21,6 +22,7 @@ import {
   DayPanel,
   type DayPreview,
   Dialog,
+  EmptyState,
   EventCard,
   Icon,
   InlineMessage,
@@ -53,6 +55,8 @@ function preview(day: Day, index: number): DayPreview {
   imports: [
     Discover,
     DecimalPipe,
+    EmptyState,
+    NgTemplateOutlet,
     PageHeading,
     Panel,
     ContainerGridStack,
@@ -107,6 +111,9 @@ export class Forecast {
     this.week().reduce((sum, d) => sum + (d.optionCount ?? 0), 0),
   );
   protected readonly empty = computed(() => this.week().every((day) => !day.pick));
+  protected readonly awaiting = computed(
+    () => this.days.hasValue() && !!this.days.value()[0]?.awaitingCalendars,
+  );
   protected readonly month = computed(() =>
     (this.days.hasValue() ? this.days.value() : []).map((day) => {
       const date = formatDate(day.date, 'EEEE d MMMM', 'en');
@@ -138,10 +145,14 @@ export class Forecast {
   });
   protected readonly explaining = signal(false);
   private readonly browse = viewChild<Button>('browse');
+  private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
   private readonly injector = inject(Injector);
 
   protected closeSearch() {
     this.browsing.set(null);
-    afterNextRender(() => this.browse()?.focus(), { injector: this.injector });
+    // The last outing can leave while the search is open, and its button with it.
+    afterNextRender(() => (this.browse() ?? this.title().nativeElement).focus(), {
+      injector: this.injector,
+    });
   }
 }

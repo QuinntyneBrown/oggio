@@ -50,6 +50,10 @@
   font: var(--text-body-compact);
   color: var(--color-fg-muted);
 }
+.empty-card .empty__actions {
+  justify-content: start;
+  margin-top: var(--space-5);
+}
 .quiet-day {
   max-width: var(--layout-content-max);
 }

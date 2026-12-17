@@ -96,7 +96,8 @@ it('does not display broken or mismatched responses and retries a clean calendar
   TestBed.tick();
   request().flush({ ...calendar, events: [] });
   await view.whenStable();
-  expect(host.textContent).toContain('More calendars');
+  expect(host.querySelector('a')?.getAttribute('href')).toBe('/explore');
+  expect(host.textContent).not.toMatch(/calendar/i);
   expect(host.querySelectorAll('article')).toHaveLength(0);
 });
 

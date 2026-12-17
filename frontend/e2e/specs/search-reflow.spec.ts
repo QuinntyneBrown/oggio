@@ -74,7 +74,7 @@ for (const size of reflowSizes) {
         const loaded = await hold(page, '**/api/discovery**');
         await ahead.open();
         await ahead.button('Browse 40 outings').press('Enter');
-        await expect(ahead.text('Checking calendars…')).toBeVisible();
+        await expect(ahead.text('Getting the latest events…')).toBeVisible();
         expect(await ahead.colourScheme()).toBe(theme);
         const ways = { 'Back to forecast': ahead.button('Back to forecast') };
         await expectReflow(ahead, 'Loading', ways);
@@ -88,7 +88,6 @@ for (const size of reflowSizes) {
         await expect(search.box).toBeVisible();
         const closed = {
           ...ways,
-          'More calendars': ahead.button('More calendars'),
           search: search.box,
           Filters: search.filters,
         };
