@@ -27,36 +27,42 @@ class AdminCarousels {
 class CarouselRow <<record>> {
   +Kind: string
   +EventCount: int
-  +Collections: int
+  +Collections: int?
   +Issue: string?
 }
 class CarouselPreview <<record>> {
   +Title: string
   +Coverage: string
   +Events: PickedEvent[]
-  +From: string[]?
-  ~Build(draft, events, now, catalog, travel): CarouselPreview
+  +From: IReadOnlyDictionary<string, string>?
+  ~Combined(draft, events, lists): CarouselPreview
 }
-class CollectionEvents {
-  +Live(): IReadOnlyDictionary<Guid, string[]>
+class CollectionPages {
+  +Events(ids, sources): CollectionLineup[]
+}
+class CollectionLineup <<record>> {
+  +Name: string
+  +EventIds: string[]
 }
 class CollectionMix <<static>> {
-  +Combine(lists, how): string[]
+  +Combine(lists, combine, limit): (Id, From)[]
 }
-class AdminCollections {
-  +Statuses(ids): IReadOnlyDictionary<Guid, string>
+interface ICollectionStore {
+  +Read(): CollectionBook
 }
 class TodayCarouselsController {
   +Read(): TodayCarousels
   +One(slug): CarouselPageView
 }
 AdminCarousels --> CarouselDraft : stores
-AdminCarousels ..> AdminCollections : checks IDs
+AdminCarousels ..> ICollectionStore : checks IDs
+CollectionPages ..> ICollectionStore
+CollectionPages ..> CollectionLineup
 AdminCarousels ..> CarouselRow : lists
-CarouselPreview ..> CollectionEvents
+CarouselPreview ..> CollectionLineup
 CarouselPreview ..> CollectionMix
 TodayCarouselsController --> AdminCarousels
-TodayCarouselsController ..> CollectionEvents
+TodayCarouselsController ..> CollectionPages
 TodayCarouselsController ..> CollectionMix
 note bottom of CarouselDraft : Collections 1 to 5, Combine mix or sequence, Limit 6 to 30
 @enduml

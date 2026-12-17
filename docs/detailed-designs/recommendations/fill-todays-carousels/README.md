@@ -90,7 +90,7 @@ The rate limiter partitions both endpoints by household at 120 requests a minute
 3. Given an editorial carousel, when it is filled, then only the chosen events that are on today and qualify for the household appear, in the admin's order. Events for other days stay in the carousel and appear on their day.
 4. Given two events tie in an order, when returned, then the earlier start comes first, then the lower listing ID.
 5. Given a personal carousel, when it is filled, then every event in it matches the signal (L2-142) and the order is the household's ranking score.
-6. Given a new rule or signal is needed, when the team asks for it, then it is added to the fixed list in code with its own tests. Admins choose from the list and cannot write a rule.
+6. Given a new rule or signal is needed, when the team asks for it, then it is added to the fixed list in code with its own tests. Admins choose from the list and cannot write a rule here. A collection can have a written one (L2-328), and a carousel can take its events from that collection (L2-331).
 
 </details>
 

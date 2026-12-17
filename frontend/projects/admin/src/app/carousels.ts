@@ -14,7 +14,14 @@ import { Button, Icon, Link, Menu, PageHeading, Tabs, type MenuItem } from '@ogg
 import { Action } from './admin-api';
 import { CarouselActions } from './carousel-actions';
 import { CarouselConfirm } from './carousel-confirm';
-import { CarouselsApi, kinds, rules, signals, type CarouselRow } from './carousels-api';
+import {
+  CarouselsApi,
+  fromCollections,
+  kinds,
+  rules,
+  signals,
+  type CarouselRow,
+} from './carousels-api';
 import { Feedback } from './feedback';
 import { LoadState } from './load-state';
 
@@ -207,5 +214,6 @@ function menu(row: CarouselRow, index: number, total: number): MenuItem[] {
 function filledBy(row: CarouselRow) {
   if (row.rule) return 'Rule: ' + rules[row.rule];
   if (row.signal) return 'Signal: ' + signals[row.signal];
+  if (row.kind === 'collections') return fromCollections(row.collections ?? 0);
   return row.eventCount === 1 ? '1 event' : row.eventCount + ' events';
 }

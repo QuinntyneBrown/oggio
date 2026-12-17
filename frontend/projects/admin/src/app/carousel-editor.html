@@ -31,7 +31,12 @@
           }
           <h1 ogPageHeading>{{ detail()?.draft?.title ?? origin()?.title ?? 'New carousel' }}</h1>
           @if (id()) {
-            <p>{{ kinds[data.kind] }} · {{ dirty() ? 'Unsaved changes' : 'All changes saved' }}</p>
+            <p>
+              @if (position(); as place) {
+                {{ place }} ·
+              }
+              {{ kinds[data.kind] }}
+            </p>
           } @else {
             <p>Not saved yet</p>
           }
@@ -56,6 +61,13 @@
                   >{{ errors().note }}</a
                 >
               }
+              @if (errors().collections; as problem) {
+                <a
+                  href="#source-title"
+                  (click)="$event.preventDefault(); collectionSource()?.focus()"
+                  >{{ problem }}</a
+                >
+              }
               @if (errors().showUntil) {
                 <a
                   [href]="'#' + untilField.controlId"
@@ -66,15 +78,28 @@
             </section>
           }
           @if (origin(); as suggested) {
-            <p class="why">
-              <strong>Why AI suggests this:</strong> {{ suggested.reason }} Change anything. It
-              reaches families only when you publish.
+            <p class="notice why">
+              <og-icon name="sparkles" /><span
+                ><strong>Why AI suggests this:</strong> {{ suggested.reason }} Change anything. It
+                reaches families only when you publish.</span
+              >
             </p>
           }
           <fieldset class="stack" [disabled]="task.busy()">
             @if (!id() && !suggestion()) {
-              <og-radio-group label="Kind" [formField]="fields.kind" [options]="kindOptions" />
-              <p class="small muted">The kind can’t be changed after the first save.</p>
+              <div>
+                <og-radio-group
+                  label="Kind"
+                  boxed="column"
+                  [formField]="fields.kind"
+                  [options]="kindOptions()"
+                />
+                <p class="small muted after">The kind can’t be changed after the first save.</p>
+              </div>
+            } @else {
+              <p class="kind">
+                <span class="flag">{{ kinds[data.kind] }}</span> {{ kindHints[data.kind] }}
+              </p>
             }
             <og-form-field
               #titleField
@@ -83,7 +108,11 @@
               [counter]="data.title.trim().length + ' / 40'"
               help="Families read this above the carousel."
             >
-              <og-text-field #titleInput [formField]="fields.title" />
+              <og-text-field
+                #titleInput
+                [formField]="fields.title"
+                placeholder="e.g. Out in the sunshine"
+              />
             </og-form-field>
             <og-form-field
               #noteField
@@ -98,12 +127,7 @@
                 placeholder="A short line under the title"
               />
             </og-form-field>
-            <og-radio-group
-              label="Size"
-              [options]="sizes"
-              [cards]="true"
-              [formField]="fields.size"
-            />
+            <og-radio-group label="Size" [options]="sizes" boxed="row" [formField]="fields.size" />
             @switch (data.kind) {
               @case ('automatic') {
                 <og-form-field label="Rule" [help]="ruleHints[data.rule]">
@@ -114,6 +138,44 @@
                 <og-form-field label="Signal" [help]="signalHint(data.signal)">
                   <og-select [options]="signals" [formField]="fields.signal" />
                 </og-form-field>
+                <p class="notice">
+                  <og-icon name="lock" /><span
+                    >You write the template. Oggio fills it for each family from their own answers,
+                    on their own screen. Admin never shows which families it matched, or how
+                    many.</span
+                  >
+                </p>
+              }
+              @case ('collections') {
+                <og-collection-source
+                  [chosen]="data.collections"
+                  (chosenChange)="chooseCollections($event)"
+                  [error]="errors().collections ?? ''"
+                />
+                <og-radio-group
+                  label="Combine"
+                  [options]="combines"
+                  boxed="row"
+                  [formField]="fields.combine"
+                />
+                <div>
+                  <og-slider
+                    label="Show up to"
+                    accessibleUnit=" events"
+                    hintId="limit-hint"
+                    [formField]="fields.limit"
+                  />
+                  <p id="limit-hint" class="small muted">
+                    Repeats are skipped, and events that aren’t eligible never show.
+                  </p>
+                </div>
+                @if (order(); as filled) {
+                  <og-carousel-order
+                    [events]="filled.events"
+                    [limit]="data.limit"
+                    [from]="filled.from ?? {}"
+                  />
+                }
               }
               @case ('editorial') {
                 <div class="spread">
@@ -129,13 +191,13 @@
                   />
                 </div>
                 @if (checked(); as sample) {
-                  <div class="sample" [class.warning]="sample.count < 3 || sample.outsideDates">
-                    <small
-                      >Fictional household · Toronto · ages 5 and 8 · 30 min drive · lunch noon–1 PM
-                      · {{ sample.checkedAt }} local</small
-                    >
+                  <div
+                    class="notice sample"
+                    [class.warning]="sample.count < 3 || sample.outsideDates"
+                  >
                     <p role="status">
-                      {{ sample.count }} of {{ sample.total }}
+                      Fictional Toronto household · ages 5 and 8 · 30 min drive · lunch noon–1 PM ·
+                      {{ sample.checkedAt }} local. {{ sample.count }} of {{ sample.total }}
                       {{ sample.total === 1 ? 'event' : 'events' }}
                       {{ sample.count === 1 ? 'qualifies' : 'qualify' }} for this sample household.
                       @if (sample.outsideDates) {
@@ -149,18 +211,24 @@
                       }
                     </p>
                     @if (sample.count < 3) {
-                      <og-button variant="link" (activated)="addPicker.addQualifying()"
-                        >Add qualifying events</og-button
-                      >
+                      <button type="button" class="text-action" (click)="addPicker.addQualifying()">
+                        Add qualifying events
+                      </button>
                     }
-                    <og-button variant="link" (activated)="preview.reload()"
-                      >Refresh check</og-button
-                    >
+                    <button type="button" class="text-action" (click)="preview.reload()">
+                      Refresh check
+                    </button>
                   </div>
                 }
                 @if (picks().length < 3 && !checked()) {
-                  <p class="small muted">
-                    Families see a carousel from 3 events. Add {{ 3 - picks().length }} more.
+                  <p class="notice warning">
+                    <og-icon name="alert-triangle" /><span>{{
+                      id() || picks().length
+                        ? 'Families see a carousel from 3 events. Add ' +
+                          (3 - picks().length) +
+                          ' more.'
+                        : 'Add events yourself, or let AI find ones that fit the title.'
+                    }}</span>
                   </p>
                 }
                 @if (aiOff()) {
@@ -181,99 +249,101 @@
                 @if (data.topUp !== 'off' && toReview().length) {
                   <section class="top-ups" aria-labelledby="top-ups">
                     <h3 id="top-ups">
-                      {{ toReview().length }} new
+                      <og-icon name="sparkles" />{{ toReview().length }} new
                       {{ toReview().length === 1 ? 'event' : 'events' }} could fit
                     </h3>
                     <ul>
                       @for (match of toReview(); track match.event.id) {
                         <li>
-                          <og-carousel-event [event]="match.event" />
-                          <p class="small muted reason">{{ match.reason }}</p>
-                          <div class="controls">
-                            <button
-                              type="button"
-                              class="text-action"
-                              [attr.aria-label]="'Add ' + match.event.title"
-                              (click)="suggest(match)"
+                          <og-carousel-event [event]="match.event">
+                            <span class="small muted reason">{{ match.reason }}</span>
+                          </og-carousel-event>
+                          <span class="controls">
+                            <og-button
+                              variant="secondary"
+                              size="sm"
+                              [label]="'Add ' + match.event.title"
+                              (activated)="suggest(match)"
+                              >Add</og-button
                             >
-                              Add
-                            </button>
-                            <button
-                              type="button"
-                              class="text-action"
-                              [attr.aria-label]="'Skip ' + match.event.title"
-                              (click)="skip(match)"
+                            <og-button
+                              variant="ghost"
+                              size="sm"
+                              [label]="'Skip ' + match.event.title"
+                              (activated)="skip(match)"
+                              >Skip</og-button
                             >
-                              Skip
-                            </button>
-                          </div>
+                          </span>
                         </li>
                       }
                     </ul>
-                    <og-button variant="secondary" (activated)="suggestAll()">Add all</og-button>
+                    @if (toReview().length > 1) {
+                      <og-button variant="secondary" size="sm" (activated)="suggestAll()"
+                        >Add all</og-button
+                      >
+                    }
                   </section>
                 }
                 <ol aria-label="Selected events">
                   @for (item of picks(); track item.id; let i = $index) {
                     <li #row tabindex="-1">
-                      <div class="pick">
-                        <og-carousel-event [event]="item" />
+                      <og-carousel-event [event]="item">
                         @if (checked(); as sample) {
-                          <small>{{
+                          <span class="small muted">{{
                             sample.reasons.has(item.id)
                               ? sample.reasons.get(item.id) || 'Qualifies for the sample household'
                               : 'No longer upcoming or published.'
-                          }}</small>
+                          }}</span>
                         }
                         @if (marks()[item.id]; as mark) {
-                          <p class="small reason">
+                          <span class="small reason">
                             <span class="chip">{{ mark.label }}</span>
                             <span class="muted">{{ mark.reason }}</span>
-                          </p>
+                          </span>
                         }
                         @if (origin()?.reasons?.[item.id]; as reason) {
-                          <p class="small muted reason">{{ reason }}</p>
+                          <span class="small muted reason">{{ reason }}</span>
                         }
-                      </div>
-                      <div class="controls">
+                      </og-carousel-event>
+                      <span class="controls tools">
                         <button
                           type="button"
-                          class="text-action"
                           [disabled]="$first"
-                          [attr.aria-label]="'Move up ' + item.title"
+                          [attr.aria-label]="'Move up: ' + item.title"
                           (click)="change(i, -1)"
                         >
-                          Move up
+                          <og-icon name="arrow-up" />
                         </button>
                         <button
                           type="button"
-                          class="text-action"
                           [disabled]="$last"
-                          [attr.aria-label]="'Move down ' + item.title"
+                          [attr.aria-label]="'Move down: ' + item.title"
                           (click)="change(i, 1)"
                         >
-                          Move down
+                          <og-icon name="arrow-down" />
                         </button>
                         <button
                           type="button"
-                          class="text-action"
                           [attr.aria-label]="'Remove ' + item.title"
                           (click)="change(i, 0)"
                         >
-                          Remove
+                          <og-icon name="x" />
                         </button>
-                      </div>
+                      </span>
                     </li>
                   }
                 </ol>
                 <og-radio-group
                   label="Top up with AI"
+                  boxed="column"
                   [formField]="fields.topUp"
                   [options]="topUps"
                 />
                 @if (data.topUp === 'automatic') {
-                  <p class="small muted">
-                    Events the AI adds will show to families without a review.
+                  <p class="notice warning">
+                    <og-icon name="alert-triangle" /><span
+                      >Events the AI adds will show to families without a review.</span
+                    >
                   </p>
                 }
               }
@@ -301,101 +371,49 @@
                 }
               </og-alert>
             }
-            <og-button
-              class="save"
-              [block]="true"
-              [submit]="true"
-              [loading]="task.busy()"
-              [disabled]="stale() || (!!id() && !dirty())"
-              >{{ id() ? 'Save changes' : 'Save draft' }}</og-button
-            >
             <div class="publishing">
-              @if (status() === 'live') {
-                <og-button variant="secondary" (activated)="pause()">Pause</og-button>
-              } @else {
-                <og-button variant="secondary" [disabled]="stale()" (activated)="publish()"
-                  >Publish</og-button
+              @if (id()) {
+                <p class="state" [class.unsaved]="dirty()">
+                  @if (dirty()) {
+                    <og-icon name="alert-circle" />Unsaved changes
+                  } @else {
+                    All changes saved
+                  }
+                </p>
+                <og-button class="ghost" variant="danger-quiet" (activated)="ask('delete')"
+                  ><og-icon name="trash" />Delete</og-button
                 >
               }
-              @if (id()) {
-                <og-button variant="link" (activated)="ask('delete')">Delete</og-button>
+              @if (status() === 'live') {
+                <og-button variant="secondary" (activated)="pause()"
+                  ><og-icon name="pause" />Pause</og-button
+                >
+              }
+              <og-button
+                [variant]="status() === 'live' ? 'primary' : 'secondary'"
+                [submit]="true"
+                [loading]="task.busy()"
+                [disabled]="stale() || (!!id() && !dirty())"
+                >{{ id() ? 'Save changes' : 'Save draft' }}</og-button
+              >
+              @if (status() !== 'live') {
+                <og-button [disabled]="stale()" (activated)="publish()">Publish</og-button>
               }
             </div>
           </fieldset>
         </form>
-        <div class="stack">
-          <section aria-labelledby="preview-title" class="stack preview">
-            <div class="spread">
-              <h2 id="preview-title">As families see it</h2>
-              @if (data.kind === 'personal') {
-                <span class="chip">Sample family</span>
-              }
-            </div>
-            @let result = preview.hasValue() ? preview.value() : undefined;
-            <h3>{{ result?.title || data.title.trim() || 'Untitled carousel' }}</h3>
-            @if (result?.note || data.note) {
-              <p class="muted">{{ result?.note ?? data.note }}</p>
-            }
-            @if (cards().length) {
-              <ul
-                class="cards"
-                [class.wide]="data.size === 'wide'"
-                aria-label="Preview events"
-                tabindex="0"
-              >
-                @for (item of cards(); track item.id) {
-                  <li>
-                    <span class="thumbnail">
-                      @if (item.photo) {
-                        <img [src]="item.photo" alt="" loading="lazy" />
-                      } @else {
-                        <og-icon name="image-off" />
-                      }
-                    </span>
-                    <p class="small muted">{{ item.day }} · {{ item.time }}</p>
-                    <strong>{{ item.title }}</strong>
-                    <p class="small">{{ item.venue }}</p>
-                    <p class="small muted">
-                      {{ item.cost }} ·
-                      {{ item.score === null ? 'New' : 'Oggio score ' + item.score }}
-                    </p>
-                  </li>
-                }
-              </ul>
-            }
-            @if (preview.error()) {
-              <og-alert tone="danger"
-                >Couldn’t load the preview.
-                <og-button actions variant="link" (activated)="preview.reload()"
-                  >Retry preview</og-button
-                >
-              </og-alert>
-            } @else if (result) {
-              <p class="small muted">{{ result.coverage }}</p>
-            } @else if (preview.isLoading()) {
-              <p class="small muted">Updating preview…</p>
-            } @else if (data.kind === 'editorial') {
-              <p class="small muted">
-                {{ picks().length ? 'All chosen events.' : 'Add events to see the carousel.' }}
-              </p>
-            } @else {
-              <p class="small muted">Complete the fields to see a preview.</p>
-            }
-          </section>
-          @if (detail()?.history?.length) {
-            <section class="stack" aria-labelledby="history-title">
-              <h2 id="history-title">History</h2>
-              <ul class="stack">
-                @for (entry of detail()?.history; track $index) {
-                  <li>
-                    {{ entry.actor }} {{ entry.summary }} ·
-                    <span class="small muted">{{ entry.at | date: 'medium' }}</span>
-                  </li>
-                }
-              </ul>
-            </section>
-          }
-        </div>
+        @let result = preview.hasValue() ? preview.value() : undefined;
+        <og-carousel-side
+          [title]="result?.title || data.title.trim() || 'Untitled carousel'"
+          [note]="result?.note ?? data.note"
+          [wide]="data.size === 'wide'"
+          [cards]="cards()"
+          [caption]="caption()"
+          [sample]="samples[data.kind] ?? ''"
+          [failed]="!!preview.error()"
+          (retry)="preview.reload()"
+          [history]="detail()?.history ?? []"
+        />
       </div>
     }
   </og-load-state>

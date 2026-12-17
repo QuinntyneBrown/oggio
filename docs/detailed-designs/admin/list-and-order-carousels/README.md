@@ -66,7 +66,7 @@ Each write appends one `CarouselChange` row (L2-150 criterion 4). The history li
 <summary>L2-143: Admin carousel list · Gap in the spec baseline</summary>
 
 1. Given a signed-in admin, when the navigation renders, then "Carousels" sits between "Events" and "Home page" and opens `/carousels` (L2-114).
-2. Given `/carousels`, when it renders, then the heading shows "{n} live · {n} drafts", and the carousels are listed in the order families see them. Each row shows its position, title, kind ("Hand-picked", "Automatic" or "Personal"), how it is filled ("5 events", "Rule: Free", "Signal: A person’s interest"), its size and its status ("Live", "Draft" or "Paused") at every width from 320 px.
+2. Given `/carousels`, when it renders, then the heading shows "{n} live · {n} drafts", and the carousels are listed in the order families see them. Each row shows its position, title, kind ("Hand-picked", "Automatic", "Personal" or "From collections"), how it is filled ("5 events", "Rule: Free", "Signal: A person’s interest", "From 2 collections"), its size and its status ("Live", "Draft" or "Paused") at every width from 320 px.
 3. Given a hand-picked carousel with fewer than 3 events, when listed, then "Needs 3 events" shows on its row. Every hand-picked row shows the L2-249 sample check. Given a carousel outside its dates, then "Starts {date}" or "Ended {date}" shows. Given AI top-ups wait for a decision (L2-148), then "{n} to review" shows.
 4. Given the filters, when they render, then "All", "Live", "Drafts" and "Suggested" show counts, and choosing one lists only those.
 5. Given a row or its "Edit" action, when activated, then `/carousels/{id}` opens (L2-144). Given "New carousel", then `/carousels/new` opens.

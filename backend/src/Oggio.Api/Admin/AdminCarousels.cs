@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
+using Oggio.Application.Collections;
 using Oggio.Infrastructure;
 using Oggio.Infrastructure.Carousels;
 
@@ -11,7 +12,8 @@ internal sealed class StaleCarouselException(string message) : Exception(message
 internal sealed class GoneCarouselException() : Exception("This carousel can no longer be restored.");
 
 public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue,
-    AdminDirectory directory, TimeProvider clock, SuggestionStore suggestions)
+    AdminDirectory directory, TimeProvider clock, SuggestionStore suggestions,
+    ICollectionStore collections)
 {
     private const int LiveLimit = 20;
     private static readonly TimeSpan Restorable = TimeSpan.FromMinutes(1);
@@ -39,6 +41,11 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
         [.. Book(await Load(token)).Carousels.Where(item => item.Status == "live" &&
             !(item.Draft.ShowFrom > today) && !(item.Draft.ShowUntil < today))];
 
+    // Every collection, and whether it fills a carousel now or will at its time.
+    private async Task<Dictionary<Guid, bool>> Collections(bool needed, CancellationToken token) =>
+        needed && await collections.Revision(token) != null
+            ? (await collections.Read(token)).Collections.ToDictionary(item => item.Id, item => item.Live != null || item.GoesLiveAt != null) : [];
+
     internal async Task<CarouselList> List(CancellationToken token) => await List(Book(await Load(token)), token);
 
     private async Task<CarouselList> List(CarouselBook book, CancellationToken token)
@@ -46,6 +53,7 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
         var items = book.Carousels;
         var events = items.Any(item => item.Draft.EventIds.Length > 0)
             ? (await catalogue.Upcoming(token, checkSample: true)).ToDictionary(e => e.Card.Id, e => e.Card) : [];
+        var ready = await Collections(items.Any(item => item.Draft.Kind == "collections"), token);
         var topUps = (await suggestions.Read(token)).TopUps;
         var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).DateTime);
@@ -53,14 +61,16 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
         {
             var draft = item.Draft;
             var count = draft.EventIds.Count(events.ContainsKey);
+            var chosen = draft.Collections?.Where(ready.ContainsKey).ToArray();
             var issue = draft.Kind == "editorial" && count < 3 ? "Needs 3 events" :
+                chosen?.Any(id => ready[id]) == false ? "Needs a collection" :
                 draft.ShowFrom > today ? "Starts " + draft.ShowFrom.Value.ToString("d MMM", CultureInfo.InvariantCulture) :
                 draft.ShowUntil < today ? "Ended " + draft.ShowUntil.Value.ToString("d MMM", CultureInfo.InvariantCulture) : null;
             var waiting = draft.TopUp == "off" ? 0
                 : topUps.GetValueOrDefault(item.Id)?.Waiting.Count(e => events.ContainsKey(e.Id)) ?? 0;
             return new(item.Id, draft.Title, draft.Kind, draft.Size, item.Status, draft.Rule, draft.Signal, count,
                 issue, waiting, draft.Kind == "editorial" ? SampleCheck.Summary(draft,
-                    draft.EventIds.Where(events.ContainsKey).Select(id => events[id]), clock.GetUtcNow()) : null);
+                    draft.EventIds.Where(events.ContainsKey).Select(id => events[id]), clock.GetUtcNow()) : null) { Collections = chosen?.Length };
         }
         return new([.. items.Select(Row)], book.Version);
     }
@@ -72,6 +82,11 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
     {
         var book = Book(await Load(token));
         var item = book.Find(id);
+        if (item.Draft.Collections is { } chosen)
+        {
+            var known = await Collections(true, token);
+            item = item with { Draft = item.Draft with { Collections = [.. chosen.Where(known.ContainsKey)] } };
+        }
         return await Full(item, await Available(item.Draft.Kind == "editorial", token), token);
     }
 
@@ -118,6 +133,7 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
         if (id == null && draft.Version != 0) throw new ArgumentException("Create a new draft without a version.");
         Dictionary<string, PickedEvent>? events = null;
         AdminDocument? topUps = null;
+        var ready = await Collections(draft.Kind == "collections", token);
         var row = await Load(token);
         for (var attempt = 0; ; attempt++)
         {
@@ -125,6 +141,16 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
             var previous = id is Guid key ? book.Find(key) : null;
             if (previous != null && previous.Draft.Version != draft.Version)
                 throw Stale(previous.History[^1], clock.GetUtcNow());
+            if (previous != null && previous.Draft.Kind != draft.Kind) throw new ArgumentException("The kind cannot be changed.");
+            if (draft.Collections is { } chosen)
+            {
+                // One chosen earlier stays while it is unpublished, and goes once it is deleted.
+                var before = previous?.Draft.Collections ?? [];
+                var kept = chosen.Where(key => ready.ContainsKey(key) || !before.Contains(key)).ToArray();
+                if (kept.Length == 0 || kept.Except(before).Any(key => !ready.GetValueOrDefault(key)))
+                    throw new ArgumentException(CarouselDraft.ChooseCollections);
+                draft = draft with { Collections = kept };
+            }
             // Recheck the draft on each retry without fetching the catalogue again.
             if (events == null)
             {
@@ -138,7 +164,6 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
             string summary;
             if (previous != null)
             {
-                if (previous.Draft.Kind != draft.Kind) throw new ArgumentException("The kind cannot be changed.");
                 summary = Changes(previous.Draft, draft);
                 // Stored with this save, so a removed event is never proposed again.
                 if (draft.Kind == "editorial")
@@ -296,6 +321,9 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
         if (before.ShowFrom != after.ShowFrom || before.ShowUntil != after.ShowUntil) fields.Add("Dates");
         if (before.Rule != after.Rule) fields.Add("Rule");
         if (before.Signal != after.Signal) fields.Add("Signal");
+        if (!(before.Collections ?? []).SequenceEqual(after.Collections ?? [])) fields.Add("Collections");
+        if (before.Combine != after.Combine) fields.Add("Combine");
+        if (before.Limit != after.Limit) fields.Add("Show up to");
         if ((before.TopUp ?? (before.Kind == "editorial" ? "approve" : null)) != after.TopUp) fields.Add("Top-up");
         var added = after.EventIds.Except(before.EventIds).Count();
         var removed = before.EventIds.Except(after.EventIds).Count();
