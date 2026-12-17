@@ -3,12 +3,18 @@
 LAYOUT_WITH_LEGEND()
 title System context — Manage collections from og
 
-Person(operator, "Operator", "Runs og with an Admin editor or owner role")
-System(og, "og", "Lists, exports, updates and gives pictures to collections")
-System(oggio, "Oggio", "Collections (issue 555), Event Images and the hero library")
+Person(operator, "Operator", "Runs og with oggio_collection_writer (and oggio_image_writer for event pictures)")
+Person(editor, "Oggio team", "Reviews and publishes in Oggio Admin")
+Person(family, "Family", "Opens oggio.ca/c/<link>")
+System(og, "og", "Lists, exports, updates, publishes and gives pictures to collections")
+SystemDb(db, "Oggio database", "Local SQLite or production Azure SQL: the collections document, Event Images, feeds")
+System(oggio, "Oggio", "Admin editor and the public collection page")
 System_Ext(gemini, "Gemini API", "Nano Banana, with GEMINI_API_KEY")
 
 Rel(operator, og, "og collections ...")
-Rel(og, oggio, "Collections admin API; event image commands", "L2-352")
-Rel(og, gemini, "Hero and event pictures", "L2-349")
+Rel(og, db, "Views and procedures, Entra sign-in", "L2-362")
+Rel(og, gemini, "Event pictures", "L2-349")
+Rel(editor, oggio, "Reviews, publishes")
+Rel(oggio, db, "Reads and saves")
+Rel(family, oggio, "Published collections only")
 @enduml
