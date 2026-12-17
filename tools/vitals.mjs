@@ -1,5 +1,5 @@
-// Mobile web vitals for the Welcome, Today and account entry pages (L2-099, L2-168).
-//   node tools/vitals.mjs            publish the production app, run Lighthouse on Welcome, a seeded Today, Sign in and Sign up, check the budgets
+// Mobile web vitals for the Welcome, Today, account entry and collection pages (L2-099, L2-168, L2-342).
+//   node tools/vitals.mjs            publish the production app, run Lighthouse on Welcome, a seeded Today, Sign in, Sign up and a seeded collection, check the budgets
 //   node tools/vitals.mjs --save f   also keep the raw Lighthouse reports
 //   node tools/vitals.mjs --report f check an existing report (one report, or an array of runs) against the budgets
 // Lighthouse is pinned and fetched with npx, so it adds nothing to the app's lockfiles.
@@ -166,6 +166,8 @@ async function measure() {
       // L2-168: a first visit to the optional account pages.
       { name: 'Sign in', path: '/sign-in', headers: null },
       { name: 'Sign up', path: '/sign-up', headers: null },
+      // L2-342: a first visit to a published collection.
+      { name: 'Collection', path: '/c/open-swims', headers: null },
     ];
     const runs = Number(process.env.VITALS_RUNS ?? 3);
     const results = [];
@@ -195,7 +197,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (at > 0) {
     const saved = JSON.parse(readFileSync(process.argv[at + 1], 'utf8'));
     const named = Array.isArray(saved) ? { Welcome: saved } : saved;
-    results = Object.entries(named).map(([name, reports]) => ({ name, path: { Today: '/today', 'Sign in': '/sign-in', 'Sign up': '/sign-up' }[name] ?? '/', reports: Array.isArray(reports) ? reports : [reports] }));
+    results = Object.entries(named).map(([name, reports]) => ({ name, path: { Today: '/today', 'Sign in': '/sign-in', 'Sign up': '/sign-up', Collection: '/c/open-swims' }[name] ?? '/', reports: Array.isArray(reports) ? reports : [reports] }));
   } else results = await measure();
   let failed = false;
   for (const page of results) {

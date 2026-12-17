@@ -64,3 +64,23 @@ public static class HeroCrop
         return encoded.ToArray();
     }
 }
+
+/// <summary>A smaller copy of an event's photo, for a card that draws it small (L2-342 criterion 4).</summary>
+public static class CardPicture
+{
+    public const int Width = 640;
+
+    /// <summary>The photo as a JPEG no wider than a card needs, or null when it is already that small.</summary>
+    public static byte[]? Render(byte[] photo)
+    {
+        using var source = SKBitmap.Decode(photo);
+        if (source == null || source.Width <= Width) return null;
+        var size = new SKImageInfo(Width, (int)Math.Round(source.Height * (double)Width / source.Width), SKColorType.Rgba8888, SKAlphaType.Opaque);
+        using var target = SKSurface.Create(size);
+        using var image = SKImage.FromBitmap(source);
+        target.Canvas.DrawImage(image, SKRect.Create(size.Width, size.Height), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
+        using var drawn = target.Snapshot();
+        using var encoded = drawn.Encode(SKEncodedImageFormat.Jpeg, 80);
+        return encoded.ToArray();
+    }
+}

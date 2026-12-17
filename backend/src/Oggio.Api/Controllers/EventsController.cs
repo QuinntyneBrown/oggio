@@ -1,3 +1,5 @@
+using Oggio.Infrastructure.Images;
+using Microsoft.Extensions.Caching.Memory;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Net.Http.Headers;
@@ -31,7 +33,8 @@ public sealed class EventsController(IMediator bus) : ControllerBase
     /// <summary>A photo of this event that has alt text. Any other photo stays private to Oggio Admin.</summary>
     [HttpGet("{id}/photos/{photo:guid}")]
     public async Task<IActionResult> Photo(string id, Guid photo, [FromServices] EventPages pages, [FromServices] Application.IListings listings,
-        [FromServices] AdminCatalogue catalogue, [FromServices] IConfiguration config, CancellationToken token)
+        [FromServices] AdminCatalogue catalogue, [FromServices] IConfiguration config, [FromServices] IMemoryCache cache,
+        CancellationToken token, [FromQuery] int? w = null)
     {
         if (EventAddress.Id(id) != id || !AdminServices.Configured(config) || await pages.Event(id, listings, token) is not { } found)
             return NotFound();
@@ -40,7 +43,19 @@ public sealed class EventsController(IMediator bus) : ControllerBase
             await catalogue.Photo(photo, false, token) is not { } stored) return NotFound();
         // A photo never changes once uploaded. It can be withdrawn, so a shared cache keeps it for an hour only.
         Response.GetTypedHeaders().CacheControl = new CacheControlHeaderValue { Public = true, MaxAge = TimeSpan.FromHours(1) };
-        return File(stored.Bytes, stored.ContentType);
+        if (w != CardPicture.Width) return File(stored.Bytes, stored.ContentType);
+        var key = (nameof(CardPicture), photo);
+        if (!cache.TryGetValue(key, out byte[]? small))
+        {
+            await PhotoEncoder.Decoder.WaitAsync(token);
+            try
+            {
+                if (!cache.TryGetValue(key, out small))
+                    cache.Set(key, small = CardPicture.Render(stored.Bytes), new MemoryCacheEntryOptions { SlidingExpiration = TimeSpan.FromMinutes(30) });
+            }
+            finally { PhotoEncoder.Decoder.Release(); }
+        }
+        return small == null ? File(stored.Bytes, stored.ContentType) : File(small, "image/jpeg");
     }
 
     // These are the only answers under /api that a browser or shared cache may keep (L2-284).

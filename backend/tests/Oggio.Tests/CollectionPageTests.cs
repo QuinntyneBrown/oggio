@@ -173,7 +173,13 @@ public sealed class CollectionPageTests : IAsyncLifetime
         Assert.Equal((Id(Canoe)[..16], 10m, "2026-06-14T08:00:00-04:00", 6), (card.GetProperty("id").GetString(), card.GetProperty("price").GetDecimal(),
             card.GetProperty("start").GetString(), card.GetProperty("ages").GetProperty("min").GetInt32()));
         Assert.Equal(("A Paddle a canoe", Canoe.Url), (card.GetProperty("photo").GetProperty("alt").GetString(), card.GetProperty("url").GetString()));
-        Assert.Equal(HttpStatusCode.OK, (await visitor.GetAsync(card.GetProperty("photo").GetProperty("src").GetString())).StatusCode);
+        // L2-342 criterion 4: a card gets a copy made for its size, not the photo as uploaded.
+        var src = card.GetProperty("photo").GetProperty("src").GetString()!;
+        Assert.EndsWith("?w=640", src);
+        using var small = SKBitmap.Decode(await visitor.GetByteArrayAsync(src));
+        Assert.Equal((640, 480), (small.Width, small.Height));
+        using var whole = SKBitmap.Decode(await visitor.GetByteArrayAsync(src.Split('?')[0]));
+        Assert.Equal(2400, whole.Width);
         Assert.Equal(HttpStatusCode.OK, (await visitor.GetAsync("/api/events/" + card.GetProperty("id").GetString())).StatusCode);
 
         // An event that ends leaves by itself within the minute an answer is kept.

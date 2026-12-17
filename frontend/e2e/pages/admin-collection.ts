@@ -97,6 +97,25 @@ export class AdminCollectionPage extends AdminPage {
 
   readonly announced = this.main.locator('og-announcement [role="status"]');
 
+  /** Milliseconds from typing a name until the preview has drawn it, timed inside the page. */
+  async timeToPreview(name: string) {
+    const preview = await this.preview.elementHandle();
+    return this.name.evaluate(
+      (input: HTMLInputElement, [box, words]) =>
+        new Promise<number>((done) => {
+          const start = performance.now();
+          new MutationObserver((_, observer) => {
+            if (!box!.textContent?.includes(words as string)) return;
+            observer.disconnect();
+            // The frame after the change, so layout and paint count too.
+            requestAnimationFrame(() => setTimeout(() => done(performance.now() - start)));
+          }).observe(box!, { subtree: true, childList: true, characterData: true });
+          input.value = words as string;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        }),
+      [preview, name] as const,
+    );
+  }
   /** The pictures of one block of the preview. */
   thumbs(name: string) {
     return this.previewBlocks.filter({ hasText: name }).locator('img');
