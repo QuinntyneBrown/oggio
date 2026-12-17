@@ -358,7 +358,7 @@
   .adm-member { grid-template-columns: minmax(0, 1fr) var(--layout-col-age) calc(var(--space-24) + var(--space-12)) calc(var(--space-24) + var(--space-20)); gap: var(--space-6); }
 }
 
-/* Oggio score: the list column, the event's Score tab, the override sheet */
+/* == layout: admin score == the list column, the event's Score tab, the override sheet */
 .adm-compact .score-badge { margin-right: var(--space-1); }
 .adm-compact .adm-count { color: inherit; font: inherit; }
 .adm-scorelink { display: inline-flex; flex-direction: column; align-items: start; gap: var(--space-0-5); min-height: var(--target-comfortable);
@@ -367,12 +367,14 @@
 .adm-set { display: flex; align-items: center; gap: var(--space-1); color: var(--color-fg-accent); font: var(--text-overline); }
 .adm-ai { display: flex; align-items: center; gap: var(--space-1-5); font: var(--text-body-sm); color: var(--color-fg-muted); }
 .adm-ai .icon { color: var(--color-fg-accent); }
+/* == component: score-swing == the engine has moved far from a reviewer's score */
 .adm-swing { display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-6); padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-xl); background: var(--color-danger-bg); color: var(--color-danger-fg); font: var(--text-body-compact); }
 .adm-swing > .icon { display: none; }
 .adm .adm-swing h2 { font: var(--text-body-compact); font-weight: var(--font-weight-semibold); color: inherit; }
 .adm-swing__actions { display: flex; gap: var(--space-2); }
 .adm-swing__actions .btn { flex: 1; }
+/* == component: score-panel == the live score, where it came from and how to change it */
 .adm-scoring { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10); margin-top: var(--space-8); align-items: start; }
 .adm-scorecard { padding: var(--space-6); border-radius: var(--radius-2xl); background: var(--color-bg-subtle); }
 .adm .adm-scorecard h2 { font: var(--text-label); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); }
@@ -386,6 +388,7 @@
 .adm-scorecard__source .adm-set { font: var(--text-body-compact); font-weight: var(--font-weight-semibold); }
 .adm-scorecard__source blockquote { margin: 0; color: var(--color-fg-default); }
 .adm-scorecard__actions { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-6); }
+/* == component: score-factors == the engine's five factors, their total and the history */
 .adm-factors li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); padding-block: var(--space-4); border-bottom: var(--admin-line); }
 .adm-factors p:first-child { font: var(--text-body-compact); }
 .adm-factors p:first-child span { margin-left: var(--space-1); font: var(--text-body-sm); color: var(--color-fg-subtle); }
@@ -401,6 +404,7 @@
 .adm-history li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-full); background: var(--color-fg-subtle); }
 .adm-history .adm-person::before { background: var(--color-brand-accent); }
 .adm-history b { color: var(--color-fg-default); }
+/* == layout: score override sheet == documented on the score panel */
 .adm-setscore { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-bg-subtle); }
 .adm-setscore p:first-of-type { flex: 1; min-width: 0; }
 .adm-setscore p:first-of-type b { display: block; font: var(--font-weight-semibold) var(--font-size-4xl) / 1 var(--font-family-brand); }

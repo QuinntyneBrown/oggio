@@ -437,6 +437,7 @@ For Sources it documents the [source card](design-system/components/source-card.
 For event images it documents the [image gallery](design-system/components/image-gallery.html) and [image details](design-system/components/image-details.html).
 For the home page it documents the [home preview](design-system/components/home-preview.html), [event chooser](design-system/components/event-chooser.html) and [publish bar](design-system/components/publish-bar.html).
 For admins it documents the [member row](design-system/components/member-row.html) and [role choice](design-system/components/role-choice.html).
+For Admin scores it documents the [score panel](design-system/components/score-panel.html), [score factors](design-system/components/score-factors.html) and [score swing notice](design-system/components/score-swing.html).
 
 | Journey | Expected result | Requirements | Implemented |
 |---|---|---|---:|
