@@ -800,15 +800,20 @@
 .adm-section__head .adm-tools { flex-wrap: nowrap; gap: 0; margin-left: auto; padding: 0; }
 .adm small.adm-section__note { display: flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-4) var(--space-3); font: var(--text-caption); color: var(--color-warning-fg); }
 .adm-section__body { display: grid; gap: var(--space-4); padding: var(--space-4); border-top: var(--admin-line); }
-.adm-addsection { justify-self: start; }
-.adm-kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-2); }
-.adm-kinds > p { grid-column: 1 / -1; }
-.adm-kinds__item { display: flex; align-items: start; gap: var(--space-3); padding: var(--space-3); border: var(--admin-line); border-radius: var(--radius-lg); background: var(--color-bg-surface);
-  color: inherit; text-align: start; cursor: pointer; }
-.adm-kinds__item:hover:not(:disabled), .adm-kinds__item[data-state="hover"]:not(:disabled) { background: var(--color-bg-subtle); }
+.adm .btn.adm-addsection { justify-self: start; gap: var(--space-1-5); border-style: dashed; }
+.adm-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+@media (min-width: 40rem) { .adm-kinds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.adm-kinds__item { display: grid; align-content: center; justify-items: center; gap: var(--space-1-5); padding: var(--space-4) var(--space-2); border: 0; border-radius: var(--radius-lg); background: var(--color-bg-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle); color: inherit; font: var(--text-label); font-weight: var(--font-weight-semibold); text-align: center; cursor: pointer; }
+.adm-kinds__item > span { display: grid; }
+.adm-kinds__item small { font: var(--text-caption); color: var(--color-fg-muted); }
+.adm-kinds__item:hover:not(:disabled), .adm-kinds__item[data-state="hover"]:not(:disabled) { box-shadow: inset 0 0 0 1px var(--color-brand-accent); }
 .adm-kinds__item:disabled { cursor: not-allowed; }
 .adm-kinds__item:disabled b { color: var(--color-fg-muted); }
-.adm-kinds__item > .icon { flex: none; margin-top: var(--space-0-5); }
+.adm-kinds__item > .icon { width: 1.25rem; height: 1.25rem; color: var(--color-fg-muted); }
+.adm p.adm-chosen { display: flex; align-items: center; gap: var(--space-3); margin: 0; }
+.adm-chosen .adm-thumb { width: 3.5rem; height: 2.75rem; }
+.adm-chosen .adm-summary { flex: 1; min-width: 0; }
 
 /* == component: page-preview == the page in miniature beside the editor, following every edit (L2-329 criterion 11) */
 .adm-editor--collection .adm-previewbox { padding: 0; border-radius: 0; background: none; }

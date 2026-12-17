@@ -42,15 +42,14 @@ class HeroImage {
   +Focus: "top"|"middle"|"bottom"
 }
 class CollectionSection {
-  +Id: Guid
   +Kind: "carousel"|"text"|"featured"|"signup"
-  +Title: string?
-  +Source: string?
-  +Limit: int?
-  +Heading: string?
-  +Text: string?
-  +EventId: string?
-  +Why: string?
+  +Title: string
+  +Source: string
+  +Limit: int
+  +Heading: string
+  +Text: string
+  +EventId: string
+  +Why: string
 }
 class CollectionChange {
   +At: DateTimeOffset
@@ -79,8 +78,8 @@ class AdminCollectionsController {
   +Upload(file): HeroChoice
   +Search(body): CollectionEvent[]
 }
-class CollectionValidator {
-  +Check(draft, book, catalogue): Problem[]
+class CollectionSections {
+  {static} +Checked(typed, before, sources, showing): CollectionSection[]
 }
 class CollectionSlugs {
   {static} +From(name): string
@@ -100,10 +99,11 @@ CollectionDraft "1" *-- "1..12" CollectionSection
 CollectionDraft --> EventChoice
 CollectionDraft --> EmailSettings
 AdminCollectionsController --> AdminCollections
-AdminCollectionsController ..> CollectionValidator
+AdminCollections ..> CollectionSections
 AdminCollectionsController ..> HeroUpload
 AdminCollections --> CollectionBook : one AdminDocument
-CollectionValidator ..> CollectionSlugs
+AdminCollections ..> CollectionSlugs
+CollectionSections ..> CollectionSection : checks
 HeroCrop ..> HeroImage
 note bottom of CollectionBook : A deleted collection's slugs stay in Slugs without an owner and are never reused
 note right of EventChoice : Choose collection events

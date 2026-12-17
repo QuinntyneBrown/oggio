@@ -300,7 +300,7 @@ og-admin-root og-collection og-tabs .tabs .tab[aria-selected='true'] {
 og-admin-root og-collection og-tabs .tabs .tab[aria-selected='true']::after {
   background: var(--color-brand-accent);
 }
-og-admin-root og-collection-events-tab .add .search .input {
+og-admin-root og-event-finder .search .input {
   border-radius: var(--radius-md);
 }
 @media (width<26rem) {

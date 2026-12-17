@@ -219,7 +219,7 @@ public sealed class AdminCollectionTests : IAsyncLifetime
         [.. detail.GetProperty("history").EnumerateArray().Select(x => $"{x.GetProperty("actor").GetString()} {x.GetProperty("summary").GetString()}")];
 
     private Task<HttpResponseMessage> Save(Guid id, int version, string name, string tagline, string intro, string slug) =>
-        admin.PutAsJsonAsync($"{Path}/{id}", new { version, name, tagline, intro, slug, hero = (object?)null, eventIds = Array.Empty<string>() });
+        admin.PutAsJsonAsync($"{Path}/{id}", new { version, name, tagline, intro, slug, hero = (object?)null, eventIds = Array.Empty<string>(), sections = AdminCollectionSectionsTests.Made });
 
     private static async Task<JsonElement> Saved(HttpResponseMessage response)
     {
@@ -313,7 +313,7 @@ public sealed class AdminCollectionTests : IAsyncLifetime
     public async Task OnlyAnAdminSavesAndOnlyKnownFields()
     {
         var id = (await Created("Summer")).GetProperty("id").GetGuid();
-        var body = new { version = 1, name = "Mine", tagline = "", intro = "", slug = "mine", hero = (object?)null, eventIds = Array.Empty<string>() };
+        var body = new { version = 1, name = "Mine", tagline = "", intro = "", slug = "mine", hero = (object?)null, eventIds = Array.Empty<string>(), sections = AdminCollectionSectionsTests.Made };
         using var visitor = site.Browser();
         Assert.Equal(HttpStatusCode.Unauthorized, (await visitor.PutAsJsonAsync($"{Path}/{id}", body)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await admin.PutAsJsonAsync($"{Path}/{Guid.NewGuid()}", body)).StatusCode);
