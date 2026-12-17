@@ -1,4 +1,9 @@
-<og-button #trigger size="sm" variant="secondary" (activated)="start()">{{ heading() }}</og-button>
+<og-button #trigger size="sm" variant="secondary" (activated)="start()">
+  @if (!home()) {
+    <og-icon name="plus" />
+  }
+  {{ heading() }}</og-button
+>
 <og-dialog size="lg" [heading]="heading()" [(open)]="open">
   <div class="toolbar">
     <div class="modes" role="group" aria-label="Search with">

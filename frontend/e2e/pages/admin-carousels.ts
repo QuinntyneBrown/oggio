@@ -34,6 +34,11 @@ export class AdminCarouselsPage extends AdminPage {
   readonly unavailable = this.main
     .getByRole('status')
     .filter({ hasText: 'Suggestions aren’t available right now. Everything else works.' });
+  readonly subtitle = this.main.locator('.page-heading p');
+  readonly kind = this.main.locator('.kind');
+  readonly saved = this.main.locator('.state');
+  /** The buttons under the form, in order. */
+  readonly actions = this.main.locator('.publishing').getByRole('button');
   readonly why = this.main.locator('.why');
   readonly history = this.main.getByRole('region', { name: 'History' }).getByRole('listitem');
 

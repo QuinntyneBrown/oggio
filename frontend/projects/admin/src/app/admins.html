@@ -104,7 +104,7 @@
         (keydown.enter)="invite()"
       />
     </og-form-field>
-    <og-radio-group label="Role" [options]="roles" [formField]="fields.role" />
+    <og-radio-group label="Role" boxed="column" [options]="roles" [formField]="fields.role" />
     @if (task.error()) {
       <og-alert tone="danger">{{ task.error() }}</og-alert>
     }

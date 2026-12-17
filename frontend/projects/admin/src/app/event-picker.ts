@@ -18,7 +18,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { eventRow } from './models';
-import { Alert, Announcement, Button, Dialog, TextField } from '@oggio/components';
+import { Alert, Announcement, Button, Dialog, Icon, TextField } from '@oggio/components';
 import { CarouselsApi, type PickedEvent } from './carousels-api';
 import { CarouselEvent } from './carousel-event';
 import { LoadState } from './load-state';
@@ -35,6 +35,7 @@ import { eventsFound } from './catalogue';
     Button,
     CarouselEvent,
     Dialog,
+    Icon,
     LoadState,
     TextField,
   ],

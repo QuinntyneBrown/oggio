@@ -1,24 +1,34 @@
 import { Component, input } from '@angular/core';
-import { Icon } from '@oggio/components';
+import { Icon, ScoreBadge } from '@oggio/components';
 import type { PickedEvent } from './carousels-api';
 
+/** An event as a row: its picture, what and where it is, anything said about it, and its score. */
 @Component({
-  imports: [Icon],
+  imports: [Icon, ScoreBadge],
   selector: 'og-carousel-event',
   styles: `
     :host {
       display: flex;
+      /* On a phone the buttons after it take a line of their own, so a name keeps its words whole. */
+      flex: 1 1 15rem;
       align-items: center;
       gap: 0.75rem;
       min-width: 0;
       overflow-wrap: anywhere;
     }
     .thumbnail {
-      width: 3.5rem;
-      aspect-ratio: 1;
+      width: 4rem;
+      height: 3rem;
     }
-    .small {
+    .about {
+      flex: 1;
+      min-width: 0;
+    }
+    .about > .small {
       display: block;
+    }
+    og-score-badge {
+      flex: none;
     }
   `,
   template: `
@@ -30,11 +40,12 @@ import type { PickedEvent } from './carousels-api';
         <og-icon name="image-off" />
       }
     </span>
-    <span>
+    <span class="about">
       <strong>{{ item.title }}</strong>
       <span class="small muted">{{ item.day }} · {{ item.venue }}</span>
-      <span class="small">{{ item.score === null ? 'New' : 'Oggio score ' + item.score }}</span>
+      <ng-content />
     </span>
+    <og-score-badge size="sm" [score]="item.score" />
   `,
 })
 export class CarouselEvent {
