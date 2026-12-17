@@ -31,7 +31,7 @@ internal static class FamilyReport
         }
         catch (Exception error) when (error is IOException or InvalidDataException or HttpRequestException or OperationCanceledException)
         {
-            Console.Error.WriteLine("Could not verify school holidays. Check the published calendar at " + calendar.Url);
+            Console.Error.WriteLine("Could not verify school holidays. Check the published dates at " + calendar.Url);
             return 1;
         }
     }
@@ -98,7 +98,7 @@ internal static class FamilyReport
 
         if (!await services.GetRequiredService<FamilyDb>().Database.CanConnectAsync())
         {
-            Console.Error.WriteLine("No local calendar yet. Run ingest first.");
+            Console.Error.WriteLine("No local events yet. Run ingest first.");
             return 1;
         }
         var store = services.GetRequiredService<IListings>();

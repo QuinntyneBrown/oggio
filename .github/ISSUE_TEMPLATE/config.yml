@@ -5,4 +5,4 @@ contact_links:
     about: Arrange a private report before sharing any sensitive information.
   - name: Setup and troubleshooting
     url: https://github.com/QuinntyneBrown/oggio/blob/main/SUPPORT.md
-    about: Check the local setup, calendar coverage and how Oggio selects outings.
+    about: Check the local setup, event coverage and how Oggio selects outings.

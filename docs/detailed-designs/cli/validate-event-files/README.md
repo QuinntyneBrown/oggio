@@ -6,7 +6,7 @@ Operators can write a transfer file by hand or edit an [export](../export-events
 
 ## Description
 
-`og events validate --input events.json` reads a single UTF-8 JSON document. The example uses a fictional calendar. Its URL passes structural validation and carries no permission to publish. The operator uses an approved source URL and actual observation times for a live transfer.
+`og events validate --input events.json` reads a single UTF-8 JSON document. The example uses a fictional source. Its URL passes structural validation and carries no permission to publish. The operator uses an approved source URL and actual observation times for a live transfer.
 
 ```json
 {
@@ -41,7 +41,7 @@ Operators can write a transfer file by hand or edit an [export](../export-events
 | Field | Representation and meaning |
 |---|---|
 | `schemaVersion`, `feeds` | Integer `1` and array of feed blocks. An empty array is valid. |
-| `Source`, `Format` | Absolute public HTTPS calendar URL and registry format string or `null`. The destination resolves approval independently. |
+| `Source`, `Format` | Absolute public HTTPS source URL and registry format string or `null`. The destination resolves approval independently. |
 | `CheckedAt`, optional `GeneratedAt` | Actual source check and optional publisher generation instant. Each timestamp uses ISO 8601 with `Z` or an explicit numeric offset. |
 | `Listings` | Array of occurrences. Each has its own start and end, even for a repeating programme. |
 | `Title`, `Venue`, `Url` | Nonblank strings of at most 240 characters for title and venue, plus a public HTTPS event URL. |

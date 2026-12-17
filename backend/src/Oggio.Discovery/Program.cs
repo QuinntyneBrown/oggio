@@ -99,7 +99,7 @@ if (args.Contains("--lineup") || args.Contains("--families") || args.Contains("-
     }
     if (!await services.GetRequiredService<FamilyDb>().Database.CanConnectAsync())
     {
-        Console.Error.WriteLine("No local calendar yet. Run ingest first.");
+        Console.Error.WriteLine("No local events yet. Run ingest first.");
         Environment.ExitCode = 1;
         return;
     }
@@ -161,7 +161,7 @@ if (selector >= 0)
     if (args[selector] != "--source" || selector + 1 >= args.Length || args[selector + 1].StartsWith("--") ||
         args.Skip(selector + 2).Any(a => a.StartsWith("--source", StringComparison.OrdinalIgnoreCase)))
     {
-        Console.Error.WriteLine("Use --source once with one or more comma-separated calendar IDs.");
+        Console.Error.WriteLine("Use --source once with one or more comma-separated source IDs.");
         Environment.ExitCode = 2;
         return;
     }
@@ -176,7 +176,7 @@ if (reach >= 0)
     if (args[reach] != "--for-families" || reach + 1 >= args.Length || string.IsNullOrWhiteSpace(args[reach + 1]) ||
         args[reach + 1].StartsWith("--") || args.Skip(reach + 2).Any(a => a.StartsWith("--for-famil", StringComparison.OrdinalIgnoreCase)))
     {
-        Console.Error.WriteLine("Use --for-families once with the TSV path on a calendar command.");
+        Console.Error.WriteLine("Use --for-families once with the TSV path on a command that reads sources.");
         Environment.ExitCode = 2;
         return;
     }
@@ -192,7 +192,7 @@ if (meeting >= 0)
         string.IsNullOrWhiteSpace(args[meeting + 1]) || args[meeting + 1].StartsWith("--") ||
         args.Skip(meeting + 2).Any(a => a.StartsWith("--origin", StringComparison.OrdinalIgnoreCase)))
     {
-        Console.Error.WriteLine("Use --origins once with a JSON path and --for-families on a calendar command.");
+        Console.Error.WriteLine("Use --origins once with a JSON path and --for-families on a command that reads sources.");
         Environment.ExitCode = 2;
         return;
     }
@@ -248,7 +248,7 @@ do
     if (familyFile != null)
     {
         if (!builder.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(sql))
-            throw new InvalidOperationException("Family calendar selection requires local development with SQLite.");
+            throw new InvalidOperationException("Selecting sources for families requires local development with SQLite.");
         try
         {
             using var origins = originsFile == null ? null : File.OpenRead(originsFile);
@@ -266,7 +266,7 @@ do
     {
         if (CalendarEstimate.Select(sources, sourceId) is not { } selected)
         {
-            Console.Error.WriteLine("Each ID must match a different approved calendar in this selection. See --estimate.");
+            Console.Error.WriteLine("Each ID must match a different approved source in this selection. See --estimate.");
             Environment.ExitCode = 2;
             return;
         }
@@ -278,7 +278,7 @@ do
         return;
     }
     if (watch && (!builder.Environment.IsDevelopment() || !string.IsNullOrWhiteSpace(sql)))
-        throw new InvalidOperationException("Continuous calendar refresh requires local development with SQLite.");
+        throw new InvalidOperationException("Continuous refresh requires local development with SQLite.");
     builder.Services.AddOggioData(sql, builder.Configuration["LocalDatabase"], registry);
     if (OperatingSystem.IsMacOS() && builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(sql) &&
         Environment.GetEnvironmentVariable("OGGIO_LOCAL_NODE") is { } node && Path.IsPathFullyQualified(node) &&
@@ -334,8 +334,8 @@ do
             r.Status == "Failed" && r.Reason != "Publisher unavailable"))) Environment.ExitCode = 1;
         if (host.Services.GetRequiredService<IFetcher>() is PoliteFetcher publisher)
         {
-            Console.WriteLine("Calendar traffic {0}", System.Text.Json.JsonSerializer.Serialize(publisher.Totals));
-            if (traffic) Console.WriteLine("Calendar publishers {0}", System.Text.Json.JsonSerializer.Serialize(publisher.ByHost));
+            Console.WriteLine("Source traffic {0}", System.Text.Json.JsonSerializer.Serialize(publisher.Totals));
+            if (traffic) Console.WriteLine("Source publishers {0}", System.Text.Json.JsonSerializer.Serialize(publisher.ByHost));
         }
         try { await ReportHealth(host.Services, sources, false, token); }
         catch (Exception error) when (watch && !token.IsCancellationRequested)
@@ -343,7 +343,7 @@ do
             Console.Error.WriteLine("Could not read source health: {0}", error.GetType().Name);
         }
         if (!watch) break;
-        Console.WriteLine("Next local calendar check in two hours.");
+        Console.WriteLine("Next local source check in two hours.");
         await Task.Delay(TimeSpan.FromHours(2), token);
     }
     catch (OperationCanceledException) when (token.IsCancellationRequested)

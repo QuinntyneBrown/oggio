@@ -91,6 +91,22 @@ const audiences = new Map<string, [number, number]>([
   ['teenager', [13, 17]],
   ['teenagers', [13, 17]],
 ]);
+const dayName = { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' } as const;
+const thisYear = new Intl.DateTimeFormat('en-US', dayName);
+const otherYear = new Intl.DateTimeFormat('en-US', { ...dayName, year: 'numeric' });
+
+/**
+ * Dates as dateLabel writes them on a card. The search runs in a worker, which need not load
+ * Angular for this. "No matching date" stays as it is.
+ */
+function dateNames(dates: Iterable<string>, today: string) {
+  return [...dates].map((date) => {
+    const day = Date.parse(date + 'T00:00:00Z');
+    if (Number.isNaN(day)) return date;
+    return (date.slice(0, 4) === today.slice(0, 4) ? thisYear : otherYear).format(day);
+  });
+}
+
 const familyTerms = new Set(['kid', 'kids', 'child', 'children', 'family', 'families']);
 
 // A venue named "Swimming Pool" may host yoga. Expand activity synonyms
@@ -281,18 +297,21 @@ export class EventIndex {
       );
     if (plan?.topics?.length || keywords.length)
       constraints.push('Related to ' + [...(plan?.topics ?? []), ...keywords].join(' or '));
-    if (plan?.date && !intent.dates.has(plan.date)) constraints.push(plan.date);
+    if (plan?.date && !intent.dates.has(plan.date))
+      constraints.push(...dateNames([plan.date], this.first));
     if (plan?.period && !intent.times.has(plan.period)) constraints.push(plan.period);
     if (plan?.free && !filters.free && intent.maxPrice !== 0) constraints.push('Free');
     if (plan?.withinMinutes && distance === plan.withinMinutes && intent.maxMinutes !== distance)
       constraints.push('Within ' + distance + ' min');
     if (intent.dates.size > 5) constraints.push(intent.dates.size + ' dates');
-    else if (intent.dates.size) constraints.push(...intent.dates);
+    else if (intent.dates.size) constraints.push(...dateNames(intent.dates, this.first));
     if (intent.ages.length)
       constraints.push((intent.ages.length === 1 ? 'Age ' : 'Ages ') + intent.ages.join(', '));
     if (intent.paid) constraints.push('Paid only');
     if (intent.skipDates.size || intent.skipTimes.size)
-      constraints.push('Except ' + [...intent.skipDates, ...intent.skipTimes].join(', '));
+      constraints.push(
+        'Except ' + [...dateNames(intent.skipDates, this.first), ...intent.skipTimes].join(' and '),
+      );
     constraints.push(...intent.times);
     if (intent.from > 0) constraints.push('From ' + formatClock(intent.from));
     if (intent.until < 1440) constraints.push('Before ' + formatClock(intent.until));

@@ -15,14 +15,14 @@ skinparam package {
   FontColor #101828
   BackgroundColor #F9FAFB
 }
-actor "Calendar maintainer" as n0
+actor "Source maintainer" as n0
 box "Backend — Oggio.Discovery" #D1FADF
   participant "RefreshHandler" as nrh
 end box
 box "Backend — Oggio Infrastructure" #FFF4E5
   participant "PoliteFetcher" as npfetch
 end box
-box "External — Calendar publisher" #F2F4F7
+box "External — Event publisher" #F2F4F7
   participant "Publisher" as npub
 end box
 n0 -> nrh : Refresh source

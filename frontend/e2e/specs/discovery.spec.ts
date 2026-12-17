@@ -240,7 +240,7 @@ test('refreshes the household date after midnight without destroying active sear
   await expect(ahead.heading(evening.title)).toBeVisible();
   await page.clock.setFixedTime(new Date('2026-07-11T12:00:08Z'));
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect(page.getByRole('status')).toContainText('2026-07-13');
+  await expect(page.getByRole('status')).toContainText('Mon, Jul 13');
   await expect(page.getByRole('searchbox')).toHaveValue('tomorrow');
   expect(reads).toBe(2);
   expect(week).toBe(1);

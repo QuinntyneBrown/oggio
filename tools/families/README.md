@@ -1,4 +1,4 @@
-# Search one calendar for many families
+# Search one set of events for many families
 
 `households.tsv` contains 100 fictional Mississauga families. No household data is required. A different TSV with the same header can use other supported cities or postal areas, family sizes, constraints and interests.
 
@@ -12,9 +12,9 @@ Run from the repository root with the same local SQLite database for each comman
 ./ingest --families tools/families/households.tsv --days 14 --all > .oggio/eligible.json
 ```
 
-The [offline estimate](../../docs/sources.md#refresh-rules) lists due calendars and request limits. Only `./ingest --traffic` contacts calendar publishers in this example. It refreshes approved sources when due and reports actual requests and bytes. Searches read one merged calendar, use one clock for the entire batch and leave saved households alone. The command requires the local Development environment and SQLite. Keep downloaded reports private and follow the [calendar source terms](../../docs/sources.md).
+The [offline estimate](../../docs/sources.md#refresh-rules) lists due sources and request limits. Only `./ingest --traffic` contacts publishers in this example. It refreshes approved sources when due and reports actual requests and bytes. Searches read one merged set of events, use one clock for the entire batch and leave saved households alone. The command requires the local Development environment and SQLite. Keep downloaded reports private and follow the [source terms](../../docs/sources.md).
 
-### Refresh fewer calendars
+### Refresh fewer sources
 
 Use the same local TSV for the estimate, refresh and search. Compare the first command with an unrestricted `./ingest --estimate` to see how many requests the travel limits could save.
 
@@ -24,13 +24,13 @@ Use the same local TSV for the estimate, refresh and search. Compare the first c
 ./ingest --families tools/families/households.tsv --all > .oggio/eligible.json
 ```
 
-`--for-families` uses the search's walking and driving estimates with an allowance for coordinate differences. A single reachable venue keeps the entire feed. The selector can also skip a calendar that accepts new venues inside a bounded area. To skip it, the reader must enforce that boundary and the entire area and any separately mapped venues must be too far for every household. Calendars with unrestricted coverage stay in scope. This selection works across registry regions and never adds household details to publisher requests.
+`--for-families` uses the search's walking and driving estimates with an allowance for coordinate differences. A single reachable venue keeps the entire feed. The selector can also skip a source that accepts new venues inside a bounded area. To skip it, the reader must enforce that boundary and the entire area and any separately mapped venues must be too far for every household. Sources with unrestricted coverage stay in scope. This selection works across registry regions and never adds household details to publisher requests.
 
-The selector limits the sources checked in this run. It leaves the shared cache intact. `--families` searches every fresh calendar there. If a different family will use that cache, include them in the TSV or run the full refresh. A location or travel limit change has no effect until the next command.
+The selector limits the sources checked in this run. It leaves the shared cache intact. `--families` searches every fresh source there. If a different family will use that cache, include them in the TSV or run the full refresh. A location or travel limit change has no effect until the next command.
 
-### Recheck the calendars behind current results
+### Recheck the sources behind current results
 
-Use the regular family refresh to discover new events. Between discovery runs you can limit a scheduling check to the calendars that support a set of current results. Start from a populated cache and include the same origins, walking map, day count and availability settings as your family search.
+Use the regular family refresh to discover new events. Between discovery runs you can limit a scheduling check to the sources that support a set of current results. Start from a populated cache and include the same origins, walking map, day count and availability settings as your family search.
 
 ```sh
 ./ingest --families tools/families/households.tsv --all --recheck-plan > .oggio/search.json
@@ -46,11 +46,11 @@ The search and estimate work offline. Each plan uses the same local clock as the
 | `shortlist` | Up to three different activities, in order |
 | `all` | Every eligible option, including those used for departure backups |
 
-The reported `calendars` and `requestLimit` at the top level cover reachable approved calendars. The three plans use the same assumption that all calendars are due on the search date. The `options` count sums the displayed options across households. For the current cost, use the estimate command above. To refresh those calendars when due, run `./ingest --traffic --source "$ids"`. Search again to see the resulting choices. Normal cadence, access checks and publisher rate limits still apply.
+The reported `calendars` and `requestLimit` at the top level cover reachable approved sources. The three plans use the same assumption that all sources are due on the search date. The `options` count sums the displayed options across households. For the current cost, use the estimate command above. To refresh those sources when due, run `./ingest --traffic --source "$ids"`. Search again to see the resulting choices. Normal cadence, access checks and publisher rate limits still apply.
 
-The planner keeps secondary evidence, earlier sessions and calendars that overlap on the same occurrence. Even a feed without a visible pick can carry a conflicting age limit or an earlier registration deadline. The planner repeats the search from the proposed group and checks every household’s results, including fees, warnings, travel and order. A scope returns `null` if it cannot reproduce the selection or the entire search is empty. The selector consists solely of local calendar IDs. It contains no family or event details.
+The planner keeps secondary evidence, earlier sessions and sources that overlap on the same occurrence. Even a feed without a visible pick can carry a conflicting age limit or an earlier registration deadline. The planner repeats the search from the proposed group and checks every household’s results, including fees, warnings, travel and order. A scope returns `null` if it cannot reproduce the selection or the entire search is empty. The selector consists solely of local source IDs. It contains no family or event details.
 
-This replay measures the existing snapshot. A later calendar can change or add events. Rebuild a plan after a broad refresh or a change to the inputs. Continue full discovery for new opportunities, households with no options, catalogue changes and new dates. A targeted check leaves other calendars in the local cache until they expire.
+This replay measures the existing snapshot. A later refresh can change or add events. Rebuild a plan after a broad refresh or a change to the inputs. Continue full discovery for new opportunities, households with no options, catalogue changes and new dates. A targeted check leaves other sources in the local cache until they expire.
 
 ### Use a public meeting point
 
@@ -81,7 +81,7 @@ overturemaps download --bbox=-75.74,45.39,-75.66,45.45 --type=segment -f geojson
 
 Only the download contacts a map provider. Reuse the extract across dates and households. Replace it when the area or path network changes. The search reads a GeoJSON sequence with one segment per line, up to 128 million characters total. It connects footpaths by shared junction IDs, including cycle paths only with explicit pedestrian access. It omits stairs, marked construction, restricted paths and conditional pedestrian access. A path may start or finish up to 100 metres from a junction. The estimate includes these gaps and uses the same walking speed as the usual calculation.
 
-The result uses the longer of `walking.usualMinutes` and `walking.pathMinutes`. If either endpoint lacks a connection, the path time is null and the usual estimate still applies. The initial calendar selection can use the usual estimate throughout. A walking map cannot bring a more distant source inside the limit. This optional check leaves drives unchanged. It cannot confirm a step-free entrance, open sidewalk or safe route. Check current conditions and the full walk yourself.
+The result uses the longer of `walking.usualMinutes` and `walking.pathMinutes`. If either endpoint lacks a connection, the path time is null and the usual estimate still applies. The initial source selection can use the usual estimate throughout. A walking map cannot bring a more distant source inside the limit. This optional check leaves drives unchanged. It cannot confirm a step-free entrance, open sidewalk or safe route. Check current conditions and the full walk yourself.
 
 Map data from Overture Maps, © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright). Data from TomTom. See [Overture attribution and licensing](https://docs.overturemaps.org/attribution/). Keep local extracts out of version control.
 
@@ -127,11 +127,11 @@ In this example a group with a three-year-old and a nine-year-old must meet both
 
 Limits use the household's zone on the event date, with inclusive 24-hour `HH:mm` times. The optional `minAge` and `maxAge` select any child in the range. Restrict a rule to specific IDs using a `families` array or leave it out to consider every row. Each rule can exclude an array named `except` of inclusive date ranges with `from` and `through` in YYYY-MM-DD format. The optional top-level `coverage` range uses the same format and must include every search day.
 
-The travel buffer accepts 0–100 percent and early arrival accepts 0–240 minutes. Either can be used with an empty `rules` array. Times and IDs stay local. The search checks only listed constraints. Confirm routes, school calendars, traffic and session lengths before setting out.
+The travel buffer accepts 0–100 percent and early arrival accepts 0–240 minutes. Either can be used with an empty `rules` array. Times and IDs stay local. The search checks only listed constraints. Confirm routes, school holidays, traffic and session lengths before setting out.
 
 ### Advance notice
 
-To leave a full day to decide, add `"minimumNoticeMinutes": 1440` to the availability file. This setting accepts 0–43,200 minutes and also works with an empty `rules` array. The default is zero. The clock runs from the search time until the family must leave, including travel and early arrival in that calculation. An advertised registration deadline must still be open when the notice period ends. This uses elapsed minutes across daylight saving changes. It keeps the original search dates and the order of the remaining trips. Rerun the local search with different settings without refreshing the calendars.
+To leave a full day to decide, add `"minimumNoticeMinutes": 1440` to the availability file. This setting accepts 0–43,200 minutes and also works with an empty `rules` array. The default is zero. The clock runs from the search time until the family must leave, including travel and early arrival in that calculation. An advertised registration deadline must still be open when the notice period ends. This uses elapsed minutes across daylight saving changes. It keeps the original search dates and the order of the remaining trips. Rerun the local search with different settings without refreshing the sources.
 
 ### Recently checked schedules
 
@@ -141,7 +141,7 @@ Use the following availability file for a shorter list when the family needs to 
 { "rules": [], "requireScheduleCheck": true }
 ```
 
-This local filter keeps only sessions with a repeated schedule check in the past 48 hours. It also excludes conflicting starts, older or future-dated publisher records and reported facility alerts or closures. A publisher without individual record timestamps still needs a recent schedule check. Newly discovered events can take until the next scheduled refresh to qualify. The filter leaves the stored calendar and the order of remaining results unchanged. It does not verify registration or ticket inventory.
+This local filter keeps only sessions with a repeated schedule check in the past 48 hours. It also excludes conflicting starts, older or future-dated publisher records and reported facility alerts or closures. A publisher without individual record timestamps still needs a recent schedule check. Newly discovered events can take until the next scheduled refresh to qualify. The filter leaves the stored events and the order of remaining results unchanged. It does not verify registration or ticket inventory.
 
 ### School holidays
 
@@ -160,7 +160,7 @@ The planning assumptions are a September–June school year, weekdays and childr
 
 The default horizon covers today through local day 13. Use `--days` to choose 1–30 calendar days. The current day requires a scheduled confirmation. Travel time, every child's age and the start window must fit. Only matching interests qualify. The first matching interest matters most. Within that interest, undisputed start times come first, followed by any preference for free admission, then rink conditions where known. When venue schedules disagree on a game, `startConflict` gives the other page and time. Check with the venue before travelling.
 
-For a programme published in numbered parts, `earlierPart` links to the preceding session when one unambiguous earlier match appears on the same calendar at the same venue. The parts must have compatible names and ages. Check attendance and registration separately. The earlier session may fall outside the family’s own filters. Within the same interest, fee preference and schedule conditions the search puts standalone and introductory sessions ahead of continuations.
+For a programme published in numbered parts, `earlierPart` links to the preceding session when one unambiguous earlier match comes from the same source at the same venue. The parts must have compatible names and ages. Check attendance and registration separately. The earlier session may fall outside the family’s own filters. Within the same interest, fee preference and schedule conditions the search puts standalone and introductory sessions ahead of continuations.
 
 For otherwise similar choices, shorter travel, lower cost, freshness, the audience and additional interests guide the order.
 
@@ -169,9 +169,9 @@ For otherwise similar choices, shorter travel, lower cost, freshness, the audien
 - A child-specific age range adds 18 points divided by one plus the age span in years divided by six. A session for ages 4–10 gets nine points. If the youngest and oldest children are four and ten, the exact fit adds another six. A group for babies up to 15 months has three months more range than a group up to 12 months. An explicit child attendance requirement gives a minimum audience bonus of eight, even with no upper age limit.
 - A recent confirmation adds up to four points. When admission is `any`, cost carries a third of its usual weight. Free admission adds four points in that case.
 
-Where a publisher supplies a record timestamp, `publisherUpdatedAt` shows the last change to the event. `verifiedAt` refers to matching schedule checks. A calendar download cannot confirm availability on a record at least 48 hours old. Older records can appear for future days with `Check availability`. A fresh record also needs a scheduled confirmation before it can appear for today. Always check seats and admission on the publisher’s page.
+Where a publisher supplies a record timestamp, `publisherUpdatedAt` shows the last change to the event. `verifiedAt` refers to matching schedule checks. A download cannot confirm availability on a record at least 48 hours old. Older records can appear for future days with `Check availability`. A fresh record also needs a scheduled confirmation before it can appear for today. Always check seats and admission on the publisher’s page.
 
-If a publisher replaces an event page, use `venueCalendarUrl` where available to look for the same title, date and time on the venue's current schedule. This link appears as **Venue calendar** in the offline report. It supplies no extra verification or score.
+If a publisher replaces an event page, use `venueCalendarUrl` where available to look for the same title, date and time on the venue's current schedule. This link appears as **Venue events** in the offline report. It supplies no extra verification or score.
 
 When a broader programme has published hours but the individual session has no confirmed finish, `programmeWindow` holds the start and end of that programme. The session’s `end` stays empty. The comparison marks an unconfirmed finish separately via `unconfirmedEndRank` when one option has the right title, place and start. This earns no exact credit for a choice with a known finish. The return-time filter and backup check still require the session’s own finish.
 
@@ -181,19 +181,19 @@ For drop-in boards and centre schedules with a limit measured from birth, `birth
 
 Interests describe subject matter. For example, Animals includes prehistoric animals and wildlife exhibits. It does not imply contact with living animals. The category and title describe the advertised activity. Check the linked programme for specific experiences.
 
-Some calendars describe activities only in the body of a programme. For those calendars the reader keeps recognised activity names with the event category. Local search can still find a craft table, board games or a gallery tour after the description has been discarded. A separately priced class uses its own activity line and supporting class details. The rest of a fair's programme does not describe that class.
+Some sources describe activities only in the body of a programme. For those sources the reader keeps recognised activity names with the event category. Local search can still find a craft table, board games or a gallery tour after the description has been discarded. A separately priced class uses its own activity line and supporting class details. The rest of a fair's programme does not describe that class.
 
-The JSON includes each ID, local date range, time zone, eligible session count and up to three different activity titles. Use `--all` to include every qualifying occurrence in rank order. A family with no options still has a row. Times include the local UTC offset. Unknown prices and unlisted end times are null. The listing link is the place to check remaining space, exact age rules, weather and admission before leaving. A calendar recheck does not reserve seats or confirm ticket inventory.
+The JSON includes each ID, local date range, time zone, eligible session count and up to three different activity titles. Use `--all` to include every qualifying occurrence in rank order. A family with no options still has a row. Times include the local UTC offset. Unknown prices and unlisted end times are null. The listing link is the place to check remaining space, exact age rules, weather and admission before leaving. A recheck does not reserve seats or confirm ticket inventory.
 
-An accent difference between two calendars takes just one shortlist spot when the venue, start, known end, price and age range match. The full list preserves both published titles. The exact comparison still distinguishes the two spellings.
+An accent difference between two sources takes just one shortlist spot when the venue, start, known end, price and age range match. The full list preserves both published titles. The exact comparison still distinguishes the two spellings.
 
 A ticketed event may have a `ticketQuote` with the advertised base amounts in dollars. A missing `maximum` indicates a starting price. Identical bounds describe a single advertised base amount. `extras` contains any stated tax or fee labels. Confirm the actual total for your group. A `donationRequested` flag can appear for a suggested contribution. Neither field qualifies an event for a free-only search.
 
-For required registration, `registerBy` gives the published cutoff with the local UTC offset when the calendar supplies a precise deadline. The event drops out of recommendations at that moment. A missing value leaves the cutoff unknown. Check available places with the organizer before travelling.
+For required registration, `registerBy` gives the published cutoff with the local UTC offset when the source supplies a precise deadline. The event drops out of recommendations at that moment. A missing value leaves the cutoff unknown. Check available places with the organizer before travelling.
 
 Toronto ice sessions and some local pool and rink sessions can include a `facility` record. A service alert or reported closure rules out a same-day choice. A `SiteNotice` can concern another room or a future maintenance period. These sessions remain visible with a warning, behind unflagged choices within the same interest and fee preference. Backups and searches that require a checked schedule exclude them.
 
-The `confirmedIndoor` field describes a facility listed by the operator. A false value means the indoor inventory did not match. The notice time is the last calendar check. Neither `NoneListed` nor `Unknown` guarantees access. Follow the supplied link for current conditions.
+The `confirmedIndoor` field describes a facility listed by the operator. A false value means the indoor inventory did not match. The notice time is the last source check. Neither `NoneListed` nor `Unknown` guarantees access. Follow the supplied link for current conditions.
 
 For swims with reviewed age limits, `supervision` links to the city's policy and gives a caregiver estimate. The search counts only accompanying adults, assumes no swim tests or extra equipment and applies the strictest relevant ratio to the children who need supervision. It leaves out sessions if the estimated number of caregivers exceeds the adult count. This conservative estimate can exclude a group the pool would admit. A missing estimate provides no assurance of entry.
 
@@ -212,7 +212,7 @@ Choose a family, then select all the interests an outing should match. The list 
 
 In this [fictional family example](offline-example.png), selecting **Nature** and **Free admission** narrows six outings to four. The second visible card still shows rank 3 because the outing ranked second charges admission.
 
-The travel filter uses the padded trip duration when supplied. **Still time to leave** checks departure and any published registration deadline against the device clock when the view updates. Without a trip plan it subtracts the one-way estimate from the start. Confirm availability with the organizer. Rebuild the page from a new search to change the date window or use a refreshed calendar. Browsing the file never changes the original search, comparisons or future ranking.
+The travel filter uses the padded trip duration when supplied. **Still time to leave** checks departure and any published registration deadline against the device clock when the view updates. Without a trip plan it subtracts the one-way estimate from the start. Confirm availability with the organizer. Rebuild the page from a new search to change the date window or use refreshed events. Browsing the file never changes the original search, comparisons or future ranking.
 
 ## Find an alternative before leaving home
 
@@ -237,36 +237,36 @@ node tools/families/compare.mjs .oggio/eligible.json .oggio/review-*.json
 ./ci families
 ```
 
-The comparison uses the entire eligible list for the same family. It requires a matching title, venue and start instant. If the reviewer knows the end, that instant must match too. The text comparison normalizes Unicode composition, letter case and whitespace only. A different performance, another branch or a similar title earns no credit. The output separates the primary choice, first rank, first three distinct titles, any choice and all choices. It reports the number assessed separately when you provide a subset of the families. A missing family, incomplete row or duplicate reference is an error. A missing event may be absent from the calendar or ineligible for that family.
+The comparison uses the entire eligible list for the same family. It requires a matching title, venue and start instant. If the reviewer knows the end, that instant must match too. The text comparison normalizes Unicode composition, letter case and whitespace only. A different performance, another branch or a similar title earns no credit. The output separates the primary choice, first rank, first three distinct titles, any choice and all choices. It reports the number assessed separately when you provide a subset of the families. A missing family, incomplete row or duplicate reference is an error. A missing event may be absent from the stored events or ineligible for that family.
 
 `unique` counts each requested occurrence once across households. `uniqueExact` counts occurrences returned to at least one family that requested them. `uniqueForEveryFamily` counts those returned to all the requesting families. `uniqueWithoutEnd` shows how many only have a confirmed start. Inconsistent reference durations for the same occurrence are an error.
 
 The separate `publisher` counts include exact display matches and a second kind of evidence. A reviewed feed may give a short branch name that Oggio expands with the city. To count this case, the reference must carry the same HTTPS event `url`, the original `publisherVenue` must equal the reference venue and the title and all known times must match. `originalOnly` counts only these extra cases. No approximate names or address substitutions qualify.
 
-Some tourism calendars publish a separate booking page on a reviewed venue domain. The importer keeps an `organizerUrl` when the visible named link agrees with the structured offer. It removes tracking parameters only and makes no request to the linked site. The calendar remains the source for times.
+Some tourism sites publish a separate booking page on a reviewed venue domain. The importer keeps an `organizerUrl` when the visible named link agrees with the structured offer. It removes tracking parameters only and makes no request to the linked site. The tourism site remains the source for times.
 
-For events checked against a second public calendar, `corroboration.page` links to that listing. The original calendar heading is in `corroboration.publisherTitle`. Check both pages for class times inside a longer event, and check `ticketQuote.extras` for per-child charges or surcharges on admission. The comparison still uses the returned display title only.
+For events checked against a second public source, `corroboration.page` links to that listing. The original heading is in `corroboration.publisherTitle`. Check both pages for class times inside a longer event, and check `ticketQuote.extras` for per-child charges or surcharges on admission. The comparison still uses the returned display title only.
 
 `organizerOnly` identifies additional evidence for manual review. It requires one candidate with the exact HTTPS organizer link, display venue, start and known end. All title words must match the event page slug and appear in the candidate title in order, allowing punctuation changes or an appended “at” location. Generic admission pages, ambiguous results and query strings are excluded. These cases remain outside both the strict and publisher counts.
 
 Never give the importer the reference file. Keep the input dates and source evidence for each comparison. Schedule changes and expiring listings can change results across runs.
 
-### Separate calendar coverage from household eligibility
+### Separate source coverage from household eligibility
 
-When an expected event is missing, use `--inventory` with `--all` to check whether the merged local calendar had the session before filtering. The search reads the same snapshot once. This adds no publisher requests. Keep the output private because it also lists sessions outside the selected families and date range.
+When an expected event is missing, use `--inventory` with `--all` to check whether the merged local events included the session before filtering. The search reads the same snapshot once. This adds no publisher requests. Keep the output private because it also lists sessions outside the selected families and date range.
 
 ```sh
 ./ingest --families tools/families/households.tsv --all --inventory > .oggio/observed.json
 node tools/families/compare.mjs .oggio/observed.json .oggio/review-*.json
 ```
 
-The optional `calendar` summary counts exact matches and verified original venue names separately. `confirmed` combines those two counts. `filtered` counts the choices present in the calendar that the household search excluded. They receive no household credit. Inspect age, travel, schedule, admission, interests and verification before changing an importer.
+The optional `calendar` summary counts exact matches and verified original venue names separately. `confirmed` combines those two counts. `filtered` counts the choices among those events that the household search excluded. They receive no household credit. Inspect age, travel, schedule, admission, interests and verification before changing an importer.
 
 Each check also includes a `calendar` field. Its value is `exact` or `publisher` for the two kinds of match, `end` or `start` for a time mismatch, `venue` for a matching title elsewhere, or `absent` when the title is missing. Changes in the published wording can affect these counts. The inventory contains titles, venues and times, with a URL only for entries with an original publisher venue. The report omits the inventory itself.
 
 The separate `pendingAudience` array holds times on freshly read event pages that lost their audience, category and accessibility labels. A supported reader must confirm the venue, event link, visible schedule and event metadata. For a series, each date needs a matching session link. This evidence expires with the detail check and is replaced on refresh. It cannot supply ages, prices or recommendations.
 
-A check with `pendingAudience: true` means the title, venue, start and known finish matched a held schedule and the session was missing from the merged calendar. The `calendar.pendingAudience` count is separate from `confirmed`, `filtered` and every household score. Check the organizer’s age policy before planning a visit.
+A check with `pendingAudience: true` means the title, venue, start and known finish matched a held schedule and the session was missing from the merged events. The `calendar.pendingAudience` count is separate from `confirmed`, `filtered` and every household score. Check the organizer’s age policy before planning a visit.
 
 ## Compare repeated searches offline
 
@@ -277,7 +277,7 @@ Keep one full search and its independent reference files per round. Save a manif
   "baseline": "original.json",
   "rounds": [
     {
-      "change": "First calendar refresh",
+      "change": "First refresh",
       "search": "first/eligible.json",
       "references": ["first/morning.json", "first/afternoon.json"]
     },
@@ -288,7 +288,7 @@ Keep one full search and its independent reference files per round. Save a manif
       "reviewArrivalMinutes": 15,
       "measurement": "next/cost.json",
       "retry": {
-        "change": "Library calendar",
+        "change": "Library source",
         "search": "next/retry.json",
         "measurement": "next/retry-cost.json"
       }
@@ -326,6 +326,6 @@ For timed research, include `first` and `through` timestamps with offsets on eac
 
 The optional measurement file accepts `start`, `seconds`, `revision`, the `traffic` counters from `--traffic` and `health` counts such as `ok`, `failed`, `partial`, `drop` and `missing`. Use the exact search timestamp for `asOf` if included. Document changes in the round’s `note`. Keep the main timing and traffic confined to that run.
 
-If you retry a calendar, save a new `--all` search and optionally a separate cost file. Include the `retry` object only when you have this second observation. It must fall after the original search and before the next round, with the same families, time zones and local date ranges. The report shows exact matches gained and lost, marks the affected family choices and preserves the first run for all comparisons across rounds. Start a new round when the local window rolls over.
+If you retry a source, save a new `--all` search and optionally a separate cost file. Include the `retry` object only when you have this second observation. It must fall after the original search and before the next round, with the same families, time zones and local date ranges. The report shows exact matches gained and lost, marks the affected family choices and preserves the first run for all comparisons across rounds. Start a new round when the local window rolls over.
 
 The report uses Node built-ins. Installed frontend fonts are embedded with their licenses when available. Viewing the file makes no requests until you open a source link. It contains family notes and event links. Keep it and its inputs private.

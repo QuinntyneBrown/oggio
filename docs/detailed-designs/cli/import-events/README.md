@@ -2,7 +2,7 @@
 
 ## Overview
 
-An import adds or updates calendar occurrences in one Oggio database. A file from either database, or a file written locally, follows the same path. The operator can compare a local file with production before authorizing a write. One transaction commits every accepted change together.
+An import adds or updates event occurrences in one Oggio database. A file from either database, or a file written locally, follows the same path. The operator can compare a local file with production before authorizing a write. One transaction commits every accepted change together.
 
 ## Description
 

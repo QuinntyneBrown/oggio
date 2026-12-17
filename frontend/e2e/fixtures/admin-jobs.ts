@@ -2,7 +2,7 @@ import { test as base, expect } from './admin';
 import { JobsPage } from '../pages/admin-jobs';
 const now = '2026-06-13T08:00:00Z';
 const sources = Array.from({ length: 60 }, (_, i) => ({
-  id: 'calendar' + i,
+  id: 'source' + i,
   host: 'library.example',
   name: 'City Library ' + i,
   region: 'Toronto',
@@ -34,7 +34,7 @@ export const test = base.extend<{
   jobs: JobsPage;
   retry: { starts: number; done: boolean };
   suggestion: string;
-  calendar: { starts: number; approvedZone: string };
+  approval: { starts: number; approvedZone: string };
 }>({
   jobs: async ({ page }, use) => {
     await page.route('**/api/admin/jobs', (route) => route.fulfill({ json: dashboard }));
@@ -46,18 +46,18 @@ export const test = base.extend<{
       job: 'Discovery',
       id: 'original',
       status: 'Partial',
-      selected: ['calendar0', 'calendar1'],
+      selected: ['source0', 'source1'],
       queuedAt: now,
       results: [
-        { source: 'calendar0', status: 'Failed', reason: 'Publisher unavailable' },
-        { source: 'calendar1', status: 'Completed' },
+        { source: 'source0', status: 'Failed', reason: 'Publisher unavailable' },
+        { source: 'source1', status: 'Completed' },
       ],
     };
     await page.route('**/api/admin/jobs**', async (route) => {
       const request = route.request(),
         path = new URL(request.url()).pathname;
       if (request.method() === 'POST') {
-        expect(request.postDataJSON().sources).toEqual(['calendar0']);
+        expect(request.postDataJSON().sources).toEqual(['source0']);
         state.starts++;
         return route.fulfill({ json: { id: 'retry' } });
       }
@@ -65,8 +65,8 @@ export const test = base.extend<{
         ...original,
         id: 'retry',
         status: state.done ? 'Completed' : 'Running',
-        selected: ['calendar0'],
-        results: state.done ? [{ source: 'calendar0', status: 'Completed' }] : [],
+        selected: ['source0'],
+        results: state.done ? [{ source: 'source0', status: 'Completed' }] : [],
       };
       return route.fulfill({
         json: path.endsWith('/original')
@@ -80,7 +80,7 @@ export const test = base.extend<{
     await use(state);
   },
   suggestion: ['{"enable":true}', { option: true }],
-  calendar: async ({ page, suggestion }, use) => {
+  approval: async ({ page, suggestion }, use) => {
     const state = { starts: 0, approvedZone: '' };
     await page.addInitScript(
       (reply) =>

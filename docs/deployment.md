@@ -2,7 +2,7 @@
 
 Every commit to `main` that passes its checks is released to Azure. Pull requests never are.
 
-One HTTPS Container App serves the two Angular apps and the API. The family site uses the public web root. Only `admin.oggio.ca` serves the separate admin build and its deep links. A scheduled Container Apps job runs the same image at 10, 12, 16 and 21 UTC to refresh the calendars. A manual job runs it to apply migrations. The app and the two jobs have separate identities. Probes use `/health`, which never opens the database. No browser telemetry is installed.
+One HTTPS Container App serves the two Angular apps and the API. The family site uses the public web root. Only `admin.oggio.ca` serves the separate admin build and its deep links. A scheduled Container Apps job runs the same image at 10, 12, 16 and 21 UTC to read the sources. A manual job runs it to apply migrations. The app and the two jobs have separate identities. Probes use `/health`, which never opens the database. No browser telemetry is installed.
 
 ## First setup
 
@@ -14,7 +14,7 @@ gh auth login
 ./infra/setup.ps1 -Image ghcr.io/quinntynebrown/oggio@sha256:<digest> -Commit <full commit SHA>
 ```
 
-The [script](../infra/setup.ps1) creates the resources in [Bicep](../infra/main.bicep), opens the SQL firewall to your address while it adds the [database permissions](../infra/permissions.sql), applies migrations, connects GitHub and loads the calendars. Run it again without arguments after changing the Bicep or the permissions. It keeps the live image and traffic.
+The [script](../infra/setup.ps1) creates the resources in [Bicep](../infra/main.bicep), opens the SQL firewall to your address while it adds the [database permissions](../infra/permissions.sql), applies migrations, connects GitHub and loads the events. Run it again without arguments after changing the Bicep or the permissions. It keeps the live image and traffic.
 
 GitHub signs in with OIDC from the `production` environment, which accepts only `main`. No Azure secret is stored. Its role can change only the images, traffic and jobs in this resource group. Starting the migration job also gives it that job's schema access.
 
@@ -165,7 +165,7 @@ If Azure Monitor reports a denied SQL permission, check the table against [the g
 4. Install with `./install-og.ps1` or `./install-og.sh`. Set `ConnectionStrings__Sql` to `Server=tcp:<server>.database.windows.net,1433;Database=oggio` and sign in with `az login`.
 5. Run `og events import --production --input events.json --dry-run` before any run with `--confirm`.
 
-A local calendar is published by import only when [publication-grants.json](../backend/src/Oggio.Discovery/publication-grants.json) lists it in the released image.
+An import publishes events from a local source only when [publication-grants.json](../backend/src/Oggio.Discovery/publication-grants.json) lists that source in the released image.
 
 ### Rollback and retry
 
@@ -209,7 +209,7 @@ dotnet run --project backend/src/Oggio.Discovery -c Release --no-launch-profile 
 
 Require exit code zero and the line `Removed N accounts from oggio-restored.` with the observed count. A second pass must report zero. The normal API and workers refuse the reserved database name. A missing source, unsupported schema, unexplained account or failed replay means the copy must stay offline. Confirm the copy contains no erased households or expired data before promotion. Keep writes paused through the swap. Resume jobs and traffic only after verification.
 
-Run the setup script afterwards to confirm permissions. Public calendars need no backup. Start the discovery job to load them again.
+Run the setup script afterwards to confirm permissions. Then start the discovery job to bring the events up to date.
 
 ## Monitoring
 
@@ -232,7 +232,7 @@ The target is a p95 under 200 ms. Azure Monitor showed the server answering in 3
 
 A release with no migration and no queue took 223 to 253 s from commit to live in five samples. That is too few for a true p95. Adding the p95 of 10 `main` check runs (155 s), the slowest handover between workflows (24 s) and the slowest of those five deployments (94 s) gives 273 s, inside the five-minute target. Commits pushed close together wait for each other and can take longer.
 
-On 15 December 2026 a rollback rehearsal in production restored the app and the discovery job about 15 s after the check gave up, which takes 45 s of retries. All 80 health requests during the rehearsal succeeded. On a test branch, a commit with one failing test was marked `verified=failure` and published no image, so there was nothing to release.
+On 17 December 2026 a rollback rehearsal in production restored the app and the discovery job about 15 s after the check gave up, which takes 45 s of retries. All 58 health requests during the rehearsal succeeded. On a test branch, a commit with one failing test was marked `verified=failure` and published no image, so there was nothing to release.
 
 The app listens about one second after its container starts.
 

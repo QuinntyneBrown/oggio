@@ -245,9 +245,9 @@ async function start() {
   );
   await ready(frontend, 'frontend', () => responds(url, '<og-root'));
   if (calendars.failure || calendars.exitCode !== null || calendars.signalCode) {
-    console.warn('Calendar refresh stopped. See .oggio/calendars.log for details.');
+    console.warn('Source refresh stopped. See .oggio/calendars.log for details.');
   } else {
-    console.log('Refreshing due public calendars in the background. See .oggio/calendars.log.');
+    console.log('Refreshing due sources in the background. See .oggio/calendars.log.');
   }
   const browser = launch(
     'browser',

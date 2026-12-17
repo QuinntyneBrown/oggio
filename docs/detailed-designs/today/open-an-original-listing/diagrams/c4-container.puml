@@ -7,7 +7,7 @@ System_Boundary(og, "Oggio") {
   Container(cF, "Oggio web app", "Angular", "EventCard")
   Container(cB, "Browser runtime", "Web APIs", "Document")
 }
-System_Ext(cX, "Calendar publisher")
+System_Ext(cX, "Event publisher")
 Rel(person, cF, "Activate listing link")
 Rel(cF, cB, "Open isolated browsing context")
 Rel(cB, cX, "GET validated public URL")

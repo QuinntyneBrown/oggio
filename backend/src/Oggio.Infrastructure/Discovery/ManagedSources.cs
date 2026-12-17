@@ -78,7 +78,7 @@ public sealed class CalendarReader(IFetcher fetcher, IEnumerable<IEventAdapter> 
             int count;
             if (body.StartsWith("BEGIN:VCALENDAR", StringComparison.OrdinalIgnoreCase))
             {
-                if (!body.EndsWith("END:VCALENDAR", StringComparison.OrdinalIgnoreCase)) return Block("Incomplete calendar");
+                if (!body.EndsWith("END:VCALENDAR", StringComparison.OrdinalIgnoreCase)) return Block("Incomplete feed");
                 format = "ical";
                 var lines = body.Split('\n');
                 local = lines.Any(line => line.StartsWith("DTSTART:", StringComparison.OrdinalIgnoreCase)
@@ -106,7 +106,7 @@ public sealed class CalendarReader(IFetcher fetcher, IEnumerable<IEventAdapter> 
                     .Select(l => Uri.TryCreate(source.Url, l, out var url) ? url.AbsoluteUri : "")
                     .Where(PublicPublisher.Address).Distinct().Take(8).ToArray();
                 if (html.QuerySelector("script[type='application/ld+json']") == null)
-                    return Block("Needs a new adapter or a direct calendar link") with { Links = links };
+                    return Block("Needs a new adapter or a direct feed link") with { Links = links };
                 format = "jsonld";
                 count = SchemaAdapter.Scheduled(html).Count();
             }
@@ -117,12 +117,12 @@ public sealed class CalendarReader(IFetcher fetcher, IEnumerable<IEventAdapter> 
                 return Block("Blocked event link. Verify public listing URLs.");
             return new(format, links, unique.Length, Math.Max(count - parsed.Length, 0), parsed.Length - unique.Length,
                 venues.Where(v => v.Length is > 0 and <= 240).ToArray(), unique.Take(6).ToArray(),
-                count == 0 && unique.Length == 0 ? "Empty calendar" :
+                count == 0 && unique.Length == 0 ? "No events in this source" :
                 unique.Length == 0 ? "No usable events. Check dates and venue coordinates." :
                 mapping.Format != format ? "Confirm the detected adapter and revalidate" : null, local);
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested) { return Block("Publisher timed out"); }
         catch (HttpRequestException) { return Block("Blocked or inaccessible publisher"); }
-        catch (Exception) when (!token.IsCancellationRequested) { return Block("Invalid calendar. Check the feed or adapter."); }
+        catch (Exception) when (!token.IsCancellationRequested) { return Block("Could not read this source. Check the feed or adapter."); }
     }
 }

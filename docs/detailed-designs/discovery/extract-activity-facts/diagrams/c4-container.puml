@@ -2,7 +2,7 @@
 !include <C4/C4_Container>
 LAYOUT_WITH_LEGEND()
 title Container — Extract activity facts
-Person(person, "Calendar maintainer")
+Person(person, "Source maintainer")
 System_Boundary(og, "Oggio") {
   Container(cJ, "Discovery job", ".NET worker", "RefreshHandler, IEventAdapter,\nFacts, Program")
 }

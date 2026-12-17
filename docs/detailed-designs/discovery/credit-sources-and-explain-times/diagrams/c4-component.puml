@@ -9,7 +9,7 @@ Container_Boundary(cF, "Oggio web app") {
 Container_Boundary(cB, "Browser runtime") {
   Component(nbr, "Document", "Web APIs", "browser document")
 }
-System_Ext(npub, "Calendar publisher")
+System_Ext(npub, "Event publisher")
 Container_Boundary(cJ, "Discovery job") {
   Component(njob, "Program", ".NET worker", "scheduled entry point")
   Component(nreg, "Registry", ".NET worker", "source configuration")

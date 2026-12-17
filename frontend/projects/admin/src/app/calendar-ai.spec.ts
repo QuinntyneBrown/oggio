@@ -1,6 +1,6 @@
 // Acceptance Test
 // Traces to: L2-054, L2-252
-// Description: Calendar suggestions keep publisher content out of local prompts, validate output and discard cancelled results before registry review.
+// Description: Source suggestions keep publisher content out of local prompts, validate output and discard cancelled results before registry review.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { availability, evidence, suggest, validateSuggestion } from './calendar-ai';
 import type { Preview } from './jobs-api';
@@ -46,7 +46,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
-describe('private calendar suggestions', () => {
+describe('private source suggestions', () => {
   it('does not send URLs or publisher text to either model', () => {
     expect(evidence(preview)).not.toMatch(/secret|Pool|Ignore|https/);
     for (const change of [

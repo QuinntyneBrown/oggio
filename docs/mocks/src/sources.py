@@ -7,20 +7,20 @@ def register(group, shell, skeleton):
     films.feed(group, shell, skeleton)
     home = path("sources")
     run = path("sources", "running")
-    steps = ["Calendar address", "Preview events", "Review mappings", "Approve"]
+    steps = ["Source address", "Preview events", "Review mappings", "Approve"]
     states = ["default", "preview", "mapping", "approve"]
 
     def wizard(state):
         index = states.index(state) if state in states else 0
         trail = "".join(f'<span class="{"btn btn--primary" if index == j else ""}">{j+1} · {s}</span>'
                         for j, s in enumerate(steps))
-        content = f"""<h2>Where’s the calendar?</h2><p>Paste a public HTTPS calendar or events page.</p>
-        <div class="src-line"><input aria-label="Calendar address" class="input" type="url" value="https://lido.example/events.ics">
-        {button("Read calendar", path("add-source"))}</div>"""
+        content = f"""<h2>Where are the events?</h2><p>Paste a public HTTPS feed or events page.</p>
+        <div class="src-line"><input aria-label="Source address" class="input" type="url" value="https://lido.example/events.ics">
+        {button("Read events", path("add-source"))}</div>"""
         sample = '<article class="src-card"><h3>Family swim</h3>14 June · 10 am EDT · Salt Bay Lido · All ages · $4</article>'
         if index == 0:
             content += button("Films from TMDB", path("film-feed", "no-key"), "btn")
-            content += {"loading": '<p role="status">Reading calendar…</p>', "empty": "<p>Valid feed, no events. Try a different address.</p>",
+            content += {"loading": '<p role="status">Reading events…</p>', "empty": "<p>Valid feed, no events. Try a different address.</p>",
                         "error": '<p role="alert">Publisher unavailable. Try again later.</p>'}.get(state,
                         '<div class="src-card"><h3>✓ Found 24 events</h3>Salt Bay Lido Trust · iCalendar · 18 in the next 60 days</div>')
         elif index == 1:
@@ -41,7 +41,7 @@ def register(group, shell, skeleton):
         body = summary("Sources", "Production · Updated at 8:40 am EDT", '<div class="src-line">' +
                        button("Import events", path("import"), "btn") + button("▷ Run all", run, "btn") + button("+ Add source", path("add-source"), "btn btn--accent") + "</div>")
         if state in ("loading", "empty", "error"):
-            return shell("sources", body + {"loading": skeleton(), "empty": "<h2>No calendars yet</h2>",
+            return shell("sources", body + {"loading": skeleton(), "empty": "<h2>No sources yet</h2>",
                 "error": '<p role="alert">Couldn’t load sources.</p>' + button("Retry", home)}[state])
         if state == "default":
             body += button("Family films, Canada · TMDB · Anywhere", path("film-feed"), "btn")

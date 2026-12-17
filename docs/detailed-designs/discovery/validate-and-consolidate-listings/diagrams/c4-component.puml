@@ -13,7 +13,7 @@ Container_Boundary(cA, "Oggio API") {
 Container_Boundary(cS, "Oggio database") {
   ComponentDb(nfeed, "Feeds", "SQL Server or SQLite", "public listing snapshots")
 }
-Person(person, "Calendar maintainer")
+Person(person, "Source maintainer")
 Rel(person, nad, "Parse item")
 Rel(person, nfs, "Read snapshots")
 Rel(nad, nft, "Normalize fields and\nresolve URL")
