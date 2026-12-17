@@ -1,6 +1,6 @@
 # Month ahead
 
-After setup, open **Ahead** and choose **Next 30 days**. The [walkthrough](../videos/19-month-ahead/README.md) uses Saturday 13 June through Sunday 12 July in 2026.
+After setup, open **Ahead** and choose **Next 30 days**. The [walkthrough](../videos/19-month-ahead/README.md) uses Saturday 13 June through Sunday 12 July in 2026. The [desktop month](../assets/month-ahead.png) shows the chosen day beside the grid.
 
 | [L2-042](../specs/L2.md#l2-042-next-30-days-calendar) | Check |
 |---|---|
