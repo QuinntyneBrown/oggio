@@ -298,6 +298,8 @@ for (const width of [320, 768, 1280]) {
     test(`fits ${width}px in ${appearance.name} (L2-343 criteria 1, 7 and 8)`, async ({
       collection,
     }) => {
+      // Five scans of a long editor run past the usual limit on a busy runner.
+      test.slow();
       await collection.view({ width, height: 840 }, appearance);
       await collection.openAt();
       for (const name of ['For little ones', 'Before you go', 'New dates every week']) {
