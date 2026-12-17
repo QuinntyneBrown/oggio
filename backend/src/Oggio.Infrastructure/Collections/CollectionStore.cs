@@ -15,6 +15,11 @@ public sealed class CollectionStore(FamilyDb db) : ICollectionStore
     public async Task<CollectionBook> Read(CancellationToken token) =>
         JsonSerializer.Deserialize<CollectionBook>((await db.AdminDocuments.AsNoTracking().SingleAsync(doc => doc.Id == Id, token)).Data)!;
 
+    /// <summary>The same, or null before the first save.</summary>
+    public async Task<CollectionBook?> Find(CancellationToken token) =>
+        await db.AdminDocuments.AsNoTracking().SingleOrDefaultAsync(doc => doc.Id == Id, token) is { } row
+            ? JsonSerializer.Deserialize<CollectionBook>(row.Data) : null;
+
     public Task<byte[]?> Photo(Guid id, CancellationToken token) =>
         db.AdminPhotos.AsNoTracking().Where(photo => photo.Id == id).Select(photo => photo.Bytes).SingleOrDefaultAsync(token);
 }

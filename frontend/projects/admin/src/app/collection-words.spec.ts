@@ -37,7 +37,7 @@ describe('slugTyped', () => {
 });
 
 describe('detailProblems', () => {
-  const details = { name: 'Summer', tagline: '', intro: '', slug: 'summer' };
+  const details = { name: 'Summer', slug: 'summer' };
   it.each([
     [{}, {}],
     [{ name: ' ' }, { name: 'Enter a name.' }],

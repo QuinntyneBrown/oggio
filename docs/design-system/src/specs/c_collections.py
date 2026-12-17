@@ -375,7 +375,7 @@ hero_picker = {
     "states": {"na": "The pressed toggle is a filled pill in <code>--color-bg-inverse</code>. The field and dialog are the standard "
                      "<a href=\"text-field.html\">text field</a> and <a href=\"dialog.html\">dialog</a> with their own states."},
     "responsive": ["The frame keeps 21:9 at every width; the page itself crops 4:3, 16:9 and 21:8.",
-                   "The library shows two columns, three from 576px.",
+                   "The library shows two columns at every width.",
                    "Below 768px the sheet rises from the bottom; from 768px it is a centred dialog."],
     "theming": "The frame’s empty state uses <code>--color-bg-subtle</code> with the admin dashed border; the picture itself does not change with the theme.",
     "a11y": a11y("A titled group. Keep in view is a <code>group</code> of three toggle buttons named by its label, with exactly one pressed.",
@@ -387,7 +387,7 @@ hero_picker = {
                  motion="As the standard <a href=\"dialog.html\">dialog</a>.",
                  touch="Toggle buttons and library images are at least 44px tall."),
     "content": ["Alt text describes what is in the picture, not why it was chosen: “Children with buckets running along the water’s edge at sunset, a pier behind them”.",
-                "The sheet asks for “at least 2400 × 1000 px” and says the reason a file was refused.",
+                "The sheet asks for “At least 2400 × 1000 px” and says the reason a file was refused.",
                 "Keep faces away from the edges, as the sheet says, so every crop keeps them whole."],
     "dos": [
         (adm(f'<div style="max-width: 40rem">{HERO_GROUP}</div>'), "Write alt text that says what is in the picture.",
@@ -399,7 +399,7 @@ hero_picker = {
     ],
     "code": HERO_CODE,
     "classes": [(".adm-herobox", "The 21:9 frame."), (".adm-herobox--empty", "No hero yet."), (".adm-focus", "Keep in view and its three toggles."), (".adm-library", "The image library in the sheet."),
-                (".dialog .adm-drop", "The upload target in the sheet."), ('img[data-focus="top|middle|bottom"]', "The edge every crop keeps.")],
+                (".adm-upload", "The upload button in the sheet."), ('img[data-focus="top|middle|bottom"]', "The edge every crop keeps.")],
     "sources": ["pages/admin-collection/default", "pages/admin-collection/new", "dialogs/admin-collection-hero/default",
                 "dialogs/admin-collection-hero/uploaded", "dialogs/admin-collection-hero/busy", "dialogs/admin-collection-hero/invalid"],
     "drift": "the design’s middle option was “center”; the mock says “Middle” to match Top and Bottom.",

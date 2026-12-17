@@ -15,10 +15,45 @@ export class AdminCollectionPage extends AdminPage {
   readonly stale = this.main.getByRole('status').filter({ hasText: 'changed this collection' });
   readonly leaving = this.page.getByRole('alertdialog', { name: 'Discard your changes?' });
 
+  readonly hero = this.page.getByRole('region', { name: 'Hero image' });
+  readonly picture = this.hero.getByRole('img');
+  readonly alt = this.hero.getByRole('textbox', { name: 'Alt text' });
+  readonly sheet = this.page.getByRole('dialog', { name: 'Hero image' });
+  readonly images = this.sheet.getByRole('list', { name: 'Library' }).getByRole('button');
+  readonly chosen = this.images.and(this.page.locator('[aria-pressed="true"]'));
+  readonly use = this.sheet.getByRole('button', { name: 'Use this image' });
+  readonly refusal = this.sheet.getByRole('alert');
+  readonly uploading = this.sheet.getByRole('button', { name: 'Uploading…' });
+
+  replaceHero() {
+    return this.hero.getByRole('button', { name: /hero image$/ }).click();
+  }
+  pick(alt: string) {
+    return this.images.filter({ has: this.page.getByRole('img', { name: alt }) }).click();
+  }
+  useImage() {
+    return this.use.click();
+  }
+  cancelSheet() {
+    return this.sheet.getByRole('button', { name: 'Cancel' }).click();
+  }
+  upload(name: string, mimeType: string, size = 1000) {
+    return this.sheet
+      .locator('input[type="file"]')
+      .setInputFiles({ name, mimeType, buffer: Buffer.alloc(size) });
+  }
+  keep(edge: string) {
+    return this.focusOn(edge).click();
+  }
+  focusOn(edge: string) {
+    return this.hero
+      .getByRole('group', { name: 'Keep in view' })
+      .getByRole('button', { name: edge });
+  }
   openAt(id = '00000000-0000-4000-8000-000000000001') {
     return this.open('/collections/' + id);
   }
-  write(field: 'name' | 'tagline' | 'intro' | 'slug', words: string) {
+  write(field: 'name' | 'tagline' | 'intro' | 'slug' | 'alt', words: string) {
     return this[field].fill(words);
   }
   submit() {

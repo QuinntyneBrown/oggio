@@ -758,10 +758,14 @@
 .adm-focus button:hover, .adm-focus button[data-state="hover"] { background: var(--color-bg-subtle); }
 .adm-focus button[aria-pressed="true"] { border-color: transparent; background: var(--color-bg-inverse); color: var(--color-fg-inverse); }
 .adm-herobox--empty { display: grid; place-content: center; justify-items: center; gap: var(--space-2); border: var(--admin-drop); color: var(--color-fg-muted); font: var(--text-body-sm); }
-.adm-library { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-2); }
+.dialog .adm-library { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin: var(--space-4) 0 0; padding: 0; }
 .adm-library .adm-photo img { aspect-ratio: 16 / 9; }
-.dialog .adm-drop { margin-top: var(--space-4); }
-@media (min-width: 36rem) { .adm-library { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.adm-library .adm-photo { border-radius: var(--radius-md); }
+.adm-library .adm-photo[aria-pressed="true"] { outline: var(--border-width-thick) solid var(--color-brand-accent); outline-offset: 2px; box-shadow: none; }
+.adm-library .adm-tick { display: grid; place-items: center; width: var(--space-6); height: var(--space-6); padding: 0; border-radius: var(--radius-full); }
+.adm-upload { display: flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; min-height: var(--space-16); margin-top: var(--space-4); border: var(--admin-drop); border-radius: var(--radius-lg); background: none; color: inherit; font: var(--text-label); font-weight: var(--font-weight-semibold); cursor: pointer; }
+.adm-upload:hover:not(:disabled), .adm-upload[data-state="hover"] { background: var(--color-bg-subtle); }
+.adm-upload:disabled { cursor: default; color: var(--color-fg-muted); }
 
 /* == component: section-list == the page's sections in order, each opening in place, and the four kinds to add (L2-329) */
 .adm .adm-sections { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
