@@ -33,10 +33,12 @@ public static class DataServices
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<ITravel, StraightLine>();
         services.AddScoped<IHouseholds, Households>();
+        services.AddScoped<IScores, Scores.ScoreStore>();
         services.AddSingleton(registry ?? Registry.Load());
         services.AddSingleton(s => new PublicCalendarIndex(s.GetRequiredService<TimeProvider>(),
             s.GetRequiredService<Registry>(), refreshingLocally));
         services.AddSingleton<PublishedCalendarCache>();
+        services.AddSingleton<Oggio.Application.Areas.AreaEvents>();
         services.AddScoped<IFeedStore, FeedStore>();
         services.AddScoped<CalendarMonitor>();
         services.AddScoped<JobHistory>();

@@ -5,6 +5,8 @@ public static class Verification
     public static readonly TimeSpan MaxAge = TimeSpan.FromHours(48);
     /// <summary>The source an operator answers for when no publisher is approved (L2-261). Nothing fetches it.</summary>
     public const string AdminSource = "https://www.oggio.ca/";
+    /// <summary>How much of an event's ID a large download carries. It is enough to find the event again.</summary>
+    public const int ShortId = 16;
 
     public static bool Fresh(DateTimeOffset checkedAt, DateTimeOffset now) =>
         checkedAt <= now && now - checkedAt < MaxAge;
@@ -62,18 +64,37 @@ public static class Verification
                 .Select(x => (Host: host, Item: x.VerifiedAt != null && x.NeedsAvailabilityCheck(now)
                     ? x with { VerifiedAt = null } : x));
         })
+        .GroupBy(x => Key(x.Item)).Select(group => Combine(
+            group.OrderByDescending(x => x.Item.VerifiedAt).ThenBy(x => x.Item.Url, StringComparer.Ordinal).First().Item, group))
+        .Where(x => !x.RegistrationClosed(now)).ToArray();
+
+    /// <summary>
+    /// One copy of every event that has not ended, however long ago it was checked (L2-282). The page that shows
+    /// these says when that was. A pick uses <see cref="Merge"/>, which is stricter.
+    /// </summary>
+    public static KnownEvent[] Upcoming(IEnumerable<FeedSnapshot> feeds, DateTimeOffset now) =>
+        feeds.SelectMany(s =>
+        {
+            var (host, at) = (new Uri(s.Source).Host, s.AsOf());
+            return s.Listings.Where(x => x.End > now).Select(x => (Host: host, Item: x, At: at));
+        })
         .GroupBy(x => Key(x.Item)).Select(group =>
         {
-            var best = group.OrderByDescending(x => x.Item.VerifiedAt).ThenBy(x => x.Item.Url, StringComparer.Ordinal).First().Item;
-            // The source with the latest verification may omit registration
-            // terms. Keep the earliest cutoff for the same appointment.
-            var same = group.Where(x => x.Item.End == best.End);
-            return best with
-            {
-                Sources = same.Select(x => x.Host).Distinct().Count(),
-                // A second publisher listing an event must not make it look new again.
-                FirstSeen = group.All(x => x.Item.FirstSeen != null) ? group.Min(x => x.Item.FirstSeen) : null,
-                RegisterBy = same.Min(x => x.Item.RegisterBy)
-            };
-        }).Where(x => !x.RegistrationClosed(now)).ToArray();
+            var latest = group.OrderByDescending(x => x.At).ThenByDescending(x => x.Item.VerifiedAt)
+                .ThenBy(x => x.Item.Url, StringComparer.Ordinal).First();
+            return new KnownEvent(Combine(latest.Item, group.Select(x => (x.Host, x.Item))), latest.At);
+        }).ToArray();
+
+    private static Listing Combine(Listing best, IEnumerable<(string Host, Listing Item)> copies)
+    {
+        // The chosen copy may omit registration terms. Keep the earliest cutoff for the same appointment.
+        var same = copies.Where(x => x.Item.End == best.End);
+        return best with
+        {
+            Sources = same.Select(x => x.Host).Distinct().Count(),
+            // A second publisher listing an event must not make it look new again.
+            FirstSeen = copies.All(x => x.Item.FirstSeen != null) ? copies.Min(x => x.Item.FirstSeen) : null,
+            RegisterBy = same.Min(x => x.Item.RegisterBy)
+        };
+    }
 }

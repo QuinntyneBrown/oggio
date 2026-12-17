@@ -33,7 +33,7 @@ jobs:
           ./ci fast HEAD | tee "$RUNNER_TEMP/again.txt"
           # Ranking.cs is compiled into both the backend and the installed og package.
           grep -q 'tool unchanged' "$RUNNER_TEMP/again.txt"
-          test "$(grep -c unchanged "$RUNNER_TEMP/again.txt")" = 6
+          test "$(grep -c unchanged "$RUNNER_TEMP/again.txt")" = 5
       - name: Use the Windows command
         if: runner.os == 'Windows'
         shell: cmd

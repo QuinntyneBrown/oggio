@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 254 of 283 requirements implemented (90%).** The [L2 register](specs/L2.md) lists **0 gaps** and **18 partial requirements**. The planned requirements cover [finding events](#find-events) and [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 255 of 283 requirements implemented (90%).** The [L2 register](specs/L2.md) lists **0 gaps** and **19 partial requirements**. The planned requirements cover [finding events](#find-events) and [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -22,7 +22,7 @@
 | [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 12/12 | 0 | 0 | 0 |
 | [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 2/12 | 3 | 0 | 0 |
 | [Canadian films](#canadian-films) | `L2-277–L2-280` | 4/4 | 0 | 0 | 0 |
-| [Find events](#find-events) | `L2-281–L2-284` | 0/4 | 0 | 0 | 0 |
+| [Find events](#find-events) | `L2-281–L2-284` | 1/4 | 1 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -57,11 +57,11 @@ The [discovery checks](test-plans/discovery.md) use simulated models. Search qua
 
 ## Find events
 
-**0 of 4 implemented (0%).** Anyone can search every stored event in an area, with no household or account. [Detailed design](detailed-designs/explore/find-events/README.md)
+**1 of 4 implemented (25%).** Anyone can search every stored event in an area, with no household or account. [Detailed design](detailed-designs/explore/find-events/README.md)
 
 | Journey | What you can do | Requirements | Completion |
 |---|---|---|---:|
-| [Find events in an area](mocks/pages/explore/results.html) | Open `/explore`, choose an area and press **Find events**. Everything coming up there shows on the same page, however far ahead. | `L2-281`, `L2-282`, `L2-284` | 0% |
+| [Find events in an area](mocks/pages/explore/results.html) | Open `/explore`, choose an area and press **Find events**. Everything coming up there shows on the same page, however far ahead. | `L2-281`, `L2-282`, `L2-284` | 33% |
 | [Search the events](mocks/pages/explore/filters.html) | Search by words or a date. Filter by day, time, activity or price and change the order. Each card says when the event was last checked. | `L2-283` | 0% |
 
 ## Oggio Admin

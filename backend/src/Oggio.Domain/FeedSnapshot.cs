@@ -6,6 +6,9 @@ public record FeedSnapshot(string Source, DateTimeOffset CheckedAt, string? Tag,
     public DateTimeOffset? GeneratedAt { get; init; }
     public string? Mapping { get; init; }
     public DetailChecks? Details { get; init; }
+    // An operator supplied these facts. Any evidence from an event's page travels with its listing.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Imported { get; init; }
     public DateTimeOffset AsOf() => GeneratedAt is { } sent && sent < CheckedAt ? sent : CheckedAt;
 }
 

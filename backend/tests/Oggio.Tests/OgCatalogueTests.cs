@@ -1,8 +1,9 @@
 // Acceptance Test
-// Traces to: L2-264
+// Traces to: L2-264, L2-282
 // Description: Imported events reach the catalogue with their own evidence, and a refresh replaces them.
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Oggio.Application;
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 using Oggio.Infrastructure;
@@ -44,6 +45,13 @@ public sealed class OgCatalogueTests : IDisposable
     {
         await using var db = site.Db();
         return await new FeedStore(db, index).Read(default);
+    }
+
+    private async Task<Listing[]> Upcoming(PublicCalendarIndex index)
+    {
+        await using var db = site.Db();
+        IListings store = new FeedStore(db, index);
+        return [.. (await store.Upcoming(default)).Select(known => known.Item)];
     }
 
     private static string[] Titles(Listing[] listings) => listings.Select(x => x.Title).Order().ToArray();
@@ -151,6 +159,7 @@ public sealed class OgCatalogueTests : IDisposable
         await Published([Walk(title: "Stale")], Now.AddDays(-5));
         Import(Ten, Url, Walk(title: "Swim"));
         Assert.Equal(["Swim"], Titles(await Read(Index())));
+        Assert.Equal(["Stale", "Swim"], Titles(await Upcoming(Index())));
     }
 
     [Fact]
@@ -166,6 +175,8 @@ public sealed class OgCatalogueTests : IDisposable
         Assert.Equal(["Audience ended", "Checked"], Titles(await Read(index)));
         clock.Advance(TimeSpan.FromMinutes(11));
         Assert.Equal(["Checked"], Titles(await Read(index)));
+        // A pick needs that evidence. Finding an event does not.
+        Assert.Equal(["Audience ended", "Checked", "No evidence", "Old page"], Titles(await Upcoming(index)));
     }
 
     private async Task Refresh(PublicCalendarIndex index, FeedSnapshot snapshot, Action? during = null)

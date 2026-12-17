@@ -33,7 +33,7 @@ public sealed class CalendarCacheTests(ITestOutputHelper output) : IAsyncLifetim
         new($"https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/datastore_search?resource_id={id}"),
         "America/Toronto", true, "https://open.toronto.ca/open-data-licence/", []);
 
-    private sealed class Reads : DbCommandInterceptor
+    internal sealed class Reads : DbCommandInterceptor
     {
         public int Count;
         public bool Fail { get; set; }

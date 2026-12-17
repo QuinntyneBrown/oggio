@@ -118,6 +118,9 @@ public sealed class ScoreStore(FamilyDb db) : IScores
 
     public async Task<ScoreBreakdown> Breakdown(string eventId, CancellationToken token)
     {
+        // Explore sends the start of an ID, which keeps an area's download small (L2-284).
+        if (eventId.Length == Verification.ShortId && eventId.All(char.IsAsciiHexDigitLower))
+            eventId = await db.EventScores.Where(r => r.Id.StartsWith(eventId)).Select(r => r.Id).FirstOrDefaultAsync(token) ?? eventId;
         if (await Read(eventId, token) is not { } state) return new(null, 0, null, null, []);
         var factors = state.Live == null ? [] : state.Engine.Factors.Select((factor, i) =>
             new BreakdownFactor(EventScore.Factors[i].Label, EventScore.Factors[i].Weight, factor.Rating, factor.Reason));

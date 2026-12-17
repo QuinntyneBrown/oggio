@@ -19,11 +19,6 @@ class FeedRow {
  +string? Imported
  +Guid Revision
 }
-class CatalogueRevision {
- +Guid? Current
- +Guid? Former
- +Guid Policy
-}
 class FeedSnapshot {
  +string Source
  +DateTimeOffset CheckedAt
@@ -39,8 +34,9 @@ class PublicCalendarIndex {
 }
 class Verification {
  +Merge(feeds: FeedSnapshot[], now: DateTimeOffset): Listing[]
+ +Upcoming(feeds: FeedSnapshot[], now: DateTimeOffset): KnownEvent[]
 }
-PublicCalendarIndex --> CatalogueRevision : compares
+PublicCalendarIndex --> FeedRow : compares revisions
 PublicCalendarIndex --> EffectiveFeed : materializes
 EffectiveFeed ..> FeedRow : decodes
 EffectiveFeed ..> FeedSnapshot : yields
