@@ -6,14 +6,12 @@
       <p>
         Tell us who’s coming and what you’ve got on. Each morning we pick from what’s on nearby.
       </p>
-      <og-link href="/" variant="accent" [block]="true">Get your picks — free</og-link>
+      <og-link href="/" variant="accent">Get your picks — free</og-link>
     </section>
   } @else if (fit(); as reason) {
     <section class="event-panel event-panel--fit" aria-labelledby="event-fit">
-      <h2 id="event-fit">Why it fits your family</h2>
-      <p class="why">
-        <og-brand-mark aria-hidden="true" /><span>{{ reason.reason }}</span>
-      </p>
+      <h2 id="event-fit"><og-brand-mark aria-hidden="true" />Why it fits your family</h2>
+      <p class="why">{{ reason.reason }}</p>
       <p class="event-panel__travel">
         <og-icon [name]="reason.mode === 'walk' ? 'walk' : 'car'" />{{ travel() }}
       </p>
@@ -23,10 +21,9 @@
     <section class="event-panel" aria-labelledby="event-score">
       <h2 id="event-score">The Oggio score</h2>
       <p class="event-panel__score">
-        <og-score-mark [score]="score.number" size="xl" /><span
-          ><b>{{ score.number }}</b
-          >{{ verdict().verdict }}</span
-        >
+        <og-score-badge [score]="score.number" /><span aria-hidden="true">{{
+          verdict().verdict
+        }}</span>
       </p>
       <p>
         From {{ score.sources }}

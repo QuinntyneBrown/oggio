@@ -3,6 +3,7 @@
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
+  border-bottom: var(--border-width-hairline) solid var(--color-border-default);
   background: var(--color-bg-canvas);
 }
 .top__inner {
@@ -12,7 +13,7 @@
   gap: var(--space-4);
   max-width: calc(var(--layout-content-wide) + 2 * var(--layout-margin));
   margin-inline: auto;
-  padding: var(--space-5) var(--layout-margin) var(--space-3);
+  padding: var(--space-3) var(--layout-margin);
 }
 .top__home {
   position: relative;
@@ -77,6 +78,30 @@ main.shell {
   font-weight: var(--font-weight-semibold);
   text-decoration: none;
 }
+// Who sent the link, above the page (L2-296).
+.event-shared {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: none;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-subtle);
+  color: var(--color-fg-accent);
+  font: var(--text-body-compact);
+  overflow-wrap: anywhere;
+  og-avatar {
+    display: flex;
+    --color-accent-subtle: var(--color-brand-accent);
+    --color-fg-accent: var(--color-fg-on-brand-accent);
+  }
+  span {
+    min-width: 0;
+  }
+  b {
+    font-weight: var(--font-weight-semibold);
+  }
+}
 .event-hero,
 .event-detail {
   display: grid;
@@ -89,11 +114,16 @@ main.shell {
 }
 .event-hero__facts {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-6);
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.event-head {
+  display: grid;
+  gap: var(--space-3);
+}
 .event-kicker {
+  margin-bottom: calc(-1 * var(--space-2));
   font: var(--text-label);
   font-weight: var(--font-weight-semibold);
   color: var(--color-fg-accent);
@@ -116,10 +146,9 @@ main.shell {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-2) var(--space-4);
   max-width: none;
-  padding-top: var(--space-4);
+  padding-top: var(--space-5);
   border-top: var(--border-width-hairline) solid var(--color-border-default);
 }
 .event-trust__score {
@@ -135,13 +164,13 @@ main.shell {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1-5);
-  font: var(--font-weight-medium) var(--font-size-xs) / var(--line-height-snug)
+  font: var(--font-weight-medium) var(--font-size-sm) / var(--line-height-snug)
     var(--font-family-sans);
   color: var(--color-success-fg);
 }
 .event-actions {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 .event-actions__row {
   display: grid;
@@ -176,9 +205,7 @@ main.shell {
 }
 .event-detail {
   gap: var(--space-10) var(--layout-gutter);
-  margin-top: var(--space-6);
-  padding-top: var(--space-8);
-  border-top: var(--border-width-hairline) solid var(--color-border-default);
+  margin-top: var(--space-8);
 }
 .event-detail__main {
   display: grid;
@@ -236,6 +263,9 @@ main.shell {
 }
 
 @media (min-width: 48rem) {
+  .event-hero {
+    row-gap: var(--space-8);
+  }
   .event-title {
     font-size: var(--font-size-4xl);
   }
@@ -265,12 +295,12 @@ main.shell {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  margin-block: var(--space-3);
+  margin-top: calc(-1 * var(--space-4));
+  // Its words start where the facts do.
+  --btn-inline: 0;
 }
 .event-similar {
-  margin-top: var(--space-6);
-  padding-top: var(--space-8);
-  border-top: var(--border-width-hairline) solid var(--color-border-default);
+  margin-top: var(--space-10);
   // Left out altogether when there is nothing to show (L2-321).
   &:empty {
     display: none;

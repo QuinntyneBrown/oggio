@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import type { EventFit } from '@oggio/api';
-import { BrandMark, Icon, Link, ScoreMark, scoreVerdict } from '@oggio/components';
+import { BrandMark, Icon, Link, ScoreBadge, scoreVerdict } from '@oggio/components';
 
 /**
  * The boxes beside an event's detail: the invitation for a visitor or why it fits for a household,
@@ -9,7 +9,7 @@ import { BrandMark, Icon, Link, ScoreMark, scoreVerdict } from '@oggio/component
 @Component({
   selector: 'og-event-panels',
   host: { class: 'og-ui' },
-  imports: [BrandMark, Icon, Link, ScoreMark],
+  imports: [BrandMark, Icon, Link, ScoreBadge],
   styleUrl: './event-panels.scss',
   templateUrl: './event-panels.html',
 })

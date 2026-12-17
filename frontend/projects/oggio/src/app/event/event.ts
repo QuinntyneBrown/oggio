@@ -35,6 +35,7 @@ import {
 } from '@oggio/api';
 import {
   ActionBar,
+  Avatar,
   BrandMark,
   Button,
   Destination,
@@ -85,6 +86,7 @@ function checked(at: string, now: number) {
   host: { class: 'og-ui' },
   imports: [
     ActionBar,
+    Avatar,
     BrandMark,
     Button,
     Destination,
@@ -117,10 +119,17 @@ export class EventPage {
     { requireSync: true },
   );
   /** Only the ID finds the event. The words are for people (L2-293). */
-  private readonly from = toSignal(inject(ActivatedRoute).queryParamMap.pipe(map(q => q.get('from'))));
+  private readonly from = toSignal(
+    inject(ActivatedRoute).queryParamMap.pipe(map((q) => q.get('from'))),
+  );
   protected readonly sender = httpResource<{ name: string } | null>(() => {
     const token = this.from();
-    return token ? '/api/event-pages/' + encodeURIComponent(this.slug()) + '/sender?token=' + encodeURIComponent(token) : undefined;
+    return token
+      ? '/api/event-pages/' +
+          encodeURIComponent(this.slug()) +
+          '/sender?token=' +
+          encodeURIComponent(token)
+      : undefined;
   });
   protected readonly id = computed(() => eventIdOf(this.slug()));
   protected readonly source = httpResource<EventFacts>(() => {

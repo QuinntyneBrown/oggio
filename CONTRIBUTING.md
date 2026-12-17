@@ -14,6 +14,8 @@ keyboard fix or a new test for a family’s schedule. Please follow the
 - Send suspected vulnerabilities and private data exposures through the
   [security reporting process](SECURITY.md).
 
+Every software change must meet the [definition of done](docs/definition-of-done.md).
+
 ## Set up a checkout
 
 Fork the repository, clone your fork and create a branch from `main`.

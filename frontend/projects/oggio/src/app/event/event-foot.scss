@@ -1,17 +1,21 @@
 .event-foot {
-  display: grid;
-  gap: var(--space-1);
-  margin-top: var(--space-6);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-12);
   padding-top: var(--space-6);
   border-top: var(--border-width-hairline) solid var(--color-border-default);
-  font: var(--text-caption);
+  font: var(--text-body-sm);
   color: var(--color-fg-muted);
 }
 .event-foot p {
   max-width: none;
   font: inherit;
 }
-.event-foot__address {
+.event-foot .event-foot__address {
+  font-size: var(--font-size-xs);
   font-family: var(--font-family-mono);
   overflow-wrap: anywhere;
 }

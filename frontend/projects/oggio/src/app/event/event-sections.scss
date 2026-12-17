@@ -5,10 +5,9 @@
   overflow-wrap: anywhere;
 }
 .event-section h2 {
-  font: var(--text-h3);
+  font: var(--text-h2);
 }
 .event-section > p {
-  color: var(--color-fg-muted);
   line-height: var(--line-height-relaxed);
 }
 .event-section__head {
@@ -19,8 +18,9 @@
   gap: var(--space-1) var(--space-4);
 }
 .event-section__link {
-  font: var(--text-label);
-  font-weight: var(--font-weight-semibold);
+  --link-font: var(--font-weight-semibold) var(--font-size-sm) / var(--line-height-normal)
+    var(--font-family-sans);
+  --color-fg-link: var(--color-fg-accent);
 }
 .event-good {
   display: grid;

@@ -1,6 +1,6 @@
 .side {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-6);
   min-width: 0;
 }
 @media (min-width: 62rem) {
@@ -10,16 +10,17 @@
   }
 }
 .event-section__link {
-  font: var(--text-label);
-  font-weight: var(--font-weight-semibold);
+  --link-font: var(--font-weight-semibold) var(--font-size-sm) / var(--line-height-normal)
+    var(--font-family-sans);
+  --color-fg-link: var(--color-fg-accent);
 }
 // The boxes beside the detail: why it fits or the invitation, the score, and the organiser.
 .event-panel {
   display: grid;
   justify-items: start;
-  gap: var(--space-3);
+  gap: var(--space-2);
   min-width: 0;
-  padding: var(--space-6);
+  padding: var(--space-5);
   border: var(--border-width-hairline) solid var(--color-border-default);
   border-radius: var(--radius-xl);
   background: var(--color-bg-surface);
@@ -36,40 +37,36 @@
   color: var(--color-fg-muted);
 }
 .event-panel .event-panel__name {
-  font: var(--text-h4);
+  font: var(--font-weight-semibold) var(--font-size-lg) / var(--line-height-snug)
+    var(--font-family-sans);
   color: var(--color-fg-default);
 }
 .event-panel .event-panel__score {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  font: var(--text-label);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
   color: var(--color-fg-default);
-}
-.event-panel__score span {
-  display: grid;
-}
-.event-panel__score b {
-  font: var(--text-h2);
 }
 .event-panel--fit {
   border-color: transparent;
   background: var(--color-accent-subtle);
 }
 .event-panel--fit h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  --mark-size: var(--icon-size-xs);
   color: var(--color-fg-accent);
 }
 .event-panel--fit .why {
-  display: flex;
-  gap: var(--space-2);
-  font: var(--text-body);
+  font-size: var(--font-size-lg);
   color: var(--color-fg-default);
-  --mark-size: var(--icon-size-xs);
 }
-.event-panel--fit .why og-brand-mark {
+.event-panel--fit og-brand-mark {
   display: flex;
   flex: none;
-  margin-top: 0.35rem;
 }
 .event-panel--fit .event-panel__travel {
   display: inline-flex;
@@ -78,7 +75,7 @@
   color: var(--color-fg-default);
 }
 .event-panel--invite {
-  gap: var(--space-4);
+  gap: var(--space-3);
   border-color: transparent;
   background: var(--color-bg-inverse);
   color: var(--color-fg-inverse);
@@ -97,5 +94,10 @@
 }
 .event-panel--invite og-link {
   display: block;
-  justify-self: stretch;
+  margin-top: var(--space-2);
+}
+@media (min-width: 48rem) {
+  .event-panel {
+    padding: var(--space-6);
+  }
 }

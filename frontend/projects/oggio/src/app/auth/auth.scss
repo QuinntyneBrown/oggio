@@ -151,6 +151,10 @@
   color: inherit;
   text-underline-offset: 0.2em;
 }
+// The ring surrounds the link's own words, clear of the ones beside it.
+.auth__legal a:focus-visible {
+  outline-offset: calc(-1 * var(--inline));
+}
 .auth__legal a:hover {
   color: var(--color-fg-default);
 }

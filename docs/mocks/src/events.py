@@ -203,13 +203,13 @@ def register(g):
               {wordmark()}
               <h2 id="invite">{line}</h2>
               <p>{text}</p>
-              <a class="btn btn--accent btn--block" href="{P("welcome")}">{go}</a>
+              <a class="btn btn--accent" href="{P("welcome")}">{go}</a>
             </section>'''
 
     def fit():
         return f'''<section class="event-panel event-panel--fit" aria-labelledby="fit">
-              <h2 id="fit">Why it fits your family</h2>
-              <p class="why">{mark()}<span>Ada loves animals, a 6-minute drive away. It starts after Ada’s Ballet.</span></p>
+              <h2 id="fit">{mark()}Why it fits your family</h2>
+              <p class="why"><span>Ada loves animals, a 6-minute drive away. It starts after Ada’s Ballet.</span></p>
               <p class="meta"><span>{icon("car")}6 min drive from home</span></p>
             </section>'''
 
@@ -219,7 +219,7 @@ def register(g):
             value, tier, sources = e["score"]
             out += f'''<section class="event-panel" aria-labelledby="score">
               <h2 id="score">The Oggio score</h2>
-              <p class="event-panel__score">{S.mark(tier, "lg")}<span><b>{value}</b>{S.TIERS[tier][0]}</span></p>
+              <p class="event-panel__score">{S.badge(value, tier)}<span>{S.TIERS[tier][0]}</span></p>
               <p>From {sources} reviews and listings: what families say, how well it’s made for children, value, and whether it runs as listed.</p>
             </section>'''
         if e.get("organiser"):
@@ -266,11 +266,11 @@ def register(g):
 
     def page(e=STORY, *, member=False, state="", shared=False, also=SIMILAR, also_state="", fits=True):
         sheet = D("event-share", "member" if member else "default")
-        hide = (f'<div><button class="btn btn--ghost btn--sm" type="button" data-mock-href="{D("not-interested")}">{icon("eye-off")}Not interested'
+        hide = (f'<div class="event-own"><button class="btn btn--ghost btn--sm" type="button" data-mock-href="{D("not-interested")}">{icon("eye-off")}Not interested'
                 f'<span class="visually-hidden">: {esc(e["title"])}</span></button></div>')
         banner = ""
         if shared:
-            banner += '<p class="event-shared"><span class="avatar avatar--sm" aria-hidden="true">M</span>Maya shared this with you</p>'
+            banner += '<p class="event-shared"><span class="avatar avatar--sm" aria-hidden="true">M</span><span><b>Maya</b> shared this with you</span></p>'
         if state in STATUS:
             tone, ic, first, second, _ = STATUS[state]
             banner += f'<p class="status-banner status-banner--{tone}" role="status">{icon(ic)}<span><strong>{first}</strong> {second}</span></p>'
@@ -290,9 +290,11 @@ def register(g):
         <div class="event-hero{"" if photo else " event-hero--no-photo"}">
           {photo}
           <div class="event-hero__facts">
+            <div class="event-head">
             {f'<p class="event-kicker">{esc(kicker)}</p>' if kicker else ""}
             <h1 class="event-title{" event-title--off" if state == "cancelled" else ""}" tabindex="-1">{esc(e["title"])}</h1>
             {f'<p class="event-summary">{esc(e["summary"])}</p>' if e.get("summary") else ""}
+            </div>
             {facts(e)}
             {trust(e)}
             {actions(e, state, sheet)}
