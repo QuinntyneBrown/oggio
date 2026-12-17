@@ -36,7 +36,6 @@ internal static class AdminServices
         services.AddScoped<AdminCarousels>();
         services.AddSingleton<Invitations>();
         services.AddScoped<ScoreStore>();
-        services.AddScoped<IScores, ScoreStore>();
         services.AddScoped<AdminScores>();
         services.AddSingleton<RescoreLimits>();
         // A separate client keeps the model credential off publisher requests.

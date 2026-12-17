@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Oggio.Application;
 using Oggio.Application.Households;
 using Oggio.Domain;
+using Oggio.Infrastructure;
 namespace Oggio.Tests;
 
 // Both hosts register MediatR through AddOggioRequests; the validation pipeline must wrap every request.
@@ -20,5 +21,14 @@ public class RequestServicesTests
         Assert.Contains(scope.ServiceProvider.GetServices<IPipelineBehavior<PreviewLocation, string?>>(), x => x is RequestPipeline<PreviewLocation, string?>);
         var error = await Assert.ThrowsAsync<ArgumentException>(() => scope.ServiceProvider.GetRequiredService<IMediator>().Send(new PreviewLocation("id", Enumerable.Repeat("x", 51).ToArray())));
         Assert.Equal("Check your answer.", error.Message);
+    }
+
+    // The import job registers only data and requests, and Development validates the whole graph on build.
+    [Fact]
+    public void DataAndRequestsAloneSatisfyEveryHandler()
+    {
+        var services = new ServiceCollection().AddLogging();
+        services.AddOggioData(null, "unused.db");
+        services.AddOggioRequests().BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true }).Dispose();
     }
 }

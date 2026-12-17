@@ -1,12 +1,17 @@
 // Acceptance Test
-// Traces to: L2-265, L2-267, L2-268
+// Traces to: L2-265, L2-267, L2-268, L2-282
 // Description: Upload an event file in bounded parts, check it on the server and cancel without writing anything.
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Oggio.Api.Admin;
+using Oggio.Application;
+using Oggio.Application.Discovery;
+using Oggio.Domain;
 using Oggio.Infrastructure;
+using Oggio.Infrastructure.Discovery;
 using Site = Oggio.Tests.AdminApiTests.Site;
 
 namespace Oggio.Tests;
@@ -32,9 +37,9 @@ public class AdminImportUploadTests
     private static Task<HttpResponseMessage> Put(HttpClient client, string id, int start, byte[] bytes) =>
         client.PutAsync($"{Root}/{id}/parts/{start}", new ByteArrayContent(bytes));
 
-    private static async Task<Run> Upload(HttpClient client, byte[] file, int size = Part)
+    private static async Task<Run> Upload(HttpClient client, byte[] file, int size = Part, string destination = "drafts")
     {
-        var run = await Read(client.PostAsJsonAsync(Root, Reservation(file.Length)));
+        var run = await Read(client.PostAsJsonAsync(Root, Reservation(file.Length, destination: destination)));
         for (var at = 0; at < file.Length; at += size)
             await Read(Put(client, run.Id, at, file[at..Math.Min(at + size, file.Length)]));
         return await Read(client.PostAsync($"{Root}/{run.Id}/check", null));
@@ -108,6 +113,35 @@ public class AdminImportUploadTests
             Assert.Equal(("Checked", rows), (accepted.Status, accepted.Rows));
             Assert.Equal(rows == null ? ImportFile.Unread : null, accepted.Note);
         }
+    }
+
+    // L2-282.3: an uploaded file waits for a person to import it, whichever destination was chosen.
+    [Theory]
+    [InlineData("drafts")]
+    [InlineData("live")]
+    public async Task AnUploadNobodyImportedIsNotAmongTheEventsAnyoneCanFind(string destination)
+    {
+        const string feed = "https://library.example.org/feed";
+        await using var site = new Site(extend: b => b.ConfigureServices(services =>
+        {
+            services.AddSingleton(new Registry([new("Toronto", "ical", new(feed), "America/Toronto", true, "https://example.org/terms", [])]));
+            services.AddScoped<IListings, FeedStore>();
+        }));
+        var now = site.Clock.GetUtcNow();
+        await using (var scope = site.Services.CreateAsyncScope())
+            await scope.ServiceProvider.GetRequiredService<IFeedStore>().Put(new(feed, now, null, null, [new("Public skate",
+                now.AddDays(1), now.AddDays(1).AddHours(1), "Rink", 43.65, -79.38, "https://example.org/skate", 0, 0, 120, [], null)]), default);
+        using var owner = site.Browser();
+        await site.SignIn(owner, AdminApiTests.Owner);
+        var file = $$"""[{"title":"Unannounced party","start":"{{now.AddDays(1):O}}","venue":"Rink","area":"Toronto","latitude":43.65,"longitude":-79.38}]""";
+        Assert.Equal("Checked", (await Upload(owner, Encoding.UTF8.GetBytes(file), destination: destination)).Status);
+
+        using var visitor = site.CreateClient();
+        var found = await visitor.GetStringAsync("/api/events?area=greater-toronto");
+        Assert.Contains("Public skate", found);
+        Assert.DoesNotContain("Unannounced party", found);
+        // The public addresses belong to the family site.
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("/api/events/areas")).StatusCode);
     }
 
     [Fact]

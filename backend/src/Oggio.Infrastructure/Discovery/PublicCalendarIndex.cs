@@ -4,12 +4,6 @@ using Oggio.Domain;
 
 namespace Oggio.Infrastructure.Discovery;
 
-/// <summary>
-/// What tells the index that a source changed. At is the publisher's check time when the source holds nothing
-/// else, so a source that is wholly stale is not loaded. Without a token the source is loaded on every check.
-/// </summary>
-public sealed record CatalogueRevision(DateTimeOffset? At, string? Token);
-
 // Only public snapshots are shared. Check small revisions on demand and read the full JSON
 // only for changed sources. A removed or unapproved source must disappear on deployment.
 public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, bool refreshingLocally = false) : IDisposable
@@ -24,6 +18,8 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
     // A source holds its publisher snapshot and one snapshot for each imported observation.
     private Dictionary<string, (string? Token, FeedSnapshot[] Blocks)> snapshots = [];
     private CalendarInventory calendar = new([], []);
+    /// <summary>How long the snapshots are used before the next look for a changed revision.</summary>
+    public static readonly TimeSpan CheckEvery = TimeSpan.FromSeconds(30);
     private DateTimeOffset expires;
     private DateTimeOffset nextExpiry;
     private readonly DateTimeOffset startupEnds = clock.GetUtcNow().AddMinutes(2);
@@ -32,15 +28,26 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
 
     private readonly HashSet<string> detailed = registry.Sources.Where(s => s.DetailPath != null)
         .Select(s => FeedStore.Id(s.Url.AbsoluteUri)).ToHashSet(StringComparer.Ordinal);
-    // A linked calendar publishes a listing only with evidence from its page.
-    internal bool RequiresPageEvidence(string key) => detailed.Contains(key);
+    // A linked calendar recommends an imported listing only with evidence from its page.
+    private FeedSnapshot WithEvidence(FeedSnapshot feed) => feed.Imported && detailed.Contains(FeedStore.Id(feed.Source))
+        ? feed with { Listings = feed.Listings.Where(item => item.DetailCheckedAt != null).ToArray() } : feed;
 
     public void Invalidate() => Interlocked.Exchange(ref invalidated, 1);
 
     public bool AwaitingCalendars => refreshingLocally && missing && clock.GetUtcNow() < startupEnds;
 
     internal static Listing[] Merge(Registry registry, IEnumerable<FeedSnapshot> feeds, DateTimeOffset now) =>
-        LibraryAdapter.AttachNotices(CentreCalendar.JoinDirectory(registry, Verification.Merge(feeds, now)));
+        Join(registry, Verification.Merge(feeds, now));
+
+    private static Listing[] Join(Registry registry, Listing[] listings) =>
+        LibraryAdapter.AttachNotices(CentreCalendar.JoinDirectory(registry, listings));
+
+    private static KnownEvent[] Upcoming(Registry registry, FeedSnapshot[] feeds, DateTimeOffset now)
+    {
+        var known = Verification.Upcoming(feeds, now);
+        var checks = known.ToDictionary(e => Verification.Key(e.Item), e => e.CheckedAt);
+        return [.. Join(registry, [.. known.Select(e => e.Item)]).Select(item => new KnownEvent(item, checks[Verification.Key(item)]))];
+    }
 
     public async Task<Listing[]> Read(
         Func<CancellationToken, Task<Dictionary<string, DateTimeOffset?>>> revisions,
@@ -51,12 +58,12 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
         Func<CancellationToken, Task<Dictionary<string, DateTimeOffset?>>> revisions,
         Func<string[], CancellationToken, Task<FeedSnapshot[]>> load, CancellationToken token,
         Func<CancellationToken, Task<Source[]>>? managed = null) => ReadInventory(
-            async cancellation => (await revisions(cancellation))
-                .ToDictionary(p => p.Key, p => new CatalogueRevision(p.Value, p.Value?.ToString("O"))),
+            async cancellation => (await revisions(cancellation)).ToDictionary(p => p.Key, p => p.Value?.ToString("O")),
             load, token, managed);
 
+    /// <summary>A revision changes whenever its source does. A source without one is loaded on every check.</summary>
     public async Task<CalendarInventory> ReadInventory(
-        Func<CancellationToken, Task<Dictionary<string, CatalogueRevision>>> revisions,
+        Func<CancellationToken, Task<Dictionary<string, string?>>> revisions,
         Func<string[], CancellationToken, Task<FeedSnapshot[]>> load, CancellationToken token,
         Func<CancellationToken, Task<Source[]>>? managed = null,
         Func<CancellationToken, Task<(string Key, string Url)[]>>? granted = null)
@@ -83,34 +90,39 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
             var changed = new HashSet<string>();
             foreach (var (key, version) in versions)
             {
-                if (!allowed.ContainsKey(key) || version.At is { } at && !Verification.Fresh(at, now)) continue;
-                if (version.Token != null && snapshots.TryGetValue(key, out var saved) && saved.Token == version.Token)
+                if (!allowed.ContainsKey(key)) continue;
+                if (version != null && snapshots.TryGetValue(key, out var saved) && saved.Token == version)
                     current.Add(key, saved);
                 else changed.Add(key);
             }
-            if (changed.Count > 0 || current.Count != snapshots.Count || nextExpiry <= now)
+            var different = changed.Count > 0 || current.Count != snapshots.Count;
+            if (different || nextExpiry <= now)
             {
                 if (changed.Count > 0)
                 {
                     foreach (var blocks in (await load(changed.ToArray(), token)).GroupBy(s => FeedStore.Id(s.Source)))
-                    {
-                        var fresh = blocks.Where(s => allowed.GetValueOrDefault(blocks.Key) == s.Source &&
-                            Verification.Fresh(s.CheckedAt, now)).ToArray();
-                        if (changed.Contains(blocks.Key) && fresh.Length > 0)
-                            current[blocks.Key] = (versions[blocks.Key].Token, fresh);
-                    }
+                        if (changed.Contains(blocks.Key))
+                            current[blocks.Key] = (versions[blocks.Key], blocks.Where(s => allowed[blocks.Key] == s.Source).ToArray());
+                    // Remember an empty or unreadable source too, so that it is not loaded again until it changes.
+                    foreach (var key in changed) current.TryAdd(key, (versions[key], []));
                 }
                 now = clock.GetUtcNow();
                 var feeds = current.Values.SelectMany(source => source.Blocks).ToArray();
-                var listings = Merge(registry, feeds, now);
+                var listings = Merge(registry, feeds.Select(WithEvidence), now);
                 var pending = feeds.Where(s => Verification.Fresh(s.CheckedAt, now) &&
                         Verification.Fresh(s.AsOf(), now) && s.Details?.PendingAudience != null)
                     .SelectMany(s => s.Details!.PendingAudience!.Where(p => s.Details.Fresh(new Uri(p.Url), now)))
                     .Distinct().ToArray();
-                calendar = new(listings, pending);
+                var changedAt = now;
+                calendar = new(listings, pending)
+                {
+                    Upcoming = different ? new(() => Upcoming(registry, feeds, changedAt)) : calendar.Upcoming
+                };
                 nextExpiry = feeds.Select(s => s.AsOf())
                     .Concat(feeds.Where(s => s.Details != null).SelectMany(s => s.Details!.Attempts.Values))
                     .Select(at => at.Add(Verification.MaxAge))
+                    // The job's clock can run ahead of this one. Its check counts once that time arrives.
+                    .Concat(feeds.Select(s => s.CheckedAt))
                     .Concat(feeds.SelectMany(s => s.Details?.Validators?.Values
                         .Select(v => v?.AudienceUntil).OfType<DateTimeOffset>() ?? []))
                     .Concat(feeds.SelectMany(s => s.Listings).SelectMany(x =>
@@ -122,8 +134,8 @@ public sealed class PublicCalendarIndex(TimeProvider clock, Registry registry, b
                     .Where(expiry => expiry > now).DefaultIfEmpty(DateTimeOffset.MaxValue).Min();
                 snapshots = current;
             }
-            missing = current.Count < allowed.Count;
-            var refresh = AwaitingCalendars ? now.AddSeconds(10) : now.AddMinutes(2);
+            missing = current.Values.Count(s => s.Blocks.Any(b => Verification.Fresh(b.CheckedAt, now))) < allowed.Count;
+            var refresh = AwaitingCalendars ? now.AddSeconds(10) : now.Add(CheckEvery);
             expires = refresh < nextExpiry ? refresh : nextExpiry;
             return calendar;
         }

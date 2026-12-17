@@ -332,9 +332,9 @@ The C4 views move from actors and external services to runtime containers and co
 | [L1-031](../specs/L1.md#l1-031-canadian-films-in-theatres) | [`L2-279`](../specs/L2.md#l2-279-choose-where-to-watch) Choose where to watch | Implemented | [Recommend theatrical openings](discovery/recommend-theatrical-openings/README.md#requirements) |
 | [L1-031](../specs/L1.md#l1-031-canadian-films-in-theatres) | [`L2-280`](../specs/L2.md#l2-280-manage-the-film-feed) Manage the film feed | Implemented | [Recommend theatrical openings](discovery/recommend-theatrical-openings/README.md#requirements) |
 | [L1-032](../specs/L1.md#l1-032-find-events) | [`L2-281`](../specs/L2.md#l2-281-choose-an-area-and-find-events) Choose an area and find events | Planned | [Find events](explore/find-events/README.md#requirements) |
-| [L1-032](../specs/L1.md#l1-032-find-events) | [`L2-282`](../specs/L2.md#l2-282-everything-in-the-database) Everything in the database | Planned | [Find events](explore/find-events/README.md#requirements) |
+| [L1-032](../specs/L1.md#l1-032-find-events) | [`L2-282`](../specs/L2.md#l2-282-everything-in-the-database) Everything in the database | Implemented | [Find events](explore/find-events/README.md#requirements) |
 | [L1-032](../specs/L1.md#l1-032-find-events) | [`L2-283`](../specs/L2.md#l2-283-search-an-areas-events) Search an area's events | Planned | [Find events](explore/find-events/README.md#requirements) |
-| [L1-032](../specs/L1.md#l1-032-find-events) | [`L2-284`](../specs/L2.md#l2-284-speed-and-caching-of-event-searches) Speed and caching of event searches | Planned | [Find events](explore/find-events/README.md#requirements) |
+| [L1-032](../specs/L1.md#l1-032-find-events) | [`L2-284`](../specs/L2.md#l2-284-speed-and-caching-of-event-searches) Speed and caching of event searches | Partial | [Find events](explore/find-events/README.md#requirements) |
 
 ## Mock coverage
 

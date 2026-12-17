@@ -216,7 +216,7 @@ Run the setup script afterwards to confirm permissions. Public calendars need no
 | Are calendars current? | The discovery job's execution logs |
 | Is the public cache fast enough? | The **Load test** workflow sends 50 requests a second for five minutes. `node tools/load.mjs <calendar URL>` does the same from your computer, but a home connection can be the limit |
 
-Each replica keeps public calendars in memory and checks the database for changes at most every 30 seconds. Responses allow shared caches to keep them for up to 60 seconds. Never cache `/api/*`.
+Each replica keeps public calendars in memory and checks the database for changes at most every 30 seconds. Responses allow shared caches to keep them for up to 60 seconds. Never cache `/api/*`, apart from the public answers under `/api/events`, which set their own limit of 60 seconds.
 
 In a local five-minute check with 30,000 sessions, 15,000 requests had a p95 of 17 ms and used 9 SQL reads instead of 30,000. On 15 December 2026 the same load ran against production:
 
