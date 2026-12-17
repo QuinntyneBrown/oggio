@@ -66,6 +66,47 @@ export function detailProblems({
   return problems;
 }
 
+/** Everything the page still needs before families can see it, in the order of the form (L2-330 criterion 4). */
+export function publishProblems(
+  draft: CollectionWords & {
+    events: readonly CollectionEvent[];
+    sections: readonly EditedSection[];
+  },
+  others: readonly CollectionChoice[],
+) {
+  const { name, ...rest } = detailProblems(draft);
+  const problems: Problems = name ? { name } : {};
+  if (!draft.tagline.trim()) problems.tagline = 'Enter a tagline.';
+  if (rest.slug) problems.slug = rest.slug;
+  if (!draft.hero) problems.hero = 'Choose a hero image.';
+  else if (!draft.hero.alt.trim()) problems.alt = 'Enter alt text.';
+  draft.sections.forEach((section, index) => {
+    const need = (field: keyof CollectionSection, message: string) => {
+      if (!`${section[field]}`.trim()) problems[`sections.${index}.${field}`] = message;
+    };
+    if (section.kind === 'carousel') need('title', 'Enter a title.');
+    else if (section.kind === 'featured') {
+      need('eventId', 'Choose an event.');
+      need('why', 'Say why you picked it.');
+    } else {
+      need('heading', 'Enter a heading.');
+      need('text', 'Enter some text.');
+    }
+    const limit = `sections.${index}.limit` as const;
+    if (rest[limit]) problems[limit] = rest[limit];
+  });
+  // The page leaves out a section with nothing to show, and a signup on its own is not a page.
+  const shows = draft.sections.some(({ kind, event, source }) =>
+    kind === 'carousel'
+      ? source === 'self'
+        ? draft.events.length
+        : others.find(({ id }) => id === source)?.events
+      : kind === 'text' || (kind === 'featured' && event),
+  );
+  if (!shows) problems.sections = 'No section shows anything yet. Choose events or add a text.';
+  return problems;
+}
+
 /** A section with the featured event it names, while families could see that event. */
 export type EditedSection = CollectionSection & { event?: CollectionEvent };
 

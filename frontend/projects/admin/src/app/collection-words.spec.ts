@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-325, L2-326, L2-329
+// Traces to: L2-325, L2-326, L2-329, L2-330
 // Description: The address shown while a name is typed is the one the server makes, and edits read in plain words. Each page section reads by its title and source.
 import { describe, expect, it } from 'vitest';
 import {
@@ -7,6 +7,7 @@ import {
   editedWhen,
   nameProblem,
   newSection,
+  publishProblems,
   sectionTitle,
   slugFrom,
   slugTyped,
@@ -64,6 +65,68 @@ describe('detailProblems', () => {
       'sections.3.limit': 'Show 1 to 30 events.',
     });
   });
+});
+
+describe('publishProblems', () => {
+  const draft = {
+    name: 'Summer',
+    tagline: 'Beaches',
+    intro: '',
+    slug: 'summer',
+    hero: { photoId: 'p', alt: 'A beach', focus: 'middle' as const },
+    events: [],
+    sections: [{ ...newSection('text'), heading: 'Before you go', text: 'Pack water.' }],
+  };
+  const nothing = 'No section shows anything yet. Choose events or add a text.';
+  const from = (source: string) => [{ ...newSection('carousel'), source }];
+  it('finds nothing missing from a finished page', () =>
+    expect(publishProblems(draft, [])).toEqual({}));
+  it('lists everything in the order of the form', () =>
+    expect(
+      Object.entries(
+        publishProblems(
+          {
+            ...draft,
+            name: '',
+            tagline: ' ',
+            slug: '',
+            hero: null,
+            sections: [newSection('featured'), newSection('text')],
+          },
+          [],
+        ),
+      ),
+    ).toEqual([
+      ['name', 'Enter a name.'],
+      ['tagline', 'Enter a tagline.'],
+      ['slug', 'Use 3 to 60 characters.'],
+      ['hero', 'Choose a hero image.'],
+      ['sections.0.eventId', 'Choose an event.'],
+      ['sections.0.why', 'Say why you picked it.'],
+      ['sections.1.heading', 'Enter a heading.'],
+      ['sections.1.text', 'Enter some text.'],
+    ]));
+  it('needs words for the hero', () =>
+    expect(publishProblems({ ...draft, hero: { ...draft.hero, alt: ' ' } }, [])).toEqual({
+      alt: 'Enter alt text.',
+    }));
+  it.each([
+    [[newSection('signup')]],
+    [from('self')],
+    [from('c1')],
+    [from('gone')],
+    [[{ ...newSection('featured'), eventId: 'ended', why: 'Fun.' }]],
+  ])('needs a section that shows something', (sections) =>
+    expect(
+      publishProblems({ ...draft, sections }, [{ id: 'c1', name: 'A', events: 0, photos: [] }]),
+    ).toEqual({ sections: nothing }),
+  );
+  it('counts the events of another collection', () =>
+    expect(
+      publishProblems({ ...draft, sections: from('c1') }, [
+        { id: 'c1', name: 'A', events: 2, photos: [] },
+      ]),
+    ).toEqual({}));
 });
 
 describe('a page section', () => {

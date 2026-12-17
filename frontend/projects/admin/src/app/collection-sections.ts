@@ -6,7 +6,6 @@ import {
   inject,
   Injector,
   input,
-  linkedSignal,
   model,
   signal,
 } from '@angular/core';
@@ -36,7 +35,7 @@ const most = 12;
         In order, under the hero. Carousels can show this collection, another one, or a query.
       </p>
       @if (problems()['sections']; as problem) {
-        <og-alert tone="danger" [focusOnOpen]="true">{{ problem }}</og-alert>
+        <og-alert tone="danger">{{ problem }}</og-alert>
       }
       <ol aria-label="Sections">
         @for (row of rows(); track $index; let index = $index) {
@@ -121,7 +120,7 @@ const most = 12;
           }
         </div>
       } @else {
-        <button type="button" class="add" (click)="start()">
+        <button type="button" class="add" data-field="sections" (click)="start()">
           <og-icon name="plus" />Add section
         </button>
       }
@@ -139,14 +138,8 @@ export class CollectionSections {
   protected readonly most = most;
   protected readonly adding = signal(false);
   protected readonly said = signal('');
-  /** The place of the open section, or -1. The first starts open, and a refused save opens the one with the problem. */
-  protected readonly open = linkedSignal<Problems, number>({
-    source: () => this.problems(),
-    computation: (problems, before) => {
-      const field = Object.keys(problems).find((name) => name.startsWith('sections.'));
-      return field ? Number(field.split('.')[1]) : (before?.value ?? 0);
-    },
-  });
+  /** The place of the open section, or -1. The first starts open. */
+  protected readonly open = signal(0);
   protected readonly rows = computed(() =>
     this.sections().map((section) => {
       const title = sectionTitle(section);
@@ -169,6 +162,11 @@ export class CollectionSections {
 
   protected change(at: number, next: EditedSection) {
     this.sections.update((sections) => sections.map((section, i) => (i === at ? next : section)));
+  }
+  /** Opens the section that holds a problem, and goes to its field. */
+  show(at: number, field: string) {
+    this.open.set(at);
+    this.focus(`#section-body [data-field="${field}"] :is(input, textarea, select)`);
   }
   protected start() {
     this.adding.set(true);

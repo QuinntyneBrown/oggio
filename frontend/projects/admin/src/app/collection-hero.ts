@@ -12,13 +12,13 @@ import { HeroSheet } from './hero-sheet';
     <section aria-labelledby="hero-title">
       <div class="top">
         <h2 id="hero-title">Hero image</h2>
-        <button class="replace" type="button" (click)="sheet().start()">
+        <button class="replace" type="button" data-field="hero" (click)="sheet().start()">
           <og-icon name="images" />{{ hero() ? 'Replace' : 'Choose'
           }}<span class="sr-only">{{ hero() ? ' the hero image' : ' a hero image' }}</span>
         </button>
       </div>
       @if (problem()) {
-        <og-alert tone="danger" [focusOnOpen]="true">{{ problem() }}</og-alert>
+        <og-alert tone="danger">{{ problem() }}</og-alert>
       }
       @if (hero(); as image) {
         <div class="frame">
@@ -37,6 +37,7 @@ import { HeroSheet } from './hero-sheet';
           }
         </div>
         <og-form-field
+          data-field="alt"
           label="Alt text"
           [help]="image.alt.trim() ? 'Read aloud by screen readers' : 'Required before publishing'"
           [counter]="image.alt.length + ' / 140'"
