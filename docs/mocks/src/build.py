@@ -135,6 +135,12 @@ def mark(extra: str = "") -> str:
     return MARK_SVG.format(extra=f" {extra}" if extra else "")
 
 
+def app_icon() -> str:
+    """The icon on a phone: the mark on violet, with the numbers of the design's Logo Sheet."""
+    return ('<svg class="app-icon" aria-hidden="true" viewBox="0 0 100 100"><rect class="app-icon__tile" width="100" height="100" rx="23"/>'
+            '<circle class="app-icon__ring" cx="50" cy="50" r="25"/><circle class="app-icon__dot" cx="50" cy="50" r="9"/></svg>')
+
+
 def wordmark(size: str = "", link: str | None = None) -> str:
     cls = "wordmark" + (f" wordmark--{size}" if size else "")
     inner = ('<span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100">'

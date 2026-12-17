@@ -24,7 +24,7 @@ def register(g):
     screen, add, icon, P, note = g["screen"], g["add"], g["icon"], g["P"], g["note"]
     app, ACCOUNT, page_error = g["app"], g["ACCOUNT"], g["page_error"]
     account_avatar, account_entry, account_link = g["account_avatar"], g["account_entry"], g["account_link"]
-    mark, wordmark, welcome, N = g["mark"], g["wordmark"], g["welcome"], g["N"]
+    mark, app_icon, wordmark, welcome, N = g["mark"], g["app_icon"], g["wordmark"], g["welcome"], g["N"]
     PICK, DINO, WEEK, CONF, confidence = g["PICK_STORY"], g["PICK_DINO"], g["WEEK"], g["CONF_LABEL"], g["confidence"]
     toast, toast_region, RENDER, SCREENS = g["toast"], g["toast_region"], g["RENDER"], g["SCREENS"]
     D, dialog, failed = g["D"], g["dialog"], g["failed"]
@@ -405,7 +405,7 @@ def register(g):
   </article>''', "Sunday look-ahead email"))
 
     def push(title, body_, when):
-        return (f'<div class="push-notification" role="group" aria-label="Notification"><span class="push-notification__icon" aria-hidden="true">{mark()}</span>'
+        return (f'<div class="push-notification" role="group" aria-label="Notification">{app_icon()}'
                 f'<span class="push-notification__text"><span class="push-notification__source"><span>Oggio</span><span>{when}</span></span>'
                 f'<span class="push-notification__title">{title}</span><span class="push-notification__body">{body_}</span></span></div>')
 

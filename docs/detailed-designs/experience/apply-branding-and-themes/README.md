@@ -47,6 +47,19 @@ Every button style uses the `--text-button` token, which is DM Sans 600 at 15 px
 
 The system colour preference selects a complete palette unless the visitor picks one with the Appearance switch (L2-109). The app's names use `light-dark()`, and the design-system tokens change with `data-theme`. A choice sets one attribute: `data-theme="light"` or `"dark"` on the root overrides the preference, for both the design-system tokens and the app's own, and no attribute means Auto. `Appearance` holds the choice, sets the attribute and keeps Light or Dark in `localStorage['oggio.appearance']`. Deleting the household clears it. A small `appearance.js` in the document head applies a stored choice before first paint; it is a separate file because the content security policy (`script-src 'self'`) blocks inline scripts. `AppearanceSwitch` uses native radios, compact in the sidebar and setup panel and worded on Household. The logo's ring follows the colour of the letters, and its dot is hot pink in both themes. The icon retains the sun tile. The [component styles](../../../design-system/assets/components.css) supply pill controls and panel movement. The mock toolbar and theme shortcut serve review only; the switch in the mocks drives the same theme.
 
+### Pictures of the logo
+
+A link preview, a phone's home screen and the README cannot use the stylesheet. `node tools/brand-pictures.mjs` draws their pictures from `tokens.css` and the bundled typefaces, with the same mark as `BrandMark`. Run it after changing a brand colour or the mark.
+
+| Picture | Use | Drawing |
+|---|---|---|
+| `favicon.svg` | Browser tabs of both apps | Violet square with rounded corners, cream ring, ink dot |
+| `apple-touch-icon.png` | Home screen and notifications | The same, with square corners that the phone rounds |
+| `og-image.png` | Link previews of pages with no picture of their own | The wordmark, a line about Oggio and a large mark |
+| `docs/assets/oggio.png`, `oggio-dark.png` | The README | The wordmark on a clear background |
+
+The ring of the icon is smaller than the mark's, so it has room inside the square. Its numbers come from the design's Logo Sheet.
+
 ### Dark theme
 
 `tokens.css` declares the dark values twice: under `data-theme="dark"` for an explicit choice, and under `prefers-color-scheme: dark` for Auto. CSS cannot share one block between an attribute and a media query. A test paints every `--color-*` token both ways and compares each result with the explicit block, so the two cannot drift apart.
@@ -97,7 +110,7 @@ With `prefers-reduced-motion: reduce`, `_system.scss` turns off every animation 
 
 **Implementation references** — [app.ts](../../../../frontend/projects/oggio/src/app/app.ts) · [tokens.css](../../../design-system/tokens/tokens.css) · [tokens.scss](../../../../frontend/projects/components/src/tokens.scss) · [appearance.ts](../../../../frontend/projects/components/src/lib/appearance/appearance.ts) · [header.ts](../../../../frontend/projects/components/src/lib/header/header.ts)
 
-**Acceptance tests** — [branding.spec.ts](../../../../frontend/e2e/specs/branding.spec.ts) · [question-heading.spec.ts](../../../../frontend/e2e/specs/question-heading.spec.ts) · [button-sizes.spec.ts](../../../../frontend/e2e/specs/button-sizes.spec.ts) · [admin-buttons.spec.ts](../../../../frontend/e2e/specs/admin-buttons.spec.ts) · [admin-type.spec.ts](../../../../frontend/e2e/specs/admin-type.spec.ts) · [dark-theme.spec.ts](../../../../frontend/e2e/specs/dark-theme.spec.ts) · [admin-dark.spec.ts](../../../../frontend/e2e/specs/admin-dark.spec.ts) · [motion.spec.ts](../../../../frontend/e2e/specs/motion.spec.ts) · [admin-motion.spec.ts](../../../../frontend/e2e/specs/admin-motion.spec.ts) · [appearance.spec.ts](../../../../frontend/e2e/specs/appearance.spec.ts)
+**Acceptance tests** — [branding.spec.ts](../../../../frontend/e2e/specs/branding.spec.ts) · [brand-pictures.spec.ts](../../../../frontend/e2e/specs/brand-pictures.spec.ts) · [question-heading.spec.ts](../../../../frontend/e2e/specs/question-heading.spec.ts) · [button-sizes.spec.ts](../../../../frontend/e2e/specs/button-sizes.spec.ts) · [admin-buttons.spec.ts](../../../../frontend/e2e/specs/admin-buttons.spec.ts) · [admin-type.spec.ts](../../../../frontend/e2e/specs/admin-type.spec.ts) · [dark-theme.spec.ts](../../../../frontend/e2e/specs/dark-theme.spec.ts) · [admin-dark.spec.ts](../../../../frontend/e2e/specs/admin-dark.spec.ts) · [motion.spec.ts](../../../../frontend/e2e/specs/motion.spec.ts) · [admin-motion.spec.ts](../../../../frontend/e2e/specs/admin-motion.spec.ts) · [appearance.spec.ts](../../../../frontend/e2e/specs/appearance.spec.ts)
 
 ### Contrast as drawn
 
@@ -136,6 +149,7 @@ Two kinds of line share the pale border colour in the light theme and part ways 
 
 1. Given any header, when rendered, then the wordmark reads "oggi" followed by a ring-and-dot mark in place of the final "o" (a ring in the colour of the letters and a hot pink dot), with the accessible name "Oggio".
 2. Given the app icon and favicon, when inspected, then they are a sun rounded square with a cream ring and an ink dot, legible at 20, 32 and 48 px.
+3. Given the pictures of the logo, when inspected, then the iPhone icon (180 × 180 px, square because the phone rounds it) matches the app icon, and the link preview (1200 × 630 px) and the README's logo have the wordmark's colours, with a hot pink dot.
 
 </details>
 
