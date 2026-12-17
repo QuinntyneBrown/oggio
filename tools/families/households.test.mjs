@@ -20,7 +20,7 @@ test('family commands still run through a linked tools directory', t => {
   }
 });
 
-test('a recheck plan stays local and malformed calendar groups never trigger a refresh', () => {
+test('a recheck plan stays local and malformed source groups never trigger a refresh', () => {
   const launcher = fileURLToPath(new URL('../ingest.mjs', import.meta.url));
   for (const args of [['--recheck-plan'], ['--traffic', '--recheck-plan'],
     ['--families', 'test.tsv', '--recheck-plan', '--recheck-plan'],
@@ -33,7 +33,7 @@ test('a recheck plan stays local and malformed calendar groups never trigger a r
   }
 });
 
-test('inventory needs a full family result and never starts a calendar refresh', () => {
+test('inventory needs a full family result and never starts a source refresh', () => {
   const launcher = fileURLToPath(new URL('../ingest.mjs', import.meta.url));
   for (const args of [['--inventory'], ['--estimate', '--inventory'],
     ['--families', 'test.tsv', '--inventory'], ['--families', 'test.tsv', '--all', '--inventory', '--inventory']]) {
@@ -44,7 +44,7 @@ test('inventory needs a full family result and never starts a calendar refresh',
   }
 });
 
-test('malformed travel filters never silently select every calendar', () => {
+test('malformed travel filters never silently select every source', () => {
   const launcher = fileURLToPath(new URL('../ingest.mjs', import.meta.url));
   for (const args of [['--list', '--for-families'], ['--for-families', '--estimate'],
     ['--list', '--for-families', 'one.tsv', '--for-families', 'two.tsv'],

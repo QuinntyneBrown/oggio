@@ -39,12 +39,12 @@ public sealed class SourceAddressTests : IAsyncLifetime
     {
         var start = Now.AddDays(5);
         await using var db = Database();
-        using var index = new PublicCalendarIndex(clock, registry);
+        using var index = new PublicEventIndex(clock, registry);
         await new FeedStore(db, index).Put(new(registry.Sources[0].Url.AbsoluteUri, clock.GetUtcNow(), null, null,
             [new(title, start, start.AddHours(1), "Hall", 43.6, -79.4, "https://example.org/event", 0, 6, 12, [], Now)]), default);
     }
 
-    private async Task<(string[] Picks, KnownEvent[] Upcoming)> Read(PublicCalendarIndex index)
+    private async Task<(string[] Picks, KnownEvent[] Upcoming)> Read(PublicEventIndex index)
     {
         await using var db = Database();
         IListings store = new FeedStore(db, index);
@@ -55,9 +55,9 @@ public sealed class SourceAddressTests : IAsyncLifetime
     public async Task ANewAddressServesTheSavedEventsUntilTheNextRefresh()
     {
         await Save(Old, "Saved by the old release");
-        using var before = new PublicCalendarIndex(clock, Old);
-        using var after = new PublicCalendarIndex(clock, New);
-        async Task Shows(PublicCalendarIndex index, string title)
+        using var before = new PublicEventIndex(clock, Old);
+        using var after = new PublicEventIndex(clock, New);
+        async Task Shows(PublicEventIndex index, string title)
         {
             var (picks, upcoming) = await Read(index);
             Assert.Equal([title], picks);
@@ -77,7 +77,7 @@ public sealed class SourceAddressTests : IAsyncLifetime
     {
         await Save(Old, "Too old");
         clock.Advance(Verification.MaxAge);
-        using var after = new PublicCalendarIndex(clock, New);
+        using var after = new PublicEventIndex(clock, New);
         var (picks, upcoming) = await Read(after);
         Assert.Empty(picks);
         Assert.Equal(Now, Assert.Single(upcoming).CheckedAt);

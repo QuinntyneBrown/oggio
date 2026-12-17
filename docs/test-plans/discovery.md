@@ -8,7 +8,7 @@ publisher will be online.
 ## Full app
 
 1. From a clean checkout, run `./start`. Record the printed origin. Check
-   `.oggio/calendars.log` for a result per source. Restarting before a source
+   `.oggio/sources.log` for a result per source. Restarting before a source
    is due should log `Not due`. The app must be usable while a check runs.
 2. With no household, open `/explore`. Inspect the browser network panel.
    Opening the page should request `/api/events/areas` and no other site.

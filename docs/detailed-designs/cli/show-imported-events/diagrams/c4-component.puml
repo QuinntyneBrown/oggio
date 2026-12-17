@@ -4,7 +4,7 @@ LAYOUT_WITH_LEGEND()
 title Components — Show imported events in the catalogue
 
 Container_Boundary(app, "Oggio catalogue") {
- Component(index, "PublicCalendarIndex", "Infrastructure", "Caches revisioned source blocks")
+ Component(index, "PublicEventIndex", "Infrastructure", "Caches revisioned source blocks")
  Component(eff, "EffectiveFeed", "Domain", "Selects occurrences by source")
  Component(merge, "Verification.Merge", "Domain", "Applies freshness and merges hosts")
  Component(store, "FeedStore", "EF Core", "Separates read and refresh paths")

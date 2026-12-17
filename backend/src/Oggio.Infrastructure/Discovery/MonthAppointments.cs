@@ -6,18 +6,18 @@ using static Oggio.Infrastructure.Discovery.Attendance;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class MonthCalendar
+public sealed partial class MonthAdapter
 {
-    public bool NeedsAppointment(CalendarLink link) => link is Card { Summary.Price: null };
+    public bool NeedsAppointment(EventLink link) => link is Card { Summary.Price: null };
 
     // A recurring ad can include holidays when the venue closes early or
     // never opens. Read the public day cells and compare the corresponding
     // appointment clocks as printed local hours. Do not run widget code.
-    public CalendarLink[] MatchAppointments(Source source, CalendarLink[] links, DateOnly first, string content)
+    public EventLink[] MatchAppointments(Source source, EventLink[] links, DateOnly first, string content)
     {
         if (source.Series?.Appointments is not { Approved: true } board)
             throw new InvalidDataException("No approved public timetable.");
-        using var page = CalendarIndex.Canonical(content, board.Url);
+        using var page = LinkIndex.Canonical(content, board.Url);
         const string hidden = "[hidden],[aria-hidden=true],template,del";
         if (page.QuerySelectorAll(".rsHeader h2") is not [var month] ||
             WordsIn(month) != first.ToString("MMM, yyyy", English) ||
@@ -28,7 +28,7 @@ public sealed partial class MonthCalendar
         var entries = ScheduleRows(page);
         var byClock = entries.ToLookup(a => (a.Subject, a.Start));
         var byId = entries.ToLookup(a => a.Id);
-        var matches = new List<CalendarLink>();
+        var matches = new List<EventLink>();
         foreach (var link in links)
         {
             if (link is not Card { Summary.Price: null } card)

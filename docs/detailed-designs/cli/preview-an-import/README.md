@@ -17,7 +17,7 @@ og events import --production --input events.json --dry-run --json
 
 [Database grants](../../../../infra/permissions.sql) currently distinguish the API, job and migration identities. The design adds separate operator roles. The reader selects the feed transfer and source directory views. The writer also executes the guarded [apply procedure](../import-events/README.md#description). Neither role has direct household, administrator document, policy update or schema permissions. An authorization failure returns 3.
 
-**Destination policy.** The proposed `TransferSources` directory projects canonical URL, former URL, format, active status, approval, production publication permission and a policy revision. Deployment populates built-in entries from the destination's full [registry](../../../../backend/src/Oggio.Application/Discovery/Registry.cs), including local formats. Local initialization synchronizes the local registry. A managed calendar change updates its projection in the same transaction as its revision. [ManagedSources.Active](../../../../backend/src/Oggio.Infrastructure/Discovery/ManagedSources.cs) defines readiness, approval and enablement. Built-in current and former URLs take precedence over managed entries.
+**Destination policy.** The proposed `TransferSources` directory projects canonical URL, former URL, format, active status, approval, production publication permission and a policy revision. Deployment populates built-in entries from the destination's full [registry](../../../../backend/src/Oggio.Application/Discovery/Registry.cs), including local formats. Local initialization synchronizes the local registry. A managed source change updates its projection in the same transaction as its revision. [ManagedSources.Active](../../../../backend/src/Oggio.Infrastructure/Discovery/ManagedSources.cs) defines readiness, approval and enablement. Built-in current and former URLs take precedence over managed entries.
 
 `SourcePolicy` resolves each input URL to its registered current address using the same absolute URI representation as discovery. It checks both current and former storage keys. An unavailable policy directory fails comparison. An unknown individual source counts as excluded.
 
@@ -79,7 +79,7 @@ For equivalent input winners the earliest file position represents the group. A 
 
 1. Given production access, when connecting, then use the operator's Microsoft Entra identity over encrypted Azure SQL access. Require read access for export and preview and separate write authorization for import. Never require household access or accept credentials in command arguments.
 2. Given missing authorization or a production write without `--confirm`, when attempted, then fail without writing. Show the selected target and database name before applying changes.
-3. Given any file, when determining eligibility, then use the destination's active approved sources, including managed calendars, and resolve registered former URLs to the current source. Skip and report unknown, disabled and unapproved sources. File metadata cannot grant approval.
+3. Given any file, when determining eligibility, then use the destination's active approved sources, including managed sources, and resolve registered former URLs to the current source. Skip and report unknown, disabled and unapproved sources. File metadata cannot grant approval.
 4. Given a local-* source, when importing locally, then accept it if locally approved. When importing to production, accept it only with explicit production publication approval for that source under L1-013. Otherwise skip and report it while processing eligible sources. Import never changes source permissions or enables crawling.
 
 </details>
@@ -94,7 +94,7 @@ A production preview uses the operator's identity. File contents never authorize
 
 ### Containers
 
-The command compares validated input with one destination. Deployment and calendar administration maintain eligibility independently.
+The command compares validated input with one destination. Deployment and source administration maintain eligibility independently.
 
 ![Containers — Preview an import](diagrams/c4-container.png)
 

@@ -13,14 +13,14 @@ namespace Oggio.Tests;
 
 public class NewsAdapterTests
 {
-    private static readonly Source Feed = CalendarIndexTests.Calendar with
+    private static readonly Source Feed = LinkIndexTests.Site with
     {
-        Format = "local-news", Url = new("https://calendar.example/bulletins?format=rss"), DetailPath = null,
+        Format = "local-news", Url = new("https://events.example/bulletins?format=rss"), DetailPath = null,
         Venues = new() { ["Main Centre"] = new(47, -72, "Main Arts Centre"), ["Old Mill"] = new(47.2, -72.3) }
     };
     private readonly Catalog catalog = LocalData.Load();
     private const string Article = """
-        <item><title>Riverside Open House</title><link>https://calendar.example/bulletins/open-house</link>
+        <item><title>Riverside Open House</title><link>https://events.example/bulletins/open-house</link>
         <pubDate>Tue, 04 Mar 2025 10:00:00 +0000</pubDate>
         <m:content xmlns:m="http://www.rssboard.org/media-rss" url="https://images.example/poster" />
         <description><![CDATA[<p>Free admission. All ages are welcome!</p>
@@ -29,7 +29,7 @@ public class NewsAdapterTests
         <p><a href="https://tickets.example/private?ref=campaign">Please register in advance</a></p>]]></description></item>
         """;
     private static string FeedXml(string posts = Article) => $"""
-        <rss version="2.0"><channel><link>https://calendar.example/bulletins/</link>
+        <rss version="2.0"><channel><link>https://events.example/bulletins/</link>
         {posts}</channel></rss>
         """;
 
@@ -53,7 +53,7 @@ public class NewsAdapterTests
         Assert.Contains("Crafts", ActivitySearch.AfterStorage(listing).Interests);
         Assert.Empty(listing.Tags);
         Assert.Null(listing.VerifiedAt);
-        Assert.Equal("https://calendar.example/bulletins/open-house", listing.Url);
+        Assert.Equal("https://events.example/bulletins/open-house", listing.Url);
         var stored = JsonSerializer.Serialize(listing);
         Assert.DoesNotContain("tickets.example", stored);
         Assert.DoesNotContain("images.example", stored);
@@ -66,7 +66,7 @@ public class NewsAdapterTests
     [InlineData("open-house", "open-house/extra")]
     [InlineData("open-house", "open-house?ref=partner")]
     [InlineData("open-house", "open-house#seats")]
-    [InlineData("calendar.example/bulletins/open", "another.example/bulletins/open")]
+    [InlineData("events.example/bulletins/open", "another.example/bulletins/open")]
     [InlineData("bulletins/open", "bulletins-old/open")]
     [InlineData("<title>", "<title>Sold out ")]
     [InlineData("<title>", "<title>  </title><title>")]
@@ -118,8 +118,8 @@ public class NewsAdapterTests
         Assert.Throws<InvalidDataException>(() => adapter.Parse(Feed, FeedXml().Replace("bulletins/", "releases/")).ToArray());
         Assert.DoesNotContain(Registry.Load().Sources, s => s.Format == adapter.Format);
         Assert.Contains(Registry.Load(true).Sources, s => s.Format == adapter.Format);
-        foreach (var source in new[] { Feed with { Venues = [] }, Feed with { Url = new("https://calendar.example/?format=rss") },
-            Feed with { Url = new("https://calendar.example/bulletins?format=json") }, Feed with { DetailPath = "/more/" } })
+        foreach (var source in new[] { Feed with { Venues = [] }, Feed with { Url = new("https://events.example/?format=rss") },
+            Feed with { Url = new("https://events.example/bulletins?format=json") }, Feed with { DetailPath = "/more/" } })
         {
             using var input = new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(new Registry([source])));
             Assert.Throws<InvalidDataException>(() => Registry.Read(input));

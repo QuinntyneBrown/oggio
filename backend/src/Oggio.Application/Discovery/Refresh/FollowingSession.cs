@@ -5,11 +5,11 @@ namespace Oggio.Application.Discovery;
 // A detail link is a lead, never a schedule. Only the last advertised
 // date of a repeated event may supply one more link. Re-read that page
 // on each pass so an edited or removed link cannot leave a stale date.
-internal sealed record LastSession(CalendarLink Card) : CalendarLink(Card.Url, Card.Day, Card.Series)
+internal sealed record LastSession(EventLink Card) : EventLink(Card.Url, Card.Day, Card.Series)
 {
     public override bool PublishesSchedule() => false;
 
-    public static void Identify(CalendarLink[] links)
+    public static void Identify(EventLink[] links)
     {
         var series = links.Select((card, position) => (card, position))
             .Where(pair => pair.card is { Day: not null, Slot: { Venue: not null, End: not null } })
@@ -24,7 +24,7 @@ internal sealed record LastSession(CalendarLink Card) : CalendarLink(Card.Url, C
 }
 
 internal sealed record FollowingSession(Uri Page, Uri Parent, PublishedStart Previous, DateTimeOffset Before)
-    : CalendarLink(Page, null, false)
+    : EventLink(Page, null, false)
 {
     // Before is the moving horizon, checked again by Matches. Only the
     // publisher's evidence can identify a previously observed continuation.

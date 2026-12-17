@@ -75,7 +75,7 @@ public sealed class ExportBuilder(FamilyDb db, AccountStore accounts, IHousehold
                 })),
             saved = (family?.Saved ?? []).Select(item =>
             {
-                // A listing that has left the calendars leaves only the day it was saved.
+                // A listing that has left the database leaves only the day it was saved.
                 var found = events.GetValueOrDefault(item.ListingId);
                 return new
                 {

@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace Oggio.Domain;
 
-// Compile the vocabulary once per calendar or local query. A phrase may not
+// Compile the vocabulary once per source or local query. A phrase may not
 // cross between unrelated fields. Only recognized interests leave this matcher.
 public sealed partial class InterestMatcher
 {

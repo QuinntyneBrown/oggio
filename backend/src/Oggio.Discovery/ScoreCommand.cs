@@ -40,7 +40,7 @@ internal static class ScoreCommand
             builder.Services.AddScoped<ScoreRun>();
             builder.Services.AddScoped<ScoreDiscovery>();
             // A separate client keeps the model credential off publisher requests.
-            using var http = DataServices.CalendarClient();
+            using var http = DataServices.SourceClient();
             http.MaxResponseContentBufferSize = 64 * 1024;
             builder.Services.AddSingleton(new FactorRater(http, endpoint, settings["Model"]!, settings["Key"]!));
             // Carousel suggestions follow scoring and share its service and monthly budget (L2-147).

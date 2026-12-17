@@ -54,7 +54,7 @@ function heading() {
     metric('On the shortlist', s.primaryFeatured, s.assessed, 'Top pick in three distinct titles'),
     metric('Ranked first', s.primaryFirst, s.assessed, 'Top pick leads the automatic list'));
   byId('stamp').textContent = bar(['Round ' + (current + 1), 'Search on ' + dated(r.asOf, zone(), true) +
-    ' at ' + time(r.asOf, zone()), zone(), r.listings != null && plural(r.listings, 'calendar entry', 'calendar entries')]);
+    ' at ' + time(r.asOf, zone()), zone(), r.listings != null && plural(r.listings, 'stored event', 'stored events')]);
   const credits = byId('map-credit');
   credits.hidden = !r.walkingMap;
   credits.replaceChildren(...[r.walkingMap?.attribution, link(r.walkingMap?.terms, 'Map data terms')].filter(Boolean));
@@ -257,7 +257,7 @@ function results() {
     line(retryRequests && plural(retryRequests, 'additional request') + ' measured',
       'The original scores, suggestions and refresh costs above stay unchanged.'),
     table('Same choices after a retry',
-      ['Round', 'Calendar', 'Before', 'After', 'Gained', 'Lost', 'Ranked first', 'Requests', 'Data read', 'Run time', 'Revision'],
+      ['Round', 'Source', 'Before', 'After', 'Gained', 'Lost', 'Ranked first', 'Requests', 'Data read', 'Run time', 'Revision'],
       repeats.map(({ retry, i, score }) => {
         const m = retry.measurement;
         return [select(i), retry.change, ratio(score), ratio(retry.score), retry.gained, retry.lost,
@@ -272,7 +272,7 @@ function results() {
   const first = rounds[0].before;
   const gains = first && 'The original snapshot returned ' + ratio(first) + ' first-round choices. This round returned ' +
     ratio(r.fixed) + ' on that same set.';
-  const fees = element('section', 'box', element('h2', '', 'Shared calendar cost'),
+  const fees = element('section', 'box', element('h2', '', 'Shared refresh cost'),
     line(requests && plural(requests, 'request') + ' across measured refreshes',
       'The batch search runs locally after a refresh.'), costs,
     line('Counts include policy checks. An inequality marks incomplete byte measurements. Drops flag a sharp fall in listings. Separate retries are excluded.'));
@@ -302,15 +302,15 @@ function results() {
         s.publisher.originalOnly + ' additional choices met this rule, giving ' + s.publisher.confirmed + ' of ' + s.expected +
         ' including exact matches. ' + plural(s.organizerOnly, 'additional organizer link') + ' agreed on time and venue. Both categories stay outside the exact score.'),
       element('p', '', 'Ranking compares the first reference to the leading automatic suggestion and to the first three distinct titles. Coverage counts any eligible rank.')));
-  if (s.calendar) {
+  if (s.listed) {
     evidence.append(element('h3', '', 'Before household filters'),
-      line(s.calendar.confirmed + ' of ' + plural(s.expected, 'choice') + ' appeared in the local calendar, including ' +
-        plural(s.calendar.originalOnly, 'match', 'matches') + ' using the publisher’s original venue name.'),
-      line(plural(s.calendar.filtered, 'choice') + ' appeared only before family filtering. ' +
+      line(s.listed.confirmed + ' of ' + plural(s.expected, 'choice') + ' appeared in the local events, including ' +
+        plural(s.listed.originalOnly, 'match', 'matches') + ' using the publisher’s original venue name.'),
+      line(plural(s.listed.filtered, 'choice') + ' appeared only before family filtering. ' +
         'These entries receive no credit in the household results.'));
-    if (s.calendar.pendingAudience) evidence.append(line(
-      'Published times matched ' + plural(s.calendar.pendingAudience, 'other choice') +
-      '. Missing age guidance kept these out of the calendar and family scores.'));
+    if (s.listed.pendingAudience) evidence.append(line(
+      'Published times matched ' + plural(s.listed.pendingAudience, 'other choice') +
+      '. Missing age guidance kept these out of the event and family scores.'));
   }
   if (r.rows[0]?.backup) {
     const alternatives = r.rows.filter(row => row.backup?.event);

@@ -54,7 +54,7 @@ builder.Services.AddOggioAccounts();
 var sql = builder.Configuration.GetConnectionString("Sql");
 builder.Services.AddOggioData(sql, builder.Configuration["LocalDatabase"],
     Oggio.Application.Discovery.Registry.Load(includeLocal: builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(sql)),
-    refreshingLocally: builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("LocalCalendarRefresh"));
+    refreshingLocally: builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("LocalRefresh"));
 builder.Services.AddOggioRequests();
 builder.Services.AddSingleton<JobLauncher>();
 builder.Services.AddSingleton<IJobLauncher>(services => services.GetRequiredService<JobLauncher>());
@@ -74,7 +74,7 @@ if (app.Environment.IsDevelopment())
     await using var scope = app.Services.CreateAsyncScope();
     var database = scope.ServiceProvider.GetRequiredService<FamilyDb>();
     await database.Database.MigrateAsync();
-    // A local database also approves the calendars this computer may import.
+    // A local database also approves the sources this computer may import.
     if (database.Database.IsSqlite())
         await Oggio.Infrastructure.Transfer.TransferPolicy.Sync(database, Oggio.Application.Discovery.Registry.Load(includeLocal: true), [], default);
     app.MapOpenApi();

@@ -15,7 +15,7 @@ public class ServiceNoticeTests
     private static readonly DateTimeOffset Issued = new(2034, 12, 18, 12, 0, 0, TimeSpan.Zero);
     private static readonly ServiceNotice Policy = new(new(Feed), "/news/", "service hours",
         "https://news.example/terms", true, new() { ["Annex"] = "Gallery Annex" });
-    private static readonly Source Calendar = new("Local", "local-program",
+    private static readonly Source Site = new("Local", "local-program",
         new Uri("https://www.mississauga.ca/calendar/"), "America/Toronto", true,
         "https://www.mississauga.ca/terms/", new()
         {
@@ -42,7 +42,7 @@ public class ServiceNoticeTests
         <link>{link}</link><guid isPermaLink="true">{link}</guid><pubDate>{Issued:R}</pubDate></item></channel></rss>
         """;
 
-    private VenueClosure[] Rules(string html) => reader.Closures(Calendar, new(new(Page), Issued), html);
+    private VenueClosure[] Rules(string html) => reader.Closures(Site, new(new(Page), Issued), html);
 
     [Fact]
     public void OnlyCurrentSamePublisherPublicationsCanBeFollowed()
@@ -111,11 +111,11 @@ public class ServiceNoticeTests
     [Fact]
     public async Task OneNoticeProtectsTheEntireScheduleAndSurvivesABriefFeedFailure()
     {
-        var pages = new CalendarIndexTests.Pages { Tag = "\"one\"" };
+        var pages = new LinkIndexTests.Pages { Tag = "\"one\"" };
         var store = new FakeFeed();
         var clock = new Clock(Issued.AddHours(5));
-        var handler = new RefreshHandler(store, pages, [reader], Infrastructure.LocalData.Load(), clock, new CalendarIndex());
-        pages.Bodies[Calendar.Url.AbsolutePath] = "<a href='/events/art/'>Workshop</a></html>";
+        var handler = new RefreshHandler(store, pages, [reader], Infrastructure.LocalData.Load(), clock, new LinkIndex());
+        pages.Bodies[Site.Url.AbsolutePath] = "<a href='/events/art/'>Workshop</a></html>";
         pages.Bodies["/events/art/"] = """
             <h1 class="event-title">Workshop</h1><div aria-label="Event location"><a>Museum</a></div>
             <div aria-label="Event age groups"><span class="small">Family</span></div>
@@ -127,7 +127,7 @@ public class ServiceNoticeTests
             """;
         pages.Bodies[Policy.Url.AbsolutePath] = Index();
         pages.Bodies[new Uri(Page).AbsolutePath] = Notice;
-        await handler.Handle(new(Calendar), default);
+        await handler.Handle(new(Site), default);
         Assert.Equal(4, pages.Visits.Count);
         var first = store.Latest!;
         Assert.Equal(2, first.Listings.Length);
@@ -138,14 +138,14 @@ public class ServiceNoticeTests
         store.Latest = JsonSerializer.Deserialize<FeedSnapshot>(JsonSerializer.Serialize(first));
         pages.Bodies.Remove(Policy.Url.AbsolutePath);
         clock.Advance(TimeSpan.FromHours(2));
-        await handler.Handle(new(Calendar), default);
+        await handler.Handle(new(Site), default);
         Assert.Equal(1, store.Latest!.Details!.Failed);
         Assert.Equal(first.CheckedAt, store.Latest.Details.Hours!.CheckedAt);
         Assert.Equal(2, store.Latest.Listings.Length);
         pages.Bodies[Policy.Url.AbsolutePath] = Index();
         pages.Bodies[new Uri(Page).AbsolutePath] = Notice.Replace(Schedule, "open December 20");
         clock.Advance(TimeSpan.FromHours(2));
-        await handler.Handle(new(Calendar), default);
+        await handler.Handle(new(Site), default);
         Assert.Equal(4, store.Latest.Listings.Length);
         Assert.Equal(0, store.Latest.Details!.Failed);
         Assert.DoesNotContain(pages.Visits, page => page.AbsolutePath == "/public-service/");
@@ -156,7 +156,7 @@ public class ServiceNoticeTests
     {
         static Registry Load(ServiceNotice notice)
         {
-            var source = Calendar with { Notices = notice };
+            var source = Site with { Notices = notice };
             using var json = new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(new Registry([source])));
             return Registry.Read(json);
         }

@@ -4,7 +4,7 @@ LAYOUT_WITH_LEGEND()
 title Context — Find an event
 Person(editor, "Editor or owner")
 System(og, "Oggio Admin", "Lists events with their image work\nand publication state.")
-System_Ext(cal, "Public calendars", "Publish upcoming listings")
+System_Ext(cal, "Event sources", "Publish upcoming listings")
 Rel(editor, og, "Search, filter and open an event")
 Rel(og, cal, "Discovery reads listings from", "HTTPS")
 @enduml

@@ -21,7 +21,7 @@ public static class PublishedSessions
         var labels = visible.Select(item => Text(item.Children.LastOrDefault(c => c.LocalName == "span"))).ToArray();
         var clock = TimeZoneInfo.FindSystemTimeZoneById(zone);
         var matches = new List<(DateTimeOffset Start, DateTimeOffset End)>();
-        foreach (var record in CalendarFrames.Read(page, "rows"))
+        foreach (var record in PageFrames.Read(page, "rows"))
         foreach (var rows in Groups(record))
         {
             if (rows.GetArrayLength() < labels.Length || rows.GetArrayLength() > 512 ||

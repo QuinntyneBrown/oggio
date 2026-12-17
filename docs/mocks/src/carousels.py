@@ -191,7 +191,7 @@ def register(k):
             body = (f'<ul class="adm-suggestions">{"".join(suggestion(c) for c in waiting)}</ul>'
                     '<p class="text-caption adm-footnote">AI reads public event details only. A suggestion is a draft: it reaches families when you publish it. '
                     'Unused suggestions are cleared after 7 days.</p>') if waiting else k.empty(
-                "No suggestions right now", "The next ones arrive after tonight’s calendar update.",
+                "No suggestions right now", "The next ones arrive after tonight’s update.",
                 button(i("sparkles") + "Suggest carousels", path("carousels", "suggesting"), "btn"), "sparkles")
         else:
             note = ""

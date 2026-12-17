@@ -2,7 +2,7 @@
   <h2 #heading tabindex="-1">Find outings</h2>
   @if (window(); as data) {
     <p>
-      @if (data.awaitingCalendars) {
+      @if (data.awaitingSources) {
         Getting the latest events. Nearby results will update automatically.
       } @else if (data.events.length) {
         Fits your plans and a {{ data.travelLimit }} min {{ data.travel }}. Check the listing for
@@ -21,7 +21,7 @@
   <og-button (activated)="refresh.resume()">Refresh outings</og-button>
 } @else if (window(); as data) {
   <og-event-search [window]="data" [(filters)]="filters" (dayEnded)="refresh.request()">
-    @if (!data.awaitingCalendars) {
+    @if (!data.awaitingSources) {
       <p>You can also search everything in your area.</p>
       <og-link variant="primary" href="/explore">Find events</og-link>
     }

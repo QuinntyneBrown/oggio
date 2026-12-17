@@ -2,7 +2,7 @@
 
 ## Overview
 
-Oggio operators use `og` to move calendar events between a local database and production. A .NET global tool is a command installed for the current user. The installer builds the tool from a checkout so the operator can identify the version that runs a transfer.
+Oggio operators use `og` to move events between a local database and production. A .NET global tool is a command installed for the current user. The installer builds the tool from a checkout so the operator can identify the version that runs a transfer.
 
 ## Description
 

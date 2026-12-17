@@ -1,10 +1,10 @@
 // Acceptance Test
 // Traces to: L2-114, L2-058
-// Description: Read-only Sources queries filter calendar health and run history while preserving the rows behind each summary.
+// Description: Read-only Sources queries filter source health and run history while preserving the rows behind each summary.
 import { describe, it, expect } from 'vitest';
 import { compileJobs, examples } from './job-query';
 
-describe('read-only calendar queries', () => {
+describe('read-only source queries', () => {
   it('filters summaries without changing drill-down membership', () => {
     const query = compileJobs(
       'SourceRuns | summarize attempts = count() by source | where attempts >= 2',

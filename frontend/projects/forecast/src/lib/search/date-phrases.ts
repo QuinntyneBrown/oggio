@@ -90,7 +90,7 @@ export function datePhrases(text: string, first: string, days: number) {
         if (date >= start && date <= end) dates.push(date);
       }
     }
-    const key = 'calendarspan' + spans.size;
+    const key = 'datespan' + spans.size;
     // An invalid or out-of-window request must never broaden a search to all dates.
     spans.set(key, dates.length ? dates : ['No matching date']);
     return ' ' + key + ' ';

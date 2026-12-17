@@ -11,8 +11,8 @@ namespace Oggio.Api.Controllers;
 
 [ApiController, Authorize, AdminWrites, Route("api/admin/jobs")]
 public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, Registry registry, JobHistory history,
-    IJobLauncher launcher, CalendarReader reader, IConfiguration config, IHostEnvironment environment,
-    TimeProvider clock, PublicCalendarIndex index) : ControllerBase
+    IJobLauncher launcher, SourceReader reader, IConfiguration config, IHostEnvironment environment,
+    TimeProvider clock, PublicEventIndex index) : ControllerBase
 {
     private static readonly Lazy<Registry> All = new(() => Registry.Load(true));
     private bool Owner => directory.Me.Role == "Owner";
@@ -24,11 +24,11 @@ public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, R
         var runs = await history.Recent(token);
         var entries = await DiscoveryEntry.Load(db, registry.Sources, true, token);
         var health = await db.Feeds.AsNoTracking().Select(f => new { f.Id, f.Health }).ToDictionaryAsync(
-            f => f.Id, f => CalendarMonitor.Decode(f.Health), token);
+            f => f.Id, f => SourceMonitor.Decode(f.Health), token);
         var latest = runs.SelectMany(r => r.Results.Select(s => (run: r.Id, item: s))).ToLookup(x => x.item.Source);
         var sources = entries.Select(entry =>
         {
-            var s = entry.Calendar;
+            var s = entry.Source;
             var managed = entry.Revision;
             var report = health.GetValueOrDefault(FeedStore.Id(s.Url.AbsoluteUri));
             var recent = latest[entry.Id];
@@ -59,7 +59,7 @@ public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, R
         {
             environment = environment.EnvironmentName, now, sources, filmStatus = await films.Status(token),
             unavailable = All.Value.Sources.ExceptBy(registry.Sources.Select(s => s.Url), s => s.Url)
-                .Select(s => new { id = CalendarEstimate.Id(s), host = s.Url.IdnHost, s.Region, s.Format }),
+                .Select(s => new { id = RefreshEstimate.Id(s), host = s.Url.IdnHost, s.Region, s.Format }),
             schedule = config["Jobs:Schedule"], scoring = config["Jobs:Scoring"],
             runs = runs.Select(r => new
             {
@@ -95,9 +95,9 @@ public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, R
         if (request.RequestId == Guid.Empty || (request.All ? ids.Length > 0 : ids.Length == 0) ||
             ids.Length != ids.Distinct().Count()) return BadRequest();
         var entries = await DiscoveryEntry.Load(db, registry.Sources, true, token);
-        var selected = entries.Where(e => request.All ? e.Calendar.Approved : ids.Contains(e.Id)).ToArray();
+        var selected = entries.Where(e => request.All ? e.Source.Approved : ids.Contains(e.Id)).ToArray();
         if (selected.Length == 0 || !request.All && selected.Length != ids.Length ||
-            !selected.Any(e => e.Calendar.Approved) || selected.DistinctBy(e => e.Id).Count() != selected.Length)
+            !selected.Any(e => e.Source.Approved) || selected.DistinctBy(e => e.Id).Count() != selected.Length)
             return BadRequest();
         if (request.Reviewed != null && !selected.Select(e => e.Id).ToHashSet().SetEquals(request.Reviewed))
             return Problem(statusCode: 409, detail: "The registry changed. Review the selection again.");
@@ -120,15 +120,15 @@ public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, R
         return Ok(ManagedSources.Decode(data).Where(s => s.Id == id));
     }
 
-    private async Task<string?> Duplicate(CalendarMapping mapping, string? id, CancellationToken token)
+    private async Task<string?> Duplicate(SourceMapping mapping, string? id, CancellationToken token)
     {
         var url = new Uri(mapping.Url);
         if (All.Value.Sources.Concat(registry.Sources).FirstOrDefault(s => s.Url == url || s.Formerly == url)
-            is { } builtIn) return CalendarEstimate.Id(builtIn);
+            is { } builtIn) return RefreshEstimate.Id(builtIn);
         return (await ManagedSources.Read(db, token)).FirstOrDefault(s => s.Id != id && new Uri(s.Mapping.Url) == url)?.Id;
     }
 
-    public record Edit(string? Id, int Version, CalendarMapping Mapping, string Action, bool Permission);
+    public record Edit(string? Id, int Version, SourceMapping Mapping, string Action, bool Permission);
 
     [HttpPost("preview")]
     public async Task<IActionResult> Preview(Edit request, CancellationToken token)
@@ -181,7 +181,7 @@ public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, R
         }
         row.Data = JsonSerializer.Serialize(revisions.Prepend(change));
         row.Version = Guid.NewGuid();
-        // The directory transfers read changes in the same save as the calendar.
+        // The directory transfers read changes in the same save as the source.
         await TransferPolicy.Stage(db, ManagedSources.Decode(row.Data), token);
         try { await db.SaveChangesAsync(token); }
         catch (DbUpdateException) { return Conflict(); }

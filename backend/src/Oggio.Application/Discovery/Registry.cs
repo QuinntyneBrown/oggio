@@ -5,12 +5,12 @@ namespace Oggio.Application.Discovery;
 
 // Optional reference tables for local trip planning. These can never be
 // scheduled or published as event feeds, including on a local refresh.
-public record SchoolCalendar(string Region, Uri Url, bool Approved, string Terms, string Credit,
+public record SchoolYear(string Region, Uri Url, bool Approved, string Terms, string Credit,
     string Heading, int FirstMonth, int LastMonth, int MinAge);
 
 public sealed record Registry(Source[] Sources)
 {
-    public SchoolCalendar[] SchoolCalendars { get; init; } = [];
+    public SchoolYear[] SchoolYears { get; init; } = [];
 
     public static Registry Load(bool includeLocal = false)
     {
@@ -28,18 +28,18 @@ public sealed record Registry(Source[] Sources)
             RespectNullableAnnotations = true,
             UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
         });
-        if (registry is not { Sources.Length: > 0, SchoolCalendars: not null } || !registry.Sources.All(Valid) ||
-            !registry.SchoolCalendars.All(ValidSchool) || registry.SchoolCalendars.Select(s => s.Region)
-                .Distinct(StringComparer.OrdinalIgnoreCase).Count() != registry.SchoolCalendars.Length ||
+        if (registry is not { Sources.Length: > 0, SchoolYears: not null } || !registry.Sources.All(Valid) ||
+            !registry.SchoolYears.All(ValidSchool) || registry.SchoolYears.Select(s => s.Region)
+                .Distinct(StringComparer.OrdinalIgnoreCase).Count() != registry.SchoolYears.Length ||
             registry.Sources.DistinctBy(s => s.Url.AbsoluteUri).Count() != registry.Sources.Length ||
             // A former address belongs to one source and is no longer anyone's current address.
             registry.Sources.SelectMany(s => s.Formerly == null ? [s.Url] : new[] { s.Url, s.Formerly })
                 .GroupBy(url => url.AbsoluteUri).Any(group => group.Count() > 1))
-            throw new InvalidDataException("Invalid or duplicate calendar source.");
+            throw new InvalidDataException("Invalid or duplicate source.");
         return registry;
     }
 
-    private static bool ValidSchool(SchoolCalendar? school) =>
+    private static bool ValidSchool(SchoolYear? school) =>
         school is { FirstMonth: >= 3 and <= 12, LastMonth: >= 1, MinAge: >= 0 and <= 17 } &&
         school.LastMonth < school.FirstMonth - 1 && !string.IsNullOrWhiteSpace(school.Region) &&
         !string.IsNullOrWhiteSpace(school.Heading) && !string.IsNullOrWhiteSpace(school.Credit) &&
@@ -48,7 +48,7 @@ public sealed record Registry(Source[] Sources)
 
     private static bool Valid(Source? source) =>
         source is { Url: { IsAbsoluteUri: true, Scheme: "https", IsLoopback: false, UserInfo.Length: 0, Fragment.Length: 0 } } &&
-        // Only the request may change. Another path or publisher is a different calendar.
+        // Only the request may change. Another path or publisher is a different source.
         (source.Formerly == null || source.Formerly.IsAbsoluteUri &&
             source.Formerly.GetLeftPart(UriPartial.Path) == source.Url.GetLeftPart(UriPartial.Path)) &&
         source.Format is "rss" or "ical" or "library-ical" or "jsonld" or "toronto-drop-in" or "toronto-library" or
@@ -201,8 +201,8 @@ public sealed record Registry(Source[] Sources)
             source.Venues.Any(pair => string.IsNullOrWhiteSpace(pair.Key) || pair.Value?.Street == null))) return false;
         if (rules.Schedule is { } schedule && (source.Format != "local-venue" || !Public(schedule.Url) ||
             schedule.Url.Query.Length > 0 || schedule.Url.AbsolutePath.Trim('/').Length < 2 ||
-            !Public(schedule.Calendar) || schedule.Calendar.Query.Length > 0 ||
-            schedule.Calendar.AbsolutePath.Trim('/').Length < 2 ||
+            !Public(schedule.EventPage) || schedule.EventPage.Query.Length > 0 ||
+            schedule.EventPage.AbsolutePath.Trim('/').Length < 2 ||
             schedule.Topic is not { Length: > 2 and <= 32 } || !schedule.Topic.All(char.IsAsciiLetter) ||
             !Uri.TryCreate(schedule.Terms, UriKind.Absolute, out var agreement) || !Public(agreement))) return false;
         if (source.Format == "local-imis" && (source.Url.Query.Length != 0 ||
@@ -326,7 +326,7 @@ public sealed record Registry(Source[] Sources)
             !Uri.TryCreate(guide.Terms, UriKind.Absolute, out var terms) || terms.Scheme != "https" ||
             guide.ArticlePrefix is not { Length: >= 6 and <= 160 } prefix || !prefix.StartsWith('/') ||
             !prefix.EndsWith('-') || !prefix[1..].Split('/').All(Slug))) return false;
-        if (source.Guide?.VenueCalendar is { } venue &&
+        if (source.Guide?.VenueSource is { } venue &&
             (!source.Guide.Approved || source.Format != "local-program" || !Public(source.Url) ||
             string.IsNullOrWhiteSpace(venue.Venue) || !source.Venues.ContainsKey(venue.Venue) ||
             venue.Street is not { Length: >= 3 and <= 120 } || !venue.Street.Any(char.IsAsciiDigit) ||

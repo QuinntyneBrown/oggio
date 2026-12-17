@@ -15,8 +15,8 @@ public class LocationDirectoryTests
     private static readonly DateTimeOffset Now = new(2035, 2, 5, 12, 0, 0, TimeSpan.Zero);
     private static readonly IndoorDirectory Directory = new(new("https://town.example.org/list/"),
         "/places/", "https://town.example.org/terms", true);
-    private static readonly Source Source = new("Region", "local-drop-in", new("https://calendar.example.org/times/"),
-        "America/Toronto", true, "https://calendar.example.org/terms",
+    private static readonly Source Source = new("Region", "local-drop-in", new("https://events.example.org/times/"),
+        "America/Toronto", true, "https://events.example.org/terms",
         new() { ["Lake Centre"] = new(43, -79) { Street = "24 Blue Blvd W" } })
     {
         IndoorLocations = Directory,
@@ -53,7 +53,7 @@ public class LocationDirectoryTests
         <body><main><table class="locations-table"><tbody>
         """ + rows + "</tbody></table></main></body></html>";
 
-    private readonly DropInCalendar reader = new();
+    private readonly DropInAdapter reader = new();
     private Listing Session(string rows, string schedule = Schedule) =>
         Assert.Single(reader.Read(Source, schedule, reader.Directory(Directory, Table(rows), Now)).Listings);
 
@@ -81,7 +81,7 @@ public class LocationDirectoryTests
     }
 
     [Fact]
-    public void IgnoresAnAmbiguousOrUnavailableDirectoryAndKeepsTheCalendar()
+    public void IgnoresAnAmbiguousOrUnavailableDirectoryAndKeepsTheEvents()
     {
         var second = Row.Replace("\"0\"", "\"1\"");
         foreach (var rows in new[] { Row + Row, Row + second.Replace("/lake/", "/west/"),
@@ -100,14 +100,14 @@ public class LocationDirectoryTests
     [Fact]
     public async Task SharesOnePagePerPassAndNeverReusesOldFacilityEvidence()
     {
-        var second = Source with { Url = new("https://calendar.example.org/other/") };
+        var second = Source with { Url = new("https://events.example.org/other/") };
         var clock = new Clock(Now);
         var catalog = LocalData.Load();
-        var plan = await CalendarEstimate.Read([Source, second], null, catalog, Now, default);
+        var plan = await RefreshEstimate.Read([Source, second], null, catalog, Now, default);
         Assert.Equal(3, plan.PageLimit);
         Assert.Equal(5, plan.RequestLimit);
         Assert.Equal(1, plan.Publishers.Single(p => p.Host == Directory.Url.Host).PageLimit);
-        var pages = new CalendarIndexTests.Pages { Tag = "schedule" };
+        var pages = new LinkIndexTests.Pages { Tag = "schedule" };
         pages.Bodies["/times/"] = pages.Bodies["/other/"] = Schedule;
         pages.Bodies["/list/"] = Table(Row + NoticeRow);
         var feeds = new[] { new FakeFeed(), new FakeFeed() };
@@ -157,7 +157,7 @@ public class LocationDirectoryTests
             Assert.Throws<InvalidDataException>(() => Read(item));
         var disabled = Source with { IndoorLocations = Directory with { Approved = false } };
         var catalog = LocalData.Load();
-        var plan = await CalendarEstimate.Read([disabled], null, catalog, Now, default);
+        var plan = await RefreshEstimate.Read([disabled], null, catalog, Now, default);
         Assert.Equal(1, plan.PageLimit);
         var store = new FakeFeed { Response = new(Schedule) };
         await new RefreshHandler(store, store, [reader], catalog, new Clock(Now)).Handle(new(disabled), default);

@@ -8,7 +8,7 @@ Container_Boundary(cJ, "Discovery job") {
   Component(nft, "Facts", ".NET", "listing normalization")
   Component(njob, "Program", ".NET worker", "scheduled entry point")
 }
-Person(person, "Calendar maintainer")
+Person(person, "Source maintainer")
 Rel(person, nrh, "Process changed body")
 Rel(person, njob, "Run Toronto source")
 Rel(nrh, nad, "Select adapter by format")

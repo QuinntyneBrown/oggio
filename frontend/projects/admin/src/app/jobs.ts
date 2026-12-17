@@ -118,7 +118,7 @@ export class Jobs {
     const d = this.data();
     if (!d) return [];
     return [
-      { job: 'Discovery', purpose: 'Read approved event calendars', cron: d.schedule },
+      { job: 'Discovery', purpose: 'Read events from approved sources', cron: d.schedule },
       ...(d.scoring ? [{ job: 'Scoring', purpose: 'Rate published events', cron: d.scoring }] : []),
     ].map((job) => ({
       ...job,
@@ -257,7 +257,7 @@ export class Jobs {
     try {
       this.attempts.set(await this.api.attempts());
     } catch {
-      this.error.set('Could not load calendar attempts.');
+      this.error.set('Could not load source attempts.');
     }
   }
   visibility() {

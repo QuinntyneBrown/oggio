@@ -4,7 +4,7 @@
 
 Oggio Admin is a separate application at `admin.oggio.ca`. Editors and owners use it to look after event photos and choose the event on Welcome. The **Events** screen is its starting point. It lists each event that a member can curate and shows which ones need work.
 
-An **event** is the original Charlie Brown Christmas concert, an upcoming listing found by calendar discovery, or an earlier listing that has saved edits. A **published** event has a verified listing without a conflicting start time. Every other listing is a **draft**. A **cover** is the photo chosen to represent an event. The **Home marker** identifies the event currently on Welcome. Publication and the Home marker are independent.
+An **event** is the original Charlie Brown Christmas concert, an upcoming listing found by discovery, or an earlier listing that has saved edits. A **published** event has a verified listing without a conflicting start time. Every other listing is a **draft**. A **cover** is the photo chosen to represent an event. The **Home marker** identifies the event currently on Welcome. Publication and the Home marker are independent.
 
 ## Description
 
@@ -52,7 +52,7 @@ The row link and "Manage images" open `/events/:id/images`. "Put on the home pag
 
 ### System context
 
-A member works in Oggio Admin. Calendar discovery supplies the upcoming listings before the member opens the screen.
+A member works in Oggio Admin. Discovery supplies the upcoming listings before the member opens the screen.
 
 ![System context — Find an event](diagrams/c4-context.png)
 

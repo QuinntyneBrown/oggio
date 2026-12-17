@@ -13,8 +13,8 @@ public sealed class OgPreviewTests : IDisposable
     public void Dispose() => site.Dispose();
     private static DateTimeOffset Now => TransferSite.Now;
     private static readonly DateTimeOffset Ten = Now.AddHours(-2), Eleven = Now.AddHours(-1);
-    private const string One = "https://one.example.org/calendar";
-    private const string Two = "https://two.example.org/calendar";
+    private const string One = "https://one.example.org/events";
+    private const string Two = "https://two.example.org/events";
 
     internal static JsonObject Feed(DateTimeOffset checkedAt, string source, params Oggio.Domain.Listing[] listings) => new()
     {
@@ -58,7 +58,7 @@ public sealed class OgPreviewTests : IDisposable
         var result = Preview(EventFile.Document(
             Feed(Eleven, One, Walk(5), Walk(5)),
             Feed(Ten.AddHours(-1), One, Walk(3)),
-            Feed(Eleven, "https://unknown.example.org/calendar", Walk())));
+            Feed(Eleven, "https://unknown.example.org/events", Walk())));
         Assert.Equal(5, result.Exit);
         Assert.Equal(4, result.Counts.GetProperty("read").GetInt64());
         Assert.Equal((0, 1, 1, 1, 0, 1), Totals(result.Counts));
@@ -134,7 +134,7 @@ public sealed class OgPreviewTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_261_4_LocalCalendarsImportLocallyWhenApproved()
+    public async Task L2_261_4_LocalSourcesImportLocallyWhenApproved()
     {
         await site.Seed(TransferSite.Approved(One, "local-program"));
         var result = Preview(EventFile.Document(Feed(Ten, One, Walk())));

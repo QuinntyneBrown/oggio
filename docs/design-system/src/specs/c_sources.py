@@ -37,7 +37,7 @@ source_card = {
     "name": "Source card",
     "group": "Oggio Admin",
     "admin": True,
-    "lead": "One calendar Oggio reads: select it, see its health and live events, and run it.",
+    "lead": "One source Oggio reads: select it, see its health and live events, and run it.",
     "native": "<code>&lt;div&gt;</code> with a checkbox and a button",
     "overview": '<p>Use for each row on the Sources page, and as the plain box around the page\'s summaries. Health is a '
                 '<a href="status-flag.html">status flag</a>.</p>',
@@ -128,13 +128,13 @@ source_wizard = {
     "name": "Source wizard",
     "group": "Oggio Admin",
     "admin": True,
-    "lead": "Add a calendar in four steps: address, preview, mappings, approval.",
+    "lead": "Add a source in four steps: address, preview, mappings, approval.",
     "native": "<code>&lt;form&gt;</code>",
     "overview": "<p>Full screen, without the Admin navigation, because nothing is saved until the owner approves. Cancel is always in the footer.</p>",
     "anatomy": {"figure": adm(f'<div class="src-wizard" style="min-height: 0">{STEPS}</div>'),
                 "parts": [("Title", "“Add a source”."), ("Promise", "Nothing is published until approval."), ("Steps", "Four; the current one is filled.")]},
     "variants": [
-        {"title": "Calendar address", "html": screen("default"), "code": WIZARD_CODE},
+        {"title": "Source address", "html": screen("default"), "code": WIZARD_CODE},
         {"title": "Review mappings", "html": screen("mapping")},
         {"title": "Approve", "html": screen("approve"), "caption": "Approval needs the permission checkbox."},
     ],
@@ -146,7 +146,7 @@ source_wizard = {
     "a11y": a11y("A form with one step at a time.", "Fields have labels or <code>aria-label</code>. The current step is shown only by its fill, "
                  "so it needs <code>aria-current=\"step\"</code> when built.", [TEXT, ON_SURFACE, ("Current step", "--color-fg-on-accent", "--color-accent", 4.5)],
                  keys=BUTTON_KEYS, focus=RING),
-    "content": ["Number the steps: “1 · Calendar address”.", "The last button says what happens: “Approve and run”."],
+    "content": ["Number the steps: “1 · Source address”.", "The last button says what happens: “Approve and run”."],
     "dos": [
         (screen("approve"), "Require the permission statement.", screen("approve").replace("<input required", "<input"),
          "Approval without consent publishes someone else's listings."),

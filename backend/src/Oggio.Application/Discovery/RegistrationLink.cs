@@ -1,7 +1,7 @@
 namespace Oggio.Application.Discovery;
 
 // iMIS uses one page for every event. Both fields are required and come
-// from the current public calendar. No other parameters are forwarded.
+// from the current public event list. No other parameters are forwarded.
 public static class RegistrationLink
 {
     public const string Page = "Event_display.aspx";

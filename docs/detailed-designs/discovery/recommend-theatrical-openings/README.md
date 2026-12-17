@@ -8,7 +8,7 @@ A theatrical opening has a date across Canada. A screening has a venue and a sta
 
 ## Description
 
-**Acquisition.** The owner opens [Film feed](../../../mocks/pages/admin-film-feed/default.html) at `/jobs/films`. An authenticated GET to `/api/admin/films` returns settings, a masked suffix, run times and a 30-day preview. POST checks and replaces the credential, PUT updates settings and POST to `/run` refreshes. Owner writes carry the same cross-site protections and admin header as calendar changes. The first successful connection enables publication. A protected token lives separately from the catalogue.
+**Acquisition.** The owner opens [Film feed](../../../mocks/pages/admin-film-feed/default.html) at `/jobs/films`. An authenticated GET to `/api/admin/films` returns settings, a masked suffix, run times and a 30-day preview. POST checks and replaces the credential, PUT updates settings and POST to `/run` refreshes. Owner writes carry the same cross-site protections and admin header as source changes. The first successful connection enables publication. A protected token lives separately from the catalogue.
 
 **Release identity.** `TmdbReader` unions positive movie IDs from both Canadian lists. Each list has a 25-page safety limit. The reader bounds concurrency at four and each response at 1 MiB. It takes the earliest date from Canadian limited or general theatrical entries and the strictest recorded cinema certificate. Unsupported certificates, missing ratings, adult flags and missing runtime or artwork disqualify a card. Poster paths accept a single JPEG filename on a fixed image host. The bearer is confined to the API host. Requests carry no household data.
 

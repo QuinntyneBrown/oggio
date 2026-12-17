@@ -14,7 +14,7 @@ public class ProgrammeGuideTests
     private static readonly ProgrammeGuide Policy = new(new("https://transit.example/updates"),
         "https://transit.example/terms", true, new("https://town.example/events/"), "events");
     private static readonly Uri Article = new("https://transit.example/updates/Community-events-in-May");
-    private static readonly Source Source = CalendarIndexTests.Calendar with
+    private static readonly Source Source = LinkIndexTests.Site with
     {
         Format = "local-venue", Series = new(["classes-and-workshops"], []) { Schedule = Policy }
     };
@@ -48,7 +48,7 @@ public class ProgrammeGuideTests
         <h1>At Hall: Music Workshop</h1>
         <section><h2>Event Overview</h2><p>Practice songs. Ages 7 to 13.</p></section>
         <script type="application/ld+json">
-        {"@type":"Event","name":"At Hall: Music Workshop","url":"https://calendar.example/events/instruments",
+        {"@type":"Event","name":"At Hall: Music Workshop","url":"https://events.example/events/instruments",
          "description":"Practice songs. Ages 7 to 13.",
          "startDate":"2033-05-04T16:00:00Z","endDate":"2033-05-11T19:00:00Z",
          "location":{"name":"Hall","geo":{"latitude":43.6,"longitude":-79.6}}}</script>
@@ -59,14 +59,14 @@ public class ProgrammeGuideTests
     [Fact]
     public async Task OnlyCorroboratedStartsSurviveAndLossOfEvidenceExpiresThem()
     {
-        var pages = new CalendarIndexTests.Pages();
+        var pages = new LinkIndexTests.Pages();
         pages.Bodies[Source.Url.AbsolutePath] = Board();
         pages.Bodies[Policy.Url.AbsolutePath] = Guide;
         pages.Bodies[Article.AbsolutePath] = Programme;
         pages.Bodies["/events/instruments"] = Content;
         var store = new FakeFeed();
         var clock = new Clock(Start.AddHours(-12));
-        var refresh = new RefreshHandler(store, pages, [reader], LocalData.Load(), clock, new CalendarIndex());
+        var refresh = new RefreshHandler(store, pages, [reader], LocalData.Load(), clock, new LinkIndex());
         await refresh.Handle(new(Source), default);
         var results = store.Latest!.Listings;
         Assert.Equal([Start, Start.AddHours(2), Start.AddDays(7), Start.AddDays(7).AddHours(2)],
@@ -81,7 +81,7 @@ public class ProgrammeGuideTests
             Assert.Null(row.Price);
         });
         Assert.Equal(4, pages.Visits.Count);
-        Assert.DoesNotContain(pages.Visits, uri => uri.Host == Policy.Calendar.Host);
+        Assert.DoesNotContain(pages.Visits, uri => uri.Host == Policy.EventPage.Host);
         clock.Advance(TimeSpan.FromHours(2));
         pages.Bodies.Remove(Article.AbsolutePath);
         await refresh.Handle(new(Source), default);

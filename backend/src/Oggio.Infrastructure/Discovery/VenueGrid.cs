@@ -5,13 +5,13 @@ using Oggio.Domain;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class CalendarIndex
+public sealed partial class LinkIndex
 {
-    // A venue directory may show a calendar and a site-wide list of related
+    // A venue directory may show a schedule and a site-wide list of related
     // links on the same page. Use only cards from the programme grid. The
     // card establishes a local day, never a time, price or age policy.
     private sealed record VenueDay(Uri Target, DateOnly Date, string Title, string Venue, string Zone)
-        : CalendarLink(Target, Date, false)
+        : EventLink(Target, Date, false)
     {
         public override bool InWindow(DateOnly first) => Priority(first) == 0;
         public override bool Matches(Listing item) =>
@@ -19,7 +19,7 @@ public sealed partial class CalendarIndex
             DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(item.Start, Zone).Date) == Date;
     }
 
-    private static CalendarLink[] VenueGrid(Source source, IDocument page, string prefix)
+    private static EventLink[] VenueGrid(Source source, IDocument page, string prefix)
     {
         if (page.QuerySelector("base[href]") != null) return [];
         var approved = Links(page, source.Url, source.Url, prefix)
@@ -47,6 +47,6 @@ public sealed partial class CalendarIndex
             foreach (var path in urls.Select(u => u.AbsolutePath.TrimEnd('/')))
                 matched[path] = matched.TryGetValue(path, out var previous) && previous != card ? null : card;
         }
-        return matched.Values.OfType<CalendarLink>().ToArray();
+        return matched.Values.OfType<EventLink>().ToArray();
     }
 }

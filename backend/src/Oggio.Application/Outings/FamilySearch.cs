@@ -37,7 +37,7 @@ public record FamilyResult(string Id, string Zone, DateOnly From, DateOnly Throu
 
 public static class FamilySearch
 {
-    // Reuse one timestamp and one public calendar. A household only exists
+    // Reuse one timestamp and one set of events. A household only exists
     // during evaluation. Even a family with no qualifying activity gets a row.
     public static FamilyResult[] Find(IEnumerable<FamilyQuery> queries, Listing[] listings, ITravel travel,
         DateTimeOffset now, Catalog catalog, int days = 14, FamilyAvailability? availability = null)

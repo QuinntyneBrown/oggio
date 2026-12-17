@@ -29,12 +29,12 @@ public class TodayTests
     {
         var family = new Household(new() { ["travel"] = ["15"] }, new(43, -79, "America/Toronto"));
         var now = DateTimeOffset.Parse("2026-07-11T18:00:00Z");
-        var days = Schedule.Build(family, [], new FakeListings(), now, 7, awaitingCalendars: true);
-        Assert.True(days[0].AwaitingCalendars);
+        var days = Schedule.Build(family, [], new FakeListings(), now, 7, awaitingSources: true);
+        Assert.True(days[0].AwaitingSources);
         Assert.Equal(20, days[0].RecheckAfterSeconds);
-        Assert.All(days.Skip(1), day => Assert.False(day.AwaitingCalendars));
+        Assert.All(days.Skip(1), day => Assert.False(day.AwaitingSources));
         var late = DateTimeOffset.Parse("2026-07-12T03:59:57Z");
-        Assert.Equal(4, Schedule.Build(family, [], new FakeListings(), late, 7, awaitingCalendars: true)[0].RecheckAfterSeconds);
+        Assert.Equal(4, Schedule.Build(family, [], new FakeListings(), late, 7, awaitingSources: true)[0].RecheckAfterSeconds);
     }
 
     [Fact]

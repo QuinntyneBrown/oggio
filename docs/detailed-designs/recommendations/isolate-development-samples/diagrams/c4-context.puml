@@ -3,6 +3,6 @@
 LAYOUT_WITH_LEGEND()
 title Context — Isolate development samples
 Person(person, "Developer")
-System(og, "Oggio", "Sample listings are synthetic activities\nfor exercising the local interface without\npublic calendar access.")
+System(og, "Oggio", "Sample listings are synthetic activities\nfor exercising the local interface without\nreading any source.")
 Rel(person, og, "Enable local samples")
 @enduml
