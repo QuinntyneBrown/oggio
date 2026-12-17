@@ -122,13 +122,13 @@ Oggio finds events that are alike in what they actually are, using vectors of ea
 
 Editors and owners manage events, photos and [carousel drafts](#in-oggio-admin). Only owners manage access. The [admin walkthrough](admin.md), [offline mocks](mocks/README.md#oggio-admin) and [browser checks](test-plans/admin.md#automated-browser-coverage) cover the workflow from sign-in to the public Welcome screen. [Score review](#review-scores-in-oggio-admin) is planned.
 
-**23 of 23 journey criteria met (100%).** This review counts the numbered criteria in L2-113 through L2-118. Both roles can open Carousels and return to a saved draft using a direct link or browser history.
+**26 of 26 journey criteria met (100%).** This review counts the numbered criteria in L2-113 through L2-118. Both roles can open Carousels and return to a saved draft using a direct link or browser history.
 
 | Journey | What you can do | Requirement | Criteria met | Completion |
 |---|---|---|---:|---:|
 | [Sign in and sign out](admin.md#access) | Use an invited Google account, switch accounts after denial and sign in again after a session expires. | [L2-113](specs/L2.md#l2-113-admin-sign-in-and-sessions) | 4/4 | 100% |
-| [Navigate Admin](../frontend/e2e/specs/admin-access.spec.ts) | Move between Events, Carousels, Home page and Admins. Open a direct link, use Back and Forward, and choose Light, Dark or Auto. | [L2-114](specs/L2.md#l2-114-admin-navigation-and-appearance) | 3/3 | 100% |
-| [Find an event](../frontend/e2e/specs/admin-events.spec.ts) | Search titles, venues and organisers. Filter drafts or events needing image work, then open the gallery. | [L2-115](specs/L2.md#l2-115-admin-event-list) | 3/3 | 100% |
+| [Navigate Admin](../frontend/e2e/specs/admin-access.spec.ts) | Move between Events, Carousels, Home page and Admins. Open a direct link, use Back and Forward, and choose Light, Dark or Auto. | [L2-114](specs/L2.md#l2-114-admin-navigation-and-appearance) | 4/4 | 100% |
+| [Find an event](../frontend/e2e/specs/admin-events.spec.ts) | Search titles, venues and organisers. Filter drafts or events needing image work, then open the gallery. Blank rows hold the place while the list loads, and a failure offers **Try again**. | [L2-115](specs/L2.md#l2-115-admin-event-list) | 5/5 | 100% |
 | [Manage event images](admin.md#updating-the-family-landing-page) | Upload photos, retry only the failed files, describe a cover, check both crops and undo a deletion within one minute. | [L2-116](specs/L2.md#l2-116-event-images) | 5/5 | 100% |
 | [Publish the Welcome pick](../frontend/e2e/live/admin.spec.ts) | Preview an eligible event on desktop and phone. Discard it or confirm **Put it live**, then check Welcome. | [L2-117](specs/L2.md#l2-117-publishing-the-home-page-pick) | 4/4 | 100% |
 | [Manage admin access](../frontend/e2e/specs/admin-accounts.spec.ts) | Review members. Owners can invite editors or owners, share a link, resend or cancel invitations and revoke access. | [L2-118](specs/L2.md#l2-118-admin-directory) | 4/4 | 100% |

@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 import { setView, type Appearance } from '../fixtures/reflow';
 import { Screen } from './screen';
 
@@ -6,6 +6,9 @@ const adminSite = 'http://127.0.0.1:' + (process.env['ADMIN_PORT'] ?? 4783);
 
 export class AdminPage extends Screen {
   readonly confirmation = this.page.getByRole('alertdialog');
+  /** The bar beside the page from MD. */
+  readonly sidebar = this.page.locator('og-admin-root aside');
+  readonly currentLink = this.sidebar.locator('nav a.active');
 
   /** Use one size and appearance for every page the test opens. Call before opening a page. */
   view(size: { width: number; height: number }, appearance: Appearance) {
@@ -22,6 +25,24 @@ export class AdminPage extends Screen {
     await expect
       .poll(() => this.page.evaluate(() => document.documentElement.scrollWidth))
       .toBe(width);
+  }
+
+  /** Where an element is, to a tenth of a pixel. */
+  async box(element: Locator) {
+    const { x, y, width, height } = (await element.boundingBox())!;
+    const [left, top, wide, high] = [x, y, width, height].map((n) => Math.round(n * 10) / 10);
+    return { x: left, y: top, width: wide, height: high };
+  }
+
+  /** A colour token of the design system, as the browser reports it. */
+  token(name: string) {
+    return this.page.evaluate((property) => {
+      const probe = document.body.appendChild(document.createElement('i'));
+      probe.style.color = `var(${property})`;
+      const colour = getComputedStyle(probe).color;
+      probe.remove();
+      return colour;
+    }, name);
   }
 
   escape() {
