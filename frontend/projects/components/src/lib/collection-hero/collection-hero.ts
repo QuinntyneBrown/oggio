@@ -12,15 +12,19 @@ import { PageHeading } from '../page-heading/page-heading';
   host: { class: 'og-ui' },
   styleUrl: './collection-hero.scss',
   template: `
-    @if (image(); as picture) {
-      <img
-        [src]="picture.src"
-        [srcset]="picture.srcset"
-        sizes="(min-width: 62rem) 100vw, (min-width: 36rem) 132vw, 175vw"
-        [alt]="picture.alt"
-        [class]="picture.focus"
-        fetchpriority="high"
-      />
+    @if (image() !== undefined) {
+      @if (image(); as picture) {
+        <img
+          [src]="picture.src"
+          [srcset]="picture.srcset"
+          sizes="(min-width: 62rem) 100vw, (min-width: 36rem) 132vw, 175vw"
+          [alt]="picture.alt"
+          [class]="picture.focus"
+          fetchpriority="high"
+        />
+      } @else {
+        <div class="waiting" aria-hidden="true"></div>
+      }
       <div class="band">
         <p class="count">{{ line() }}</p>
         <h1 ogPageHeading>{{ name() }}</h1>
@@ -32,8 +36,8 @@ import { PageHeading } from '../page-heading/page-heading';
   `,
 })
 export class CollectionHero {
-  /** Leave it out while the collection loads. A placeholder keeps the picture's place. */
-  readonly image = input<CollectionHeroImage>();
+  /** Leave it out while the collection loads. A placeholder keeps the place of one that is loading or null. */
+  readonly image = input<CollectionHeroImage | null>();
   readonly name = input('');
   readonly tagline = input('');
   readonly count = input(0);

@@ -10,6 +10,7 @@ import { AdminDetailsPage } from '../pages/admin-details';
 import { AdminAccountsPage } from '../pages/admin-accounts';
 import { AdminCarouselsPage } from '../pages/admin-carousels';
 import { AdminCollectionPage } from '../pages/admin-collection';
+import { AdminDraftPage } from '../pages/admin-draft';
 import { AdminCollectionsPage } from '../pages/admin-collections';
 
 export const test = base.extend<{
@@ -25,6 +26,7 @@ export const test = base.extend<{
   carousels: AdminCarouselsPage;
   collection: AdminCollectionPage;
   collections: AdminCollectionsPage;
+  draft: AdminDraftPage;
   /** Refuse one publish request before it reaches the API. */
   failNextPublish: () => Promise<void>;
 }>({
@@ -40,6 +42,7 @@ export const test = base.extend<{
   carousels: async ({ page }, use) => use(new AdminCarouselsPage(page)),
   collection: async ({ page }, use) => use(new AdminCollectionPage(page)),
   collections: async ({ page }, use) => use(new AdminCollectionsPage(page)),
+  draft: async ({ page }, use) => use(new AdminDraftPage(page)),
   failNextPublish: async ({ page }, use) =>
     use(async () => {
       await page.route('**/api/admin/home', (route) => route.fulfill({ status: 503 }), {

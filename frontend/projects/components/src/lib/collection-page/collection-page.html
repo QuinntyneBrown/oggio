@@ -1,14 +1,15 @@
 <og-skip-link target="collection" />
+<ng-content select="[banner]" />
 <header>
   <div class="bar">
     @if (member()) {
       <a class="today" ogDestination="/today"><og-icon name="arrow-left" />Today</a>
       <og-brand-mark [wordmark]="true" size="lg" aria-hidden="true" />
     } @else {
-      <a class="home" ogDestination="/"
+      <a class="home" [ogDestination]="site() + '/'"
         ><og-brand-mark [wordmark]="true" size="lg" label="Oggio"
       /></a>
-      <og-link href="/" variant="primary" size="sm">Get your picks</og-link>
+      <og-link [href]="site() + '/'" variant="primary" size="sm">Get your picks</og-link>
     }
   </div>
 </header>

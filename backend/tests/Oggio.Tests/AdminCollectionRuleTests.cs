@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-328, L2-329, L2-330, L2-341
+// Traces to: L2-328, L2-329, L2-330, L2-333, L2-341
 // Description: An admin chooses events by a rule. The server works them out for the editor, the list and the public page, and new events join by themselves.
 using System.Net;
 using System.Net.Http.Json;
@@ -282,5 +282,32 @@ public sealed class AdminCollectionRuleTests : IAsyncLifetime
         // A draft may wait for its query. One that shows something else keeps none.
         var saved = await Ok(await WithCarousels(false, 1, Query(""), new { kind = "carousel", title = "All", source = "self", query = "nonsense", limit = 5 }));
         Assert.Equal(["", ""], saved.GetProperty("sections").EnumerateArray().Select(x => x.GetProperty("query").GetString()));
+    }
+
+    // L2-333 criteria 6 and 7: the saved draft, before it is complete, with pictures the admin host has.
+    [Fact]
+    public async Task ADraftCanBeSeenAsFamiliesWouldSeeIt()
+    {
+        var address = $"{Path}/{collection}/page";
+        var made = await Ok(await admin.GetAsync(address));
+        Assert.Equal(("Little Ones", 0), (made.GetProperty("name").GetString(), made.GetProperty("sections").GetArrayLength()));
+        Assert.False(made.TryGetProperty("hero", out _));
+
+        await Ok(await WithCarousels(false, 1, Query("activity = \"Swimming\""), new { kind = "text", heading = "", text = "Pack a towel." }));
+        var response = await admin.GetAsync(address);
+        Assert.Equal("no-store", response.Headers.CacheControl!.ToString());
+        Assert.Contains("noindex", response.Headers.GetValues("X-Robots-Tag").Single());
+        var page = await Ok(response);
+        Assert.Equal("/api/admin/photos/" + Hero.PhotoId, page.GetProperty("hero").GetProperty("images")[0].GetProperty("src").GetString());
+        Assert.Equal("2026-12-18", page.GetProperty("updatedOn").GetString());
+        var events = page.GetProperty("sections")[0].GetProperty("events");
+        Assert.Equal(["Night swim", "Family swim"], Titles(events));
+        Assert.Equal("/api/admin/photos/" + Hero.PhotoId, events[0].GetProperty("photo").GetProperty("src").GetString());
+
+        // Nobody else can open it, and the public page stays as it was.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await visitor.GetAsync(address)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync("https://oggio.ca" + address)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync(Page)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"{Path}/{Guid.NewGuid()}/page")).StatusCode);
     }
 }

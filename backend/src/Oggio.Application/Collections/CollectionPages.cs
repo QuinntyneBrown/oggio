@@ -26,9 +26,12 @@ public sealed record CollectionBlock(string Kind)
     public string? Why { get; init; }
 }
 
-/// <summary>Everything the collection page draws. Public event facts only, the same for everyone (L2-332).</summary>
+/// <summary>
+/// Everything the collection page draws. Public event facts only, the same for everyone (L2-332). Only the preview of a
+/// draft can lack its hero.
+/// </summary>
 public sealed record CollectionView(string Slug, string Name, string Tagline, string[] Intro, int Count, string UpdatedOn,
-    CollectionHero Hero, CollectionShare Share, CollectionBlock[] Sections);
+    CollectionHero? Hero, CollectionShare? Share, CollectionBlock[] Sections);
 
 /// <summary>One collection's public answer, ready to send.</summary>
 public sealed record CollectionFile(CollectionView View, byte[] Bytes, string Tag);
@@ -76,10 +79,19 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
         // A redirect from an address nobody has published would be remembered, and loop once it is published.
         if (found.Live!.Slug != slug) return slug == found.UnpublishedSlug ? CollectionAnswer.None : new(null, found.Live.Slug);
         if (now.Files.TryGetValue(id, out var ready) && clock.GetUtcNow() - ready.BuiltAt < AnswerFor) return new(ready.File, null);
-        var file = await Build(found, now.Book, sources, token);
+        var file = await Draw(found.Live, found.PublishedAt!.Value, other => Live(now.Book, other)?.Live!.Events, Public,
+            await events.Read(sources.Events, token), token);
         now.Files[id] = (file, clock.GetUtcNow());
         return new(file, null);
     }
+
+    /// <summary>
+    /// A draft as families would see it if it were published now (L2-333 criterion 6). <paramref name="photos"/> is where
+    /// its pictures are, and <paramref name="other"/> gives the events of another collection that a carousel shows.
+    /// </summary>
+    public async Task<CollectionFile> Preview(CollectionDraft draft, Func<Guid, EventChoice?> other, string photos, EventSources sources, CancellationToken token) =>
+        await Draw(draft, clock.GetUtcNow(), other, new(hero => [new(photos + hero.PhotoId, Widths[^1])], _ => null, entry => photos + entry.Photo.Src),
+            await events.Read(sources, token), token);
 
     /// <summary>Every published collection's address and its last publish, for the sitemap (L2-334).</summary>
     public async Task<(string Slug, DateTimeOffset PublishedAt)[]> Published(ICollectionStore store, CancellationToken token)
@@ -112,17 +124,23 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
         catch (Exception) when (before != null && !token.IsCancellationRequested) { return before; }
     }
 
-    private async Task<CollectionFile> Build(StoredCollection item, CollectionBook book, CollectionSources sources, CancellationToken token)
+    /// <summary>Where a page's pictures are. The admin host serves no public ones.</summary>
+    private sealed record Pictures(Func<HeroImage, CollectionPicture[]> Hero, Func<HeroImage, CollectionShare?> Share, Func<CollectionEntry, string> Event);
+
+    private static readonly Pictures Public = new(
+        hero => [.. Widths.Select(width => new CollectionPicture(Crop(hero, width.ToString(CultureInfo.InvariantCulture)), width))],
+        hero => new(Crop(hero, "og")),
+        entry => $"/api/events/{EventAddress.Short(entry.Id)}/photos/{entry.Photo.Src}");
+
+    private static async Task<CollectionFile> Draw(CollectionDraft page, DateTimeOffset updated, Func<Guid, EventChoice?> other, Pictures pictures,
+        CollectionEvents.Open open, CancellationToken token)
     {
-        var live = item.Live!;
-        var others = live.Sections.Where(s => s.Kind == "carousel" && s.Source != "self")
-            .Select(s => Guid.TryParse(s.Source, out var id) ? Live(book, id) : null).OfType<StoredCollection>().DistinctBy(x => x.Id).ToArray();
-        var open = await events.Read(sources.Events, token);
-        var rows = new Dictionary<string, CollectionEntry[]> { ["self"] = (await open.Of(live.Events, token)).Events };
-        var queries = new Dictionary<string, CollectionEntry[]>();
-        foreach (var query in live.Sections.Where(s => s is { Kind: "carousel", Source: "query" }).Select(s => s.Query).Distinct())
-            queries[query] = (await open.Of(query, token)).Events;
-        foreach (var other in others) rows[other.Id.ToString()] = (await open.Of(other.Live!.Events, token)).Events;
+        var self = (await open.Of(page.Events, token)).Events;
+        // Keyed by the source and the query, so that one chosen twice is worked out once.
+        var rows = new Dictionary<(string, string), CollectionEntry[]> { [("self", "")] = self };
+        foreach (var section in page.Sections.Where(s => s.Kind == "carousel" && !rows.ContainsKey((s.Source, s.Query))))
+            rows[(section.Source, section.Query)] = section.Source == "query" ? (await open.Of(section.Query, token)).Events
+                : Guid.TryParse(section.Source, out var id) && other(id) is { } choice ? (await open.Of(choice, token)).Events : [];
 
         CollectionBlock? Block(CollectionSection section)
         {
@@ -131,31 +149,30 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
                 case "text":
                     return Paragraphs(section.Text) is { Length: > 0 } text ? new("text") { Heading = section.Heading, Paragraphs = text } : null;
                 case "featured":
-                    return open.Showing([section.EventId]) is [var chosen] ? new("featured") { Event = Card(chosen), Why = section.Why } : null;
+                    return open.Showing([section.EventId]) is [var chosen] ? new("featured") { Event = Card(chosen, pictures), Why = section.Why } : null;
                 case "carousel":
-                    return (section.Source == "query" ? queries[section.Query] : rows.GetValueOrDefault(section.Source)) is { Length: > 0 } row
-                        ? new("carousel") { Title = section.Title, Events = [.. row.Take(section.Limit).Select(Card)] } : null;
+                    return rows[(section.Source, section.Query)] is { Length: > 0 } row
+                        ? new("carousel") { Title = section.Title, Events = [.. row.Take(section.Limit).Select(entry => Card(entry, pictures))] } : null;
                 // A signup waits for email updates (L2-335).
                 default:
                     return null;
             }
         }
 
-        var hero = live.Hero!;
-        var view = new CollectionView(live.Slug, live.Name, live.Tagline, Paragraphs(live.Intro), rows["self"].Length,
-            TimeZoneInfo.ConvertTime(item.PublishedAt!.Value, Toronto).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-            new([.. Widths.Select(width => new CollectionPicture(Crop(hero, width.ToString(CultureInfo.InvariantCulture)), width))], hero.Alt, hero.Focus),
-            new(Crop(hero, "og")), [.. live.Sections.Select(Block).OfType<CollectionBlock>()]);
+        var view = new CollectionView(page.Slug, page.Name, page.Tagline, Paragraphs(page.Intro), self.Length,
+            TimeZoneInfo.ConvertTime(updated, Toronto).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            page.Hero is { } hero ? new(pictures.Hero(hero), hero.Alt, hero.Focus) : null, page.Hero is { } shared ? pictures.Share(shared) : null,
+            [.. page.Sections.Select(Block).OfType<CollectionBlock>()]);
         var bytes = JsonSerializer.SerializeToUtf8Bytes(view, Json);
         return new(view, bytes, Convert.ToHexString(SHA256.HashData(bytes))[..32]);
     }
 
-    private static CollectionCard Card(CollectionEntry entry)
+    private static CollectionCard Card(CollectionEntry entry, Pictures pictures)
     {
         var (id, item, start, photo) = entry;
         return new(EventAddress.Short(id), EventAddress.Slug(item.Title, item.Venue, id), item.Title, start, item.Venue, item.Price,
             item.MinAge > 0 || item.MaxAge < 99 ? new(item.MinAge, item.MaxAge) : null,
-            new($"/api/events/{EventAddress.Short(id)}/photos/{photo.Src}", photo.Alt), EventPages.Link(item.Url));
+            new(pictures.Event(entry), photo.Alt), EventPages.Link(item.Url));
     }
 
     // A blank line starts a paragraph (L2-326).
