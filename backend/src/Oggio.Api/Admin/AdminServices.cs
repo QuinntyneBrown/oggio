@@ -71,6 +71,12 @@ internal static class AdminServices
         services.AddScoped<TopUpCarousels>();
         services.AddScoped<AdminSuggestions>();
         services.AddSingleton<SuggestionLimits>();
+        // Its own client: the Gemini key goes to no other host (L2-366 criterion 2). Pictures are large.
+        services.AddKeyedSingleton("images", (_, _) => new HttpClient(new SocketsHttpHandler
+        {
+            AllowAutoRedirect = false, UseCookies = false, PooledConnectionLifetime = TimeSpan.FromMinutes(10)
+        }) { MaxResponseContentBufferSize = 32 * 1024 * 1024, Timeout = TimeSpan.FromSeconds(100) });
+        services.AddScoped<GeneratedImages>();
         var authentication = services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
             {

@@ -40,6 +40,10 @@ internal static class PhotoUpload
         finally { Decoder.Release(); }
     }
 
+    /// <summary>The day a photo was added, as the gallery shows it.</summary>
+    public static string Day(DateTimeOffset now) =>
+        TimeZoneInfo.ConvertTime(now, TimeZoneInfo.FindSystemTimeZoneById("America/Toronto")).ToString("d MMM", CultureInfo.InvariantCulture);
+
     public static async Task<(AdminPhoto Photo, EventImage Details)> Read(IFormFile? file, string member,
         DateTimeOffset now, CancellationToken token)
     {
@@ -53,10 +57,8 @@ internal static class PhotoUpload
             var encoded = PhotoEncoder.Encode(original, PhotoEncoder.UploadWidth);
             var id = Guid.NewGuid();
             var photo = new AdminPhoto { Id = id, Bytes = encoded.Bytes, ContentType = encoded.ContentType };
-            var day = TimeZoneInfo.ConvertTime(now, TimeZoneInfo.FindSystemTimeZoneById("America/Toronto"))
-                .ToString("d MMM", CultureInfo.InvariantCulture);
             return (photo, new EventImage(id.ToString("N"), $"/api/admin/photos/{id:N}", "", encoded.Size,
-                encoded.Dims, member, day));
+                encoded.Dims, member, Day(now)));
         }
         finally { Decoder.Release(); }
     }

@@ -28,7 +28,8 @@ public sealed class AdminAccountsController(AdminDirectory directory, Invitation
         }
         return Ok(new { me = directory.Me, configured = AdminServices.Configured(config),
             emailInvites = invitations.Enabled,
-            collections = config.GetValue<bool>("Collections:Enabled"), deniedEmail });
+            collections = config.GetValue<bool>("Collections:Enabled"),
+            imageGeneration = GeneratedImages.Available(config), deniedEmail });
     }
 
     [AllowAnonymous, HttpGet("google")]

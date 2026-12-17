@@ -11,6 +11,9 @@ public sealed record GeneratedImage(byte[] Bytes, string? Alt, string Prompt);
 /// <summary>The key was missing or refused, so no other picture can be generated in this run.</summary>
 public sealed class GenerationRefusedException(string message) : Exception(message);
 
+/// <summary>The model answered without a picture, as it does when it declines a prompt.</summary>
+public sealed class GenerationDeclinedException(string message) : IOException(message);
+
 /// <summary>
 /// Generates a picture for an event (L2-349) or a collection's hero (L2-357) with Google's Gemini image models,
 /// known as Nano Banana. The key travels only in the request header and never appears in a message.
@@ -41,6 +44,12 @@ public sealed class NanoBanana(HttpClient client, string key, string model = Nan
 
     /// <summary>What the prompt always says, whatever the template, so that no picture passes for the real thing.</summary>
     public const string Rules = Restrictions + "Landscape, 16:9. " + AltText;
+
+    /// <summary>The same for a picture an admin asks for in Event Images, which is 4:3 (L2-366).</summary>
+    public const string AdminRules = Restrictions + "Landscape, 4:3. " + AltText;
+
+    /// <summary>What a change to a picture always says (L2-366 criterion 5).</summary>
+    public const string ChangeRules = "Change only that and keep the rest of the picture and its shape. " + Restrictions + AltText;
 
     /// <summary>The same for a hero, whose crops keep the top, the middle or the bottom (L2-327 criterion 7).</summary>
     public const string HeroRules = Restrictions + "A very wide landscape, 21:9. Keep the subject away from the top " +
@@ -80,11 +89,21 @@ public sealed class NanoBanana(HttpClient client, string key, string model = Nan
             .Replace("{description}", about.Length == 0 ? "" : $": {about.TrimEnd('.')}", StringComparison.Ordinal) + " " + HeroRules;
     }
 
-    public async Task<GeneratedImage> Generate(string prompt, CancellationToken token)
+    public Task<GeneratedImage> Generate(string prompt, CancellationToken token) => Generate(prompt, null, null, token);
+
+    /// <summary>Makes a picture again from itself and an instruction.</summary>
+    public Task<GeneratedImage> Change(byte[] picture, string contentType, string instruction, CancellationToken token) =>
+        Generate(instruction, picture, contentType, token);
+
+    private async Task<GeneratedImage> Generate(string prompt, byte[]? picture, string? contentType, CancellationToken token)
     {
+        var parts = new JsonArray();
+        if (picture != null)
+            parts.Add(new JsonObject { ["inlineData"] = new JsonObject { ["mimeType"] = contentType, ["data"] = Convert.ToBase64String(picture) } });
+        parts.Add(new JsonObject { ["text"] = prompt });
         var body = new JsonObject
         {
-            ["contents"] = new JsonArray(new JsonObject { ["parts"] = new JsonArray(new JsonObject { ["text"] = prompt }) }),
+            ["contents"] = new JsonArray(new JsonObject { ["parts"] = parts }),
             ["generationConfig"] = new JsonObject
             {
                 ["responseModalities"] = new JsonArray("TEXT", "IMAGE"),
@@ -118,7 +137,7 @@ public sealed class NanoBanana(HttpClient client, string key, string model = Nan
                 if (part?["inlineData"]?["data"]?.GetValue<string>() is { } data && bytes == null) bytes = Convert.FromBase64String(data);
                 else if (part?["text"]?.GetValue<string>() is { } text && !string.IsNullOrWhiteSpace(text)) alt ??= text.Trim();
             }
-            if (bytes == null) throw new IOException("Gemini sent no picture. It may have declined the prompt.");
+            if (bytes == null) throw new GenerationDeclinedException("Gemini sent no picture. It may have declined the prompt.");
             return new(bytes, Alt(alt), prompt);
         }
     }
