@@ -1,7 +1,35 @@
 // Acceptance Test
-// Traces to: L2-004, L2-066, L2-070, L2-071, L2-072, L2-083, L2-086, L2-087
+// Traces to: L2-004, L2-066, L2-070, L2-071, L2-072, L2-083, L2-086, L2-087, L2-226
 // Description: Confirm deletion, preserve the household on failure and show the receipt just once.
 import { expect, test } from '../fixtures/app';
+
+test('Privacy says what is kept and changes no answer', async ({ welcome, setup, page }) => {
+  await welcome.open();
+  await welcome.start();
+  await setup.answer.fill('Ada');
+  const writes: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() !== 'GET') writes.push(request.url());
+  });
+  for (const [width, height] of [
+    [390, 844],
+    [1280, 800],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await setup.privacy.privacy.click();
+    const dialog = page.getByRole('dialog', { name: 'Your family’s privacy' });
+    await expect(dialog).toContainText(
+      'Anyone using this browser can see your answers. A cookie connects you to them. We keep only a rough location.',
+    );
+    await expect(setup.privacy.confirm).toBeVisible();
+    expect(await setup.accessibilityIssues()).toEqual([]);
+    await setup.privacy.cancel.click();
+    await expect(dialog).toBeHidden();
+    await expect(setup.privacy.privacy).toBeFocused();
+    await expect(setup.answer).toHaveValue('Ada');
+  }
+  expect(writes).toEqual([]);
+});
 
 test('confirms deletion and removes the current draft', async ({ welcome, setup, page }) => {
   await welcome.open();

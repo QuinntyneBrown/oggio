@@ -34,6 +34,14 @@ const homes = [
   { value: 'family', label: 'Me, a partner and kids', icon: 'home' },
 ] as const;
 
+const leads: Record<string, string> = {
+  name: "We'll use your name and who's at home to shape every pick.",
+  faith:
+    'It helps us suggest festivals and community events, and steer clear of clashes with services. Entirely optional.',
+  location:
+    "We only need a rough area to find what's near. A city or the start of your postal code is plenty.",
+};
+
 function draftValues(key: string): string[] | undefined {
   const draft = sessionStorage.getItem(key);
   if (draft === null) return;
@@ -87,6 +95,7 @@ export class Wizard {
   protected readonly step = computed(() =>
     this.steps().find((s) => s.key === (this.about() ? 'name' : this.route().get('key'))),
   );
+  protected readonly lead = computed(() => leads[this.step()?.key ?? ''] ?? '');
   protected readonly progress = computed(() =>
     setupProgress(this.api.state(), this.step()?.key ?? ''),
   );

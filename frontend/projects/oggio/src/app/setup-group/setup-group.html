@@ -1,6 +1,5 @@
 <form novalidate (submit)="$event.preventDefault(); save()">
   <og-onboarding-shell
-    [wide]="group === 'children' || group === 'driving'"
     [question]="copy.question"
     [lead]="copy.lead"
     [steps]="progress.sections"

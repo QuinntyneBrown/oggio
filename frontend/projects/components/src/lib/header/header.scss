@@ -14,17 +14,3 @@
   gap: var(--s2);
   flex-wrap: wrap;
 }
-@media (width < 62rem) {
-  :host(.setup) .header {
-    height: var(--setup-header);
-    padding: 0 var(--layout-margin);
-  }
-}
-@media (min-width: 62rem) {
-  :host(.setup) .header {
-    padding: 0;
-    og-wordmark {
-      display: none;
-    }
-  }
-}

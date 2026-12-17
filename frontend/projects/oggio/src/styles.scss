@@ -11,23 +11,12 @@
   }
 }
 
-html:has(.onboard--embedded) {
-  scroll-padding-bottom: calc(11rem + env(safe-area-inset-bottom));
-}
 // Leave room for Save changes and, on phones, the persistent bottom tabs.
 html:has(og-household-edit) {
   scroll-padding-bottom: 8rem;
   @media (width < 48rem) {
     scroll-padding-bottom: calc(
       6rem + var(--layout-bottom-nav-height) + env(safe-area-inset-bottom)
-    );
-  }
-}
-html:has(.onboard--embedded) {
-  scroll-padding-top: calc(var(--og-header-height, 0px) + 5rem);
-  @media (width < 48rem) {
-    scroll-padding-bottom: calc(
-      9rem + var(--layout-bottom-nav-height) + env(safe-area-inset-bottom)
     );
   }
 }

@@ -23,9 +23,14 @@ async function tabThrough(setup: SetupPage, ...order: Locator[]) {
   }
 }
 
+/** Back and then Privacy come before the answers (L2-231). */
 async function begin(setup: SetupPage) {
   await setup.current.press('Shift+Tab');
+  await expect(setup.privacy.privacy).toBeFocused();
+  await setup.key('Shift+Tab');
   await expect(setup.previous).toBeFocused();
+  await setup.tab();
+  await expect(setup.privacy.privacy).toBeFocused();
   await takeHeard(setup);
 }
 

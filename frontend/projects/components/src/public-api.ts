@@ -51,6 +51,7 @@ export * from './lib/listing-source/listing-source';
 export * from './lib/menu/menu';
 export * from './lib/next-card/next-card';
 export * from './lib/onboarding-shell/onboarding-shell';
+export * from './lib/onboarding-shell/setup-action';
 export * from './lib/option-card/option-card';
 export * from './lib/pagination/pagination';
 export * from './lib/panel/panel';

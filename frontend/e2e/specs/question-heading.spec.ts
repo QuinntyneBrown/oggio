@@ -1,20 +1,22 @@
 // Acceptance Test
 // Traces to: L2-078, L2-085
-// Description: Question headings follow the three specified sizes and wrap in full, during setup and
-// when changing an answer from Household.
+// Description: Setup's question headings follow the four specified sizes and wrap in full. Changing an
+// answer from Household keeps its own title clear of a long name.
 import { expect, test } from '../fixtures/app';
 import { editHousehold, household, resumeSetup } from '../fixtures/household';
 import type { SetupPage } from '../pages/setup';
 
 /** Both sides of each breakpoint, from the smallest supported phone to a wide screen. */
 const sizes = [
-  [320, 30],
-  [390, 30],
-  [767, 30],
+  [320, 28],
+  [390, 28],
+  [575, 28],
+  [576, 32],
+  [767, 32],
   [768, 40],
   [1199, 40],
-  [1200, 46],
-  [1440, 46],
+  [1200, 44],
+  [1440, 44],
 ] as const;
 
 async function checkSizes(setup: SetupPage, wraps: boolean) {

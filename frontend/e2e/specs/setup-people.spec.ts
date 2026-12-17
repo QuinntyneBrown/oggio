@@ -21,6 +21,7 @@ for (const width of [390, 576, 1280]) {
     ).toBeVisible();
     await expect(setup.firstName).toHaveAttribute('placeholder', 'e.g. Maya');
     await expect(setup.firstName).toHaveAttribute('autocomplete', 'given-name');
+    expect((await setup.firstName.boundingBox())!.width).toBe(Math.min(384, width - 40));
     const group = setup.choices("Who's at home?");
     await expect(group).toBeVisible();
     expect((await group.boundingBox())!.y).toBeGreaterThan(
@@ -216,7 +217,9 @@ for (const [width, colorScheme] of [
           raised: true,
         });
       const box = await setup.personBox();
-      expect(box).toMatchObject({ gap: 24, row: width >= 576, height: 48, heading: 0 });
+      // Beside the list of children, name and age fit one row from about 1340 px (L2-227).
+      const row = width >= 576 && (width < 1200 || width >= 1340);
+      expect(box).toMatchObject({ gap: 24, row, height: 48, heading: 0 });
       expect(box.nameWidth).toBeGreaterThanOrEqual(
         width >= 576 ? 240 : Math.min(384, box.blockWidth),
       );

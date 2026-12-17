@@ -258,6 +258,44 @@ og-icon.og-ui {
     height: var(--icon-size-sm);
     stroke-width: 3;
   }
+  // Back and Privacy at the ends of setup's header row: an icon below MD, its word beside it above.
+  .onboard__back,
+  .onboard__privacy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    flex: none;
+    min-width: var(--control-height-md);
+    height: var(--control-height-md);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: none;
+    color: var(--color-fg-default);
+    font: var(--text-button);
+    cursor: pointer;
+  }
+  .onboard__privacy {
+    color: var(--color-fg-muted);
+  }
+  .onboard__back:hover,
+  .onboard__privacy:hover {
+    background: var(--color-bg-subtle);
+    color: var(--color-fg-default);
+  }
+  .onboard__word {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .onboard__back,
+    .onboard__privacy {
+      padding-inline: var(--space-3);
+    }
+    .onboard__word {
+      display: inline;
+    }
+  }
   .onboard__bar .btn {
     width: 100%;
   }

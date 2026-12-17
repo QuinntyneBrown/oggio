@@ -11,14 +11,13 @@
 .footer a {
   color: inherit;
 }
+// Setup's actions, under the answers.
 :host:has(.onboard__footer) {
   display: block;
   flex: none;
   position: sticky;
   bottom: 0;
   z-index: var(--z-sticky);
-  // Cover the whole gap behind the fixed tabs, even when they are shorter than the offset.
-  padding-bottom: var(--onboard-footer-offset, env(safe-area-inset-bottom));
   background: var(--color-bg-canvas);
 }
 // With the keyboard open the bar would cover the answer, so it scrolls with the page.
@@ -29,21 +28,22 @@
   border-top: var(--border-width-hairline) solid var(--color-border-default);
 }
 .onboard__bar {
+  --bar-end: var(--space-4);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-4) var(--layout-margin);
-  max-width: var(--onboard-bar-max, var(--layout-question-max));
-  margin-inline: auto;
+  // The buttons end where the answers above them end.
+  max-width: calc(var(--layout-question-max) + 2 * var(--layout-margin));
+  padding: var(--space-3) var(--layout-margin) max(var(--bar-end), env(safe-area-inset-bottom));
 }
 @media (min-width: 48rem) {
   .onboard__bar {
-    flex-direction: row;
+    --bar-end: var(--space-5);
+    flex-flow: row wrap;
+    align-items: center;
     justify-content: flex-end;
     gap: var(--space-3);
-    flex-wrap: wrap;
-    align-items: center;
-    padding-inline: var(--space-10);
+    padding-top: var(--space-5);
   }
   .onboard__bar og-button {
     display: block;
@@ -52,13 +52,14 @@
 }
 @media (min-width: 62rem) {
   .onboard__bar {
-    max-width: var(--onboard-bar-max, var(--layout-dialog-lg));
-    padding: var(--space-6) var(--space-16);
+    --bar-end: var(--space-6);
+    padding-top: var(--space-6);
   }
 }
 @media (height < 30rem) {
   .onboard__bar {
-    padding-block: var(--space-2);
+    --bar-end: var(--space-2);
+    padding-top: var(--space-2);
   }
 }
 .onboard__hint {
@@ -66,6 +67,9 @@
   justify-content: center;
   max-height: 16dvh;
   overflow: auto;
+  overflow-wrap: anywhere;
+  font: var(--text-label);
+  color: var(--color-fg-muted);
 }
 @media (width < 48rem) {
   .busy-label {

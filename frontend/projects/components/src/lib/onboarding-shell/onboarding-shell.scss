@@ -1,6 +1,8 @@
+// Back and Privacy share their look in _system.scss, because the app supplies Privacy.
 .onboard {
   display: flex;
-  min-height: var(--setup-height, 100dvh);
+  height: 100dvh;
+  background: var(--color-bg-canvas);
 }
 .onboard__aside {
   display: none;
@@ -11,31 +13,48 @@
     flex-direction: column;
     flex: 0 0 var(--layout-onboard-aside);
     max-width: var(--layout-onboard-aside-max);
-    position: sticky;
-    top: 0;
-    height: 100dvh;
     overflow-y: auto;
-    padding: var(--space-12);
+    padding: var(--space-12) var(--space-14);
     background: var(--color-bg-subtle);
   }
 }
-@media (min-width: 75rem) {
-  .onboard__aside {
-    padding-inline: var(--space-16);
+// The switch is 52px tall for its 44px targets. Its row takes 40px, so the title keeps its place.
+.onboard__brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  margin-block: calc(-1 * var(--space-1-5));
+  og-brand-mark {
+    display: contents;
   }
 }
-.onboard__appearance {
-  margin-top: var(--space-6);
-}
 .onboard__aside-title {
-  margin-top: var(--space-16);
+  margin-top: var(--space-14);
   font: var(--text-h2);
 }
-.onboard__note {
+.onboard__foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6);
   margin-top: auto;
-  max-width: var(--layout-popover-max);
+  padding-top: var(--space-8);
+}
+.onboard__note {
+  max-width: 17rem;
   font: var(--text-body-sm);
+  line-height: var(--line-height-relaxed);
   color: var(--color-fg-muted);
+}
+.onboard__of {
+  flex: none;
+  white-space: nowrap;
+  font: var(--font-weight-semibold) var(--font-size-lg) / 1 var(--font-family-brand);
+  span {
+    color: var(--color-fg-muted);
+  }
 }
 .onboard__col {
   flex: 1;
@@ -43,149 +62,15 @@
   display: flex;
   flex-direction: column;
 }
-.onboard:not(.onboard--embedded) {
-  --onboard-bar-max: calc(55rem + 2 * var(--space-16));
-  .onboard__col {
-    height: var(--setup-height, 100dvh);
-  }
-  // Keep the navigation and actions out of the scrollable answers.
-  .onboard__panes {
-    // Contain absolute descendants such as visually hidden announcements.
-    position: relative;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: auto;
-    scroll-padding-block: var(--space-3);
-  }
-  .onboard__content {
-    flex: 1 0 auto;
-  }
-}
-.summary {
-  display: block;
-  margin-bottom: var(--space-4);
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-.onboard__top,
-.onboard__content {
-  width: 100%;
-  max-width: var(--onboard-bar-max, var(--layout-question-max));
-  margin-inline: auto;
-}
+// The 44px targets of Back and Privacy reach 8px past the text margin, so their icons sit on it.
 .onboard__top {
   flex: none;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-4) var(--layout-margin) var(--space-2);
+  padding: var(--space-3) calc(var(--layout-margin) - var(--space-2)) var(--space-1);
 }
-@media (min-width: 48rem) {
-  .onboard__top {
-    padding-block: var(--space-8) 0;
-  }
-}
-@media (min-width: 62rem) {
-  .onboard__top {
-    padding: var(--space-12) var(--space-16) 0;
-  }
-}
-@media (height < 30rem) {
-  .onboard__top {
-    padding-block: var(--space-1);
-  }
-}
-.onboard__back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--control-height-md);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-full);
-  color: var(--color-fg-default);
-  font: var(--text-button);
-  text-decoration: none;
-}
-.onboard__back:hover {
-  background: var(--color-bg-subtle);
-  color: var(--color-fg-default);
-}
-.onboard__back-label {
-  display: none;
-}
-@media (min-width: 48rem) {
-  .onboard__back-label {
-    display: inline;
-  }
-}
-.onboard__fraction {
-  font: var(--text-label);
-  color: var(--color-fg-muted);
-  flex: none;
-}
-@media (min-width: 62rem) {
-  .onboard__fraction {
-    display: none;
-  }
-}
-.onboard__content {
-  flex: 1;
-  padding: var(--space-6) var(--layout-margin) var(--space-10);
-}
-@media (min-width: 48rem) {
-  .onboard__content {
-    padding: var(--space-10);
-  }
-}
-@media (min-width: 48rem) and (max-width: 61.99rem) {
-  .onboard__content {
-    display: flex;
-    flex-direction: column;
-    justify-content: safe center;
-  }
-}
-@media (min-width: 62rem) {
-  .question,
-  .question-lead,
-  .onboard:not(.onboard--wide, .onboard--embedded) .question-body {
-    max-width: var(--layout-measure);
-  }
-  .onboard__content {
-    padding: var(--space-14) var(--space-16) var(--space-10);
-  }
-}
-@media (min-width: 75rem) {
-  // At XL a 15rem list and both person fields share the right-hand column.
-  .onboard--wide .onboard__content {
-    padding-inline: clamp(var(--space-3), 31vw - 23.25rem, var(--space-16));
-  }
-}
-.question {
-  overflow-wrap: anywhere;
-  font: var(--text-question);
-  letter-spacing: var(--letter-spacing-tight);
-}
-.question:focus {
-  outline: none;
-}
-.question-lead {
-  margin-top: var(--space-3);
-}
-@media (min-width: 48rem) {
-  .question-lead {
-    margin-top: var(--space-4);
-  }
-}
-.question-body {
-  margin-top: var(--space-8);
-}
-@media (min-width: 48rem) {
-  .question-body {
-    margin-top: var(--space-10);
-  }
-}
-
 .onboard__progress {
   flex: 1;
   height: var(--size-progress);
@@ -202,22 +87,89 @@
   transition: width var(--duration-deliberate) var(--ease-standard);
 }
 .onboard__count {
-  margin-top: var(--space-3);
+  flex: none;
+  min-width: var(--target-comfortable);
+  text-align: right;
   font: var(--text-label);
   color: var(--color-fg-muted);
 }
+// The one part that scrolls, between the header row and the actions.
+.onboard__panes {
+  // Contain absolute descendants such as visually hidden announcements.
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  scroll-padding-block: var(--space-3);
+}
+.onboard__content {
+  flex: 1 0 auto;
+  padding: var(--space-4) var(--layout-margin) var(--space-8);
+}
+.summary,
+.question-body {
+  max-width: var(--layout-question-max);
+}
+.summary {
+  display: block;
+  margin-bottom: var(--space-5);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.question,
+.question-lead {
+  max-width: var(--layout-measure);
+}
+.question {
+  overflow-wrap: anywhere;
+  font: var(--text-question);
+  letter-spacing: var(--letter-spacing-tight);
+}
+.question:focus {
+  outline: none;
+}
+.question-lead {
+  margin-top: var(--space-2);
+  font: var(--text-body-compact);
+}
+.question-body {
+  margin-top: var(--space-6);
+}
+@media (min-width: 48rem) {
+  .onboard__top {
+    padding-top: var(--space-8);
+  }
+  .onboard__count {
+    min-width: 0;
+  }
+  // A short question sits in the middle of the pane.
+  .onboard__content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: var(--space-10);
+  }
+  .question-lead {
+    margin-top: var(--space-3);
+    font: var(--text-body-lg);
+  }
+  .question-body {
+    margin-top: var(--space-9);
+  }
+}
 @media (min-width: 62rem) {
-  .onboard__progress {
+  .onboard__top {
+    padding-top: var(--space-10);
+  }
+  .onboard__progress,
+  .onboard__count {
     display: none;
   }
 }
-.onboard__back {
-  min-width: 44px;
-  justify-content: center;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-}
-.onboard {
-  background: var(--color-bg-canvas);
+@media (height < 30rem) {
+  .onboard__top {
+    padding-top: var(--space-1);
+  }
 }

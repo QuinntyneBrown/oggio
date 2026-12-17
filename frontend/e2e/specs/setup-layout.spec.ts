@@ -27,8 +27,23 @@ for (const group of groups) {
           const action = await box(setup.primary);
           const footer = await box(setup.footer);
           const title = await box(setup.current);
-          const wordmark = await box(setup.wordmark);
+          const lead = await box(setup.lead);
           const body = await box(setup.body);
+          const privacy = await box(setup.privacy.privacy);
+          const margin = phone ? 20 : split ? 56 : 40;
+          const start = split ? (await box(setup.aside)).width : 0;
+          // One header row: Back first and Privacy last, each 8 px outside the text margin.
+          expect(back.x).toBeCloseTo(start + margin - 8, 0);
+          expect(privacy.x + privacy.width).toBeCloseTo(width - margin + 8, 0);
+          expect([privacy.y, privacy.height]).toEqual([back.y, 44]);
+          // The question, its lead and its answers share one left edge, and the answers take the block.
+          for (const part of [title, lead, body]) expect(part.x).toBeCloseTo(start + margin, 0);
+          expect(body.width).toBeCloseTo(Math.min(880, width - start - 2 * margin), 0);
+          expect(title.width).toBeLessThanOrEqual(576);
+          expect(lead.width).toBeLessThanOrEqual(576);
+          expect(lead.y - title.y - title.height).toBeCloseTo(phone ? 8 : 12, 0);
+          expect(body.y - lead.y - lead.height).toBeCloseTo(phone ? 24 : 36, 0);
+          await expect(setup.lead).toHaveCSS('font-size', phone ? '15px' : '18px');
           expect(footer.y + footer.height).toBeCloseTo(height, 0);
           await expect(setup.footer).toHaveCSS('border-top-width', '1px');
           await expect(setup.footer).not.toContainText(/sign-in/i);
@@ -36,44 +51,33 @@ for (const group of groups) {
           await expect(setup.footer.getByRole('button')).toHaveCount(group === 'faith' ? 2 : 1);
           await expect(setup.previous).toHaveText(phone ? '' : 'Back', { useInnerText: true });
           if (!split) {
-            const margin = phone ? 20 : 40;
-            expect([back.x, title.x, body.x, body.width]).toEqual([
-              margin,
-              margin,
-              margin,
-              width - 2 * margin,
-            ]);
-            expect(wordmark.y + wordmark.height).toBeLessThanOrEqual(back.y);
+            await expect(setup.wordmark).toBeHidden();
             const bar = await box(setup.progress);
             const count = await box(setup.fraction);
             expect(bar.x - back.x - back.width).toBeCloseTo(12, 0);
             expect(count.x - bar.x - bar.width).toBeCloseTo(12, 0);
-            expect(count.x + count.width).toBeCloseTo(width - margin, 0);
+            expect(privacy.x - count.x - count.width).toBeCloseTo(12, 0);
             expect(count.y).toBeLessThan(bar.y);
             expect(count.y + count.height).toBeGreaterThan(bar.y);
-            if (!phone) {
-              await expect(setup.current).toHaveCSS('font-size', '40px');
-              if (width === 991 && group === 'location') {
-                const top = await box(setup.top);
-                expect(title.y - top.y - top.height).toBeCloseTo(
-                  footer.y - body.y - body.height,
-                  0,
-                );
-              }
-            }
           } else {
             const aside = await box(setup.aside);
             expect(aside.width).toBeCloseTo(Math.min(width * 0.38, 520), 0);
-            expect(wordmark.x + wordmark.width).toBeLessThan(aside.width);
-            expect(title.width).toBeLessThanOrEqual(576);
-            for (const lead of await setup.lead.all())
-              expect((await box(lead)).width).toBeLessThanOrEqual(576);
-            expect(body.x).toBeGreaterThan(aside.width);
-            expect(body.width).toBeLessThanOrEqual(880);
-            if (['driving', 'children', 'commitments'].includes(group)) {
-              expect((await box(setup.workArea)).width).toBeCloseTo(body.width, 0);
-              if (width === 1600) expect(body.width).toBe(880);
+            // The panel starts with the wordmark and the switch, and ends with the note and the count.
+            for (const [left, right] of [
+              [setup.wordmark, setup.appearance],
+              [setup.note, setup.count],
+            ]) {
+              const [first, last] = [await box(left), await box(right)];
+              expect(first.x).toBeCloseTo(56, 0);
+              expect(last.x).toBeGreaterThanOrEqual(first.x + first.width);
+              expect(last.x + last.width).toBeCloseTo(aside.width - 56, 0);
             }
+            const [mark, modes] = [await box(setup.wordmark), await box(setup.appearance)];
+            expect(mark.y + mark.height / 2).toBeCloseTo(modes.y + modes.height / 2, 0);
+            await expect(setup.progress).toBeHidden();
+            await expect(setup.fraction).toBeHidden();
+            if (['driving', 'children', 'commitments'].includes(group))
+              expect((await box(setup.workArea)).width).toBeCloseTo(body.width, 0);
             if (group === 'children')
               expect((await setup.childLayout()).beside).toBe(width >= 1200);
             if (group === 'commitments' && width >= 1200) {
@@ -82,11 +86,12 @@ for (const group of groups) {
             }
           }
           if (phone) {
-            expect([back.width, back.height]).toEqual([44, 44]);
+            expect([back.width, back.height, privacy.width]).toEqual([44, 44, 44]);
+            expect(title.y).toBeLessThanOrEqual(76);
             expect([action.x, action.width]).toEqual([20, width - 40]);
           } else {
             expect(action.width).toBeGreaterThanOrEqual(220);
-            expect(action.x + action.width).toBeGreaterThanOrEqual(width - 100);
+            expect(action.x + action.width).toBeCloseTo(body.x + body.width, 0);
           }
           if (group === 'faith') {
             const skip = await box(setup.skip);
@@ -123,6 +128,26 @@ for (const group of groups) {
   );
 }
 
+for (const group of groups)
+  test(group + ' sits in the middle of a tall screen from MD', async ({ page, setup }) => {
+    await page.setViewportSize({ width: 767, height: 1400 });
+    await restoreGroup(setup, group);
+    for (const width of [767, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 1400 });
+      if (group === 'commitments')
+        await expect(setup.plans.form).toBeVisible({ visible: width >= 1200 });
+      const [pane, title, body] = [
+        await box(setup.pane),
+        await box(setup.current),
+        await box(setup.body),
+      ];
+      const above = title.y - pane.y;
+      const below = pane.y + pane.height - body.y - body.height;
+      if (width < 768) expect(above).toBeCloseTo(16, 0);
+      else expect([width, Math.abs(above - below) <= 1]).toEqual([width, true]);
+    }
+  });
+
 test('Skip precedes Continue in the tab order on both layouts', async ({ page, setup }) => {
   await restoreGroup(setup, 'faith');
   for (const width of [360, 768, 1280]) {
@@ -141,18 +166,19 @@ for (const key of ['children', 'faith', 'commitments'] as const) {
     await restoreGroup(setup, key);
     for (const bottom of [0, 34, 0]) {
       await setup.setSafeArea(bottom);
+      const action = key === 'faith' ? setup.skip : setup.primary;
+      // The bar reaches the bottom edge, and its last button stays clear of the home indicator.
       await expect
         .poll(async () => {
-          const bar = await box(setup.footer);
-          return bar.y + bar.height;
+          const last = await box(action);
+          return last.y + last.height;
         })
-        .toBe(640 - bottom);
+        .toBe(640 - Math.max(16, bottom));
+      const bar = await box(setup.footer);
+      expect(bar.y + bar.height).toBe(640);
       await setup.scrollTo('bottom');
-      const action = key === 'faith' ? setup.skip : setup.primary;
       await action.focus();
       await expect(action).toBeInViewport({ ratio: 1 });
-      const last = await box(action);
-      expect(last.y + last.height).toBeLessThanOrEqual(640 - bottom);
     }
   });
 }

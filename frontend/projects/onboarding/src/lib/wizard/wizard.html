@@ -3,6 +3,7 @@
     <og-onboarding-shell
       [summary]="summary()"
       [question]="current.question"
+      [lead]="lead()"
       [steps]="progress().sections"
       [current]="progress().current"
       [number]="progress().number"
@@ -11,19 +12,6 @@
       (previous)="back()"
     >
       <div class="wizard">
-        @if (current.key === 'name') {
-          <p class="lead">We'll use your name and who's at home to shape every pick.</p>
-        } @else if (current.key === 'faith') {
-          <p class="lead">
-            It helps us suggest festivals and community events, and steer clear of clashes with
-            services. Entirely optional.
-          </p>
-        } @else if (current.kind === 'location') {
-          <p class="lead">
-            We only need a rough area to find what's near. A city or the start of your postal code
-            is plenty.
-          </p>
-        }
         @if (refusal(); as problem) {
           <og-alert tone="danger" [heading]="problem.heading" [focusOnOpen]="true">
             @if (problem.note) {
@@ -75,7 +63,7 @@
             <og-alert tone="success">Found you near {{ location.placeName }}</og-alert>
           }
         } @else {
-          <og-form-field label="Your first name" [error]="error()">
+          <og-form-field label="Your first name" [narrow]="true" [error]="error()">
             <og-text-field
               [formField]="fields.text"
               (focusin)="showRefusal()"
