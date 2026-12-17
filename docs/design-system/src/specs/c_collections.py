@@ -159,12 +159,12 @@ ROW_CODE = """<ul class="adm-colls">
     <div class="adm-coll__body">
       <h2 class="adm-coll__name"><a href="/collections/…">Summer by the Water</a><span class="adm-flag adm-success">Published</span></h2>
       <p class="adm-coll__tagline">Beaches, splash pads and paddling around Ottawa</p>
-      <p class="adm-coll__meta"><span>18 events · updates itself</span><span>…1,284 subscribers</span><span>Edited 30 minutes ago by Priya Shah</span></p>
+      <p class="adm-coll__meta"><span><b>18</b> events · updates itself</span><span>…1,284 subscribers</span><span>Edited 30 minutes ago by Priya Shah</span></p>
     </div>
     <div class="adm-coll__tools">
       <button type="button" class="btn btn--sm">…Copy link<span class="sr-only"> to Summer by the Water</span></button>
       <a class="btn btn--sm" href="https://oggio.ca/c/summer-by-the-water" target="_blank" rel="noopener">…View page<span class="sr-only"> of Summer by the Water (opens in a new tab)</span></a>
-      <a class="btn btn--sm btn--primary" href="/collections/…">…Edit<span class="sr-only"> Summer by the Water</span></a>
+      <a class="btn btn--sm btn--primary" href="/collections/…">Edit<span class="sr-only"> Summer by the Water</span></a>
     </div>
   </li>
 </ul>"""
@@ -192,16 +192,16 @@ collection_row = {
         {"title": "Scheduled", "html": colls(ROW_SOON), "caption": "The flag gives the time it goes live, in Toronto time. There is no page to view yet."},
         {"title": "Draft", "html": colls(ROW_DRAFT), "caption": "A draft with email updates off."},
         {"title": "Filters and search", "html": adm(TOOLS),
-         "caption": "Above the list. Each filter carries its count; the search matches the name, tagline and link."},
+         "caption": "Above the list. Each filter carries its count; the search matches the name."},
     ],
     "sizes": {"na": "One size. The row grows with its text."},
     "states": {"note": "Forced with <code>data-state</code> on the name. The buttons are the standard small <a href=\"button.html\">button</a>.",
                "columns": [DEF, HOVER, FOCUS], "rows": [("Name", colls(ROW_STATE))]},
-    "responsive": ["Below 576px the picture sits on top, 96px tall, and the buttons share the width under the text.",
-                   "From 576px the picture is a 160px column beside the text and the buttons keep their own width.",
-                   "From 992px the buttons move into a third column on the right, in one line.",
+    "responsive": ["Below 576px the picture is a 96px column beside the text, at 4:3, and the buttons sit under both.",
+                   "From 576px the picture is a 160px column at 16:10, and the search sits to the right of the filters.",
+                   "From 992px the picture is 180px and the buttons move into a third column on the right, in one line.",
                    "The name and the status flag wrap together; the counts wrap item by item."],
-    "theming": "Rows are <code>--color-bg-surface</code> cards with the admin hairline. Published takes the success colours, Goes live the accent and Draft the muted flag, in both themes.",
+    "theming": "Rows are <code>--color-bg-surface</code> cards with the admin hairline, and the picture is inset with its own corners. The chosen filter is a filled pill in <code>--color-bg-inverse</code>. Published takes the success colours, Goes live the accent and Draft the muted flag, in both themes.",
     "themes": colls(ROW_LIVE, ROW_SOON),
     "a11y": a11y("A list of collections. Each item holds a heading with the name link, a picture link the keyboard skips, and its buttons.",
                  "The picture link is named “Edit {name}”. Each button carries hidden text that names the collection: “Copy link to {name}”, "
@@ -210,7 +210,7 @@ collection_row = {
                   ("Goes live flag", "--color-fg-accent", "--color-accent-subtle", 4.5), MUTED_SUBTLE, RING_SURFACE],
                  keys=LINK_KEYS + [("<kbd>Enter</kbd>, <kbd>Space</kbd> on Copy link", "Copies the link.")],
                  focus=RING, motion="None.",
-                 touch="The small buttons are at least 44px tall with 8px between them; on a phone they share the row’s width."),
+                 touch="The small buttons are at least 44px tall with 8px between them; on a phone they wrap under the picture and text."),
     "content": ["Status: “Published”, “Goes live Mon 15 Jun, 07:00” or “Draft”.",
                 "Counts: “18 events · updates itself” or “6 events · hand-picked”, then “1,284 subscribers” or “Emails off”, then “Edited 30 minutes ago by Priya Shah”.",
                 "Never show a subscriber’s address or name, here or anywhere in Admin.",
@@ -222,7 +222,7 @@ collection_row = {
          colls(re.sub(r'<span class="sr-only">[^<]*</span>', "", ROW_LIVE)), "Five rows of “Edit, Edit, Edit” tell a screen-reader user nothing."),
     ],
     "code": ROW_CODE,
-    "classes": [(".adm-colltools", "Filters and search above the list."), (".adm-colls", "The list."), (".adm-coll", "One collection."),
+    "classes": [(".adm-newcoll", "New collection, the page’s one accent button."), (".adm-colltools", "Filters and search above the list."), (".adm-colls", "The list."), (".adm-coll", "One collection."),
                 (".adm-coll__art", "The picture link, out of the tab order."), (".adm-coll__body / __name / __tagline / __meta", "Text."),
                 (".adm-coll__tools", "Copy link, View page and Edit."), (".adm-flag.adm-accent", "The Goes live flag.")],
     "sources": ["pages/admin-collections/default", "pages/admin-collections/scheduled", "pages/admin-collections/drafts",
