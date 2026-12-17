@@ -6,6 +6,9 @@
   gap: var(--space-3);
   padding: var(--space-12) var(--space-6);
 }
+.empty__words {
+  display: contents;
+}
 .empty__icon {
   width: var(--space-16);
   height: var(--space-16);
@@ -95,6 +98,10 @@
   align-items: start;
   text-align: left;
   padding: 0;
+}
+.empty--error .empty__words {
+  display: grid;
+  gap: inherit;
 }
 .empty--error .empty__title {
   font: var(--title);

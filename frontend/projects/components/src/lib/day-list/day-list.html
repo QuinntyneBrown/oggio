@@ -1,42 +1,76 @@
-<ol class="days">
-  @for (d of days(); track d.date) {
-    <li class="day" [class.day--none]="!d.pick && !d.optionCount">
-      <div class="day__row">
-        <span
-          ><span class="day__name">{{ d.name }}</span
-          ><span class="day__date">{{ d.date }}</span></span
-        ><span
-          ><span class="day__pick" [class.day__pick--none]="!d.pick">{{
+@if (loading()) {
+  <!-- The shape of the week, so nothing moves when the picks arrive. -->
+  <ol class="days" aria-hidden="true">
+    @for (blank of blanks; track $index) {
+      <li class="day" [class.day--today]="$first">
+        <div class="day__when"><og-skeleton width="5rem" /><og-skeleton width="3rem" /></div>
+        <div class="day__body">
+          <og-skeleton shape="title" width="80%" /><og-skeleton width="55%" />
+        </div>
+      </li>
+    }
+  </ol>
+} @else {
+  <ol class="days">
+    @for (d of days(); track d.date) {
+      <li
+        class="day"
+        [class.day--today]="$first"
+        [class.day--none]="!$first && !d.pick && !d.optionCount"
+        [attr.aria-current]="$first ? 'date' : null"
+      >
+        <div class="day__when">
+          <span class="day__name">{{ d.name }}</span>
+          <span class="day__date">{{ d.date }}</span>
+        </div>
+        <div class="day__body">
+          <span class="day__pick" [class.day__pick--none]="!d.pick">{{
             d.pick || (d.optionCount ? 'No top pick' : emptyText())
           }}</span>
-          @if (d.pick && d.score) {
-            <og-event-score [score]="d.score" [eventId]="d.eventId" />
+          @if (d.eventId && d.pick) {
+            <span class="day__hide"
+              ><og-not-interested [eventId]="d.eventId" [title]="d.pick"
+            /></span>
           }
           @if (d.note) {
             <span class="day__note">{{ d.note }}</span>
           }
-          <span class="day__tags">
-            @if (d.confidence && d.pick) {
-              <og-confidence-meter [level]="d.confidence" />
+          <div class="day__foot">
+            @if (d.pick && (d.confidence || d.tag)) {
+              <span class="day__tags">
+                @if (d.confidence) {
+                  <og-confidence-meter [level]="d.confidence" />
+                }
+                @if (d.tag) {
+                  <span class="tag" [class.tag--warning]="d.warning"
+                    ><og-icon [name]="d.warning ? 'alert-triangle' : 'repeat'" />{{ d.tag }}</span
+                  >
+                }
+              </span>
             }
-            @if (d.tag) {
-              <span class="tag" [class.tag--warning]="d.warning"
-                ><og-icon [name]="d.warning ? 'alert-triangle' : 'repeat'" />{{ d.tag }}</span
-              >
+            @if ((d.pick && d.score) || (d.isoDate && d.optionCount)) {
+              <span class="day__more">
+                @if (d.pick && d.score) {
+                  <og-event-score [score]="d.score" [eventId]="d.eventId" />
+                }
+                @if (d.isoDate && d.optionCount) {
+                  <button
+                    #more
+                    type="button"
+                    class="more"
+                    [attr.data-date]="d.isoDate"
+                    (click)="browse.emit(d.isoDate)"
+                  >
+                    {{ d.optionCount === 1 ? 'View outing' : 'View ' + d.optionCount + ' outings' }}
+                    <span class="sr-only"> for {{ d.name }}, {{ d.date }}</span>
+                    <og-icon name="chevron-right" />
+                  </button>
+                }
+              </span>
             }
-            @if (d.eventId && d.pick) {
-              <og-not-interested [eventId]="d.eventId" [title]="d.pick" />
-            }
-          </span>
-          @if (d.isoDate && d.optionCount) {
-            <button type="button" class="more" (click)="browse.emit(d.isoDate)">
-              {{ d.optionCount === 1 ? 'View outing' : 'View ' + d.optionCount + ' outings' }}
-              <span class="sr-only"> for {{ d.name }}, {{ d.date }}</span>
-              <og-icon name="chevron-right" />
-            </button>
-          }
-        </span>
-      </div>
-    </li>
-  }
-</ol>
+          </div>
+        </div>
+      </li>
+    }
+  </ol>
+}

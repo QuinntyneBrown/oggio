@@ -96,7 +96,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         test('week, month and Household', async ({ ahead, household, page }) => {
           await ahead.open();
           await expect(ahead.days).toHaveCount(7);
-          await expectClearFocus(page, 'Next 7 days', ['How sure?']);
+          await expectClearFocus(page, 'Next 7 days', [width < 992 ? 'How sure?' : 'Find outings']);
           await ahead.month.click();
           await expect(page.locator('.cal__day, .calendar button').first()).toBeVisible();
           await expectClearFocus(page, 'Next 30 days', ['Find outings', 'Sunday 12 July']);

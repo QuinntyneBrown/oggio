@@ -8,15 +8,73 @@ h1 {
   font: var(--text-h1);
   letter-spacing: var(--letter-spacing-tight);
 }
+// Lines the words up with the page edge, and leaves room beside the switch on a phone.
+.action {
+  margin-inline-end: calc(-1 * var(--space-4));
+}
+
+// A main region and a side region (L2-041): one under the other, then eight columns and four from LG.
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-10) var(--layout-gutter);
+  align-items: start;
+  margin-top: var(--space-6);
+}
+.notice {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  margin-top: var(--space-6);
+}
+.notice > og-discover {
+  width: 100%;
+}
+.main,
+.side {
+  min-width: 0;
+}
+.side,
+.side__rest {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+}
 @media (min-width: 48rem) {
   .forecast {
     padding-block: var(--space-10) var(--space-12);
   }
   h1 {
-    font-size: var(--font-size-4xl);
+    font-size: var(--font-size-page-md);
   }
-  .results {
-    padding-top: var(--space-4);
+  .columns {
+    margin-top: var(--space-8);
+  }
+}
+@media (48rem <= width < 62rem) {
+  // The chosen day and the confidence key sit side by side under the month.
+  .columns--month .side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .columns:not(.columns--month) .browse {
+    justify-self: start;
+  }
+}
+@media (min-width: 62rem) {
+  .columns {
+    grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr));
+    margin-top: var(--space-10);
+  }
+  .main {
+    grid-column: span var(--layout-region-main);
+  }
+  .side {
+    grid-column: span var(--layout-region-side);
+  }
+  // The panel beside the days already says it.
+  .action--explain {
+    display: none;
   }
 }
 @media (min-width: 75rem) {
@@ -27,116 +85,104 @@ h1 {
     font-size: var(--font-size-6xl);
   }
 }
-// Lines the words up with the page edge, and leaves room beside the switch on a phone.
-.explain-button {
-  margin-inline-end: calc(-1 * var(--space-4));
+
+.waiting {
+  margin-top: var(--space-4);
+}
+.awaiting {
+  margin-bottom: var(--space-4);
+}
+og-empty-state {
+  display: block;
+  margin-bottom: var(--space-6);
 }
 .month-intro {
+  margin-bottom: var(--space-5);
   font: var(--text-body-compact);
   color: var(--color-fg-muted);
 }
+// About the size of the grid that replaces it.
+.month-blank {
+  --art-ratio: 1;
+}
+@media (min-width: 48rem) {
+  .month-blank {
+    --art-ratio: 3 / 2;
+  }
+}
 @media (width < 22.5rem) {
-  .calendar {
+  .month {
     // Allow seven 44px targets and six 1px gaps at 320px.
     margin-inline: calc(3px - var(--layout-margin));
   }
 }
-.details {
+
+// Inside the chosen day's card: its first pick, then another one, then everything else that day.
+.chosen {
   display: grid;
-  gap: var(--space-4);
-  overflow-wrap: anywhere;
-}
-article {
-  display: grid;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
+  gap: var(--space-1);
+  margin-top: var(--space-2);
   font: var(--text-body-compact);
+  color: var(--color-fg-muted);
 }
-.results > :not(og-day-list, .week) {
+.chosen__source {
+  margin-top: var(--space-2);
+}
+.chosen__hide {
+  margin-left: calc(-1 * var(--space-4));
+}
+.second {
+  margin-top: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: var(--border-width-hairline) solid var(--color-border-default);
+}
+.browse-day {
   margin-top: var(--space-4);
+  // At 1024px the label can need two lines.
+  text-wrap: balance;
 }
-og-empty-state {
-  display: block;
-  margin-top: var(--space-4);
+
+// What each level means (L2-043): in the dialog, and from MD in a panel as well.
+.sure {
+  display: none;
+  container: sure / inline-size;
 }
-.results > og-inline-message {
-  display: block;
+.sure__title {
+  font: var(--text-h4);
 }
-.results > .actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
+.sure > p {
+  margin-top: var(--space-2);
+  font: var(--text-body-compact);
+  color: var(--color-fg-muted);
 }
-ul {
+.explain {
   display: grid;
   gap: var(--space-4);
-  list-style: none;
+  margin: var(--space-4) 0 0;
   padding: 0;
-  margin: 0;
+  list-style: none;
 }
 .explain li {
   display: grid;
-  grid-template-columns: 6rem 1fr;
-  gap: var(--space-3);
-  font: var(--text-body-compact);
+  grid-template-columns: var(--layout-col-confidence) minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  align-items: start;
+  font: var(--text-body-sm);
+  line-height: var(--line-height-snug);
 }
-.tag {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-0-5) var(--space-2);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-subtle);
-  color: var(--color-fg-muted);
-  font: var(--text-caption);
-}
-// The confidence key follows the week from MD. From LG the week takes the main region of the
-// 12-column grid and the key sits beside it (L2-043).
-.week {
-  display: grid;
-  gap: var(--space-10) var(--layout-gutter);
-}
-.sure {
-  display: none;
+// Too narrow for two columns: each explanation goes under its level.
+@container sure (width < 19rem) {
+  .explain li {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (min-width: 48rem) {
   .sure {
     display: block;
   }
 }
-@media (min-width: 62rem) {
-  .week {
-    grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr));
-    align-items: start;
-  }
-  .week__main {
-    grid-column: span var(--layout-region-main);
-  }
+@media (min-width: 75rem) {
   .sure {
-    grid-column: span var(--layout-region-side);
-    margin-top: var(--space-6);
+    --panel-padding: var(--space-6);
   }
-}
-.sure__title {
-  font: var(--text-h4);
-}
-.sure__lead {
-  margin-top: var(--space-2);
-  font: var(--text-body-compact);
-  color: var(--color-fg-muted);
-}
-.sure__levels {
-  display: grid;
-  gap: var(--space-4);
-  margin: var(--space-5) 0 0;
-}
-.sure__levels div {
-  display: grid;
-  grid-template-columns: var(--layout-col-confidence) minmax(0, 1fr);
-  gap: var(--space-3);
-  font: var(--text-body-sm);
-}
-.sure__levels dd {
-  margin: 0;
 }

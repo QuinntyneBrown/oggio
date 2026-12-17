@@ -44,39 +44,6 @@
   margin-block: var(--space-8);
 }
 
-.today-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-10);
-  margin-top: var(--space-6);
-}
-@media (min-width: 62rem) {
-  @container (min-width:41rem) {
-    // The lead spans eight of the twelve columns, with the seven gutters between them.
-    .today-grid {
-      grid-template-columns:
-        calc(
-          (100% + var(--layout-gutter)) * var(--layout-region-main) /
-            var(--layout-columns) - var(--layout-gutter)
-        )
-        minmax(0, 1fr);
-      align-items: start;
-      gap: var(--space-12) var(--layout-gutter);
-    }
-  }
-}
-.month-layout {
-  display: grid;
-  gap: var(--space-6);
-  margin-top: var(--space-5);
-}
-@media (min-width: 62rem) {
-  .month-layout {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    align-items: start;
-    gap: var(--space-10);
-  }
-}
 .time-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

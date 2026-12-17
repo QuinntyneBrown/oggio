@@ -320,11 +320,25 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 @media (min-width: 62rem) { .range-field__tick { display: block; } }
 
 /* == component: date-picker ================================================ */
-.month-layout { display: grid; gap: var(--space-6); margin-top: var(--space-5); }
-@media (min-width: 62rem) { .month-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: var(--space-10); } }
+/* Days stay at least 44px wide, so the gaps between them give way first. */
 .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-0-5); text-align: center; }
+@media (min-width: 23.25rem) { .cal { gap: var(--space-1); } }
 .cal__dow { padding-bottom: var(--space-1); font: var(--text-overline); color: var(--color-fg-subtle); }
-.cal__day { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); aspect-ratio: 1; min-height: var(--target-comfortable); border: var(--border-width-hairline) solid var(--color-border-control); border-radius: var(--radius-md); background: var(--color-bg-surface); color: var(--color-fg-default); font: var(--text-label); font-weight: var(--font-weight-semibold); cursor: pointer; transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+.cal__dow span { display: none; }
+.cal__day { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); aspect-ratio: 1; width: 100%; min-width: 0; min-height: var(--target-comfortable); border: var(--border-width-hairline) solid var(--color-border-control); border-radius: var(--radius-md); background: var(--color-bg-surface); color: var(--color-fg-default); font: var(--text-label); font-weight: var(--font-weight-semibold); cursor: pointer; transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+.cal__cell { position: relative; min-width: 0; }
+.cal__pick { display: none; }
+@media (min-width: 48rem) {
+  .cal { gap: var(--space-2); }
+  .cal__dow span { display: inline; }
+  .cal__day { aspect-ratio: 5 / 4; font-size: var(--font-size-md); }
+}
+/* From XL there is room to name the pick. It is drawn over the cell, because the number alone is the button's label. */
+@media (min-width: 75rem) {
+  .cal__day { aspect-ratio: auto; height: 5.5rem; align-items: flex-start; justify-content: space-between; padding: 0.625rem; text-align: left; }
+  .cal__pick { display: block; position: absolute; inset: auto 0.6875rem 1.75rem; overflow: hidden; pointer-events: none; text-align: left; font: var(--font-weight-medium) var(--font-size-2xs) / var(--line-height-snug) var(--font-family-sans); color: var(--color-fg-muted); text-overflow: ellipsis; white-space: nowrap; }
+}
+.cal__day[aria-pressed="true"] + .cal__pick { background: var(--color-accent); color: var(--color-fg-on-accent); }
 .cal__day:hover, .cal__day[data-state="hover"] { border-color: var(--color-border-strong); }
 .cal__day[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-fg-on-accent); }
 .cal__day:focus-visible { outline-offset: -4px; }
@@ -496,14 +510,18 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 @media (min-width: 75rem) { .app__main { padding-top: var(--space-12); } }
 .page { width: 100%; max-width: var(--layout-content-max); margin-inline: auto; }
 .page--wide { max-width: var(--layout-content-wide); }
-.page-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10) var(--layout-gutter); align-items: start; }
-@media (min-width: 75rem) { .page-grid { grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr)); } .page-grid__main { grid-column: span var(--layout-region-main); } .page-grid__side { grid-column: span var(--layout-region-side); } }
+/* A main region and a side region: one under the other, then eight columns and four from LG. */
+.page-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10) var(--layout-gutter); align-items: start; margin-top: var(--space-6); }
+.page-grid__side, .page-grid__stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); min-width: 0; }
+@media (min-width: 48rem) { .page-grid { margin-top: var(--space-8); } }
+@media (48rem <= width < 62rem) { .page-grid--month .page-grid__side { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .page-grid__side > .btn { justify-self: start; } }
+@media (min-width: 62rem) { .page-grid { grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr)); margin-top: var(--space-10); } .page-grid__main { grid-column: span var(--layout-region-main); } .page-grid__side { grid-column: span var(--layout-region-side); } }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
 .page-title { font: var(--text-h1); letter-spacing: var(--letter-spacing-tight); }
 @media (min-width: 48rem) { .page-title { font-size: var(--font-size-4xl); } }
 .page-sub { margin-top: var(--space-1); font-size: var(--font-size-compact); color: var(--color-fg-muted); }
 /* The four tab pages have the largest titles. */
-@media (min-width: 48rem) { .page-title--tab + .page-sub { font-size: var(--font-size-lg); } }
+@media (min-width: 48rem) { .page-title--tab { font-size: var(--font-size-page-md); } .page-title--tab + .page-sub { font-size: var(--font-size-lg); } }
 @media (min-width: 75rem) { .page-title--tab { font-size: var(--font-size-6xl); } }
 .banner-slot { position: sticky; top: 0; z-index: var(--z-sticky); }
 
@@ -845,6 +863,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .empty-card__title { font: var(--text-h3); }
 .empty-card p { margin-top: var(--space-2); font: var(--text-body-compact); color: var(--color-fg-muted); }
 .empty-card > :is(.btn, .cluster) { margin-top: var(--space-5); }
+.empty-card + .days { margin-top: var(--space-6); }
 .quiet-day { max-width: var(--layout-content-max); }
 .quiet-day .mark { --mark-size: var(--size-mark-lg); }
 .quiet-day :is(h1, h2) { margin-top: var(--space-6); }
@@ -886,6 +905,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .why__note { display: block; margin-top: var(--space-1); font: var(--text-caption); color: var(--color-fg-muted); }
 .verified { display: inline-flex; align-items: center; gap: var(--space-1-5); font: var(--font-weight-medium) var(--font-size-xs) / var(--line-height-snug) var(--font-family-sans); color: var(--color-success-fg); }
 .verified .icon { width: var(--icon-size-sm); height: var(--icon-size-sm); }
+.verified--ask { color: var(--color-warning-fg); }
 .verified--sample { color: var(--color-warning-fg); }
 .tag { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-full); background: var(--color-bg-subtle); color: var(--color-fg-muted); font: var(--font-weight-medium) var(--font-size-xs) / var(--line-height-normal) var(--font-family-sans); white-space: nowrap; }
 .tag .icon { width: var(--space-3); height: var(--space-3); }
@@ -973,58 +993,73 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .confidence--early i:nth-child(1) { background: var(--color-fg-subtle); }
 .legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-top: var(--space-4); font: var(--text-caption); color: var(--color-fg-muted); }
 .legend span { display: inline-flex; align-items: center; gap: var(--space-1-5); }
-.explain { display: flex; flex-direction: column; gap: var(--space-5); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
-.explain li { display: flex; gap: var(--space-4); font-size: var(--font-size-compact); line-height: var(--line-height-snug); }
-.explain .confidence { width: var(--layout-col-confidence); flex: none; margin-top: var(--space-1); }
-.sure { display: none; padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-subtle); }
+.explain { display: grid; gap: var(--space-4); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.explain li { display: grid; grid-template-columns: var(--layout-col-confidence) minmax(0, 1fr); gap: var(--space-1) var(--space-3); align-items: start; font: var(--text-body-sm); line-height: var(--line-height-snug); }
+.explain .confidence { margin-top: var(--space-0-5); }
+/* The same words as a panel from MD: under the days, and beside them from LG, where it replaces the button. */
+.sure { display: none; padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-subtle); container: sure / inline-size; }
 @media (min-width: 48rem) { .sure { display: block; } }
-@media (min-width: 62rem) {
-  .page-grid:has(> .sure) { grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr)); }
-  .page-grid:has(> .sure) > .page-grid__main { grid-column: span var(--layout-region-main); }
-  .page-grid > .sure { grid-column: span var(--layout-region-side); margin-top: var(--space-6); }
-}
+@media (min-width: 75rem) { .sure { padding: var(--space-6); } }
+/* Too narrow for two columns: each explanation goes under its level. */
+@container sure (width < 19rem) { .explain li { grid-template-columns: minmax(0, 1fr); } }
 .sure__title { font: var(--text-h4); }
 .sure__lead { margin-top: var(--space-2); font: var(--text-body-compact); color: var(--color-fg-muted); }
-.sure__levels { display: grid; gap: var(--space-4); margin: var(--space-5) 0 0; }
-.sure__levels div { display: grid; grid-template-columns: var(--layout-col-confidence) minmax(0, 1fr); gap: var(--space-3); font: var(--text-body-sm); }
-.sure__levels dd { margin: 0; }
 
 /* == component: day-list =================================================== */
 .range-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-5); }
 .range-bar > .btn:last-child { margin-inline-end: calc(-1 * var(--space-4)); }
+/* The panel beside the days says it from LG. */
+@media (min-width: 62rem) { .range-bar > .range-bar__sure { display: none; } }
 @media (min-width: 48rem) {
-  .heading-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-6); padding-bottom: var(--space-4); }
+  .heading-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-6); }
   .heading-bar > .range-bar { margin-top: 0; gap: var(--space-3); }
 }
-.days { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin: var(--space-6) 0 0; padding: 0; list-style: none; }
-.day { padding: var(--space-4); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-lg); background: var(--color-bg-surface); overflow-wrap: anywhere; }
-.day--none { border-color: transparent; background: var(--color-bg-subtle); }
-.day:first-child { border-color: var(--color-fg-default); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-fg-default); }
-.day__row { display: grid; grid-template-columns: var(--layout-col-day) minmax(0, 1fr); gap: var(--space-3); }
+/* Each day is a card: the day beside the pick on a phone, and above it from MD. Today is outlined and a day at home is tinted. */
+.days { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.day { position: relative; display: grid; grid-template-columns: var(--layout-col-day) minmax(0, 1fr); gap: var(--space-1); padding: var(--space-4); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-lg); background: var(--color-bg-surface); overflow-wrap: anywhere; }
+.day--none { border-color: transparent; background: color-mix(in srgb, var(--color-bg-subtle) 60%, transparent); }
+.day--today { border-color: var(--color-fg-default); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-fg-default); }
 .day__name { display: block; font-weight: var(--font-weight-semibold); line-height: var(--line-height-snug); }
 .day__date { display: block; font: var(--text-body-sm); color: var(--color-fg-muted); }
-.day__pick { display: block; font: var(--font-weight-semibold) var(--font-size-lg) / var(--line-height-snug) var(--font-family-brand); }
+.day__body { display: flex; flex-direction: column; min-width: 0; }
+.day__pick { display: block; font: var(--font-weight-semibold) var(--font-size-title-sm) / var(--line-height-snug) var(--font-family-brand); }
 .day__pick--none { font-weight: var(--font-weight-medium); color: var(--color-fg-muted); }
-.day__note { display: block; margin-top: var(--space-0-5); font: var(--text-body-sm); color: var(--color-fg-muted); }
-.day__tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1-5) var(--space-3); margin-top: var(--space-2); }
+.day__note { display: block; margin-top: var(--space-1); font: var(--text-body-sm); line-height: var(--line-height-snug); color: var(--color-fg-muted); }
+/* The confidence and the plan, then the score and the way to that day's other outings. They share a line where they fit. */
+.day__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); margin-block: var(--space-3) calc(-1 * var(--space-2)); }
+.day__tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1-5) var(--space-3); }
+.day__more { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-1); }
+.day__more a { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--target-comfortable); font: var(--text-body-sm); font-weight: var(--font-weight-semibold); text-decoration: none; }
+.day__more a:hover { text-decoration: underline; }
+.day__more .icon { width: var(--icon-size-sm); height: var(--icon-size-sm); }
+.day__more .score-badge { min-height: var(--target-comfortable); }
+/* The ⋯ button keeps to the corner, so the title leaves room for it. */
+.day__hide { position: absolute; top: var(--space-2); right: var(--space-2); }
+.day__pick:has(+ .day__hide) { padding-right: var(--space-6); }
 @media (min-width: 48rem) {
   .days { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
-  .day { display: flex; min-height: 11rem; padding: var(--space-5); border-radius: var(--radius-xl); }
-  .day:first-child { grid-column: 1 / -1; min-height: 0; }
-  .day:first-child .day__pick { font-size: var(--font-size-2xl); }
-  .day__row { flex: 1; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: var(--space-4); }
-  .day__row > span:last-child { display: flex; flex-direction: column; align-items: flex-start; }
-  .day__tags { margin-top: auto; padding-top: var(--space-4); }
+  .day { display: flex; flex-direction: column; gap: var(--space-4); min-height: 11rem; padding: var(--space-5); border-radius: var(--radius-xl); }
+  .day--today { grid-column: 1 / -1; min-height: 0; }
+  .day--today .day__pick { font-size: var(--font-size-2xl); }
+  .day__body { flex: 1; }
+  .day__pick:has(+ .day__hide) { padding-right: 0; }
+  .day__foot { margin-top: auto; padding-top: var(--space-4); }
 }
 @media (min-width: 75rem) { .days { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.month-intro { margin-top: var(--space-6); font: var(--text-body-compact); color: var(--color-fg-muted); }
+.month-intro { margin-bottom: var(--space-5); font: var(--text-body-compact); color: var(--color-fg-muted); }
 
 /* == component: day-panel ================================================== */
-.day-panel { padding: var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-subtle); }
+.day-panel { padding: var(--space-5); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-xl); background: var(--color-bg-surface); overflow-wrap: anywhere; }
+@media (min-width: 75rem) { .day-panel { padding: var(--space-6); } }
 .day-panel__date { font: var(--text-label); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); }
 .day-panel__pick { margin-top: var(--space-1); font: var(--text-h3); }
 .day-panel__pick--none { font-weight: var(--font-weight-medium); color: var(--color-fg-muted); }
-.day-panel .confidence { margin-top: var(--space-3); }
+.day-panel__facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
+.day-panel__line { margin-top: var(--space-1); font: var(--text-body-compact); color: var(--color-fg-muted); }
+.day-panel__facts + .day-panel__line { margin-top: var(--space-2); }
+.day-panel__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
+.day-panel > .btn--ghost { margin: var(--space-1) 0 0 calc(-1 * var(--space-4)); }
+.day-panel > .btn--block { margin-top: var(--space-3); text-align: center; text-wrap: balance; }
 
 /* == component: coming-up ================================================== */
 .coming-up { display: none; }
@@ -1536,7 +1571,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .preview-panel details[open] summary .icon { rotate: 180deg; }
 .preview-panel details ul { gap: var(--space-1); margin-top: 0; }
 .preview-panel details li { justify-content: space-between; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
-@media (min-width: 48rem) { .personalise .page-title { font-size: 2.625rem; } .personalise__top .text-muted { font-size: var(--font-size-md); } }
+@media (min-width: 48rem) { .personalise .page-title { font-size: var(--font-size-page-md); } .personalise__top .text-muted { font-size: var(--font-size-md); } }
 @media (min-width: 62rem) { .personalise__grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .preview-panel { position: sticky; top: var(--space-6); } }
 @media (min-width: 75rem) { .preview-panel { padding: var(--space-6); } }
 

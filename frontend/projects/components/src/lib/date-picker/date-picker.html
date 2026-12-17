@@ -1,26 +1,33 @@
 @if (days().length) {
   <div class="cal" role="group" [attr.aria-label]="label()">
-    @for (d of 'MTWTFSS'; track $index) {
-      <span class="cal__dow" aria-hidden="true">{{ d }}</span>
+    @for (d of weekdays; track d) {
+      <span class="cal__dow" aria-hidden="true"
+        >{{ d[0] }}<span>{{ d.slice(1) }}</span></span
+      >
     }
     @for (d of days(); track d.date) {
-      <button
-        class="cal__day"
-        type="button"
-        [style.grid-column-start]="$first ? firstColumn() : null"
-        [attr.aria-label]="d.label"
-        [disabled]="disabled() || d.disabled || outsideLimits(d.date)"
-        [attr.aria-pressed]="value() === d.date"
-        (click)="value.set(d.date)"
-        (blur)="touch.emit()"
-      >
-        {{ +d.date.slice(-2)
-        }}<span
-          class="cal__dot"
-          [class]="d.confidence ? 'cal__dot--' + d.confidence : ''"
-          aria-hidden="true"
-        ></span>
-      </button>
+      <div class="cal__cell" [style.grid-column-start]="$first ? firstColumn() : null">
+        <button
+          class="cal__day"
+          type="button"
+          [attr.aria-label]="d.label"
+          [disabled]="disabled() || d.disabled || outsideLimits(d.date)"
+          [attr.aria-pressed]="value() === d.date"
+          (click)="value.set(d.date)"
+          (blur)="touch.emit()"
+        >
+          {{ +d.date.slice(-2)
+          }}<span
+            class="cal__dot"
+            [class]="d.confidence ? 'cal__dot--' + d.confidence : ''"
+            aria-hidden="true"
+          ></span>
+        </button>
+        <!-- The number is the button's visible label, so the title is drawn outside the button. -->
+        @if (d.title) {
+          <span class="cal__pick" aria-hidden="true">{{ d.title }}</span>
+        }
+      </div>
     }
   </div>
   @if (showLegend()) {

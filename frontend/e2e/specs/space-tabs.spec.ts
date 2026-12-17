@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-041, L2-043, L2-064, L2-065, L2-070, L2-083, L2-084, L2-085
+// Traces to: L2-041, L2-042, L2-043, L2-064, L2-065, L2-070, L2-083, L2-084, L2-085
 // Description: App tabs use the width of phone, tablet and desktop screens.
 import { expect, test } from '../fixtures/app';
 import { editHousehold } from '../fixtures/household';
@@ -33,37 +33,67 @@ for (const [width, height] of sizes) {
     // and How sure? share the next one (L2-041).
     const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
     const periods = (await ahead.periods.boundingBox())!;
-    const sure = (await ahead.howSure.boundingBox())!;
     const header = (await page.getByRole('banner').boundingBox())!;
     expect(title.y).toBeGreaterThanOrEqual(header.y + header.height + 16);
     if (width >= 768) expect(periods.y).toBeLessThan(title.y + title.height);
     else expect(periods.y).toBeGreaterThanOrEqual(title.y + title.height);
-    if (width >= 390) expect(sure.y).toBeLessThan(periods.y + periods.height);
+    if (width < 992) {
+      const help = (await ahead.howSure.boundingBox())!;
+      expect(help.y).toBeLessThan(periods.y + periods.height);
+    }
     const columns = await ahead.days.evaluateAll(
       (days) => new Set(days.slice(1).map((day) => day.getBoundingClientRect().x)).size,
     );
     expect(columns).toBe(width >= 1200 ? 3 : width >= 768 ? 2 : 1);
-    const key = page.getByRole('complementary', { name: 'How sure are we?' });
+    const list = (await ahead.list.getByRole('list').boundingBox())!;
     if (width >= 992) {
-      // The confidence key sits beside the week in the side region (L2-043).
-      await expect(key).toBeVisible();
-      const [list, side] = [
-        await page.locator('.week__main').boundingBox(),
-        await key.boundingBox(),
-      ];
-      expect(side!.x).toBeGreaterThan(list!.x + list!.width);
-      await expect(key.getByRole('term')).toHaveText(['Verified', 'Likely', 'Early look']);
+      // The confidence help sits beside the week in the side region, four columns of twelve (L2-043).
+      const side = (await ahead.sure.boundingBox())!;
+      expect(side.x).toBeGreaterThan(list.x + list.width);
+      expect(side.y).toBe(list.y);
+      expect(list.width / side.width).toBeCloseTo(2, 0);
     } else if (width >= 768) {
       // On a tablet it follows the week.
-      const last = (await ahead.days.last().boundingBox())!;
-      expect((await key.boundingBox())!.y).toBeGreaterThan(last.y + last.height);
+      expect((await ahead.sure.boundingBox())!.y).toBeGreaterThan(list.y + list.height);
     } else {
-      await expect(key).toBeHidden();
+      await expect(ahead.sure).toBeHidden();
     }
     await expectSpaceRules(page, {
       content: page.locator('main.forecast'),
       action: ahead.month,
     });
+    if (width === 390) await expectNoSidewaysScroll(page);
+  });
+
+  test(`Ahead’s thirty days at ${width}×${height}`, async ({ ahead, page }) => {
+    await page.setViewportSize({ width, height });
+    await ahead.open();
+    await ahead.month.click();
+    const dates = ahead.picker.getByRole('button');
+    await expect(dates).toHaveCount(30);
+    const grid = (await ahead.picker.getByRole('group').boundingBox())!;
+    const card = (await ahead.detail.getByRole('region').boundingBox())!;
+    if (width >= 992) {
+      // The chosen day and the confidence help share the side region (L2-042).
+      const help = (await ahead.sure.boundingBox())!;
+      expect(card.x).toBeGreaterThan(grid.x + grid.width);
+      expect(help.x).toBe(card.x);
+      expect(help.y).toBeGreaterThanOrEqual(card.y + card.height);
+    } else if (width >= 768) {
+      // Side by side under the grid.
+      const help = (await ahead.sure.boundingBox())!;
+      expect(card.y).toBeGreaterThanOrEqual(grid.y + grid.height);
+      expect(help.y).toBe(card.y);
+      expect(help.x).toBeGreaterThanOrEqual(card.x + card.width);
+    } else {
+      expect(card.y).toBeGreaterThanOrEqual(grid.y + grid.height);
+      await expect(ahead.sure).toBeHidden();
+    }
+    // From XL a date is tall enough to name its pick.
+    await expect(ahead.picker.locator('.cal__pick').first()).toBeVisible({
+      visible: width >= 1200,
+    });
+    await expectSpaceRules(page, { content: page.locator('main.forecast'), action: ahead.week });
     if (width === 390) await expectNoSidewaysScroll(page);
   });
 }

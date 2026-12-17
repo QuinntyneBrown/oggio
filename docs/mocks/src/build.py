@@ -271,6 +271,16 @@ WEEK = [
     ("Thursday", "Thu 18", None, None, None),
     ("Friday", "Fri 19", "Family movie night, Main branch", "early", None),
 ]
+# The line under each pick, its score (None is New) and how many outings that day has in all (L2-041).
+WEEK_MORE = [
+    ("Plus Dinosaur dig and Lego build at 2:00 PM", 91, 42),
+    ("Ada loves music, a 9-minute drive away.", 84, 41),
+    ("Nothing fits yet", None, 0),
+    ("Leo loves building, a 12-minute drive away.", 72, 27),
+    ("Ada loves stories, a 6-minute drive away.", None, 22),
+    ("More nearby options", None, 31),
+    ("An 8-minute drive that fits your schedule.", 66, 33),
+]
 CONF_LABEL = {"verified": "Verified", "likely": "Likely", "early": "Early look"}
 
 
@@ -1340,74 +1350,93 @@ screen("ahead", "page", "Ahead", ["default", "month", "outings", "outings-scroll
        reqs="L2-011 L2-040 L2-041 L2-042 L2-043 L2-050 L2-053 L2-110 L2-111 L2-112 " + R_APP)
 
 
-def range_bar(current: str) -> str:
+def range_bar(current: str, searching: bool = False) -> str:
+    """The title, the range switch and "How sure?" (L2-041). From LG the side panel says it, so the button goes."""
     def tab(label, state, key):
         cur = ' aria-current="page"' if key == current else ""
         return f'<a class="seg__item" href="{P("ahead", state)}"{cur}>{label}</a>'
-    return f'''<div class="range-bar">
-        <nav class="seg" aria-label="Range">{tab("Next 7 days", "default", "week")}{tab("Next 30 days", "month", "month")}</nav>
-        <button class="btn btn--ghost btn--sm" type="button" data-mock-href="{D("how-sure")}">{icon("info")}How sure?</button>
-      </div>'''
+    end = (f'<a class="btn btn--ghost btn--sm" href="{P("ahead")}">{icon("arrow-left")}Back to forecast</a>' if searching else
+           f'<button class="btn btn--ghost btn--sm range-bar__sure" type="button" data-mock-href="{D("how-sure")}">{icon("info")}How sure?</button>')
+    return f'''<div class="heading-bar">
+          <h1 class="page-title page-title--tab">Coming up</h1>
+          <div class="range-bar">
+            <nav class="seg" aria-label="Range">{tab("Next 7 days", "default", "week")}{tab("Next 30 days", "month", "month")}</nav>
+            {end}
+          </div>
+        </div>'''
 
 
 EXPLAIN = [("verified", "The organiser’s listing was checked again today and it fits everyone’s plans."),
            ("likely", "Listed recently and a good fit, but not yet checked again for that day."),
            ("early", "An early look from listings further out. Expect it to change.")]
+EXPLAIN_LEAD = "Picks firm up as the day gets closer. Today’s are always checked that morning."
 
 
-def sure_side() -> str:
-    """The confidence key under the week from MD and beside it from LG (L2-043). Phones use the How sure? dialog."""
-    levels = "".join(f"<div><dt>{confidence(c)}</dt><dd>{t}</dd></div>" for c, t in EXPLAIN)
-    return f'''<aside class="sure" aria-labelledby="sure-title">
-          <h2 class="sure__title" id="sure-title">How sure are we?</h2>
-          <p class="sure__lead">Picks firm up as the day gets closer. Today’s are always checked that morning.</p>
-          <dl class="sure__levels">{levels}</dl>
-        </aside>'''
+def explain() -> str:
+    return '<ul class="explain">' + "".join(f"<li>{confidence(c)}<span>{t}</span></li>" for c, t in EXPLAIN) + "</ul>"
 
 
-def ahead(inner, current="week", legend=True, browse=False):
-    top = browse_button() if browse else ""
-    if current == "month":
-        return app("ahead", f'''      <div class="page page--wide">
-        <div class="heading-bar">
-          <h1 class="page-title page-title--tab">Coming up</h1>
-          {range_bar(current)}
-        </div>
-        {top}
-        {inner}
-      </div>''')
-    body = f'''<div class="page-grid">
+def sure_panel() -> str:
+    """What each level means, in view from MD (L2-043). Phones have the dialog."""
+    return f'''<section class="sure" aria-labelledby="sure-title">
+            <h2 class="sure__title" id="sure-title">How sure?</h2>
+            <p class="sure__lead">{EXPLAIN_LEAD}</p>
+            {explain()}
+          </section>'''
+
+
+def browse_all(count: int) -> str:
+    return f'<a class="btn" href="{P("ahead", "outings")}">{icon("search")}Browse {count} outings</a>'
+
+
+def ahead(inner, current="week", side=None, *, searching=False, signed_in=False):
+    """The days take eight of the twelve columns from LG, and the side region the rest (L2-041)."""
+    if side is not None:
+        month = " page-grid--month" if current == "month" else ""
+        inner = f'''<div class="page-grid{month}">
         <div class="page-grid__main">{inner}</div>
-        {sure_side()}
-      </div>''' if legend else inner
+        <div class="page-grid__side">{side}</div>
+      </div>'''
     return app("ahead", f'''      <div class="page page--wide">
-        <div class="heading-bar">
-          <h1 class="page-title page-title--tab">Coming up</h1>
-          {range_bar(current)}
-        </div>
-        {top}
-        {body}
-      </div>''')
+        {range_bar(current, searching)}
+        {inner}
+      </div>''', signed_in=signed_in)
 
 
-def week_list():
+def hide_button(title: str, cls: str = "") -> str:
+    return (f'<button class="ni-button{cls}" type="button" aria-label="Not interested: {esc(title)}" title="Not interested" '
+            f'data-mock-href="{D("not-interested")}">{icon("more")}</button>')
+
+
+def day_score(value) -> str:
+    """The mark and the number only, or New (L2-125)."""
+    return S.badge(value, S.tier_of(value or 0, S.MIN_SOURCES if value else 0))
+
+
+def week_list(quiet: bool = False):
     items = []
-    for name, date, pick, conf, after in WEEK:
-        p = f'<span class="day__pick">{pick}</span>' if pick else '<span class="day__pick day__pick--none">A day at home</span><span class="day__note">Nothing fits yet</span>'
+    for i, ((name, date, pick, conf, after), (line, score, outings)) in enumerate(zip(WEEK, WEEK_MORE)):
+        if quiet:
+            pick, conf, after, line, outings = None, None, None, "Nothing fits yet", 0
+        title = (f'<span class="day__pick">{pick}</span>{hide_button(pick, " day__hide")}' if pick else
+                 f'<span class="day__pick day__pick--none">{"No top pick" if outings else "A day at home"}</span>')
         tags = (confidence(conf) if conf else "") + (f'<span class="tag">{icon("repeat")}{after}</span>' if after else "")
-        cls = "day" if pick else "day day--none"
-        items.append(f'''<li class="{cls}"><div class="day__row"><span><span class="day__name">{name}</span><span class="day__date">{date}</span></span>
-          <span>{p}{f'<span class="day__tags">{tags}</span>' if tags else ""}</span></div></li>''')
+        more = (day_score(score) if pick else "") + (
+            f'<a href="{P("ahead", "outings")}">View {outings} outings<span class="sr-only"> for {name}, {date}</span>{icon("chevron-right")}</a>' if outings else "")
+        foot = (f'<span class="day__tags">{tags}</span>' if tags else "") + (f'<span class="day__more">{more}</span>' if more else "")
+        cls = "day day--today" if i == 0 else "day" if pick or outings else "day day--none"
+        items.append(f'''<li class="{cls}"{' aria-current="date"' if i == 0 else ""}>
+          <div><span class="day__name">{name}</span><span class="day__date">{date}</span></div>
+          <div class="day__body">{title}<span class="day__note">{line}</span>{f'<div class="day__foot">{foot}</div>' if foot else ""}</div></li>''')
     return f'<ol class="days">{"".join(items)}</ol>'
 
 
-def browse_button():
-    """Opens every outing for the period (L2-041 criterion 4)."""
-    return f'<p style="margin-top: var(--space-4);"><button class="btn" type="button" data-mock-href="{P("ahead", "outings")}">{icon("search")}Browse 196 outings</button></p>'
+AHEAD_SIDE = sure_panel() + browse_all(sum(n for _, _, n in WEEK_MORE))
+AHEAD_DEFAULT = ahead(week_list(), side=AHEAD_SIDE)
+add("ahead", "default", "The next seven days: a pick or “A day at home”, why it was picked, how sure we are and the plan it follows. What the levels mean sits below from MD and beside the days from LG.", AHEAD_DEFAULT)
 
-
-AHEAD_DEFAULT = ahead(week_list(), browse=True)
-add("ahead", "default", "The next seven days: a pick or “A day at home”, how sure we are, and the plan it follows.", AHEAD_DEFAULT)
+# One pick for each day of the week from Friday, for the days far enough ahead to repeat.
+MONTH_PICKS = ["Family movie night", "Saturday farmers’ market", "Paper boat regatta", "Story time in the park", "Family ceilidh", "Science busking", "Pyjama storytime"]
 
 
 def month_view():
@@ -1422,32 +1451,41 @@ def month_view():
         else:
             c = None if i % 3 == 0 else "early"
         levels.append(c)
-    cells = ['<span class="cal__dow" aria-hidden="true">' + d + "</span>" for d in "MTWTFSS"]
+    titles = [(WEEK[i][2].split(", ")[0] if i < 7 and WEEK[i][2] else MONTH_PICKS[(i + 1) % 7]) if c else "" for i, c in enumerate(levels)]
+    cells = [f'<span class="cal__dow" aria-hidden="true">{d[0]}<span>{d[1:]}</span></span>' for d in ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")]
     cells += ['<span aria-hidden="true"></span>'] * 5
     selected = 6
     names = ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
-    for i, c in enumerate(levels):
+    for i, (c, title) in enumerate(zip(levels, titles)):
         day = 13 + i
         month, n = ("June", day) if day <= 30 else ("July", day - 30)
-        label = f'{names[i % 7]} {n} {month}: {CONF_LABEL[c] if c else "No picks"}'
-        dot = f'<span class="cal__dot cal__dot--{c}" aria-hidden="true"></span>' if c else '<span class="cal__dot" aria-hidden="true"></span>'
-        cells.append(f'<button class="cal__day" type="button" aria-pressed="{"true" if i == selected else "false"}" aria-label="{label}">{n}{dot}</button>')
-    return f'''<p class="month-intro">An early look. Most of these will change as organisers publish and confirm.</p>
-        <div class="month-layout">
-          <div>
-            <div class="cal" role="group" aria-label="13 June to 12 July">{"".join(cells)}</div>
-            <div class="legend"><span><span class="cal__dot cal__dot--verified" aria-hidden="true"></span>Verified</span><span><span class="cal__dot cal__dot--likely" aria-hidden="true"></span>Likely</span><span><span class="cal__dot cal__dot--early" aria-hidden="true"></span>Early look</span></div>
-          </div>
-          <section class="day-panel" aria-live="polite" aria-labelledby="day-panel-date">
+        label = f'{names[i % 7]} {n} {month}: {CONF_LABEL[c] if c else "No picks"}' + (f", {title}" if title else "")
+        # The number is the button's visible label, so the title is drawn over the cell, outside the button.
+        shown = f'<span class="cal__pick" aria-hidden="true">{title}</span>' if title else ""
+        dot = f'<span class="cal__dot{f" cal__dot--{c}" if c else ""}" aria-hidden="true"></span>'
+        cells.append(f'<div class="cal__cell"><button class="cal__day" type="button" aria-pressed="{"true" if i == selected else "false"}" aria-label="{label}">{n}{dot}</button>{shown}</div>')
+    grid = f'''<p class="month-intro">An early look. Most of these will change as organisers publish and confirm.</p>
+          <div class="cal" role="group" aria-label="13 June to 12 July">{"".join(cells)}</div>
+          <div class="legend"><span><span class="cal__dot cal__dot--verified" aria-hidden="true"></span>Verified</span><span><span class="cal__dot cal__dot--likely" aria-hidden="true"></span>Likely</span><span><span class="cal__dot cal__dot--early" aria-hidden="true"></span>Early look</span></div>'''
+    title = "Family movie night"
+    chosen = f'''<section class="day-panel" aria-live="polite" aria-labelledby="day-panel-date">
             <h2 class="day-panel__date" id="day-panel-date">Friday 19 June</h2>
-            <p class="day-panel__pick">Family movie night, Main branch</p>
-            {confidence("early")}
-          </section>
-        </div>
-        <p class="mock-note" style="position: static; margin-top: var(--space-6); max-width: none;">A day with no pick shows “Nothing yet — we’ll keep looking.” in the panel.</p>'''
+            <h3 class="day-panel__pick">{title}</h3>
+            <p class="day-panel__facts">{confidence("early")}{day_score(66)}</p>
+            <p class="day-panel__line">Main branch · 6:30 PM – 8:15 PM</p>
+            <p class="day-panel__line">8 min drive · Free</p>
+            <p class="day-panel__line">An 8-minute drive that fits your schedule.</p>
+            <div class="day-panel__foot"><span class="verified verified--ask">{icon("info")}Check source</span><span class="cluster">{listing(title, primary=False)}{share.button(globals(), title, small=True)}</span></div>
+            <button class="btn btn--ghost btn--sm" type="button" data-mock-href="{D("not-interested")}">{icon("eye-off")}Not interested<span class="sr-only">: {title}</span></button>
+            <a class="btn btn--sm btn--block" href="{P("ahead", "outings")}">Browse 33 outings on this day</a>
+          </section>'''
+    return grid, chosen
 
 
-add("ahead", "month", "Thirty days on a Monday-first grid with a dot per day, a key, and details for the chosen day.", ahead(month_view(), "month", browse=True))
+MONTH_GRID, MONTH_DAY = month_view()
+add("ahead", "month", "Thirty days on a Monday-first grid with a mark per day, a key, and the chosen day beside it. From XL each day names its pick.",
+    ahead(MONTH_GRID, "month", MONTH_DAY + f'<div class="page-grid__stack">{sure_panel()}{browse_all(702)}</div>'),
+    note("A day with no pick shows “Nothing yet — we’ll keep looking.” in the panel.", "bottom: 1rem; right: 1rem;"))
 OUTINGS = [
     ("Sat, Jun 13", "Free", "Family splash", "10:00 am – 11:00 am", "Plant Recreation Centre · 4 min drive", "All ages"),
     ("Sat, Jun 13", "$12", "Dinosaur dig workshop", "1:30 pm – 3:00 pm", "Canadian Museum of Nature · 14 min drive", "Ages 6–10"),
@@ -1493,25 +1531,27 @@ def outings_view(first: int, above: int, below: int) -> str:
 
 
 add("ahead", "outings", "Find outings: every match in one virtually scrolled list. No Show more button; rows below the screen are reserved space.",
-    ahead(outings_view(1, 0, 2400), legend=False),
+    ahead(outings_view(1, 0, 2400), searching=True),
     note("Virtual scroll (L2-112): cards render for the rows on screen plus one screen above and below. The dashed blocks are reserved height, shown only in the mock; in the product they are empty padding. Each item announces “n of 196”.", "top: 5rem; right: 1rem;"))
 add("ahead", "outings-scrolled", "Find outings scrolled to the middle: rows above and below are reserved, the scrollbar still covers all 196 matches.",
-    ahead(outings_view(97, 1800, 1400), legend=False),
+    ahead(outings_view(97, 1800, 1400), searching=True),
     note("Scrolled to item 97 of 196. A focused card stays in the page even when scrolled away, so keyboard focus is never lost. Tab past the last rendered card scrolls the next one in.", "top: 5rem; right: 1rem;"))
-add("ahead", "loading", "Placeholder rows shaped like the week list.", ahead(
-    '<ol class="days" aria-hidden="true">' + "".join(
-        '<li class="day"><div class="day__row"><span class="skeleton skeleton--text"></span><span><span class="skeleton skeleton--text" style="width: 75%;"></span></span></div></li>' for _ in range(7))
-    + "</ol>" + status("Checking the forecast…"), legend=False))
+BLANK_DAY = ('<li class="day{0}"><div><span class="skeleton skeleton--text" style="width: 5rem;"></span><span class="skeleton skeleton--text" style="width: 3rem;"></span></div>'
+             '<div class="day__body"><span class="skeleton skeleton--title" style="width: 80%;"></span><span class="skeleton skeleton--text" style="width: 55%;"></span></div></li>')
+add("ahead", "loading", "Seven blank day cards in the shape of the week, so nothing moves when the picks arrive.", ahead(
+    '<ol class="days" aria-hidden="true">' + BLANK_DAY.format(" day--today") + BLANK_DAY.format("") * 6
+    + "</ol>" + status("Checking the forecast…"), side=sure_panel()))
 add("ahead", "error", "The forecast failed: the switch stays; retry or go back to Today.", ahead(
     page_error("We couldn’t load the forecast.", "Today’s picks still work. Try again in a moment.",
                f'<button class="btn btn--primary" type="button" data-mock-href="{P("ahead", "loading")}">{icon("refresh")}Try again</button>'
-               f'<a class="btn" href="{P("today")}">Back to Today</a>'), legend=False))
-add("ahead", "empty", "No day has a pick yet: seven “A day at home” rows would hide why, so say it once.", ahead(
-    f'''<div class="empty-card" style="margin-top: var(--space-8);">
-        <h2 class="empty-card__title">Nothing nearby fits yet</h2>
-        <p>No event near you suits your family in the next 7 days. We look for new ones every morning. You can also search everything in your area.</p>
-        <div class="cluster"><a class="btn btn--primary" href="{P("explore")}">Find events</a><a class="btn" href="{P("household")}">Review your household</a></div>
-      </div>'''))
+               f'<a class="btn" href="{P("today")}">Back to Today</a>')))
+add("ahead", "empty", "No day has a pick or an outing: the card says why and where to look, above the seven days.", ahead(
+    f'''<div class="empty-card">
+            <h2 class="empty-card__title">Nothing nearby fits yet</h2>
+            <p>No event near you suits your family in the next 7 days. We look for new ones every morning. You can also search everything in your area.</p>
+            <div class="cluster"><a class="btn btn--primary" href="{P("explore")}">Find events</a><a class="btn" href="{P("personalisation")}">Change personalisation</a><a class="btn" href="{P("household")}">Review your household</a></div>
+          </div>
+          {week_list(quiet=True)}''', side=sure_panel()))
 
 # ---- Plans (L2-027 – L2-031) -------------------------------------------------------------------
 screen("plans", "page", "Plans", ["default", "today-plan", "loading", "empty", "error", "limit", "sitter-invalid",
@@ -1834,9 +1874,9 @@ screen("how-sure", "dialog", "How sure are we?", ["default"], opens_from="ahead"
        na={"busy": "Read-only explainer; it performs no action.", "invalid": "No inputs."})
 add("how-sure", "default", "What Verified, Likely and Early look mean: slides up on phones, centred from MD.", dialog(
     "How sure are we?",
-    '<ul class="explain">' + "".join(f"<li>{confidence(c)}<span>{t}</span></li>" for c, t in EXPLAIN) + "</ul>",
+    explain(),
     f'<button class="btn btn--primary btn--lg" type="button" autofocus data-mock-href="{P("ahead")}">Got it</button>',
-    under=AHEAD_DEFAULT, close_href=P("ahead"), desc="Picks firm up as the day gets closer. Today’s are always checked that morning.", stack=True))
+    under=AHEAD_DEFAULT, close_href=P("ahead"), desc=EXPLAIN_LEAD, stack=True))
 
 # ==========================================================================
 # NOTIFICATIONS
