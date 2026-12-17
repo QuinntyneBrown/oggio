@@ -144,6 +144,10 @@
         }
       </div>
     </header>
+    <a class="card" routerLink="/jobs/films">
+      <strong>Films from TMDB</strong>
+      <span>Canadian theatres · Anywhere · View film feed →</span>
+    </a>
     @if (running(); as live) {
       <a aria-live="polite" class="card" [routerLink]="['/jobs/runs', live.id]"
         >↻ Discovery {{ live.status }} · {{ live['progress'] }} of {{ live['total'] }} · Follow

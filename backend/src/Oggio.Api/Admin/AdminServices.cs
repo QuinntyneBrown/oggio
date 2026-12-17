@@ -25,6 +25,13 @@ internal static class AdminServices
     public static void AddOggioAdmin(this IServiceCollection services, IConfiguration config)
     {
         services.AddScoped<AdminDirectory>();
+        services.AddScoped<FilmFeed>();
+        services.AddKeyedSingleton("tmdb", (_, _) => new HttpClient(new SocketsHttpHandler
+        {
+            AllowAutoRedirect = false, UseCookies = false, PooledConnectionLifetime = TimeSpan.FromMinutes(10)
+        }) { MaxResponseContentBufferSize = 1024 * 1024, Timeout = TimeSpan.FromSeconds(15) });
+        services.AddSingleton(provider => new Oggio.Infrastructure.Discovery.TmdbReader(
+            provider.GetRequiredKeyedService<HttpClient>("tmdb")));
         services.AddScoped<AdminCatalogue>();
         services.AddScoped<AdminCarousels>();
         services.AddSingleton<Invitations>();

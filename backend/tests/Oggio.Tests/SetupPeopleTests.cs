@@ -110,7 +110,7 @@ public class SetupPeopleTests
         Assert.Equal("18", row.Answer("partner-age"));
         Assert.Empty(row.Answers["partner-interests"]);
         string[] interests = ["Animals", "Nature walks", "Painting", "Dancing", "Live music", "Swimming",
-            "Dinosaurs", "Lego", "Football", "Cooking", "Cycling", "Theatre", "Science", "Books", "Markets"];
+            "Dinosaurs", "Lego", "Football", "Cooking", "Cycling", "Theatre", "Science", "Books", "Markets", "Films"];
         await Save(browser, path, new { name = "Luca", age = 120, interests });
         var read = await browser.GetFromJsonAsync<Journey>("/api/household");
         Assert.Equal(next, read!.Next);

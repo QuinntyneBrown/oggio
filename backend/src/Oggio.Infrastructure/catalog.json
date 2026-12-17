@@ -21,6 +21,7 @@
     "Theatre": ["theatre", "theater", "puppet show", "musical", "puppets", "improv", "opera"],
     "Science": ["science", "experiment", "experiments", "engineering", "STEM", "robotics", "coding", "astronomy", "planetarium"],
     "Books": ["storytime", "story time", "reading", "book club", "storytimes", "book", "literary", "poetry"],
+    "Films": ["film", "films", "movie", "movies", "cinema", "documentary"],
     "Markets": ["market", "marketplace", "bazaar", "craft fair"]
   },
   "ActivityKeywords": {
@@ -95,7 +96,8 @@
     "Theatre",
     "Science",
     "Books",
-    "Markets"
+    "Markets",
+    "Films"
   ],
   "Places": {
     "Toronto": {

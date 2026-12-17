@@ -8,6 +8,12 @@ browser. Coverage varies by area, time of year and publisher. A mapped location
 is no guarantee that a calendar has events there. Check the linked organiser
 for changes, closures, prices, registration and admission rules.
 
+## Canadian theatrical releases
+
+[TMDB](https://www.themoviedb.org/) supplies location-free openings. The [owner-managed feed](admin-sources.md#canadian-films) reads [Now Playing](https://developer.themoviedb.org/reference/movie-now-playing-list) and [Upcoming](https://developer.themoviedb.org/reference/movie-upcoming-list) for Canada, then [release dates](https://developer.themoviedb.org/reference/movie-release-dates), [movie details](https://developer.themoviedb.org/reference/movie-details) and posters. Requests use public catalogue parameters and IDs. The family’s place, age, interests, identifiers and plans stay out of these requests. Posters are served by Oggio. An optional user-initiated Google search shares the title and any place explicitly entered. Cinema availability, showtimes and streaming are outside this feed.
+
+This product uses the TMDB API but is not endorsed or certified by TMDB. Free use is non-commercial with attribution. Obtain a commercial licence before commercial launch. See [licence and logo requirements](licenses/tmdb.md).
+
 ## Optional school calendar
 
 The [family search](../tools/families/README.md#school-holidays) can read a school year table once

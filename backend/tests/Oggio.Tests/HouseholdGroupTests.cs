@@ -55,7 +55,7 @@ public class HouseholdGroupTests
         Assert.Equal("Mia", Stored(host).Answer("name"));
         Assert.Equal("Ottawa", changed.PlaceName);
         Assert.Equal(120, changed.TravelLimit);
-        Assert.Equal(15, changed.Steps.Single(s => s.Key == "partner-interests").Options!.Length);
+        Assert.Equal(16, changed.Steps.Single(s => s.Key == "partner-interests").Options!.Length);
         Assert.Null(changed.Steps.Single(s => s.Key == "child1-name").Values);
         Assert.Equal(["Catholic"], changed.Steps.Single(s => s.Key == "faith").Values!);
         Assert.Equal("partner", (await browser.GetFromJsonAsync<Journey>("/api/household"))!.Next);

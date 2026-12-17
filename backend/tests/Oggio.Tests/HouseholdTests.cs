@@ -107,7 +107,7 @@ public class HouseholdTests
         await Reject("about", new { name = "Maya", home = new[] { "solo", "kids" } }, "home", choose);
         var partner = await Save("about", "partner", new { name = "  Maya  ", home = "partner" });
         Assert.Equal("Maya", host.Store.Families.Values.Single().Answer("name"));
-        Assert.Equal(15, partner.Steps.Last().Options!.Length);
+        Assert.Equal(16, partner.Steps.Last().Options!.Length);
         object Person(object age, params string[] interests) => new { name = "Luca", age, interests };
         foreach (var age in new object[] { 17, 121, "abc", "" })
             await Reject("partner", Person(age), "partner.age", "Enter an age from 18 to 120.");

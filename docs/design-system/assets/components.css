@@ -1679,3 +1679,14 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .edit-answer .onboard__bar { max-width: none; }
 @media (min-width: 48rem) { .edit-answer .onboard__footer { padding-bottom: 0; } .edit-answer .onboard__bar { padding-inline: var(--space-10); } }
 @media (min-width: 62rem) { .edit-answer__layout > .edit-answer__main { grid-column: span var(--layout-region-main); } .edit-answer__layout > .answers-side { margin-top: 0; } }
+
+/* Location-free cinema releases */
+.film-list, .film-detail { display: grid; gap: var(--space-4); margin-block: var(--space-6); max-width: var(--layout-content-max); }
+.film-row { display: flex; align-items: center; gap: var(--space-3); color: var(--color-fg-default); text-decoration: none; padding-block: var(--space-3); border-block: var(--border-width-hairline) solid var(--color-border-default); overflow-wrap: anywhere; }
+.film-row strong { display: block; font: var(--text-h3); }
+.film-row span { flex: 1; }
+.film-row img { flex: none; border-radius: var(--radius-md); object-fit: cover; }
+.film-row:is(:hover, :focus-visible, [data-state="hover"], [data-state="focus"]) strong { text-decoration: underline; }
+.film-detail .film-row img { width: 25%; height: auto; }
+.film-credit { color: var(--color-fg-muted); font: var(--text-body-compact); }
+.film-credit img { display: block; margin-block: var(--space-3); }

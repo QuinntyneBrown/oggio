@@ -75,3 +75,26 @@ h1 {
     }
   }
 }
+.films {
+  margin-top: var(--space-6);
+  max-width: var(--layout-content-max);
+  h2 {
+    font: var(--text-h3);
+    margin-bottom: var(--space-2);
+  }
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    text-decoration: none;
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--color-border-default);
+  }
+  a:last-of-type {
+    border-bottom: 1px solid var(--color-border-default);
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+}

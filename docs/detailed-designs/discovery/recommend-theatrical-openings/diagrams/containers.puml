@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+System_Boundary(o,"Oggio") {
+ Container(web,"Family app","Angular","Today and Film")
+ Container(admin,"Admin","Angular","Sources and Film feed")
+ Container(api,"Oggio API",".NET","Reads household and shared snapshot")
+ ContainerDb(db,"FamilyDb","SQL Server or SQLite","Separate household and admin records")
+}
+System_Ext(tmdb,"TMDB","Movie API and artwork")
+Rel(web,api,"Household session","HTTPS")
+Rel(admin,api,"Owner writes","HTTPS")
+Rel(api,db,"Reads and writes","EF Core")
+Rel(api,tmdb,"Refresh only","HTTPS")
+@enduml

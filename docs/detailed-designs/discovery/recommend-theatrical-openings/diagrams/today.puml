@@ -1,0 +1,36 @@
+@startuml
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam ArrowColor #344054
+box "Frontend — Family app" #E0F2FE
+participant Today
+participant Film
+end box
+box "Backend — Oggio API" #D1FADF
+participant OutingsController as api
+end box
+box "Backend — Application and Domain" #ECFDF3
+participant GetTodayHandler as handler
+participant FilmCatalogue as policy
+end box
+box "Backend — Infrastructure" #FFF4E5
+participant FeedStore as store
+end box
+Today -> api: GET /api/today
+api -> handler: Household session
+handler -> handler: Build timed picks
+opt Films interest
+ handler -> store: Read shared snapshot
+ handler -> policy: Match youngest age and home date (L2-278)
+end
+api --> Today: Timed picks and qualifying films
+opt Open a release
+ Today -> Film: Navigate by ID (L2-279)
+ Film -> api: Recheck Today
+ alt Still eligible
+  api --> Film: Current details and search permission
+ else Removed
+  api --> Film: No matching film
+ end
+end
+@enduml

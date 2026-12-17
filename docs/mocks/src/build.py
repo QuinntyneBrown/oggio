@@ -203,7 +203,7 @@ def add(sid: str, state: str, desc: str, body: str, notes: str = ""):
 YOU = "Maya"
 HOUSEHOLD_LINE = "Maya’s household&nbsp;· Ottawa"
 INTERESTS = ["Animals", "Nature walks", "Painting", "Dancing", "Live music", "Swimming", "Dinosaurs", "Lego",
-             "Football", "Cooking", "Cycling", "Theatre", "Science", "Books", "Markets"]
+             "Football", "Cooking", "Cycling", "Theatre", "Science", "Books", "Markets", "Films"]
 LUCA = ["Live music", "Cooking", "Cycling"]
 LEO = ["Dinosaurs", "Lego", "Swimming"]
 ADA = ["Animals", "Painting", "Dancing"]
@@ -860,8 +860,8 @@ add("setup-plans", "error", "A change to a weekly plan fails. Previously saved p
 # ---- Today (L2-032 – L2-039, L2-048, L2-052, L2-061, L2-062, L2-073, L2-074) ----------------------
 screen("today", "page", "Today", ["default", "second", "one", "picks-only", "adding", "added", "clash", "add-failed", "carousels-loading",
                                   "carousels-error", "empty", "loading", "error", "sample", "rephrasing", "rephrased", "edge", "no-saved", "no-weekend",
-                                  "saving", "saved", "save-failed"],
-       route="/today", reqs="L2-244 L2-245 L2-246 L2-247 L2-011 L2-032 L2-033 L2-034 L2-035 L2-036 L2-236 L2-237 L2-240 L2-241 L2-243 L2-037 L2-039 L2-048 L2-052 L2-061 L2-062 L2-073 L2-074 L2-084 "
+                                  "saving", "saved", "save-failed", "films"],
+       route="/today", reqs="L2-278 L2-279 L2-244 L2-245 L2-246 L2-247 L2-011 L2-032 L2-033 L2-034 L2-035 L2-036 L2-236 L2-237 L2-240 L2-241 L2-243 L2-037 L2-039 L2-048 L2-052 L2-061 L2-062 L2-073 L2-074 L2-084 "
                             "L2-125 L2-135 L2-136 L2-137 L2-139 " + R_APP)
 
 
@@ -1837,6 +1837,8 @@ add("plan-toast", "stacked", "Two quick changes: newest at the bottom; each clos
 # ==========================================================================
 def main() -> None:
     import re
+    import films
+    films.register(screen, add, today_page, P, why)
     import admin
     admin.register(screen, add, ICONS, icon, wordmark, appearance, dialog, toast_region, toast)
     import score

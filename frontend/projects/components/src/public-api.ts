@@ -90,3 +90,4 @@ export type { Choice } from './lib/control';
 export * from './lib/wordmark/wordmark';
 export * from './lib/pick-art/pick-art';
 export * from './lib/page-heading/page-heading';
+export * from './lib/film-summary/film-summary';

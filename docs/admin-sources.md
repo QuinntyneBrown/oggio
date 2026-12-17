@@ -68,3 +68,10 @@ On 16 December 2026, 20 local measurements with 60 sources, four runs daily for 
 The API and browser measurements are independent. Production latency depends on network, Azure cold starts and database load.
 
 For release validation, use a staging Admin owner and a controlled public feed. Compare the stored execution name, version, schedule and partial outcomes with the platform. Repeat with manual entry, Gemini Nano and a licensed local Gemma file. Record proposed fields, corrections and final parsed events. With a screen reader, check the selected count, query error location, confirmation dialog, progress announcements and focus on return. Local automated checks cover keyboard and axe, simulated providers, denied access and worker results. They do not verify a live Azure launch, actual model quality or spoken announcements.
+
+## Canadian films
+
+1. Confirm the [TMDB usage rights](licenses/tmdb.md). As an owner, open **Sources → Films from TMDB** or **Add source → Films from TMDB**. A calendar URL and venue mapping are unnecessary.
+2. Enter a TMDB API read access token and choose **Connect**. This runs a first Canadian cinema refresh and enables eligible results immediately. The token is protected with ASP.NET Data Protection. Only its final four characters return to the browser. Keep the database and key ring private. Replace a token here before revoking the old one.
+3. Review the next 30 dates from Toronto’s current date. The preview shows titles under the selected certificate ceiling before household filtering. Select the release window and optional search link, then save. Clear **Enable film feed** and save to suspend both automatic refresh and family recommendations. Owners can still run a manual preview refresh.
+4. **Run now** refreshes this feed alone. The API checks every 15 minutes for a daily refresh and retries failures after an hour. Calendar job totals and Run all apply to calendars only. Check the last successful run if the feed is empty. A failure leaves the previous data available to families for at most 48 hours from that success.

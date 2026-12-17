@@ -5,6 +5,7 @@ public record CalendarInventory(Listing[] Listings, PendingSchedule[] PendingAud
 
 public interface IListings
 {
+    Task<FilmCatalogue?> Films(CancellationToken token) => Task.FromResult<FilmCatalogue?>(null);
     Task<Listing[]> Read(CancellationToken token);
     async Task<CalendarInventory> ReadInventory(CancellationToken token) => new(await Read(token), []);
     // Only stores which already collapsed every Verification.Key can skip

@@ -84,9 +84,9 @@ for (const size of reflowSizes) {
           await setup.years.fill(key === 'partner' ? '38' : '8');
           await expect(setup.more).toHaveCount(0);
           await expectUsable(setup, 'Before choosing');
-          await expect(setup.options).toHaveCount(15);
+          await expect(setup.options).toHaveCount(16);
           await setup.options.last().press('Space');
-          await expectUsable(setup, 'All fifteen');
+          await expectUsable(setup, 'All sixteen');
           await expectRefusal(setup, page, 'Interests');
         });
       }

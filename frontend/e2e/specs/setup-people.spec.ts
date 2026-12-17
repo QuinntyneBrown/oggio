@@ -145,7 +145,7 @@ for (const [width, colorScheme] of [
   });
 }
 
-test('partner retains an old chip until removed and saves all fifteen choices in order', async ({
+test('partner retains an old chip until removed and saves all sixteen choices in order', async ({
   setup,
   page,
 }) => {
@@ -164,7 +164,7 @@ test('partner retains an old chip until removed and saves all fifteen choices in
     await setup.toggle(chip);
     await expect(setup.option(chip)).toHaveAttribute('aria-pressed', 'true');
   }
-  await expect(setup.interestCount).toHaveText('15 picked');
+  await expect(setup.interestCount).toHaveText('16 picked');
   await setup.next();
   await setup.waitFor('faith');
   expect(writes).toEqual([

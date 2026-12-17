@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Component>
+Container_Boundary(api,"Oggio API") {
+ Component(admin,"FilmFeedController","MVC","Owner writes")
+ Component(job,"FilmRefresh","Hosted service","Checks due time")
+ Component(feed,"FilmFeed","Service","Commits complete snapshots")
+ Component(reader,"TmdbReader","HTTP","Validates Canadian releases")
+ Component(today,"GetTodayHandler","MediatR","Combines two independent selections")
+ Component(store,"FeedStore","EF Core","Reads shared snapshot")
+ Component(policy,"FilmCatalogue","Domain","Dates, ages and interest")
+}
+ContainerDb(db,"FamilyDb","Database")
+Rel(admin,feed,"Connect, run, save")
+Rel(job,feed,"Check")
+Rel(feed,reader,"Read")
+Rel(feed,db,"Publish")
+Rel(today,store,"Films")
+Rel(store,db,"Read")
+Rel(today,policy,"For")
+@enduml

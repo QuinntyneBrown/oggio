@@ -1,0 +1,49 @@
+import { NgOptimizedImage } from '@angular/common';
+import { Component, computed, input } from '@angular/core';
+import type { FilmRelease } from '@oggio/api';
+
+@Component({
+  selector: 'og-film-summary',
+  styleUrl: './film-summary.scss',
+  templateUrl: './film-summary.html',
+})
+export class FilmSummary {
+  readonly film = input.required<FilmRelease>();
+  readonly detail = input(false);
+  protected readonly date = computed(() =>
+    new Intl.DateTimeFormat('en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(Date.parse(this.film().release)),
+  );
+  protected readonly duration = computed(() => {
+    const minutes = this.film().runtime;
+    return [
+      Math.floor(minutes / 60) ? Math.floor(minutes / 60) + 'h' : '',
+      minutes % 60 ? (minutes % 60) + 'm' : '',
+    ]
+      .join(' ')
+      .trim();
+  });
+}
+
+@Component({
+  selector: 'og-film-credits',
+  imports: [NgOptimizedImage],
+  template: `<img ngSrc="/tmdb.svg" width="77" height="10" alt="TMDB" /> Film credits · This product
+    uses the TMDB API but is not endorsed or certified by TMDB.`,
+  styles: `
+    :host {
+      display: block;
+      color: var(--color-fg-muted);
+      font: var(--text-body-compact);
+    }
+    img {
+      display: block;
+      margin-block: var(--space-3);
+    }
+  `,
+})
+export class FilmCredits {}

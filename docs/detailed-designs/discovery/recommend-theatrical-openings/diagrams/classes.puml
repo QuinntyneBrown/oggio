@@ -1,0 +1,31 @@
+@startuml
+skinparam shadowing false
+class FilmCatalogue {
+  CheckedAt: DateTimeOffset
+  For(Household, DateOnly, DateTimeOffset): Film[]
+}
+class FilmSettings {
+  Ceiling: string
+  Window: string
+  Search: bool
+  Enabled: bool
+}
+class Film {
+  Id: int
+  Title: string
+  Certificate: string
+  Release: DateOnly
+  Runtime: int
+  Poster: string
+  On(DateOnly, string): bool
+}
+class OutingDay {
+  Date: DateOnly
+  FilmSearch: bool
+}
+FilmCatalogue *-- FilmSettings
+FilmCatalogue *-- "0..*" Film
+FilmCatalogue ..> Household
+OutingDay o-- "0..*" Film
+OutingDay o-- "0..2" Pick
+@enduml

@@ -1,5 +1,7 @@
 import type { Pick } from './pick';
 export interface Day {
+  films?: FilmRelease[];
+  filmSearch?: boolean;
   confidence: string;
   date: string;
   checkedCount: number;
@@ -11,4 +13,15 @@ export interface Day {
   travelMode?: 'walk' | 'drive';
   planLabel?: string | null;
   picks: Pick[];
+}
+
+export interface FilmRelease {
+  id: number;
+  title: string;
+  release: string;
+  certificate: string;
+  runtime: number;
+  poster: string;
+  overview: string;
+  genres: string;
 }

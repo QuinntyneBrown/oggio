@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Context>
+Person(family,"Family")
+Person(owner,"Source owner")
+System(oggio,"Oggio","Recommends outings by home date")
+System_Ext(tmdb,"TMDB","Canadian cinema data and artwork")
+System_Ext(search,"Google Search","External search chosen by the family")
+Rel(owner,oggio,"Manages the feed")
+Rel(family,oggio,"Chooses Films and opens Today")
+Rel(oggio,tmdb,"Reads public releases")
+Rel(family,search,"Optionally searches for a session")
+@enduml

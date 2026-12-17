@@ -654,6 +654,11 @@ BROWSING = {
     ]),
     "structure": "<p>A heading, one line with the real number of events and the household's travel limit, the carousels in the team's order, "
                  "then a closing line that leads to Ahead. Source credit shows once, under the section.</p>"
+                 + "<h3>Films in theatres</h3><p>Place a date-only film row between the picks and carousels. It can stand alone. "
+                   "Use a 48 × 72 decorative poster, wrapping title, Canadian certificate, runtime and opening date. "
+                   "Keep one focusable link per row with a visible ring. Enter opens Film. Never imply travel, a showtime or a reservation. "
+                   "Hide the group when no releases fit. The optional external search starts with an empty place.</p>"
+                 + ex(part("pages/today/films", "film-list"), "A Canadian theatrical opening. The family picks the cinema.")
                  + ex(_BROWSE, "The section on Today. One or two wide carousels lead; the rest are standard.")
                  + "<h3>See all</h3><p>“All 34” and the last card open the carousel's page. Today stays the current tab. The back link "
                    "returns to the same place on Today, with focus on the link that was used.</p>"
@@ -698,7 +703,7 @@ BROWSING = {
         (block(part(_T, "browse__end")), "End the section and point to Ahead.",
          block('<p class="browse__end"><span>Loading more…</span></p>'), "The section has an end. It does not scroll forever."),
     ],
-    "sources": ["pages/today/default", "pages/today/one", "pages/today/picks-only", "pages/today/carousels-loading", "pages/today/carousels-error",
+    "sources": ["pages/today/films", "pages/film/default", "pages/admin-film-feed/default", "pages/today/default", "pages/today/one", "pages/today/picks-only", "pages/today/carousels-loading", "pages/today/carousels-error",
                 "pages/today-carousel/default", "pages/today-carousel/loading", "pages/today-carousel/error", "pages/today-carousel/empty"],
 }
 

@@ -37,10 +37,25 @@
       @for (item of licences(); track item) {
         <og-listing-source [pick]="item" mode="licence" />
       }
+    } @else if (result.films?.length) {
+      <h1 ogPageHeading>Today in theatres</h1>
+    }
+    @if (result.films?.length) {
+      <section class="films">
+        <h2>Out today, wherever you watch</h2>
+        @for (film of result.films; track film.id) {
+          <a [ogDestination]="'/today/films/' + film.id">
+            <og-film-summary [film]="film" /><og-icon name="chevron-right" />
+          </a>
+        }
+        <og-film-credits />
+      </section>
+    }
+    @if (result.picks.length) {
       @defer (on idle) {
         <og-today-carousels [day]="result" />
       }
-    } @else {
+    } @else if (!result.films?.length) {
       <div class="quiet">
         <og-empty-state
           [quiet]="true"

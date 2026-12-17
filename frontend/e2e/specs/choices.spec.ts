@@ -96,7 +96,7 @@ test('all interests are available, toggle independently and restore after saving
   await setup.open('partner');
   await expect(setup.interests('What Luca enjoys')).toBeVisible();
   await expect(setup.option('Painting')).toHaveAttribute('aria-pressed', 'true');
-  await expect(setup.options).toHaveCount(15);
+  await expect(setup.options).toHaveCount(16);
   await expect(setup.more).toHaveCount(0);
   await setup.option('Books').press('Space');
   await setup.option('Animals').press('Enter');

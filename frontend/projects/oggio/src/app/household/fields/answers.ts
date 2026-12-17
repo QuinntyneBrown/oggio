@@ -34,6 +34,7 @@ export const interests = [
   'Science',
   'Books',
   'Markets',
+  'Films',
 ];
 
 export interface Person {

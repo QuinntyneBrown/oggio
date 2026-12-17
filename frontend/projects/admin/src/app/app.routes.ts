@@ -35,6 +35,11 @@ export const routes: Routes = [
             loadComponent: () => import('./jobs').then((m) => m.Jobs),
           },
           {
+            path: 'films',
+            title: 'Film feed · Oggio Admin',
+            loadComponent: () => import('./film-feed/film-feed').then((m) => m.FilmFeed),
+          },
+          {
             path: 'import',
             title: 'Import events · Oggio Admin',
             loadComponent: () => import('./import-events').then((m) => m.ImportEvents),

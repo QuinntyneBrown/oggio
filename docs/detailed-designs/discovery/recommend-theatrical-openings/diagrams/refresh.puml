@@ -1,0 +1,30 @@
+@startuml
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam ArrowColor #344054
+box "Frontend — Oggio Admin" #E0F2FE
+participant "Film feed" as ui
+end box
+box "Backend — Oggio API" #D1FADF
+participant FilmFeedController as api
+participant FilmFeed as feed
+end box
+box "Backend — Infrastructure" #FFF4E5
+participant TmdbReader as reader
+database FamilyDb as db
+end box
+participant TMDB
+ui -> api: Connect or run (L2-280)
+api -> api: Verify owner and write header
+api -> feed: Refresh
+feed -> reader: Read using bearer
+reader -> TMDB: Lists for CA, dates and details (L2-277)
+reader -> TMDB: Posters without bearer
+alt complete
+ feed -> db: Save protected access, snapshot and images atomically
+ api --> ui: Masked suffix and preview
+else unavailable
+ feed -> db: Keep last success
+ api --> ui: 502, retry available
+end
+@enduml

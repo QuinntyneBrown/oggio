@@ -64,7 +64,7 @@ internal static class AdminHost
         if (request.Path.StartsWithSegments("/api/admin"))
             return IsAdmin(request) || development && request.Host.Host is "localhost" or "127.0.0.1" or "[::1]";
         if (!IsAdmin(request)) return true;
-        return request.Path.StartsWithSegments("/api/home-pick") &&
+        return (request.Path.StartsWithSegments("/api/home-pick") || request.Path.StartsWithSegments("/api/films")) &&
             (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method));
     }
 }
