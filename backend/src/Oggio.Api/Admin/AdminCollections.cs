@@ -157,7 +157,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
         var book = Book(await Load(token));
         var item = book.Collections.Find(item => item.Id == id) ?? throw new KeyNotFoundException();
         var others = Others(item, book).ToDictionary(other => other.Id, Shown);
-        return (await pages.Preview(item.Draft, others.GetValueOrDefault, PhotoPath, new(listings, photos, scores), token)).Bytes;
+        return (await pages.Preview(item.Draft, others.GetValueOrDefault, PhotoPath, new(listings, photos, scores), mail.Ready, token)).Bytes;
     }
 
     private async Task<CollectionDetail> Detail(StoredCollection item, CollectionBook book, CancellationToken token)

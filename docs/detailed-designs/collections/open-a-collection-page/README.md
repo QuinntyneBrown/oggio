@@ -1,6 +1,6 @@
 # Open a collection page
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The page, its states, sharing, the public answer, link previews, redirects, the sitemap and the hero’s crops are built. Not built: signup.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The page, its states, sharing, the public answer, link previews, redirects, the sitemap, the hero’s crops and the signup box are built.
 
 ## Overview
 
@@ -139,7 +139,7 @@ The answer keeps the API's `Cache-Control: no-store`, and the admin host already
 | [`L2-342`](../../../specs/L2.md#l2-342-collection-performance-and-caching) | `L1-037`, `L1-022` | The public collection endpoint shall be cacheable, answer within 300 ms at the 95th percentile and show changes within the stated times. |
 
 <details>
-<summary>L2-332: The collection page · Planned</summary>
+<summary>L2-332: The collection page · Implemented</summary>
 
 Mocks: [a visitor](../../../mocks/pages/collection/default.html), [a family that uses Oggio](../../../mocks/pages/collection/member.html), [email updates off](../../../mocks/pages/collection/emails-off.html).
 
@@ -158,7 +158,7 @@ Mocks: [a visitor](../../../mocks/pages/collection/default.html), [a family that
 </details>
 
 <details>
-<summary>L2-333: Page states and old links · Planned</summary>
+<summary>L2-333: Page states and old links · Implemented</summary>
 
 Mocks: [not available](../../../mocks/pages/collection/unavailable.html), [not available to a family](../../../mocks/pages/collection/unavailable-member.html), [the admin’s preview](../../../mocks/pages/collection/preview.html), [loading](../../../mocks/pages/collection/loading.html), [nothing coming up](../../../mocks/pages/collection/empty.html), [failed](../../../mocks/pages/collection/error.html).
 

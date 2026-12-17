@@ -1,11 +1,17 @@
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
-import { collectionAddress, collectionContent, FAMILY, type CollectionView } from '@oggio/api';
-import { CollectionPage, eventCount, ShareSheet, Toast } from '@oggio/components';
+import {
+  collectionAddress,
+  CollectionClient,
+  collectionContent,
+  FAMILY,
+  type CollectionView,
+} from '@oggio/api';
+import { CollectionPage, eventCount, ShareSheet, Toast, type SignupState } from '@oggio/components';
 
 /** A collection's public page (L2-332 to L2-334). Anyone may open it. */
 @Component({
@@ -16,7 +22,9 @@ import { CollectionPage, eventCount, ShareSheet, Toast } from '@oggio/components
       [content]="content()"
       [state]="missing() ? 'missing' : source.error() ? 'failed' : 'loading'"
       [member]="member()"
+      [signup]="signup()"
       (share)="sharing.set(true)"
+      (signUp)="signUp($event)"
       (retry)="source.reload()"
     />
     @if (view(); as page) {
@@ -62,6 +70,20 @@ export class CollectionRoute {
     const view = this.view();
     return view && collectionContent(view);
   });
+
+  private readonly client = inject(CollectionClient);
+  /** Another collection starts afresh. */
+  protected readonly signup = linkedSignal<string | undefined, SignupState>({
+    source: () => this.view()?.slug,
+    computation: () => 'form',
+  });
+
+  protected async signUp(email: string) {
+    const slug = this.view()!.slug;
+    this.signup.set('sending');
+    const answer = await this.client.signUp(slug, email);
+    if (this.view()?.slug === slug) this.signup.set(answer);
+  }
 
   constructor() {
     const title = inject(Title);

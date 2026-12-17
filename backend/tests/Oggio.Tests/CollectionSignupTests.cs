@@ -65,7 +65,7 @@ public sealed class CollectionSignupTests : IAsyncLifetime
     private static CollectionBook Book(bool on = true, bool box = true, bool live = true)
     {
         CollectionDraft Draft(string name, string slug) => new(name, "Splash", "Jump in.", slug, new(Guid.NewGuid().ToString("N"), "A pool", "center"),
-            new("picked", []), [new("carousel") { Title = "Everything" }, .. box ? new CollectionSection[] { new("signup") { Title = "Get updates", Text = "We’ll write." } } : []])
+            new("picked", []), [new("carousel") { Title = "Everything" }, .. box ? new CollectionSection[] { new("signup") { Heading = "Get updates", Text = "We’ll write." } } : []])
             { Emails = new(on, "weekly") };
         StoredCollection Kept(Guid id, CollectionDraft draft) => new(id, draft)
         {
@@ -254,6 +254,20 @@ public sealed class CollectionSignupTests : IAsyncLifetime
         Assert.Empty(await Deliver());
         Assert.Empty(await Stored());
         Assert.Contains("state=expired", await Says(await visitor.GetAsync(Api(link))));
+    }
+
+    // L2-335 criterion 1 and L2-329 criterion 9: the page offers a signup only while it would work.
+    [Fact]
+    public async Task ThePublicAnswerCarriesTheSignupWhileEmailsCanGoOut()
+    {
+        async Task<string[]> Sections() => [.. (await visitor.GetFromJsonAsync<JsonElement>("/api/collections/swims"))
+            .GetProperty("sections").EnumerateArray().Select(x => x.GetRawText())];
+        Assert.Equal(["""{"kind":"signup","heading":"Get updates","text":"We’ll write.","every":"weekly"}"""], (await Sections()).Select(System.Text.RegularExpressions.Regex.Unescape));
+        await Save(Book(on: false));
+        Assert.Empty(await Sections());
+        await DisposeAsync();
+        await Open(false);
+        Assert.Empty(await Sections());
     }
 
     // L2-335 criterion 12.

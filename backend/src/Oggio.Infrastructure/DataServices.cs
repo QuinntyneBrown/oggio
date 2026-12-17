@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Oggio.Application;
 using Oggio.Application.Discovery;
 using Oggio.Application.Recommendations;
@@ -76,6 +77,8 @@ public static class DataServices
         services.AddSingleton<Oggio.Application.Collections.CollectionEvents>();
         services.AddSingleton<Oggio.Application.Collections.CollectionPages>();
         services.AddScoped<Oggio.Application.Collections.ICollectionStore, Collections.CollectionStore>();
+        // Only the web app sends email. It registers its own.
+        services.TryAddScoped<Oggio.Application.Collections.ICollectionMail, Oggio.Application.Collections.NoCollectionMail>();
         services.AddSingleton<Oggio.Application.Recommendations.RecommendationPool>();
         services.AddScoped<Oggio.Application.Recommendations.RecommendationCandidates>();
         AddRecommendations(services, !string.IsNullOrWhiteSpace(sql), configuration);

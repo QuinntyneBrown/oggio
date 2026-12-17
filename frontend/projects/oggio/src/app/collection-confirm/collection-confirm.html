@@ -1,0 +1,26 @@
+<og-welcome-screen [heading]="heading()" [lead]="lead()" [leadLink]="again()">
+  @if (failed()) {
+    <div class="notice" notice><og-alert tone="danger">Couldn’t confirm. Try again.</og-alert></div>
+  }
+  @switch (state()) {
+    @case ('waiting') {
+      <og-button
+        size="lg"
+        [block]="true"
+        [loading]="busy()"
+        [keepFocus]="true"
+        (activated)="confirm()"
+      >
+        @if (busy()) {
+          <og-spinner label="" />Confirming…
+        } @else {
+          Confirm
+        }
+      </og-button>
+      <p class="sr-only" role="status">{{ busy() ? 'Confirming…' : '' }}</p>
+    }
+    @case ('confirmed') {
+      <og-link [href]="page()" [primary]="true">See the collection</og-link>
+    }
+  }
+</og-welcome-screen>
