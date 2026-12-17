@@ -4,7 +4,7 @@ namespace Oggio.Domain;
 
 // Date-only releases never become timed Listings, even internally.
 public sealed record Film(int Id, string Title, string Certificate, int Runtime, DateOnly Release,
-    string Poster, string Genres, string Overview)
+    string Poster, string Genres, string Overview, string? RatingSource = null)
 {
     public static int Rank(string? certificate) => certificate switch
     {
@@ -29,6 +29,17 @@ public sealed record FilmSettings(string Ceiling = "14A", string Window = "relea
 {
     [System.Text.Json.Serialization.JsonIgnore]
     public bool Valid => Film.Rank(Ceiling) >= 0 && Window is "release-day" or "first-weekend" or "whole-run";
+
+    public Film[] Match(IEnumerable<Film> releases, Household family, DateOnly day)
+    {
+        if (!Enabled || !Valid || !FilmCatalogue.Interested(family)) return [];
+        var youngest = family.Answers.Where(a => a.Key.StartsWith("child", StringComparison.Ordinal)
+            && a.Key.EndsWith("-age", StringComparison.Ordinal))
+            .Select(a => int.Parse(a.Value[0], CultureInfo.InvariantCulture)).DefaultIfEmpty(18).Min();
+        var ceiling = Math.Min(Film.Rank(Ceiling), youngest >= 18 ? 3 : youngest >= 14 ? 2 : 1);
+        return [.. releases.Where(f => Film.Rank(f.Certificate) is var rank && rank >= 0 && rank <= ceiling
+            && f.On(day, Window)).OrderByDescending(f => f.Release)];
+    }
 }
 
 public sealed record FilmCatalogue(DateTimeOffset CheckedAt, FilmSettings Settings, Film[] Releases)
@@ -38,13 +49,7 @@ public sealed record FilmCatalogue(DateTimeOffset CheckedAt, FilmSettings Settin
 
     public Film[] For(Household family, DateOnly day, DateTimeOffset now)
     {
-        if (!Settings.Enabled || !Settings.Valid || now < CheckedAt || now - CheckedAt >= TimeSpan.FromHours(48)
-            || !Interested(family)) return [];
-        var youngest = family.Answers.Where(a => a.Key.StartsWith("child", StringComparison.Ordinal)
-            && a.Key.EndsWith("-age", StringComparison.Ordinal))
-            .Select(a => int.Parse(a.Value[0], CultureInfo.InvariantCulture)).DefaultIfEmpty(18).Min();
-        var ceiling = Math.Min(Film.Rank(Settings.Ceiling), youngest >= 18 ? 3 : youngest >= 14 ? 2 : 1);
-        return [.. Releases.Where(f => Film.Rank(f.Certificate) is var rank && rank >= 0 && rank <= ceiling
-            && f.On(day, Settings.Window)).OrderByDescending(f => f.Release)];
+        if (now < CheckedAt || now - CheckedAt >= TimeSpan.FromHours(48)) return [];
+        return Settings.Match(Releases, family, day);
     }
 }

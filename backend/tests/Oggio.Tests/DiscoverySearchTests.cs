@@ -9,6 +9,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Oggio.Application;
 using Oggio.Application.Discovery;
 using Oggio.Application.Outings;
 using Oggio.Domain;
@@ -327,6 +328,34 @@ public class DiscoverySearchTests
         clock.Advance(TimeSpan.FromMinutes(3));
         stamps[two] = clock.GetUtcNow().AddDays(1);
         Assert.Empty(await Read());
-        Assert.Equal(2, loads.Count);
+        Assert.Equal(3, loads.Count);
+        // A check dated ahead of this clock counts once that time arrives.
+        clock.Advance(TimeSpan.FromDays(1));
+        Assert.Equal(two, Assert.Single(await Read()).Title);
+        Assert.Equal(3, loads.Count);
+    }
+
+    [Fact]
+    public async Task AnEmptySourceIsNotLoadedAgainUntilItChanges()
+    {
+        var clock = new Clock(Now);
+        const string source = "https://one.example/";
+        using var cache = new PublicCalendarIndex(clock, new([Calendar(source)]));
+        var revision = "first";
+        var loads = 0;
+        var held = Array.Empty<FeedSnapshot>();
+        Task<CalendarInventory> Read() => cache.ReadInventory(
+            _ => Task.FromResult(new Dictionary<string, string?> { [source] = revision }),
+            (_, _) => { loads++; return Task.FromResult(held); }, default);
+        var empty = (await Read()).Upcoming.Value;
+        clock.Advance(PublicCalendarIndex.CheckEvery);
+        Assert.Same(empty, (await Read()).Upcoming.Value);
+        Assert.Equal(1, loads);
+
+        held = [new(source, clock.GetUtcNow(), null, null, [Event])];
+        revision = "second";
+        clock.Advance(PublicCalendarIndex.CheckEvery);
+        Assert.Single((await Read()).Upcoming.Value);
+        Assert.Equal(2, loads);
     }
 }

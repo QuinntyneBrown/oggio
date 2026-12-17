@@ -54,7 +54,7 @@ def feed(group, shell, skeleton):
                     radios("Which days it’s a pick", ["Release day only", "Release day and its first weekend", "Every day for three weeks"]) +
                     '<label><input type="checkbox" checked> Show a link to find showtimes</label><label><input type="checkbox" checked> Enable film feed</label>' +
                     button("Save changes", path("film-feed", "saved")) + button("Run now", path("film-feed", "running"), "btn"))
-        preview = ("Connect TMDB to preview films." if not connected else "No matching films." if state == "empty"
+        preview = ("Connect TMDB to preview films. Connecting replaces Oggio’s reviewed releases on Today." if not connected else "No matching films." if state == "empty"
                    else f'<div class="film-row">{card}</div>')
         return shell("sources", head + status + f'''<div class="src-stack"><p>Canadian cinema releases skip the travel check.
         Families choose where to watch.</p><div class="src-grid"><section class="src-card src-stack"><h2>Connection</h2>

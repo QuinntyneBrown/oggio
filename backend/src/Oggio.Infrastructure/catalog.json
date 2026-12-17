@@ -99,6 +99,33 @@
     "Markets",
     "Films"
   ],
+  "Areas": [
+    {"Key": "greater-toronto", "Name": "Greater Toronto", "Zone": "America/Toronto", "Places": ["Toronto", "Etobicoke", "North York", "Scarborough", "Mississauga", "Brampton", "Oakville", "Markham", "Vaughan", "Richmond Hill", "Pickering", "Ajax", "Whitby", "Oshawa"]},
+    {"Key": "hamilton-burlington", "Name": "Hamilton & Burlington", "Zone": "America/Toronto", "Places": ["Burlington", "Hamilton", "Dundas", "Ancaster", "Oakville", "Milton"]},
+    {"Key": "ottawa-gatineau", "Name": "Ottawa & Gatineau", "Zone": "America/Toronto", "Places": ["Ottawa", "Gatineau", "Orléans", "Kanata", "Nepean", "Chelsea", "Aylmer"]},
+    {"Key": "montreal-laval", "Name": "Montréal & Laval", "Zone": "America/Toronto", "Places": ["Montréal", "Laval", "Longueuil", "Brossard", "Repentigny", "Saint-Lambert", "Terrebonne", "Dorval"]},
+    {"Key": "vancouver-lower-mainland", "Name": "Vancouver & Lower Mainland", "Zone": "America/Vancouver", "Places": ["Vancouver", "North Vancouver", "West Vancouver", "Richmond", "New Westminster", "Burnaby", "Coquitlam", "Surrey", "Abbotsford", "Chilliwack"]},
+    {"Key": "calgary", "Name": "Calgary", "Zone": "America/Edmonton", "Places": ["Calgary", "Airdrie", "Cochrane", "Okotoks"]},
+    {"Key": "charlottetown", "Name": "Charlottetown", "Zone": "America/Halifax", "Places": ["Charlottetown", "Summerside"]},
+    {"Key": "edmonton", "Name": "Edmonton", "Zone": "America/Edmonton", "Places": ["Edmonton", "St. Albert", "Sherwood Park"]},
+    {"Key": "fredericton", "Name": "Fredericton", "Zone": "America/Moncton", "Places": ["Fredericton", "Oromocto"]},
+    {"Key": "halifax-dartmouth", "Name": "Halifax & Dartmouth", "Zone": "America/Halifax", "Places": ["Halifax", "Dartmouth", "Bedford"]},
+    {"Key": "kingston", "Name": "Kingston", "Zone": "America/Toronto", "Places": ["Kingston", "Gananoque", "Napanee"]},
+    {"Key": "kitchener-waterloo-guelph", "Name": "Kitchener, Waterloo & Guelph", "Zone": "America/Toronto", "Places": ["Kitchener", "Waterloo", "Cambridge", "Guelph", "Stratford", "Elora"]},
+    {"Key": "london-middlesex", "Name": "London & Middlesex", "Zone": "America/Toronto", "Places": ["London", "St. Thomas", "Ailsa Craig", "Delaware", "Dorchester", "Glencoe", "Ilderton", "Komoka", "Lucan", "Melbourne", "Mount Brydges", "Parkhill", "Strathroy", "Thorndale", "Wardsville"]},
+    {"Key": "moncton-dieppe", "Name": "Moncton & Dieppe", "Zone": "America/Moncton", "Places": ["Moncton", "Dieppe", "Riverview", "Sackville"]},
+    {"Key": "niagara-region", "Name": "Niagara Region", "Zone": "America/Toronto", "Places": ["St. Catharines", "Niagara Falls", "Niagara-on-the-Lake", "Welland", "Grimsby"]},
+    {"Key": "okanagan", "Name": "Okanagan", "Zone": "America/Vancouver", "Places": ["Kelowna", "Penticton", "Vernon", "Armstrong", "West Kelowna"]},
+    {"Key": "quebec-city", "Name": "Québec City", "Zone": "America/Toronto", "Places": ["Québec", "Lévis", "Sainte-Foy"]},
+    {"Key": "regina", "Name": "Regina", "Zone": "America/Regina", "Places": ["Regina", "Moose Jaw"]},
+    {"Key": "saint-john", "Name": "Saint John", "Zone": "America/Moncton", "Places": ["Saint John", "Rothesay", "Quispamsis"]},
+    {"Key": "saskatoon", "Name": "Saskatoon", "Zone": "America/Regina", "Places": ["Saskatoon", "Warman"]},
+    {"Key": "sherbrooke", "Name": "Sherbrooke", "Zone": "America/Toronto", "Places": ["Sherbrooke", "Magog", "Lennoxville"]},
+    {"Key": "st-johns", "Name": "St. John’s", "Zone": "America/St_Johns", "Places": ["St. John's", "Mount Pearl"]},
+    {"Key": "trois-rivieres-shawinigan", "Name": "Trois-Rivières & Shawinigan", "Zone": "America/Toronto", "Places": ["Trois-Rivières", "Shawinigan"]},
+    {"Key": "vancouver-island", "Name": "Vancouver Island", "Zone": "America/Vancouver", "Places": ["Victoria", "Saanich", "Nanaimo", "Duncan", "Sidney", "Courtenay", "Parksville", "Campbell River", "Qualicum Beach"]},
+    {"Key": "winnipeg", "Name": "Winnipeg", "Zone": "America/Winnipeg", "Places": ["Winnipeg", "Saint-Boniface"]}
+  ],
   "Places": {
     "Toronto": {
       "Latitude": 43.65,

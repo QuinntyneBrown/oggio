@@ -71,6 +71,8 @@ For release validation, use a staging Admin owner and a controlled public feed. 
 
 ## Canadian films
 
+Before the first successful connection, Today can show [reviewed releases](sources.md#oggio-selections-before-connection) with Alberta ratings. They expire individually after three weeks. Connect TMDB for automatic updates. Choose **Every day for three weeks** to keep recent releases visible between opening days.
+
 1. Confirm the [TMDB usage rights](licenses/tmdb.md). As an owner, open **Sources → Films from TMDB** or **Add source → Films from TMDB**. A calendar URL and venue mapping are unnecessary.
 2. Enter a TMDB API read access token and choose **Connect**. This runs a first Canadian cinema refresh and enables eligible results immediately. The token is protected with ASP.NET Data Protection. Only its final four characters return to the browser. Keep the database and key ring private. Replace a token here before revoking the old one.
 3. Review the next 30 dates from Toronto’s current date. The preview shows titles under the selected certificate ceiling before household filtering. Select the release window and optional search link, then save. Clear **Enable film feed** and save to suspend both automatic refresh and family recommendations. Owners can still run a manual preview refresh.

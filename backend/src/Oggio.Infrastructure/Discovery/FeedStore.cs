@@ -164,20 +164,13 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
     private static readonly System.Linq.Expressions.Expression<Func<TransferSourceRow, bool>> LocalPublication =
         source => source.Active && source.Approved && source.Published && source.Format.StartsWith("local-");
 
-    private async Task<Dictionary<string, CatalogueRevision>> CatalogueRevisions(CancellationToken token)
+    private async Task<Dictionary<string, string?>> CatalogueRevisions(CancellationToken token)
     {
-        var rows = await db.Feeds.AsNoTracking()
-            .Select(row => new { row.Id, row.CheckedAt, row.Revision, Imported = row.Imported != null })
-            .ToDictionaryAsync(row => row.Id, token);
-        // The check time is part of the token because a release still rolling out writes no new revision.
-        var found = rows.Values.ToDictionary(row => row.Id, row => new CatalogueRevision(
-            row.Imported ? null : row.CheckedAt, $"{row.CheckedAt:O}/{row.Revision:N}"));
+        var rows = await db.Feeds.AsNoTracking().Select(row => new { row.Id, row.CheckedAt, row.Revision }).ToListAsync(token);
+        // The check time is part of the revision because a release still rolling out writes no new one.
+        var found = rows.ToDictionary(row => row.Id, row => (string?)$"{row.CheckedAt:O}/{row.Revision:N}");
         foreach (var (key, moved) in index.Moved)
-        {
-            if (!found.TryGetValue(Id(moved.Former), out var former)) continue;
-            found[key] = found.TryGetValue(key, out var own)
-                ? new(own.At == null || former.At == null ? null : own.At, own.Token + former.Token) : former;
-        }
+            if (found.TryGetValue(Id(moved.Former), out var former)) found[key] = found.GetValueOrDefault(key) + former;
         return found;
     }
 
@@ -192,14 +185,12 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
         if (imported.Length == 0) return publisher == null ? [] : [publisher];
         var source = address ?? granted ?? publisher?.Source ?? imported[0].Source;
         if (Id(source) != key) return [];
-        var needsPage = index.RequiresPageEvidence(key);
         var taken = new HashSet<(string, DateTimeOffset, string)>();
         var blocks = new List<FeedSnapshot>();
         foreach (var block in imported)
         {
-            var listings = block.Listings.Where(item => taken.Add(Verification.Key(item)) &&
-                (!needsPage || item.DetailCheckedAt != null)).ToArray();
-            blocks.Add(new(source, block.CheckedAt, null, null, listings) { GeneratedAt = block.GeneratedAt });
+            var listings = block.Listings.Where(item => taken.Add(Verification.Key(item))).ToArray();
+            blocks.Add(new(source, block.CheckedAt, null, null, listings) { GeneratedAt = block.GeneratedAt, Imported = true });
         }
         if (publisher != null)
             blocks.Add(publisher with { Listings = publisher.Listings.Where(item => !taken.Contains(Verification.Key(item))).ToArray() });

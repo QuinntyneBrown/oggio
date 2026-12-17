@@ -34,10 +34,10 @@ class "Verification" as rules {
   +{static} Upcoming(feeds, now): KnownEvent[]
 }
 class "AreaEvents" as files {
-  +Areas(token): AreaCount[]
-  +Find(key, token): AreaFile?
+  +Areas(listings, token): EventFile
+  +Find(key, listings, scores, token): EventFile?
 }
-class "AreaFile" as file {
+class "EventFile" as file {
   +Bytes: byte[]
   +Gzip: byte[]
   +Tag: string
@@ -47,7 +47,7 @@ class "EventsController" as ctrl {
   +Find(area, token): IActionResult
 }
 ctrl ..> files
-files o-- "0..*" file : one per area
+files o-- "1..*" file : one per area,\nand the list
 files ..> known
 files ..> cat
 cat *-- "0..*" area

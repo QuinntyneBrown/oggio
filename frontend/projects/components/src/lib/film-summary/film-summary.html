@@ -10,5 +10,7 @@
   @if (detail() && film().genres) {
     · {{ film().genres }}
   }
-  <span class="where">Playing at theatres near you</span>
+  <span class="where">{{
+    film().ratingSource ? 'In Canadian theatres' : 'Playing at theatres near you'
+  }}</span>
 </div>

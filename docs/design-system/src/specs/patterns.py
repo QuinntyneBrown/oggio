@@ -657,7 +657,7 @@ BROWSING = {
                  + "<h3>Films in theatres</h3><p>Place a date-only film row between the picks and carousels. It can stand alone. "
                    "Use a 48 × 72 decorative poster, wrapping title, Canadian certificate, runtime and opening date. "
                    "Keep one focusable link per row with a visible ring. Enter opens Film. Never imply travel, a showtime or a reservation. "
-                   "Hide the group when no releases fit. The optional external search starts with an empty place.</p>"
+                   "Use Oggio title art and a provincial rating credit for reviewed releases. Link to the advisory from Film. Hide the group when no releases fit. The optional external search starts with an empty place.</p>"
                  + ex(part("pages/today/films", "film-list"), "A Canadian theatrical opening. The family picks the cinema.")
                  + ex(_BROWSE, "The section on Today. One or two wide carousels lead; the rest are standard.")
                  + "<h3>See all</h3><p>“All 34” and the last card open the carousel's page. Today stays the current tab. The back link "

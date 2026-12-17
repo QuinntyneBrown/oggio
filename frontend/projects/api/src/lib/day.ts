@@ -22,6 +22,7 @@ export interface FilmRelease {
   certificate: string;
   runtime: number;
   poster: string;
+  ratingSource?: string | null;
   overview: string;
   genres: string;
 }

@@ -20,6 +20,33 @@ public class FilmFeedTests
     private const string Path = "/api/admin/films";
 
     [Fact]
+    public async Task BeforeConnectionOnlyReviewedOpeningsInTheirWindowReachToday()
+    {
+        await using var host = new AdminApiTests.Site(extend: b => b.ConfigureServices(s =>
+            s.AddScoped<IListings, FeedStore>()));
+        host.Clock.Set(new DateTimeOffset(2026, 12, 17, 3, 0, 0, TimeSpan.Zero)); // 16 December in Toronto.
+        using var family = host.CreateClient(new() { BaseAddress = new Uri("https://oggio.ca") });
+        (await family.PostAsync("/api/household", null)).EnsureSuccessStatusCode();
+        async Task Set(string key, object body) =>
+            (await family.PutAsJsonAsync("/api/steps/" + key, body)).EnsureSuccessStatusCode();
+        await Set("about", new { name = "Ada", home = "kids" });
+        await Set("children", new { children = new[] { new { name = "Mia", age = 9, interests = new[] { "Films" } } } });
+        await Set("faith", new { faith = (string?)null });
+        await Set("location", new { place = "Toronto" });
+        await Set("driving", new { cars = 0, minutes = 5 });
+        await Set("commitments", new { });
+        async Task<OutingDay> Today() => (await family.GetFromJsonAsync<OutingDay>("/api/today"))!;
+        var day = await Today();
+        var film = Assert.Single(day.Films);
+        Assert.Equal("Flavia Girl Detective", film.Title);
+        Assert.Equal("PG", film.Certificate);
+        Assert.True(day.FilmSearch);
+        Assert.StartsWith("/images/", film.Poster);
+        host.Clock.Advance(TimeSpan.FromDays(35));
+        Assert.Empty((await Today()).Films);
+    }
+
+    [Fact]
     public async Task ConnectAndRefresh()
     {
         var tmdb = new FilmReaderTests.TmdbStub();
