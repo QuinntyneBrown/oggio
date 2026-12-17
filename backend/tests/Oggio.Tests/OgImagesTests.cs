@@ -102,7 +102,7 @@ public sealed class OgImagesTests : IDisposable
         }), "application/json");
 
     [Fact]
-    public void L2_344_1_HelpListsTheImageCommands()
+    public void L2_345_1_HelpListsTheImageCommands()
     {
         var help = site.Og("events", "images", "--help").Out;
         foreach (var expected in new[]
@@ -126,7 +126,7 @@ public sealed class OgImagesTests : IDisposable
     [InlineData("events", "images", "set", "--local", "--event", "a", "--file", "missing.jpg", "--alt", "x")]
     [InlineData("events", "images", "remove", "--local", "--event", "a")]
     [InlineData("events", "images", "fetch", "--local", "--event", "a", "--dry-run", "--confirm")]
-    public void L2_344_2_UsageMistakesExitTwoBeforeOpeningADatabase(params string[] args)
+    public void L2_345_2_UsageMistakesExitTwoBeforeOpeningADatabase(params string[] args)
     {
         File.Delete(site.Database);
         var result = site.Og(args);
@@ -136,7 +136,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public void L2_344_3_AProductionChangeNeedsConfirm()
+    public void L2_345_3_AProductionChangeNeedsConfirm()
     {
         var result = Json("events", "images", "fetch", "--production", "--event", "a");
         Assert.Equal(3, result.Exit);
@@ -145,7 +145,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_345_1_AFileBecomesADescribedCoverInEventImages()
+    public async Task L2_346_1_AFileBecomesADescribedCoverInEventImages()
     {
         await Events();
         var original = Picture();
@@ -167,7 +167,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_345_2_TheSamePictureAgainIsUnchanged()
+    public async Task L2_346_2_TheSamePictureAgainIsUnchanged()
     {
         await Events();
         var path = Save("walk.jpg", Picture());
@@ -181,7 +181,7 @@ public sealed class OgImagesTests : IDisposable
     [Theory]
     [InlineData(1500, 1000)]
     [InlineData(1000, 1800)]
-    public async Task L2_345_3_AFileMustBeLandscapeAndAtLeast1600PixelsWide(int width, int height)
+    public async Task L2_346_3_AFileMustBeLandscapeAndAtLeast1600PixelsWide(int width, int height)
     {
         await Events();
         var result = Json("events", "images", "set", "--local", "--event", Id(Walk),
@@ -192,7 +192,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_345_4_ADryRunChecksThePictureAndWritesNothing()
+    public async Task L2_346_4_ADryRunChecksThePictureAndWritesNothing()
     {
         await Events();
         var before = Catalogue();
@@ -206,7 +206,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_345_5_CoverReplacesAnExistingCoverAndKeepsTheOldPicture()
+    public async Task L2_346_5_CoverReplacesAnExistingCoverAndKeepsTheOldPicture()
     {
         await Events();
         site.Og("events", "images", "set", "--local", "--event", Id(Walk), "--file", Save("a.jpg", Picture(shade: 10)), "--alt", "First");
@@ -219,7 +219,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_345_6_AnUnknownEventIsAUsageError()
+    public async Task L2_346_6_AnUnknownEventIsAUsageError()
     {
         await Events();
         var result = site.Og("events", "images", "set", "--local", "--event", "nope", "--file", Save("a.jpg", Picture()), "--alt", "x");
@@ -228,7 +228,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_346_1_AManifestAddsPicturesToSeveralEvents()
+    public async Task L2_347_1_AManifestAddsPicturesToSeveralEvents()
     {
         await Events();
         Save("walk.jpg", Picture(shade: 40));
@@ -246,7 +246,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_346_2_AnInvalidManifestChangesNothing()
+    public async Task L2_347_2_AnInvalidManifestChangesNothing()
     {
         await Events();
         var manifest = site.Write("images.json", System.Text.Json.Nodes.JsonNode.Parse($$"""
@@ -264,7 +264,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_347_1_FetchTakesThePictureTheListingPublishes()
+    public async Task L2_348_1_FetchTakesThePictureTheListingPublishes()
     {
         await Events();
         site.Web = request => Organiser(request, Picture(1200, 630, 60));
@@ -281,7 +281,7 @@ public sealed class OgImagesTests : IDisposable
     [Theory]
     [InlineData("""{"@context":"https://schema.org","@type":"Event","image":["https://rink.example.org/media/skate.jpg"]}""")]
     [InlineData("""{"@graph":[{"@type":"Event","image":{"@type":"ImageObject","url":"/media/skate.jpg"}}]}""")]
-    public async Task L2_347_2_FetchReadsLinkedDataWhenThereIsNoOpenGraphImage(string linked)
+    public async Task L2_348_2_FetchReadsLinkedDataWhenThereIsNoOpenGraphImage(string linked)
     {
         await Events();
         site.Web = request => Organiser(request, Picture(1200, 630, 70),
@@ -294,7 +294,7 @@ public sealed class OgImagesTests : IDisposable
     [Theory]
     [InlineData("User-agent: *\nDisallow: /", null, "does not allow it")]
     [InlineData("", "<html><head><title>No picture</title></head></html>", "names no picture")]
-    public async Task L2_347_3_AListingWithoutAnAllowedPictureIsSkipped(string robots, string? page, string reason)
+    public async Task L2_348_3_AListingWithoutAnAllowedPictureIsSkipped(string robots, string? page, string reason)
     {
         await Events();
         site.Web = request => Organiser(request, Picture(1200, 630), robots, page);
@@ -308,7 +308,7 @@ public sealed class OgImagesTests : IDisposable
     [InlineData("https://cdn.example.net/skate.jpg", true)]
     [InlineData("http://cdn.example.net/skate.jpg", false)]
     [InlineData("https://localhost/skate.jpg", false)]
-    public async Task L2_347_6_FetchFollowsARedirectOnlyToAPublicHttpsAddress(string location, bool followed)
+    public async Task L2_348_6_FetchFollowsARedirectOnlyToAPublicHttpsAddress(string location, bool followed)
     {
         await Events();
         site.Web = request =>
@@ -326,7 +326,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_347_4_AWebPictureMustBeAtLeast1024PixelsWide()
+    public async Task L2_348_4_AWebPictureMustBeAtLeast1024PixelsWide()
     {
         await Events();
         site.Web = request => Organiser(request, Picture(1000, 600));
@@ -336,7 +336,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_347_5_MissingOnlyChoosesUpcomingEventsWithoutACoverSoonestFirst()
+    public async Task L2_348_5_MissingOnlyChoosesUpcomingEventsWithoutACoverSoonestFirst()
     {
         await Events();
         site.Web = request => request.RequestUri!.AbsolutePath == "/robots.txt" ? Text("", "text/plain") : new(HttpStatusCode.NotFound);
@@ -347,7 +347,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_348_1_GeneratingWithoutAKeyIsRefusedBeforeAnythingIsRead()
+    public async Task L2_349_1_GeneratingWithoutAKeyIsRefusedBeforeAnythingIsRead()
     {
         await Events();
         var result = Json("events", "images", "generate", "--local", "--event", Id(Skate));
@@ -359,7 +359,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_348_2_ADryRunEstimatesTheCostWithoutCallingTheModel()
+    public async Task L2_349_2_ADryRunEstimatesTheCostWithoutCallingTheModel()
     {
         await Events();
         var result = Json("events", "images", "generate", "--local", "--missing-only", "--limit", "10", "--dry-run");
@@ -370,7 +370,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_348_3_NanoBananaMakesALabelledPictureFromPublicFacts()
+    public async Task L2_349_3_NanoBananaMakesALabelledPictureFromPublicFacts()
     {
         await Events();
         site.GeminiKey = "test-key-123";
@@ -400,7 +400,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_348_4_ARefusedKeyStopsTheRunAndSavesNothing()
+    public async Task L2_349_4_ARefusedKeyStopsTheRunAndSavesNothing()
     {
         await Events();
         site.GeminiKey = "bad";
@@ -413,7 +413,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_348_5_APromptTemplateReplacesTheDefaultButKeepsTheRules()
+    public async Task L2_349_5_APromptTemplateReplacesTheDefaultButKeepsTheRules()
     {
         await Events();
         site.GeminiKey = "key";
@@ -430,7 +430,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_349_1_RemoveMovesTheCoverToTheNextDescribedPicture()
+    public async Task L2_350_1_RemoveMovesTheCoverToTheNextDescribedPicture()
     {
         await Events();
         site.Og("events", "images", "set", "--local", "--event", Id(Walk), "--file", Save("a.jpg", Picture(shade: 1)), "--alt", "First");
@@ -445,7 +445,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_349_2_TheWelcomePickKeepsADescribedCover()
+    public async Task L2_350_2_TheWelcomePickKeepsADescribedCover()
     {
         await Events();
         var result = site.Og("events", "images", "remove", "--local", "--event", AdminEvent.Original.Id, "--image", "original");
@@ -454,7 +454,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_349_3_AnAdminSaveDuringTheRunIsKept()
+    public async Task L2_350_3_AnAdminSaveDuringTheRunIsKept()
     {
         await Events();
         site.Fault = point =>
@@ -477,7 +477,7 @@ public sealed class OgImagesTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_349_4_AFailedSaveLeavesNoPicture()
+    public async Task L2_350_4_AFailedSaveLeavesNoPicture()
     {
         await Events();
         site.Fault = point =>

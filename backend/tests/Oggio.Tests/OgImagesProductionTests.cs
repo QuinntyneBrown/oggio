@@ -48,7 +48,7 @@ public sealed class OgImagesProductionTests : IDisposable
             "--alt", "A snowy trail", .. more]);
 
     [Fact]
-    public async Task L2_350_1_OnlyTheImageWriterAddsPictures()
+    public async Task L2_351_1_OnlyTheImageWriterAddsPictures()
     {
         await using var server = await Production();
         if (server == null) return;
@@ -71,7 +71,7 @@ public sealed class OgImagesProductionTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_350_2_TheImageWriterCannotReadOrChangeAnythingElse()
+    public async Task L2_351_2_TheImageWriterCannotReadOrChangeAnythingElse()
     {
         await using var server = await Production();
         if (server == null) return;
