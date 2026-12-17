@@ -41,7 +41,7 @@ export class AccountPage extends AppScreen {
   }
   /** The one row of the Sign-in section. */
   get google() {
-    return this.section('Sign-in').getByRole('listitem');
+    return this.section('Sign-in').getByRole('listitem').filter({ hasText: 'Google' });
   }
   get googleTile() {
     return this.google.locator('.setting-row__icon');

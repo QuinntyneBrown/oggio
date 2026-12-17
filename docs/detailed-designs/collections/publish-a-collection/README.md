@@ -1,6 +1,6 @@
 # Publish a collection
 
-**Status:** Planned in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The specification, mocks and design system pages exist. No code exists yet.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The bar with Discard and Save draft, the question before leaving and the loading, failed and missing states are built. Publishing, scheduling, unpublishing and deleting are not.
 
 ## Overview
 
@@ -84,7 +84,7 @@ A save, publish, unpublish or delete that fails, or gets no answer, leaves every
 | [`L2-330`](../../../specs/L2.md#l2-330-save-publish-schedule-and-retire) | `L1-037` | Changes shall stay in a draft until they are published, now or at a scheduled time, and a collection shall be unpublished or deleted only after a confirmation. |
 
 <details>
-<summary>L2-330: Save, publish, schedule and retire · Planned</summary>
+<summary>L2-330: Save, publish, schedule and retire · Partial</summary>
 
 Mocks: [unsaved](../../../mocks/pages/admin-collection/unsaved.html), [missing details](../../../mocks/pages/admin-collection/invalid.html), [someone else saved](../../../mocks/pages/admin-collection/stale.html), [scheduled](../../../mocks/pages/admin-collection/scheduled.html), [More actions](../../../mocks/pages/admin-collection/menu.html), [publish](../../../mocks/dialogs/admin-publish-collection/default.html), [schedule](../../../mocks/dialogs/admin-publish-collection/schedule.html), [publishing](../../../mocks/dialogs/admin-publish-collection/busy.html), [a time in the past](../../../mocks/dialogs/admin-publish-collection/invalid.html), [unpublish](../../../mocks/dialogs/admin-unpublish-collection/default.html), [delete](../../../mocks/dialogs/admin-delete-collection/default.html), [messages](../../../mocks/notifications/admin-collection-notice/success.html).
 

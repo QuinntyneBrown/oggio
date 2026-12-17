@@ -396,7 +396,7 @@ def register_admin(k):
 
     def tools(label, first, last):
         out = ""
-        for symbol, what, off in (("arrow-up", "Move up", first), ("arrow-down", "Move down", last), ("x", "Remove", False)):
+        for symbol, what, off in (("arrow-up", "Move up", first), ("arrow-down", "Move down", last), ("trash", "Remove", False)):
             out += (f'<button type="button" class="btn btn--ghost btn--icon btn--sm" aria-label="{what}: {escape(label)}" title="{what}"'
                     f'{" disabled" if off else ""}>{i(symbol)}</button>')
         return f'<span class="adm-tools">{out}</span>'
@@ -426,7 +426,7 @@ def register_admin(k):
   <div class="adm-section__head">
     <span class="adm-section__icon">{i(symbol)}</span>
     <button class="adm-section__open" type="button" aria-expanded="{"true" if opened else "false"}"{f' aria-controls="{sid}"' if opened else ""}{go}>
-      <span class="adm-section__kind">{label}</span><span class="adm-section__summary">{summary}</span>{i("chevron-down")}</button>
+      <span class="adm-section__words"><span class="adm-section__kind">{label}</span><span class="adm-section__summary">{summary}</span></span>{i("chevron-down")}</button>
     {tools(title, n == 1, n == len(c["sections"]))}
   </div>{note_off}{body}
 </li>'''
@@ -474,19 +474,18 @@ def register_admin(k):
         uploaded = bad
         if key == "canada" and not uploaded:
             art = (f'<div class="adm-herobox adm-herobox--empty">{icon("image-off")}<span>No hero image yet</span></div>')
-            replace = button(i("upload") + 'Choose<span class="sr-only"> a hero image</span>', modal("collection-hero"), "btn btn--sm")
+            replace = button(i("images") + 'Choose<span class="sr-only"> a hero image</span>', modal("collection-hero"), "adm-text")
         else:
             src = ('<img src="../../assets/carousels/outdoors.jpg" alt="" data-focus="middle">' if uploaded else hero(key))
             art = f'<div class="adm-herobox">{src}</div>'
-            replace = button(i("upload") + 'Replace<span class="sr-only"> the hero image</span>', modal("collection-hero"), "btn btn--sm")
-        focus = "".join(f'<button class="seg__item" type="button" aria-pressed="{"true" if c["focus"] == x.lower() else "false"}">{x}</button>'
+            replace = button(i("images") + 'Replace<span class="sr-only"> the hero image</span>', modal("collection-hero"), "adm-text")
+        focus = "".join(f'<button type="button" aria-pressed="{"true" if c["focus"] == x.lower() else "false"}">{x}</button>'
                         for x in ("Top", "Middle", "Bottom"))
         alt_empty = not c["alt"] or uploaded
         heroes = f'''<section class="adm-group" aria-labelledby="hero-title">
   <div class="adm-pair"><h2 id="hero-title">Hero image</h2>{replace}</div>
   {art}
-  <div class="field"><span class="section-label" id="focus-label">Keep in view</span>
-    <div class="seg" role="group" aria-labelledby="focus-label">{focus}</div></div>
+  <div class="adm-focus" role="group" aria-labelledby="focus-label"><span class="section-label" id="focus-label">Keep in view</span>{focus}</div>
   {field("alt", "Alt text", "" if alt_empty else c["alt"], limit=140,
          hint="Required before publishing" if alt_empty else "Read aloud by screen readers", error="Enter alt text." if bad else "")}
 </section>'''
@@ -621,7 +620,7 @@ def register_admin(k):
         published = status == "Published"
         subs = f'{c["subs"]} subscribers' if c["emails"] and state != "emails-off" else "emails off"
         line = f'{c["count"]} events · {subs} · edited {c["edited"]} by {c["by"]}'
-        view = (f'<a class="btn" href="../../pages/collection/default.html" target="_blank" rel="noopener">{i("arrow-up-right")}View page'
+        view = (f'<a class="btn" href="../../pages/collection/default.html" target="_blank" rel="noopener">{i("eye")}View page'
                 '<span class="sr-only"> (opens in a new tab)</span></a>' if published else
                 f'<a class="btn" href="../../pages/collection/preview.html" target="_blank" rel="noopener">{i("eye")}Preview'
                 '<span class="sr-only"> (opens in a new tab)</span></a>')
@@ -642,7 +641,7 @@ def register_admin(k):
             top = top.replace('<p class="adm-alert" role="alert">', '<p class="adm-alert" role="alert" tabindex="-1">')
         elif state == "stale":
             top = (f'<p class="adm-alert" role="alert">{i("alert-triangle")}<span><b>Tom Okafor changed this collection 2 minutes ago.</b> '
-                   f'Your changes are still here. Reload to see the latest version, then publish again.</span>{button("Reload", path("collection"), "adm-text")}</p>')
+                   f'Your changes are still here. Reload to see the latest version.</span>{button("Reload", path("collection"), "adm-text")}</p>')
         targets = tab_states.get(key, (editor_state[key], "", ""))
         tablist = ""
         for n, (name, label) in enumerate((("page", "Page"), ("events", f"Events · {c['count']}"), ("email", "Email updates"))):

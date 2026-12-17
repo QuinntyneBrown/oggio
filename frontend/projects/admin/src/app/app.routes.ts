@@ -120,6 +120,7 @@ export const routes: Routes = [
           {
             path: ':id',
             title: 'Collection · Oggio Admin',
+            canDeactivate: [keepChanges],
             loadComponent: () => import('./collection').then((m) => m.Collection),
           },
         ],

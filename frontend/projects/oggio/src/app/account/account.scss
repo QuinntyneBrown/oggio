@@ -87,7 +87,7 @@ main {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3) var(--space-4);
+  gap: var(--space-3);
   padding: var(--space-3) 0;
 }
 .setting-row__icon {
@@ -132,8 +132,7 @@ main {
   background: var(--color-accent-subtle);
 }
 .settings__action og-icon {
-  width: var(--icon-size-sm);
-  height: var(--icon-size-sm);
+  --icon-size: var(--icon-size-sm);
 }
 .account__side og-alert {
   display: block;
@@ -161,7 +160,7 @@ main {
 }
 @media (width < 36rem) {
   .setting-row__text {
-    flex-basis: calc(100% - var(--space-10) - var(--space-4));
+    flex-basis: calc(100% - var(--space-10) - var(--space-3));
   }
   .settings__action {
     margin-left: calc(-1 * var(--space-3));
@@ -183,7 +182,7 @@ main {
     gap: var(--space-6);
   }
   .account-header__name {
-    font-size: var(--font-size-4xl);
+    font-size: var(--font-size-page-md);
   }
   .account-header__email {
     font-size: var(--font-size-lg);
@@ -199,9 +198,15 @@ main {
 // From LG the sections take eight of twelve columns and Sign out the other four (L2-178).
 @media (min-width: 62rem) {
   .account__grid {
-    grid-template-columns: 2fr 1fr;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 0 var(--layout-gutter);
     align-items: start;
+  }
+  .account__sections {
+    grid-column: span 8;
+  }
+  .account__side {
+    grid-column: span 4;
   }
 }
 @media (min-width: 75rem) {

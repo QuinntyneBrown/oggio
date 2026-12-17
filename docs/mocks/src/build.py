@@ -1686,12 +1686,13 @@ EDIT_STATE = {"You": "about", "Partner": "partner", "Children": "default", "Fait
               "Where you live": "location", "Getting about": "driving"}
 
 
-def household_page(groups, household=HOUSEHOLD_LINE, toast_html=""):
-    """`groups` is [(title, [(label, value)])]: People, Place & travel and Faith (L2-064)."""
+def household_page(groups, household=HOUSEHOLD_LINE, toast_html="", taste="Loves nature, animals · up to 25 min · 1 hidden"):
+    """`groups` is [(title, [(label, value)])]: People, Place & travel and Faith (L2-064). `taste` sums up Personalisation (L2-305)."""
+    groups = groups + [("What you see", [("Personalisation", taste)])]
     lists = ""
     for gi, (title, rows) in enumerate(groups):
         items = "".join(
-            f'<li><a class="row-link" href="{P("household-edit", EDIT_STATE[label])}"><span class="row-link__text"><span class="row-link__label">{label}</span>'
+            f'<li><a class="row-link" href="{P("personalisation") if label == "Personalisation" else P("household-edit", EDIT_STATE[label])}"><span class="row-link__text"><span class="row-link__label">{label}</span>'
             f'<span class="row-link__value">{value}</span></span>{icon("chevron-right")}</a></li>'
             for label, value in rows)
         lists += (f'<section class="answers-group" aria-labelledby="group-{gi}"><h2 class="answers-group__title" id="group-{gi}">{title}</h2>'
@@ -1706,11 +1707,6 @@ def household_page(groups, household=HOUSEHOLD_LINE, toast_html=""):
               <h2 id="appearance">Appearance</h2>
               <p>Auto follows this device’s setting.</p>
               {appearance()}
-            </section>
-            <section class="appearance-section" aria-labelledby="personalisation">
-              <h2 id="personalisation">Personalisation</h2>
-              <p>Choose the activities, limits and surprises Oggio suggests.</p>
-              <a class="row-link" href="{P("personalisation")}"><span class="row-link__text"><span class="row-link__label">Personalisation</span><span class="row-link__value">What you’re into</span></span>{icon("chevron-right")}</a>
             </section>
             <section class="data-section" aria-labelledby="data">
               <h2 id="data">Your data</h2>
@@ -1743,7 +1739,7 @@ add("household", "error", "Answers failed to load; deleting still works.", app("
 add("household", "edge", "One person on foot, faith skipped, a very long name: Partner and Children disappear.", household_page(
     [("People", [("You", "Anastasia-Marguerite")]), ("Place &amp; travel", [("Where you live", "Toronto"), ("Getting about", "No car · up to 20 min")]),
      ("Faith", [("Faith", "Not shared")])],
-    household="Anastasia-Marguerite’s household&nbsp;· Toronto"))
+    household="Anastasia-Marguerite’s household&nbsp;· Toronto", taste="A bit of everything · up to 20 min"))
 add("household", "saved", "Back from a saved edit: the new answer shows and a toast says tomorrow's picks will follow it (L2-064.4).",
     household_page([("People", [("You", YOU), ("Partner", "Luca, 38 · Live music, Cooking, Cycling"), ("Children", "Leo, 8 · Ada, 5 · Max, 2")]),
                     HH_GROUPS[1], HH_GROUPS[2]],

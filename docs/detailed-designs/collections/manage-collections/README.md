@@ -1,6 +1,6 @@
 # Manage collections
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The collections document and the hero’s crops are built, because the public page reads them. In Oggio Admin, the list, creating a collection and the navigation change are built behind `Collections:Enabled`. The editor is next.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The collections document and the hero’s crops are built, because the public page reads them. In Oggio Admin, the list, creating a collection, the Details group, the history and the navigation change are built behind `Collections:Enabled`. The hero is next.
 
 ## Overview
 
@@ -25,7 +25,7 @@ The admin shell gains Collections after Carousels, at `/collections`. Collection
 
 `AdminCollections` follows `AdminCarousels`. It keeps every collection in one `AdminDocument` row with the ID `collections`. The row's `Version` guards each read-modify-write across API replicas. The document holds a `CollectionBook`: the `StoredCollection` records and `Slugs`, a map from every slug in use or ever published to its collection.
 
-`StoredCollection` holds the `Id`, the `Draft`, the `Live` version or none, `GoesLiveAt`, `PublishedAt`, an integer `Version`, `EditedAt`, `EditedBy` and the `History`. `CollectionDraft` holds `Name`, `Tagline`, `Intro`, `Slug`, `Hero`, `Events`, `Sections` and `Emails`. `Events` is designed in [Choose collection events](../choose-collection-events/README.md) and `Emails` in [Send collection updates](../send-collection-updates/README.md).
+`StoredCollection` holds the `Id`, the `Draft`, the `Live` version or none, `GoesLiveAt`, `PublishedAt`, an integer `Version`, `UnpublishedSlug` and the `History`. The last line of the history says who edited it and when. `UnpublishedSlug` is the draft's address while no publish has used it: the public page answers it with 404, because a browser would remember a redirect from it and loop once it is published. Another draft address replaces it and lets it go. `CollectionDraft` holds `Name`, `Tagline`, `Intro`, `Slug`, `Hero`, `Events`, `Sections` and `Emails`. `Events` is designed in [Choose collection events](../choose-collection-events/README.md) and `Emails` in [Send collection updates](../send-collection-updates/README.md).
 
 `CollectionSection` has an `Id`, a `Kind` and the fields of that kind.
 
@@ -78,11 +78,11 @@ From LG, `PagePreview` sits beside the form. It shows `oggio.ca/c/{slug}`, the h
 
 ### Versions, history and checks
 
-`PUT api/admin/collections/{id}` saves the draft with the `Version` the editor loaded. `CollectionValidator` repeats every browser rule and adds the server's own: the slug and its uniqueness, section kinds and limits, the rule and its fields, events that exist and are published with a picture, and collections that exist (L2-341 criterion 2).
+`PUT api/admin/collections/{id}` saves the draft with the `Version` the editor loaded. So far it takes `CollectionDetails` (the name, tagline, introduction, address and version), checks them in `AdminCollections` and leaves the rest of the draft as it is. A save that changes nothing adds nothing to the history. Once sections and rules are saved too, `CollectionValidator` repeats every browser rule and adds the server's own: the slug and its uniqueness, section kinds and limits, the rule and its fields, events that exist and are published with a picture, and collections that exist (L2-341 criterion 2).
 
 A `Version` older than the stored one answers 409 with the name of the last actor and the time, and nothing changes. The editor then shows "{name} changed this collection {2 minutes} ago." with "Reload", and keeps the second admin's values on screen until that admin chooses (L2-341 criterion 5).
 
-Each change appends a `CollectionChange` with the time, the admin's name or "Schedule", and a summary such as "Tagline, 2 sections". The editor lists the changes newest first under "History". Removing an admin leaves the collections and the names in the history (L2-341 criteria 4 and 7).
+Each change appends a `CollectionChange` with the time, the admin's name or "Schedule", and a summary that follows the name, such as "changed the tagline and link". The editor lists the changes newest first under "History". Removing an admin leaves the collections and the names in the history (L2-341 criteria 4 and 7).
 
 `AdminCollectionsController` is declared like `AdminEventsController`: `[ApiController, Authorize, AdminWrites, Route("api/admin/collections")]`. It needs an admin session, `CrossSiteGuard` checks the origin of each write, and every `/api` answer carries `Cache-Control: no-store`. `AdminHost` answers `/api/admin` only on the admin host (L2-341 criterion 1). The team's text is rendered as text everywhere: by Angular interpolation on pages, and by `HtmlEncoder` in the page's HTML head and in emails (L2-341 criterion 3).
 
@@ -105,8 +105,8 @@ Each change appends a `CollectionChange` with the time, the admin's name or "Sch
 | Created or saved | 201 or 200 with the detail and the new `Version` |
 | A name that cannot be used | 400 with the reason, which the dialog shows under Name |
 | A field breaks a rule, or an unknown field | 400 ProblemDetails that names the field |
-| A slug that is taken | 409 on create, 400 naming Link on save |
-| Another admin saved first | 409 with their name and the time |
+| A slug that is taken | 409 on create, 400 with `field` set to `slug` on save |
+| Another admin saved first | 409 with `actor` and `at`, which the editor puts in words |
 | Not signed in | 401 |
 | The collection was deleted | 404, and the editor reads "This collection doesn’t exist any more" |
 

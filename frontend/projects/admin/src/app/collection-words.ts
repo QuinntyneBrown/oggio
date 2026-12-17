@@ -1,4 +1,4 @@
-import type { CollectionRow } from './collections-api';
+import type { CollectionRow, CollectionWords } from './collections-api';
 import { scoreTime } from './score-time';
 
 /** Lower case with the accents removed, so a search finds "Été" from "ete". */
@@ -22,6 +22,20 @@ export function slugFrom(name: string) {
 export function nameProblem(name: string) {
   if (!name.trim()) return 'Enter a name.';
   return slugFrom(name).length < 3 ? 'Use at least 3 letters or numbers.' : '';
+}
+
+/** A typed address with only what one can hold (L2-326 criterion 4). */
+export function slugTyped(words: string) {
+  return plain(words).replace(/[^a-z0-9-]/g, '');
+}
+
+/** What is wrong with the details, by field. The server says the same (L2-326 criteria 2 and 4). */
+export function detailProblems({ name, slug }: CollectionWords) {
+  const problems: Partial<Record<keyof CollectionWords, string>> = {};
+  if (!name.trim()) problems.name = 'Enter a name.';
+  if (slug.length < 3 || slug.length > 60) problems.slug = 'Use 3 to 60 characters.';
+  else if (/^-|-$/.test(slug)) problems.slug = 'Start and end with a letter or number.';
+  return problems;
 }
 
 const toronto = { timeZone: 'America/Toronto' };
@@ -57,6 +71,8 @@ export function described(row: CollectionRow) {
           ? 'Goes live ' + scoreTime(row.goesLiveAt!)
           : 'Draft',
     total: count.format(row.events),
+    /** "18 events" */
+    size: count.format(row.events) + (row.events === 1 ? ' event' : ' events'),
     chosen:
       (row.events === 1 ? 'event' : 'events') +
       (row.mode === 'rule' ? ' · updates itself' : ' · hand-picked'),

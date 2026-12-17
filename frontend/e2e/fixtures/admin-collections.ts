@@ -1,5 +1,9 @@
 import type { Route } from '@playwright/test';
-import type { CollectionRow } from '../../projects/admin/src/app/collections-api';
+import type {
+  CollectionDetail,
+  CollectionRow,
+  CollectionSave,
+} from '../../projects/admin/src/app/collections-api';
 
 const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
 
@@ -56,9 +60,54 @@ export function sampleCollections(now = Date.now()): CollectionRow[] {
 export class CollectionServer {
   rows: CollectionRow[] = [];
   readonly created: string[] = [];
+  readonly saved: CollectionSave[] = [];
+  /** Answers the next saves in place of the server, oldest first. */
+  readonly refusals: { status: number; json?: object }[] = [];
+  private readonly more = new Map<
+    string,
+    Pick<CollectionDetail, 'draft' | 'version' | 'history'>
+  >();
+
+  detail(row: CollectionRow): CollectionDetail {
+    if (!this.more.has(row.id))
+      this.more.set(row.id, {
+        draft: {
+          name: row.name,
+          tagline: row.tagline,
+          intro:
+            row.status === 'published' ? 'Ottawa is a river city.\n\nNew dates every week.' : '',
+          slug: row.slug,
+        },
+        version: 1,
+        history: [{ summary: 'created it', actor: row.editedBy, at: row.editedAt }],
+      });
+    return { row, ...this.more.get(row.id)! };
+  }
 
   answer(route: Route, key: string | undefined, me: string) {
     const request = route.request();
+    if (request.method() === 'PUT') {
+      const index = this.rows.findIndex((row) => row.id === key);
+      const before = this.detail(this.rows[index]);
+      const { version, ...draft } = request.postDataJSON() as CollectionSave;
+      this.saved.push({ version, ...draft });
+      const refused = this.refusals.shift();
+      if (refused) return route.fulfill(refused);
+      const at = new Date().toISOString();
+      this.rows[index] = {
+        ...before.row,
+        name: draft.name,
+        tagline: draft.tagline,
+        editedAt: at,
+        editedBy: me,
+      };
+      this.more.set(key!, {
+        draft,
+        version: version + 1,
+        history: [{ summary: 'changed the tagline', actor: me, at }, ...before.history],
+      });
+      return route.fulfill({ json: this.detail(this.rows[index]) });
+    }
     if (request.method() === 'POST') {
       const { name } = request.postDataJSON() as { name: string };
       this.created.push(name);
@@ -87,6 +136,6 @@ export class CollectionServer {
     }
     if (!key) return route.fulfill({ json: { rows: this.rows } });
     const found = this.rows.find((row) => row.id === key);
-    return found ? route.fulfill({ json: found }) : route.fulfill({ status: 404 });
+    return found ? route.fulfill({ json: this.detail(found) }) : route.fulfill({ status: 404 });
   }
 }

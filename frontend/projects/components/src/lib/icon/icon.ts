@@ -21,6 +21,7 @@ export type IconName =
   | 'users'
   | 'arrow-left'
   | 'arrow-up-right'
+  | 'external-link'
   | 'check'
   | 'x'
   | 'clock'
@@ -63,7 +64,8 @@ export type IconName =
   | 'message'
   | 'layers'
   | 'link'
-  | 'external-link';
+  | 'external-link'
+  | 'eye';
 @Component({
   styleUrl: './icon.scss',
   selector: 'og-icon',

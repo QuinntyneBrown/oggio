@@ -42,6 +42,9 @@ test('on a phone the time sits under its text and the switch stays right', async
   expect(Math.round(select.x)).toBe(Math.round(hint.x));
   expect(toggle.x).toBeGreaterThan(hint.x + hint.width);
   expect(Math.min(toggle.width, toggle.height, select.height)).toBeGreaterThanOrEqual(44);
+  const edge = (await section(page).getByRole('list').boundingBox())!;
+  const drawn = (await email(page).boundingBox())!;
+  expect(Math.abs(drawn.x + drawn.width - (edge.x + edge.width))).toBeLessThanOrEqual(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
 

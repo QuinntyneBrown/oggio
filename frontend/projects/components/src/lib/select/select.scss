@@ -12,3 +12,12 @@
   background-size: 5px 5px;
   background-repeat: no-repeat;
 }
+.select--pill {
+  width: auto;
+  min-height: var(--target-comfortable);
+  padding-left: var(--space-4);
+  border-color: var(--color-border-default);
+  border-radius: var(--radius-full);
+  font: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+}

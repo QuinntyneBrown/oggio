@@ -3,32 +3,47 @@
     <h1 ogPageHeading>Your household</h1>
     <p class="page-sub">Change an answer and tomorrow's picks follow.</p>
     <div class="answers-layout">
-      <section class="groups" aria-label="Your answers">
-        @for (group of groups(); track group.title) {
-          <div>
-            <h2>{{ group.title }}</h2>
-            <og-list class="rows" [label]="group.title">
-              @for (row of group.rows; track row.href) {
-                <li>
-                  <og-row-link [href]="row.href" [label]="row.label" [value]="row.value" columns />
-                </li>
-              }
-            </og-list>
-          </div>
-        }
-      </section>
+      <div class="groups">
+        <section class="groups__answers" aria-label="Your answers">
+          @for (group of groups(); track group.title) {
+            <div>
+              <h2>{{ group.title }}</h2>
+              <og-list class="rows" [label]="group.title">
+                @for (row of group.rows; track row.href) {
+                  <li>
+                    <og-row-link
+                      [href]="row.href"
+                      [label]="row.label"
+                      [value]="row.value"
+                      columns
+                    />
+                  </li>
+                }
+              </og-list>
+            </div>
+          }
+        </section>
+        <section aria-labelledby="what-you-see">
+          <h2 id="what-you-see">What you see</h2>
+          <og-list class="rows" label="What you see">
+            <li>
+              <og-row-link
+                href="/personalisation"
+                label="Personalisation"
+                [value]="taste()"
+                columns
+              />
+            </li>
+          </og-list>
+        </section>
+      </div>
       <div class="answers-side">
         <section class="appearance-section" aria-labelledby="appearance">
           <h2 id="appearance">Appearance</h2>
           <p>Auto follows this device’s setting.</p>
           <og-appearance-switch />
         </section>
-        <section class="appearance-section" aria-labelledby="personalisation">
-          <h2 id="personalisation">Personalisation</h2>
-          <p>Choose the activities, limits and surprises Oggio suggests.</p>
-          <og-row-link href="/personalisation" label="Personalisation" value="What you’re into" />
-        </section>
-        <section ogPanel from="lg" class="data-section" aria-labelledby="data">
+        <section ogPanel from="lg" padding="lg" class="data-section" aria-labelledby="data">
           <h2 id="data">Your data</h2>
           <p>
             @if (signedIn()) {

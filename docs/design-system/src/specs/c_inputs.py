@@ -282,7 +282,7 @@ COMPONENTS = [
                              + inp('type="text" inputmode="decimal" aria-describedby="f{n}-u"', "p") + '<span class="addon" id="f{n}-u">CAD</span></div>', suffix="p")
                      + field("Activity", inp('type="text" maxlength="60" value="Ballet" aria-describedby="f{n}-c"', "c"),
                              '<span class="field__counter" id="f{n}-c">6 / 60</span>', suffix="c"),
-             "caption": "<code>.search</code> places a leading icon; <code>.input-group</code> joins addons. The counter needs script."},
+             "caption": "<code>.search</code> places a leading icon; <code>.input-group</code> joins addons, such as the start of an address; <code>og-text-field</code> takes it as <code>prefix</code>. The counter needs script."},
         ],
         "sizes": {"note": "Small 44px, default 48px, large 56px.",
                   "html": field("Small", inp('type="text"', "a", "input input--sm"), suffix="a") + field("Default", inp('type="text"', "b"), suffix="b")
@@ -370,8 +370,12 @@ COMPONENTS = [
                      + field("Who goes", sel("required", "b", ("Choose someone", "Leo", "Ada")).replace("<option>Choose", '<option value="">Choose'), suffix="b"),
              "caption": "An empty-value first option with <code>required</code> acts as the placeholder.",
              "code": '<select class="select" id="who" required>\n  <option value="">Choose someone</option>\n  <option>Leo</option>\n</select>'},
+            {"title": "Pill",
+             "html": '<select class="select select--pill" aria-label="Email time"><option>07:00</option><option>07:30</option></select>',
+             "caption": "<code>.select--pill</code>: a short choice beside a switch, such as the email time on My Account. 44px tall and as wide as its value.",
+             "code": '<select class="select select--pill" aria-label="Email time">…</select>'},
         ],
-        "sizes": {"na": "One size, 48px: there are no select size classes."},
+        "sizes": {"na": "48px, or 44px as a pill."},
         "states": {"note": "Pressing opens the platform list, which is not styled. A select has no read-only state.",
                    "columns": BASE + [("Invalid", 'aria-invalid="true"')],
                    "rows": [("Select", field("Day", sel("{s}")))]},
