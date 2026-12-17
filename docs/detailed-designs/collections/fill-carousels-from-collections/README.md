@@ -1,6 +1,6 @@
 # Fill carousels from collections
 
-**Status:** Implemented in [#555](https://github.com/QuinntyneBrown/oggio/issues/555).
+**Status:** Implemented. Considered complete on 17 December 2026, when [#555](https://github.com/QuinntyneBrown/oggio/issues/555) was closed.
 
 ## Overview
 
