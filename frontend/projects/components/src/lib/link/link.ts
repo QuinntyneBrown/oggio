@@ -18,6 +18,8 @@ export class Link {
   readonly external = input(false);
   /** Styles the link as a button of this variant, at the button's default size and as wide as its label. */
   readonly variant = input<'primary' | 'secondary' | null>(null);
+  /** The height of a button-styled link. */
+  readonly size = input<'sm' | 'md'>('md');
   /** Set to `sm` for a button-styled link that fills its row below SM, as page actions do on a phone. */
   readonly blockBelow = input<'' | 'sm'>('');
 }

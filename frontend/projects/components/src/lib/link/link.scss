@@ -23,3 +23,7 @@ a:not(.btn):hover {
     width: 100%;
   }
 }
+.btn--sm {
+  --btn-height: var(--control-height-md);
+  padding-inline: var(--space-4);
+}

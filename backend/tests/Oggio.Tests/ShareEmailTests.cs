@@ -130,6 +130,7 @@ public sealed class ShareEmailTests
     {
         await using var share = await new ShareSite().Start("buy.example.test");
         var mail = await Sent(share, Storytime());
+        Assert.Equal("A friend", (await share.Browser.GetFromJsonAsync<JsonElement>("/api/share/people")).GetProperty("sender").GetString());
         Assert.Equal("A friend via Oggio", mail.FromName);
         Assert.Equal("A friend shared: Animal tales storytime", mail.Subject);
         Assert.DoesNotContain("buy.example", mail.Html + mail.Text);

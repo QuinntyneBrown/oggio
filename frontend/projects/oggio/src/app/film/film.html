@@ -14,6 +14,11 @@
     <p class="why">
       <strong>Why it fits</strong> · Your family chose Films and this rating fits everyone.
     </p>
+    @if (share(); as address) {
+      <og-link variant="secondary" [href]="address"
+        ><og-icon name="share" />Share<span class="sr-only"> {{ film.title }}</span></og-link
+      >
+    }
     <p>Your travel limit doesn’t apply to films. You choose where to watch.</p>
     <h2>Where to watch</h2>
     @if (day.value()?.filmSearch) {

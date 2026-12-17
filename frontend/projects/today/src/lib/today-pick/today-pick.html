@@ -36,6 +36,11 @@
       </p>
     }
   </div>
+  @if (share(); as address) {
+    <og-link variant="secondary" size="sm" [href]="address"
+      ><og-icon name="share" />Share<span class="sr-only"> {{ item.title }}</span></og-link
+    >
+  }
   @if (item.id) {
     @if (saveState() === 'failed') {
       <p role="alert">Couldn’t save this event.</p>

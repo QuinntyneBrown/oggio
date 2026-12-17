@@ -122,6 +122,7 @@ export async function openToday(page: Page, state: TodayState) {
   };
   let current = state === 'success' ? setup : household;
   await page.route('**/api/household', (route) => route.fulfill({ json: current }));
+  await page.route('**/api/share', (route) => route.fulfill({ json: { available: false } }));
   await page.route('**/api/forecast?days=7', (route) => route.fulfill({ json: week }));
   await page.route('**/api/forecast?days=30', (route) =>
     route.fulfill({

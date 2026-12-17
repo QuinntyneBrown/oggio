@@ -8,7 +8,7 @@ using Oggio.Domain;
 
 namespace Oggio.Api.Controllers;
 
-/// <summary>L2-286 to L2-288: what a signed-in family shares and with whom. Every address answers 404 while sharing is off.</summary>
+/// <summary>L2-286 to L2-288: what a signed-in family shares and with whom. While sharing is off every address but the first answers 404.</summary>
 [ApiController]
 [Route("api/share")]
 public sealed class ShareController(ShareContacts contacts, ShareEvents events, ShareQueue queue, ShareSettings settings) : ControllerBase, IAsyncActionFilter
@@ -20,13 +20,14 @@ public sealed class ShareController(ShareContacts contacts, ShareEvents events, 
     [NonAction]
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
-        if (!settings.Available) context.Result = Problem(statusCode: 404);
+        if (!settings.Available && context.ActionDescriptor is not Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor { ActionName: nameof(Available) })
+            context.Result = Problem(statusCode: 404);
         else await next();
     }
 
-    /// <summary>Says whether to offer Share. A visitor needs no account to ask.</summary>
+    /// <summary>Says whether to offer Share. A visitor needs no account to ask, and "no" is an answer, not an error.</summary>
     [HttpGet]
-    public IActionResult Available() => NoContent();
+    public IActionResult Available() => Ok(new { settings.Available });
 
     [HttpGet("{kind:regex(^(event|film)$)}/{id}")]
     public async Task<IActionResult> Event(string kind, string id, CancellationToken token)

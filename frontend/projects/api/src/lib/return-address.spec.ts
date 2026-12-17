@@ -12,6 +12,9 @@ it('keeps an exact family path and its query and fragment, up to 256 characters'
     '/setup/commitments',
     '/household/edit/about',
     '/household/edit/children/10/name',
+    '/share/event/0123456789abcdef',
+    '/share/event/' + 'A1'.repeat(32),
+    '/share/film/-33856',
     '/today?' + 'x'.repeat(249),
   ]) {
     expect(returnAddress(value)).toBe(value);
@@ -28,6 +31,12 @@ it('drops auth loops, unknown paths and malformed destinations silently', () => 
     '/sign-up',
     '/auth/google/callback',
     '/account/unknown',
+    '/share',
+    '/share/event/short',
+    '/share/event/' + 'a'.repeat(17),
+    '/share/film/dune',
+    '/share/place/24',
+    '/share/film/24/more',
     '/household/edit/commitments',
     '/household/edit/children/0/name',
     '/setup/drive',
