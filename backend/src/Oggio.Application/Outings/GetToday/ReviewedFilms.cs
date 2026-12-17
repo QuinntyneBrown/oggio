@@ -8,7 +8,7 @@ public static class ReviewedFilms
 {
     private const string Alberta = "https://www.alberta.ca/search-movie-ratings.aspx?fid=";
     private static readonly FilmSettings Settings = new(Window: "whole-run");
-    private static readonly Film[] Openings =
+    internal static readonly Film[] Openings =
     [
         new(-33906, "Flavia Girl Detective", "PG", 96, new(2026, 12, 4), "/images/flavia.svg",
             "Mystery", "A young sleuth puts her chemistry skills to work when a mystery lands in her garden.", Alberta + "33906"),

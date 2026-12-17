@@ -321,8 +321,8 @@ public sealed class ExportTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal("oggio-data-2026-12-18.json", name);
         Assert.StartsWith("{\n  \"about\":", text.ReplaceLineEndings("\n"));
         Assert.Equal(["about", "version", "exportedAt", "account", "household", "plans", "saved", "sitterBookings",
-            "picks", "preferences", "personalisation", "devices"], file.EnumerateObject().Select(x => x.Name));
-        Assert.Equal(1, file.GetProperty("version").GetInt32());
+            "picks", "contacts", "preferences", "personalisation", "devices"], file.EnumerateObject().Select(x => x.Name));
+        Assert.Equal(2, file.GetProperty("version").GetInt32());
         Assert.Equal(["name", "email", "createdAt", "photo"],
             file.GetProperty("account").EnumerateObject().Select(x => x.Name));
         Assert.Contains("Mayakid", text);
@@ -350,7 +350,7 @@ public sealed class ExportTests(Xunit.Abstractions.ITestOutputHelper output)
 
         var file = JsonDocument.Parse((await Stored(site, Maya.Email)).Text).RootElement;
 
-        foreach (var key in new[] { "plans", "saved", "sitterBookings", "picks" })
+        foreach (var key in new[] { "plans", "saved", "sitterBookings", "picks", "contacts" })
             Assert.Equal(0, file.GetProperty(key).GetArrayLength());
     }
 

@@ -24,7 +24,7 @@ public sealed partial class LocalProgramAdapter
     // A menu entry is a lead, not proof of a date or a registration link.
     private IEnumerable<Listing> Announcement(Source source, IDocument page)
     {
-        if (CalendarIndex.Restricted(page) ||
+        if (LinkIndex.Restricted(page) ||
             page.QuerySelectorAll("link[rel=canonical]") is not [var canonical] ||
             canonical.GetAttribute("href") != source.Url.AbsoluteUri ||
             page.QuerySelectorAll("h1") is not [var heading]) yield break;

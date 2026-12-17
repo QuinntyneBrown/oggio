@@ -1,6 +1,5 @@
 :host,
-header,
-search {
+header {
   display: grid;
   gap: var(--space-2);
   min-width: 0;
@@ -17,44 +16,6 @@ p {
   font: var(--text-body-sm);
   color: var(--color-fg-muted);
 }
-.selects {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-  gap: var(--space-3);
-  margin-block: var(--space-2);
-}
-@media (min-width: 22rem) and (max-width: 48rem) {
-  .selects {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.sources,
-.actions,
-.toggles {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-.sources[hidden] {
-  display: none;
-}
-.actions {
-  margin-top: var(--space-1);
-}
-.flipped {
-  display: flex;
-  transform: rotate(180deg);
-}
-[role='status'],
-.outcome {
+[role='status'] {
   overflow-wrap: anywhere;
-}
-.outcome strong {
-  font: var(--text-h4);
-}
-.ottawa-credit {
-  --link-margin: 0;
-  overflow-wrap: anywhere;
-  font: var(--text-caption);
 }

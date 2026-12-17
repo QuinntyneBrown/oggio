@@ -1,6 +1,6 @@
 // Acceptance Test
 // Traces to: L2-045, L2-056
-// Description: Verify two years of changing calendars reach fresh household picks and adult lineups.
+// Description: Verify two years of changing events reach fresh household picks and adult lineups.
 using System.Globalization;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +15,7 @@ namespace Oggio.Tests;
 public class YearRoundDiscoveryTests
 {
     [Fact]
-    public async Task TwoYearsOfChangingCalendarsReachFreshHouseholdPicksAndAdultLineups()
+    public async Task TwoYearsOfChangingEventsReachFreshHouseholdPicksAndAdultLineups()
     {
         var sources = Registry.Load(includeLocal: true).Sources;
         var city = sources.Single(s => s.Url.Host == "www.mississauga.ca");
@@ -36,12 +36,12 @@ public class YearRoundDiscoveryTests
         await connection.OpenAsync();
         await using var db = new FamilyDb(new DbContextOptionsBuilder<FamilyDb>().UseSqlite(connection).Options);
         await db.Database.MigrateAsync();
-        using var index = new PublicCalendarIndex(clock, registry);
+        using var index = new PublicEventIndex(clock, registry);
         var store = new FeedStore(db, index);
-        var monitor = new CalendarMonitor(db, clock);
-        var pages = new CalendarIndexTests.Pages();
+        var monitor = new SourceMonitor(db, clock);
+        var pages = new LinkIndexTests.Pages();
         var refresh = new RefreshHandler(store, pages,
-            [new LocalProgramAdapter(), new LocalVenueAdapter(), new LocalSchemaAdapter()], catalog, clock, new CalendarIndex());
+            [new LocalProgramAdapter(), new LocalVenueAdapter(), new LocalSchemaAdapter()], catalog, clock, new LinkIndex());
         var dates = Enumerable.Range(0, 27).Select(origin.AddMonths)
             .Concat([origin.AddMonths(1).AddDays(-14), origin.AddMonths(14).AddDays(15),
                 origin.AddMonths(15).AddDays(-2), origin.AddMonths(23).AddDays(-9)]).Order().ToArray();
@@ -55,7 +55,7 @@ public class YearRoundDiscoveryTests
             var page = city.DetailPath + "new-" + key + "/";
             var concert = arena.DetailPath + "show-" + key + "/";
             pages.Bodies.Clear();
-            var guide = Assert.IsType<CalendarGuide>(city.Guide);
+            var guide = Assert.IsType<SourceGuide>(city.Guide);
             var notices = Assert.IsType<ServiceNotice>(city.Notices);
             pages.Bodies[notices.Url.AbsolutePath] = $$"""
                 <rss xmlns:atom="http://www.w3.org/2005/Atom"><channel>

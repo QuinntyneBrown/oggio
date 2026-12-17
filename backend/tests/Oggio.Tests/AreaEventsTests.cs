@@ -1,6 +1,9 @@
 // Acceptance Test
-// Traces to: L2-281, L2-282, L2-284
+// Traces to: L2-062, L2-281, L2-282, L2-284
 // Description: Anyone can list the areas and load every stored event in one of them, straight from the database.
+// Run with OGGIO_PERF=1 for the timed checks. OGGIO_LOAD_SECONDS changes how long the steady load lasts.
+using System.Collections.Concurrent;
+using System.Data.Common;
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Net;
@@ -9,8 +12,10 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Oggio.Application;
+using Oggio.Application.Areas;
 using Oggio.Application.Discovery;
 using Oggio.Domain;
 using Oggio.Infrastructure;
@@ -28,7 +33,7 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
     private const string Refused = "https://refused.example.org/feed";
     private static readonly Registry Sources = new([Feed(Library), Feed(Tourism), Feed(Refused) with { Approved = false }]);
     private readonly Clock clock = new(Now);
-    private readonly CalendarCacheTests.Reads reads = new();
+    private readonly Reads reads = new();
     private readonly string file = Path.Combine(Path.GetTempPath(), $"oggio-areas-{Guid.NewGuid():N}.db");
     private WebApplicationFactory<Program> app = null!;
     private HttpClient visitor = null!;
@@ -36,7 +41,43 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
     private sealed record AreaCount(string Key, string Name, int Count);
     private sealed record Found(string Key, string Name, string TimeZone, DateTimeOffset AsOf, int Count, Activity[] Events);
     private sealed record Activity(string Title, string Venue, string Url, decimal? Price, string? Category, string[] Interests,
-        string? Audience, string? Provider, int MinAge, int MaxAge, DateTimeOffset CheckedAt, JsonElement[][] Times);
+        string? Audience, string? Provider, int MinAge, int MaxAge, DateTimeOffset CheckedAt, string? Check, JsonElement[][] Times);
+
+    private sealed class Reads : DbCommandInterceptor
+    {
+        public int Count;
+        public bool Fail { get; set; }
+        public override InterceptionResult<DbDataReader> ReaderExecuting(DbCommand command,
+            CommandEventData data, InterceptionResult<DbDataReader> result)
+        {
+            Interlocked.Increment(ref Count);
+            return Fail ? throw new TimeoutException("The test database is offline.") : result;
+        }
+        public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command,
+            CommandEventData data, InterceptionResult<DbDataReader> result, CancellationToken token = default)
+        {
+            Interlocked.Increment(ref Count);
+            if (Fail) throw new TimeoutException("The test database is offline.");
+            return ValueTask.FromResult(result);
+        }
+    }
+
+    // Answers only when told to.
+    private sealed class SlowStore : IListings
+    {
+        public TaskCompletionSource Hold = new();
+        public readonly TaskCompletionSource Started = new();
+        public int Asked;
+        public KnownEvent[] Events = [new(Event("Swim", Now.AddDays(1)), Now)];
+        public Task<Listing[]> Read(CancellationToken token) => throw new InvalidOperationException();
+        public async Task<KnownEvent[]> Upcoming(CancellationToken token)
+        {
+            Interlocked.Increment(ref Asked);
+            Started.TrySetResult();
+            await Hold.Task.WaitAsync(token);
+            return Events;
+        }
+    }
 
     private static Source Feed(string url) => new("Toronto", "ical", new(url), "America/Toronto", true, "https://example.org/terms", []);
 
@@ -74,7 +115,7 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
     private async Task Save(string source, DateTimeOffset checkedAt, params Listing[] listings)
     {
         await using var db = Database();
-        using var index = new PublicCalendarIndex(clock, Sources);
+        using var index = new PublicEventIndex(clock, Sources);
         await new FeedStore(db, index).Put(new(source, checkedAt, null, null, listings), default);
     }
 
@@ -110,7 +151,7 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
     [Fact]
     public async Task AnImportedEventShowsForAsLongAsItIsStillToCome()
     {
-        using (var index = new PublicCalendarIndex(clock, Sources))
+        using (var index = new PublicEventIndex(clock, Sources))
         await using (var db = Database())
         {
             db.Add(TransferSite.Row(Verification.AdminSource, null,
@@ -142,6 +183,18 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
         Assert.Equal(["Closing", "Open"], Titles(await Find()));
         clock.Advance(TimeSpan.FromHours(1));
         Assert.Equal(["Open"], Titles(await Find()));
+    }
+
+    // L2-062.4. A pick leaves the library session out, because a holiday probably closes the branch.
+    [Fact]
+    public async Task ATimeThatMayBeWrongSaysWhatToCheck()
+    {
+        await Save(Library, Now, Event("Swim", Now.AddDays(1)), Event("Story time", Now.AddDays(1)),
+            Event("Story time", Now.AddDays(9)) with { HoursUncertain = true },
+            Event("Hockey game", Now.AddDays(2)) with { StartConflict = new("https://example.org/arena", Now.AddDays(2).AddHours(1)) });
+        var found = await Find();
+        Assert.Equal([("Swim", null, 1), ("Story time", null, 1), ("Hockey game", "start time", 1), ("Story time", "opening hours", 1)],
+            found.Events.OrderBy(e => e.Times[0][0].GetDateTimeOffset()).ThenByDescending(e => e.Title).Select(e => (e.Title, e.Check, e.Times.Length)));
     }
 
     [Fact]
@@ -234,6 +287,12 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
             Assert.Equal(text, await visitor.GetStringAsync(path));
             Assert.DoesNotMatch("latitude|household|travel|minutes|verified|source", text.ToLowerInvariant());
 
+            using var refusing = new HttpRequestMessage(HttpMethod.Get, path);
+            refusing.Headers.AcceptEncoding.ParseAdd("gzip;q=0");
+            using var plain = await app.Server.CreateClient().SendAsync(refusing);
+            Assert.Empty(plain.Content.Headers.ContentEncoding);
+            Assert.Equal(text, await plain.Content.ReadAsStringAsync());
+
             using var again = new HttpRequestMessage(HttpMethod.Get, path);
             again.Headers.IfNoneMatch.Add(response.Headers.ETag!);
             using var unchanged = await visitor.SendAsync(again);
@@ -269,6 +328,40 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AVisitorWhoLeavesDoesNotFailTheOnesWaitingForTheSameAnswer()
+    {
+        var store = new SlowStore();
+        using var areas = new AreaEvents(LocalData.Load(), clock);
+        using var left = new CancellationTokenSource();
+        var first = areas.Areas(store, left.Token);
+        await store.Started.Task;
+        var waiting = Enumerable.Range(0, 8).Select(_ => areas.Areas(store, default)).ToArray();
+        left.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => first);
+        store.Hold.SetResult();
+        var files = await Task.WhenAll(waiting);
+        Assert.All(files, file => Assert.Same(files[0], file));
+        Assert.Equal(2, store.Asked); // The visitor who left, then one shared answer.
+    }
+
+    [Fact]
+    public async Task ASlowLookForChangesDoesNotHoldUpOtherVisitors()
+    {
+        var store = new SlowStore();
+        store.Hold.SetResult();
+        using var areas = new AreaEvents(LocalData.Load(), clock);
+        var saved = await areas.Areas(store, default);
+        store.Hold = new();
+        store.Events = [.. store.Events, new(Event("Skate", Now.AddDays(1)), Now)];
+        clock.Advance(AreaEvents.CheckEvery);
+        var looking = areas.Areas(store, default);
+        Assert.Same(saved, await areas.Areas(store, default).WaitAsync(TimeSpan.FromSeconds(5)));
+        Assert.False(looking.IsCompleted);
+        store.Hold.SetResult();
+        Assert.NotSame(saved, await looking);
+    }
+
+    [Fact]
     public async Task ASessionWithAScoreCarriesItAndAShortIdThatOpensTheBreakdown()
     {
         var scored = Event("Dinosaur dig", Now.AddDays(1));
@@ -293,14 +386,12 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
             Assert.Contains("\"number\":null", await visitor.GetStringAsync("/api/scores/" + unknown));
     }
 
-    // L2-284.1. Half the sessions repeat, as they do in the real catalogue. OGGIO_PERF=1 also checks the time.
-    [Trait("Category", "Scale")]
-    [Fact]
-    public async Task TwentyFiveThousandEventsStayUnderOneMegabyteCompressed()
+    // 25,000 events. Half the sessions repeat, as they do in the real catalogue.
+    private static Listing[] Catalogue()
     {
         string[] kinds = ["Leisure swim", "Story time", "Pottery", "Chess club", "Family skate", "Robotics lab", "Choir", "Nature walk"];
         var random = new Random(516);
-        var listings = Enumerable.Range(0, 12_500).SelectMany(n =>
+        return Enumerable.Range(0, 12_500).SelectMany(n =>
         {
             var start = Now.AddMinutes(30 * random.Next(2, 48 * 400));
             var item = Event($"{kinds[n % kinds.Length]} {random.Next():x} with {random.Next():x}", start, 43.6 + random.Next(20) / 100.0,
@@ -311,7 +402,14 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
             };
             return new[] { item, item with { Start = start.AddDays(7), End = start.AddDays(7).AddHours(1) } };
         }).ToArray();
-        await Save(Library, Now, listings);
+    }
+
+    // L2-284.1. OGGIO_PERF=1 also checks the time.
+    [Trait("Category", "Scale")]
+    [Fact]
+    public async Task TwentyFiveThousandEventsStayUnderOneMegabyteCompressed()
+    {
+        await Save(Library, Now, Catalogue());
 
         using var request = new HttpRequestMessage(HttpMethod.Get, "/api/events?area=greater-toronto");
         request.Headers.AcceptEncoding.ParseAdd("gzip");
@@ -334,5 +432,50 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
         Array.Sort(elapsed);
         output.WriteLine($"200 requests, p95 {elapsed[189]:F1} ms, max {elapsed[^1]:F1} ms");
         Assert.True(elapsed[189] <= 300, $"p95 {elapsed[189]:F1} ms exceeds 300 ms.");
+    }
+
+    [Fact]
+    public async Task ServesFiftyRequestsASecond()
+    {
+        if (Environment.GetEnvironmentVariable("OGGIO_PERF") != "1") return;
+        var seconds = int.TryParse(Environment.GetEnvironmentVariable("OGGIO_LOAD_SECONDS"), out var value) ? value : 300;
+        const string path = "/api/events?area=greater-toronto";
+        await Save(Library, Now, Catalogue());
+        await using var server = Replica();
+        server.UseKestrel(0);
+        server.StartServer();
+        var address = server.Services.GetRequiredService<Microsoft.AspNetCore.Hosting.Server.IServer>().Features
+            .Get<Microsoft.AspNetCore.Hosting.Server.Features.IServerAddressesFeature>()!.Addresses.First();
+        using var client = new HttpClient { BaseAddress = new Uri(address) };
+        client.DefaultRequestHeaders.AcceptEncoding.ParseAdd("gzip");
+        reads.Count = 0;
+        var size = (await client.GetByteArrayAsync(path)).Length;
+        var uncached = reads.Count;
+        reads.Count = 0;
+        // Start on schedule even when earlier requests are slow, as separate visitors would.
+        var times = new ConcurrentBag<double>();
+        var run = Stopwatch.StartNew();
+        var requests = new List<Task>();
+        for (var i = 0; i < seconds * 50; i++)
+        {
+            var due = TimeSpan.FromMilliseconds(i * 20);
+            if (due > run.Elapsed) await Task.Delay(due - run.Elapsed);
+            if (i % 50 == 0 && i > 0) clock.Advance(TimeSpan.FromSeconds(1));
+            requests.Add(Task.Run(async () =>
+            {
+                using var response = await client.GetAsync(path);
+                response.EnsureSuccessStatusCode();
+                await response.Content.ReadAsByteArrayAsync();
+                times.Add((run.Elapsed - due).TotalMilliseconds);
+            }));
+        }
+        await Task.WhenAll(requests);
+        var sorted = times.Order().ToArray();
+        var p95 = sorted[(int)Math.Ceiling(sorted.Length * .95) - 1];
+        var saved = 1 - (double)reads.Count / (sorted.Length * uncached);
+        output.WriteLine($"{sorted.Length} requests, {size} compressed bytes, p50 {sorted[sorted.Length / 2]:F1} ms, p95 {p95:F1} ms, " +
+            $"max {sorted[^1]:F1} ms, {reads.Count} SQL reads instead of {sorted.Length * uncached} ({saved:P2} fewer)");
+        Assert.True(p95 < 200, $"p95 {p95:F1} ms");
+        Assert.True(saved >= .9, $"{saved:P2} fewer reads");
     }
 }

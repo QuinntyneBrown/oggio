@@ -12,9 +12,9 @@ namespace Oggio.Tests;
 
 public class ArenaBoardTests
 {
-    private static readonly Source Source = CalendarIndexTests.Calendar with
+    private static readonly Source Source = LinkIndexTests.Site with
     {
-        DetailPath = null, Format = "local-venue", AccompaniedTeamGames = new("https://calendar.example/faq")
+        DetailPath = null, Format = "local-venue", AccompaniedTeamGames = new("https://events.example/faq")
     };
     private const string Categories = """
         <a href="/events/category/basketball">Basketball</a>
@@ -33,7 +33,7 @@ public class ArenaBoardTests
     private static readonly DateTimeOffset Now = new(2028, 12, 31, 16, 0, 0, TimeSpan.Zero);
     private readonly Clock clock = new(Now);
     private readonly FakeFeed store = new();
-    private readonly CalendarIndexTests.Pages publisher = new();
+    private readonly LinkIndexTests.Pages publisher = new();
     private async Task<Listing[]> Refresh(string nav, string? game = null)
     {
         publisher.Bodies[Source.Url.AbsolutePath] = $"<html>{nav}{game ?? Game()}</html>";
@@ -42,7 +42,7 @@ public class ArenaBoardTests
     }
 
     [Fact]
-    public async Task CorroboratesGamesAcrossCalendarsWithoutImportingExtraSessions()
+    public async Task CorroboratesGamesAcrossSourcesWithoutImportingExtraSessions()
     {
         var other = Game("other", "Reds vs Greens");
         publisher.Bodies["/events/category/hockey"] = "<h1>Hockey Events</h1>" + Game() + other + "</html>";

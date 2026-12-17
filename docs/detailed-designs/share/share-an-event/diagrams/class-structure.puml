@@ -12,11 +12,19 @@ skinparam class {
 title Class structure — Share an event
 class ShareController {
   +Available(): IActionResult
-  +Read(kind, id): SharePageView
+  +Event(kind, id): SharedEvent
+  +People(): Contacts
   +SaveFamily(member, email): IActionResult
   +SavePerson(id?, name, email): IActionResult
   +RemovePerson(id): IActionResult
-  +Send(request, key): IActionResult
+  +Send(body, key): IActionResult
+}
+class ShareContacts {
+  +Read(account): Contacts
+  +SaveFamily(account, member, email): FamilyContact
+  +SavePerson(account, id?, name, email): OtherContact
+  +RemovePerson(account, id): bool
+  +Sender(account): string?
 }
 class ShareRequest {
   +Kind: "event"|"film"
@@ -26,19 +34,22 @@ class ShareRequest {
   +Note: string?
 }
 class ShareEvents {
-  +Find(kind, id): SharedEvent?
+  +Find(kind, id): SharedEventResult
+  {static} +LinkTo(listing): string?
 }
 class SharedEvent {
+  +Kind: string
+  +Id: string
   +Title: string
   +When: string
   +Where: string
-  +Cost: string
-  +Listing: Uri?
+  +FactLabel: string
+  +Fact: string
   +Image: string?
-  +Ends: DateTimeOffset
+  +Link: string?
 }
 class ShareQueue {
-  +Add(account, request, key): ShareOutcome
+  +Add(account, key, request): ShareOutcome
 }
 class ShareContactRow {
   +Id: Guid
@@ -52,15 +63,16 @@ class ShareRow {
   +AccountId: Guid
   +Key: string
   +Position: int
-  +EventKind: string
+  +Kind: string
   +EventId: string
   +Name: string?
   +Email: string?
   +Note: string?
   +State: string
   +Attempts: int
-  +CreatedAt: DateTimeOffset
-  +EndedAt: DateTimeOffset?
+  +CreatedTicks: long
+  +NextAttemptTicks: long?
+  +EndedTicks: long?
 }
 class ShareStopRow {
   +AddressHash: string
@@ -68,28 +80,40 @@ class ShareStopRow {
   +StoppedAt: DateTimeOffset
 }
 class ShareStops {
-  +Has(email, account): bool
-  +Link(email, account?): Uri
-  +Verify(token): ShareStop?
+  +Stopped(account, emails): HashSet
+  +Link(email, account): string
+  +Read(link): ShareStop?
   +Save(stop): Task
 }
 class ShareJob {
-  +Run(now): Task
+  +Run(): Task
 }
 class ShareEmail {
-  +Build(share, event, links): Mail
+  {static} +Build(to, name, sender, note, event, links): Mail
+}
+class ShareText {
+  {static} +NameProblem(name): string?
+  {static} +NoteProblem(note): string?
+  {static} +Sender(name): string
 }
 ShareController ..> ShareRequest
 ShareController --> ShareEvents
-ShareController --> ShareContactRow
+ShareController --> ShareContacts
+ShareContacts --> ShareContactRow
 ShareController --> ShareQueue
 ShareEvents ..> SharedEvent
 ShareQueue --> ShareRow : one per person
 ShareQueue --> ShareStops
+ShareQueue --> ShareEvents
+ShareQueue --> ShareContacts
+ShareContacts --> ShareStops
+ShareQueue ..> ShareText
+ShareContacts ..> ShareText
 ShareJob --> ShareRow : claims and clears
 ShareJob --> ShareEvents
 ShareJob --> ShareEmail
 ShareJob --> ShareStops
+ShareJob --> ShareContacts : sender's first name
 ShareStops --> ShareStopRow
 note bottom of ShareStopRow : An empty AccountId stops every sender
 @enduml

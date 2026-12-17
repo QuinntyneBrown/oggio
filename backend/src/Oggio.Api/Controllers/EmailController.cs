@@ -2,12 +2,13 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Oggio.Api.Accounts;
 using Oggio.Api.Push;
+using Oggio.Api.Share;
 
 namespace Oggio.Api.Controllers;
 
 [ApiController]
 public sealed class EmailController(AccountStore accounts, EmailPreferences preferences, UnsubscribeTokens tokens,
-    IConfiguration config) : ControllerBase
+    ShareStops stops, ShareContacts contacts, IConfiguration config) : ControllerBase
 {
     private Guid SignedIn => AccountSession.Current(HttpContext)?.Account ?? throw new UnauthorizedAccessException();
 
@@ -56,6 +57,12 @@ public sealed class EmailController(AccountStore accounts, EmailPreferences pref
     [HttpGet("api/unsubscribe")]
     public async Task<IActionResult> Details([FromQuery(Name = "t")] string? link, CancellationToken token)
     {
+        // L2-290: these name a sender, or everyone, and never the address they went to.
+        if (stops.Read(link) is { } stop)
+        {
+            if (stop.Account == Guid.Empty) return Ok(new { kind = "share-all" });
+            return await contacts.Sender(stop.Account, token) is { } sender ? Ok(new { kind = "share", name = sender }) : Problem(statusCode: 404);
+        }
         if (tokens.Read(link) is not { } named || await accounts.Find(named.Account, token) is not { } account)
             return Problem(statusCode: 404);
         return Ok(new { kind = named.Kind, email = account.Email });
@@ -69,6 +76,11 @@ public sealed class EmailController(AccountStore accounts, EmailPreferences pref
     [RequestSizeLimit(1024)]
     public async Task<IActionResult> Stop([FromQuery(Name = "t")] string? link, CancellationToken token)
     {
+        if (stops.Read(link) is { } stop)
+        {
+            await stops.Save(stop, token);
+            return Ok();
+        }
         if (tokens.Read(link) is not { } named) return Problem(statusCode: 404);
         await preferences.Stop(named.Account, named.Kind, token);
         return Ok();

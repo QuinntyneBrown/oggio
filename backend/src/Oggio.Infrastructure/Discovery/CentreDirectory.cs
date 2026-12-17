@@ -3,7 +3,7 @@ using Oggio.Domain;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class CentreCalendar
+public sealed partial class CentreAdapter
 {
     // A directory may suffix the activity with the operator while the
     // centre uses a branch. Link the two *after* freshness and verification

@@ -4,10 +4,10 @@ using Oggio.Application.Discovery;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class RegistrationCalendar
+public sealed partial class RegistrationAdapter
 {
     // Keep exact registry keys for multi-site publishers. On a single-site
-    // calendar a second, complete address can corroborate a posting typo.
+    // source a second, complete address can corroborate a posting typo.
     private static string? Address(Source source, string where, IDocument page)
     {
         if (source.Venues.ContainsKey(where)) return where;

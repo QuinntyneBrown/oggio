@@ -7,7 +7,7 @@ namespace Oggio.Application.Discovery;
 public record IndoorLocation(string Street, Uri Page, bool Arena, bool Pool, bool Alert);
 public record LocationDirectory(IndoorDirectory Policy, DateTimeOffset At, IReadOnlyDictionary<string, IndoorLocation> Sites);
 
-public interface ILocationCalendar : IEventAdapter
+public interface ILocationAdapter : IEventAdapter
 {
     LocationDirectory? Directory(IndoorDirectory policy, string content, DateTimeOffset at);
     (IEnumerable<Listing> Listings, DateTimeOffset? GeneratedAt) Read(Source source, string content,
@@ -20,7 +20,7 @@ public sealed class LocationDirectories
 {
     private readonly ConcurrentDictionary<IndoorDirectory, Lazy<Task<LocationDirectory?>>> pages = new();
 
-    internal Task<LocationDirectory?> Read(Source source, IFetcher fetch, ILocationCalendar reader,
+    internal Task<LocationDirectory?> Read(Source source, IFetcher fetch, ILocationAdapter reader,
         TimeProvider clock, CancellationToken token)
     {
         if (source.IndoorLocations is not { Approved: true } policy) return Task.FromResult<LocationDirectory?>(null);

@@ -5,7 +5,7 @@ using Oggio.Domain;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class KakioutCalendar
+public sealed partial class KakioutAdapter
 {
     private static IEnumerable<Listing> Occurrences(Source source, JsonElement row, string title,
         string venue, Uri url, DateTimeOffset first, DateTimeOffset last, double? lat, double? lon)

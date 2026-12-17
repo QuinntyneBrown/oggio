@@ -110,8 +110,8 @@ and save the revised selection. Each family gets its own check on Today.
 ## Updating the family landing page
 
 1. Open **Events**. Search titles, venues or organisers. The list includes the
-   bundled concert and upcoming events from Oggio’s approved server calendars.
-   A listing awaiting calendar verification appears as a draft. Times use
+   bundled concert and upcoming events from Oggio’s approved sources.
+   A listing awaiting verification appears as a draft. Times use
    Toronto local time.
 2. Open **Manage images**. Choose a landscape JPG or PNG at least 1600 pixels
    wide, up to 8 MiB and 24 megapixels. Upload only photos you have permission
@@ -126,7 +126,7 @@ and save the revised selection. Each family gets its own check on Today.
    the current selection in place. The action is also available from the
    event’s menu.
 5. Check [oggio.ca](https://oggio.ca) in a fresh browser session. The selected
-   event stays in place after the date or calendar entry changes. Replacing its
+   event stays in place after its date passes or its listing changes. Replacing its
    cover or editing the cover description updates the public pick immediately.
    Choose another event before removing its last eligible cover.
 

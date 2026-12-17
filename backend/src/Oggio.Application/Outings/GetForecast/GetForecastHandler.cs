@@ -13,7 +13,7 @@ public sealed class GetForecastHandler(IHouseholds homes, IListings listings, IT
         var family = await homes.Require(request.Id, token) with { TodayPlans = [] };
         var events = await listings.Read(token);
         return Schedule.Build(family, events, travel, clock.GetUtcNow(), request.Days, catalog,
-            awaitingCalendars: listings.AwaitingCalendars, merged: listings.IsMerged,
+            awaitingSources: listings.AwaitingSources, merged: listings.IsMerged,
             mixed: await scores.Mixed(events, token));
     }
 }

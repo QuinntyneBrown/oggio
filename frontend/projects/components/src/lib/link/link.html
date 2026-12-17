@@ -4,6 +4,7 @@
   [class.btn]="pill() || primary() || !!variant()"
   [class.btn--primary]="primary() || variant() === 'primary'"
   [class.btn--lg]="primary()"
+  [class.btn--sm]="size() === 'sm'"
   [class.btn--block]="primary()"
   [class.link--block-below-sm]="blockBelow() === 'sm'"
   [class.link--external]="external()"

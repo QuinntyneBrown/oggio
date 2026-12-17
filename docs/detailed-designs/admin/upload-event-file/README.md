@@ -2,7 +2,7 @@
 
 ## Overview
 
-Oggio staff import events from files on the [Sources page](../../../mocks/pages/admin-sources/default.html). A **source** is the calendar responsible for the events. Every upload comes from Oggio itself, `https://www.oggio.ca`, which the owner has approved. An **attempt** is one accepted file with its own identifier and history entry. A **draft** is an event or revision visible only in Admin.
+Oggio staff import events from files on the [Sources page](../../../mocks/pages/admin-sources/default.html). A **source** is the place the events come from. Every upload comes from Oggio itself, `https://www.oggio.ca`, which the owner has approved. An **attempt** is one accepted file with its own identifier and history entry. A **draft** is an event or revision visible only in Admin.
 
 The upload page accepts every file and rejects none. It reads what it can and shows a [row preview](../preview-event-import/README.md). Uploading a file writes no events. Only [explicit confirmation](../confirm-event-import/README.md) can change the catalogue. The [operator transfer format](../../cli/validate-event-files/README.md) and [photo picker](../upload-event-images/README.md) have separate contracts.
 

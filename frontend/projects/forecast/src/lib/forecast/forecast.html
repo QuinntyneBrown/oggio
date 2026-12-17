@@ -47,7 +47,7 @@
         }
         @if (browsing() !== null) {
           @defer (when browsing() !== null) {
-            <og-discover [listings]="listings" [days]="count()" [initialDay]="browsing() ?? ''" />
+            <og-discover [listings]="listings" [initialDay]="browsing() ?? ''" />
           } @loading {
             <og-inline-message tone="pending">Opening search…</og-inline-message>
           } @error {

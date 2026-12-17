@@ -15,7 +15,7 @@ public sealed partial class LocalProgramAdapter
     // Only a simultaneous loss of three independent labels indicates a
     // broken sidebar. Keep the complete article, schedule, prices, links,
     // notices and structured data in the comparison. Never store their HTML.
-    private static CalendarDetail WithAudienceCheck(Source source, IDocument page, Listing[] items)
+    private static EventDetail WithAudienceCheck(Source source, IDocument page, Listing[] items)
     {
         const string group = "[aria-label='Event age groups']";
         const string category = "[aria-label='Event categories']";
@@ -32,7 +32,7 @@ public sealed partial class LocalProgramAdapter
             canonical.GetAttribute("href") is not { Length: > 0 } url ||
             page.QuerySelectorAll("script[type='application/ld+json']") is not [var data] ||
             new[] { title, venue, article }.Any(x => x.Closest(hidden) != null) ||
-            CalendarIndex.Restricted(page) || Attendance.UnavailableIn(main) || Attendance.AdultOnly(Attendance.WordsIn(main)))
+            LinkIndex.Restricted(page) || Attendance.UnavailableIn(main) || Attendance.AdultOnly(Attendance.WordsIn(main)))
             return new(items);
         var labels = page.QuerySelectorAll(group + "," + category + "," + access);
         var missing = labels.Length == 0 && items.Length == 0;
@@ -55,7 +55,7 @@ public sealed partial class LocalProgramAdapter
         };
     }
 
-    // A calendar may use a different directory for its canonical pages.
+    // A source may use a different directory for its canonical pages.
     // Require the same event slug and the complete schedule query, then
     // corroborate both timestamps against the visible selected session.
     private static AudienceCandidate[] TimetableOnly(Source source, IDocument page, IElement article,
@@ -65,7 +65,7 @@ public sealed partial class LocalProgramAdapter
         if (page.QuerySelector("base[href]") != null ||
             !Facts.PublicLink(canonical) || !Uri.TryCreate(canonical, UriKind.Absolute, out var address) ||
             address.Fragment.Length > 0 || address.IdnHost != source.Url.IdnHost ||
-            address.Segments[^1] != source.Url.Segments[^1] || !CalendarIndex.SameSchedule(source.Url, address) ||
+            address.Segments[^1] != source.Url.Segments[^1] || !LinkIndex.SameSchedule(source.Url, address) ||
             article.QuerySelectorAll("[aria-label='Event date']") is not [var date] ||
             article.QuerySelectorAll("[aria-label='Event time']") is not [var times] ||
             new[] { date, times, title, venue }.Any(x => x.Closest(hidden) != null || x.QuerySelector(hidden) != null) ||
@@ -75,7 +75,7 @@ public sealed partial class LocalProgramAdapter
             SchemaAdapter.Events(source, [schema], false).ToArray() is not [var item] ||
             item.Title != Text(title) || item.Venue != Text(venue) || item.MinAge != 0 || item.MaxAge != 120 ||
             !source.AcceptsLocation(item.Venue, item.Latitude, item.Longitude) ||
-            item.Url != source.Url.AbsoluteUri || CalendarIndex.SessionStart(source.Url, source.Zone) != item.Start ||
+            item.Url != source.Url.AbsoluteUri || LinkIndex.SessionStart(source.Url, source.Zone) != item.Start ||
             !ShowsSchedule(source, date, times, item.Start, item.End)) return [];
 
         var schedules = page.QuerySelectorAll(".recurring-events-schedule");

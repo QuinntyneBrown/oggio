@@ -87,6 +87,8 @@ public sealed class DeliveryLimits(TimeProvider clock)
     private readonly Window exports = new(clock, 10), downloadAddresses = new(clock, 30), closingAddresses = new(clock, 30);
     // L2-220: an account is closed once, so a sixth attempt in an hour is not a family retrying.
     private readonly Hourly closings = new(clock, 5);
+    // L2-291: an account may share with no household, so the household limits never see it.
+    private readonly Window sharing = new(clock, 60);
     // L2-207: listing and ending devices.
     private readonly Window lists = new(clock, 60), endings = new(clock, 10), endingAddresses = new(clock, 30);
 
@@ -103,6 +105,7 @@ public sealed class DeliveryLimits(TimeProvider clock)
                 : request.Path.StartsWithSegments("/api/account/preferences") && HttpMethods.IsPatch(request.Method)
                     ? (limits.choices, account)
                 : request.Path.StartsWithSegments("/api/account/push-subscription") ? (limits.subscriptions, account)
+                : request.Path.StartsWithSegments("/api/share") ? (limits.sharing, account)
                 : request.Path.StartsWithSegments("/api/account/export") ? (limits.exports, account)
                 : request.Path == "/api/account" && HttpMethods.IsDelete(request.Method) ? (limits.closings, account)
                 : request.Path.StartsWithSegments("/api/account/sessions")

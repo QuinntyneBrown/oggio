@@ -8,7 +8,7 @@ using Oggio.Domain;
 using Oggio.Infrastructure.Transfer;
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedStore, IListings
+public sealed class FeedStore(FamilyDb db, PublicEventIndex index) : IFeedStore, IListings
 {
     private static readonly JsonSerializerOptions ReadOptions = new()
     {
@@ -58,33 +58,18 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
         observed[Id(url)] = found?.Revision;
         if (found is { } row && (row.Data != "null" || !index.Moved.ContainsKey(Id(url)))) return Task.FromResult(Decode(row));
         // The refresh job moves to a new release only after the site does. Until it saves this
-        // calendar at its new address, the one at the former address is the current one.
+        // source at its new address, the one at the former address is the current one.
         return Task.FromResult(index.Moved.TryGetValue(Id(url), out var moved) &&
             Row(Id(moved.Former), token) is { } former ? Decode(former) is { } saved ? saved with { Source = url } : null : null);
-    }
-    public async Task<DateTimeOffset?[]> Revisions(string[] urls, CancellationToken token)
-    {
-        var keys = urls.Select(Id).ToArray();
-        var wanted = keys.Concat(keys.Where(index.Moved.ContainsKey).Select(key => Id(index.Moved[key].Former))).ToArray();
-        var found = Current(await db.Feeds.AsNoTracking().Where(row => wanted.Contains(row.Id))
-            .Select(row => new { row.Id, row.CheckedAt }).ToDictionaryAsync(row => row.Id, row => row.CheckedAt, token));
-        return keys.Select(key => found.GetValueOrDefault(key)).ToArray();
-    }
-    // List a calendar still saved at its former address under its current one.
-    private Dictionary<string, DateTimeOffset?> Current(Dictionary<string, DateTimeOffset?> revisions)
-    {
-        foreach (var (key, moved) in index.Moved)
-            if (!revisions.ContainsKey(key) && revisions.TryGetValue(Id(moved.Former), out var time)) revisions[key] = time;
-        return revisions;
     }
     public async Task Put(FeedSnapshot snapshot, CancellationToken token)
     {
         var data = JsonSerializer.Serialize(snapshot);
         var id = Id(snapshot.Source);
         var row = Row(id, token);
-        // An import changed this calendar while it was being fetched. The next pass reads it again.
+        // An import changed this source while it was being fetched. The next pass reads it again.
         if (observed.TryGetValue(id, out var seen) && row?.Revision != seen)
-            throw new DbUpdateConcurrencyException("The calendar changed during the refresh.");
+            throw new DbUpdateConcurrencyException("The source changed during the refresh.");
         if (row == null)
         {
             row = new FeedRow { Id = id, Data = data };
@@ -93,7 +78,7 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
         row.Data = data;
         row.Revision = Guid.NewGuid();
         row.CheckedAt = snapshot.CheckedAt;
-        row.Health = JsonSerializer.Serialize(FeedHealth.Success(snapshot, CalendarMonitor.Decode(row.Health)));
+        row.Health = JsonSerializer.Serialize(FeedHealth.Success(snapshot, SourceMonitor.Decode(row.Health)));
         Retire(row, snapshot);
         if (index.Moved.TryGetValue(id, out var moved) && Row(Id(moved.Former), token) is { Imported: not null } former)
         {
@@ -123,8 +108,8 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
         }).Where(block => block.Listings.Length > 0).ToArray();
         row.Imported = kept.Length == 0 ? null : JsonSerializer.Serialize(kept);
     }
-    public bool IsMerged => true; // PublicCalendarIndex uses Verification.Merge once per revision.
-    public bool AwaitingCalendars => index.AwaitingCalendars;
+    public bool IsMerged => true; // PublicEventIndex uses Verification.Merge once per revision.
+    public bool AwaitingSources => index.AwaitingSources;
     public const string FilmKey = "tmdb-films";
     public async Task<FilmCatalogue?> Films(CancellationToken token)
     {
@@ -134,7 +119,7 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
     }
 
     public async Task<Listing[]> Read(CancellationToken token) => (await ReadInventory(token)).Listings;
-    public Task<CalendarInventory> ReadInventory(CancellationToken token) => index.ReadInventory(
+    public Task<EventInventory> ReadInventory(CancellationToken token) => index.ReadInventory(
         CatalogueRevisions,
         (keys, cancellation) =>
         {
@@ -175,7 +160,7 @@ public sealed class FeedStore(FamilyDb db, PublicCalendarIndex index) : IFeedSto
     }
 
     // One occurrence comes from one block: the newest imported copy, or the publisher's. Each block keeps
-    // its own observation time. A granted local calendar is read from its imports alone.
+    // its own observation time. A granted local source is read from its imports alone.
     private IEnumerable<FeedSnapshot> Blocks(string key, string? granted, FeedRow? own, FeedRow? former, string? address)
     {
         var rows = new[] { own, former }.OfType<FeedRow>().ToArray();

@@ -28,7 +28,7 @@ else a link in the footer
   c --> p : One sender's first name, or all (L2-290)
   p --> r : Ask; nothing has changed
   r -> p : Stop emails
-  p -> c : POST /api/unsubscribe?t=token
+  p -> c : POST /unsubscribe?t=token
 end
 c -> s : Verify signature and expiry
 alt valid

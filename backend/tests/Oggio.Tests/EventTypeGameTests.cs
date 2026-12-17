@@ -68,7 +68,7 @@ public class EventTypeGameTests
         var page = Sample(source, Game) + "</html>";
         var feed = new FakeFeed { Response = new(page, "one") };
         var clock = new Clock(Game.AddDays(-2));
-        var estimate = await CalendarEstimate.Read([source], feed, catalog, clock.GetUtcNow(), default);
+        var estimate = await RefreshEstimate.Read([source], feed, catalog, clock.GetUtcNow(), default);
         Assert.Equal(1, estimate.PageLimit);
         Assert.Equal(1, estimate.PolicyLimit);
         var handler = new RefreshHandler(feed, feed, [adapter], catalog, clock);

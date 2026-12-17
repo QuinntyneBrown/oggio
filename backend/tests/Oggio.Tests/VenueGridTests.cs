@@ -9,7 +9,7 @@ namespace Oggio.Tests;
 
 public class VenueGridTests
 {
-    private static readonly Source Board = CalendarIndexTests.Calendar with { Format = "local-venue" };
+    private static readonly Source Board = LinkIndexTests.Site with { Format = "local-venue" };
     private const string Tile = """
         <li class="block block--event">
           <a class="block__img" aria-label="Owls vs Hawks" href="/events/opening/"></a>
@@ -22,11 +22,11 @@ public class VenueGridTests
         </li>
         """;
 
-    private static string Calendar(string cards) => $"""
+    private static string Directory(string cards) => $"""
         <main><div class="grid__blocks"><ul class="list__blocks">{cards}</ul></div></main>
         <aside><a href="/events/tour/">Other activities</a></aside></html>
         """;
-    private static CalendarLink[] Index(string cards) => new CalendarIndex().Details(Board, Calendar(cards));
+    private static EventLink[] Index(string cards) => new LinkIndex().Details(Board, Directory(cards));
 
     [Fact]
     public void AvoidsOffsiteSuggestionsAndUnrelatedDetailsWhenAProgrammeGridNamesTheVenue()
@@ -48,15 +48,15 @@ public class VenueGridTests
     public async Task RequestsOnlyTheNextThirtyLocalDaysAndUsesTheDetailTime()
     {
         var board = Board with { Url = new("https://tourismhamilton.com/partner/hall/") };
-        var pages = new CalendarIndexTests.Pages();
+        var pages = new LinkIndexTests.Pages();
         var store = new FakeFeed();
         var clock = new Clock(new DateTimeOffset(2032, 3, 2, 0, 0, 0, TimeSpan.Zero));
         var handler = new RefreshHandler(store, pages, [new LocalVenueAdapter()],
-            Infrastructure.LocalData.Load(), clock, new CalendarIndex());
+            Infrastructure.LocalData.Load(), clock, new LinkIndex());
         var ended = Tile.Replace("/opening/", "/earlier/").Replace("March 1", "February 29");
         var boundary = Tile.Replace("/opening/", "/boundary/").Replace("March 1", "March 30");
         var later = Tile.Replace("/opening/", "/later/").Replace("March 1", "March 31");
-        pages.Bodies[board.Url.AbsolutePath] = Calendar(ended + Tile + Tile + boundary + later);
+        pages.Bodies[board.Url.AbsolutePath] = Directory(ended + Tile + Tile + boundary + later);
         pages.Bodies["/events/opening/"] = """
             <h1 class="banner__title-content">Owls vs Hawks</h1>
             <a href="/events-calendar/category/sports">Sports</a>

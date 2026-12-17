@@ -25,7 +25,7 @@ BEGIN
 END
 IF OBJECT_ID('dbo.TransferSources') IS NOT NULL
 BEGIN
-  -- Managed calendar changes keep the directory in step. The release fills the rest.
+  -- Managed source changes keep the directory in step. The release fills the rest.
   GRANT SELECT, INSERT, UPDATE ON dbo.TransferSources TO [oggio-api]
   GRANT SELECT ON dbo.TransferSources TO [oggio-job]
 END

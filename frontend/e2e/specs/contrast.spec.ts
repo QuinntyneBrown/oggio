@@ -4,6 +4,7 @@
 import { signedIn } from '../fixtures/account';
 import { expect, test } from '../fixtures/app';
 import { expectContrast } from '../fixtures/contrast';
+import { openResults } from '../fixtures/events';
 import { editHousehold, resumeSetup } from '../fixtures/household';
 import { test as pages } from '../fixtures/pages';
 import { openToday } from '../fixtures/today';
@@ -14,7 +15,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     test.describe(`${colorScheme} at ${width}px`, () => {
       test.use({ colorScheme, viewport: { width, height: 844 }, reducedMotion: 'reduce' });
 
-      test('Welcome, privacy and public events', async ({ welcome, setup, page }) => {
+      test('Welcome, privacy and public events', async ({ welcome, setup, explore }) => {
         await welcome.open();
         await expect(welcome.findEvents).toBeVisible();
         await expectContrast(welcome, 'Welcome', ['Find events', 'Browse public events']);
@@ -23,9 +24,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await setup.privacy.privacy.filter({ visible: true }).click();
         await expect(setup.privacy.dialog).toBeVisible();
         await expectContrast(welcome, 'Privacy', ['Cancel', 'Delete everything']);
-        await page.goto('/explore');
-        await expect(welcome.button('Check calendars')).toBeVisible();
-        await expectContrast(welcome, 'Explore', ['Area', 'Open a calendar file']);
+        await openResults(explore);
+        await expectContrast(explore, 'Explore', ['Area', 'Find events', 'Day', 'Free only']);
       });
 
       test('setup answers and an error', async ({ setup, page }) => {

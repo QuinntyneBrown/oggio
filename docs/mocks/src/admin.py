@@ -331,7 +331,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         elif state == "error":
             body = retry("events", "events")
         elif state == "empty":
-            body = empty("No upcoming events", "Check back after the next calendar update.", button("Refresh", path("events")))
+            body = empty("No upcoming events", "Events appear once a source has been read.", button("Refresh", path("events")))
         elif state == "no-results":
             body = empty("No events match “skating”", "Try a venue or organiser name instead.",
                          button("Clear search and filters", path("events"), "btn btn--ghost"), "search")

@@ -22,7 +22,7 @@ end box
 box "Frontend — Browser services" #E0F2FE
   participant "Document" as nbr
 end box
-box "External — Calendar publisher" #F2F4F7
+box "External — Event publisher" #F2F4F7
   participant "Publisher" as npub
 end box
 n0 -> nec : Activate listing link

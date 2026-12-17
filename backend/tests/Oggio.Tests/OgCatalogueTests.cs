@@ -24,30 +24,30 @@ public sealed class OgCatalogueTests : IDisposable
 
     private static DateTimeOffset Now => TransferSite.Now;
     private static readonly DateTimeOffset Ten = Now.AddHours(-2);
-    private const string Url = "https://one.example.org/calendar";
-    private const string Former = "https://one.example.org/calendar?v=1";
+    private const string Url = "https://one.example.org/events";
+    private const string Former = "https://one.example.org/events?v=1";
     private const string Local = "https://library.example.org/programs";
 
-    private static Source Calendar(string url, string format = "ical", string? formerly = null, string? detail = null) =>
+    private static Source Site(string url, string format = "ical", string? formerly = null, string? detail = null) =>
         new("ottawa", format, new(url), "America/Toronto", true, "Terms", [])
             { Formerly = formerly == null ? null : new(formerly), DetailPath = detail };
 
     private static Listing Walk(decimal price = 0, string title = "Winter walks") => TransferSite.Listing(title, price: price);
 
-    private PublicCalendarIndex Index(params Source[] sources)
+    private PublicEventIndex Index(params Source[] sources)
     {
-        var index = new PublicCalendarIndex(clock, new(sources.Length == 0 ? [Calendar(Url)] : sources));
+        var index = new PublicEventIndex(clock, new(sources.Length == 0 ? [Site(Url)] : sources));
         open.Add(index);
         return index;
     }
 
-    private async Task<Listing[]> Read(PublicCalendarIndex index)
+    private async Task<Listing[]> Read(PublicEventIndex index)
     {
         await using var db = site.Db();
         return await new FeedStore(db, index).Read(default);
     }
 
-    private async Task<Listing[]> Upcoming(PublicCalendarIndex index)
+    private async Task<Listing[]> Upcoming(PublicEventIndex index)
     {
         await using var db = site.Db();
         IListings store = new FeedStore(db, index);
@@ -84,7 +84,7 @@ public sealed class OgCatalogueTests : IDisposable
     public async Task L2_264_1_EveryWarmCacheShowsAnImportAfterExpiry()
     {
         await Published([Walk() with { VerifiedAt = Ten }]);
-        PublicCalendarIndex first = Index(), second = Index();
+        PublicEventIndex first = Index(), second = Index();
         Assert.Equal(0, Assert.Single(await Read(first)).Price);
         Assert.Single(await Read(second));
 
@@ -102,7 +102,7 @@ public sealed class OgCatalogueTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_264_1_AnImportOnlyCalendarIsShownWhileItsFirstFetchStaysDue()
+    public async Task L2_264_1_AnImportOnlySourceIsShownWhileItsFirstFetchStaysDue()
     {
         await site.Seed(TransferSite.Approved(Url));
         var index = Index();
@@ -163,7 +163,7 @@ public sealed class OgCatalogueTests : IDisposable
     }
 
     [Fact]
-    public async Task L2_264_2_LinkedCalendarsNeedCurrentPageEvidence()
+    public async Task L2_264_2_LinkedSourcesNeedCurrentPageEvidence()
     {
         await site.Seed(TransferSite.Approved(Url));
         Import(Ten, Url,
@@ -171,7 +171,7 @@ public sealed class OgCatalogueTests : IDisposable
             Walk(title: "No evidence"),
             Walk(title: "Old page") with { DetailCheckedAt = Now.AddHours(-49) },
             Walk(title: "Audience ended") with { DetailCheckedAt = Ten, AudienceUntil = Now.AddMinutes(10) });
-        var index = Index(Calendar(Url, detail: "/events/"));
+        var index = Index(Site(Url, detail: "/events/"));
         Assert.Equal(["Audience ended", "Checked"], Titles(await Read(index)));
         clock.Advance(TimeSpan.FromMinutes(11));
         Assert.Equal(["Checked"], Titles(await Read(index)));
@@ -179,7 +179,7 @@ public sealed class OgCatalogueTests : IDisposable
         Assert.Equal(["Audience ended", "Checked", "No evidence", "Old page"], Titles(await Upcoming(index)));
     }
 
-    private async Task Refresh(PublicCalendarIndex index, FeedSnapshot snapshot, Action? during = null)
+    private async Task Refresh(PublicEventIndex index, FeedSnapshot snapshot, Action? during = null)
     {
         await using var db = site.Db();
         var store = new FeedStore(db, index);
@@ -198,7 +198,7 @@ public sealed class OgCatalogueTests : IDisposable
             db.Feeds.Single().Data = "null";
             await db.SaveChangesAsync();
         }
-        var index = Index(Calendar(Url, formerly: Former));
+        var index = Index(Site(Url, formerly: Former));
         Import(Ten, Url, Walk(title: "Swim"));
         Assert.Contains("Swim", Titles(await Read(index)));
 
@@ -216,7 +216,7 @@ public sealed class OgCatalogueTests : IDisposable
         Import(Ten, Url, Walk(title: "Covered"), Walk(title: "Unresolved"));
         var index = Index();
         await using (var db = site.Db())
-            await new CalendarMonitor(db, clock).Failure(Calendar(Url), "Publisher unavailable", default);
+            await new SourceMonitor(db, clock).Failure(Site(Url), "Publisher unavailable", default);
         Assert.Equal(["Covered", "Unresolved"], Titles(await Read(index)));
 
         var partial = new DetailChecks([], Failed: 1, Deferred: 0);

@@ -1,0 +1,102 @@
+<main>
+  @if (gone(); as reason) {
+    <section class="done">
+      <og-icon name="calendar" />
+      <h1 ogPageHeading>{{ reason }}</h1>
+      <p class="muted">Today has what’s still on.</p>
+      <div class="buttons">
+        <og-link variant="primary" href="/today">Back to today</og-link>
+      </div>
+    </section>
+  } @else if (sent(); as names) {
+    <section class="done">
+      <og-icon class="ok" name="check-circle" />
+      <h1 ogPageHeading>Shared with {{ names }}</h1>
+      <p class="muted">
+        They’ll get an email about {{ event()!.title }} in the next minute, with a link to
+        {{ event()!.hasLink ? 'the event and to oggio.ca.' : 'oggio.ca.' }}
+      </p>
+      <div class="buttons">
+        <og-link variant="primary" [href]="back.href">{{ back.label }}</og-link>
+        <og-button variant="ghost" (activated)="again()">Share with someone else</og-button>
+      </div>
+    </section>
+  } @else {
+    <a class="back" [ogDestination]="back.href"><og-icon name="arrow-left" />Back</a>
+    <h1 ogPageHeading>Share this</h1>
+    @if (event(); as item) {
+      <div class="grid">
+        <div class="main">
+          <div class="event">
+            @if (item.image; as image) {
+              <img [src]="image" alt="" />
+            }
+            <div>
+              <p class="title">{{ item.title }}</p>
+              <p class="facts">{{ item.when }} · {{ item.where }}</p>
+            </div>
+          </div>
+          @if (problem(); as failure) {
+            <og-alert tone="danger" [heading]="failure.title">{{ failure.text }}</og-alert>
+          }
+          <div class="people" [inert]="sending()">
+            <og-share-people (removed)="removed.set($event)" />
+            <og-form-field label="Add a note" [optional]="true" [error]="noteError()">
+              <og-textarea
+                [value]="note()"
+                (valueChange)="write($event)"
+                [rows]="3"
+                [maxLength]="500"
+                placeholder="Fancy coming along?"
+              />
+            </og-form-field>
+          </div>
+          <div class="send">
+            <og-button
+              variant="accent"
+              size="lg"
+              [disabled]="!list.chosen().length"
+              [loading]="sending()"
+              [keepFocus]="true"
+              (activated)="send()"
+              ><span [class.spin]="sending()" class="mark"
+                ><og-icon [name]="sending() ? 'loader' : 'send'" /></span
+              >{{ label() }}</og-button
+            >
+            @if (names(); as everyone) {
+              <p class="to">To {{ everyone }}</p>
+            }
+          </div>
+        </div>
+        <aside aria-labelledby="share-preview">
+          <h2 id="share-preview">What they’ll get</h2>
+          <og-share-preview [event]="item" [sender]="list.sender()" [note]="note()" />
+        </aside>
+      </div>
+    } @else if (unread()) {
+      <div class="unread">
+        <og-alert tone="danger" heading="Couldn’t open this.">Please try again.</og-alert>
+        <og-button variant="secondary" (activated)="read()"
+          ><og-icon name="refresh" />Try again</og-button
+        >
+      </div>
+    } @else {
+      <div class="waiting" aria-hidden="true">
+        <og-skeleton shape="rect" />
+        <og-skeleton shape="row" />
+        <og-skeleton shape="row" />
+        <og-skeleton shape="row" />
+      </div>
+      <p class="sr-only" role="status">Opening…</p>
+    }
+  }
+  @if (removed(); as person) {
+    <og-toast
+      [duration]="10000"
+      action="Undo"
+      (activated)="undo()"
+      (openChange)="$event || removed.set(undefined)"
+      >{{ person.name }} removed</og-toast
+    >
+  }
+</main>

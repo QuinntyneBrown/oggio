@@ -2,7 +2,7 @@
 
 Oggio matches exact [Artsdata](https://docs.artsdata.ca/architecture/overview.html) place identifiers to [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) coordinate statements. Both sources publish these structured facts under CC0. These links record the mapping checked on 14 December 2026. Coordinates are rounded to five decimal places. A stage may share coordinates with other rooms at the same address.
 
-To add a venue, check the linked place and its coordinate statement, then add its canonical identifier, label and coordinates to the Artsdata entry in [sources.json](../backend/src/Oggio.Discovery/sources.json). Exclude uncertain matches. The scheduled job never calls Wikidata. Public calendar search can still show locations outside this map without a travel estimate.
+To add a venue, check the linked place and its coordinate statement, then add its canonical identifier, label and coordinates to the Artsdata entry in [sources.json](../backend/src/Oggio.Discovery/sources.json). Exclude uncertain matches. The scheduled job never calls Wikidata.
 
 | Artsdata identifier | Venue | Locality | Coordinate source |
 | --- | --- | --- | --- |

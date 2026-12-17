@@ -60,7 +60,7 @@ public sealed class AccountReturnTests
         await using var site = new AccountSite();
         using var browser = site.Browser();
         await site.SignIn(browser, Guest, "sign-up");
-        foreach (var page in new[] { "/account#devices", "/explore", "/terms", "/privacy", "/unavailable" })
+        foreach (var page in new[] { "/account#devices", "/share/event/0123456789abcdef", "/share/film/-33856", "/explore", "/terms", "/privacy", "/unavailable" })
             Assert.Equal(page, await site.SignIn(browser, Guest, returnTo: page));
     }
 
@@ -77,7 +77,7 @@ public sealed class AccountReturnTests
             Assert.Equal(valid, await site.SignIn(browser, Guest, returnTo: valid));
 
         await using var db = site.Database();
-        foreach (var bad in new[] { longest + "x", "/today/../sign-in", "/plans/missing", "/plans/", "/account/../auth/google/callback",
+        foreach (var bad in new[] { longest + "x", "/today/../sign-in", "/plans/missing", "/plans/", "/share", "/share/event/short", "/share/film/dune", "/share/film/--24", "/account/../auth/google/callback",
             "/setup/unknown", "/household/edit/children/11/name", "/household/edit/children/0/name", "/household/edit/missing",
             "/today/%2e%2e/sign-up", "/plans//elsewhere", "/%2Foutside.example", "/today/%252E%252E/sign-in",
             "/today?x=%5c", "/today#%0a", "/today?x=%zz", "/today?x=%FF", "/today?x=two words", "/today#%00" })

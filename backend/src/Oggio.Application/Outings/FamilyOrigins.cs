@@ -5,7 +5,7 @@ using Oggio.Domain;
 namespace Oggio.Application.Outings;
 
 // A meeting area is local input to a batch. Never add it to the shared
-// catalogue, a URL or any of the listings written to the calendar.
+// catalogue, a URL or any of the listings written to the database.
 internal static class FamilyOrigins
 {
     private sealed record Area(string Home, double Latitude, double Longitude);

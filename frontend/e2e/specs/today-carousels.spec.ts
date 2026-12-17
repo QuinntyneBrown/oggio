@@ -48,7 +48,7 @@ test('follows the picks with a counted, ordered set of rows', async ({ page, row
   await expect(rows.row('This afternoon')).toContainText('Starts between noon and 5');
   await expect(rows.section).toContainText('That’s today.');
   await expect(rows.weekAhead).toHaveAttribute('href', '/ahead');
-  await expect(rows.section.getByText('Via OttRec')).toHaveCount(1);
+  await expect(rows.section.getByText('Via 613cal')).toHaveCount(1);
   await expect(rows.status.filter({ hasText: '64 more events' })).toHaveCount(1);
   expect(await rows.accessibilityIssues()).toEqual([]);
   await rows.weekAhead.click();

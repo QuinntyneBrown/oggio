@@ -65,9 +65,9 @@ The timings use a model that answers at once. Measure the configured model's thr
 
 ## Configure an isolated run
 
-Use a migrated catalogue with fictional events. Set `LocalDatabase` to a disposable SQLite file and leave `ConnectionStrings__Sql` empty. Run `dotnet run -c Release --project backend/src/Oggio.Discovery -- --score-events`. The scoring command runs independently of calendar refresh and accepts no household or search switches.
+Use a migrated catalogue with fictional events. Set `LocalDatabase` to a disposable SQLite file and leave `ConnectionStrings__Sql` empty. Run `dotnet run -c Release --project backend/src/Oggio.Discovery -- --score-events`. The scoring command runs independently of the source refresh and accepts no household or search switches.
 
-- Configure `Scoring__Feeds__0__Url` and `Scoring__Feeds__0__Terms` as public HTTPS URLs without user information, query or fragment. Set `Approved`, `AutomaticReading` and `Reuse` under the same prefix only after reviewing the publisher’s terms for this purpose. Each must be true. Number additional feeds consecutively. Public-calendar approval alone leaves scoring off.
+- Configure `Scoring__Feeds__0__Url` and `Scoring__Feeds__0__Terms` as public HTTPS URLs without user information, query or fragment. Set `Approved`, `AutomaticReading` and `Reuse` under the same prefix only after reviewing the publisher’s terms for this purpose. Each must be true. Number additional feeds consecutively. Approving a source for events leaves scoring off.
 - Configure `Scoring__Endpoint` for an HTTPS chat service, `Scoring__Model` for its model version and `Scoring__Key` through the environment’s secret provider. Never add a key to a feed, URL or command line. The separate rating client uses bearer authentication. The response carries the five named factor objects in `choices[0].message.content` as JSON text. Each object contains only `rating` and `reason`.
 - A publisher supplies a JSON array of facts. Substitute the stable Admin event ID for `show` in this example. Use the original review ID on all mirrors. Only the numeric rating survives. Venue facts accept `step-free`, `parking`, `transit` and `changing-table`. Past runs use distinct dates before the current UTC day.
 

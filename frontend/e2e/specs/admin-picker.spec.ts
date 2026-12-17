@@ -162,6 +162,7 @@ test('one personal saved search across destinations keeps the cover rule', async
   await picker.nameSearch('Lights');
   await picker.act('Save search');
   await picker.act('Rename Lights');
+  await expect(picker.searchName).toHaveValue('Lights');
   await picker.nameSearch('Parades');
   await picker.act('Save name');
   await carousels.tick('Lantern parade');

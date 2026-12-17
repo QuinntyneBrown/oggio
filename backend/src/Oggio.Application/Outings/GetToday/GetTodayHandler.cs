@@ -14,7 +14,7 @@ public sealed class GetTodayHandler(IHouseholds homes, IListings listings, ITrav
         var now = clock.GetUtcNow();
         var mixed = await scores.Mixed(events, token);
         OutingDay Build(Household household) => Schedule.Build(household, events, travel, now, 1, catalog,
-            awaitingCalendars: listings.AwaitingCalendars, merged: listings.IsMerged, mixed: mixed)[0];
+            awaitingSources: listings.AwaitingSources, merged: listings.IsMerged, mixed: mixed)[0];
         var today = Build(family);
         if (FilmCatalogue.Interested(family))
         {

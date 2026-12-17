@@ -6,7 +6,7 @@ using static Oggio.Infrastructure.Discovery.Attendance;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class AccordionCalendar
+public sealed partial class AccordionAdapter
 {
     // A row can be a stage with several separate performances. Each
     // emphasized name must have its own adjacent period. The stage hours

@@ -63,7 +63,7 @@ public class StaticTests
     }
 
     [Fact]
-    public async Task ConstrainsPageConnectionsAndKeepsTheCalendarWorkerOffline()
+    public async Task ConnectsPagesOnlyToOggioAndKeepsTheSearchWorkerOffline()
     {
         await using var app = new FamilyHost();
         using var client = app.Browser();
@@ -74,10 +74,10 @@ public class StaticTests
             Assert.Contains("script-src 'self';", policy);
             Assert.Contains("frame-ancestors 'none'", policy);
             Assert.Contains("worker-src 'self';", policy);
-            Assert.Contains("connect-src 'self' https://query.artsdata.ca", policy);
-            Assert.Contains("https://data.ottrec.ca", policy);
-            // The only wildcard is the host of a signed-in member's Google photo (L2-181).
-            Assert.Contains("img-src 'self' data: https://*.googleusercontent.com;", policy);
+            Assert.Contains("connect-src 'self';", policy);
+            // The only outside address and wildcard is the host of a signed-in member's Google photo (L2-181).
+            Assert.EndsWith("img-src 'self' data: https://*.googleusercontent.com", policy);
+            Assert.DoesNotContain("https:", policy.Replace("https://*.googleusercontent.com", ""));
             Assert.DoesNotContain("*", policy.Replace("https://*.googleusercontent.com", ""));
             Assert.Equal("no-referrer", Assert.Single(shell.Headers.GetValues("Referrer-Policy")));
             Assert.Equal("nosniff", Assert.Single(shell.Headers.GetValues("X-Content-Type-Options")));

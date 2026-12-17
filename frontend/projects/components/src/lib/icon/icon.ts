@@ -33,6 +33,8 @@ export type IconName =
   | 'chevron-down'
   | 'plus'
   | 'pencil'
+  | 'share'
+  | 'send'
   | 'trash'
   | 'info'
   | 'locate'

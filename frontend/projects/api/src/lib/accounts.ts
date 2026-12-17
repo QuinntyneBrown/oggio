@@ -111,10 +111,19 @@ export interface Accounts {
   deletePush(endpoint: string): Promise<void>;
   /** Saves only what it names. It fails after ten seconds without an answer (L2-187). */
   savePreferences(change: Partial<Preferences>): Promise<void>;
-  /** The kind of email a signed link names, and where it goes (L2-192). */
-  unsubscribeDetails(link: string): Promise<{ kind: 'morning' | 'sunday'; email: string }>;
-  /** Turns that one kind off. The link alone is the authority. */
+  /** What a signed link would stop (L2-192, L2-290). */
+  unsubscribeDetails(link: string): Promise<StopDetails>;
+  /** Stops just that. The link alone is the authority. */
   unsubscribe(link: string): Promise<void>;
 }
+
+/**
+ * The account's own emails name the address they go to. A share email's link names its sender, or nobody when it
+ * stops every sender, and never the address.
+ */
+export type StopDetails =
+  | { kind: 'morning' | 'sunday'; email: string }
+  | { kind: 'share'; name: string }
+  | { kind: 'share-all' };
 
 export const ACCOUNTS = new InjectionToken<Accounts>('Accounts');

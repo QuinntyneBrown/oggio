@@ -1,6 +1,6 @@
 # Share an event
 
-**Status:** Planned in [#532](https://github.com/QuinntyneBrown/oggio/issues/532).
+**Status:** In progress in [#532](https://github.com/QuinntyneBrown/oggio/issues/532). Saved contacts are built: [ShareController](../../../../backend/src/Oggio.Api/Controllers/ShareController.cs), [ShareContacts](../../../../backend/src/Oggio.Api/Share/ShareContacts.cs). So is sending: [ShareQueue](../../../../backend/src/Oggio.Api/Share/ShareQueue.cs), [ShareJob](../../../../backend/src/Oggio.Api/Share/ShareJob.cs), [ShareEmail](../../../../backend/src/Oggio.Api/Share/ShareEmail.cs), [ShareStops](../../../../backend/src/Oggio.Api/Share/ShareStops.cs). The Share page is planned.
 
 ## Overview
 
@@ -18,7 +18,13 @@ Signing in and returning to the page belong to [Sign in with Google](../../accou
 
 ### The page
 
-`SharePage` opens at `/share/event/:id` or `/share/film/:id`. One read returns the event, the household's people, the saved contacts and who has stopped these emails. Names and ages of family members come from the household each time, so a changed name never goes stale. Both addresses join the list of places sign-in may return to, and neither needs a household.
+`SharePage` opens at `/share/event/:id` or `/share/film/:id`. It makes two reads at once: the event, and the household's people with the saved contacts and who has stopped these emails. Saving a contact then refreshes only the second. Names and ages of family members come from the household each time, so a changed name never goes stale. Both addresses join the list of places sign-in may return to, and neither needs a household.
+
+A pick shows **Share** only when its ID is one Oggio can look up again, so samples never offer it. "Back" and "Back to today" open the page Share came from and put focus on the same Share button. Someone who arrived from an address or from signing in goes to Today, or to Explore when there is no household.
+
+`ShareList` holds the people and who is chosen for as long as the page is open. One editor is open at a time. The browser checks a name, email or note before asking the server, with the same words, because a one-time person is not saved and so has no earlier check. An unchanged request keeps its `Idempotency-Key` when it is tried again. Any change to it gets a new key.
+
+On a phone the button is pinned above the tabs. The "removed" message, with its "Undo", sits above the button.
 
 The preview beside the form is a small Angular copy of the email's layout. It follows the note as it is typed and is left out below LG.
 
@@ -26,15 +32,17 @@ The preview beside the form is a small Angular copy of the email's layout. It fo
 
 `ShareContacts` holds one row per saved address and belongs to the account, so Explore can share without a household. A family row stores the member slot and no name. Any other row stores the name.
 
-Saving the household moves or deletes family rows in the same transaction, with the same `PreviousIndices` mapping that keeps weekly plans on the right child. "Delete everything" on Household deletes family rows and keeps other people. Deleting the account deletes every contact and queued share through `AccountDeletion`, which the offline restore also uses.
+Saving the household moves or deletes family rows in the same transaction, with the same `PreviousIndices` mapping that keeps weekly plans on the right child. A moved address gets a new contact ID, so a page opened before the change is refused instead of reaching the wrong child. Saving a family address also renews the household's version. If the household is being edited at that moment, the second save is refused, so an address never outlives its person. "Delete everything" on Household deletes family rows and keeps other people. Deleting the account deletes every contact and queued share through `AccountDeletion`, which the offline restore also uses.
 
 ### Sending
 
-The request names an event, contact IDs, any one-time people and the note. It cannot carry a title, time, price, picture or link, and an unexpected field is refused. `ShareEvents` finds the event in the stored listings by its full or 16-character ID, or the film by its number.
+The request names an event, contact IDs, any one-time people and the note. It cannot carry a title, time, price, picture or link, and an unexpected field is refused. `ShareEvents` finds the event in the stored listings by its full or 16-character ID, or the film by its number. `ShareEvents.LinkTo` is the only place that decides where **See the event** goes.
+
+Names and notes pass `ShareText`, which refuses anything a mail app could turn into a link. It reads wide letters and invisible characters as a browser does.
 
 `ShareQueue` writes one `Shares` row per person in one serializable transaction, after it counts the account's rows from the last 24 hours. The `Idempotency-Key` is unique for the account and the person's position, so a repeated request answers as the first one did and adds nothing.
 
-`ShareJob` follows `ExportJob`: it claims a row with a conditional update before any work. It then checks the stops, the event and the account again, builds the email and hands it over. Share emails take slots from the 20 that exports use, so the 80 slots the morning email uses first stay free. A clear temporary refusal is retried for up to 30 minutes. An unconfirmed delivery is never sent again.
+`ShareJob` follows `ExportJob`: it claims a row with a conditional update before any work. Every five seconds it looks for waiting rows. For each one it checks the event, the account and then the stops again, builds the email and hands it over. Share emails take slots from the 20 that exports use, so the 80 slots the morning email uses first stay free. A clear temporary refusal is retried for up to 30 minutes. An unconfirmed delivery is never sent again. A row whose worker stopped halfway is ended as failed after five minutes. While sharing is off, the job only tidies up once an hour.
 
 When a row finishes, the same update clears its name, address and note. The rest of the row is deleted after 30 days.
 
@@ -44,27 +52,30 @@ When a row finishes, the same update clears its name, address and note. The rest
 
 ### Stopping
 
-Each email carries two signed links. The token holds the address hash, the account (for one sender), the kind and an expiry 90 days away. It has to stand alone because the address is erased once the email has gone. `GET` shows the question and changes nothing. `POST` writes a `ShareStops` row.
+Each email carries two signed links. The token holds the address hash, the account (for one sender), the kind and an expiry 90 days away. It has to stand alone because the address is erased once the email has gone. `GET` shows the question and changes nothing. `POST` writes a `ShareStops` row. A link from a sender whose account is gone has nothing left to stop.
 
-A stop for every sender has no account and outlives them all. **Changing `Email__UnsubscribeKey` would forget every stop**, because the hashes would no longer match. The operator guide must say that the key is kept for good.
+A stop for every sender has no account and outlives them all. **Changing `Email__UnsubscribeKey` would forget every stop**, because the hashes would no longer match. The [operator guide](../../../deployment.md#sharing-and-admin-imports) says to keep the key for good.
 
 ### Availability
 
-Sharing is on when `Share:Enabled`, email delivery and `Email:PostalAddress` are all set. `GET /api/share` answers 204 when it is on and 404 when it is not, and the web app asks once per visit. Every other share address also answers 404 when it is off.
+Sharing is on when `Share:Enabled`, email delivery and `Email:PostalAddress` are all set. `GET /api/share` answers `{"available":true}` or `{"available":false}`, and the web app asks once per visit. It answers 200 both ways, so a visit to Today leaves no failed request in the browser's log. Every other share address also answers 404 when it is off.
 
 | Endpoint | Purpose |
 |---|---|
 | `GET /api/share` | Says whether sharing is available. No account needed. |
-| `GET /api/share/{kind}/{id}` | The event, the family, the saved people and who has stopped these emails. |
+| `GET /api/share/{kind}/{id}` | The event. |
+| `GET /api/share/people` | The family, the saved people and who has stopped these emails. |
 | `PUT /api/share/family/{member}` | Saves an address, or removes it when empty. |
 | `POST`, `PUT` and `DELETE /api/share/people` | Adds, changes or removes another person. |
 | `POST /api/share` | Queues the emails. Needs an `Idempotency-Key`. |
-| `GET` and `POST /api/unsubscribe` | Reads or applies a stop link. No account needed. |
+| `GET /api/unsubscribe` | Says what a stop link is about. No account needed. |
+| `POST /unsubscribe` | Applies it. A mail app's one-click button calls the same address. |
 
 | Outcome | Result |
 |---|---|
 | Accepted | 202, then "Shared with {names}" |
 | Invalid email, name or note | 400 ProblemDetails beside the field |
+| The household changed at the same moment | 409, and the page reads the people again |
 | Not signed in | 401, then sign-in and back to this event |
 | Another account's contact, or sharing is off | 404 |
 | Someone has stopped these emails | 409, and the row reads "Doesn’t want these emails" |

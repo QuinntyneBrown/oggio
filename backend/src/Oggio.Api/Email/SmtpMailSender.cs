@@ -19,7 +19,9 @@ public sealed class SmtpMailSender(IConfiguration config) : IMailSender
 
     public async Task Send(Mail mail, CancellationToken token)
     {
-        using var message = new MailMessage(new MailAddress(mail.From ?? smtp["From"]!, "Oggio"), new MailAddress(mail.To))
+        // MailAddress writes a quote as it is, which would end the name early and break the header.
+        var sender = mail.FromName.Replace('"', '\'').Replace('\\', '/');
+        using var message = new MailMessage(new MailAddress(mail.From ?? smtp["From"]!, sender, Encoding.UTF8), new MailAddress(mail.To))
         {
             Subject = mail.Subject, SubjectEncoding = Encoding.UTF8, HeadersEncoding = Encoding.UTF8,
         };

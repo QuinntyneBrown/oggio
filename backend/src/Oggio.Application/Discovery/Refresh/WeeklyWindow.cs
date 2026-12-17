@@ -7,7 +7,7 @@ internal static class WeeklyWindow
 {
     // Never follow a link from downloaded HTML. Append only the ISO date
     // of a Monday to the reviewed directory, preserving all query filters.
-    public static async Task<List<Listing>> Read(Source source, IWeeklyCalendar reader,
+    public static async Task<List<Listing>> Read(Source source, IWeeklyAdapter reader,
         IFetcher fetch, DateTimeOffset now, CancellationToken token)
     {
         var first = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(now, source.Zone).Date);

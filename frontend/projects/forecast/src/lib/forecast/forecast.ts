@@ -114,7 +114,7 @@ export class Forecast {
   );
   protected readonly empty = computed(() => this.week().every((day) => !day.pick));
   protected readonly awaiting = computed(
-    () => this.days.hasValue() && !!this.days.value()[0]?.awaitingCalendars,
+    () => this.days.hasValue() && !!this.days.value()[0]?.awaitingSources,
   );
   protected readonly month = computed(() =>
     (this.days.hasValue() ? this.days.value() : []).map((day) => {

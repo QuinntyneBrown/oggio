@@ -9,12 +9,12 @@ For a security or privacy incident, follow [SECURITY.md](SECURITY.md).
 
 From the repository root, use `.\start.cmd` and `.\stop.cmd` in Windows
 PowerShell or Command Prompt. On macOS and Linux, use `./start` and `./stop`.
-Starting again replaces this checkout’s servers, calendar job and dedicated
+Starting again replaces this checkout’s servers, discovery job and dedicated
 browser. You can safely run the stop command twice.
 
 Use the addresses the launcher prints if the default ports are busy.
 If startup fails, check `.oggio/api.log`, `.oggio/frontend.log` and
-`.oggio/browser.log`. Calendar checks write to `.oggio/calendars.log`.
+`.oggio/browser.log`. Source checks write to `.oggio/sources.log`.
 
 ## Manual setup
 
@@ -66,16 +66,17 @@ for future terminals. The installer leaves your profile unchanged.
 - **I'm only seeing swims.** Ahead highlights up to two options per day.
   Use **Browse outings** to see all qualifying times. An activity can
   repeat when the other listings fall outside your travel limit, age
-  ranges or plans. Open `/explore` to search the wider area.
+  ranges or plans. Open `/explore` to search every event in an area.
 - **Nothing today after a fresh install.** A first observation can populate
   future dates. Today needs the same listing again on today's local date.
   Leave Oggio running for the next check. Manually repeating the command
-  before a source is due won't verify it. To browse public listings before
+  before a source is due won't verify it. To browse events before
   verification, open `/explore`.
-- **A calendar didn't load.** Results can be partial. Check the named
-  publisher, browser network settings and the calendar log. The city
-  file needs two current Toronto feeds. Saved calendar files work offline
-  once the app and its calendar code have loaded.
+- **Explore has no events, or an area is missing.** The list holds only
+  areas that have upcoming events. A new installation has none until the
+  discovery job stores them. Check `.oggio/sources.log` for each source.
+- **Events didn't load.** Check your connection and choose **Try again**.
+  Your area and search stay in place.
 - **AI is unavailable.** Filtering, sorting and one outing per day work on
   their own. The optional Prompt API requires a secure context and a
   compatible English model available on that device. Oggio never starts

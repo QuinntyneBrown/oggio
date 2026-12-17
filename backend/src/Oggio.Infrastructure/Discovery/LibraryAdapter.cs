@@ -6,13 +6,13 @@ using Oggio.Domain;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class LibraryAdapter : IPagedCalendar
+public sealed partial class LibraryAdapter : IPagedAdapter
 {
     public string Format => "toronto-library";
     private const int Days = 30;
 
     // Ask for the week on both sides so that a holiday at a window edge
-    // has exactly the same comparison days as in the full calendar.
+    // has exactly the same comparison days as in the full feed.
     public Uri Page(Source source, DateOnly first, string? cursor)
     {
         if (cursor != null) throw new InvalidDataException("Unexpected library cursor.");

@@ -58,7 +58,7 @@ const azure = {
     }
   },
   async get(url, limit = 120000) {
-    // A new revision starts cold and loads its calendars on the first request. Giving up early would restart that work.
+    // A new revision starts cold and loads its events on the first request. Giving up early would restart that work.
     const response = await fetch(url, { signal: AbortSignal.timeout(limit) });
     return { status: response.status, body: await response.text() };
   },
@@ -91,6 +91,8 @@ const azure = {
     const { template } = (await settled(app)).properties;
     // A retry needs a new name even for the same commit.
     template.revisionSuffix = `c${commit.slice(0, 10)}-${Date.now().toString(36)}`;
+    // Existing apps can still have the old zero minimum until their first release.
+    template.scale = { ...template.scale, minReplicas: 1 };
     const [container] = template.containers;
     container.image = next;
     container.probes = apiProbes(container.probes);
@@ -99,7 +101,7 @@ const azure = {
     const name = `oggio-${suffix}--${template.revisionSuffix}`;
     await settled(app);
     const { properties } = await arm('GET', `${app}/revisions/${name}`);
-    return { name, origin: 'https://' + properties.fqdn };
+    return { name, origin: 'https://' + properties.fqdn, minReplicas: properties.template.scale?.minReplicas };
   },
   async route(revisionName) {
     const { ingress } = (await settled(app)).properties.configuration;

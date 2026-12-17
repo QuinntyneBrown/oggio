@@ -1,7 +1,7 @@
 import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { OutingsClient } from '@oggio/api';
+import { OutingsClient, shareAddress, SharingClient } from '@oggio/api';
 import {
   Button,
   Destination,
@@ -40,6 +40,10 @@ export class Film {
       ? this.day.value().films?.find((f) => String(f.id) === this.params().get('id'))
       : undefined,
   );
+  private readonly sharing = inject(SharingClient);
+  protected readonly share = computed(() =>
+    this.sharing.available() ? shareAddress('film', this.release()?.id) : null,
+  );
   protected readonly place = signal('');
   private readonly gone = viewChild<ElementRef<HTMLElement>>('gone');
   private shown = false;
@@ -58,5 +62,6 @@ export class Film {
       const heading = this.gone();
       if (heading && this.shown) heading.nativeElement.focus();
     });
+    void this.sharing.check();
   }
 }

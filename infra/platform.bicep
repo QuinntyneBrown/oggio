@@ -207,7 +207,7 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = if (deployCode) {
       }))
     }
     template: {
-      scale: { minReplicas: 0, maxReplicas: 2 }
+      scale: { minReplicas: 1, maxReplicas: 2 }
       containers: [
         {
           name: 'api'

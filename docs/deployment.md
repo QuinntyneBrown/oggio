@@ -2,7 +2,7 @@
 
 Every commit to `main` that passes its checks is released to Azure. Pull requests never are.
 
-One HTTPS Container App serves the two Angular apps and the API. The family site uses the public web root. Only `admin.oggio.ca` serves the separate admin build and its deep links. A scheduled Container Apps job runs the same image at 10, 12, 16 and 21 UTC to refresh the calendars. A manual job runs it to apply migrations. The app and the two jobs have separate identities. Probes use `/health`, which never opens the database. No browser telemetry is installed.
+One HTTPS Container App serves the two Angular apps and the API. The family site uses the public web root. Only `admin.oggio.ca` serves the separate admin build and its deep links. A scheduled Container Apps job runs the same image at 10, 12, 16 and 21 UTC to read the sources. A manual job runs it to apply migrations. The app and the two jobs have separate identities. Probes use `/health`, which never opens the database. No browser telemetry is installed.
 
 ## First setup
 
@@ -14,7 +14,7 @@ gh auth login
 ./infra/setup.ps1 -Image ghcr.io/quinntynebrown/oggio@sha256:<digest> -Commit <full commit SHA>
 ```
 
-The [script](../infra/setup.ps1) creates the resources in [Bicep](../infra/main.bicep), opens the SQL firewall to your address while it adds the [database permissions](../infra/permissions.sql), applies migrations, connects GitHub and loads the calendars. Run it again without arguments after changing the Bicep or the permissions. It keeps the live image and traffic.
+The [script](../infra/setup.ps1) creates the resources in [Bicep](../infra/main.bicep), opens the SQL firewall to your address while it adds the [database permissions](../infra/permissions.sql), applies migrations, connects GitHub and loads the events. Run it again without arguments after changing the Bicep or the permissions. It keeps the live image and traffic.
 
 GitHub signs in with OIDC from the `production` environment, which accepts only `main`. No Azure secret is stored. Its role can change only the images, traffic and jobs in this resource group. Starting the migration job also gives it that job's schema access.
 
@@ -122,9 +122,20 @@ The data export (L2-211 to L2-215) also needs `Export__Enabled` set to `true`. I
 
 ### Sharing and admin imports
 
-The [share migration](../backend/src/Oggio.Infrastructure/Migrations/20261217035206_Shares.cs) adds `dbo.ShareContacts`, `dbo.Shares` and `dbo.ShareStops`. Nothing reads them yet. Apply the grants once it is released, before any release that does. Account deletion and the data export will use these tables, and both would fail without the grants.
+The [share migration](../backend/src/Oggio.Infrastructure/Migrations/20261217035206_Shares.cs) adds `dbo.ShareContacts`, `dbo.Shares` and `dbo.ShareStops`. Apply the grants before releasing anything that reads them. Account deletion and the data export will use these tables, and both would fail without the grants.
 
 The same run grants `dbo.ImportRuns` and `dbo.ImportParts`, which an earlier migration added without any. Until then, uploading an event file in Oggio Admin fails in production.
+
+Sharing stays hidden, and `GET /api/share` answers `{"available":false}`, until Google sign-in, the [family email settings](#family-emails) and these are all set:
+
+| Setting | Value |
+| --- | --- |
+| `Share__Enabled` | `true` |
+| `Email__PostalAddress` | Oggio's mailing address on one line. Every share email shows it in the footer. |
+
+The relay must also be allowed to send from `hello@oggio.ca`, sign it for SPF, DKIM and DMARC, and add no tracking. Before leaving it on, share one event to an address you own, open its links, stop the emails and check that a second share is refused.
+
+**Never change `Email__UnsubscribeKey` once sharing is on.** Oggio keeps only a hash of each address that asked for no more emails, made with this key. A new key forgets them all, and Oggio would write to those people again.
 
 ### What CI proves
 
@@ -146,12 +157,12 @@ A pull request targeting `main` checks its proposed merge. The trace job records
 1. For each new commit on `main`, [CI](../.github/workflows/ci.yml) looks up the [latest matching PR run](../tools/pr-checks.mjs). When CI succeeded in this repository and both parents and the entire tree match, the release reuses trace, backend, frontend and browser test results. If a merge arrives while those checks are still running, `pr_checks` waits up to a minute for the matching record and up to ten minutes total for success. The audit, release build and image smoke test proceed in parallel. The job logs the PR run ID and checks the record again before reusing the result. Direct pushes, squash or rebase merges, changed trees, stale bases, missing records, timeouts, failed checks and lookup errors take the full verification path.
 2. Every release audits dependencies, rebuilds the clients and the production image from the merged commit, and smoke tests that image. Only the main workflow exports and publishes it. The lookup reads GitHub metadata and downloads no PR files.
 3. [Deploy](../.github/workflows/deploy.yml) takes verified commits after the live one, oldest first. It waits for a commit whose checks are unfinished and skips a failed one.
-4. It applies any new migrations, creates a revision without traffic, and checks `/health`, the Toronto calendar, a public event score and `/api/events/areas`. The area list loads the same public calendar index used by Today without creating a household. An empty array is valid. It then moves traffic, updates the discovery job and checks again.
-5. If a check fails, it restores both workloads to the previous image. The commit's `release` status shows the reason. The schema is not rolled back.
+4. It applies any new migrations, creates a revision without traffic, and checks `/health`, a public event score and the areas that have events (`/api/events/areas`). The area list loads the same events Today uses, without creating a household. When the live site lists areas, the new version must too. A live site with no events does not block its fix. It then moves traffic, updates the discovery job and checks again.
+5. Once the live check succeeds, deactivate older revisions so that only the serving revision keeps a replica running. If a check fails, it restores both workloads to the previous image. The commit's `release` status shows the reason. The schema is not rolled back.
 
 ### When Today or Admin events returns HTTP 500
 
-The public calendar can still work when the API cannot read `dbo.EventScores`. The release checks an unknown occurrence through `/api/scores/` followed by 64 zeroes. This reads the table without a household or a write. Expect HTTP 200 with a null number, zero sources and an empty list of factors.
+The list of areas on Explore can still load when the API cannot read `dbo.EventScores`. The release checks an unknown occurrence through `/api/scores/` followed by 64 zeroes. This reads the table without a household or a write. Expect HTTP 200 with a null number, zero sources and an empty list of factors.
 
 If Azure Monitor reports a denied SQL permission, check the table against [the grants](../infra/permissions.sql). Migrations create tables before the identities have access. After a migration adds a table, pull `main`, because the script reads the grants from your checkout. Then run `./infra/setup.ps1 -PermissionsOnly` as the SQL server’s Entra administrator. It ends with “Every table has its grants.” or names the tables that were left out. Confirm the temporary firewall rule is gone, check the score response and reload Today with a completed household. Retry the release if it rolled back.
 
@@ -165,19 +176,23 @@ If Azure Monitor reports a denied SQL permission, check the table against [the g
 4. Install with `./install-og.ps1` or `./install-og.sh`. Set `ConnectionStrings__Sql` to `Server=tcp:<server>.database.windows.net,1433;Database=oggio` and sign in with `az login`.
 5. Run `og events import --production --input events.json --dry-run` before any run with `--confirm`.
 
-A local calendar is published by import only when [publication-grants.json](../backend/src/Oggio.Discovery/publication-grants.json) lists it in the released image.
+An import publishes events from a local source only when [publication-grants.json](../backend/src/Oggio.Discovery/publication-grants.json) lists that source in the released image.
 
 ### Rollback and retry
 
 To rehearse a rollback, run the Deploy workflow with **Rehearse a rollback with the live image**. It releases the live image again, moves traffic, reports the final check as failed and confirms that both workloads return to the previous release. Visitors get the same version throughout.
 
-To retry a failed release, run the Deploy workflow with **Try failed releases again**. To undo a release, revert its commit. For an immediate rollback, choose the previous revision, which stays active:
+To retry a failed release, run the Deploy workflow with **Try failed releases again**. To undo a release, revert its commit. For a manual rollback, find the previous successful revision in the Deploy logs. Reactivate it and wait for its health and area checks to pass before moving traffic. Check its minimum replica count because revisions from before 17 December 2026 can still scale to zero.
 
 ```sh
+az containerapp revision activate -g rg-oggio-prod -n <app> --revision <revision>
+az containerapp revision show -g rg-oggio-prod -n <app> --revision <revision> --query "properties.{host:fqdn,min:template.scale.minReplicas,health:healthState}"
+curl -fsS https://<revision-host>/health
+curl -fsS https://<revision-host>/api/events/areas
 az containerapp ingress traffic set -g rg-oggio-prod -n <app> --revision-weight <revision>=100
 ```
 
-Set the discovery job to the same image. The next passing commit moves both forward again.
+Set the discovery and configured score jobs to the same image. Verify the live site, then deactivate the superseded revision with `az containerapp revision deactivate -g rg-oggio-prod -n <app> --revision <superseded-revision>`. The next passing commit moves the workloads forward again.
 
 ## Cost
 
@@ -189,7 +204,7 @@ Retail prices for Canada Central in USD, checked on 14 December 2026.
 | **S0** | **About $16.20** | Always on, 10 DTU, 250 GB included |
 | Serverless, 0.5 vCore minimum | About $15 for the four daily jobs alone, $228 if never paused | A request after a pause waits for the database to resume |
 
-S0 has a fixed price and no cold start. Move to S1, about $32, if the load alert fires repeatedly. Container Apps, logs, Key Vault and data transfer are billed by use. The app scales to zero. A cold visit includes scheduling and downloading the image, which can take longer than ten seconds before the process starts. The [startup probe](https://learn.microsoft.com/en-us/azure/container-apps/health-probes) checks `/health` every two seconds during startup. This avoids waiting for a failed early readiness check to repeat. Keep the regular ten-second readiness and thirty-second liveness intervals once running. Allow at least a minute for a cold diagnostic request and record the first and second timings separately.
+S0 has a fixed price and no cold start. Move to S1, about $32, if the load alert fires repeatedly. Container Apps, logs, Key Vault and data transfer are billed by use. The API keeps one 0.25 vCPU, 0.5 GiB replica running and can scale to two. This avoids waking the app after idle periods and keeps background work running. [Azure bills active and idle replicas](https://learn.microsoft.com/azure/container-apps/billing). During a release both revisions run until the checks finish. After a release, check that only the live revision is active, with a minimum of one and 100% of traffic. The [startup probe](https://learn.microsoft.com/en-us/azure/container-apps/health-probes) checks `/health` every two seconds during startup. This avoids waiting for a failed early readiness check to repeat. Keep the regular ten-second readiness and thirty-second liveness intervals once running. Allow at least a minute for a cold diagnostic request and record the first and second timings separately.
 
 Subscription owners are emailed at 60% of a $40 monthly budget, when the forecast passes it, and when SQL averages over 80% of its capacity for 15 minutes. Budgets do not stop spending.
 
@@ -209,7 +224,7 @@ dotnet run --project backend/src/Oggio.Discovery -c Release --no-launch-profile 
 
 Require exit code zero and the line `Removed N accounts from oggio-restored.` with the observed count. A second pass must report zero. The normal API and workers refuse the reserved database name. A missing source, unsupported schema, unexplained account or failed replay means the copy must stay offline. Confirm the copy contains no erased households or expired data before promotion. Keep writes paused through the swap. Resume jobs and traffic only after verification.
 
-Run the setup script afterwards to confirm permissions. Public calendars need no backup. Start the discovery job to load them again.
+Run the setup script afterwards to confirm permissions. Then start the discovery job to bring the events up to date.
 
 ## Monitoring
 
@@ -217,23 +232,22 @@ Run the setup script afterwards to confirm permissions. Public calendars need no
 | --- | --- |
 | How long do releases take? | The `release` commit status and the Deploy run summary |
 | Is SQL busy? | The database's DTU percentage in Azure Monitor |
-| Are calendars current? | The discovery job's execution logs |
-| Is the public cache fast enough? | The **Load test** workflow sends 50 requests a second for five minutes. `node tools/load.mjs <calendar URL>` does the same from your computer, but a home connection can be the limit |
+| Are the events current? | The discovery job's execution logs |
+| Is Explore fast enough? | The **Load test** workflow asks for one area's events 50 times a second for five minutes. `node tools/load.mjs "https://oggio.ca/api/events?area=greater-toronto"` does the same from your computer, but a home connection can be the limit |
 
-Each replica keeps public calendars in memory and checks the database for changes at most every 30 seconds. Responses allow shared caches to keep them for up to 60 seconds. Never cache `/api/*`, apart from the public answers under `/api/events`, which set their own limit of 60 seconds.
+Each replica keeps the public events in memory and checks the database for changes at most every 30 seconds. The answers under `/api/events` allow shared caches to keep them for up to 60 seconds. Never cache anything else under `/api/`.
 
-In a local five-minute check with 30,000 sessions, 15,000 requests had a p95 of 17 ms and used 9 SQL reads instead of 30,000. On 15 December 2026 the same load ran against production:
+In a local five-minute check with 25,000 events in one area, 15,000 requests had a p95 of 16 ms and used 27 SQL reads instead of 90,000. On 17 December 2026 a GitHub runner sent the same load to production for the 17,060 events in Greater Toronto, which are 392 KB compressed:
 
-| Client | Failed | p50 | p95 | Max |
-| --- | --- | --- | --- | --- |
-| GitHub runner | 0 of 15,000 | 33 ms | 102 ms | 6.4 s |
-| Home connection | 0 of 15,000 | 49 ms | 387 ms | 1.7 s |
+| Failed | p50 | p95 | Max |
+| --- | --- | --- | --- |
+| 0 of 15,000 | 36 ms | 189 ms | 16.4 s |
 
-The target is a p95 under 200 ms. The server answered in under 3 ms at p95 during the home run, which points to the network. Two more GitHub runs had a p95 of 117 and 90 ms with no failures. Sampled telemetry suggests about 99.9% fewer SQL reads than without the cache. The app added a second replica under load.
+The target is a p95 under 200 ms. Azure Monitor showed the server answering in 3 to 4 ms on average, apart from one minute. Azure added a second replica in that minute, and a new replica reads every source on its first request. The slow requests fall in that minute.
 
 A release with no migration and no queue took 223 to 253 s from commit to live in five samples. That is too few for a true p95. Adding the p95 of 10 `main` check runs (155 s), the slowest handover between workflows (24 s) and the slowest of those five deployments (94 s) gives 273 s, inside the five-minute target. Commits pushed close together wait for each other and can take longer.
 
-On 15 December 2026 a rollback rehearsal in production restored the app and the calendar job about 15 s after the check gave up, which takes 45 s of retries. All 80 health requests during the rehearsal succeeded. On a test branch, a commit with one failing test was marked `verified=failure` and published no image, so there was nothing to release.
+On 17 December 2026 a rollback rehearsal in production restored the app and the discovery job about 15 s after the check gave up, which takes 45 s of retries. All 58 health requests during the rehearsal succeeded. On a test branch, a commit with one failing test was marked `verified=failure` and published no image, so there was nothing to release.
 
 The app listens about one second after its container starts.
 

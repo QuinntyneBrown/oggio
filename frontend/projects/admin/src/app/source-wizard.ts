@@ -12,7 +12,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Button, PageHeading } from '@oggio/components';
 import { AdminApi } from './admin-api';
 import { JobsApi, type Mapping, type Revision, type Preview } from './jobs-api';
-import { availability, suggest, type Suggestion } from './calendar-ai';
+import { availability, suggest, type Suggestion } from './source-ai';
 
 @Component({
   selector: 'og-source-wizard',
@@ -26,7 +26,7 @@ export class SourceWizard {
   private readonly destroy = inject(DestroyRef);
   private readonly title = viewChild.required<ElementRef>('heading');
   readonly owner = inject(AdminApi).session()?.me?.role === 'Owner';
-  readonly steps = ['Calendar address', 'Preview events', 'Review mappings', 'Approve'];
+  readonly steps = ['Source address', 'Preview events', 'Review mappings', 'Approve'];
   readonly step = signal(0);
   readonly mapping = signal<Mapping>({
     url: '',
@@ -92,7 +92,7 @@ export class SourceWizard {
           this.mapping.set(list[0].mapping);
           this.revision.set(list[0]);
         })
-        .catch(() => this.issue.set('Could not open this calendar.'))
+        .catch(() => this.issue.set('Could not open this source.'))
         .finally(() => this.busy.set(false));
     }
   }
@@ -124,9 +124,9 @@ export class SourceWizard {
     this.duplicate.set(detail?.duplicate ?? '');
     this.issue.set(
       detail?.duplicate
-        ? 'This calendar already exists.'
+        ? 'This source already exists.'
         : e instanceof HttpErrorResponse && e.status === 409
-          ? 'This calendar changed. Reopen it to see the latest revision.'
+          ? 'This source changed. Reopen it to see the latest revision.'
           : (detail?.detail ??
             'Could not complete this request. Check your connection and try again.'),
     );

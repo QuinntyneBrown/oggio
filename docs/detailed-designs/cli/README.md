@@ -20,7 +20,7 @@ og events import --production --input events.json --dry-run
 og events import --production --input events.json --confirm
 ```
 
-The destination checks approval independently of the file. A local-only calendar requires an explicit production publication grant. The command reports excluded sources separately from conflicts. A conflict blocks the whole write.
+The destination checks approval independently of the file. A local-only source requires an explicit production publication grant. The command reports excluded sources separately from conflicts. A conflict blocks the whole write.
 
 **Production to local.** A production export requires read access. The local import applies the same comparison rules against SQLite.
 

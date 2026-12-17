@@ -13,7 +13,7 @@ namespace Oggio.Tests;
 
 public class FeaturedClassTests
 {
-    private static readonly Source Board = CalendarIndexTests.Calendar with
+    private static readonly Source Board = LinkIndexTests.Site with
     {
         Format = "local-classes", Url = new("https://maker.example/"), DetailPath = "/lessons/",
         Series = new(["kids", "youth"], []) { FeaturedClasses = true },
@@ -23,7 +23,7 @@ public class FeaturedClassTests
     private static readonly DateOnly First = new(2032, 2, 24);
     private static readonly DateOnly Day = First.AddDays(5);
     private static readonly Catalog Catalog = LocalData.Load();
-    private readonly ClassCalendar reader = new(Catalog, new Clock(new(2032, 2, 24, 8, 0, 0, TimeSpan.Zero)));
+    private readonly ClassAdapter reader = new(Catalog, new Clock(new(2032, 2, 24, 8, 0, 0, TimeSpan.Zero)));
 
     private static string Front(DateOnly day, bool includeYear = false)
     {
@@ -63,7 +63,7 @@ public class FeaturedClassTests
             """;
     }
 
-    private CalendarLink Card => Assert.Single(reader.Index(Board, Front(Day), First).Series);
+    private EventLink Card => Assert.Single(reader.Index(Board, Front(Day), First).Series);
 
     [Theory]
     [InlineData(2032, 2, 29, "-05:00")]
@@ -143,12 +143,12 @@ public class FeaturedClassTests
     [Fact]
     public async Task RechecksOnlyTheLinkedPageAndRemovesExpiredOffers()
     {
-        var pages = new CalendarIndexTests.Pages();
+        var pages = new LinkIndexTests.Pages();
         var store = new FakeFeed();
         var clock = new Clock(new DateTimeOffset(2032, 2, 28, 12, 0, 0, TimeSpan.Zero));
         pages.Bodies[Board.Url.AbsolutePath] = Front(Day);
         pages.Bodies[Detail.Url.AbsolutePath] = Page(Day);
-        var refresh = new RefreshHandler(store, pages, [new ClassCalendar(Catalog, clock)], Catalog, clock, new CalendarIndex());
+        var refresh = new RefreshHandler(store, pages, [new ClassAdapter(Catalog, clock)], Catalog, clock, new LinkIndex());
         await refresh.Handle(new(Board), default);
         var row = Assert.Single(store.Latest!.Listings);
         Assert.Contains("Science", row.Interests);
@@ -166,7 +166,7 @@ public class FeaturedClassTests
     [Fact]
     public async Task RestrictsTheReviewedPathAndBudget()
     {
-        var plan = await CalendarEstimate.Read([Board], null, Catalog, DateTimeOffset.UtcNow, default);
+        var plan = await RefreshEstimate.Read([Board], null, Catalog, DateTimeOffset.UtcNow, default);
         Assert.Equal(3, plan.PageLimit);
         Assert.Equal(4, plan.RequestLimit);
         Assert.DoesNotContain(Registry.Load().Sources, s => s.Series?.FeaturedClasses == true);

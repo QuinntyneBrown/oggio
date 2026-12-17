@@ -26,6 +26,7 @@ export function returnAddress(value: string | null): string | null {
     return null;
   }
   const path = value.split(/[?#]/, 1)[0];
+  if (/^\/share\/(event\/([\da-f]{16}|[\da-f]{64})|film\/-?\d{1,10})$/i.test(path)) return value;
   if (pages.has(path) || /^\/household\/edit\/children\/([1-9]|10)\/name$/.test(path)) return value;
   const group = /^\/(setup|household\/edit)\/([a-z]+)$/.exec(path);
   if (!group || setupGroupKey(group[2]) !== group[2]) return null;

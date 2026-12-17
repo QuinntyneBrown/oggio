@@ -18,6 +18,8 @@ const windows = process.platform === 'win32';
 function copyCheckout(dir) {
   const files = execFileSync('git', ['ls-files', '-z', 'frontend', 'backend', 'docs/design-system/tokens'],
     { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
+  // The family app shows the two policies, which live at the top of the repository.
+  files.push('PRIVACY.md', 'TERMS.md');
   files.push('global.json', 'start', 'stop', 'start.cmd', 'stop.cmd', 'tools/local.mjs', 'tools/stop-windows.ps1');
   for (const file of files) {
     const path = join(dir, file);
@@ -103,7 +105,7 @@ test('start, restart and stop one checkout with spaces and occupied ports', asyn
       previous = current.flat();
     }
   } catch (error) {
-    for (const name of ['start', 'frontend', 'browser']) {
+    for (const name of ['start', 'api', 'sources', 'frontend', 'browser']) {
       const file = join(dir, '.oggio', name + '.log');
       if (existsSync(file)) t.diagnostic(readFileSync(file, 'utf8').slice(-3000));
     }

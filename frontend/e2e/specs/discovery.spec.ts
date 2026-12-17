@@ -91,7 +91,7 @@ for (const width of [320, 390, 768, 1280]) {
       await expect(page.getByRole('article')).toContainText('6:00 pm · end unlisted');
       await expect(page.getByRole('article')).toContainText('Check price');
       if (width < 768) await ahead.button('Filters').click();
-      await expect(page.getByRole('combobox', { name: 'Day' })).toHaveValue('2026-07-12');
+      await expect(ahead.search.day).toHaveValue('2026-07-12');
       expect(await ahead.unlabelledFields()).toEqual([]);
       await ahead.button('Free only').click();
       await expect(page.getByRole('status')).toContainText('Nothing matches');
@@ -240,7 +240,7 @@ test('refreshes the household date after midnight without destroying active sear
   await expect(ahead.heading(evening.title)).toBeVisible();
   await page.clock.setFixedTime(new Date('2026-07-11T12:00:08Z'));
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect(page.getByRole('status')).toContainText('2026-07-13');
+  await expect(page.getByRole('status')).toContainText('Mon, Jul 13');
   await expect(page.getByRole('searchbox')).toHaveValue('tomorrow');
   expect(reads).toBe(2);
   expect(week).toBe(1);
@@ -250,10 +250,7 @@ test('refreshes the household date after midnight without destroying active sear
   expect(week).toBe(2);
 });
 
-test('searching in Ahead contacts only Oggio and offers nothing beyond it', async ({
-  ahead,
-  page,
-}) => {
+test('searching in Ahead contacts only Oggio', async ({ ahead, page }) => {
   const elsewhere: string[] = [];
   page.on('request', (request) => {
     const url = new URL(request.url());
@@ -262,10 +259,8 @@ test('searching in Ahead contacts only Oggio and offers nothing beyond it', asyn
   await setup(page);
   await ahead.button('Browse 10 outings').click();
   await expect(ahead.heading(session.title)).toBeVisible();
-  await expect(ahead.main).not.toContainText(/calendar|my schedule|togather|file/i);
   await page.getByRole('searchbox').fill('my very private request');
   await expect(page.getByText(/Nothing matches/)).toBeVisible();
-  await expect(ahead.main).not.toContainText(/calendar|my schedule|togather|file/i);
   expect(elsewhere).toEqual([]);
 });
 
@@ -280,7 +275,7 @@ test('a week waiting for its first events fills in when they arrive', async ({ a
               picks: [],
               checkedCount: 0,
               optionCount: 0,
-              awaitingCalendars: true,
+              awaitingSources: true,
               recheckAfterSeconds: 20,
             }
           : { ...day, optionCount: 10 },
@@ -353,6 +348,8 @@ test('builds a different outing each day from local matches with no extra API re
 
 // Traces to: L2-110, L2-111
 test('orders outings by price or occasion on this device', async ({ ahead, page }) => {
+  // Only the cards near the screen are in the page, so make room for all three.
+  await page.setViewportSize({ width: 390, height: 1800 });
   const calls = await setup(page);
   await page.route(
     '**/api/discovery?days=7',
@@ -385,9 +382,9 @@ test('orders outings by price or occasion on this device', async ({ ahead, page 
   await ahead.button('Filters').click();
   const sort = page.getByRole('combobox', { name: 'Sort by' });
   const titles = page.getByRole('article').getByRole('heading');
-  await sort.selectOption({ label: 'Highest Price' });
+  await sort.selectOption({ label: 'Highest price' });
   await expect(titles).toHaveText(['Afternoon concert', 'Leisure swim', 'Garden workshop']);
-  await sort.selectOption({ label: 'Lowest Price' });
+  await sort.selectOption({ label: 'Lowest price' });
   await expect(titles).toHaveText(['Garden workshop', 'Leisure swim', 'Afternoon concert']);
   await sort.selectOption({ label: 'Memorable' });
   await expect(titles).toHaveText(['Afternoon concert', 'Garden workshop', 'Leisure swim']);

@@ -37,7 +37,6 @@ export * from './lib/divider/divider';
 export * from './lib/empty-state/empty-state';
 export * from './lib/error-page/error-page';
 export * from './lib/event-card/event-card';
-export * from './lib/file-field/file-field';
 export * from './lib/footer/footer';
 export * from './lib/form-field/form-field';
 export * from './lib/form-layout/form-layout';

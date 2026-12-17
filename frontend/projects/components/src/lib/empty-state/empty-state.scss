@@ -30,6 +30,9 @@
   flex-wrap: wrap;
   justify-content: center;
 }
+.empty__actions:empty {
+  display: none;
+}
 .empty--compact {
   padding: var(--space-8) var(--space-4);
 }

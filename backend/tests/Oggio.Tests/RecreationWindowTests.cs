@@ -100,7 +100,7 @@ public class RecreationWindowTests
     }
 
     [Fact]
-    public async Task AnIncompleteSecondWindowCannotReplaceAFreshCalendar()
+    public async Task AnIncompleteSecondWindowCannotReplaceFreshEvents()
     {
         var clock = new Clock(new DateTimeOffset(2031, 12, 31, 23, 0, 0, TimeSpan.FromHours(-5)));
         var data = new FakeFeed();

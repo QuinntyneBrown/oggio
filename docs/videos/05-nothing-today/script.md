@@ -4,7 +4,7 @@
 
 An empty list can leave a family with more questions than they started with. Did Oggio finish checking? Was anything close enough? Would tomorrow be a better day to go out? A good quiet day screen answers those questions in the order a parent is likely to ask them. It starts with a clear result for today, explains how much Oggio checked and offers a look at tomorrow when there's something to see.
 
-Take Maya's Saturday in Ottawa. The family has one car and a limit of twenty-five minutes each way. Ada has ballet in the morning. In this version of Saturday, Oggio checks fourteen listings within that drive and finds none that suit the children around their plans. That's useful information. Maya can settle in for a morning at home knowing how much of the nearby calendar went into the decision.
+Take Maya's Saturday in Ottawa. The family has one car and a limit of twenty-five minutes each way. Ada has ballet in the morning. In this version of Saturday, Oggio checks fourteen listings within that drive and finds none that suit the children around their plans. That's useful information. Maya can settle in for a morning at home knowing how many nearby events went into the decision.
 
 ## The experience
 
