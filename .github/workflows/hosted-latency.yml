@@ -39,7 +39,7 @@ jobs:
           export OGGIO_LATENCY_PASSWORD="Ci-$(openssl rand -hex 16)"
           echo "::add-mask::$OGGIO_LATENCY_PASSWORD"
           docker run -d --name isolated -p 127.0.0.1:1433:1433 -e ACCEPT_EULA=Y \
-            -e "MSSQL_SA_PASSWORD=$OGGIO_LATENCY_PASSWORD" mcr.microsoft.com/mssql/server:2022-latest
+            -e "MSSQL_SA_PASSWORD=$OGGIO_LATENCY_PASSWORD" mcr.microsoft.com/mssql/server:2025-latest
           trap 'docker rm -f isolated' EXIT
           sql() {
             docker exec -e "SQLCMDPASSWORD=$OGGIO_LATENCY_PASSWORD" isolated \

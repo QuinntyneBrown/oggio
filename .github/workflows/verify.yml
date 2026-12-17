@@ -102,12 +102,13 @@ jobs:
           global-json-file: global.json
           cache: true
           cache-dependency-path: backend/**/packages.lock.json
-      # A disposable database on the provider used in Azure. The tests wait until it accepts connections.
+      # A disposable database on the provider used in Azure. SQL Server 2025 is the first with Azure SQL's
+      # vector type (L2-318). The tests wait until it accepts connections.
       - if: steps.affected.outputs.backend == 'true'
         run: |
           password="Ci-$(openssl rand -hex 16)"
           echo "::add-mask::$password"
-          docker run -d -p 1433:1433 -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$password" mcr.microsoft.com/mssql/server:2022-latest
+          docker run -d -p 1433:1433 -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$password" mcr.microsoft.com/mssql/server:2025-latest
           echo "OGGIO_TEST_SQL=Server=localhost;User Id=sa;Password=$password;TrustServerCertificate=True;Connect Timeout=5" >> "$GITHUB_ENV"
       - if: steps.affected.outputs.backend == 'true'
         run: ./ci backend
