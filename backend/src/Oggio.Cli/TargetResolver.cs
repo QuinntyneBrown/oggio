@@ -17,10 +17,11 @@ internal sealed class TargetException(int exit, string message) : Exception(mess
 
 internal static class TargetResolver
 {
-    public static Target Open(bool production, bool write, CliEnvironment environment, TextWriter error) =>
-        production ? Production(environment, error) : Local(write, environment, error);
+    /// <param name="probe">More objects the command needs, checked before it reads or writes anything.</param>
+    public static Target Open(bool production, bool write, CliEnvironment environment, TextWriter error, string? probe = null) =>
+        production ? Production(environment, error, probe) : Local(write, environment, error, probe);
 
-    private static Target Local(bool write, CliEnvironment environment, TextWriter error)
+    private static Target Local(bool write, CliEnvironment environment, TextWriter error, string? probe)
     {
         var path = environment.Configuration("LocalDatabase") is { Length: > 0 } chosen ? chosen
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "oggio.db");
@@ -32,10 +33,11 @@ internal static class TargetResolver
             DataSource = path, Pooling = false, Mode = write ? SqliteOpenMode.ReadWrite : SqliteOpenMode.ReadOnly
         }.ToString());
         error.WriteLine($"Target: local database {path}");
-        return Checked(new("local", connection), "SELECT Imported, Revision FROM Feeds LIMIT 0; SELECT Published FROM TransferSources LIMIT 0");
+        return Checked(new("local", connection), "SELECT Imported, Revision FROM Feeds LIMIT 0; SELECT Published FROM TransferSources LIMIT 0" +
+            (probe == null ? "" : "; " + probe));
     }
 
-    private static Target Production(CliEnvironment environment, TextWriter error)
+    private static Target Production(CliEnvironment environment, TextWriter error, string? probe)
     {
         var builder = Encrypted(environment.Configuration("ConnectionStrings:Sql"));
         DbConnection connection;
@@ -43,7 +45,8 @@ internal static class TargetResolver
         catch (Exception failure) { throw Failure(failure); }
         error.WriteLine($"Target: production database {builder.InitialCatalog} on {builder.DataSource}");
         return Checked(new("production", connection),
-            "SELECT TOP 0 Imported, Revision FROM dbo.TransferFeeds; SELECT TOP 0 Published FROM dbo.TransferSourceDirectory");
+            "SELECT TOP 0 Imported, Revision FROM dbo.TransferFeeds; SELECT TOP 0 Published FROM dbo.TransferSourceDirectory" +
+            (probe == null ? "" : "; " + probe));
     }
 
     // Only the server and database names are taken from the configuration. Messages never repeat it.
@@ -96,7 +99,7 @@ internal static class TargetResolver
         {
             if (cause.GetType().Name.Contains("Authentication", StringComparison.Ordinal) ||
                 cause is SqlException { Number: 229 or 262 or 916 or 4060 or 18456 or 18470 or 40615 })
-                return new(ExitCodes.Refused, "You are not authorized for this database. Sign in with az login and ask for a transfer role.");
+                return new(ExitCodes.Refused, "You are not authorized for this database. Sign in with az login and ask for a transfer or image role.");
             // SQLite reports a missing table or column as error 1, and SQL Server as 207 or 208.
             if (cause is SqliteException { SqliteErrorCode: 1 } or SqlException { Number: 207 or 208 })
                 return new(ExitCodes.Failed, "The database is older than this version of og. Deploy or start the current Oggio first.");

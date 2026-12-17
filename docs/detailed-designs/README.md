@@ -2,7 +2,7 @@
 
 Oggio recommends up to two local outings for a household. The browser collects answers and weekly plans. A separate job reads public events from approved sources. The API combines the two inputs at request time. Anyone can also [search every stored event](explore/find-events/README.md) without a household.
 
-The 133 feature designs cover 37 high-level requirements, 344 detailed requirements and 732 mock states across 90 screens. The [Oggio score](recommendations/compute-the-oggio-score/README.md) describes the public event verdict. [Household ranking](recommendations/score-and-rank-candidates/README.md) determines how well an outing fits a particular family.
+The 135 feature designs cover 38 high-level requirements, 352 detailed requirements and 732 mock states across 90 screens. The [Oggio score](recommendations/compute-the-oggio-score/README.md) describes the public event verdict. [Household ranking](recommendations/score-and-rank-candidates/README.md) determines how well an outing fits a particular family.
 
 [High-level requirements](../specs/L1.md) · [Detailed requirements](../specs/L2.md) · [Mock gallery](../mocks/index.html) · [Requirements matrix](#requirements-matrix) · [Mock coverage](#mock-coverage)
 
@@ -49,7 +49,7 @@ The C4 views move from actors and external services to runtime containers and co
 | Performance | [Measure API response times](performance/measure-api-response-times/README.md) · [Enforce bundle budgets](performance/enforce-bundle-budgets/README.md) · [Measure mobile web vitals](performance/measure-mobile-web-vitals/README.md) · [Measure discovery duration](performance/measure-discovery-duration/README.md) |
 | Operations | [Report service health](operations/report-service-health/README.md) · [Return safe API errors](operations/return-safe-api-errors/README.md) · [Export service telemetry](operations/export-service-telemetry/README.md) · [Select storage and apply migrations](operations/select-storage-and-apply-migrations/README.md) · [Host Oggio within the SQL allowance](operations/host-oggio-within-the-sql-allowance/README.md) |
 | Quality | [Trace acceptance tests](quality/trace-acceptance-tests/README.md) · [Run continuous integration](quality/run-continuous-integration/README.md) · [Report test coverage](quality/report-test-coverage/README.md) |
-| [Event transfers (CLI)](cli/README.md) | [Install and update og](cli/install-og/README.md) · [Export all events](cli/export-events/README.md) · [Write and validate an event file](cli/validate-event-files/README.md) · [Preview an import](cli/preview-an-import/README.md) · [Import events](cli/import-events/README.md) · [Show imported events in the catalogue](cli/show-imported-events/README.md) |
+| [Event transfers (CLI)](cli/README.md) | [Install and update og](cli/install-og/README.md) · [Export all events](cli/export-events/README.md) · [Write and validate an event file](cli/validate-event-files/README.md) · [Preview an import](cli/preview-an-import/README.md) · [Import events](cli/import-events/README.md) · [Show imported events in the catalogue](cli/show-imported-events/README.md) · [Add pictures to events](cli/attach-event-images/README.md) · [Manage collections from og](cli/manage-collections/README.md) |
 
 ## Requirements matrix
 
@@ -399,6 +399,14 @@ The C4 views move from actors and external services to runtime containers and co
 | [L1-037](../specs/L1.md#l1-037-collections) | [`L2-341`](../specs/L2.md#l2-341-collection-security-audit-and-concurrency) Collection security, audit and concurrency | Planned | [Manage collections](collections/manage-collections/README.md#requirements) |
 | [L1-037](../specs/L1.md#l1-037-collections) | [`L2-342`](../specs/L2.md#l2-342-collection-performance-and-caching) Collection performance and caching | Planned | [Open a collection page](collections/open-a-collection-page/README.md#requirements) |
 | [L1-037](../specs/L1.md#l1-037-collections) | [`L2-343`](../specs/L2.md#l2-343-collection-layout-and-accessibility) Collection layout and accessibility | Planned | [Manage collections](collections/manage-collections/README.md#requirements) |
+| [L1-038](../specs/L1.md#l1-038-event-images-from-the-command-line) | [`L2-345`](../specs/L2.md#l2-345-image-commands) Image commands | Implemented | [Add pictures to events](cli/attach-event-images/README.md#requirements) |
+| [L1-038](../specs/L1.md#l1-038-event-images-from-the-command-line) | [`L2-346`](../specs/L2.md#l2-346-picture-checks-and-storage) Picture checks and storage | Implemented | [Add pictures to events](cli/attach-event-images/README.md#requirements) |
+| [L1-038](../specs/L1.md#l1-038-event-images-from-the-command-line) | [`L2-347`](../specs/L2.md#l2-347-pictures-from-a-file-or-a-manifest) Pictures from a file or a manifest | Implemented | [Add pictures to events](cli/attach-event-images/README.md#requirements) |
+| [L1-038](../specs/L1.md#l1-038-event-images-from-the-command-line) | [`L2-348`](../specs/L2.md#l2-348-pictures-from-the-events-listing) Pictures from the event's listing | Implemented | [Add pictures to events](cli/attach-event-images/README.md#requirements) |
+| [L1-038](../specs/L1.md#l1-038-event-images-from-the-command-line) | [`L2-349`](../specs/L2.md#l2-349-pictures-generated-with-nano-banana) Pictures generated with Nano Banana | Implemented | [Add pictures to events](cli/attach-event-images/README.md#requirements) |
+| [L1-038](../specs/L1.md#l1-038-event-images-from-the-command-line) | [`L2-350`](../specs/L2.md#l2-350-provenance-removal-and-concurrent-changes) Provenance, removal and concurrent changes | Implemented | [Add pictures to events](cli/attach-event-images/README.md#requirements) |
+| [L1-038](../specs/L1.md#l1-038-event-images-from-the-command-line) | [`L2-351`](../specs/L2.md#l2-351-production-access-for-pictures) Production access for pictures | Implemented | [Add pictures to events](cli/attach-event-images/README.md#requirements) |
+| [L1-038](../specs/L1.md#l1-038-event-images-from-the-command-line) | [`L2-352`](../specs/L2.md#l2-352-collections-from-the-command-line) Collections from the command line | Planned | [Manage collections from og](cli/manage-collections/README.md#requirements) |
 
 ## Mock coverage
 

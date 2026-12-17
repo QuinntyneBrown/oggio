@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Manage collections from og
+
+Person(operator, "Operator", "Runs og with an Admin editor or owner role")
+System(og, "og", "Lists, exports, updates and gives pictures to collections")
+System(oggio, "Oggio", "Collections (issue 555), Event Images and the hero library")
+System_Ext(gemini, "Gemini API", "Nano Banana, with GEMINI_API_KEY")
+
+Rel(operator, og, "og collections ...")
+Rel(og, oggio, "Collections admin API; event image commands", "L2-352")
+Rel(og, gemini, "Hero and event pictures", "L2-349")
+@enduml

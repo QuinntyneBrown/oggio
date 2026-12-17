@@ -1,0 +1,24 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Add pictures to events
+
+Person(operator, "Operator")
+System_Boundary(ws, "Workstation") {
+ Container(cli, "Oggio.Cli (og)", ".NET global tool", "Parses flags, prepares and encodes pictures, merges the catalogue")
+ ContainerDb(files, "Picture files and manifest", "JPEG, PNG, JSON", "Read only")
+}
+System_Boundary(prod, "Oggio") {
+ ContainerDb(db, "Selected database", "SQLite or Azure SQL", "Feeds, AdminDocuments (catalogue), AdminPhotos")
+ Container(api, "Oggio.Api", "ASP.NET Core", "Event Images and /api/admin/photos/{id}")
+}
+System_Ext(organiser, "Organiser's listing", "HTTPS")
+System_Ext(gemini, "Gemini API", "HTTPS")
+
+Rel(operator, cli, "Runs")
+Rel(cli, files, "Reads")
+Rel(cli, organiser, "fetch", "L2-348")
+Rel(cli, gemini, "generate", "L2-349")
+Rel(cli, db, "One transaction: photos and catalogue", "L2-350")
+Rel(api, db, "Serves the photos and the gallery")
+@enduml

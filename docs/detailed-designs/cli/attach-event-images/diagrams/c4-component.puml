@@ -1,0 +1,28 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Add pictures to events
+
+Container_Boundary(cli, "Oggio.Cli") {
+ Component(host, "CliHost", "C#", "Finds the command, checks flags before any read")
+ Component(cmd, "EventImages", "C#", "Selects events, prepares pictures, merges and saves")
+ Component(manifest, "ImageManifest", "System.Text.Json", "Checks every entry before a database opens")
+ Component(report, "TransferReport", "C#", "Lines on standard error, one summary on standard output")
+}
+Container_Boundary(infra, "Oggio.Infrastructure") {
+ Component(encoder, "PhotoEncoder", "SkiaSharp", "Rules of L2-116 and L2-346, shared with Oggio Admin")
+ Component(listing, "ListingImages", "AngleSharp", "og:image, twitter:image, JSON-LD; robots.txt")
+ Component(model, "NanoBanana", "HttpClient", "gemini-2.5-flash-image")
+ Component(store, "ImageStore", "ADO.NET", "Events, catalogue copy, photos and versioned save")
+}
+ContainerDb(db, "Selected database", "SQLite or Azure SQL")
+
+Rel(host, cmd, "Runs")
+Rel(cmd, manifest, "apply")
+Rel(cmd, listing, "fetch")
+Rel(cmd, model, "generate")
+Rel(cmd, encoder, "Every picture")
+Rel(cmd, store, "Reads and saves")
+Rel(store, db, "Tables locally; view and procedures in production")
+Rel(cmd, report, "Outcomes")
+@enduml

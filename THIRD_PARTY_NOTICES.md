@@ -93,9 +93,10 @@ details.
   provides offline holiday calculations under the MIT License.
   Local weekly centre locations are rounded from the public
   [YMCA of Greater Toronto](https://www.ymcagta.org/find-a-y) centre pages.
-- The API uses [SkiaSharp](https://github.com/mono/SkiaSharp) to decode and
-  re-encode event photos. The published server includes the MIT license and
-  native dependency notices from the Linux package in `licenses/SkiaSharp/`.
+- The API and the `og` tool use [SkiaSharp](https://github.com/mono/SkiaSharp)
+  to decode and re-encode event photos. The published server and the `og`
+  package include the MIT license and native dependency notices from the Linux
+  package in `licenses/SkiaSharp/`.
 - The [Angular development skills](skills-lock.json) from the Angular team
   are distributed under the MIT License, copyright 2026 Google LLC.
   The bundled copies of Implementing Incrementally include

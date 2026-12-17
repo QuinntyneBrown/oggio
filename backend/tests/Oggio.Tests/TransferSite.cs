@@ -20,6 +20,10 @@ internal sealed class TransferSite : IDisposable
     public string? Server { get; set; }
     // Set to run the production command with one database role's permissions.
     public string? User { get; set; }
+    // Answers og's web requests: listing pages, pictures and Nano Banana. Unset, every request fails the test.
+    public Func<HttpRequestMessage, HttpResponseMessage>? Web { get; set; }
+    public List<HttpRequestMessage> Requests { get; } = [];
+    public string? GeminiKey { get; set; }
 
     public TransferSite() => TestDatabase.Create(Database);
 
@@ -34,11 +38,18 @@ internal sealed class TransferSite : IDisposable
         {
             "LocalDatabase" => Database,
             "ConnectionStrings:Sql" => "Server=tcp:oggio-test.database.windows.net;Database=oggio",
+            "GEMINI_API_KEY" => GeminiKey,
             _ => null
         })
         {
             Clock = new Clock(Now), Cancel = Cancel, Fault = Fault,
-            Production = _ => Connect()
+            Production = _ => Connect(),
+            Http = () => new HttpClient(new Answer(request =>
+            {
+                Requests.Add(request);
+                return Web?.Invoke(request) ?? throw new InvalidOperationException($"Unexpected request to {request.RequestUri}");
+            })),
+            Pause = (_, _) => Task.CompletedTask
         };
         return (CliHost.Run(args, output, error, environment), output.ToString(), error.ToString());
     }
@@ -89,6 +100,12 @@ internal sealed class TransferSite : IDisposable
         Id = FeedStore.Id(url), Data = JsonSerializer.Serialize(snapshot), CheckedAt = snapshot?.CheckedAt,
         Imported = imported.Length == 0 ? null : JsonSerializer.Serialize(imported)
     };
+
+    private sealed class Answer(Func<HttpRequestMessage, HttpResponseMessage> answer) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) =>
+            Task.FromResult(answer(request));
+    }
 
     public void Dispose() => Directory.Delete(Folder, true);
 }

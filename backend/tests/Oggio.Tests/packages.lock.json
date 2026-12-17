@@ -810,7 +810,6 @@
           "Microsoft.AspNetCore.OpenApi": "[10.0.16, )",
           "Oggio.Application": "[1.0.0, )",
           "Oggio.Infrastructure": "[1.0.0, )",
-          "SkiaSharp": "[4.156.0, )",
           "SkiaSharp.NativeAssets.Linux.NoDependencies": "[4.156.0, )"
         }
       },
@@ -825,7 +824,8 @@
       "oggio.cli": {
         "type": "Project",
         "dependencies": {
-          "Oggio.Infrastructure": "[1.0.0, )"
+          "Oggio.Infrastructure": "[1.0.0, )",
+          "SkiaSharp.NativeAssets.Linux.NoDependencies": "[4.156.0, )"
         }
       },
       "oggio.domain": {
@@ -841,6 +841,7 @@
           "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.16, )",
           "Oggio.Application": "[1.0.0, )",
           "PublicHoliday": "[4.1.0, )",
+          "SkiaSharp": "[4.156.0, )",
           "TurnerSoftware.RobotsExclusionTools": "[0.9.1, )"
         }
       },

@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**17 December 2026 · 298 of 343 requirements implemented (87%).** The [L2 register](specs/L2.md) lists **0 gaps** and **19 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports) and [collections](#collections). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**17 December 2026 · 304 of 351 requirements implemented (87%).** The [L2 register](specs/L2.md) lists **0 gaps** and **20 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -20,6 +20,7 @@
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 3/4 | 1 | 0 | 0 |
 | [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 5/5 | 0 | 0 | 0 |
 | [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 12/12 | 0 | 0 | 0 |
+| [CLI event images](#cli-event-images) | `L2-345–L2-352` | 7/8 | 0 | 0 | 0 |
 | [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 2/12 | 3 | 0 | 0 |
 | [Canadian films](#canadian-films) | `L2-277–L2-280`, `L2-317` | 5/5 | 0 | 0 | 0 |
 | [Find events](#find-events) | `L2-281–L2-284` | 4/4 | 0 | 0 | 0 |
@@ -36,6 +37,7 @@ The counts and percentages come from the register. `./ci` fails when they differ
 - **Share.** Email [an event](#share-an-event) to family and friends.
 - **Event pages.** Give [every event its own page](#event-pages) with a link to share.
 - **Collections.** Build [themed collections](#collections) with their own page, link and email list, and let them fill carousels on Today. Each card on a collection page opens [the event’s own page](#event-pages).
+- **Collections from og.** Once [collections](https://github.com/QuinntyneBrown/oggio/issues/555) exist, give them [pictures and updates from the command line](#cli-event-images).
 - **Today.** Extend [Today’s responsive navigation](#swipeable-picks-top-navigation-and-todays-plans) to the other family pages. Add one-off plans, then account for their time when choosing picks and filling [carousels](#today-carousels).
 - **Scores and personalisation.** The [Oggio score](#oggio-score) now shows on family screens and has admin review tools. Families can save picks and record sitter dates. The [personal rows](#saved-event-sitter-and-weekend-carousels) still need to use those records. The weekend row can work independently.
 - **Accounts.** [Optional Google sign-in](#family-accounts-with-google) opens [My Account](#my-account-and-the-avatar). Add [messages](#email-and-notifications), [devices](#devices-and-remote-sign-out) and [data controls](#data-export-and-account-deletion).
@@ -468,7 +470,7 @@ Every shipped screen passes the [small-screen, zoom and axe checks](test-plans/s
 
 **12 of 12 implemented (100%).** All trace to [L1-029](specs/L1.md#l1-029-event-transfers). On 16 December a production export under an operator's Entra sign-in wrote 11,916 events. The file validated, a production dry run reported all of them unchanged, and an import without `--confirm` was refused. No confirmed production import has been run.
 
-Operators use [`og`](detailed-designs/cli/README.md) to copy events from local SQLite to production Azure SQL, bring production events back to a workstation or reimport a file into its original environment. Choose exactly one target (`--local` or `--production`) for each database operation. Validation works offline. Effort is the estimated days left for one intermediate developer to implement and test each journey, 0 days in total.
+Operators use [`og`](detailed-designs/cli/README.md) to copy events from local SQLite to production Azure SQL, bring production events back to a workstation or reimport a file into its original environment. Choose exactly one target (`--local` or `--production`) for each database operation. Validation works offline. Pictures for events are a [separate journey](#cli-event-images). Effort is the estimated days left for one intermediate developer to implement and test each journey, 0 days in total.
 
 | Journey | What operators can do | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
@@ -483,6 +485,22 @@ Operators use [`og`](detailed-designs/cli/README.md) to copy events from local S
 | [Recover and retry](detailed-designs/cli/import-events/README.md) | Cancellation, storage failure or a concurrent source change before commit rolls back the transfer. If the commit outcome is unknown, follow the suggested retry command. Each retry compares again and skips unchanged records. | `L2-259`, `L2-262` | 100% | 0 |
 | [Check results or automate a transfer](detailed-designs/cli/import-events/README.md) | Compare proposed and committed counts. Follow progress on standard error or capture one `--json` summary on standard output. Use exit codes to distinguish success, exclusions, invalid input or conflicts, access failures and operational failures. | `L2-260`, `L2-263` | 100% | 0 |
 | [Check what families see](detailed-designs/cli/show-imported-events/README.md) | After cache expiry, check attribution, verification, duplicates and freshness in discovery. Import preserves each listing’s age. A successful full refresh replaces that source’s listings. A failed refresh keeps them until normal expiry. | `L2-264` | 100% | 0 |
+
+## CLI event images
+
+**7 of 8 implemented (88%).** All trace to [L1-038](specs/L1.md#l1-038-event-images-from-the-command-line), tracked in [issue 563](https://github.com/QuinntyneBrown/oggio/issues/563). The collection commands wait for [collections](https://github.com/QuinntyneBrown/oggio/issues/555).
+
+Operators use [`og events images`](detailed-designs/cli/attach-event-images/README.md) to give events pictures without opening Oggio Admin, one event at a time or in batches. Each picture passes the checks of Event Images and appears there with where it came from. Choose exactly one target (`--local` or `--production`), preview with `--dry-run` and confirm production changes with `--confirm`. Effort is the estimated days left for one intermediate developer to implement and test each journey.
+
+| Journey | What operators can do | Requirements | Completion | Effort (days) |
+|---|---|---|---:|---:|
+| [Add a picture from a file](detailed-designs/cli/attach-event-images/README.md) | Run `og events images set --event <id> --file poster.jpg --alt "…"`. The picture is checked and encoded again like an upload, becomes the cover if the event has none, or with `--cover`, and shows in Event Images. Running it again changes nothing. | `L2-345`, `L2-346`, `L2-347` | 100% | 0 |
+| [Add pictures in a batch](detailed-designs/cli/attach-event-images/README.md#description) | List events and their pictures in a manifest and run `og events images apply --input images.json`. A manifest with any problem is reported by JSON path and changes nothing. | `L2-347` | 100% | 0 |
+| [Take the organiser's picture](detailed-designs/cli/attach-event-images/README.md#description) | Run `og events images fetch --event <id>` or `--missing-only --limit 50`. og reads the event's own listing, keeps to robots.txt and takes the picture the organiser published, with its credit and address. Events without one are skipped with the reason. | `L2-348` | 100% | 0 |
+| [Generate a picture with Nano Banana](detailed-designs/cli/attach-event-images/README.md#description) | Set `GEMINI_API_KEY`, preview with `og events images generate --missing-only --limit 20 --dry-run` to see the cost, then run it. Prompts use only public facts and ask for no people, logos or text. Pictures are labelled AI-generated in Event Images. | `L2-349` | 100% | 0 |
+| [Remove a picture or recover from a clash](detailed-designs/cli/attach-event-images/README.md#description) | Run `og events images remove --event <id> --image <image id>`. The next described picture becomes the cover. If Oggio Admin saves at the same time, og merges into the newer catalogue instead of overwriting it. | `L2-350` | 100% | 0 |
+| [Change pictures in production](detailed-designs/cli/attach-event-images/README.md#security) | Join `oggio_image_writer` and use your Microsoft Entra sign-in. The role reads the catalogue through one view and writes through two procedures. | `L2-351` | 100% | 0 |
+| [Give collections pictures and update them](detailed-designs/cli/manage-collections/README.md) | Once collections exist, list, export and update them from `og`, generate a hero and fill in pictures for a collection's events. | `L2-352` | 0% | 6 |
 
 ## Admin event imports
 

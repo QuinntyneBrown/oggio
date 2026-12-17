@@ -172,6 +172,16 @@ og events import --local --input events.json --dry-run
 
 Production needs your own Microsoft Entra sign-in and a transfer role, and an import there needs `--confirm`. See [operator event transfers](docs/deployment.md#operator-event-transfers) for the setup and the [CLI designs](docs/detailed-designs/cli/README.md) for the behaviour.
 
+`og events images` gives events pictures: from a file, from the picture the event's own listing publishes, or generated with Nano Banana (Google's Gemini image model). Pictures pass the same checks as an upload in Oggio Admin's Event Images and show there with where they came from. Generating needs a Gemini API key from [Google AI Studio](https://aistudio.google.com) in `GEMINI_API_KEY`. A dry run shows what a generation would cost without calling the model.
+
+```sh
+og events images set --local --event <id> --file poster.jpg --alt "Children at a winter market"
+og events images fetch --local --missing-only --limit 50 --dry-run
+og events images generate --production --missing-only --limit 20 --dry-run
+```
+
+In production, changing pictures needs the `oggio_image_writer` role and `--confirm`. See [Add pictures to events](docs/detailed-designs/cli/attach-event-images/README.md).
+
 ## Privacy
 
 A browser cookie gives access to the household without a sign-in. Anyone

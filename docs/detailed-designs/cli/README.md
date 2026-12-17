@@ -10,6 +10,8 @@ The proposed `og` command moves events between local SQLite and production Azure
 | Check publication permissions and duplicates | [Preview an import](preview-an-import/README.md) | `L2-259` to `L2-261` |
 | Apply changes and recover from failures | [Import events](import-events/README.md) | `L2-257`, `L2-262`, `L2-263` |
 | Trace what families see after a transfer | [Show imported events in the catalogue](show-imported-events/README.md) | `L2-264` |
+| Give events pictures from a file, their listing or Nano Banana | [Add pictures to events](attach-event-images/README.md) | `L2-345` to `L2-351` |
+| Read, update and give pictures to collections (planned) | [Manage collections from og](manage-collections/README.md) | `L2-352` |
 
 **Local to production.** The first three commands prepare a file and compare it with production. The last command requests a production write.
 
@@ -28,6 +30,13 @@ The destination checks approval independently of the file. A local-only source r
 og events export --production --output production.json
 og events import --local --input production.json --dry-run
 og events import --local --input production.json
+```
+
+**Pictures.** The same tool adds pictures to events in either database. Generating needs `GEMINI_API_KEY`.
+
+```text
+og events images fetch --production --missing-only --limit 50 --dry-run
+og events images generate --production --missing-only --limit 20 --confirm
 ```
 
 [All detailed designs](../README.md) · [Event transfer requirements](../../specs/L2.md#l2-253-installable-command)
