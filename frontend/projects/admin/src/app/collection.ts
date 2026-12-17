@@ -4,6 +4,7 @@ import {
   afterRenderEffect,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   Injector,
@@ -11,6 +12,7 @@ import {
   linkedSignal,
   resource,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -42,6 +44,7 @@ import {
 import { CollectionEventsTab } from './collection-events-tab';
 import { CollectionHero } from './collection-hero';
 import { CollectionPreview } from './collection-preview';
+import { CollectionQueries } from './collection-queries';
 import { CollectionPublish } from './collection-publish';
 import { CollectionRetire } from './collection-retire';
 import { CollectionSections } from './collection-sections';
@@ -85,6 +88,11 @@ function without(problems: Problems, ...groups: string[]): Problems {
   );
 }
 
+/** The query of a carousel that shows one. Another keeps its query only while the editor is open. */
+function queryOf({ kind, source, query }: EditedSection) {
+  return kind === 'carousel' && source === 'query' ? query.trim() : '';
+}
+
 /** The draft as it is compared: the rule or the list, whichever chooses its events. */
 function facts(draft: (CollectionWords & Picked) | undefined) {
   if (!draft) return '';
@@ -93,6 +101,7 @@ function facts(draft: (CollectionWords & Picked) | undefined) {
     ...draft,
     rule: rule ? draft.rule.trim() : '',
     events: rule ? [] : draft.events,
+    sections: draft.sections.map((section) => ({ ...section, query: queryOf(section) })),
   });
 }
 
@@ -125,9 +134,11 @@ function facts(draft: (CollectionWords & Picked) | undefined) {
   templateUrl: './collection.html',
   styleUrl: './collection.scss',
   host: { '(window:beforeunload)': 'beforeUnload($event)' },
+  providers: [CollectionQueries],
 })
 export class Collection {
   private readonly api = inject(CollectionsApi);
+  private readonly queries = inject(CollectionQueries);
   private readonly session = inject(AdminApi).session;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
@@ -234,7 +245,14 @@ export class Collection {
   private readonly needs = computed<Problems>(() => {
     const draft = this.values();
     return this.publishing() && draft
-      ? publishProblems({ ...draft, events: this.chosen().events }, this.detail()?.others ?? [])
+      ? publishProblems(
+          { ...draft, events: this.chosen().events },
+          this.detail()?.others ?? [],
+          (query) => {
+            const answer = this.queries.of(query);
+            return answer?.failed ? undefined : answer?.count;
+          },
+        )
       : {};
   });
   protected readonly problems = computed<Problems>(() => ({ ...this.needs(), ...this.refused() }));
@@ -289,7 +307,19 @@ export class Collection {
   protected readonly task = new Action();
   protected readonly confirmLeave = signal<((answer: boolean) => void) | null>(null);
 
+  /** The different queries of the carousels. Other edits leave them as they are, and ask nothing. */
+  private readonly wanted = computed(
+    () => [...new Set((this.values()?.sections ?? []).map(queryOf).filter(Boolean))],
+    { equal: (one, other) => one.join('\n\n') === other.join('\n\n') },
+  );
+
   constructor() {
+    // The saved ones are asked for at once, and a typed one once typing pauses.
+    effect((onCleanup) => {
+      const wanted = this.wanted();
+      const timer = setTimeout(() => this.queries.ask(wanted), untracked(this.dirty) ? 400 : 0);
+      onCleanup(() => clearTimeout(timer));
+    });
     // The bar arrives with the first change. Keep the field being typed in clear of it on a small phone.
     afterRenderEffect(() => {
       if (this.dirty() && this.host.contains(document.activeElement))
@@ -414,7 +444,11 @@ export class Collection {
           mode: typed.mode,
           rule: typed.rule.trim(),
           eventIds: typed.mode === 'picked' ? typed.events.map((event) => event.id) : [],
-          sections: typed.sections.map((section) => ({ ...section, event: undefined })),
+          sections: typed.sections.map((section) => ({
+            ...section,
+            query: queryOf(section),
+            event: undefined,
+          })),
         };
         const saved = publish
           ? await this.api.publish(this.id(), details, publish.at)

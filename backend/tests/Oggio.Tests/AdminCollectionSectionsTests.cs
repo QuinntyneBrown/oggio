@@ -184,7 +184,7 @@ public sealed class AdminCollectionSectionsTests : IAsyncLifetime
         var opened = await admin.GetFromJsonAsync<JsonElement>($"{Path}/{collection}");
         Assert.Equal(["Free This Summer", "Rainy Days"], opened.GetProperty("others").EnumerateArray().Select(x => x.GetProperty("name").GetString()));
         const string detail = "Choose a published or scheduled collection.";
-        foreach (var source in new[] { draft.ToString(), collection.ToString(), Guid.NewGuid().ToString(), "query" })
+        foreach (var source in new[] { draft.ToString(), collection.ToString(), Guid.NewGuid().ToString(), "everything" })
             await Refused("sections.0.source", detail, Carousel(source: source));
         await Saved(1, Carousel(source: free.ToString()), Carousel(source: soon.ToString()));
 

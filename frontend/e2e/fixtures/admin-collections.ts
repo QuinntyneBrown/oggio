@@ -84,6 +84,7 @@ const section = (
   kind,
   title: '',
   source: 'self',
+  query: '',
   limit: 12,
   heading: '',
   text: '',

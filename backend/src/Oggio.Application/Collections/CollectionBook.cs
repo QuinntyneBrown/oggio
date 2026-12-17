@@ -18,8 +18,10 @@ public sealed record EventChoice(string Mode, string[] EventIds)
 public sealed record CollectionSection(string Kind)
 {
     public string Title { get; init; } = "";
-    /// <summary>A carousel's events: <c>self</c> or another collection's ID.</summary>
+    /// <summary>A carousel's events: <c>self</c>, another collection's ID, or <c>query</c>.</summary>
     public string Source { get; init; } = "self";
+    /// <summary>The events of a carousel whose source is <c>query</c>, in the language of a rule.</summary>
+    public string Query { get; init; } = "";
     public int Limit { get; init; } = 12;
     public string Heading { get; init; } = "";
     public string Text { get; init; } = "";

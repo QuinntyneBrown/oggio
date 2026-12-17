@@ -78,7 +78,9 @@ export function detailProblems({
   if (!name.trim()) problems.name = 'Enter a name.';
   if (slug.length < 3 || slug.length > 60) problems.slug = 'Use 3 to 60 characters.';
   else if (/^-|-$/.test(slug)) problems.slug = 'Start and end with a letter or number.';
-  sections.forEach(({ kind, limit }, index) => {
+  sections.forEach(({ kind, limit, source, query }, index) => {
+    const unread = kind === 'carousel' && source === 'query' && ruleProblem(query);
+    if (unread) problems[`sections.${index}.query`] = unread;
     if (kind === 'carousel' && (limit < 1 || limit > 30))
       problems[`sections.${index}.limit`] = 'Show 1 to 30 events.';
   });
@@ -96,6 +98,8 @@ export function publishProblems(
     rule: string;
   },
   others: readonly CollectionChoice[],
+  /** How many events a query finds, once that is known. */
+  found: (query: string) => number | undefined = () => undefined,
 ) {
   const { name, ...rest } = detailProblems(draft);
   const problems: Problems = name ? { name } : {};
@@ -107,23 +111,30 @@ export function publishProblems(
     const need = (field: keyof CollectionSection, message: string) => {
       if (!`${section[field]}`.trim()) problems[`sections.${index}.${field}`] = message;
     };
-    if (section.kind === 'carousel') need('title', 'Enter a title.');
-    else if (section.kind === 'featured') {
+    if (section.kind === 'carousel') {
+      need('title', 'Enter a title.');
+      if (section.source === 'query') need('query', 'Enter a query.');
+    } else if (section.kind === 'featured') {
       need('eventId', 'Choose an event.');
       need('why', 'Say why you picked it.');
     } else {
       need('heading', 'Enter a heading.');
       need('text', 'Enter some text.');
     }
-    const limit = `sections.${index}.limit` as const;
-    if (rest[limit]) problems[limit] = rest[limit];
+    for (const field of ['query', 'limit'] as const) {
+      const at = `sections.${index}.${field}` as const;
+      if (rest[at]) problems[at] = rest[at];
+    }
   });
   // The page leaves out a section with nothing to show, and a signup on its own is not a page.
-  const shows = draft.sections.some(({ kind, event, source }) =>
+  // A query that has no answer yet is left to the server. One with a problem is listed above.
+  const shows = draft.sections.some(({ kind, event, source, query }) =>
     kind === 'carousel'
       ? source === 'self'
         ? draft.events.length
-        : others.find(({ id }) => id === source)?.events
+        : source === 'query'
+          ? (found(query.trim()) ?? 1)
+          : others.find(({ id }) => id === source)?.events
       : kind === 'text' || (kind === 'featured' && event),
   );
   if (!shows) problems.sections = 'No section shows anything yet. Choose events or add a text.';
@@ -147,6 +158,7 @@ export function newSection(kind: CollectionSection['kind']): EditedSection {
     kind,
     title: kind === 'carousel' ? 'New carousel' : '',
     source: 'self',
+    query: '',
     limit: 12,
     heading: kind === 'signup' ? 'Get updates' : '',
     text: kind === 'signup' ? 'We’ll email you when new events are added.' : '',
@@ -164,6 +176,7 @@ export function sectionTitle({ kind, title, heading, eventId, event }: EditedSec
 
 /** Where a carousel's events come from. */
 export function sourceName(source: string, others: readonly CollectionChoice[]) {
+  if (source === 'query') return 'a query';
   return source === 'self'
     ? 'this collection'
     : (others.find(({ id }) => id === source)?.name ?? 'a collection that isn’t published');
