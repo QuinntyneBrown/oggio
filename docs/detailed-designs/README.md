@@ -2,7 +2,7 @@
 
 Oggio recommends up to two local outings for a household. The browser collects answers and weekly plans. A separate job reads public events from approved sources. The API combines the two inputs at request time. Anyone can also [search every stored event](explore/find-events/README.md) without a household.
 
-The 135 feature designs cover 38 high-level requirements, 357 detailed requirements and 791 mock states across 95 screens. The [Oggio score](recommendations/compute-the-oggio-score/README.md) describes the public event verdict. [Household ranking](recommendations/score-and-rank-candidates/README.md) determines how well an outing fits a particular family.
+The 136 feature designs cover 38 high-level requirements, 358 detailed requirements and 791 mock states across 95 screens. The [Oggio score](recommendations/compute-the-oggio-score/README.md) describes the public event verdict. [Household ranking](recommendations/score-and-rank-candidates/README.md) determines how well an outing fits a particular family.
 
 [High-level requirements](../specs/L1.md) · [Detailed requirements](../specs/L2.md) · [Mock gallery](../mocks/index.html) · [Requirements matrix](#requirements-matrix) · [Mock coverage](#mock-coverage)
 
@@ -411,6 +411,7 @@ The C4 views move from actors and external services to runtime containers and co
 | [L1-025](../specs/L1.md#l1-025-oggio-admin) | [`L2-354`](../specs/L2.md#l2-354-the-list-of-sources) The list of sources | Implemented | [Admin Sources](../admin-sources.md#the-list) |
 | [L1-025](../specs/L1.md#l1-025-oggio-admin) | [`L2-355`](../specs/L2.md#l2-355-one-source-in-a-drawer) One source in a drawer | Implemented | [Admin Sources](../admin-sources.md#one-source) |
 | [L1-025](../specs/L1.md#l1-025-oggio-admin) | [`L2-356`](../specs/L2.md#l2-356-add-a-source-in-four-steps) Add a source in four steps | Implemented | [Admin Sources](../admin-sources.md#adding-and-managing-a-source) |
+| [L1-038](../specs/L1.md#l1-038-event-images-from-the-command-line) | [`L2-357`](../specs/L2.md#l2-357-a-collections-hero-generated-with-nano-banana) A collection’s hero generated with Nano Banana | Implemented | [Generate a collection’s hero](cli/generate-collection-hero/README.md#requirements) |
 | [L1-025](../specs/L1.md#l1-025-oggio-admin) | [`L2-360`](../specs/L2.md#l2-360-one-run-in-full) One run in full | Implemented | [Admin Sources](../admin-sources.md#one-run) |
 
 ## Mock coverage
