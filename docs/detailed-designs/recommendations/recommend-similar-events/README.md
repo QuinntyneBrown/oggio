@@ -1,6 +1,6 @@
 # Recommend similar events
 
-**Status:** Implemented ([#544](https://github.com/QuinntyneBrown/oggio/issues/544)). The vector engine is in progress ([#584](https://github.com/QuinntyneBrown/oggio/issues/584)).
+**Status:** Implemented ([#544](https://github.com/QuinntyneBrown/oggio/issues/544), [#584](https://github.com/QuinntyneBrown/oggio/issues/584)).
 
 ## Overview
 

@@ -107,6 +107,24 @@ test('a nightly job apart from the web application scores events, and releases m
   assert.match(deploy, /await setImage\(jobs\.score, next\)/);
 });
 
+// Traces to: L2-318
+test('the API and the jobs embed events with Azure OpenAI through their own identities, and setup fills the table once', () => {
+  const platform = read('infra/platform.bicep');
+  assert.match(platform, /kind: 'OpenAI'/);
+  assert.match(platform, /disableLocalAuth: true/);
+  assert.match(platform, /name: 'text-embedding-3-small'\n  sku: \{ name: 'Standard'/);
+  // Cognitive Services OpenAI User, for the API and for the jobs.
+  for (const identity of ['apiIdentity', 'jobIdentity'])
+    assert.match(platform, new RegExp(`guid\\(openai\\.id, ${identity}\\.id, openAiUser\\)`), identity);
+  assert.match(platform, /var openAiUser = .*'5e0bd9bd-7b93-4f28-af87-19fc36ad61bd'/);
+  for (const name of ['resource api ', 'resource discovery ', 'resource score ']) {
+    const block = platform.slice(platform.indexOf(name), platform.indexOf('\n}\n', platform.indexOf(name)));
+    assert.match(block, /embeddings[,)]/, name);
+    assert.match(block, /Embeddings__ClientId/, name);
+  }
+  assert.match(read('infra/setup.ps1'), /'--args', '\/job\/Oggio\.Discovery\.dll --embed-events'/);
+});
+
 test('pull requests can smoke test the image but only main exports it', () => {
   const verify = workflow('verify');
   assert.match(verify, /if: inputs.image \|\| needs.build.outputs.image == 'true'/);

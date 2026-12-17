@@ -38,8 +38,10 @@ public static class DataServices
         {
             services.AddScoped<EventEmbedder>();
             var deployment = configuration?["Embeddings:Deployment"] is { Length: > 0 } named ? named : EventVector.Model;
+            // In Azure, the host's user-assigned identity. Locally, az login.
+            var identity = new Azure.Identity.DefaultAzureCredentialOptions { ManagedIdentityClientId = configuration?["Embeddings:ClientId"] };
             services.AddSingleton<IEmbeddings>(_ => new Recommendations.AzureOpenAiEmbeddings(
-                new HttpClient { Timeout = TimeSpan.FromSeconds(60) }, new Azure.Identity.DefaultAzureCredential(), new Uri(endpoint), deployment));
+                new HttpClient { Timeout = TimeSpan.FromSeconds(60) }, new Azure.Identity.DefaultAzureCredential(identity), new Uri(endpoint), deployment));
         }
         if (RecommendationSettings.Choose(production, configuration?["Recommendations:Engine"], endpoint) == RecommendationSettings.Vector)
         {
