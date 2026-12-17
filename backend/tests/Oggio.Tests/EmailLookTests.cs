@@ -72,6 +72,8 @@ public sealed class EmailLookTests
             Intro = "Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.",
         }),
         "collection-email/generated" => Update(Summer),
+        "collection-email/confirm" => CollectionConfirmEmail.Build("alex@example.com", Summer.Name, Summer.Every, Summer.Hero!, Summer.HeroAlt, Site,
+            Site + "/c/summer-by-the-water/confirm?t=gK7Yw2…", "Mailing address from the deployment’s settings"),
         _ => throw new ArgumentOutOfRangeException(nameof(name), name, null),
     };
 
@@ -86,6 +88,7 @@ public sealed class EmailLookTests
     [InlineData("share-email/no-link")]
     [InlineData("collection-email/default")]
     [InlineData("collection-email/generated")]
+    [InlineData("collection-email/confirm")]
     public void EachEmailIsThePageTheBrowserChecksOpen(string name)
     {
         var html = Build(name).Html;

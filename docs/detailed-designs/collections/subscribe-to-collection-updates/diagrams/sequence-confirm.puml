@@ -12,7 +12,7 @@ box "Frontend — Family web app" #E0F2FE
   participant "CollectionClient" as c
 end box
 box "Backend — Oggio API" #D1FADF
-  participant "CollectionsController" as ctl
+  participant "CollectionSignupsController" as ctl
   participant "CollectionSignups" as s
   participant "CollectionTokens" as t
 end box
@@ -33,7 +33,7 @@ alt signed, unexpired, its subscription exists and the slug is its collection's
   p -> c : confirm(slug, token)
   c -> ctl : POST /api/collections/{slug}/confirm?t=
   ctl -> s : Confirm(slug, token)
-  s -> db : ConfirmedAt = now if empty: the express consent (L2-340 criterion 2)
+  s -> db : ConfirmedTicks = now if empty: the express consent (L2-340 criterion 2)
   ctl --> p : confirmed
   p --> v : "You’re in" with See the collection (L2-335 criterion 11)
 else expired, tampered with or gone

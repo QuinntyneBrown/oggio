@@ -84,6 +84,17 @@ public class OperationsChecksTests
             Assert.Empty(Grants("oggio-job", table));
     }
 
+    // L2-340: the discovery job has no reason to see a subscriber's address.
+    [Fact]
+    public void OnlyTheApiCanKeepCollectionSubscribers()
+    {
+        foreach (var table in new[] { "CollectionSubscriptions", "CollectionSends" })
+        {
+            Assert.Equal(["DELETE", "INSERT", "SELECT", "UPDATE"], Grants("oggio-api", table).Order());
+            Assert.Empty(Grants("oggio-job", table));
+        }
+    }
+
     // A table without a grant passes every local test and fails only in production.
     [Fact]
     public void EveryTableTheApplicationKeepsHasAGrant()
@@ -109,8 +120,8 @@ public class OperationsChecksTests
         await database.Execute(grants);
 
         await database.Execute("EXECUTE AS USER = 'oggio-api'; SELECT TOP 1 * FROM dbo.ShareContacts; DELETE FROM dbo.Shares;" +
-            "DELETE FROM dbo.ShareStops; REVERT");
-        foreach (var table in new[] { "ShareContacts", "Shares", "ShareStops" })
+            "DELETE FROM dbo.ShareStops; DELETE FROM dbo.CollectionSubscriptions; DELETE FROM dbo.CollectionSends; REVERT");
+        foreach (var table in new[] { "ShareContacts", "Shares", "ShareStops", "CollectionSubscriptions", "CollectionSends" })
         {
             var refused = await Assert.ThrowsAsync<SqlException>(() =>
                 database.Execute($"EXECUTE AS USER = 'oggio-job'; SELECT * FROM dbo.{table}"));

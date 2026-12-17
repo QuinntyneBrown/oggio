@@ -147,6 +147,8 @@ The relay must also be allowed to send from `hello@oggio.ca`, sign it for SPF, D
 
 Production sets `Collections__Enabled` to `true`, so Oggio Admin shows collections. The [template](../infra/platform.bicep) sets it on provisioning, and [each release](../tools/deploy.mjs) sets it on the new revision. Elsewhere collections stay hidden until it is set. Published collections need no setting: their pages answer as soon as one is published.
 
+The [collection subscriptions migration](../backend/src/Oggio.Infrastructure/Migrations/20261217194406_CollectionSubscriptions.cs) adds `dbo.CollectionSubscriptions` and `dbo.CollectionSends`. Until `Collections__Emails` is `true`, nothing reads them except deleting a collection, which carries on without the grants. Before setting it, reapply [SQL permissions](../infra/permissions.sql) with `./infra/setup.ps1 -PermissionsOnly` as the SQL server’s Entra administrator. Leave the setting off until the signup box, sending and stopping are all built.
+
 `Collections__Emails` is for email updates from a collection. Leave it unset: signing up, sending and stopping are not built yet. Without it Oggio Admin says that updates can’t go out yet, and no page shows a signup box. Once they work, it also needs the settings that [sharing](#sharing-and-admin-imports) uses.
 
 ### What CI proves

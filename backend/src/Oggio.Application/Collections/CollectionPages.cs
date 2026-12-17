@@ -36,6 +36,12 @@ public sealed record CollectionView(string Slug, string Name, string Tagline, st
 /// <summary>A published collection's name and the events it shows, in order.</summary>
 public sealed record CollectionLineup(string Name, string[] EventIds);
 
+/// <summary>
+/// A published collection as its emails need it. <c>TakesSignups</c> says that its updates are on and its page has a
+/// signup section.
+/// </summary>
+public sealed record LiveCollection(Guid Id, string Name, string Slug, string Every, HeroImage Hero, bool TakesSignups);
+
 /// <summary>One collection's public answer, ready to send.</summary>
 public sealed record CollectionFile(CollectionView View, byte[] Bytes, string Tag);
 
@@ -91,6 +97,17 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
         now.Files[id] = (file, clock.GetUtcNow());
         return new(file, null);
     }
+
+    /// <summary>The published collection that an address it has, or had, leads to.</summary>
+    public async Task<LiveCollection?> Live(string slug, ICollectionStore store, CancellationToken token) =>
+        Address().IsMatch(slug) && await Read(store, token) is { } now && now.Book.Slugs.GetValueOrDefault(slug) is { } id &&
+        Live(now.Book, id) is { } found && slug != found.UnpublishedSlug ? Mailed(found) : null;
+
+    public async Task<LiveCollection?> Live(Guid id, ICollectionStore store, CancellationToken token) =>
+        await Read(store, token) is { } now && Live(now.Book, id) is { } found ? Mailed(found) : null;
+
+    private static LiveCollection Mailed(StoredCollection item) => new(item.Id, item.Live!.Name, item.Live.Slug, item.Live.Emails.Every, item.Live.Hero!,
+        item.Live.Emails.On && item.Live.Sections.Any(section => section.Kind == "signup"));
 
     /// <summary>
     /// The events of those of these collections that are published, for a carousel on Today (L2-331). They keep the order
