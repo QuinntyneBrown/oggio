@@ -46,6 +46,7 @@ export async function release({ commit, image }, azure, log = console.log) {
   const revision = await azure.create(commit, image);
   step('created ' + revision.name);
   try {
+    if (revision.minReplicas !== 1) throw Error('Expected a minimum replica count of one');
     await check(revision.origin, required, azure);
     step('new revision is healthy');
     // Wait for both updates, so that a failure never races with the restore below.
@@ -63,8 +64,9 @@ export async function release({ commit, image }, azure, log = console.log) {
     await azure.retire(revision.name);
     throw error;
   }
-  // Keep the previous revision ready for a quick manual rollback.
-  await azure.tidy([revision.name, before.revision]).catch((error) => log('Could not retire old revisions: ' + error.message));
+  // The minimum applies per active revision, including those with no traffic.
+  // Keep the old revision through rollback checks only.
+  await azure.tidy([revision.name]).catch((error) => log('Could not retire old revisions: ' + error.message));
 }
 
 // Prove recovery without a bad image. Release the live image again, then report its final check as failed.
