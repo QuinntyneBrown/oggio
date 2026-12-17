@@ -6,7 +6,7 @@ Person(admin, "Oggio team member")
 System_Ext(sources, "Approved event sources")
 System_Boundary(og, "Oggio") {
   Container(adminapp, "Oggio Admin", "Angular", "Events tab with live rule checks")
-  Container(api, "Oggio API", "ASP.NET Core", "Matching, search and CollectionMatcher")
+  Container(api, "Oggio API", "ASP.NET Core", "Matching, search and when events join")
   Container(discovery, "Discovery job", ".NET", "Refreshes listings from approved sources")
   ContainerDb(db, "Oggio database", "SQL", "Listings, admin edits, the collections document, CollectionMembers")
 }

@@ -1,6 +1,6 @@
 # Choose collection events
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). Rules and hand-picked lists are built, behind `Collections:Enabled`. The record of when an event joined is not. It comes with the update emails.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). Rules, hand-picked lists and the record of when an event joined are built, behind `Collections:Enabled`. The record is kept only while collection emails can go out.
 
 ## Overview
 
@@ -55,7 +55,7 @@ A refused save opens the tab that holds the problem, then moves focus to it.
 
 ### When an event joined
 
-The update emails need to know which events are new since a subscriber's last email (L2-337 criterion 2). `CollectionMembers` holds one row per collection and event, with `JoinedAt`. `CollectionMatcher` is a hosted service that runs every 5 minutes. For each live collection it resolves the events and adds a row, at the current time, for each event that has none. A row stays until its event ends, so an event that leaves and comes back is not new again.
+The update emails need to know which events are new since a subscriber's last email (L2-337 criterion 2). `CollectionMembers` holds one row per collection and event, with `JoinedTicks`. Every 5 minutes, and again just before an update is planned, `CollectionUpdateJob` calls `CollectionUpdates.Record`. For each published collection it resolves the events and adds a row, at the time they were read, for each event that has none. A row stays until its event ends, so an event that leaves and comes back is not new again.
 
 | Endpoint | Purpose |
 |---|---|
@@ -68,7 +68,7 @@ The update emails need to know which events are new since a subscriber's last em
 | A rule with a problem | 400 with the message, its column and `field: "rule"` |
 | A 101st hand-picked event, or an event that does not qualify | 400 ProblemDetails on save |
 
-**Proposed design elements** — `EventChoice`, `CollectionEventsTab`, `CollectionRule`, `RuleProblemException`, `CollectionCandidate`, `CollectionEvents`, `CollectionMatch`, `CollectionMembers`, `CollectionMatcher`, and the `collection` scope of `compile`.
+**Proposed design elements** — `EventChoice`, `CollectionEventsTab`, `CollectionRule`, `RuleProblemException`, `CollectionCandidate`, `CollectionEvents`, `CollectionMatch`, and the `collection` scope of `compile`.
 
 | Mock | States |
 |---|---|
@@ -85,7 +85,7 @@ The update emails need to know which events are new since a subscriber's last em
 | [`L2-328`](../../../specs/L2.md#l2-328-which-events-belong) | `L1-037` | A collection's events shall be chosen by a rule over public event facts or by hand, worked out on the server and limited to published, upcoming events with a described picture. |
 
 <details>
-<summary>L2-328: Which events belong · Partial</summary>
+<summary>L2-328: Which events belong · Implemented</summary>
 
 Mocks: [by a rule](../../../mocks/pages/admin-collection/events.html), [rule error](../../../mocks/pages/admin-collection/rule-error.html), [hand-picked](../../../mocks/pages/admin-collection/hand-picked.html), [no events yet](../../../mocks/pages/admin-collection/empty.html).
 

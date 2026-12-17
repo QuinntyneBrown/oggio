@@ -1,0 +1,175 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.frame {
+  position: relative;
+}
+.box {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.125rem;
+  border-radius: 1rem;
+  background: var(--color-bg-surface);
+  box-shadow: 0 0 0 1px var(--color-border-strong);
+  --icon-size: 1rem;
+}
+.box:focus-within {
+  box-shadow: 0 0 0 2px var(--color-brand-accent);
+}
+.box.wrong {
+  box-shadow: 0 0 0 2px var(--color-danger-fg);
+}
+// The coloured words and the text being edited share one cell, so they wrap alike.
+.text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  max-height: 12.75rem;
+  overflow-y: auto;
+}
+.ink,
+textarea {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.625rem 0.875rem;
+  border: 0;
+  font:
+    400 0.8125rem/1.5rem ui-monospace,
+    monospace;
+  letter-spacing: normal;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ink {
+  // Over the text area, so a selection never covers the words.
+  z-index: 1;
+  color: var(--ink);
+  pointer-events: none;
+}
+textarea {
+  height: 100%;
+  overflow: hidden;
+  outline: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  caret-color: var(--ink);
+  resize: none;
+  -webkit-text-fill-color: transparent;
+}
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+  -webkit-text-fill-color: var(--muted);
+}
+.sizer {
+  visibility: hidden;
+}
+[data-kind='field'] {
+  color: var(--color-fg-accent);
+  font-weight: 600;
+}
+[data-kind='keyword'] {
+  font-weight: 600;
+}
+[data-kind='op'],
+[data-kind='mark'] {
+  color: var(--muted);
+}
+[data-kind='value'] {
+  color: var(--color-success-fg);
+}
+[data-kind='error'] {
+  color: var(--color-danger-fg);
+  text-decoration: underline wavy;
+  text-underline-offset: 0.25rem;
+}
+.clear {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pill);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.clear:hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+ul {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 0.375rem);
+  left: 0;
+  width: 100%;
+  max-width: 24rem;
+  margin: 0;
+  padding: 0.375rem;
+  border-radius: 1rem;
+  background: var(--color-bg-surface);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--shadow-3);
+  list-style: none;
+}
+li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.75rem;
+  cursor: pointer;
+}
+li:hover,
+li[aria-selected='true'] {
+  background: var(--soft);
+}
+li code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font:
+    600 0.875rem/1.4 ui-monospace,
+    monospace;
+}
+li span {
+  min-width: 0;
+  color: var(--muted);
+  font: var(--caption);
+}
+p {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  max-width: none;
+  margin: 0.375rem 0 0;
+  color: var(--color-danger-fg);
+  font-size: 0.875rem;
+  --icon-size: 1rem;
+}
+// The system draws its own text colour, so only one copy of the words may show.
+@media (forced-colors: active) {
+  .ink {
+    visibility: hidden;
+  }
+  textarea {
+    -webkit-text-fill-color: currentcolor;
+  }
+  li[aria-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

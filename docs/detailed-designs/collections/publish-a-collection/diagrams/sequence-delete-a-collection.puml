@@ -26,7 +26,7 @@ c -> ctl : DELETE api/admin/collections/{id}?version={version}
 ctl -> st : Delete(id, version)
 st -> db : Begin a transaction
 st -> db : Remove the collection, keep the slugs families had with no owner (L2-326 criterion 6)
-st -> db : Once they exist, delete CollectionSubscriptions, waiting CollectionSends and CollectionMembers (L2-340 criterion 3)
+st -> db : Delete CollectionSubscriptions with their CollectionSends, CollectionMembers and CollectionMailings (L2-340 criterion 3)
 st -> db : Delete a hero uploaded for it unless another collection uses it
 st -> db : Commit
 alt saved

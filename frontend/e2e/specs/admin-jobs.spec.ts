@@ -30,12 +30,12 @@ test('first page and first query fit the run history budget', async ({ jobs }) =
 test('retry follows the new run on the same route and survives reload', async ({ jobs, retry }) => {
   await jobs.open('/jobs/runs/original');
   await jobs.retryFailed('City Library 0');
-  await expect(jobs.title).toContainText('retry');
-  await expect(jobs.progress).toContainText('Running');
+  await jobs.expectPath('/jobs/runs/retry');
+  await expect(jobs.progress).toHaveText('Reading 0 of 1 sources');
   await jobs.reload();
-  await expect(jobs.title).toContainText('retry');
+  await jobs.expectPath('/jobs/runs/retry');
   retry.done = true;
-  await expect(jobs.progress).toContainText('Completed', { timeout: 14500 });
+  await expect(jobs.progress).toHaveText('The source was read', { timeout: 14500 });
   expect(retry.starts).toBe(1);
 });
 

@@ -71,21 +71,6 @@
   display: block;
   min-width: 0;
 }
-.query textarea {
-  display: block;
-  width: 100%;
-  resize: vertical;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 1rem;
-  background: var(--color-bg-surface);
-  color: inherit;
-  font:
-    400 0.875rem/1.5 ui-monospace,
-    monospace;
-}
-.tools,
-.words,
 .bar,
 .order,
 .chips {
@@ -94,21 +79,8 @@
   align-items: center;
   gap: 0.5rem;
 }
-.tools,
 .bar {
   justify-content: space-between;
-}
-.tools {
-  margin-top: 0.5rem;
-}
-.words button {
-  min-height: 2.25rem;
-  padding-inline: 0.75rem;
-  border: var(--admin-line);
-  border-radius: var(--pill);
-  font:
-    600 0.8125rem/1.2 ui-monospace,
-    monospace;
 }
 .wrong {
   display: flex;
@@ -116,9 +88,6 @@
   gap: 0.25rem;
   color: var(--error);
   --icon-size: 1rem;
-}
-.ways .wrong {
-  margin-top: 0.5rem;
 }
 
 // The rail and the results, each with its own scroll where there is room for both.

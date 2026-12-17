@@ -116,6 +116,25 @@ test('a mistake in the query is explained and changes nothing', async ({ sources
   await expect(sources.results).toHaveCount(9);
 });
 
+test('the query is coloured and suggests fields, operators and the values in the list', async ({
+  sources,
+}) => {
+  await sources.open('/jobs');
+  await sources.field.type('sta');
+  await sources.field.choose('status');
+  await sources.field.choose('=');
+  await sources.field.choose('"Failed"');
+  await expect(sources.query).toHaveValue('status = "Failed" ');
+  await expect(sources.field.words('field')).toHaveText(['status']);
+  await expect(sources.field.words('value')).toHaveText(['"Failed"']);
+  await sources.field.key('Enter');
+  await expect(sources.results).toHaveCount(2);
+  await expect(sources.field.list).toBeHidden();
+  await sources.ask('Runs | where job = "Discovery" | order by startedAt DESC');
+  await expect(sources.field.words('keyword')).toHaveText(['Runs', 'where', 'order', 'by', 'DESC']);
+  await expect(sources.field.words('error')).toHaveCount(0);
+});
+
 test('a query is saved by name and used again', async ({ sources }) => {
   await sources.open('/jobs');
   await sources.ask('health < 80 order by health');

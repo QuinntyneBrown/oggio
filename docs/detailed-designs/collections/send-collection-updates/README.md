@@ -1,6 +1,6 @@
 # Send collection updates
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The Email updates tab, the email and the test email are built. The schedule, the send job and stopping are not, so `Collections:Emails` stays unset, the tab says that emails can’t go out yet and every count is 0.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The Email updates tab, the email, the test email, the schedule and sending are built. Stopping is not, so `Collections:Emails` stays unset, the tab says that emails can’t go out yet and every count is 0.
 
 ## Overview
 
@@ -31,11 +31,11 @@ The third tab of the collection editor holds `CollectionEmailsTab`, drawn as the
 
 `CollectionMail.Ready` holds when `Collections:Emails` is `true` and `IMailSender.Ready`, `UnsubscribeTokens.Ready` and `Email:PostalAddress` are all set. The switch is there because production already has the other three, for sharing. It stays unset until signing up, sending and stopping all work. While it is false, the tab reads "Email updates can’t go out yet" and "Oggio’s email delivery, sender and postal address need setting up on the server first. Until then the page shows no signup box." (L2-339 criterion 7). Nothing is sent and no signup box shows (L2-337 criterion 8).
 
-The headline and intro are for the next email only. `CollectionEmails` keeps them with `SetAt`, the time they were saved. A mailing uses them only when `SetAt` is later than the collection's previous mailing, and the tab then shows the fields as empty again. The job therefore never writes to the collections document, and an admin's save is never refused because an email went.
+The headline and intro are for the next email only. `CollectionEmails` keeps them with `SetAt`, the time they were written, and a mailing that uses them keeps that time as `WordsTicks`. `CollectionEmails.Without` takes out words whose time a mailing already has: the editor and the test then show them as empty, the next mailing doesn't use them, and they don't make a page look unpublished. Words written to a draft and published after a mailing are still new, because no mailing has their time. Words nobody got, because no subscriber had anything new, wait for the next email. The job therefore never writes to the collections document, and an admin's save is never refused because an email went.
 
 ### The schedule
 
-`CollectionUpdateJob` is a hosted service that wakes every minute. For each published collection with email updates on, it works out the next time in `America/Toronto` with `MorningEmailJob.SendAt`, which moves a time the clocks skip past the gap (L2-337 criterion 1):
+`CollectionUpdateJob` is a hosted service that plans every minute. For each published collection with email updates on, `CollectionUpdates.Plan` asks `CollectionEmails.Next` whether its time in `America/Toronto` has passed in the last 30 minutes (L2-337 criterion 1). A server that was down for longer leaves that day out, as the morning email does.
 
 | Cadence | Time |
 |---|---|
@@ -43,9 +43,11 @@ The headline and intro are for the next email only. `CollectionEmails` keeps the
 | Weekly | Thursdays at 17:00 |
 | Monthly | The first Monday of the month at 08:00 |
 
-Once the time passes, the job inserts a `CollectionMailings` row for the collection and that Toronto date. The row is unique on `CollectionId` and `Date`, so two replicas plan it once. The mailing copies the headline and intro if they apply.
+Once the time passes, the job reads the collection's events and adds one `CollectionMailings` row for the collection and that Toronto date, with the words if they are new, and how many subscribers it goes to. The pair is its key, so two replicas plan it once.
 
-The job then queues one `CollectionSends` row of the kind `update` for each confirmed subscriber with at least one new event. New events come from `CollectionMembers`: rows that joined after the later of `LastSentAt` and `ConfirmedAt`, and whose event is still among the collection's events. A subscriber with nothing new gets nothing (L2-337 criterion 2). `CollectionSends` is unique on the subscription, the kind and the Toronto date, so a retry, a restart or two servers never send the same email twice (L2-337 criterion 3).
+The same transaction queues one `CollectionSends` row of the kind `update` for each confirmed subscriber with at least one new event. New events come from `CollectionMembers`: rows that joined after the later of `LastSentTicks` and `ConfirmedTicks`, and whose event is still among the collection's events. A subscriber with nothing new gets nothing (L2-337 criterion 2). `CollectionSends` is unique on the subscription, the kind and the Toronto date, so a retry, a restart or two servers never send the same email twice (L2-337 criterion 3).
+
+Every time compared here is when a collection's events were read, not when a row was written. An email built by another replica reads the events again unless it has them from the plan or later. So an event that joins while a list goes out is told once, in the next email.
 
 An unpublished collection plans nothing, and a send whose collection was unpublished since it was queued is skipped. Deleting a collection deletes its waiting sends (L2-337 criterion 6).
 
@@ -53,18 +55,18 @@ An unpublished collection plans nothing, and a send whose collection was unpubli
 
 The send loop follows `ShareJob` (L2-337 criterion 4):
 
-1. Every 5 seconds it reads up to 200 waiting rows, oldest first.
-2. Each email takes a slot with `MailAllowance.TryTakeForExport`: the 20 a minute that exports and shares use, never the morning email's 80 (L2-337 criterion 5).
+1. Every 5 seconds it reads up to 200 waiting rows: confirmations first, then updates, oldest first.
+2. Each update takes a slot with `MailAllowance.TryTakeForUpdate`: one of the 20 a minute that exports and shares use, never the morning email's 80 (L2-337 criterion 5). It leaves five of the 20, so a long list never holds up an export, a share or a confirmation.
 3. A conditional update claims the row before any work, so only one worker builds it.
 4. The email is built from things as they stand now. It is skipped if the subscription is gone, the collection is unpublished, the address has stopped all Oggio emails, or no new event is left.
-5. A temporary refusal is retried after 1, 2, 4 and then 8 minutes, for up to 30 minutes. A delivery that cannot be confirmed is never sent again. A row whose worker stopped halfway ends as failed after 5 minutes.
-6. When an update is sent, `LastSentAt` becomes the time its events were read, so an event that joins while it goes waits for the next one.
+5. A temporary refusal is retried after 1, 2, 4, 8 and 8 minutes, then given up. An update still waiting for its first slot after 4 hours is given up too, so none arrives at night. A delivery that cannot be confirmed is never sent again. A row whose worker stopped halfway ends as failed after 5 minutes.
+6. When an update is sent, `LastSentTicks` becomes the time its events were read, so an event that joins while it goes waits for the next one.
 
-At 20 a minute, 1,200 emails take one hour. A list of that size goes out within 2 hours of its time, with an hour left for exports, shares and the morning email's overflow (L2-337 criterion 5). Rows that ended are deleted after 30 days, and every hour the loop also runs `CollectionSignups.Sweep`.
+At 15 a minute, 1,200 emails take 80 minutes. With a start up to 30 minutes late, a list of that size still goes out within 2 hours of its time (L2-337 criterion 5). Rows that ended are deleted after 30 days, and every hour the loop also runs `CollectionSignups.Sweep`.
 
 ### The test email
 
-`POST api/admin/collections/{id}/email/test` builds the next email from the saved draft and sends it at once to the signed-in admin's own address. Its subject is "[Test] {n} new in {name}", and its events are the ones the tab shows. It changes no subscriber's `LastSentAt`. `DeliveryLimits` gains an hourly window of 5 for each admin (L2-337 criterion 7). It takes a slot with `MailAllowance.TryTakeForExport`, as every collection email does.
+`POST api/admin/collections/{id}/email/test` builds the next email from the saved draft and sends it at once to the signed-in admin's own address. Its subject is "[Test] {n} new in {name}", and its events are the ones the tab shows. It changes no subscriber's `LastSentTicks`. `DeliveryLimits` gains an hourly window of 5 for each admin (L2-337 criterion 7). It takes a slot with `MailAllowance.TryTakeForExport`, as every collection email does.
 
 A test is of what is saved, so the button waits while the page has unsaved changes and says so. It belongs to no subscription. Its two links to stop open the page that says a link has ended, and it has no `List-Unsubscribe` header. The hero of a collection that is not published has no public address, so a test leaves it out, and its links to the collection work once it is published.
 
@@ -109,7 +111,7 @@ When the mail provider reports a permanent bounce or a spam complaint for an add
 | No slot is free, or the mail provider refuses for now | 503, then "Email is busy. Try again in a minute." |
 | A collection token that is expired or tampered with | 404, then "This link has expired" |
 
-**Proposed design elements** — `EmailSettings`, `EmailSummary`, `CollectionMail`, `CollectionUpdateJob`, `CollectionMailings`, `CollectionSends`, `CollectionUpdateEmail`, `CollectionTokens.Unsubscribe`, `CollectionSignups.EndAll` and the collection kind in `EmailController`.
+**Proposed design elements** — `CollectionSignups.EndAll` and the collection kind in `EmailController`.
 
 | Mock | States |
 |---|---|
@@ -120,7 +122,7 @@ When the mail provider reports a permanent bounce or a spam complaint for an add
 
 **Design system** — [Email settings](../../../design-system/components/email-settings.html) · [Collection email](../../../design-system/components/collection-email.html) · [Switch](../../../design-system/components/switch.html) · [Radio group](../../../design-system/components/radio-group.html)
 
-**Implementation references** — [ShareJob.cs](../../../../backend/src/Oggio.Api/Share/ShareJob.cs) · [MorningEmailJob.cs](../../../../backend/src/Oggio.Api/Email/MorningEmailJob.cs) · [MailAllowance.cs](../../../../backend/src/Oggio.Api/Email/MailAllowance.cs) · [Frame.cs](../../../../backend/src/Oggio.Api/Email/Frame.cs) · [EmailController.cs](../../../../backend/src/Oggio.Api/Controllers/EmailController.cs) · [ShareStops.cs](../../../../backend/src/Oggio.Api/Share/ShareStops.cs) · [Share an event](../../share/share-an-event/README.md)
+**Implementation references** — [CollectionUpdateJob.cs](../../../../backend/src/Oggio.Api/Email/CollectionUpdateJob.cs) · [CollectionUpdates.cs](../../../../backend/src/Oggio.Api/Email/CollectionUpdates.cs) · [CollectionUpdateTests.cs](../../../../backend/tests/Oggio.Tests/CollectionUpdateTests.cs) · [ShareJob.cs](../../../../backend/src/Oggio.Api/Share/ShareJob.cs) · [MorningEmailJob.cs](../../../../backend/src/Oggio.Api/Email/MorningEmailJob.cs) · [MailAllowance.cs](../../../../backend/src/Oggio.Api/Email/MailAllowance.cs) · [Frame.cs](../../../../backend/src/Oggio.Api/Email/Frame.cs) · [EmailController.cs](../../../../backend/src/Oggio.Api/Controllers/EmailController.cs) · [ShareStops.cs](../../../../backend/src/Oggio.Api/Share/ShareStops.cs) · [Share an event](../../share/share-an-event/README.md)
 
 ## Requirements
 
@@ -150,7 +152,7 @@ The [Update email](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=
 </details>
 
 <details>
-<summary>L2-337: When updates are sent · Planned</summary>
+<summary>L2-337: When updates are sent · Implemented</summary>
 
 Mocks: [how often](../../../mocks/pages/admin-collection/email.html).
 
@@ -187,7 +189,7 @@ Building this changes [L2-192](../../../specs/L2.md#l2-192-unsubscribing-from-an
 </details>
 
 <details>
-<summary>L2-339: Email updates in Oggio Admin · Planned</summary>
+<summary>L2-339: Email updates in Oggio Admin · Implemented</summary>
 
 Mocks: [email updates](../../../mocks/pages/admin-collection/email.html), [emails off](../../../mocks/pages/admin-collection/emails-off.html), [not set up](../../../mocks/pages/admin-collection/email-unavailable.html), [test sent](../../../mocks/notifications/admin-collection-notice/test-sent.html).
 

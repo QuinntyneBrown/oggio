@@ -108,6 +108,8 @@ public sealed class CollectionSignups(FamilyDb db, CollectionPages pages, IColle
         if (await store.Revision(token) == null) return;
         Guid[] known = [.. (await store.Read(token)).Collections.Select(item => item.Id)];
         await db.CollectionSubscriptions.Where(x => !known.Contains(x.CollectionId)).ExecuteDeleteAsync(token);
+        await db.CollectionMembers.Where(x => !known.Contains(x.CollectionId)).ExecuteDeleteAsync(token);
+        await db.CollectionMailings.Where(x => !known.Contains(x.CollectionId)).ExecuteDeleteAsync(token);
     }
 
     /// <summary>Confirmed addresses of each collection, and how many joined since a moment. None while emails can't go out.</summary>
@@ -121,13 +123,18 @@ public sealed class CollectionSignups(FamilyDb db, CollectionPages pages, IColle
     }
 
     /// <summary>
-    /// Deletes a collection's whole list (L2-340 criterion 3). This runs whether or not emails can go out now, because
+    /// Deletes a collection's whole list and everything its emails kept (L2-340 criterion 3). This runs whether or not emails can go out now, because
     /// they may have been able to before.
     /// </summary>
     internal async Task DeleteList(Guid collection, CancellationToken token)
     {
-        try { await db.CollectionSubscriptions.Where(x => x.CollectionId == collection).ExecuteDeleteAsync(token); }
-        // 229: the app has never been granted the table, so it has never stored an address.
+        try
+        {
+            await db.CollectionSubscriptions.Where(x => x.CollectionId == collection).ExecuteDeleteAsync(token);
+            await db.CollectionMembers.Where(x => x.CollectionId == collection).ExecuteDeleteAsync(token);
+            await db.CollectionMailings.Where(x => x.CollectionId == collection).ExecuteDeleteAsync(token);
+        }
+        // 229: the app has never been granted the tables, so it has never stored an address.
         catch (Microsoft.Data.SqlClient.SqlException refused) when (refused.Number == 229) { }
     }
 }

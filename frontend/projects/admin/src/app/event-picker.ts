@@ -3,6 +3,7 @@ import { EventResult } from './event-result';
 import { AskEvents } from './ask-events';
 import { SavedQueries } from './saved-queries';
 import { EventSearch } from './event-search';
+import { QueryField } from './query-field';
 import {
   afterRenderEffect,
   Component,
@@ -29,6 +30,7 @@ import type { Field } from './event-query';
 
 @Component({
   imports: [
+    QueryField,
     SavedQueries,
     AskEvents,
     EventFilters,
@@ -146,12 +148,13 @@ export class EventPicker {
     this.search.switch(mode);
     this.rail()?.nativeElement.scrollTo({ top: 0 });
   }
-  private readonly editor = viewChild<ElementRef<HTMLTextAreaElement>>('editor');
+  private readonly query = viewChild<QueryField>('query');
+  protected readonly words = computed(() => this.search.words(this.all()));
   protected insert(key: Field) {
     const text = this.search.draft().trimEnd();
     const joined = !text || /(^|[\s(])(AND|OR|NOT)$|\($/i.test(text);
     this.search.edit((text + (joined ? ' ' : ' AND ') + key + ' ').trimStart());
-    this.editor()?.nativeElement.focus();
+    this.query()?.focus();
   }
   private readonly asking = viewChild<AskEvents>('asking');
   protected try(example: string) {
@@ -164,13 +167,6 @@ export class EventPicker {
   protected propose(text: string) {
     this.search.switch('Query');
     this.search.edit(text);
-  }
-  protected applyQuery(editor: HTMLTextAreaElement) {
-    if (!this.search.apply()) {
-      const offset = this.search.error()?.offset ?? 0;
-      editor.focus();
-      editor.setSelectionRange(offset, offset + 1);
-    }
   }
   protected readonly limit = signal(false);
   protected readonly existing = computed(() => new Set(this.chosen().map((item) => item.id)));

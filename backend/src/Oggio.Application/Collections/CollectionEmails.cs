@@ -20,6 +20,10 @@ public sealed record CollectionEmails(bool On, string Every)
     public string Intro { get; init; } = "";
     public DateTimeOffset? SetAt { get; init; }
 
+    /// <summary>The same, without a headline and intro that an email has already used (L2-339 criterion 5).</summary>
+    public CollectionEmails Without(IReadOnlySet<long> used) =>
+        SetAt is { } at && used.Contains(at.UtcTicks) ? this with { Headline = "", Intro = "", SetAt = null } : this;
+
     /// <summary>
     /// The first time after <paramref name="now"/> on the zone's clock: every day or Thursday at 17:00, or the first
     /// Monday of a month at 08:00 (L2-337 criterion 1). Neither hour is one the clocks skip or repeat.
