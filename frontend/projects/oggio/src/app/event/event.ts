@@ -111,6 +111,11 @@ export class EventPage {
     { requireSync: true },
   );
   /** Only the ID finds the event. The words are for people (L2-293). */
+  private readonly from = toSignal(inject(ActivatedRoute).queryParamMap.pipe(map(q => q.get('from'))));
+  protected readonly sender = httpResource<{ name: string } | null>(() => {
+    const token = this.from();
+    return token ? '/api/event-pages/' + encodeURIComponent(this.slug()) + '/sender?token=' + encodeURIComponent(token) : undefined;
+  });
   protected readonly id = computed(() => eventIdOf(this.slug()));
   protected readonly source = httpResource<EventFacts>(() => {
     const id = this.id();

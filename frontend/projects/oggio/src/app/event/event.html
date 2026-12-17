@@ -219,6 +219,9 @@
     }
   </ng-template>
   @if (item) {
+    @if (sender.hasValue() && sender.value()?.name) {
+      <p>{{ sender.value()?.name }} shared this with you</p>
+    }
     <og-share-sheet
       [(open)]="sharing"
       [url]="address()"
