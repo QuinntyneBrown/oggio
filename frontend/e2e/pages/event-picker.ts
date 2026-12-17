@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { AdminPage } from './admin';
+import { QueryField } from './query-field';
 
 export class EventPickerPage extends AdminPage {
   async noOverflow() {
@@ -86,6 +87,7 @@ export class EventPickerPage extends AdminPage {
   readonly tray = this.dialog.getByRole('region', { name: 'Selection' });
   readonly filterField = this.dialog.getByRole('combobox', { name: 'Filter field', exact: true });
   readonly query = this.dialog.getByRole('textbox', { name: 'Event query' });
+  readonly field = new QueryField(this.dialog, this.query);
   readonly results = this.dialog.getByRole('list', { name: 'Event results' }).getByRole('listitem');
   async filter(key: string, op: string, value: string) {
     const field = this.dialog.getByRole('combobox', { name: 'Filter field', exact: true });
@@ -168,7 +170,7 @@ export class EventPickerPage extends AdminPage {
   }
   async run(query: string) {
     await this.query.fill(query);
-    await this.act('Apply query');
+    await this.act('Apply');
   }
   readonly searchName = this.dialog.getByRole('textbox', { name: 'Name', exact: true });
   nameSearch(name: string) {

@@ -693,7 +693,8 @@
         "selected",
         "saved-queries",
         "no-match",
-        "query-error"
+        "query-error",
+        "next-word"
       ],
       "route": "/jobs",
       "requirements": [
@@ -1683,6 +1684,7 @@
         "busy",
         "failed",
         "query",
+        "next-word",
         "invalid",
         "ask",
         "proposal",
@@ -1724,6 +1726,7 @@
         "busy",
         "failed",
         "query",
+        "next-word",
         "invalid",
         "ask",
         "proposal",

@@ -9,6 +9,8 @@ import {
   type Field,
   QueryError,
 } from './event-query';
+import type { PickedEvent } from './carousels-api';
+import type { QueryWords } from './query-words';
 
 const dayBound = /^date (>=|<=) "(\d{4}-\d\d-\d\d)"$/;
 const hour = 'driveMinutes <= 60';
@@ -282,32 +284,6 @@ export class EventSearch {
       boolean: 'true or false',
     }[fields[key]];
   });
-  readonly suggestions = computed(() => {
-    const text = this.draft().trimEnd();
-    const key = text.match(/([a-z]+)\s*(?:[!<>=~]+|IN\s*\()$/i)?.[1].toLowerCase();
-    if (key === 'date') return ['today'];
-    if (key === 'starttime') return ['"16:00"', '"18:00"'];
-    if (key === 'eligible' || key === 'verified') return ['true', 'false'];
-    if (key === 'price' || key === 'score') return ['0', 'null'];
-    if (key === 'activity') return ['"Swimming"', '"Skating"'];
-    if (key === 'city') return ['"Toronto"', '"Ottawa"'];
-    if (key)
-      return ['distance', 'age', 'driveMinutes', 'minAge', 'maxAge'].some(
-        (k) => k.toLowerCase() === key,
-      )
-        ? ['5', '15', '30']
-        : ['""'];
-    if (/(true|false|today|null|[0-9")]$)$/i.test(text)) return ['AND', 'OR', 'ORDER BY'];
-    const prefix = text.match(/[a-z]+$/i)?.[0] ?? '';
-    if (keys.some((k) => k.toLowerCase() === prefix.toLowerCase())) return ['=', '!=', 'IN ('];
-    return keys
-      .filter(
-        (k) =>
-          k.toLowerCase().startsWith(prefix.toLowerCase()) ||
-          ['AND', 'OR', 'NOT', 'BY'].includes(prefix.toUpperCase()),
-      )
-      .slice(0, 6);
-  });
   selectField(name: string) {
     const key = keys.find((k) => k === name);
     if (key) {
@@ -316,14 +292,36 @@ export class EventSearch {
       this.value.set('');
     }
   }
-  suggest(value: string) {
-    const before = this.draft().trimEnd();
-    const last = before.match(/[a-z]+$/i)?.[0] ?? '';
-    const base =
-      value.toLowerCase().startsWith(last.toLowerCase()) && last
-        ? before.slice(0, -last.length)
-        : before + ' ';
-    this.edit((base + value + ' ').trimStart());
+  /** What the query field colours and suggests. Names come from the events that are loaded. */
+  words(events: PickedEvent[]): QueryWords {
+    const named = (read: (event: PickedEvent) => string | string[] | null | undefined) =>
+      [...new Set(events.flatMap((event) => read(event) ?? []))]
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b))
+        .map((name) => JSON.stringify(name));
+    const values: Partial<Record<Field, () => string[]>> = {
+      date: () => ['today'],
+      startTime: () => ['"09:00"', '"12:00"', '"17:00"'],
+      city: () => named((event) => event.facts?.city),
+      venue: () => named((event) => event.venue),
+      organiser: () => named((event) => event.facts?.organiser),
+      activity: () => named((event) => event.facts?.activity),
+      category: () => [...named((event) => event.facts?.category), 'null'],
+      price: () => ['0', '10', '20', 'null'],
+      score: () => ['60', '85', 'null'],
+      driveMinutes: () => ['15', '30', '60'],
+      distance: () => ['5', '15', '30'],
+      age: () => ['2', '5', '8', '12'],
+      verified: () => ['true', 'false'],
+      eligible: () => ['true', 'false'],
+    };
+    return {
+      fields: new Map(keys.map((key) => [key, this.labels[key]])),
+      keywords: ['AND', 'OR', 'NOT', 'FROM', 'ORDER', 'BY', 'ASC', 'DESC'],
+      operators: (key) => operators(key as Field).map((op) => (op === 'IN' ? 'IN (' : op)),
+      values: (key) => values[key as Field]?.() ?? [],
+      after: ['AND', 'OR', 'ORDER BY'],
+    };
   }
   edit(text: string) {
     this.draft.set(text);

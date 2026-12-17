@@ -1,5 +1,6 @@
 """Offline admin walkthrough for #438. Sources follows L2-353 to L2-355."""
 from admin import path, button, flag
+from query import query_field, FIELD, OP, VALUE, KEYWORD, ERROR
 
 KINDS = ("Web page", "iCal feed", "Open data", "RSS feed")
 # Events read on each of the last 14 days, by kind, oldest first.
@@ -101,7 +102,8 @@ def register(group, shell, skeleton, icon, empty, retry, dialog, toasts):
                   ("Healthy", sum(s[3] == "Healthy" for s in shown)), ("Paused", 0), ("Awaiting approval", sum(s[3] == "Awaiting approval" for s in shown))]
         pressed = {"failed": "Failing", "awaiting-approval": "Awaiting approval"}.get(state, "All")
         tabs = "".join(f'<button type="button" aria-pressed="{str(name == pressed).lower()}">{name} <span>{n}</span></button>' for name, n in counts)
-        query = {"no-match": 'name ~ "zoo"', "query-error": "status = Failed"}.get(state, "")
+        query = {"no-match": [(FIELD, "name"), (OP, "~"), (VALUE, '"zoo"')], "query-error": [(FIELD, "status"), (OP, "="), (ERROR, "Failed")],
+                 "next-word": [(FIELD, "status"), (OP, "=")]}.get(state, [])
         rows = [s for s in shown if pressed == "All" or s[3] == {"Failing": "Failed"}.get(pressed, pressed)]
         if state == "no-match":
             rows = []
@@ -114,7 +116,6 @@ def register(group, shell, skeleton, icon, empty, retry, dialog, toasts):
         films = "" if rows == [] or pressed != "All" else f"""<div class="src-row"><span></span><div class="src-name"><span class="src-symbol">{small("clapperboard")}</span>
           <div><a href="{path("film-feed")}">Films from TMDB</a><p>Canadian theatres <span class="src-anywhere">Anywhere</span></p></div></div>
           <span class="src-status src-status--good">Healthy</span></div>"""
-        mistake = '<p class="src-mistake" id="mistake" role="alert">Put text in double quotes.</p>' if state == "query-error" else ""
         bar = f"""<section class="src-selection" aria-label="Selected sources"><p><b>2 selected</b><button type="button" class="src-text" data-mock-href="{path("sources")}">Clear</button></p>
           <div class="src-actions"><button type="button" class="btn" data-mock-href="{path("run-sources", "default", "dialogs")}">{small("rotate-ccw")}Retry failed (1)</button>
           <button type="button" class="btn btn--primary" data-mock-href="{path("run-sources", "default", "dialogs")}">{small("play")}Run selected</button></div></section>""" if chosen else ""
@@ -122,8 +123,8 @@ def register(group, shell, skeleton, icon, empty, retry, dialog, toasts):
           <div class="src-tools"><button type="button" aria-expanded="{str(bool(menu)).lower()}" data-mock-href="{path("sources", "default" if menu else "saved-queries")}">{small("bookmark")}Saved queries</button>
           <button type="button" data-mock-href="{path("save-query", "default", "dialogs")}">{small("bookmark-plus")}Save query</button>{menu}</div></div>
           <div class="src-tabs" role="group" aria-label="Status">{tabs}</div>
-          <div class="src-query{" src-query--wrong" if mistake else ""}"><textarea aria-label="Query" rows="1" spellcheck="false" placeholder='Filter with a query, e.g. status = "Failed"'{' aria-invalid="true" aria-describedby="mistake"' if mistake else ""}>{query}</textarea>
-          {f'<button type="button" class="src-clear" aria-label="Clear query" data-mock-href="{path("sources")}">{small("x")}</button>' if query else ""}<button type="button" class="btn">Apply</button></div>{mistake}
+          {query_field(small, "Query", query, 'Filter with a query, e.g. status = "Failed"', path("sources"), "Put text in double quotes. (column 10)" if state == "query-error" else "",
+                       (('"Awaiting approval"', ""), ('"Failed"', ""), ('"Healthy"', "")) if state == "next-word" else ())}
           <details><summary>More ways to search</summary><p>Build a filter, ask on this device, sort, or search the runs and source attempts of the last 90 days.</p></details>
           <div class="src-table"><div class="src-heads"><label><input type="checkbox"{"" if rows else " disabled"}><span class="src-all">Select all</span></label><span>Source</span><span>Schedule</span><span>Last run</span><span>Status</span><span>Live events</span><span>Health</span></div>
           {films}{"".join(row(s, s[0] in chosen) for s in rows)}</div>
@@ -152,7 +153,7 @@ def register(group, shell, skeleton, icon, empty, retry, dialog, toasts):
 
     group("sources", "Sources", "GH-438 L2-265 L2-280 L2-353 L2-354", {s: sources(s) for s in
           ("default", "loading", "empty", "error", "failed", "running", "awaiting-approval", "healthy",
-           "selected", "saved-queries", "no-match", "query-error")}, route="/jobs")
+           "selected", "saved-queries", "no-match", "query-error", "next-word")}, route="/jobs")
     behind = sources("selected")
 
     def question(title, count, names, busy=False):

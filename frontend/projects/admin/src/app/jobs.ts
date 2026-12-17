@@ -31,8 +31,9 @@ import {
   type Run,
 } from './jobs-api';
 import { expand, JobSearch } from './job-search';
+import { QueryField } from './query-field';
 import type { Timetable } from './source-words';
-import { compileJobs, datasets, glossary, type Dataset, type Result, type Row } from './job-query';
+import { compileJobs, datasets, jobWords, type Dataset, type Result, type Row } from './job-query';
 
 @Service()
 class JobsState {
@@ -75,6 +76,7 @@ function next(cron: string | null, now: Date) {
     PageHeading,
     RouterLink,
     AskEvents,
+    QueryField,
     SavedQueries,
     SourceAttention,
     SourceDrawer,
@@ -112,7 +114,9 @@ export class Jobs {
   readonly utc = signal(false);
   readonly pending = signal<Source[]>([]);
   private readonly confirm = viewChild<ElementRef<HTMLDialogElement>>('confirm');
-  private readonly editor = viewChild<ElementRef<HTMLTextAreaElement>>('editor');
+  private readonly editor = viewChild<unknown, ElementRef<HTMLElement>>('editor', {
+    read: ElementRef,
+  });
   private timeout?: ReturnType<typeof setTimeout>;
   private request = '';
   private all = false;
@@ -234,36 +238,20 @@ export class Jobs {
     const all = this.pending();
     return `Run ${all.length === 1 ? all[0].name : `${all.length} sources`} now?`;
   });
-  readonly completions = computed(() => {
-    const draft = expand(this.search.draft());
-    const dataset = (Object.keys(datasets) as Dataset[]).find((d) =>
-      draft.toLowerCase().startsWith(d.toLowerCase()),
-    );
-    if (!dataset) return Object.keys(datasets);
-    const match = draft.match(/(\w+)\s*(?:=|!=|~|>=|<=|>|<)\s*"?[^"\s]*$/);
-    if (!match) return [...glossary(dataset).keys()];
-    const type = glossary(dataset).get(match[1]);
-    if (type === 'date') return ['ago(7d)', 'ago(30d)'];
-    const rows =
-      dataset === 'Sources'
-        ? this.sources()
-        : dataset === 'Runs'
-          ? this.runs()
-          : (this.attempts() ?? []);
-    return [
-      ...new Set(
-        rows
-          .map((row) => row[match[1]])
-          .filter((value) => value != null)
-          .map((value) => JSON.stringify(value)),
-      ),
-    ].slice(0, 20);
+  /** What the query field colours and suggests, for the dataset that the draft names. */
+  protected readonly words = computed(() => {
+    const draft = expand(this.search.draft()).trimStart().toLowerCase();
+    const dataset =
+      (Object.keys(datasets) as Dataset[]).find((name) =>
+        new RegExp(`^${name}\\b`, 'i').test(draft),
+      ) ?? 'Sources';
+    const rows = {
+      Sources: () => this.sources(),
+      Runs: () => this.runs(),
+      SourceRuns: () => this.attempts() ?? [],
+    };
+    return jobWords(dataset, rows[dataset]());
   });
-  complete(value: string) {
-    const draft = this.search.draft();
-    this.search.draft.set(draft.replace(/"?[\w.-]*$/, () => value + ' '));
-    this.editor()?.nativeElement.focus();
-  }
   constructor() {
     if (this.state.admin !== this.admin.id) {
       this.state.admin = this.admin.id;
@@ -396,14 +384,6 @@ export class Jobs {
     const page = this.listed()!.map((s) => s.id);
     if (on) this.selected.update((s) => [...new Set([...s, ...page])]);
     else this.selected.update((s) => s.filter((id) => !page.includes(id)));
-  }
-  apply() {
-    if (!this.search.apply()) {
-      const el = this.editor()?.nativeElement,
-        at = this.search.error()?.offset ?? 0;
-      el?.focus();
-      el?.setSelectionRange(at, at + 1);
-    }
   }
   review(ids: string[] | null) {
     this.all = ids === null;

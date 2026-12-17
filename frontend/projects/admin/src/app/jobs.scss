@@ -211,43 +211,6 @@ code {
 .filters span {
   font: var(--caption);
 }
-.query {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.125rem;
-  border-radius: 1rem;
-  background: var(--color-bg-surface);
-  box-shadow: 0 0 0 1px var(--color-border-strong);
-  --icon-size: 1rem;
-}
-.query:focus-within {
-  box-shadow: 0 0 0 2px var(--color-brand-accent);
-}
-.query.wrong {
-  box-shadow: 0 0 0 2px var(--color-danger-fg);
-}
-.query textarea {
-  flex: 1;
-  field-sizing: content;
-  min-height: 2.75rem;
-  padding: 0.625rem 0.875rem;
-  border: 0;
-  outline: 0;
-  background: none;
-  font: 0.8125rem/1.5rem var(--mono, monospace);
-  resize: none;
-}
-.query .clear {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2.75rem;
-  min-height: 2.75rem;
-  padding: 0;
-  border: 0;
-  color: var(--muted);
-}
 .ways > * + * {
   margin-top: 0.75rem;
 }

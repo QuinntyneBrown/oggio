@@ -54,11 +54,13 @@ Toronto, prices are in CAD and travel starts in central Toronto.
 - **Query** accepts comparisons, text contains (`~`), lists with `IN`,
   parentheses, `NOT`, `AND`, `OR`, `FROM "postal code"` and one `ORDER BY`. Try the example below.
   Use `price = null` for an unknown price or `score = null` for an unrated
-  event. No minimum score is required.
+  event. No minimum score is required. Suggestions under the field follow
+  what you type. Use the arrow keys and Enter to take one. Enter on its own
+  applies the query.
 - **Ask** uses Chrome on this device. Enter a request in English and choose
   **Suggest query**. Chrome may download a model on first use. You can cancel
   while it downloads. Check that the proposal includes each filter you asked
-  for, edit it if needed, then choose **Apply query**. You can always switch
+  for, edit it if needed, then choose **Apply**. You can always switch
   back to Filters or Query.
 - **Saved searches** keeps an applied query and its sort for your admin
   account in this browser. You can rename, reuse or delete it. Clearing

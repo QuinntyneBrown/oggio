@@ -1,4 +1,5 @@
 import { QueryError } from './event-query';
+import type { QueryWords } from './query-words';
 
 export const datasets = {
   Sources: {
@@ -34,6 +35,83 @@ export function glossary(dataset: Dataset) {
     ),
   );
 }
+/** What each field holds, beside its name in the suggestions. */
+const hints: Record<string, string> = {
+  id: 'Short name',
+  name: 'Name',
+  host: 'Website',
+  region: 'Region',
+  format: 'How it is read',
+  status: 'Status',
+  result: 'How the last run ended',
+  reason: 'Why it failed',
+  skip: 'Why a run would leave it out',
+  zone: 'Time zone',
+  upcoming: 'Live events',
+  upcoming7d: 'Events in the next 7 days',
+  upcoming30d: 'Events in the next 30 days',
+  failures: 'Failures in a row',
+  health: '% of reads that worked in 30 days',
+  seconds: 'How long the last run took',
+  lastAttempt: 'When it last ran',
+  lastSuccess: 'When it last worked',
+  nextDue: 'When it runs next',
+  job: 'Kind of run',
+  trigger: 'What started it',
+  scope: 'What it covered',
+  total: 'Sources in the run',
+  progress: 'Sources finished',
+  uniqueChecked: 'Events checked, each counted once',
+  queuedAt: 'When it was asked for',
+  startedAt: 'When it started',
+  endedAt: 'When it ended',
+  run: 'Run',
+  source: 'Source',
+  checked: 'Events checked',
+  added: 'New events',
+  updated: 'Changed events',
+  removed: 'Events no longer listed',
+  unchanged: 'Events that stayed the same',
+  rejected: 'Events turned away',
+  duplicates: 'Events listed twice',
+  requests: 'Pages read',
+  bytes: 'Bytes read',
+  failed: 'Sources that failed',
+};
+/** What the query field colours and suggests. Values come from the rows that are loaded. */
+export function jobWords(dataset: Dataset, rows: Row[]): QueryWords {
+  const types = glossary(dataset);
+  return {
+    fields: new Map([...types.keys()].map((key) => [key, hints[key] ?? ''])),
+    keywords: [
+      ...Object.keys(datasets),
+      ...['AND', 'OR', 'NOT', 'ORDER', 'BY', 'ASC', 'DESC'],
+      ...['where', 'summarize', 'count', 'sum', 'bin', 'ago'],
+    ],
+    operators: (key) => [
+      '=',
+      '!=',
+      ...(types.get(key) === 'text' ? ['~'] : ['<', '<=', '>', '>=']),
+      'IN (',
+      'IS NULL',
+      'IS NOT NULL',
+    ],
+    values: (key) =>
+      types.get(key) === 'date'
+        ? ['ago(1d)', 'ago(7d)', 'ago(30d)']
+        : [...new Set(rows.map((row) => row[key]).filter((value) => value != null))]
+            .sort((a, b) =>
+              typeof a === 'number' && typeof b === 'number'
+                ? a - b
+                : String(a).localeCompare(String(b)),
+            )
+            .map((value) => JSON.stringify(value)),
+    after: ['AND', 'OR', '| order by'],
+    starts: Object.keys(datasets),
+    steps: ['where', 'order by', 'summarize'],
+  };
+}
+
 const day = 86400000;
 export function compileJobs(text: string, now = Date.now()) {
   if (text.length > 2000) throw new QueryError('Shorten to 2,000 characters.', 2000);

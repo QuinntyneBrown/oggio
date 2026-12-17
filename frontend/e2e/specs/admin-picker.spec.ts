@@ -205,7 +205,7 @@ test('Ask proposes the same search on device and waits for approval', async ({
   await expect(picker.query).toHaveValue(example);
   await expect(picker.results).toHaveCount(4);
   await expect(picker.tray).toContainText('1 of 30');
-  await picker.act('Apply query');
+  await picker.act('Apply');
   await expect(picker.results).toHaveCount(2);
   await expect(picker.results).toContainText(ordered);
   expect(picker.leaked).toEqual([]);
