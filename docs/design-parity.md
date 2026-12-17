@@ -139,6 +139,9 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 | Film | The wide picture above the title | A backdrop image in the film catalogue |
 | Film | The star rating beside the genres | The TMDB score in the film catalogue |
 | Setup, and Edit an answer | Blank cards while the household opens. The app shows the logo alone | A first frame for every page that waits for the household |
+| Setup: regular plans | "3 plans saved" is 15 pixels and regular, where the design has 14 and medium. From 1200 pixels the saved list starts 11 pixels too low. The form has a line round it, a darker placeholder and thinner check marks | Plans has the same form, so the two change together |
+| Messages at the bottom of a page | They have an icon and a Dismiss button, which the design leaves out | A decision: L2-159 says the signed-out message can be dismissed |
+| Admin: Sign in | The title is 34 pixels on a phone, where the mock has 32. A message stands 24 pixels from the button, where the design has 16 | Only a change to its styles |
 
 ## Log
 
