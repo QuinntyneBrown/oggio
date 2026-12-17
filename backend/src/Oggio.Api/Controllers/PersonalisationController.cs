@@ -66,6 +66,30 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
         return Body(family);
     }
 
+    public sealed record Reasons(string Title, string Venue, DateTimeOffset Start, string? ImagePath,
+        Personalisation.ReasonChoice[] Choices);
+
+    // L2-311: what the sheet offers for one event.
+    [HttpGet("reasons/{eventId}")]
+    public async Task<ActionResult<Reasons>> ReasonsFor(string eventId, CancellationToken token)
+    {
+        var (_, family) = await Open(token);
+        var now = clock.GetUtcNow();
+        var item = await Find(eventId, now, token);
+        if (item == null) return NotFound();
+        var minutes = travel.Minutes(family.ReadyHome(), item, family.Answer("cars") == "None");
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(family.ReadyHome().Zone);
+        return new Reasons(item.Title, item.Venue, TimeZoneInfo.ConvertTime(item.Start, zone),
+            item.ImagePath?.StartsWith("/images/", StringComparison.Ordinal) == true ? item.ImagePath : null,
+            family.Personal.ReasonsFor(item, minutes));
+    }
+
+    private async Task<Listing?> Find(string eventId, DateTimeOffset now, CancellationToken token) =>
+        eventId is { Length: > 0 and <= 80 }
+            ? (await listings.Read(token)).FirstOrDefault(e => e.End > now.AddDays(-1) &&
+                string.Equals(TodayPlan.EventIdOf(e), eventId, StringComparison.OrdinalIgnoreCase))
+            : null;
+
     // L2-311, L2-312: hide one event and learn from the reason, keeping what it replaced for Undo.
     [HttpPost("not-interested")]
     public async Task<ActionResult<Hidden>> NotInterested(NotInterestedInput input, CancellationToken token)
@@ -75,8 +99,7 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
         if (input.EventId is not { Length: > 0 and <= 80 } eventId) return Invalid("Choose an event.");
         var (id, family) = await Open(token);
         var now = clock.GetUtcNow();
-        var item = (await listings.Read(token)).FirstOrDefault(e => e.End > now.AddDays(-1) &&
-            string.Equals(TodayPlan.EventIdOf(e), eventId, StringComparison.OrdinalIgnoreCase));
+        var item = await Find(eventId, now, token);
         if (item == null) return NotFound();
         var walk = family.Answer("cars") == "None";
         var minutes = travel.Minutes(family.ReadyHome(), item, walk);

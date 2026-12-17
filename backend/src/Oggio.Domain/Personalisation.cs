@@ -128,6 +128,33 @@ public sealed record Personalisation
         return (next, newTravel);
     }
 
+    public sealed record ReasonChoice(string Id, string Label, string Effect);
+
+    /// <summary>L2-311: the reasons the sheet offers for one event, in order.</summary>
+    public ReasonChoice[] ReasonsFor(Listing item, int minutes)
+    {
+        var kinds = ActivitiesOf(item).Select(k => Label(k).ToLowerInvariant()).ToArray();
+        var activity = string.Join(" or ", kinds);
+        var organiser = OrganiserOf(item);
+        var list = new List<ReasonChoice> { new("once", "Just not this one", "Hides this only") };
+        if (kinds.Length > 0)
+            list.Add(new("activity", "Not into " + activity,
+                Mode == "only" ? $"Takes {activity} out of your activities" : $"Stops suggesting {activity}"));
+        if (minutes > 5)
+            list.Add(new("far", $"Too far ({minutes} min)", $"Keeps suggestions under {Math.Max(5, (minutes - 5) / 5 * 5)} min"));
+        if (item.Price is > 0 and var price)
+        {
+            var below = Prices.OfType<int>().Where(p => p < price).DefaultIfEmpty(0).Max();
+            list.Add(new("price", Detail(item, minutes, "price"),
+                below == 0 ? "Free events only" : $"Keeps suggestions under ${below}"));
+        }
+        list.Add(new("age", $"Not right for our ages ({Ages(item)})", "Hides this and learns from it"));
+        list.Add(new("organiser", "Not " + organiser, $"Mutes everything from {organiser}"));
+        return [.. list];
+    }
+
+    private static string Ages(Listing item) => item.MaxAge >= 99 ? $"{item.MinAge}+" : $"{item.MinAge}–{item.MaxAge}";
+
     public static string Detail(Listing item, int minutes, string reason) => reason switch
     {
         "activity" => "Not into " + string.Join(" or ", ActivitiesOf(item).Select(a => Label(a).ToLowerInvariant())),

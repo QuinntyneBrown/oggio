@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-305, L2-306, L2-307, L2-308, L2-309, L2-311, L2-312, L2-313, L2-314, L2-315
+// Traces to: L2-305, L2-306, L2-307, L2-308, L2-309, L2-310, L2-311, L2-312, L2-313, L2-314, L2-315
 // Description: A household's personalisation decides what Today suggests, and "Not interested" learns from a reason.
 using System.Net;
 using System.Net.Http.Json;
@@ -201,6 +201,23 @@ public class PersonalisationTests
     }
 
     [Fact]
+    public async Task TheSheetOffersReasonsForTheEvent()
+    {
+        await using var host = new FamilyHost(new FakeListings(Film, Farm, Swim));
+        using var browser = await Open(host);
+        var view = await browser.GetFromJsonAsync<JsonElement>($"{Url}/reasons/{TodayPlan.EventIdOf(Farm)}");
+        Assert.Equal("Farm feeding", view.GetProperty("title").GetString());
+        var labels = view.GetProperty("choices").EnumerateArray().Select(c => c.GetProperty("label").GetString()).ToArray();
+        Assert.Equal("Just not this one", labels[0]);
+        Assert.Contains("Not into animals", labels);
+        Assert.Contains("Too expensive ($12)", labels);
+        Assert.Contains("Not right for our ages (0–12)", labels);
+        Assert.Equal("Not Farm", labels[^1]);
+        Assert.DoesNotContain(labels, l => l!.StartsWith("Too far", StringComparison.Ordinal));
+        Assert.Equal(HttpStatusCode.NotFound, (await browser.GetAsync($"{Url}/reasons/nope")).StatusCode);
+    }
+
+    [Fact]
     public async Task NotInterestedRejectsAnUnknownEventOrReason()
     {
         await using var host = new FamilyHost(new FakeListings(Film));
@@ -238,5 +255,21 @@ public class PersonalisationTests
         Assert.True(indoor.Allows(Swim with { Facility = new("p", true, Notice.NoneListed, Now) }, 10, "c"));
         Assert.Equal("evening", Personalisation.TimeOfDay(17));
         Assert.Equal("afternoon", Personalisation.TimeOfDay(12));
+    }
+
+    [Fact]
+    public async Task TheFeaturedPickIgnoresPersonalisation()
+    {
+        await using var host = new FamilyHost(new FakeListings(Film, Farm, Swim));
+        using var browser = await Open(host);
+        (await browser.PutAsJsonAsync(Url, Body(mode: "only"))).EnsureSuccessStatusCode();
+        using var visitor = host.Browser();
+
+        var mine = await browser.GetAsync("/api/home-pick");
+        var everyone = await visitor.GetAsync("/api/home-pick");
+
+        Assert.Equal(everyone.StatusCode, mine.StatusCode);
+        Assert.Equal(await everyone.Content.ReadAsStringAsync(), await mine.Content.ReadAsStringAsync());
+        Assert.Empty(await Titles(browser));
     }
 }
