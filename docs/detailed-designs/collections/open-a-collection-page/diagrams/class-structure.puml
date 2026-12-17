@@ -1,0 +1,74 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Open a collection page
+class CollectionView <<record>> {
+  +Name: string
+  +Tagline: string
+  +Intro: string[]
+  +Slug: string
+  +Count: int
+  +UpdatedOn: DateOnly
+  +Hero: HeroView
+  +Sections: SectionView[]
+  +Share: ShareView
+}
+class HeroView <<record>> {
+  +Small: string
+  +Medium: string
+  +Large: string
+  +Alt: string
+  +Focus: string
+}
+class SectionView <<record>> {
+  +Kind: string
+  +Title: string?
+  +Text: string[]
+  +Count: int?
+  +Cards: CollectionCard[]
+  +Why: string?
+  +Signup: SignupView?
+}
+class CollectionCard <<record>> {
+  +Title: string
+  +Start: DateTimeOffset
+  +Venue: string
+  +Price: string
+  +Ages: string
+  +Picture: string
+  +Alt: string
+  +Url: string
+}
+class ShareView <<record>> {
+  +Image: string
+  +Line: string
+}
+class CollectionPages {
+  +Live(slug): CollectionLookup
+  +Draft(id): CollectionView
+  +Published(): (string Slug, DateOnly On)[]
+}
+class CollectionLookup <<record>> {
+  +View: CollectionView?
+  +Current: string?
+}
+class CollectionShell {
+  +Write(context, view): Task
+}
+CollectionView *-- HeroView
+CollectionView *-- "0..12" SectionView
+CollectionView *-- ShareView
+SectionView *-- "0..30" CollectionCard
+CollectionPages ..> CollectionLookup : returns
+CollectionLookup o-- CollectionView
+CollectionShell ..> CollectionView : writes tags from
+note right of CollectionLookup : View for a live slug, Current for an old one, neither for 404
+@enduml

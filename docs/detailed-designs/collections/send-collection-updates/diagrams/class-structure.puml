@@ -1,0 +1,74 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Send collection updates
+class CollectionEmails <<record>> {
+  +On: bool
+  +Cadence: string
+  +NextEmail: NextEmail?
+}
+class NextEmail <<record>> {
+  +Headline: string?
+  +Intro: string?
+  +SetAt: DateTimeOffset
+}
+class CollectionMailingRow {
+  +Id: Guid
+  +CollectionId: Guid
+  +Date: DateOnly
+  +PlannedAt: DateTimeOffset
+  +Headline: string?
+  +Intro: string?
+}
+class CollectionSendRow {
+  +Id: Guid
+  +SubscriptionId: Guid
+  +Kind: string
+  +Date: DateOnly
+  +MailingId: Guid?
+  +State: string
+  +Attempts: int
+  +NextAttemptTicks: long?
+  +CreatedTicks: long
+  +EndedTicks: long?
+}
+class CollectionSubscriptionRow {
+  +Id: Guid
+  +CollectionId: Guid
+  +ConfirmedAt: DateTimeOffset?
+  +LastSentAt: DateTimeOffset?
+}
+class CollectionUpdateJob {
+  +Plan(now): Task
+  +Send(now): Task
+}
+class CollectionUpdateEmail <<static>> {
+  +Build(to, collection, mailing, events, links, postal): Mail
+}
+class EmailSummary <<record>> {
+  +Subscribers: int
+  +ThisWeek: int
+  +LastSent: DateOnly?
+  +Next: string
+  +Subject: string
+  +Events: PickedEvent[]
+  +Ready: bool
+}
+CollectionEmails *-- NextEmail
+CollectionUpdateJob ..> CollectionEmails : reads the live version
+CollectionUpdateJob --> CollectionMailingRow : plans once per date
+CollectionUpdateJob --> CollectionSendRow : queues and claims
+CollectionSendRow --> CollectionSubscriptionRow
+CollectionSendRow --> CollectionMailingRow
+CollectionUpdateJob ..> CollectionUpdateEmail
+note bottom of CollectionMailingRow : Unique on CollectionId and Date
+note bottom of CollectionSendRow : Unique on SubscriptionId, Kind and Date. Kind is confirm or update
+@enduml

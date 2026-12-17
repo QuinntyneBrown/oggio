@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Open a collection page
+Person(visitor, "Visitor or family")
+Person(admin, "Oggio team member")
+System_Ext(apps, "Link previews and search engines")
+System_Boundary(og, "Oggio") {
+  Container(web, "Family web app", "Angular", "The collection page and its share sheet")
+  Container(adminapp, "Oggio Admin", "Angular", "The team's preview")
+  Container(api, "Oggio API", "ASP.NET Core", "The shell with tags, the public view, the sitemap")
+  ContainerDb(db, "Oggio database", "SQL", "The collections document and listings")
+}
+Rel(visitor, api, "GET /c/{slug}", "HTTPS")
+Rel(apps, api, "GET /c/{slug}, /sitemap.xml", "HTTPS")
+Rel(visitor, web, "Uses", "HTTPS")
+Rel(web, api, "GET /api/collections/{slug}", "JSON over HTTPS")
+Rel(admin, adminapp, "Previews", "HTTPS")
+Rel(adminapp, api, "GET api/admin/collections/{id}/page", "JSON over HTTPS")
+Rel(api, db, "Reads", "EF Core")
+@enduml

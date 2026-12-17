@@ -1,0 +1,44 @@
+@startuml
+title UML sequence behaviour — Create a collection
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Oggio team member" as a
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "NewCollectionDialog" as d
+  participant "CollectionsApi" as c
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminCollectionsController" as ctl
+  participant "CollectionSlugs" as s
+  participant "AdminCollections" as st
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+a -> d : New collection, then type a name
+d -> d : Show oggio.ca/c/{slug} as the name changes (L2-325 criterion 7)
+a -> d : Create and edit
+alt empty name
+  d --> a : "Enter a name." and nothing is sent (L2-325 criterion 8)
+else a name
+  d -> c : create(name), the button reads Creating…
+  c -> ctl : POST api/admin/collections
+  ctl -> s : From(name) (L2-326 criterion 3)
+  ctl -> st : Create(name, slug, admin)
+  st -> db : Read the collections document and its Version
+  alt the slug is in Slugs
+    st --> ctl : Taken
+    ctl --> c : 409
+    c --> d : "oggio.ca/c/{slug} is taken. Choose another name."
+  else the slug is free
+    st -> st : Draft with two sections and email updates on (L2-329 criterion 10)
+    st -> db : Save if the document Version is unchanged, else read again and retry
+    ctl --> c : 201 with ID and slug
+    c --> a : Open /collections/{id}
+  end
+end
+@enduml

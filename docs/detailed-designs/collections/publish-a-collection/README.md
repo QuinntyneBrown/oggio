@@ -1,0 +1,149 @@
+# Publish a collection
+
+**Status:** Planned in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The specification, mocks and design system pages exist. No code exists yet.
+
+## Overview
+
+Families see a collection only after the team publishes it. Until then every change stays in the draft, and a published collection keeps its live version until the changes are published. This feature covers the bar that holds unsaved changes, saving a draft, publishing now or at a time, the job that publishes at that time, unpublishing, deleting, and the editor's loading and failure states.
+
+**publish** — making the saved draft the live version that families see
+**scheduled time** — moment, in Toronto time, at which a server job publishes a collection
+**unpublish** — returning a published collection to a draft while keeping its subscribers
+**delete** — removing a collection, its subscribers and its page for good
+
+The editor and its saves are designed in [Manage collections](../manage-collections/README.md). What a published collection shows is designed in [Open a collection page](../open-a-collection-page/README.md).
+
+## Description
+
+### The bar
+
+`PublishBar` sits at the foot of the editor. While the draft differs from the loaded copy it reads "Unsaved changes · the live page won’t change until you publish" on a published collection, or "Unsaved changes · it stays a draft until you publish" on any other. It offers "Discard", "Save draft" and "Publish", which reads "Publish changes" once the collection is published. A draft with nothing unsaved keeps the bar with "Draft · it stays a draft until you publish" and "Publish" only (L2-330 criterion 1). Each button keeps its label and the row wraps on a small phone.
+
+"Save draft" sends the `PUT` of [Manage collections](../manage-collections/README.md) and announces "Draft saved". `Live` does not change, and the editor reopens with the saved draft (L2-330 criterion 2). "Discard" returns the editor to the last saved version. `keepCollectionChanges`, a `canDeactivate` guard shaped like the carousel editor's `keepChanges`, asks "Discard your changes?" before the admin leaves a dirty editor or signs out (L2-330 criterion 8).
+
+### Publishing
+
+"Publish" opens `PublishDialog`. It asks "Publish {name}?", or "Publish your changes?" once the collection is published. It states the address and the number of events and, with subscribers, that they get the next update as normal. It offers "Now" or "At a date and time" in Toronto time, with "Publish now" or "Schedule", and "Cancel" (L2-330 criterion 3).
+
+`PublishCheck` runs in the browser before anything is sent, and again on the server. It needs a name, a tagline, a hero with alt text, a rule without a problem and at least one section that shows something. A failure publishes nothing. Each field shows its error, a summary "Fix {n} things before publishing" links to the first, and focus moves to the summary (L2-330 criterion 4).
+
+`POST api/admin/collections/{id}/publish` carries the current draft, the loaded `Version` and the time, if any, so one request saves and publishes. `AdminCollections.Publish` repeats `CollectionValidator` and `PublishCheck`, then writes the collections document once.
+
+- **Now** copies the draft into `Live`, sets `PublishedAt` and records the slug in `Slugs`. The page is live within 1 minute, the longest time a public answer may be cached. The editor shows "Published · oggio.ca/c/{slug}" with "View page" (L2-330 criterion 5).
+- **At a date and time** sets `GoesLiveAt`. A time less than 5 minutes ahead answers "Choose a time at least 5 minutes from now.", and one more than 365 days ahead answers "Choose a time within a year." Nothing changes then. Otherwise the status reads "Goes live {Mon 15 Jun}, {07:00}" and "Scheduled for {Mon 15 Jun}, {07:00}" is announced (L2-330 criterion 6).
+
+A scheduled collection publishes its latest saved draft. While a time is set, every save runs `PublishCheck` as well, so the job never meets a draft without a name, tagline, hero, alt text or a working rule. The publish summary and "Fix {n} things before publishing" appear on such a save. The job does not wait for events: a collection whose events all end before its time goes live with the page of L2-333 criterion 5.
+
+### The schedule job
+
+`CollectionSchedule` is a hosted service that runs every 30 seconds, whether or not anyone is signed in. It publishes each collection whose `GoesLiveAt` has passed, appends a `CollectionChange` by "Schedule" and clears `GoesLiveAt`. The document's `Version` lets only one replica write, and the other finds the collection already published. A scheduled collection therefore goes live within 1 minute of its time (L2-330 criterion 7). "More actions" offers "Cancel schedule", which clears `GoesLiveAt` and returns the collection to a draft.
+
+### Unpublishing and deleting
+
+"More actions" on a published collection offers "Unpublish" and "Delete collection" (L2-330 criteria 9 and 10).
+
+- `POST api/admin/collections/{id}/unpublish` clears `Live`. The page answers 404, carousels on Today stop using the collection and its subscribers stay on the list without emails. The editor announces "Unpublished".
+- `DELETE api/admin/collections/{id}` removes the `StoredCollection` and keeps its slugs in `Slugs` with no owner, so the link is never used again. In the same transaction it deletes the collection's `CollectionSubscriptions`, its waiting `CollectionSends` and its `CollectionMembers`. The hero's photo is deleted unless another collection uses it. The admin returns to Collections and "{name} deleted" is announced.
+
+### Failures and loading
+
+A save, publish, unpublish or delete that fails, or gets no answer, leaves every value on screen with "Couldn’t save. Try again." and "Try again" (L2-330 criterion 11). While the editor loads it shows placeholders of the same layout. A failed load reads "Couldn’t load this collection" with "Try again". A collection that no longer exists reads "This collection doesn’t exist any more" with a link back to Collections (L2-330 criterion 12).
+
+| Endpoint | Purpose |
+|---|---|
+| `POST api/admin/collections/{id}/publish` | Saves the draft and publishes it now or at a time |
+| `POST api/admin/collections/{id}/unschedule` | Cancels a scheduled time and keeps the draft |
+| `POST api/admin/collections/{id}/unpublish` | Returns a published collection to a draft |
+| `DELETE api/admin/collections/{id}` | Deletes the collection and its subscribers |
+
+| Outcome | Result |
+|---|---|
+| Published or scheduled | 200 with the detail and the new `Version` |
+| Something to fix before publishing, or a time out of range | 400 with one problem per field |
+| Another admin saved first | 409 with their name and the time |
+| The collection was deleted | 404 |
+
+**Proposed design elements** — `PublishBar`, `PublishDialog`, `PublishCheck`, `keepCollectionChanges`, `CollectionSchedule`, `UnpublishDialog`, `DeleteCollectionDialog`, and the `Publish`, `Unschedule`, `Unpublish` and `Delete` methods of `AdminCollections`.
+
+| Mock | States |
+|---|---|
+| Collection editor | [unsaved](../../../mocks/pages/admin-collection/unsaved.html) · [invalid](../../../mocks/pages/admin-collection/invalid.html) · [stale](../../../mocks/pages/admin-collection/stale.html) · [scheduled](../../../mocks/pages/admin-collection/scheduled.html) · [menu](../../../mocks/pages/admin-collection/menu.html) · [new](../../../mocks/pages/admin-collection/new.html) · [loading](../../../mocks/pages/admin-collection/loading.html) · [error](../../../mocks/pages/admin-collection/error.html) · [missing](../../../mocks/pages/admin-collection/missing.html) |
+| Publish a collection | [default](../../../mocks/dialogs/admin-publish-collection/default.html) · [schedule](../../../mocks/dialogs/admin-publish-collection/schedule.html) · [busy](../../../mocks/dialogs/admin-publish-collection/busy.html) · [invalid](../../../mocks/dialogs/admin-publish-collection/invalid.html) · [changes](../../../mocks/dialogs/admin-publish-collection/changes.html) |
+| Unpublish a collection | [default](../../../mocks/dialogs/admin-unpublish-collection/default.html) · [busy](../../../mocks/dialogs/admin-unpublish-collection/busy.html) |
+| Delete a collection | [default](../../../mocks/dialogs/admin-delete-collection/default.html) · [busy](../../../mocks/dialogs/admin-delete-collection/busy.html) |
+| Messages | [success](../../../mocks/notifications/admin-collection-notice/success.html) · [changes](../../../mocks/notifications/admin-collection-notice/changes.html) · [info](../../../mocks/notifications/admin-collection-notice/info.html) · [saved](../../../mocks/notifications/admin-collection-notice/saved.html) · [unpublished](../../../mocks/notifications/admin-collection-notice/unpublished.html) · [unscheduled](../../../mocks/notifications/admin-collection-notice/unscheduled.html) · [deleted](../../../mocks/notifications/admin-collection-notice/deleted.html) · [danger](../../../mocks/notifications/admin-collection-notice/danger.html) |
+
+**Design system** — [Collection editor](../../../design-system/components/collection-editor.html) · [Dialog](../../../design-system/components/dialog.html) · [Toast](../../../design-system/components/toast.html) · [Collection row](../../../design-system/components/collection-row.html)
+
+**Implementation references** — [AdminCarousels.cs](../../../../backend/src/Oggio.Api/Admin/AdminCarousels.cs) · [AdminDocument.cs](../../../../backend/src/Oggio.Infrastructure/AdminDocument.cs) · [carousel-confirm.ts](../../../../frontend/projects/admin/src/app/carousel-confirm.ts) · [carousel-actions.ts](../../../../frontend/projects/admin/src/app/carousel-actions.ts) · [carousel-editor-guard.ts](../../../../frontend/projects/admin/src/app/carousel-editor-guard.ts)
+
+## Requirements
+
+| L2 ID | Refines (L1) | Requirement |
+|---|---|---|
+| [`L2-330`](../../../specs/L2.md#l2-330-save-publish-schedule-and-retire) | `L1-037` | Changes shall stay in a draft until they are published, now or at a scheduled time, and a collection shall be unpublished or deleted only after a confirmation. |
+
+<details>
+<summary>L2-330: Save, publish, schedule and retire · Planned</summary>
+
+Mocks: [unsaved](../../../mocks/pages/admin-collection/unsaved.html), [missing details](../../../mocks/pages/admin-collection/invalid.html), [someone else saved](../../../mocks/pages/admin-collection/stale.html), [scheduled](../../../mocks/pages/admin-collection/scheduled.html), [More actions](../../../mocks/pages/admin-collection/menu.html), [publish](../../../mocks/dialogs/admin-publish-collection/default.html), [schedule](../../../mocks/dialogs/admin-publish-collection/schedule.html), [publishing](../../../mocks/dialogs/admin-publish-collection/busy.html), [a time in the past](../../../mocks/dialogs/admin-publish-collection/invalid.html), [unpublish](../../../mocks/dialogs/admin-unpublish-collection/default.html), [delete](../../../mocks/dialogs/admin-delete-collection/default.html), [messages](../../../mocks/notifications/admin-collection-notice/success.html).
+
+**Acceptance Criteria:**
+1. Given any change, when it is made, then a bar reads "Unsaved changes · the live page won’t change until you publish" on a published collection, or "Unsaved changes · it stays a draft until you publish" on any other. It offers "Discard", "Save draft" and "Publish" ("Publish changes" once it is published). Given a draft with nothing unsaved, the bar reads "Draft · it stays a draft until you publish" and offers "Publish" only.
+2. Given "Save draft", when the server accepts it, then "Draft saved" is announced. A published collection keeps its live version until changes are published, and its editor reopens with the saved changes.
+3. Given "Publish", when it is activated, then a dialog asks "Publish {name}?" ("Publish your changes?" once it is published). It says "The page goes live at oggio.ca/c/{slug} with {n} events." and, with subscribers, "{n} subscribers get the next update as normal." It offers "Now" or "At a date and time" in Toronto time, with "Publish now" or "Schedule", and "Cancel".
+4. Given a missing name, tagline, hero or alt text, a rule with an error, or no section that shows anything, when "Publish" is activated, then nothing is published. Each field shows its error, a summary "Fix {n} things before publishing" links to the first, and focus moves to the summary (L2-088).
+5. Given "Publish now", when the server accepts it, then the page is live within 1 minute and "Published · oggio.ca/c/{slug}" shows with "View page".
+6. Given "Schedule", when the time is less than 5 minutes ahead or more than 365 days, then "Choose a time at least 5 minutes from now." or "Choose a time within a year." shows and nothing changes. Otherwise the status reads "Goes live {Mon 15 Jun}, {07:00}" and "Scheduled for {Mon 15 Jun}, {07:00}" is announced.
+7. Given a scheduled time, when it arrives, then a server job publishes the collection within 1 minute, whether or not anyone is signed in. "More actions" offers "Cancel schedule", which returns it to a draft.
+8. Given "Discard", when it is activated, then the editor returns to the last saved version. Given unsaved changes, when the admin leaves the page or signs out, then "Discard your changes?" asks first (L2-144 criterion 8).
+9. Given "More actions", when it is opened on a published collection, then it offers "Unpublish" and "Delete collection". "Unpublish {name}?" says "Its page will say this collection isn’t available, and carousels on Today stop using it. Its {n} subscribers stay on the list but get nothing until you publish it again." "Unpublish" makes it a draft and announces "Unpublished".
+10. Given "Delete collection", when it is opened, then "Delete {name}?" says "Its page and link stop working for good, and the link is never used again. Carousels on Today stop using it, and its {n} subscribers are removed with their addresses. This can’t be undone." "Delete collection" returns to Collections and announces "{name} deleted".
+11. Given a save, publish, unpublish or delete fails, when the server answers with an error or not at all, then every value stays on screen and "Couldn’t save. Try again." shows with "Try again".
+12. Given the editor is loading, fails to load or the collection no longer exists, when it renders, then it shows placeholders of the same layout, "Couldn’t load this collection" with "Try again", or "This collection doesn’t exist any more" with a link back to Collections.
+
+</details>
+
+## Diagrams
+
+### System context
+
+The team decides when a collection goes live. Families see only what has been published.
+
+![System context](diagrams/c4-context.png)
+
+### Containers
+
+The API publishes on request. A hosted service in the same container publishes at a scheduled time.
+
+![Containers](diagrams/c4-container.png)
+
+### Components
+
+`PublishCheck` runs in the browser and again on the server. Every change is one write of the versioned document.
+
+![Components](diagrams/c4-component.png)
+
+### Class structure
+
+A collection carries its draft, its live version and its scheduled time.
+
+![Class structure](diagrams/class-structure.png)
+
+### Behaviour — Publish now or at a time
+
+One request saves the draft and publishes it, or sets the time.
+
+![Behaviour — Publish now or at a time](diagrams/sequence-publish-now-or-at-a-time.png)
+
+### Behaviour — Publish at the scheduled time
+
+The job needs no session. Only one replica's write succeeds.
+
+![Behaviour — Publish at the scheduled time](diagrams/sequence-publish-at-the-scheduled-time.png)
+
+### Behaviour — Delete a collection
+
+Deleting retires the slugs and removes every subscriber's address in one transaction.
+
+![Behaviour — Delete a collection](diagrams/sequence-delete-a-collection.png)

@@ -1,0 +1,46 @@
+@startuml
+title UML sequence behaviour — Replace the hero
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Oggio team member" as a
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "HeroSheet" as h
+  participant "CollectionEditor" as e
+  participant "CollectionsApi" as c
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminCollectionsController" as ctl
+  participant "HeroUpload" as u
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+a -> h : Replace
+h -> c : heroes()
+c -> ctl : GET api/admin/collections/heroes
+ctl -> db : Other collections' heroes and the 24 newest covers with alt text
+ctl --> h : The library, the current hero chosen (L2-327 criterion 2)
+alt upload
+  a -> h : Upload an image
+  h -> c : upload(file), "Uploading…"
+  c -> ctl : POST api/admin/collections/heroes
+  ctl -> u : Read(file)
+  u -> u : JPEG or PNG, landscape, at least 2400 × 1000, up to 8 MiB and 24 MP (L2-327 criterion 3)
+  alt a rule is broken
+    ctl --> h : 400 naming the rule and the size, the current hero stays (L2-327 criterion 4)
+  else accepted
+    u -> u : Decode, re-encode, drop metadata
+    u -> db : Insert an AdminPhoto
+    ctl --> h : The photo ID, with empty alt text (L2-327 criterion 5)
+  end
+else library
+  a -> h : Choose an image, then Use this image
+  h -> h : Copy its alt text (L2-327 criterion 5)
+end
+h --> e : New HeroImage in the draft, which is now dirty
+e --> a : Unsaved changes bar
+@enduml

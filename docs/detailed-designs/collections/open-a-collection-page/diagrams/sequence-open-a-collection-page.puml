@@ -1,0 +1,46 @@
+@startuml
+title UML sequence behaviour — Open a collection page
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Visitor or family" as v
+box "Frontend — Family web app" #E0F2FE
+  participant "CollectionRoute" as r
+  participant "knowHousehold" as g
+  participant "og-collection-page" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "CollectionShell" as sh
+  participant "CollectionsController" as c
+  participant "CollectionPages" as cp
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+v -> sh : GET /c/{slug}
+sh -> cp : Live(slug)
+cp -> db : The collections document, if its Version changed
+alt published
+  sh --> v : 200, index.html with title, og:, twitter: and canonical tags (L2-334 criterion 4)
+else not available
+  sh --> v : 404, X-Robots-Tag: noindex
+end
+v -> g : The app starts at c/{slug}
+g -> g : FAMILY.restore() reads GET /api/household, 401 means none
+g --> r : Open, whatever the answer (L2-332 criterion 1)
+r --> v : Placeholders of the hero and two carousels (L2-333 criterion 4)
+r -> c : GET /api/collections/{slug}
+c -> cp : Live(slug)
+alt published
+  c --> r : 200, the view, ETag, public, max-age=60 (L2-342 criterion 1)
+  r -> p : Draw the view
+  p --> v : Header for the household or none, hero, introduction, sections, footer (L2-332)
+else 404
+  r --> v : "This collection isn’t available" with See what’s on or Back to today (L2-333 criteria 1 and 2)
+else failed
+  r --> v : "Couldn’t load this collection" with Try again
+end
+@enduml

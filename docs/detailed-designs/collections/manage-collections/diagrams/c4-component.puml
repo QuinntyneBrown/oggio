@@ -1,0 +1,45 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Manage collections
+Container_Boundary(adminapp, "Oggio Admin") {
+  Component(shell, "Shell and MoreTab", "Angular", "Collections in the navigation, More on phones")
+  Component(list, "CollectionsPage", "Angular component", "Rows, filters, search and Copy link")
+  Component(create, "NewCollectionDialog", "Angular component", "Name and address")
+  Component(editor, "CollectionEditor", "Angular component", "Tabs, Details and the dirty state")
+  Component(hero, "HeroPicker and HeroSheet", "Angular components", "Hero, focus, alt text, library and upload")
+  Component(sections, "SectionList", "Angular component", "Ordered sections of four kinds")
+  Component(preview, "PagePreview", "Angular component", "The page in miniature")
+  Component(client, "CollectionsApi", "Angular service", "Typed calls")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(guard, "AdminHost and CrossSiteGuard", "Middleware", "Admin host only, same-origin writes")
+  Component(ctrl, "AdminCollectionsController", "ASP.NET Core controller", "List, create, read, save, preview and heroes")
+  Component(valid, "CollectionValidator", "C#", "Every rule again")
+  Component(slugs, "CollectionSlugs", "C#", "Slug from a name, and uniqueness")
+  Component(store, "AdminCollections", "C#", "The collections document and its history")
+  Component(upload, "HeroUpload", "C#", "Checks and re-encodes an upload")
+  Component(images, "HeroImages", "C#", "Fixed crops under /images/collections")
+  Component(events, "CollectionEvents", "C#", "Fills sections from the catalogue")
+}
+ComponentDb(db, "Oggio database", "SQL")
+Rel(shell, list, "Opens")
+Rel(list, create, "New collection")
+Rel(list, editor, "Edit")
+Rel(editor, hero, "Holds")
+Rel(editor, sections, "Holds")
+Rel(editor, preview, "Draft signals")
+Rel(list, client, "Reads")
+Rel(create, client, "Creates")
+Rel(editor, client, "Reads and saves")
+Rel(client, guard, "Requests", "HTTPS")
+Rel(guard, ctrl, "Admin session")
+Rel(ctrl, valid, "Checks")
+Rel(valid, slugs, "Asks")
+Rel(ctrl, store, "Reads and writes")
+Rel(ctrl, upload, "Uploads")
+Rel(ctrl, events, "Previews")
+Rel(store, db, "AdminDocuments: collections")
+Rel(upload, db, "AdminPhotos")
+Rel(images, db, "Reads photos")
+@enduml

@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Manage collections
+Person(admin, "Oggio team member")
+Person(family, "Family or visitor")
+System_Boundary(og, "Oggio") {
+  Container(adminapp, "Oggio Admin", "Angular on admin.oggio.ca", "Collections list and editor")
+  Container(web, "Family web app", "Angular on oggio.ca", "The collection page")
+  Container(api, "Oggio API", "ASP.NET Core", "Admin collection endpoints and hero crops")
+  ContainerDb(db, "Oggio database", "SQL", "AdminDocuments (collections), AdminPhotos, CollectionSubscriptions")
+}
+Rel(admin, adminapp, "Edits collections", "HTTPS")
+Rel(adminapp, api, "api/admin/collections", "JSON over HTTPS")
+Rel(family, web, "Opens oggio.ca/c/{slug}", "HTTPS")
+Rel(web, api, "Hero crops under /images/collections", "HTTPS")
+Rel(api, db, "Reads and writes the versioned document and photos", "EF Core")
+@enduml

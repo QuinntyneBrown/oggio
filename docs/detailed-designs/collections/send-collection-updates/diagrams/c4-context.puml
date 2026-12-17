@@ -1,0 +1,13 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Send collection updates
+Person(admin, "Oggio team member", "Sets how often and what the next email says")
+Person(sub, "Subscriber", "Reads updates and can stop them")
+System(og, "Oggio", "Plans, builds and sends collection updates")
+System_Ext(mail, "Mail provider", "Delivers email; reports bounces and complaints")
+Rel(admin, og, "Email updates tab", "HTTPS")
+Rel(og, mail, "Sends", "SMTP")
+Rel(mail, sub, "Delivers", "Email")
+Rel(sub, og, "Unsubscribes in one click", "HTTPS")
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+title UML sequence behaviour — Follow an old link
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Visitor or family" as v
+box "Frontend — Family web app" #E0F2FE
+  participant "CollectionRoute" as r
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "CollectionShell" as sh
+  participant "CollectionsController" as c
+  participant "CollectionPages" as cp
+end box
+v -> sh : GET /c/{old}?from=email
+sh -> cp : Live(old)
+cp --> sh : Current is {new}
+sh --> v : 301 to /c/{new}?from=email, max-age=60 (L2-333 criterion 3)
+v -> sh : GET /c/{new}?from=email
+sh --> v : 200, the shell with tags
+== Inside the app ==
+r -> c : GET /api/collections/{old}
+c --> r : 301 to /api/collections/{new}
+r -> c : GET /api/collections/{new}
+c --> r : 200, the view
+r -> r : Replace the address with c/{new}, query kept
+@enduml

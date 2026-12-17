@@ -1,0 +1,62 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Fill carousels from collections
+class CarouselDraft <<record>> {
+  +Kind: string
+  +Title: string
+  +Note: string
+  +Collections: Guid[]?
+  +Combine: string?
+  +Limit: int?
+  ~Validate(): void
+}
+class AdminCarousels {
+  ~Live(today): StoredCarousel[]
+  ~List(): CarouselList
+  ~Save(id, draft, admin): CarouselDetail
+}
+class CarouselRow <<record>> {
+  +Kind: string
+  +EventCount: int
+  +Collections: int
+  +Issue: string?
+}
+class CarouselPreview <<record>> {
+  +Title: string
+  +Coverage: string
+  +Events: PickedEvent[]
+  +From: string[]?
+  ~Build(draft, events, now, catalog, travel): CarouselPreview
+}
+class CollectionEvents {
+  +Live(): IReadOnlyDictionary<Guid, string[]>
+}
+class CollectionMix <<static>> {
+  +Combine(lists, how): string[]
+}
+class AdminCollections {
+  +Statuses(ids): IReadOnlyDictionary<Guid, string>
+}
+class TodayCarouselsController {
+  +Read(): TodayCarousels
+  +One(slug): CarouselPageView
+}
+AdminCarousels --> CarouselDraft : stores
+AdminCarousels ..> AdminCollections : checks IDs
+AdminCarousels ..> CarouselRow : lists
+CarouselPreview ..> CollectionEvents
+CarouselPreview ..> CollectionMix
+TodayCarouselsController --> AdminCarousels
+TodayCarouselsController ..> CollectionEvents
+TodayCarouselsController ..> CollectionMix
+note bottom of CarouselDraft : Collections 1 to 5, Combine mix or sequence, Limit 6 to 30
+@enduml

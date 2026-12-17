@@ -1,0 +1,34 @@
+@startuml
+title UML sequence behaviour — Share a collection
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Visitor or family" as v
+box "Frontend — Family web app" #E0F2FE
+  participant "og-collection-page" as p
+  participant "og-share-sheet" as s
+  participant "Browser" as b
+end box
+v -> p : Share
+p -> s : Open "Share this collection" (L2-334 criterion 1)
+alt Copy
+  s -> b : navigator.clipboard.writeText(address)
+  alt written
+    s --> v : "Copied", closes after half a second, "Link copied" announced (L2-334 criterion 2)
+  else refused
+    s --> v : The field's text is selected
+  end
+else WhatsApp or Email
+  s -> b : Open wa.me/?text= or mailto:?subject= with "{name} — {tagline}" and the address (L2-334 criterion 3)
+else More
+  alt the device can share
+    s -> b : navigator.share(title, text, url)
+  else
+    s -> b : Copy the link
+  end
+end
+note over v, b : Oggio sends nothing
+@enduml

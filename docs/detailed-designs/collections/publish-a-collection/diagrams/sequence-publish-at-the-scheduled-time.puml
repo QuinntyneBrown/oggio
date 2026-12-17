@@ -1,0 +1,32 @@
+@startuml
+title UML sequence behaviour — Publish at the scheduled time
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+box "Backend — Oggio API" #D1FADF
+  participant "CollectionSchedule" as j
+  participant "AdminCollections" as st
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+loop every 30 seconds
+  j -> st : Due(now)
+  st -> db : Read the collections document
+  st --> j : Collections whose GoesLiveAt has passed
+  loop each due collection
+    j -> st : Publish the saved draft as "Schedule" (L2-330 criterion 7)
+    st -> db : Save if the document Version is unchanged
+    alt another replica wrote first
+      db --> st : Version changed
+      st -> db : Read again, the collection is already live
+    else saved
+      db --> st : Live, GoesLiveAt cleared, a CollectionChange by Schedule (L2-341 criterion 4)
+    end
+  end
+end
+note over j, db : Families see the page within 1 minute of its time
+@enduml
