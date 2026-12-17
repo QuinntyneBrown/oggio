@@ -41,9 +41,6 @@
   --palette-sun-wash: #eee3ff;
   --palette-leaf: #127a45;       /* success text and marks (5.0:1 on cream, 4.8:1 on leaf-wash) */
   --palette-leaf-wash: #dcf8e3;
-  --palette-amber: #8a5300;
-  --palette-amber-wash: #fbecd0;
-  --palette-amber-edge: #e2b86a;
   --palette-danger: #b3261e;
   --palette-danger-hover: #962019;
   --palette-danger-wash: #f9dedb;
@@ -66,8 +63,6 @@
   --palette-sun-night-deep: #3a2a78;
   --palette-leaf-light: #54fa77;
   --palette-leaf-night: #0b3a3a;
-  --palette-amber-light: #f2c46b;
-  --palette-amber-night: #33240a;
   --palette-danger-light: #ff8c8c;
   --palette-danger-light-deep: #ffb0b0;
   --palette-danger-night: #3d1433;
@@ -178,7 +173,6 @@
 
   --color-info-bg: var(--palette-paper);
   --color-info-fg: var(--palette-ink);
-  --color-info-border: var(--palette-line);
   --color-info-icon: var(--palette-ink-soft);
   --color-info-solid: var(--palette-ink);
 
@@ -188,15 +182,11 @@
   --color-success-icon: var(--palette-leaf);
   --color-success-solid: var(--palette-leaf);
 
-  --color-warning-bg: var(--palette-amber-wash);
-  --color-warning-fg: var(--palette-amber);
-  --color-warning-border: var(--palette-amber-edge);
-  --color-warning-icon: var(--palette-amber);
-  --color-warning-solid: var(--palette-amber);
+  --color-warning-bg: var(--palette-sun-wash);     /* warnings are violet: the design has no amber */
+  --color-warning-fg: var(--palette-sun-deep);
 
   --color-danger-bg: var(--palette-danger-wash);
   --color-danger-fg: var(--palette-danger);
-  --color-danger-border: var(--palette-danger-edge);
   --color-danger-border-control: var(--palette-danger-edge);
   --color-danger-icon: var(--palette-danger);
   --color-danger-solid: var(--palette-danger);
@@ -206,7 +196,7 @@
   /* Toasts are ink on every theme's opposite; their accents need their own pair. */
   --color-toast-action: var(--palette-sun-wash);
   --color-toast-success-icon: var(--palette-leaf-light);
-  --color-toast-warning-icon: var(--palette-amber-light);
+  --color-toast-warning-icon: var(--palette-sun-light);
   --color-toast-danger-icon: var(--palette-danger-light);
 
   --color-illo-sun: var(--palette-illo-sun);
@@ -323,7 +313,6 @@
   --border-width-hairline: 1px;
   --border-width-thick: 2px;
   --border-width-dashed: 1.5px;
-  --border-width-accent: 4px;      /* alert and error-summary edge */
 
   /* ---------- Semantic: elevation -------------------------------------- */
   --shadow-color: 0 43 128;
@@ -473,7 +462,6 @@
 
   --color-info-bg: var(--palette-night-850);
   --color-info-fg: var(--palette-night-fg);
-  --color-info-border: var(--palette-night-line);
   --color-info-icon: var(--palette-night-muted);
   --color-info-solid: var(--palette-night-fg);
 
@@ -483,15 +471,11 @@
   --color-success-icon: var(--palette-leaf-light);
   --color-success-solid: var(--palette-leaf-light);
 
-  --color-warning-bg: var(--palette-amber-night);
-  --color-warning-fg: var(--palette-amber-light);
-  --color-warning-border: var(--palette-amber);
-  --color-warning-icon: var(--palette-amber-light);
-  --color-warning-solid: var(--palette-amber-light);
+  --color-warning-bg: var(--palette-sun-night);
+  --color-warning-fg: var(--palette-sun-light-deep);
 
   --color-danger-bg: var(--palette-danger-night);
   --color-danger-fg: var(--palette-danger-light);
-  --color-danger-border: var(--palette-danger);
   --color-danger-border-control: var(--palette-danger-light);
   --color-danger-icon: var(--palette-danger-light);
   --color-danger-solid: var(--palette-danger-light);
@@ -500,7 +484,7 @@
 
   --color-toast-action: var(--palette-sun-deep);
   --color-toast-success-icon: var(--palette-leaf);
-  --color-toast-warning-icon: var(--palette-amber);
+  --color-toast-warning-icon: var(--palette-sun-deep);
   --color-toast-danger-icon: var(--palette-danger);
 
   --color-illo-cloud: var(--palette-night-edge);
@@ -569,7 +553,6 @@
 
     --color-info-bg: var(--palette-night-850);
     --color-info-fg: var(--palette-night-fg);
-    --color-info-border: var(--palette-night-line);
     --color-info-icon: var(--palette-night-muted);
     --color-info-solid: var(--palette-night-fg);
 
@@ -579,15 +562,11 @@
     --color-success-icon: var(--palette-leaf-light);
     --color-success-solid: var(--palette-leaf-light);
 
-    --color-warning-bg: var(--palette-amber-night);
-    --color-warning-fg: var(--palette-amber-light);
-    --color-warning-border: var(--palette-amber);
-    --color-warning-icon: var(--palette-amber-light);
-    --color-warning-solid: var(--palette-amber-light);
+    --color-warning-bg: var(--palette-sun-night);
+    --color-warning-fg: var(--palette-sun-light-deep);
 
     --color-danger-bg: var(--palette-danger-night);
     --color-danger-fg: var(--palette-danger-light);
-    --color-danger-border: var(--palette-danger);
     --color-danger-border-control: var(--palette-danger-light);
     --color-danger-icon: var(--palette-danger-light);
     --color-danger-solid: var(--palette-danger-light);
@@ -596,7 +575,7 @@
 
     --color-toast-action: var(--palette-sun-deep);
     --color-toast-success-icon: var(--palette-leaf);
-    --color-toast-warning-icon: var(--palette-amber);
+    --color-toast-warning-icon: var(--palette-sun-deep);
     --color-toast-danger-icon: var(--palette-danger);
 
     --color-illo-cloud: var(--palette-night-edge);

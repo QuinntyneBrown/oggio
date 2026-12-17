@@ -58,7 +58,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Divider](components/divider.html) | Containers | — | — | pages/setup-location/default, pages/setup-location/invalid |
 | [Panel](components/panel.html) | Containers | — | — | pages/ahead/default, pages/household/default, pages/household-edit/default |
 | [Tooltip](components/tooltip.html) | Containers | Names an icon button, Describes a button | Hidden, Visible | core set |
-| [Alert](components/alert.html) | Data display | Dismiss, Action link | Default, Focus | dialogs/plan-editor/failed, dialogs/plan-editor/invalid, dialogs/delete-household/failed |
+| [Alert](components/alert.html) | Data display | Dismiss, Action | Default, Focus | dialogs/plan-editor/failed, dialogs/plan-editor/invalid, pages/sign-in/cancelled |
 | [Avatar](components/avatar.html) | Data display | — | — | core set |
 | [Badge](components/badge.html) | Data display | — | — | core set |
 | [Chip](components/chip.html) | Data display | Choice, Tile | Default, Hover, Focus, Selected, Disabled | dialogs/plan-editor/default, pages/setup-driving/default, pages/setup-children/default |

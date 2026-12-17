@@ -29,7 +29,7 @@
 /* Annotations: design intent visible only while the chrome is on. */
 .mock-note {
   position: absolute; z-index: var(--z-tooltip); max-width: 16rem; padding: var(--space-2) var(--space-3);
-  background: var(--color-warning-bg); color: var(--color-warning-fg); border: 1px dashed var(--color-warning-border);
+  background: var(--color-warning-bg); color: var(--color-warning-fg); border: 1px dashed currentColor;
   border-radius: var(--radius-md); font: var(--text-caption); box-shadow: var(--shadow-2);
 }
 .mock-note::before { content: "Note"; display: block; font-weight: var(--font-weight-semibold); text-transform: uppercase; letter-spacing: var(--letter-spacing-wide); }

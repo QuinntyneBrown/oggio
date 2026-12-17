@@ -710,7 +710,7 @@ add("welcome", "loading", "Opening the household from the cookie before deciding
     note("Only after 300 ms. A finished household goes straight to Today (L2-002).", "bottom: 6rem; right: 1rem;"))
 add("welcome", "error", "Start over failed: the visitor stays on Welcome with the saved answers.",
     landing(resuming=True, top=(f'<div class="alert alert--danger landing__alert" role="alert">{icon("alert-circle")}'
-                                '<div class="alert__body"><p class="alert__title">Couldn’t delete. Please try again.</p></div></div>')))
+                                '<div class="alert__body"><p>Couldn’t delete. Please try again.</p></div></div>')))
 
 # ---- about, partner, children and driving are in onboarding.py (L2-005, L2-012 to L2-016, L2-022, L2-023) -----
 
@@ -894,7 +894,7 @@ add("setup-plans", "editing", "XL: Swimming is chosen, so its row is outlined an
 add("setup-plans", "invalid", "XL: Until is before From; the message sits above the fields, the times are marked and nothing typed is lost.",
     onboard("commitments", P("setup-driving"), SP_T, SP_L, sp_body(PLANS, pane=plan_pane("add", _BALLET_BAD, top=(
         f'<div class="alert alert--danger" role="alert" id="plan-error" tabindex="-1">{icon("alert-circle")}<div class="alert__body">'
-        '<p class="alert__title">Enter an activity, weekday and an end time after the start.</p></div></div>'))), **_COMMON),
+        '<p>Enter an activity, weekday and an end time after the start.</p></div></div>'))), **_COMMON),
     note("Focus moves to the message (L2-025.3). Below XL the same message shows in dialogs/plan-editor/invalid.", "top: 5rem; right: 1rem;"))
 add("setup-plans", "saving", "XL: the plan is being added; the form is read-only and the button is busy. Finish waits.",
     onboard("commitments", P("setup-driving"), SP_T, SP_L, sp_body(PLANS, disabled=True, pane=plan_pane("add", _BALLET, disabled=True)), primary="Finish", disabled=True, live="3 plans saved"))
@@ -946,7 +946,7 @@ def add_plan(p, state="idle", clash=None):
                 f'<p class="add-plan__note" id="clash-note">{icon("alert-triangle")}<span>It overlaps {clash[0]}, {clash[1]}.</span></p>')
     if state == "failed":
         return (f'<div class="alert alert--danger add-plan__alert" role="alert">{icon("alert-circle")}<div class="alert__body">'
-                f'<p class="alert__title">Couldn’t add it to today’s plans. Please try again.</p></div></div>'
+                f'<p>Couldn’t add it to today’s plans. Please try again.</p></div></div>'
                 f'<button class="btn btn--primary add-plan" type="button" data-mock-href="{P("today", "adding")}">{icon("refresh")}Try again{ttl}</button>')
     return f'<button class="btn btn--primary add-plan" type="button" data-mock-href="{P("today", "adding")}">{icon("plus")}Add to today’s plans{ttl}</button>'
 
@@ -1857,7 +1857,7 @@ add("plan-editor", "invalid", "Until is before From: the API’s message at the 
     f'<button class="btn btn--primary btn--lg" type="submit" form="plan" data-mock-href="{N("plan-toast", "success")}">Add plan</button>',
     under=PLANS_DEFAULT, close_href=CLOSE_PLANS, stack=True,
     top=(f'<div class="alert alert--danger" role="alert" id="plan-error" tabindex="-1" autofocus>{icon("alert-circle")}<div class="alert__body">'
-         '<p class="alert__title">Enter an activity, weekday and an end time after the start.</p></div></div>')))
+         '<p>Enter an activity, weekday and an end time after the start.</p></div></div>')))
 add("plan-editor", "failed", "The save didn’t reach the server: the message at the top and every field kept.", dialog(
     "Add a regular plan", plan_form("Ballet", "Ada", "Saturday", "09:00", "10:00", "Studio Mouvement, New Edinburgh"),
     '<button class="btn btn--primary btn--lg" type="submit" form="plan">Add plan</button>',

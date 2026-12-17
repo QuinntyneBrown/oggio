@@ -9,7 +9,9 @@
     <og-alert tone="danger" heading="We couldn’t send your file.">
       Nothing is lost. Try again, and we’ll send it to {{ email() }}.
       <div actions>
-        <og-button variant="secondary" (activated)="request()">Try again</og-button>
+        <og-button variant="secondary" (activated)="request()"
+          ><og-icon name="refresh" />Try again</og-button
+        >
       </div>
     </og-alert>
   } @else {

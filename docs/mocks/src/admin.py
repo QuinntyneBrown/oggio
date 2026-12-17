@@ -199,8 +199,8 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
   <nav class="bottom-nav" aria-label="Admin"><ul>{bottom}</ul></nav>
 </div>'''
 
-    def alert(text):
-        return f'<p class="adm-alert" role="alert">{i("alert-triangle")}<span>{text}</span></p>'
+    def alert(text, symbol="alert-circle"):
+        return f'<p class="adm-alert" role="alert">{i(symbol)}<span>{text}</span></p>'
 
     def empty(title, explanation, action, symbol="image-off"):
         return (f'<div class="empty"><span class="empty__icon">{icon(symbol)}</span>'
@@ -554,7 +554,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
             missing = 3
         if missing:
             text = "1 image needs" if missing == 1 else f"{missing} images need"
-            head += alert(f"<b>{text} alt text.</b> Screen readers read it out on Today and the home page.")
+            head += alert(f"<b>{text} alt text.</b> Screen readers read it out on Today and the home page.", "alert-triangle")
         tiles = ""
         for n, key in enumerate(items):
             current = n == 0 and bool(ALT[key])

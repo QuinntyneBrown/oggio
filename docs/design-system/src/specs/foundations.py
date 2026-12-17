@@ -88,7 +88,7 @@ page("color", "Color", "Navy ink on pale lilac, a violet accent and one hot pink
      "<p>Colour is used in three tiers: <code>--palette-*</code> primitives, <code>--color-*</code> roles that change with the theme, and component tokens in <code>components.css</code>. "
      "Ink is for primary actions and selected choices: navy in light and pale lilac in dark. Violet is for the main action, progress, the current step and focus; text uses the deeper <code>--color-fg-accent</code>. "
      "Hot pink is for the dot in the logo and the score marks, and for illustrations. The values are the design's; <a href=\"../../design-parity.md\">design parity</a> lists where they differ.</p>",
-     ("primitives", "Primitives", ramp("Paper, ink, sun, leaf, amber, danger", day) + ramp("Night", night) + ramp("Illustration", illo) + "<p>Primitives are never used by a component.</p>"),
+     ("primitives", "Primitives", ramp("Paper, ink, sun, leaf, danger", day) + ramp("Night", night) + ramp("Illustration", illo) + "<p>Primitives are never used by a component.</p>"),
      ("depth", "Depth", "<p>In dark, each surface is lighter than the one behind it, so a card needs no shadow to stand out.</p>" + table(
          ["Surface", "Token", "Light", "Dark", "Used for"], [
              ["Page", "<code>--color-bg-canvas</code>", *hexes("--color-bg-canvas"), "The page. Sheets and dialogs share its colour through <code>--color-bg-surface-raised</code>."],

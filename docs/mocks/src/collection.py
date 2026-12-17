@@ -667,7 +667,7 @@ def register_admin(k):
             top = k.alert('<b>Fix 2 things before publishing.</b> <a href="#tagline">Enter a tagline</a> · <a href="#alt">Enter alt text</a>')
             top = top.replace('<p class="adm-alert" role="alert">', '<p class="adm-alert" role="alert" tabindex="-1">')
         elif state == "stale":
-            top = (f'<p class="adm-alert" role="alert">{i("alert-triangle")}<span><b>Tom Okafor changed this collection 2 minutes ago.</b> '
+            top = (f'<p class="adm-alert" role="alert">{i("alert-circle")}<span><b>Tom Okafor changed this collection 2 minutes ago.</b> '
                    f'Your changes are still here. Reload to see the latest version.</span>{button("Reload", path("collection"), "adm-text")}</p>')
         targets = tab_states.get(key, (editor_state[key], "", ""))
         tablist = ""
@@ -698,7 +698,7 @@ def register_admin(k):
             publish = button("Publish changes", path("collection", "rule-error"), "btn btn--primary")
         if dirty:
             what = "the live page won’t change until you publish" if published else "it stays a draft until you publish"
-            bar = (f'<footer class="adm-pending adm-pending--wrap" aria-label="Unsaved changes"><p>{i("alert-circle")}<span><b>Unsaved changes</b> · {what}</span></p><div>'
+            bar = (f'<footer class="adm-pending adm-pending--wrap" aria-label="Unsaved changes"><p><span><b>Unsaved changes</b> · {what}</span></p><div>'
                    f'{button("Discard", path("collection", editor_state[key]), "btn btn--ghost")}'
                    f'{button("Save draft", notice("collection-notice", "saved") if state != "rule-error" else path("collection", "rule-error"), "btn")}'
                    f'{publish}</div></footer>')
@@ -1122,7 +1122,7 @@ def register(g):
         f'<h1 class="welcome__title">This link has expired</h1><p class="welcome__lead">Sign up again on the <a href="{P("collection")}">{name} page</a>.</p>',
         "", sample=False))
     trouble = (f'<div class="alert alert--danger" role="alert">{icon("alert-circle")}<div class="alert__body">'
-               '<p class="alert__title">Couldn’t confirm. Try again.</p></div></div>')
+               '<p>Couldn’t confirm. Try again.</p></div></div>')
     add("collection-confirm", "error", "The server failed. Nothing changed, and Confirm can be tried again.",
         welcome(trouble + ask_title + not_you, yes, sample=False))
 

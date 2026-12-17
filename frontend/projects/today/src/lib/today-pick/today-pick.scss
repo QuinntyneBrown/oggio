@@ -51,15 +51,28 @@ og-pick-card {
     }
   }
 }
-p[role='alert'],
+// What went wrong stands above the button, a clash below it.
+.plan {
+  display: grid;
+  gap: var(--space-3);
+}
 .clash {
+  --icon-size: var(--icon-size-sm);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font: var(--text-body-sm);
+  color: var(--color-warning-fg);
+  // Level with the first line of the words.
+  og-icon {
+    display: flex;
+    margin-top: 0.15rem;
+  }
+}
+p[role='alert'] {
   font: var(--text-body-sm);
   color: var(--color-danger-fg);
   margin-bottom: var(--space-2);
-}
-.clash {
-  color: var(--color-warning-fg);
-  margin: var(--space-2) 0 0;
 }
 @media (min-width: 36rem) {
   :host {

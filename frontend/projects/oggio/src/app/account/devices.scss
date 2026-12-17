@@ -117,10 +117,3 @@
     padding-block: var(--space-4);
   }
 }
-
-.devices__failure {
-  white-space: pre-line;
-}
-.devices__failure::first-line {
-  font: var(--text-label);
-}

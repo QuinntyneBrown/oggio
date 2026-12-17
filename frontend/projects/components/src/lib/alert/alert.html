@@ -6,12 +6,16 @@
     [class]="'alert--' + tone()"
     [attr.role]="tone() === 'danger' ? 'alert' : 'status'"
   >
-    <og-icon [name]="icon()" />
+    @if (icon(); as name) {
+      <og-icon [name]="name" />
+    }
     <div class="alert__body">
-      @if (heading()) {
-        <div class="alert__title">{{ heading() }}</div>
-      }
-      <ng-content />
+      <div class="alert__text">
+        @if (heading()) {
+          <p class="alert__title">{{ heading() }}</p>
+        }
+        <ng-content />
+      </div>
       <div class="alert__actions"><ng-content select="[actions]" /></div>
     </div>
     @if (dismissible()) {

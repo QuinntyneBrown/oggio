@@ -56,7 +56,7 @@
         ><div class="layout">
           <div class="form">
             @if (stale()) {
-              <og-alert tone="warning" [focusOnOpen]="true"
+              <og-alert tone="danger" [focusOnOpen]="true"
                 ><strong>{{ stale() }}</strong> Your changes are still here. Reload to see the
                 latest version.
                 <og-button actions variant="link" (activated)="reload()"

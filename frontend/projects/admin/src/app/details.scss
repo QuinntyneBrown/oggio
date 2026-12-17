@@ -66,9 +66,8 @@ legend {
 .changed {
   flex: 1 1 100%;
 }
-.issue {
-  color: var(--color-danger-fg);
-  font-weight: 600;
+.changed strong {
+  color: var(--ink);
 }
 .actions og-button {
   flex: 1 1 auto;

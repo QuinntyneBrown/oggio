@@ -493,7 +493,7 @@ def register_admin(k):
         elif state == "error":
             top = k.alert("<b>Couldn’t save the details. Please try again.</b> What you typed is still here.")
         elif state == "stale":
-            top = (f'<p class="adm-alert" role="alert">{i("alert-triangle")}<span><b>Someone else changed these details.</b> '
+            top = (f'<p class="adm-alert" role="alert">{i("alert-circle")}<span><b>Someone else changed these details.</b> '
                    f'Reload to see theirs. Nothing typed here is kept.</span>{button("Reload", path("event-details"), "adm-text")}</p>')
 
         def f(fid, rows=0):
@@ -507,7 +507,7 @@ def register_admin(k):
                  '<small id="status-hint" class="text-caption">Sold out and Cancelled show a banner at the top of the event page and replace its main button.</small></div>')
         last = "Nothing added yet" if empty else "Last changed by Priya Shah, just now" if state == "saved" else "Last changed by Tom Okafor, 12 June"
         if state in ("unsaved", "error", "stale", "invalid"):
-            last = f'<span class="adm-issue">{k.icon("alert-circle", "icon icon--sm")}Unsaved changes</span> · {last}'
+            last = f'<b class="adm-unsaved">Unsaved changes</b> · {last}'
         target = {"default": path("event-details", "saving"), "empty": path("event-details", "saving"), "unsaved": path("event-details", "saving"),
                   "invalid": path("event-details", "invalid"), "error": path("event-details", "saving"), "stale": path("event-details", "stale"),
                   "saved": path("event-details", "saving")}.get(state, "")

@@ -1,8 +1,8 @@
 @let item = pick();
 <og-pick-card [pick]="item" [strip]="true" [reworded]="reworded()">
-  <div plan class="og-ui">
+  <div plan class="og-ui plan">
     @if (error()) {
-      <p role="alert">{{ error() }}</p>
+      <og-alert tone="danger">{{ error() }}</og-alert>
     }
     @if (item.id) {
       <button
@@ -25,14 +25,15 @@
         @if (busy()) {
           <span class="spin"><og-icon name="loader" /></span>
         } @else {
-          <og-icon [name]="planId() ? 'check' : 'plus'" />
+          <og-icon [name]="error() ? 'refresh' : planId() ? 'check' : 'plus'" />
         }
         {{ label() }}
       </button>
     }
     @if (clash(); as conflict) {
       <p class="clash" [id]="'clash-' + item.id">
-        It overlaps {{ conflict.title }}, {{ conflict.start }} – {{ conflict.end }}.
+        <og-icon name="alert-triangle" />
+        <span>It overlaps {{ conflict.title }}, {{ conflict.start }} – {{ conflict.end }}.</span>
       </p>
     }
   </div>

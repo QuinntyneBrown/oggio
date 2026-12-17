@@ -55,10 +55,9 @@ def field(key, label, value="", error="", attrs=""):
 
 
 def alert(title, text="", cls=""):
-    body = f"<p>{text}</p>" if text else ""
-    return (f'<div class="alert alert--danger {cls}">{ALERT}<div class="alert__body">'
-            f'<p class="alert__title">{title}</p>{body}</div></div>')
-
+    """One sentence is one line; with a second one, the first is a heading."""
+    body = f'<p class="alert__title">{title}</p><p>{text}</p>' if text else f"<p>{title}</p>"
+    return f'<div class="alert alert--danger {cls}">{ALERT}<div class="alert__body">{body}</div></div>'
 
 def toast(tone, ic, text, action=""):
     act = f'<button class="toast__action" type="button">{action}</button>' if action else ""
@@ -558,8 +557,8 @@ NOTIFICATIONS = {
                    + toast("warning", WARN, "Local wording is unavailable.") + "</div>")
               + "<p>The mocks have no danger toast: failures stay in place.</p>"
               + "<h3>Banner slot</h3><p>A proposed use of the reserved slot, shown with the warning alert.</p>"
-              + ex(f'<div class="banner-slot"><div class="alert alert--warning banner">{WARN}<div class="alert__body">'
-                   '<p class="alert__title">You’re offline.</p><p>Showing this morning’s picks.</p></div></div></div>'),
+              + ex('<div class="banner-slot"><div class="alert alert--warning"><div class="alert__body">'
+                   '<p>You’re offline. Showing this morning’s picks.</p></div></div></div>'),
     "responsive": [
         "Phones: full width, above the bottom tabs.",
         "From 48rem: centred in the content area, past the rail, at a capped width.",

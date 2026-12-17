@@ -280,7 +280,7 @@ def register(k):
         if bad:
             top = k.alert('<b>Check 2 things.</b> <a href="#title">Give the carousel a title</a> · <a href="#until">“Show until” is before “Show from”</a>')
         elif state == "stale":
-            top = (f'<p class="adm-alert" role="alert">{i("alert-triangle")}<span><b>Tom Okafor changed this carousel 2 minutes ago.</b> '
+            top = (f'<p class="adm-alert" role="alert">{i("alert-circle")}<span><b>Tom Okafor changed this carousel 2 minutes ago.</b> '
                    f'Your changes are still here. Reload to see his, then save again.</span>{button("Reload", path("carousel"), "adm-text")}</p>')
         elif ai:
             top = (f'<p class="adm-banner">{i("cpu")}<span><b>Why AI suggests this:</b> {why} Change anything. '
@@ -342,7 +342,7 @@ def register(k):
         dirty = state in ("unsaved", "stale", "invalid") or fresh or ai
         saved = "" if dirty else '<span class="text-caption">All changes saved</span>'
         if state in ("unsaved", "stale"):
-            saved = f'<span class="adm-issue">{i("alert-circle")}Unsaved changes</span>'
+            saved = '<span class="text-caption"><b class="adm-unsaved">Unsaved changes</b></span>'
         actions = "" if fresh else button(i("trash") + "Delete", notice("carousel-notice", "dismissed") if ai else modal("delete-carousel"), "btn btn--ghost adm-remove")
         if live:
             actions += button(i("pause") + "Pause", notice("carousel-notice", "paused"), "btn")

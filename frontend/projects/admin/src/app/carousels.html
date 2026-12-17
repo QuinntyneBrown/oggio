@@ -122,17 +122,17 @@
                 <span class="size"
                   >{{ row.size === 'wide' ? 'Wide' : 'Standard' }}
                   @if (row.sample; as sample) {
-                    <span class="issue"
-                      >Fictional Toronto household · {{ sample.checkedAt }} local · 30 min drive ·
-                      {{ sample.count }} of {{ sample.total }} qualify (3 needed)
-                      {{ sample.outsideDates ? '· Outside display dates' : '' }}</span
-                    >
+                    · Fictional Toronto household · {{ sample.checkedAt }} local · 30 min drive ·
+                    {{ sample.count }} of {{ sample.total }} qualify (3 needed)
+                    {{ sample.outsideDates ? '· Outside display dates' : '' }}
                   }
                   @if (row.issue) {
-                    <span class="issue">{{ row.issue }}</span>
+                    <span class="issue"><og-icon name="alert-triangle" />{{ row.issue }}</span>
                   }
                   @if (row.toReview) {
-                    <span class="issue">{{ row.toReview }} to review</span>
+                    <span class="review"
+                      ><og-icon name="sparkles" />{{ row.toReview }} to review</span
+                    >
                   }
                 </span>
                 <span class="kind">{{ kinds[row.kind] }}</span>

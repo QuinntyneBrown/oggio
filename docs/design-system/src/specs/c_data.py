@@ -408,72 +408,86 @@ CHIP = {
 }
 
 # ------------------------------------------------------------------ alert ----
-def alert(tone, ic, title, text="", role="", extra="", after=""):
-    body = '<p class="alert__title">' + title + "</p>" + ("<p>" + text + "</p>" if text else "") + extra
-    return '<div class="alert ' + tone + '" ' + role + ">" + ic + '<div class="alert__body">' + body + "</div>" + after + "</div>"
+def alert(tone, text, title="", role="", action="", after=""):
+    """One line, or a heading with more under it. A warning has no icon."""
+    ic = {"alert--danger": BAD, "alert--success": OK, "alert--warning": ""}.get(tone, INFO)
+    head = '<p class="alert__title">' + title + "</p>" if title else ""
+    act = '<div class="alert__actions">' + action + "</div>" if action else ""
+    return ('<div class="alert ' + tone + '"' + (" " + role if role else "") + ">" + ic + '<div class="alert__body">' + head
+            + "<p>" + text + "</p>" + act + "</div>" + after + "</div>")
 
 
-FAIL = alert("alert--danger", BAD, "Couldn’t save. Please try again.", "Your answer is still here.")
+CLOSED = "The Google window closed before you finished. Try again when you’re ready."
+LEAVING = "Saving removes the saved answers for your partner and children. We’ll keep their weekly plans under Everyone."
+FAIL = alert("alert--danger", "Your answer is still here.", "Couldn’t save. Please try again.")
+LINE = alert("alert--danger", CLOSED)
+AGAIN = '<button class="btn btn--secondary" type="button">' + icon("refresh") + "Try again</button>"
+RELOAD = '<button class="btn btn--link" type="button" {s}>Reload</button>'
 CLOSE = '<button class="close" type="button" aria-label="Dismiss" {s}>' + X + "</button>"
 
 ALERT = {
     "slug": "alert", "name": "Alert", "group": "Data display",
-    "lead": "A boxed message that stays on the page: what happened and what is still safe.",
+    "lead": "A soft box that stays on the page: what happened and what is still safe.",
     "native": "<code>&lt;div&gt;</code> with a live-region role when new",
-    "overview": "<p>Use an alert for a problem or notice that must stay until dealt with, such as a failed save above a form. "
+    "overview": "<p>Use an alert for a problem or a warning that must stay until dealt with, such as a failed save above a form. "
                 "Use a <a href=\"toast.html\">toast</a> for a passing confirmation and a <a href=\"error-page.html\">page error</a> when nothing could load.</p>",
     "anatomy": {
         "figure": block(FAIL).replace('class="ds-block"', 'class="ds-block" style="width: 100%;"'),
         "callouts": [(9, 34), (35, 34), (45, 70)],
-        "parts": [("Icon", "Tone icon, <code>aria-hidden</code>."), ("Title", "What happened."),
-                  ("Body", "What is safe or what to do; actions and a close button are optional.")],
+        "parts": [("Icon", "A circle with an exclamation mark for a failure, <code>aria-hidden</code>. A warning has none."), ("Heading", "What happened."),
+                  ("Text", "What is safe or what to do. What can be done about it comes after the text.")],
     },
     "variants": [
-        {"title": "Four tones",
-         "html": block('<div class="stack">' + alert("", INFO, "Picks leave room for your weekly plans.")
-                       + alert("alert--success", OK, "Plan added.") + alert("alert--warning", WARN, "Local wording is unavailable.")
-                       + FAIL + "</div>"),
-         "caption": "The default tone is info. The mocks use only danger.",
-         "code": '<div class="alert alert--danger" role="alert">\n  <svg class="icon" aria-hidden="true">…</svg>\n  <div class="alert__body">\n'
-                 '    <p class="alert__title">Couldn’t save. Please try again.</p>\n    <p>Your answer is still here.</p>\n  </div>\n</div>'},
-        {"title": "With actions and dismiss",
-         "html": block(alert("alert--warning", WARN, "Local wording is unavailable.",
-                             extra='<div class="alert__actions"><a href="#">Learn why</a></div>', after=CLOSE.replace(" {s}", ""))),
-         "caption": "Dismiss only what is safe to lose."},
+        {"title": "A failure is red", "html": block('<div class="stack">' + LINE + FAIL + "</div>"),
+         "caption": "One sentence is one line. With a second sentence the first is a heading.",
+         "code": '<div class="alert alert--danger" role="alert">\n  <svg class="icon" aria-hidden="true">…</svg>\n  <div class="alert__body"><p>' + CLOSED + '</p></div>\n</div>'},
+        {"title": "A warning is violet", "html": block(alert("alert--warning", LEAVING)),
+         "caption": "It says what a choice will do, before it does it. It has no icon.",
+         "code": '<div class="alert alert--warning" role="status">\n  <div class="alert__body"><p>' + LEAVING + "</p></div>\n</div>"},
+        {"title": "With something to do",
+         "html": block('<div class="stack">' + alert("alert--danger", "Someone else changed these details. Reload to see theirs.", action=RELOAD.replace(" {s}", ""))
+                       + alert("alert--danger", "The rest of your account is fine.", "Couldn’t load your devices.", action=AGAIN) + "</div>"),
+         "caption": "The action ends one line, and stands under a heading and its text."},
+        {"title": "Neutral and success, with Dismiss",
+         "html": block('<div class="stack">' + alert("", "Picks leave room for your weekly plans.", after=CLOSE.replace(" {s}", "")) + alert("alert--success", "Plan added.") + "</div>"),
+         "caption": "No mock uses these. A passing confirmation is a toast."},
         {"title": "Sticky page banner",
-         "html": block('<div class="banner-slot" role="status">' + alert("alert--warning", icon("wifi-off"), "You’re offline.", "Picks may be out of date.") + "</div>"),
-         "caption": "<code>.banner-slot</code> sticks to the top of the page and squares off the alert, keeping only a bottom border.",
+         "html": block('<div class="banner-slot" role="status">' + alert("alert--warning", "You’re offline. Picks may be out of date.") + "</div>"),
+         "caption": "<code>.banner-slot</code> sticks to the top of the page and squares off the alert.",
          "code": '<div class="banner-slot" role="status">\n  <div class="alert alert--warning">…</div>\n</div>'},
     ],
-    "sizes": {"na": "One size; it fills its container."},
-    "states": {"note": "The box has no states. Its dismiss button and links do; both also tint or underline on hover.",
+    "sizes": {"note": "Two, chosen by what it says. One line has 12px above and below, 16px at the sides, 14px text and a 16px icon. "
+                      "With a heading it has 16px all round, 15px text and a 20px icon. Both have 16px corners, no edge and no shadow, and fill their container.",
+              "html": block('<div class="stack">' + LINE + FAIL + "</div>")},
+    "states": {"note": "The box has no states. Its action and Dismiss do.",
                "columns": [DEFAULT, FOCUS],
-               "rows": [("Dismiss", block(alert("", INFO, "Picks updated.", after=CLOSE))),
-                        ("Action link", block(alert("", INFO, "Picks updated.", extra='<div class="alert__actions"><a href="#" {s}>See week</a></div>')))]},
-    "responsive": ["Fills the column; text wraps beside the icon.", "In dialogs it sits above the fields.",
-                   "The banner stays in view while the page scrolls."],
-    "theming": "Each tone sets <code>--alert-bg</code>, <code>--alert-fg</code>, <code>--alert-border</code> and <code>--alert-icon</code> from status tokens.",
+               "rows": [("Dismiss", block(alert("", "Picks updated.", after=CLOSE))),
+                        ("Action", block(alert("alert--danger", "Someone else changed these details.", action=RELOAD)))]},
+    "responsive": ["Fills the column; text wraps beside the icon.", "The action stays at the end of the first line while the text wraps.",
+                   "In dialogs it sits above the fields.", "The banner stays in view while the page scrolls."],
+    "theming": "Each tone sets its background and its colour from the status tokens. The icon and the action take the colour of the text. "
+               "In forced colours, where the background is dropped, the box gains an edge.",
     "a11y": {
         "role": "<code>role=\"alert\"</code> for a failure that just happened; <code>role=\"status\"</code> or none otherwise. Add the content after the region exists.",
-        "keys": [("<kbd>Tab</kbd>", "Reaches actions and dismiss."), ("<kbd>Enter</kbd>, <kbd>Space</kbd>", "Activates.")],
-        "focus": "Showing an alert does not move focus. After dismissing, move focus to something sensible.",
-        "labelling": "The title and body are read; the icon is hidden. The close button is labelled \"Dismiss\".",
-        "contrast": [("Info", "--color-info-fg", "--color-info-bg", 4.5), ("Success", "--color-success-fg", "--color-success-bg", 4.5),
-                     ("Warning", "--color-warning-fg", "--color-warning-bg", 4.5), ("Danger", "--color-danger-fg", "--color-danger-bg", 4.5),
-                     ("Danger icon", "--color-danger-icon", "--color-danger-bg", 3)],
+        "keys": [("<kbd>Tab</kbd>", "Reaches the action and Dismiss."), ("<kbd>Enter</kbd>, <kbd>Space</kbd>", "Activates.")],
+        "focus": "A failure after Continue or Save takes focus. Others leave it where it was. After dismissing, move focus to something sensible.",
+        "labelling": "The heading and text are read; the icon is hidden. The close button is labelled \"Dismiss\".",
+        "contrast": [("Danger", "--color-danger-fg", "--color-danger-bg", 4.5), ("Warning", "--color-warning-fg", "--color-warning-bg", 4.5),
+                     ("Info", "--color-info-fg", "--color-info-bg", 4.5), ("Success", "--color-success-fg", "--color-success-bg", 4.5)],
         "motion": "None; it appears in place.",
-        "touch": "The dismiss button is <code>--target-comfortable</code> (44px) square.",
+        "touch": "The action and Dismiss are <code>--target-comfortable</code> (44px) tall without making the box taller.",
     },
     "content": ["Say what happened, then what is safe: \"Couldn’t delete. Please try again.\" \"Nothing was erased.\"", "No codes, no blame."],
     "dos": [
-        (block(FAIL), "Reassures that nothing was lost.", block(alert("alert--danger", BAD, "Error 500", "Request failed.")), "Codes help no one here."),
-        (block(alert("alert--danger", BAD, "Enter an activity, weekday and an end time after the start.")), "Names every thing to fix.",
-         block(alert("alert--success", OK, "Choose an option.")), "A success tone on a problem misleads."),
+        (block(FAIL), "Reassures that nothing was lost.", block(alert("alert--danger", "Request failed.", "Error 500")), "Codes help no one here."),
+        (block(alert("alert--danger", "Enter an activity, weekday and an end time after the start.")), "Names every thing to fix.",
+         block(alert("alert--success", "Choose an option.")), "A success tone on a problem misleads."),
     ],
-    "code": FAIL.replace(BAD, '<svg class="icon" aria-hidden="true">…</svg>').replace('<div class="alert alert--danger" >', '<div class="alert alert--danger" role="alert">'),
-    "classes": [(".alert", "Info box."), (".alert--success / --warning / --danger", "Tone."), (".alert__body / __title / __actions", "Parts."),
-                (".close", "Dismiss button."), (".banner", "Edge-to-edge centred variant."), (".banner-slot", "Sticky banner holder.")],
-    "sources": ["dialogs/plan-editor/failed", "dialogs/plan-editor/invalid", "dialogs/delete-household/failed", "pages/setup-about/error"],
+    "code": FAIL.replace(BAD, '<svg class="icon" aria-hidden="true">…</svg>').replace('<div class="alert alert--danger">', '<div class="alert alert--danger" role="alert">'),
+    "classes": [(".alert", "The box, one line."), (".alert--danger / --warning / --success", "Tone. Without one it is neutral."),
+                (".alert__body", "Text and action."), (".alert__title", "Heading. With it the box takes its larger size."),
+                (".alert__actions", "What can be done about it."), (".close", "Dismiss button."), (".banner-slot", "Sticky banner holder.")],
+    "sources": ["dialogs/plan-editor/failed", "dialogs/plan-editor/invalid", "pages/sign-in/cancelled", "pages/household-edit/removes", "pages/account/devices-error"],
 }
 
 # --------------------------------------------------------- inline-message ----
