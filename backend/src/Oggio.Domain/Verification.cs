@@ -3,8 +3,8 @@ namespace Oggio.Domain;
 public static class Verification
 {
     public static readonly TimeSpan MaxAge = TimeSpan.FromHours(48);
-    /// <summary>The source an operator answers for when no publisher is approved (L2-261). It is not an address.</summary>
-    public const string AdminSource = "admin_user";
+    /// <summary>The source an operator answers for when no publisher is approved (L2-261). Nothing fetches it.</summary>
+    public const string AdminSource = "https://www.oggio.ca/";
 
     public static bool Fresh(DateTimeOffset checkedAt, DateTimeOffset now) =>
         checkedAt <= now && now - checkedAt < MaxAge;
@@ -55,7 +55,7 @@ public static class Verification
         feeds.Where(s => Fresh(s.CheckedAt, now) && Fresh(s.AsOf(), now))
         .SelectMany(s =>
         {
-            var host = s.Source == AdminSource ? AdminSource : new Uri(s.Source).Host;
+            var host = new Uri(s.Source).Host;
             // An imported listing carries its own page evidence and audience limit.
             return s.Listings.Where(x => !x.HoursUncertain && (s.Details == null || s.Details.Fresh(new Uri(x.Url), now)) &&
                     (x.DetailCheckedAt is not { } page || Fresh(page, now)) && !(x.AudienceUntil <= now))
