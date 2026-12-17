@@ -1,6 +1,6 @@
 # Choose collection events
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). Rules, hand-picked lists and the record of when an event joined are built, behind `Collections:Enabled`. The record is kept only while collection emails can go out.
+**Status:** Implemented. Rules, hand-picked lists and the record of when an event joined are built, behind `Collections:Enabled`. The record is kept only while collection emails can go out. Considered complete on 17 December 2026, when [#555](https://github.com/QuinntyneBrown/oggio/issues/555) was closed.
 
 ## Overview
 

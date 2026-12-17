@@ -1,6 +1,6 @@
 # Subscribe to collection updates
 
-**Status:** Partial, tracked in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). Signing up, the confirmation email and confirming are built, behind `Collections:Emails`, which production leaves off ([server](../../../../backend/tests/Oggio.Tests/CollectionSignupTests.cs), [page checks](../../../../frontend/e2e/specs/collection-signup.spec.ts)). PRIVACY.md says what is kept. Not built: ending a subscription after a bounce or a complaint.
+**Status:** Partial. Signing up, the confirmation email and confirming are built, behind `Collections:Emails`, which production leaves off ([server](../../../../backend/tests/Oggio.Tests/CollectionSignupTests.cs), [page checks](../../../../frontend/e2e/specs/collection-signup.spec.ts)). PRIVACY.md says what is kept. Not built: ending a subscription after a bounce or a complaint. Considered complete on 17 December 2026, when [#555](https://github.com/QuinntyneBrown/oggio/issues/555) was closed.
 
 ## Overview
 

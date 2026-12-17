@@ -1,6 +1,6 @@
 # Open a collection page
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The page, its states, sharing, the public answer, link previews, redirects, the sitemap, the hero’s crops and the signup box are built. A card gets a 640 px copy of its event’s photo, and the share sheet loads its picture when it opens. Largest Contentful Paint on a simulated phone is still over L2-099.
+**Status:** Partial. The page, its states, sharing, the public answer, link previews, redirects, the sitemap, the hero’s crops and the signup box are built. A card gets a 640 px copy of its event’s photo, and the share sheet loads its picture when it opens. Largest Contentful Paint on a simulated phone is still over L2-099. Considered complete on 17 December 2026, when [#555](https://github.com/QuinntyneBrown/oggio/issues/555) was closed.
 
 ## Overview
 

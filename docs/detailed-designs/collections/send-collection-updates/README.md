@@ -1,6 +1,6 @@
 # Send collection updates
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The Email updates tab, the email, the test email, the schedule, sending and stopping are built, behind `Collections:Emails`. Not built: ending a subscription after a bounce or a complaint, which needs a mail provider that reports them.
+**Status:** Partial. The Email updates tab, the email, the test email, the schedule, sending and stopping are built, behind `Collections:Emails`. Not built: ending a subscription after a bounce or a complaint, which needs a mail provider that reports them. Considered complete on 17 December 2026, when [#555](https://github.com/QuinntyneBrown/oggio/issues/555) was closed.
 
 ## Overview
 

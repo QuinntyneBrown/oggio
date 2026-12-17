@@ -1,6 +1,6 @@
 # Publish a collection
 
-**Status:** Implemented, behind `Collections:Enabled`, tracked in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). Saving, publishing now or at a time, unpublishing and deleting are built.
+**Status:** Implemented, behind `Collections:Enabled`. Saving, publishing now or at a time, unpublishing and deleting are built. Considered complete on 17 December 2026, when [#555](https://github.com/QuinntyneBrown/oggio/issues/555) was closed.
 
 ## Overview
 
