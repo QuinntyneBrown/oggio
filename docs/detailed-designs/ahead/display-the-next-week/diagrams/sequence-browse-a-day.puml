@@ -1,0 +1,35 @@
+@startuml
+title UML sequence behaviour — Browse a day and come back
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+actor "Household member" as n0
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "Forecast" as nfc
+  participant "DayList" as ndl
+  participant "Discover" as nds
+end box
+n0 -> ndl : View outings on a day
+ndl -> nfc : L2-041 Browse that date
+nfc -> nds : Open the search on the date
+nds --> n0 : Every outing that day
+n0 -> nfc : Back to forecast
+nfc -> ndl : Focus that day
+alt the day still has outings
+ndl --> n0 : Focus on its View outings button
+else its last outing has gone
+nfc --> n0 : Focus on Browse outings, or the heading
+end
+@enduml

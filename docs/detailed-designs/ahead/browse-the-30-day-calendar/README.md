@@ -46,13 +46,13 @@ The household explores thirty dates spanning one or two calendar months.
 
 ### Containers
 
-The Oggio web app boundary contains `Forecast`, `OutingsClient`, `MonthGrid` and `ConfidenceMeter`.
+The Oggio web app boundary contains `Forecast`, `OutingsClient`, `DatePicker`, `DayPanel`, `EventCard` and `ConfidenceMeter`.
 
 ![Containers — Browse the 30-day calendar](diagrams/c4-container.png)
 
 ### Components
 
-`MonthGrid` selects the entry for a date without changing the range held by `Forecast`.
+`DatePicker` selects a date without changing the range held by `Forecast`. `Forecast` passes that day to `DayPanel` and places the second pick, an `EventCard`, inside it.
 
 ![Components — Browse the 30-day calendar](diagrams/c4-component.png)
 
@@ -64,12 +64,12 @@ The selected date identifies a returned entry without a second fetch.
 
 ### Behaviour — Switch to the calendar
 
-Forecast replaces the week with a thirty-day grid after the range request succeeds.
+A blank grid holds the place of the days until the range request succeeds. The first date then starts as the chosen one.
 
 ![Behaviour — Switch to the calendar — Browse the 30-day calendar](diagrams/sequence-switch-to-the-calendar.png)
 
 ### Behaviour — Select a date
 
-The selected cell reveals its title and meter or an empty-day explanation.
+The chosen day’s card shows its picks, or says that nothing fits yet.
 
 ![Behaviour — Select a date — Browse the 30-day calendar](diagrams/sequence-select-a-date.png)

@@ -2,11 +2,15 @@
 !include <C4/C4_Component>
 LAYOUT_WITH_LEGEND()
 title Component — Display the next week
+Person(person, "Household member")
 Container_Boundary(cF, "Oggio web app") {
   Component(nfc, "Forecast", "Angular", "range selection")
   Component(noc, "OutingsClient", "Angular", "reactive outing queries")
+  Component(ndl, "DayList", "Angular", "seven day cards")
   Component(ncm, "ConfidenceMeter", "Angular", "certainty indicator")
 }
+Rel(person, nfc, "Open Ahead")
 Rel(nfc, noc, "Load seven days")
-Rel(nfc, ncm, "Show label and bars")
+Rel(nfc, ndl, "Pass seven day previews")
+Rel(ndl, ncm, "Show label and bars")
 @enduml

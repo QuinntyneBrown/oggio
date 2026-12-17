@@ -50,24 +50,30 @@ The household can review an entire week including days without an outing.
 
 ### Containers
 
-The Oggio web app boundary contains `Forecast`, `OutingsClient` and `ConfidenceMeter`.
+The Oggio web app boundary contains `Forecast`, `OutingsClient`, `DayList` and `ConfidenceMeter`.
 
 ![Containers — Display the next week](diagrams/c4-container.png)
 
 ### Components
 
-`Forecast` processes every date in the response. `ConfidenceMeter` presents the evidence for a populated row.
+`Forecast` turns every date in the response into a day preview. `DayList` draws each one as a card, and `ConfidenceMeter` presents the evidence for a day with a pick.
 
 ![Components — Display the next week](diagrams/c4-component.png)
 
 ### Class structure
 
-The weekly row consumes a leading pick, a label and optional plan context.
+Each card consumes a day preview: a leading pick, one line about it, a label and optional plan context.
 
 ![Class structure — Display the next week](diagrams/class-structure.png)
 
 ### Behaviour — Read the weekly list
 
-Each day keeps its position even if it contains no pick.
+Blank cards hold the place of the days. Each day then keeps its position even if it contains no pick.
 
 ![Behaviour — Read the weekly list — Display the next week](diagrams/sequence-read-the-weekly-list.png)
+
+### Behaviour — Browse a day and come back
+
+The search opens on the chosen date. Going back returns focus to the button that opened it, or to “Browse outings” when that day has none left.
+
+![Behaviour — Browse a day and come back — Display the next week](diagrams/sequence-browse-a-day.png)

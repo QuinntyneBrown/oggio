@@ -51,13 +51,13 @@ A visitor can interpret the strength of evidence behind each recommendation.
 
 ### Containers
 
-The Oggio web app boundary contains `Forecast`, `ConfidenceMeter` and `DialogFrame`.
+The Oggio web app boundary contains `Forecast`, `ConfidenceMeter`, `Panel` and `Dialog`.
 
 ![Containers — Explain forecast confidence](diagrams/c4-container.png)
 
 ### Components
 
-`Forecast` supplies the label to `ConfidenceMeter` and opens `DialogFrame` for the explanation.
+`Forecast` supplies the label to `ConfidenceMeter`. It shows one explanation in `Panel` and opens the same one in `Dialog`.
 
 ![Components — Explain forecast confidence](diagrams/c4-component.png)
 
@@ -69,6 +69,6 @@ A common label feeds both the meter and the explanation.
 
 ### Behaviour — Inspect the evidence labels
 
-The same label drives the row and its explanation.
+The same label drives the day and its explanation. The panel shows from MD, and the button that opens the dialog shows below LG.
 
 ![Behaviour — Inspect the evidence labels — Explain forecast confidence](diagrams/sequence-inspect-the-evidence-labels.png)
