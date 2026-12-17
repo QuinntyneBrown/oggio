@@ -20,6 +20,8 @@ function outing(title: string, start: string, rest: Partial<SearchEvent> = {}): 
     price: null,
     interests: [],
     audience: null,
+    minAge: 18,
+    maxAge: 120,
     provider: null,
     url: 'https://example.com/show',
     verifiedToday: false,
@@ -27,7 +29,7 @@ function outing(title: string, start: string, rest: Partial<SearchEvent> = {}): 
   };
 }
 const events = [
-  outing('City swim', '2026-07-06T11:00', { price: 0, minutes: 15, minAge: 0 }),
+  outing('City swim', '2026-07-06T11:00', { price: 0, minutes: 15, minAge: 12 }),
   outing('City swim', '2026-07-07T17:00', { price: 0 }),
   outing('Yoga', '2026-07-06T20:00', { venue: 'City pool', price: 10, minutes: 18 }),
   outing('Watercolour painting', '2026-07-07T15:00', {
@@ -42,7 +44,7 @@ const events = [
     minutes: 25,
   }),
   outing('Jazz performance', '2026-07-12T16:00', { price: 20, minutes: 20 }),
-  outing('Adult Storytime', '2026-07-12T13:00', { category: 'Book clubs', minAge: 18 }),
+  outing('Adult Storytime', '2026-07-12T13:00', { category: 'Book clubs' }),
   outing('Sing-along', '2026-07-12T13:00', { audience: 'Ages 4–12', minAge: 4, maxAge: 12 }),
   outing('Already too far', '2026-07-06T10:05', { minutes: 6 }),
 ];
@@ -215,7 +217,10 @@ it('keeps unknown prices and missing travel out of constrained searches', () => 
   expect(search('yoga under $10').ids).toEqual([]);
   expect(search('up to $10', { period: 'evening' }).ids).toEqual([1, 2, 5]);
   expect(search('under 15 minutes').ids).toEqual([1, 3, 4, 7, 8]);
-  const remote = new EventIndex([outing('Games', '2026-07-06T12:00', { minutes: null })], monday);
+  const remote = new EventIndex(
+    [outing('Games', '2026-07-06T12:00', { minutes: undefined })],
+    monday,
+  );
   expect(remote.search({ filters: { ...emptyFilters(), near: true }, now }).ids).toEqual([]);
 });
 

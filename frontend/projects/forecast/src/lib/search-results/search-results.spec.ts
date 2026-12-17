@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import type { SearchEvent } from '../search/event-index';
 import { SearchResults } from './search-results';
 
-const base = {
+const base: Omit<SearchEvent, 'title'> = {
   venue: 'Hall',
   url: 'https://arts.example/event',
   start: '2026-12-24T18:30:00-05:00',
@@ -15,12 +15,11 @@ const base = {
   category: 'Music',
   interests: [],
   audience: 'All ages',
-  minAge: null,
-  maxAge: null,
+  minAge: 0,
+  maxAge: 120,
   provider: 'Library',
   verifiedToday: false,
-  confidence: 'Likely',
-} as unknown as SearchEvent;
+};
 const events = Array.from({ length: 200 }, (_, i) => ({ ...base, title: 'Outing ' + i }));
 const ids = events.map((_, i) => i);
 
