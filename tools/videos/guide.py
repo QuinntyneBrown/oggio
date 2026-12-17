@@ -362,7 +362,7 @@ video{display:block;width:100%;aspect-ratio:16 / 9;max-height:calc(94dvh - 148px
 </head>
 <body>
 <header>
-  <span role="img" aria-label="Oggio" class="logo"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="var(--color-brand-sun)"/></svg></span>
+  <span role="img" aria-label="Oggio" class="logo"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="41.5" stroke="currentColor" stroke-width="17" fill="none"/><circle cx="50" cy="50" r="15" fill="var(--color-brand-dot)"/></svg></span>
   <nav aria-label="Design references">
     <a href="../design-system/index.html">Design system</a><a href="../mocks/index.html">Mocks</a>
     <a href="../detailed-designs/README.md">Detailed designs</a>

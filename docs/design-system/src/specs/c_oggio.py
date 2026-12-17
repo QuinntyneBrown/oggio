@@ -61,7 +61,7 @@ brand_mark = {
     "slug": "brand-mark",
     "name": "Brand mark",
     "group": "Oggio",
-    "lead": "The sun-dot ring, and the wordmark that ends in it: oggi plus the mark as the final o.",
+    "lead": "A ring around one hot pink dot, and the wordmark that ends in it: oggi plus the mark as the final o.",
     "native": "Inline SVG",
     "overview": "<p>Use the <b>wordmark</b> to name the product: welcome, app chrome and the onboarding rail. Use the <b>mark</b> alone "
                 "where Oggio speaks for itself: beside the reason a pick fits, and muted on a day with nothing to suggest.</p>",
@@ -70,7 +70,7 @@ brand_mark = {
         "callouts": [(40, 25), (60, 25), (66, 70)],
         "parts": [("Letters", "<code>oggi</code> in the brand face, hidden from assistive technology."),
                   ("Ring", "<code>--color-brand-ring</code>."),
-                  ("Sun dot", "<code>--color-brand-sun</code>.")],
+                  ("Dot", "<code>--color-brand-dot</code>, hot pink in both themes.")],
     },
     "variants": [
         {"html": f'{wordmark()}{mark()}{mark("mark--muted")}',
@@ -86,7 +86,7 @@ brand_mark = {
     "states": {"na": "The mark is a picture. When the wordmark is a link it keeps its colour on hover and takes the global focus ring."},
     "responsive": ["The mark is fixed size; the wordmark size is chosen per place, not per viewport.",
                    "The wordmark never wraps.", "The dot and ring are sized in <code>em</code>, so they follow the letters."],
-    "theming": "Ring, dot and letters are semantic tokens, so dark theme needs no second asset. The muted mark uses disabled and border colours.",
+    "theming": "Ring, dot and letters are semantic tokens, so dark theme needs no second asset. The ring follows the letters and the dot keeps its pink. The muted mark has a faint ring.",
     "themes": f'{wordmark("lg")}{mark()}{mark("mark--muted")}',
     "a11y": a11y("The wordmark is <code>role=\"img\"</code>, or a link. The standalone mark is decorative (<code>aria-hidden</code>).",
                  "Name it <code>Oggio</code>; as a link, <code>Oggio, Today</code>. Never let the letters be read without the final o.",
@@ -96,14 +96,14 @@ brand_mark = {
     "content": ["Write the name as \"Oggio\" in text.", "The mark is not a bullet, status dot or loading spinner."],
     "dos": [
         (wordmark("lg"), "Use the drawn wordmark, which carries the name \"Oggio\".",
-         '<span class="wordmark wordmark--lg">oggio</span>', "Typing it in the brand face loses the sun dot."),
+         '<span class="wordmark wordmark--lg">oggio</span>', "Typing it in the brand face loses the ring and dot."),
         (block(f'<p class="why">{mark()}<span>Ada loves animals, a 6-minute drive away.</span></p>'),
          "The small mark signals Oggio's own reasoning.",
          block(f'<p class="why">{mark("mark--muted")}<span>Ada loves animals, a 6-minute drive away.</span></p>'),
          "The muted mark means nothing to suggest, not a quieter reason."),
     ],
     "code": '<a class="wordmark wordmark--lg" href="/today" aria-label="Oggio, Today">\n  <span aria-hidden="true">oggi</span><svg aria-hidden="true">…</svg>\n</a>',
-    "classes": [(".mark", "Ring and dot; size from <code>--mark-size</code>."), (".mark--muted", "Greyed, for quiet days."),
+    "classes": [(".mark", "Ring and dot; size from <code>--mark-size</code>."), (".mark--muted", "Faint ring, for quiet days."),
                 (".wordmark", "Letters plus inline mark."), (".wordmark--lg / --xl", "Larger sizes.")],
     "sources": ["pages/welcome/default", "pages/today/default", "pages/today/empty", "pages/setup-about/default"],
 }
@@ -1310,12 +1310,11 @@ oggio_score = {
               "html": f'<div class="stack">{BADGES_SM}{BADGES}{MARKS}</div>'},
     "states": {"na": "Not interactive on its own. Wrap it in a link or button to open the breakdown; that control keeps its own states."},
     "responsive": ["Never wraps; the title beside it truncates first.", "Lists use the small size at every width; picks use the default size with the word."],
-    "theming": "The favourite disc uses the brand accent with its on-accent dot, the ring follows the brand ring, and the faint marks use the subtle foreground, so the four shapes keep their order in both themes.",
+    "theming": "The favourite disc uses the brand accent and the ring follows the brand ring, each around the logo's pink dot. The faint marks use the subtle foreground, so the four shapes keep their order in both themes.",
     "a11y": a11y("Text with a decorative SVG; no <code>meter</code> or <code>img</code> role.",
                  "The mark is <code>aria-hidden</code>. Hidden text makes the number read as “Oggio score 91, Family favourite”, or “New: not enough to score yet”. "
                  "With the verdict word shown, the word is the label. The four marks differ in shape, so colour is never the only cue.",
                  [TEXT, MUTED, ("Favourite disc on page", "--color-brand-accent", "--color-bg-canvas", 3),
-                  ("Dot on the favourite disc", "--color-fg-on-brand-accent", "--color-brand-accent", 3),
                   ("Ring on page", "--color-brand-ring", "--color-bg-canvas", 3), ("Faint marks on page", "--color-fg-subtle", "--color-bg-canvas", 3),
                   ("Reviewed pill", "--color-fg-accent", "--color-accent-subtle", 4.5)],
                  touch="Not a target of its own. When it opens the breakdown, the wrapping control is at least 44 by 44px."),
@@ -1333,7 +1332,6 @@ oggio_score = {
                 (".score-mark", "The mark, 20px."), (".score-mark--favourite / --worth / --skip / --new", "Verdict."),
                 (".score-mark--sm / --lg / --xl", "16, 48 and 64px."), (".score-reviewed", "The Reviewed by Oggio pill.")],
     "sources": ["pages/score-concept/default", "pages/admin-events/default", "pages/admin-events/review", "pages/admin-event-score/default"],
-    "drift": "the design's pink dot has no token, so the favourite disc carries the on-accent colour.",
 }
 
 

@@ -6,7 +6,7 @@ main,section{width:1920px;height:1080px;overflow:hidden;position:absolute}
 main{top:50%;left:50%;background:var(--palette-sun)}
 section{
   --ink:var(--palette-ink);--sub:var(--palette-ink-soft);--paper:var(--palette-cream);
-  --accent:var(--palette-sun-text);--circle:#f2e6d0;--split:870px;
+  --accent:var(--palette-sun-deep);--circle:#f2e6d0;--split:870px;
   display:none;color:var(--ink);background:var(--paper);isolation:isolate;
 }
 section.active,section.leaving{display:block}
