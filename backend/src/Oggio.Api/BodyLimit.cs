@@ -7,7 +7,7 @@ namespace Oggio.Api;
 /// L2-093: an API request body is at most 16 KiB, declared or streamed. The two exceptions are the
 /// Admin uploads of an event photo (L2-116) and a collection's hero (L2-327), multipart POSTs that keep their
 /// own limit of one photo and its form overhead; the 8 MiB file and image rules are checked by
-/// <see cref="PhotoUpload"/> and <see cref="HeroUpload"/>. Saving a collection takes 64 KiB, because its
+/// <see cref="PhotoUpload"/> and <see cref="HeroUpload"/>. Saving or publishing a collection takes 64 KiB, because its
 /// twelve sections can hold 14,400 characters of text (L2-329).
 /// Nothing is raised for any other request.
 /// </summary>
@@ -20,13 +20,13 @@ internal static partial class BodyLimit
     [GeneratedRegex("^/api/admin/(events/[^/]+/images|collections/heroes)/?$", RegexOptions.IgnoreCase)]
     private static partial Regex PhotoRoute();
 
-    [GeneratedRegex("^/api/admin/collections/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/?$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^(PUT /api/admin/collections/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}|POST /api/admin/collections/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/publish)/?$", RegexOptions.IgnoreCase)]
     private static partial Regex CollectionRoute();
 
     // L2-188: the account's own writes are tiny, and take at most 1 KiB.
     private static int For(HttpRequest request) =>
         request.Path.StartsWithSegments("/api/account") ? AccountBytes :
-        HttpMethods.IsPut(request.Method) && CollectionRoute().IsMatch(request.Path.Value ?? "") ? CollectionBytes : Bytes;
+        CollectionRoute().IsMatch($"{request.Method} {request.Path}") ? CollectionBytes : Bytes;
 
     internal static bool IsPhotoUpload(HttpRequest request) =>
         HttpMethods.IsPost(request.Method) && PhotoRoute().IsMatch(request.Path.Value ?? "") &&
