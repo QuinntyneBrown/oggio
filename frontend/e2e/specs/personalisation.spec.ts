@@ -353,6 +353,7 @@ test('a film can be hidden from its own page', async ({ page, api }) => {
   await expect(sheet).toContainText('In cinemas');
   await sheet.getByRole('radio', { name: /Not into films/ }).check();
   await sheet.getByRole('button', { name: 'Hide it' }).click();
+  await expect.poll(() => hides.length).toBe(1);
   expect(hides[0].postDataJSON()).toEqual({ eventId: 'film--33906', reason: 'activity' });
   await expect(
     page.getByRole('status').filter({ hasText: 'No more films suggestions.' }),
