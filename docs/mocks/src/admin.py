@@ -216,7 +216,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         return f'<p class="sr-only" role="status">Loading…</p><div aria-hidden="true">{row*n}</div>'
 
     import sources
-    sources.register(group, shell, skeleton, icon, empty, retry, dialog)
+    sources.register(group, shell, skeleton, icon, empty, retry, dialog, lambda text: toast_region(toast("success", text)))
     import imports
     imports.register(group, shell, icon, dialog, toast_region, toast)
 

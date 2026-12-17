@@ -118,11 +118,13 @@ For release validation, use a staging Admin owner and a controlled public feed. 
 
 ## Canadian films
 
+`FilmFeed` (`film-feed/film-feed.ts`) at `/jobs/films` follows [L2-280](specs/L2.md#l2-280-manage-the-film-feed). The settings stand beside a preview of the next 30 days from 992 px, and above it when narrower. The certificate filters the preview in the browser, so its effect shows before saving. **Save changes** waits for a change, and **Run now** waits until the changes are saved. A failed refresh shows under **Connection**.
+
 Before the first successful connection, Today can show [reviewed releases](sources.md#oggio-selections-before-connection) with Alberta ratings. They expire individually after three weeks. Connect TMDB for automatic updates. Choose **Every day for three weeks** to keep recent releases visible between opening days.
 
 1. Confirm the [TMDB usage rights](licenses/tmdb.md). As an owner, open **Sources → Films from TMDB** or **Add source → Films from TMDB**. A source address and venue mapping are unnecessary.
 2. Enter a TMDB API read access token and choose **Connect**. This runs a first Canadian cinema refresh and enables eligible results immediately. The token is protected with ASP.NET Data Protection. Only its final four characters return to the browser. Keep the database and key ring private. Replace a token here before revoking the old one.
-3. Review the next 30 dates from Toronto’s current date. The preview shows titles under the selected certificate ceiling before household filtering. Select the release window and optional search link, then save. Clear **Enable film feed** and save to suspend both automatic refresh and family recommendations. Owners can still run a manual preview refresh.
+3. Review the next 30 dates from Toronto’s current date. The preview shows titles under the selected certificate ceiling before household filtering. Select the release window and optional search link, then save. Turn off **Bring in new films** and save to suspend both automatic refresh and family recommendations. Owners can still run a manual preview refresh.
 4. Families can open **See what’s coming to theatres** on Today. It lists popular films for the next 365 days, including films without a Canadian rating yet. The release window does not change that page.
 5. **Run now** refreshes this feed alone. The API checks every 15 minutes for a daily refresh and retries failures after an hour. Run totals and **Run all** cover event sources, not films. Check the last successful run if the feed is empty. A failure leaves the previous data available to families for at most 48 hours from that success.
 

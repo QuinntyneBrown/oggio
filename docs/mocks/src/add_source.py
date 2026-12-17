@@ -48,7 +48,7 @@ def register(group, icon):
                 else button("Read events", here("default")))
         return f"""<div class="src-address"><form action="{here("default")}"><label class="src-link"><span class="sr-only">Source address</span>{small("link")}
           <input class="input" type="url" value="{value}"{' aria-invalid="true"' if bad else ""}></label>{read}</form>{outcome}
-          <a class="src-films" href="{path("film-feed", "no-key")}"><span class="src-symbol">{icon("ticket")}</span>
+          <a class="src-films" href="{path("film-feed", "no-key")}"><span class="src-symbol">{icon("clapperboard")}</span>
           <span><strong>Films from TMDB</strong><span>Canadian cinema releases. Families choose where to watch.</span></span>{icon("chevron-right")}</a></div>"""
 
     def events():

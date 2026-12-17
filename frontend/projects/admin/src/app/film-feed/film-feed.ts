@@ -1,20 +1,22 @@
 import { HttpClient } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import type { FilmRelease } from '@oggio/api';
-import {
-  Button,
-  Checkbox,
-  FilmCredits,
-  FilmSummary,
-  FormField,
-  PageHeading,
-  RadioGroup,
-  TextField,
-} from '@oggio/components';
+import { Button, FilmCredits, Icon, PageHeading, Switch } from '@oggio/components';
 import { AdminApi } from '../admin-api';
+import { Feedback } from '../feedback';
+import { ago } from '../source-words';
 
 interface Feed {
   suffix: string | null;
@@ -26,29 +28,20 @@ interface Feed {
 const ratings = ['G', 'PG', '14A', '18A'];
 
 @Component({
-  imports: [
-    Button,
-    Checkbox,
-    DatePipe,
-    FilmCredits,
-    FilmSummary,
-    FormField,
-    PageHeading,
-    RadioGroup,
-    RouterLink,
-    TextField,
-  ],
+  imports: [Button, DatePipe, Feedback, FilmCredits, Icon, PageHeading, RouterLink, Switch],
   selector: 'og-film-feed',
   styleUrl: './film-feed.scss',
   templateUrl: './film-feed.html',
 })
 export class FilmFeed {
   private readonly http = inject(HttpClient);
+  private readonly injector = inject(Injector);
+  private readonly feedback = viewChild.required(Feedback);
+  private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
   protected readonly owner = inject(AdminApi).session()?.me?.role === 'Owner';
   protected readonly feed = signal<Feed | undefined>(undefined);
   protected readonly busy = signal('');
   protected readonly error = signal('');
-  protected readonly notice = signal('');
   protected readonly replacing = signal(false);
   protected readonly token = signal('');
   protected readonly enabled = signal(true);
@@ -57,10 +50,26 @@ export class FilmFeed {
   protected readonly window = signal('');
   protected readonly certificates = ratings;
   protected readonly windows = [
-    { value: 'release-day', label: 'Release day only' },
-    { value: 'first-weekend', label: 'Release day and its first weekend' },
-    { value: 'whole-run', label: 'Every day for three weeks' },
+    { value: 'release-day', label: 'Release day only', hint: 'Opening day in theatres.' },
+    {
+      value: 'first-weekend',
+      label: 'Release day and its first weekend',
+      hint: 'Most families go at the weekend.',
+    },
+    {
+      value: 'whole-run',
+      label: 'Every day for three weeks',
+      hint: 'Good for quiet weeks. It can crowd out local events.',
+    },
   ];
+  /** How the feed stands, after "From TMDB". */
+  protected readonly state = computed(() => {
+    const feed = this.feed();
+    if (!feed) return '';
+    if (!feed.suffix) return ' · Not connected yet';
+    const read = ago(feed.checkedAt, new Date().toISOString());
+    return ` · ${feed.settings.enabled ? 'Daily' : 'Paused'} · last read ${read}`;
+  });
   protected readonly preview = computed(
     () =>
       this.feed()?.films.filter(
@@ -87,11 +96,20 @@ export class FilmFeed {
     void this.request('load');
   }
 
+  protected facts(film: FilmRelease) {
+    const hours = Math.floor(film.runtime / 60);
+    const minutes = film.runtime % 60;
+    const length = [hours && hours + 'h', minutes && minutes + 'm'].filter(Boolean).join(' ');
+    return [film.certificate, length, film.genres].filter(Boolean).join(' · ');
+  }
+  protected replace() {
+    this.replacing.set(true);
+    afterNextRender(() => this.field()?.nativeElement.focus(), { injector: this.injector });
+  }
   protected async request(action: 'load' | 'connect' | 'save' | 'run') {
     if (this.busy()) return;
     this.busy.set(action);
     this.error.set('');
-    this.notice.set('');
     const url = '/api/admin/films';
     const headers = { 'X-Oggio-Admin': '1' };
     try {
@@ -110,14 +128,14 @@ export class FilmFeed {
       this.enabled.set(data.settings.enabled);
       this.search.set(data.settings.search);
       this.replacing.set(false);
-      this.notice.set(
-        {
-          load: '',
-          connect: 'Connected to TMDB.',
-          save: 'Settings saved.',
-          run: 'Films refreshed.',
-        }[action],
-      );
+      if (action !== 'load')
+        this.feedback().show(
+          {
+            connect: 'Connected to TMDB.',
+            save: 'Saved. The next run uses these settings.',
+            run: 'Films refreshed.',
+          }[action],
+        );
     } catch {
       this.error.set(
         {

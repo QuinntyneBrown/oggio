@@ -1,150 +1,242 @@
-<a routerLink="/jobs">← Sources</a>
+<a class="text-action" routerLink="/jobs"><og-icon name="arrow-left" />Sources</a>
 <header>
-  <h1 ogPageHeading>Family films, Canada</h1>
-  <p>From TMDB · Canadian theatres only</p>
-</header>
-<p class="note">
-  Films aren’t tied to a place. They skip the travel check, so families choose where to watch.
-</p>
-<p role="status">{{ busy() ? 'Working…' : notice() }}</p>
-@if (error()) {
-  <p role="alert">{{ error() }}</p>
-}
-@if (feed(); as data) {
-  @if (owner && data.suffix && !replacing()) {
+  <span class="tile"><og-icon name="clapperboard" /></span>
+  <div class="title">
+    <h1 ogPageHeading>Family films, Canada</h1>
+    <p data-testid="feed-state">From TMDB{{ state() }}</p>
+  </div>
+  @if (owner && feed()?.suffix) {
     <div class="actions">
       <og-button
-        variant="accent"
-        [disabled]="!dirty() || !!busy()"
-        [loading]="busy() === 'save'"
-        (activated)="request('save')"
-        >Save changes</og-button
-      >
-      <og-button
         variant="secondary"
-        [disabled]="!!dirty() || !!busy()"
+        [disabled]="!!dirty() || !!busy() || replacing()"
         [loading]="busy() === 'run'"
         (activated)="request('run')"
-        >Run now</og-button
+        ><og-icon name="play" />Run now</og-button
+      >
+      <og-button
+        variant="accent"
+        [disabled]="!dirty() || !!busy() || replacing()"
+        [loading]="busy() === 'save'"
+        (activated)="request('save')"
+        ><og-icon name="check" />Save changes</og-button
       >
     </div>
   }
+</header>
+<div class="note">
+  <og-icon name="globe" />
+  <p>
+    <strong>Films aren’t tied to a place.</strong> They skip the travel check, so every family can
+    get them wherever they live. Oggio says the day a film opens, and the family picks where to
+    watch.
+  </p>
+</div>
+@if (error()) {
+  <div class="wrong" role="alert">
+    <og-icon name="alert-circle" />
+    <p>{{ error() }}</p>
+  </div>
+}
+@if (feed(); as data) {
   <div class="layout">
-    <div class="stack">
+    <div data-testid="settings">
       <section>
         <h2>Connection</h2>
-        @if (data.suffix) {
-          <p>
-            Connected · ••••{{ data.suffix }} · {{ data.settings.enabled ? 'Daily' : 'Paused' }}
-          </p>
-          <p>Last successful run · {{ data.checkedAt | date: 'medium' }}</p>
-          @if (data.failed) {
-            <p>Last refresh failed. Films expire after 48 hours.</p>
-          }
-          @if (owner && !replacing()) {
-            <og-button
-              variant="secondary"
-              [disabled]="!!busy() || !!dirty()"
-              (activated)="replacing.set(true)"
-              >Replace token</og-button
-            >
-          }
+        @if (data.failed) {
+          <div class="wrong" role="alert">
+            <og-icon name="alert-circle" />
+            <div>
+              <p>The last refresh failed</p>
+              <p class="why">
+                These films stay for 48 hours after they were read. Run it again, or replace the
+                token.
+              </p>
+            </div>
+          </div>
         }
-        @if (!owner) {
-          <p>An owner can manage this connection.</p>
-        } @else if (!data.suffix || replacing()) {
-          <og-form-field
-            label="TMDB read access token"
-            help="Use a read token from TMDB account settings. Connecting publishes matching releases. Commercial use requires a licence."
-          >
-            <og-text-field
-              type="password"
-              [(value)]="token"
-              autocomplete="off"
-              [disabled]="!!busy()"
-              [maxLength]="4096"
-            />
-          </og-form-field>
-          <div class="actions">
-            <og-button
-              [disabled]="!token().trim()"
-              [loading]="busy() === 'connect'"
-              (activated)="request('connect')"
-              >Connect</og-button
-            >
-            @if (replacing()) {
-              <og-button
-                variant="secondary"
-                [disabled]="!!busy()"
-                (activated)="token.set(''); replacing.set(false)"
-                >Cancel</og-button
+        @if (data.suffix && !replacing()) {
+          <div class="connected">
+            <p>
+              <span class="dot"></span>Connected with a read access token ending
+              <span class="code">••••{{ data.suffix }}</span>
+            </p>
+            @if (owner) {
+              <button
+                class="text-action"
+                type="button"
+                [disabled]="!!busy() || !!dirty()"
+                (click)="replace()"
               >
+                Replace token
+              </button>
             }
           </div>
+        } @else if (owner) {
+          <form (submit)="$event.preventDefault(); request('connect')">
+            <label for="token">TMDB read access token</label>
+            <span class="key"
+              ><og-icon name="lock" /><input
+                #field
+                id="token"
+                type="password"
+                autocomplete="off"
+                maxlength="4096"
+                aria-describedby="token-help"
+                [disabled]="!!busy()"
+                [value]="token()"
+                (input)="token.set(field.value)"
+            /></span>
+            <p id="token-help">
+              From your TMDB account settings, under API. Read access is enough. Connecting
+              publishes matching releases. Commercial use requires a licence.
+            </p>
+            <div class="actions">
+              <og-button
+                [submit]="true"
+                [disabled]="!token().trim()"
+                [loading]="busy() === 'connect'"
+                >{{ busy() === 'connect' ? 'Checking…' : 'Connect' }}</og-button
+              >
+              @if (replacing()) {
+                <og-button
+                  variant="ghost"
+                  [disabled]="!!busy()"
+                  (activated)="token.set(''); replacing.set(false)"
+                  >Cancel</og-button
+                >
+              }
+            </div>
+          </form>
+        }
+        @if (!owner) {
+          <p class="hint">An owner can manage this connection.</p>
         }
       </section>
       @if (data.suffix && !replacing()) {
         <section>
-          <h2>Canadian cinema releases</h2>
-          <og-checkbox
-            label="Enable film feed"
-            [(checked)]="enabled"
-            [disabled]="!owner || !!busy()"
-          />
-          <fieldset [disabled]="!owner || !!busy()">
+          <h2>What to bring in</h2>
+          <div class="toggle">
+            <div>
+              <p id="feeding">Bring in new films</p>
+              <p class="hint" id="feeding-hint">
+                Canadian cinema releases. Turn this off to pause the feed.
+              </p>
+            </div>
+            <og-switch
+              labelledby="feeding"
+              describedby="feeding-hint"
+              [(checked)]="enabled"
+              [disabled]="!owner || !!busy()"
+            />
+          </div>
+          <fieldset class="rating" [disabled]="!owner || !!busy()">
             <legend>Highest certificate</legend>
-            @for (rating of certificates; track rating) {
+            <div>
+              @for (rating of certificates; track rating) {
+                <label>
+                  <input
+                    type="radio"
+                    name="ceiling"
+                    [value]="rating"
+                    [checked]="ceiling() === rating"
+                    (change)="ceiling.set(rating)"
+                  />
+                  {{ rating }}
+                </label>
+              }
+            </div>
+          </fieldset>
+          <p class="hint">
+            Canadian ratings from TMDB. Films with no rating are left out, and each family’s ages
+            can narrow the list further.
+          </p>
+        </section>
+        <section>
+          <fieldset class="days" [disabled]="!owner || !!busy()">
+            <legend><h2>Which days it’s a pick</h2></legend>
+            @for (w of windows; track w.value) {
               <label>
                 <input
                   type="radio"
-                  name="ceiling"
-                  [value]="rating"
-                  [checked]="ceiling() === rating"
-                  (change)="ceiling.set(rating)"
+                  name="window"
+                  [value]="w.value"
+                  [checked]="window() === w.value"
+                  (change)="window.set(w.value)"
                 />
-                {{ rating }}
+                <span
+                  >{{ w.label }}<small>{{ w.hint }}</small></span
+                >
               </label>
             }
           </fieldset>
-          <p>Unrated films are left out. Each family’s ages can further narrow this list.</p>
-          <og-radio-group
-            label="Which days it’s a pick"
-            [options]="windows"
-            [(value)]="window"
-            [disabled]="!owner || !!busy()"
-          />
-          <og-checkbox
-            label="Link to showtimes near the family"
-            hint="Opens an external search. Oggio doesn’t list times or check seats."
-            [(checked)]="search"
-            [disabled]="!owner || !!busy()"
-          />
+        </section>
+        <section>
+          <h2>Helping families find where to watch</h2>
+          <div class="toggle">
+            <div>
+              <p id="showtimes">Link to showtimes near the family</p>
+              <p class="hint" id="showtimes-hint">
+                Opens a search for the film near a place the family enters. Oggio doesn’t list times
+                or check seats.
+              </p>
+            </div>
+            <og-switch
+              labelledby="showtimes"
+              describedby="showtimes-hint"
+              [(checked)]="search"
+              [disabled]="!owner || !!busy()"
+            />
+          </div>
         </section>
       }
+      <og-film-credits />
     </div>
-    <aside aria-label="Film preview">
-      <h2>Next 30 days</h2>
+    <aside aria-labelledby="coming">
+      <div class="head">
+        <h2 id="coming">Next 30 days</h2>
+        @if (data.suffix) {
+          <p class="hint" aria-live="polite" data-testid="film-count">
+            {{ preview().length }} of {{ data.films.length }}
+            {{ data.films.length === 1 ? 'film' : 'films' }}
+          </p>
+        }
+      </div>
       @if (!data.suffix) {
-        <p>
+        <p class="none">
           Connect TMDB to preview films. Connecting replaces Oggio’s reviewed releases on Today.
         </p>
       } @else {
-        <p aria-live="polite">
-          {{ preview().length }} of {{ data.films.length }}
-          {{ data.films.length === 1 ? 'film' : 'films' }} · Anywhere
-        </p>
         @if (!enabled()) {
-          <p>Paused feeds stay off Today.</p>
+          <p class="none">Paused films stay off Today.</p>
         }
-        @for (film of preview(); track film.id) {
-          <og-film-summary [film]="film" />
-        } @empty {
-          <p>No films match.</p>
+        @if (preview().length) {
+          <ul aria-labelledby="coming">
+            @for (film of preview(); track film.id) {
+              <li>
+                @if (film.poster) {
+                  <img [src]="film.poster" alt="" width="64" height="96" loading="lazy" />
+                } @else {
+                  <span class="blank"><og-icon name="clapperboard" /></span>
+                }
+                <div>
+                  <p class="opens">{{ film.release | date: 'EEE, MMM d' : 'UTC' }} · In theatres</p>
+                  <h3>{{ film.title }}</h3>
+                  <p class="hint">{{ facts(film) }}</p>
+                  <p class="where"><og-icon name="globe" />Anywhere</p>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="none">No films match. Try a higher certificate, or check again after a run.</p>
         }
       }
     </aside>
   </div>
 } @else if (error()) {
   <og-button (activated)="request('load')">Try again</og-button>
+} @else {
+  <p role="status">Loading the film feed…</p>
 }
-<og-film-credits />
+<og-feedback />
