@@ -38,73 +38,83 @@
   >
     @if (values(); as draft) {
       <div class="layout">
-        <section class="details" aria-labelledby="details-title">
-          @if (stale()) {
-            <og-alert tone="warning" [focusOnOpen]="true"
-              ><strong>{{ stale() }}</strong> Your changes are still here. Reload to see the latest
-              version.
-              <og-button actions variant="link" (activated)="reload()">Reload</og-button></og-alert
+        <div class="form">
+          <section class="details" aria-labelledby="details-title">
+            @if (stale()) {
+              <og-alert tone="warning" [focusOnOpen]="true"
+                ><strong>{{ stale() }}</strong> Your changes are still here. Reload to see the
+                latest version.
+                <og-button actions variant="link" (activated)="reload()"
+                  >Reload</og-button
+                ></og-alert
+              >
+            }
+            <h2 id="details-title">Details</h2>
+            <og-form-field
+              label="Name"
+              [counter]="draft.name.length + ' / 60'"
+              [error]="problems().name ?? ''"
             >
-          }
-          <h2 id="details-title">Details</h2>
-          <og-form-field
-            label="Name"
-            [counter]="draft.name.length + ' / 60'"
-            [error]="problems().name ?? ''"
-          >
-            <og-text-field
-              [value]="draft.name"
-              (valueChange)="type('name', $event)"
-              [maxLength]="60"
-              autocomplete="off"
-            />
-          </og-form-field>
-          <og-form-field
-            label="Tagline"
-            help="One line under the name"
-            [counter]="draft.tagline.length + ' / 100'"
-            [error]="problems().tagline ?? ''"
-          >
-            <og-text-field
-              [value]="draft.tagline"
-              (valueChange)="type('tagline', $event)"
-              [maxLength]="100"
-              autocomplete="off"
-            />
-          </og-form-field>
-          <og-form-field
-            label="Introduction"
-            [optional]="true"
-            [counter]="draft.intro.length + ' / 600'"
-            [error]="problems().intro ?? ''"
-          >
-            <og-textarea
-              [value]="draft.intro"
-              (valueChange)="type('intro', $event)"
-              [maxLength]="600"
-            />
-          </og-form-field>
-          <og-form-field
-            class="link"
-            label="Link"
-            [help]="
-              item()?.status === 'published'
-                ? 'Changing it keeps the old link working as a redirect.'
-                : ''
-            "
-            [error]="problems().slug ?? ''"
-          >
-            <og-text-field
-              prefix="oggio.ca/c/"
-              [value]="draft.slug"
-              (valueChange)="type('slug', $event)"
-              [clean]="slugTyped"
-              [maxLength]="60"
-              autocomplete="off"
-              [spellcheck]="false"
-            />
-          </og-form-field>
-        </section>
+              <og-text-field
+                [value]="draft.name"
+                (valueChange)="type('name', $event)"
+                [maxLength]="60"
+                autocomplete="off"
+              />
+            </og-form-field>
+            <og-form-field
+              label="Tagline"
+              help="One line under the name"
+              [counter]="draft.tagline.length + ' / 100'"
+              [error]="problems().tagline ?? ''"
+            >
+              <og-text-field
+                [value]="draft.tagline"
+                (valueChange)="type('tagline', $event)"
+                [maxLength]="100"
+                autocomplete="off"
+              />
+            </og-form-field>
+            <og-form-field
+              label="Introduction"
+              [optional]="true"
+              [counter]="draft.intro.length + ' / 600'"
+              [error]="problems().intro ?? ''"
+            >
+              <og-textarea
+                [value]="draft.intro"
+                (valueChange)="type('intro', $event)"
+                [maxLength]="600"
+              />
+            </og-form-field>
+            <og-form-field
+              class="link"
+              label="Link"
+              [help]="
+                item()?.status === 'published'
+                  ? 'Changing it keeps the old link working as a redirect.'
+                  : ''
+              "
+              [error]="problems().slug ?? ''"
+            >
+              <og-text-field
+                prefix="oggio.ca/c/"
+                [value]="draft.slug"
+                (valueChange)="type('slug', $event)"
+                [clean]="slugTyped"
+                [maxLength]="60"
+                autocomplete="off"
+                [spellcheck]="false"
+              />
+            </og-form-field>
+          </section>
+          <og-collection-hero
+            [hero]="draft.hero"
+            (heroChange)="setHero($event)"
+            [problem]="problems().hero ?? problems().focus ?? ''"
+            [altProblem]="problems().alt ?? ''"
+          />
+        </div>
         <section aria-labelledby="history-title">
           <h2 id="history-title">History</h2>
           <ol class="history">

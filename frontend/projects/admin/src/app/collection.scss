@@ -27,6 +27,13 @@ h1 {
 .layout > * {
   min-width: 0;
 }
+.form {
+  display: grid;
+  gap: 2.5rem;
+}
+.form > * {
+  min-width: 0;
+}
 .details {
   display: grid;
   gap: 1rem;

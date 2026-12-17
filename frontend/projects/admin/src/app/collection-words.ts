@@ -30,8 +30,8 @@ export function slugTyped(words: string) {
 }
 
 /** What is wrong with the details, by field. The server says the same (L2-326 criteria 2 and 4). */
-export function detailProblems({ name, slug }: CollectionWords) {
-  const problems: Partial<Record<keyof CollectionWords, string>> = {};
+export function detailProblems({ name, slug }: Pick<CollectionWords, 'name' | 'slug'>) {
+  const problems: Partial<Record<keyof CollectionWords | 'alt' | 'focus', string>> = {};
   if (!name.trim()) problems.name = 'Enter a name.';
   if (slug.length < 3 || slug.length > 60) problems.slug = 'Use 3 to 60 characters.';
   else if (/^-|-$/.test(slug)) problems.slug = 'Start and end with a letter or number.';

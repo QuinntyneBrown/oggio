@@ -22,11 +22,11 @@ end box
 a -> h : Replace
 h -> c : heroes()
 c -> ctl : GET api/admin/collections/heroes
-ctl -> db : Other collections' heroes and the 24 newest covers with alt text
+ctl -> db : Collections' heroes and the 24 newest covers with alt text
 ctl --> h : The library, the current hero chosen (L2-327 criterion 2)
 alt upload
   a -> h : Upload an image
-  h -> c : upload(file), "Uploading…"
+  h -> c : uploadHero(file), "Uploading…"
   c -> ctl : POST api/admin/collections/heroes
   ctl -> u : Read(file)
   u -> u : JPEG or PNG, landscape, at least 2400 × 1000, up to 8 MiB and 24 MP (L2-327 criterion 3)
@@ -34,7 +34,8 @@ alt upload
     ctl --> h : 400 naming the rule and the size, the current hero stays (L2-327 criterion 4)
   else accepted
     u -> u : Decode, re-encode, drop metadata
-    u -> db : Insert an AdminPhoto
+    u --> ctl : EncodedPhoto
+    ctl -> db : Insert an AdminPhoto, remove uploads unused for a day
     ctl --> h : The photo ID, with empty alt text (L2-327 criterion 5)
   end
 else library
@@ -43,4 +44,8 @@ else library
 end
 h --> e : New HeroImage in the draft, which is now dirty
 e --> a : Unsaved changes bar
+a -> e : Save draft
+e -> ctl : PUT api/admin/collections/{id}
+ctl -> db : Is it an upload, a hero or a described cover, and still there?
+ctl --> e : 200, or 400 with field hero and the draft kept
 @enduml

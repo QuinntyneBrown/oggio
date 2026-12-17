@@ -27,17 +27,19 @@ import {
 } from '@oggio/components';
 import { Action, AdminApi } from './admin-api';
 import { described, detailProblems, editedWhen, slugTyped } from './collection-words';
-import { CollectionsApi, type CollectionWords } from './collections-api';
+import { CollectionHero } from './collection-hero';
+import { CollectionsApi, type CollectionWords, type HeroImage } from './collections-api';
 import { CopyLink } from './copy-link';
 import { Feedback } from './feedback';
 import { LoadState } from './load-state';
 
-/** The editor of one collection: its details, its draft and its history (L2-326, L2-330, L2-341). */
+/** The editor of one collection: its details and hero, its draft and its history (L2-326, L2-327, L2-330, L2-341). */
 @Component({
   selector: 'og-collection',
   imports: [
     Alert,
     Button,
+    CollectionHero,
     CopyLink,
     Dialog,
     Feedback,
@@ -101,9 +103,18 @@ export class Collection {
     });
   }
 
-  protected type(field: keyof CollectionWords, words: string) {
+  protected type(field: Exclude<keyof CollectionWords, 'hero'>, words: string) {
     this.values.update((values) => values && { ...values, [field]: words });
     this.problems.update((all) => ({ ...all, [field]: undefined }));
+  }
+  protected setHero(hero: HeroImage | null) {
+    this.values.update((values) => values && { ...values, hero });
+    this.problems.update((all) => ({
+      ...all,
+      hero: undefined,
+      alt: undefined,
+      focus: undefined,
+    }));
   }
   protected save() {
     const typed = this.values();
@@ -119,6 +130,7 @@ export class Collection {
           tagline: typed.tagline.trim(),
           intro: typed.intro.trim(),
           slug: typed.slug,
+          hero: typed.hero && { ...typed.hero, alt: typed.hero.alt.trim() },
         });
         // Anything typed while the save travelled stays, as a new change.
         const now = this.values();
