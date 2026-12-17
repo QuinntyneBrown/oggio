@@ -52,6 +52,27 @@ public class PersonalisationTests
         timesOfDay = times ?? ["morning", "afternoon", "evening"], setting, discovery = "balanced", travel
     };
 
+    [Fact]
+    public void OldestHiddenEventsAndMutedOrganisersDropOffIndependently()
+    {
+        var current = Personalisation.Default;
+        for (var i = 0; i <= 200; i++)
+        {
+            var item = Farm with { Provider = "Provider " + i };
+            current = current.NotInterested("event-" + i, item, 12, 30, "organiser", Now.AddMinutes(i)).Next;
+        }
+        Assert.Equal(200, current.Hidden.Length);
+        Assert.Equal("event-200", current.Hidden.First().Id);
+        Assert.Equal("event-1", current.Hidden.Last().Id);
+        Assert.Equal(50, current.MutedOrganisers.Length);
+        Assert.Equal("Provider 151", current.MutedOrganisers.First());
+        Assert.Equal("Provider 200", current.MutedOrganisers.Last());
+        current = current.NotInterestedInFilm(42, "Lighthouse Fox", "once", Now.AddDays(1));
+        Assert.Equal(200, current.Hidden.Length);
+        Assert.Equal("event-2", current.Hidden.Last().Id);
+        Assert.Equal("film-42", current.Hidden.First().Id);
+    }
+
     // L2-305, L2-309, L2-316. Only counts leave the server for excluded outings.
     [Fact]
     public async Task PreviewExplainsExclusionsAndNeverReturnsExcludedEvents()
