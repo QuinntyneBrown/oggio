@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-062, L2-281, L2-282, L2-283
+// Traces to: L2-062, L2-281, L2-282, L2-283, L2-285
 // Description: An area's events arrive grouped by activity and leave as single occurrences in order of their start.
 import { readAreaEvents, readAreas } from './events';
 
@@ -16,7 +16,7 @@ const pottery = {
   maxAge: 12,
   checkedAt: '2026-12-16T06:10:00.1234567-05:00',
   times: [
-    ['2026-12-18T13:00:00-05:00', '2026-12-18T15:00:00-05:00'],
+    ['2026-12-18T13:00:00-05:00', '2026-12-18T15:00:00-05:00', '00112233445566aa'],
     ['2028-03-14T13:00:00-04:00', null, 'A1B2C3D4E5F60718', 88],
   ],
 };
@@ -56,7 +56,10 @@ it('turns each session into one event, soonest first, with unknown facts as null
   // The same label as a pick shows for these bounds.
   expect(events.map((event) => event.audience)).toEqual(['Ages 6–12', 'All ages', 'Ages 6–12']);
   expect(events[0]).toMatchObject({ price: 12.5, checkedAt: pottery.checkedAt, minAge: 6 });
-  expect(events[0].id).toBeUndefined();
+  // Any event can be shared, so it has an ID before it has a score.
+  expect(events[0].id).toBe('00112233445566aa');
+  expect(events[0].score).toBeUndefined();
+  expect(events[1].id).toBeUndefined();
   expect(events[2]).toMatchObject({ id: 'A1B2C3D4E5F60718', score: { number: 88 } });
 });
 

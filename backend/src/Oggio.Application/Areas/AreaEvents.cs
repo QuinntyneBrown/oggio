@@ -62,10 +62,12 @@ public sealed class AreaEvents(Catalog catalog, TimeProvider clock) : IDisposabl
             var known = await scores.Read(here.Select(e => e.Id), token);
             var zone = TimeZoneInfo.FindSystemTimeZoneById(found.Area.Zone);
             DateTimeOffset Local(DateTimeOffset instant) => TimeZoneInfo.ConvertTime(instant, zone);
-            // A full ID does not compress, so only a session with a score names itself, and briefly.
-            object?[] Session(Listing item, string id) => known.GetValueOrDefault(id)?.Number is { } number
-                ? [Local(item.Start), item.UnknownEnd ? null : Local(item.End), id[..Verification.ShortId], number]
-                : [Local(item.Start), item.UnknownEnd ? null : Local(item.End)];
+            // Every session can be shared, so each names itself. A full ID does not compress, so it is a short one.
+            object?[] Session(Listing item, string id)
+            {
+                object?[] facts = [Local(item.Start), item.UnknownEnd ? null : Local(item.End), id[..Verification.ShortId]];
+                return known.GetValueOrDefault(id)?.Number is { } number ? [.. facts, number] : facts;
+            }
             return new
             {
                 found.Area.Key, found.Area.Name, TimeZone = found.Area.Zone, AsOf = Local(now), Count = here.Length,
