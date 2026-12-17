@@ -108,12 +108,23 @@ export class CollectionsApi {
       this.http.put<CollectionDetail>(root + '/' + encodeURIComponent(id), details, { headers }),
     );
   }
-  /** Saves the draft and shows it to families, in one request. */
-  publish(id: string, details: CollectionSave) {
+  /** Saves the draft and shows it to families, now or at a time such as "2026-06-15T07:00" in Toronto. */
+  publish(id: string, details: CollectionSave, goesLiveAt: string | null = null) {
     return firstValueFrom(
-      this.http.post<CollectionDetail>(root + '/' + encodeURIComponent(id) + '/publish', details, {
-        headers,
-      }),
+      this.http.post<CollectionDetail>(
+        root + '/' + encodeURIComponent(id) + '/publish',
+        { ...details, goesLiveAt },
+        { headers },
+      ),
+    );
+  }
+  unschedule(id: string, version: number) {
+    return firstValueFrom(
+      this.http.post<CollectionDetail>(
+        root + '/' + encodeURIComponent(id) + '/unschedule',
+        { version },
+        { headers },
+      ),
     );
   }
   heroes() {

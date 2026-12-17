@@ -14,17 +14,17 @@ box "Backend — Oggio Infrastructure" #FFF4E5
   database "Oggio database" as db
 end box
 loop every 30 seconds
-  j -> st : Due(now)
+  j -> st : PublishDue()
   st -> db : Read the collections document
-  st --> j : Collections whose GoesLiveAt has passed
-  loop each due collection
-    j -> st : Publish the saved draft as "Schedule" (L2-330 criterion 7)
+  opt any GoesLiveAt has passed
+    st -> st : Make each saved draft live, by "Schedule" (L2-330 criterion 7)
     st -> db : Save if the document Version is unchanged
     alt another replica wrote first
       db --> st : Version changed
-      st -> db : Read again, the collection is already live
+      st -> db : Read again. Those collections are already live
     else saved
       db --> st : Live, GoesLiveAt cleared, a CollectionChange by Schedule (L2-341 criterion 4)
+      st --> j : How many, for the log
     end
   end
 end

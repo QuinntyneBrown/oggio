@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
@@ -16,9 +17,18 @@ public sealed record NewCollection(string? Name);
 
 /// <summary>What the editor saves, with the version it was opened at (L2-326 to L2-329).</summary>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-public sealed record CollectionDetails(int Version, string? Name, string? Tagline, string? Intro, string? Slug,
+public record CollectionDetails(int Version, string? Name, string? Tagline, string? Intro, string? Slug,
     [property: JsonRequired] HeroImage? Hero, [property: JsonRequired] string[]? EventIds,
     [property: JsonRequired] CollectionSection?[]? Sections);
+
+/// <summary>A save that families see now, or at a time on Toronto's clock such as 2026-06-15T07:00 (L2-330 criterion 3).</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record PublishRequest(int Version, string? Name, string? Tagline, string? Intro, string? Slug, HeroImage? Hero,
+    string[]? EventIds, CollectionSection?[]? Sections, DateTime? GoesLiveAt = null)
+    : CollectionDetails(Version, Name, Tagline, Intro, Slug, Hero, EventIds, Sections);
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record CollectionVersion(int Version);
 
 /// <summary>A search for events to add, leaving out those already in the list (L2-328 criterion 6).</summary>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
@@ -82,6 +92,9 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
     private const int MostOffered = 6;
     private const int MostPreviewed = 5;
     private const string PhotoPath = "/api/admin/photos/";
+    private static readonly TimeSpan Soonest = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan Latest = TimeSpan.FromDays(365);
+    private static readonly TimeZoneInfo Toronto = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
     private static readonly TimeSpan UnusedFor = TimeSpan.FromDays(1);
 
     // The document appears with the first collection.
@@ -151,12 +164,14 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
     private static bool Same(CollectionDraft one, CollectionDraft other) => JsonSerializer.Serialize(one) == JsonSerializer.Serialize(other);
 
     /// <summary>
-    /// Saves the details to the draft. Families see them after the next publish, which <paramref name="publish"/> makes
-    /// part of the same write (L2-330 criteria 2 and 5).
+    /// Saves the details to the draft. Families see them after the next publish. A <see cref="PublishRequest"/> makes that
+    /// part of the same write, or sets when it happens (L2-330 criteria 2, 5 and 6).
     /// </summary>
-    internal async Task<CollectionDetail> Save(Guid id, CollectionDetails typed, bool publish, CancellationToken token)
+    internal async Task<CollectionDetail> Save(Guid id, CollectionDetails typed, CancellationToken token)
     {
         var next = Checked(typed);
+        var publish = typed as PublishRequest;
+        var time = publish?.GoesLiveAt is { } local ? Time(local) : (DateTimeOffset?)null;
         for (var attempt = 0; ; attempt++)
         {
             var row = await Load(token) ?? throw new KeyNotFoundException();
@@ -173,11 +188,15 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
             var sections = CollectionSections.Checked(typed.Sections, item.Draft.Sections,
                 [.. others.Select(other => other.Id.ToString())], showing.ContainsKey);
             var draft = new CollectionDraft(next.Name, next.Tagline, next.Intro, next.Slug, next.Hero, events, sections);
-            if (publish)
+            // The job publishes the latest saved draft, so nothing may go missing while it waits.
+            if (publish != null || item.GoesLiveAt != null)
                 PublishCheck.Ensure(draft, showing.ContainsKey, source => others.FirstOrDefault(other => other.Id.ToString() == source) is { } other ? Shown(other) : []);
             var changed = before != next || events != item.Draft.Events || sections != item.Draft.Sections;
-            var goesLive = publish && (item.Live == null || !Same(item.Live, draft));
-            if (!changed && !goesLive) return await Detail(item, book, token);
+            var waiting = item.Live == null || !Same(item.Live, draft);
+            var goesLive = publish != null && time == null && waiting;
+            var goesLiveAt = goesLive || !waiting ? null : time ?? item.GoesLiveAt;
+            var scheduled = goesLiveAt != null && goesLiveAt != item.GoesLiveAt;
+            if (!changed && !goesLive && !scheduled) return await Detail(item, book, token);
 
             if (next.Hero is { } hero && hero.PhotoId != before.Hero?.PhotoId && !await CanUse(hero.PhotoId, book, token))
                 throw new CollectionFieldException("hero", "That image is no longer here. Choose another.");
@@ -186,29 +205,100 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
             {
                 Version = item.Version + 1,
                 Draft = draft,
+                GoesLiveAt = goesLiveAt,
                 History = changed ? [.. item.History, new(Changes(before, next, events != item.Draft.Events, sections != item.Draft.Sections),
                     directory.Me.Name, clock.GetUtcNow())] : item.History
             };
-            // From its first publish an address is kept for good, so nothing is left to let go.
-            if (goesLive)
-                item = item with
-                {
-                    Live = draft,
-                    PublishedAt = clock.GetUtcNow(),
-                    GoesLiveAt = null,
-                    UnpublishedSlug = null,
-                    History = [.. item.History, new("published it", directory.Me.Name, clock.GetUtcNow())]
-                };
+            if (goesLive) item = GoLive(item, directory.Me.Name);
+            if (scheduled)
+                item = item with { History = [.. item.History, new($"scheduled it for {Words(goesLiveAt!.Value)}", directory.Me.Name, clock.GetUtcNow())] };
             book.Collections[index] = item;
-            row.Data = JsonSerializer.Serialize(book);
-            row.Version = Guid.NewGuid();
-            try
-            {
-                await db.SaveChangesAsync(token);
-                return await Detail(item, book, token);
-            }
             // Another collection may have been saved first. The version says whether it was this one.
-            catch (DbUpdateException) when (attempt < 2) { db.Entry(row).State = EntityState.Detached; }
+            if (await Store(row, book, attempt, token)) return await Detail(item, book, token);
+        }
+    }
+
+    // From its first publish an address is kept for good, so nothing is left to let go.
+    private StoredCollection GoLive(StoredCollection item, string actor) => item with
+    {
+        Live = item.Draft,
+        PublishedAt = clock.GetUtcNow(),
+        GoesLiveAt = null,
+        UnpublishedSlug = null,
+        History = [.. item.History, new("published it", actor, clock.GetUtcNow())]
+    };
+
+    private DateTimeOffset Time(DateTime local)
+    {
+        local = DateTime.SpecifyKind(local, DateTimeKind.Unspecified);
+        // The hour that the clocks skip in March is read an hour later.
+        if (Toronto.IsInvalidTime(local)) local = local.AddHours(1);
+        var time = new DateTimeOffset(local, Toronto.GetUtcOffset(local)).ToUniversalTime();
+        var ahead = time - clock.GetUtcNow();
+        if (ahead < Soonest) throw new CollectionFieldException("goesLiveAt", "Choose a time at least 5 minutes from now.");
+        if (ahead > Latest) throw new CollectionFieldException("goesLiveAt", "Choose a time within a year.");
+        return time;
+    }
+
+    private static string Words(DateTimeOffset time) =>
+        TimeZoneInfo.ConvertTime(time, Toronto).ToString("ddd d MMM, HH:mm", CultureInfo.InvariantCulture);
+
+    /// <summary>Returns a scheduled collection to a draft, or its changes to waiting (L2-330 criterion 7).</summary>
+    internal async Task<CollectionDetail> Unschedule(Guid id, int version, CancellationToken token)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            var row = await Load(token) ?? throw new KeyNotFoundException();
+            var book = Book(row);
+            var index = book.Collections.FindIndex(item => item.Id == id);
+            if (index < 0) throw new KeyNotFoundException();
+            var item = book.Collections[index];
+            if (item.Version != version) throw new StaleCollectionException(item.History[^1]);
+            if (item.GoesLiveAt == null) return await Detail(item, book, token);
+            book.Collections[index] = item = item with
+            {
+                Version = item.Version + 1,
+                GoesLiveAt = null,
+                History = [.. item.History, new("cancelled the schedule", directory.Me.Name, clock.GetUtcNow())]
+            };
+            if (await Store(row, book, attempt, token)) return await Detail(item, book, token);
+        }
+    }
+
+    /// <summary>Publishes every collection whose time has come, and says how many (L2-330 criterion 7).</summary>
+    internal async Task<int> PublishDue(CancellationToken token)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            var row = await Load(token);
+            var book = Book(row);
+            var now = clock.GetUtcNow();
+            var due = 0;
+            for (var index = 0; index < book.Collections.Count; index++)
+            {
+                var item = book.Collections[index];
+                if (item.GoesLiveAt is not { } time || time > now) continue;
+                book.Collections[index] = GoLive(item with { Version = item.Version + 1 }, "Schedule");
+                due++;
+            }
+            if (due == 0 || await Store(row!, book, attempt, token)) return due;
+        }
+    }
+
+    // False when someone else saved the document first. The caller reads theirs and tries again.
+    private async Task<bool> Store(AdminDocument row, CollectionBook book, int attempt, CancellationToken token)
+    {
+        row.Data = JsonSerializer.Serialize(book);
+        row.Version = Guid.NewGuid();
+        try
+        {
+            await db.SaveChangesAsync(token);
+            return true;
+        }
+        catch (DbUpdateException) when (attempt < 2)
+        {
+            db.Entry(row).State = EntityState.Detached;
+            return false;
         }
     }
 

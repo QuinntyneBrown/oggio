@@ -118,8 +118,19 @@ h1 {
 :host:has(.save-bar) .layout {
   padding-bottom: 12rem;
 }
-// The three buttons share a row from 375 px.
+.save-bar p {
+  flex: 1 1 10rem;
+}
 @media (max-width: 47.99rem) {
+  .page-heading > .actions {
+    width: 100%;
+  }
+  // The menu opens leftwards, so it needs the room.
+  .page-heading og-menu {
+    display: block;
+    margin-left: auto;
+  }
+  // The three buttons share a row from 375 px.
   .save-bar {
     padding-inline: 0.75rem;
   }
