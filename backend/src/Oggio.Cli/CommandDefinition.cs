@@ -9,6 +9,7 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
     public string[] Optional { get; init; } = [];
     public bool Images => Name.StartsWith("events images ", StringComparison.Ordinal);
     public bool Collections => Name.StartsWith("collections ", StringComparison.Ordinal);
+    public bool Hero => Name.StartsWith("collections hero ", StringComparison.Ordinal);
     private static readonly string[] Write = ["--local", "--production", "--dry-run", "--confirm", "--json"];
 
     public static readonly CommandDefinition[] All =
@@ -43,20 +44,49 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
         new("events images remove", "Remove one picture from an event.",
             Write, ["--event", "--image"],
             ["og events images remove --production --event <id> --image <image id> --confirm"]),
+        new("collections list", "List every collection with its status, its events and whether it has a hero.",
+            ["--local", "--production", "--json"], [],
+            ["og collections list --production"]),
+        new("collections show", "Show one collection as it is saved.",
+            ["--local", "--production", "--json"], ["--collection"],
+            ["og collections show --production --collection winter-weekends"]),
+        new("collections export", "Write every collection to a new JSON file that update can read.",
+            ["--local", "--production", "--json"], ["--output"],
+            ["og collections export --production --output collections.json"]),
+        new("collections update", "Save the changes of an edited export as drafts, or publish or schedule one collection.",
+            [.. Write, "--publish"], ["--input"],
+            ["og collections update --production --input collections.json --dry-run",
+             "og collections update --production --input collections.json --confirm",
+             "og collections update --production --input collections.json --collection winter-weekends --publish --confirm",
+             "og collections update --production --input collections.json --collection winter-weekends --schedule 2027-01-09T07:00 --confirm"])
+            { Optional = ["--collection", "--schedule"] },
+        new("collections hero set", "Set a collection's hero from a file.",
+            Write, ["--collection", "--file", "--alt"],
+            ["og collections hero set --production --collection winter-weekends --file hero.jpg --alt \"Children skating at dusk\" --dry-run"])
+            { Optional = ["--keep-in-view"] },
         new("collections hero generate", "Generate a collection's hero with Nano Banana (needs GEMINI_API_KEY).",
             Write, ["--collection"],
             ["og collections hero generate --production --collection winter-weekends --dry-run",
              "og collections hero generate --production --collection winter-weekends --keep-in-view bottom --confirm",
              "og collections hero generate --local --collection winter-weekends --tagline \"Warm ideas for cold days\""])
-            { Optional = ["--name", "--tagline", "--description", "--keep-in-view", "--prompt-template"] }
+            { Optional = ["--name", "--tagline", "--description", "--keep-in-view", "--prompt-template"] },
+        new("collections images fetch", "Add the listing's picture to a collection's events that have none.",
+            [.. Write, "--events", "--missing-only", "--all", "--include-drafts"], [],
+            ["og collections images fetch --production --collection winter-weekends --events --missing-only --dry-run"])
+            { Optional = ["--collection", "--limit"] },
+        new("collections images generate", "Generate pictures for a collection's events that have none (needs GEMINI_API_KEY).",
+            [.. Write, "--events", "--missing-only", "--all", "--include-drafts"], [],
+            ["og collections images generate --production --collection winter-weekends --events --missing-only --limit 20 --dry-run",
+             "og collections images generate --production --all --missing-only --limit 10 --confirm"])
+            { Optional = ["--collection", "--limit", "--prompt-template"] }
     ];
 
     private static readonly Dictionary<string, string> Flags = new()
     {
         ["--local"] = "Use the SQLite database on this computer.",
         ["--production"] = "Use the production Azure SQL database with your Microsoft Entra sign-in.",
-        ["--input"] = "The event file to read.",
-        ["--output"] = "The new event file to write. An existing file is never replaced.",
+        ["--input"] = "The file to read: an event file, an image manifest or a collections file.",
+        ["--output"] = "The new file to write. An existing file is never replaced.",
         ["--dry-run"] = "Compare and report without writing. Cannot be used with --confirm.",
         ["--confirm"] = "Required for a production write.",
         ["--json"] = "Print one summary as JSON on standard output.",
@@ -64,10 +94,15 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
         ["--file"] = "A landscape JPG or PNG on this computer.",
         ["--alt"] = "Alt text of 1 to 140 characters.",
         ["--cover"] = "Make the new picture the event's cover.",
-        ["--missing-only"] = "Every upcoming event without a cover, soonest first.",
+        ["--missing-only"] = "Every upcoming event without a cover, soonest first. For a collection, its events without a picture.",
         ["--limit"] = "The most events to change, 1 to 500.",
+        ["--publish"] = "Make the named collection's draft what families see now. Needs --collection.",
+        ["--schedule"] = "Make it what families see at a time on Toronto's clock, such as 2027-01-09T07:00. Needs --collection.",
+        ["--events"] = "The collection's events, not its hero. og collections images always means these.",
+        ["--all"] = "Every published and scheduled collection.",
+        ["--include-drafts"] = "With --all, draft collections too.",
         ["--prompt-template"] = "Your own prompt: {title}, {venue} and {category} for an event; {name}, {tagline} and {description} for a hero.",
-        ["--collection"] = "The collection's link, as Oggio Admin shows it: oggio.ca/c/<link>.",
+        ["--collection"] = "The collection's link, as Oggio Admin shows it: oggio.ca/c/<link>. For update, the only one to change.",
         ["--name"] = "The name the prompt uses, 1 to 60 characters. The collection keeps its own.",
         ["--tagline"] = "The tagline the prompt uses, up to 100 characters.",
         ["--description"] = "The description the prompt uses, up to 600 characters. Its introduction by default.",
@@ -79,12 +114,12 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
     {
         var commands = All.Where(c => name == null || c.Name == name).ToArray();
         var text = new System.Text.StringBuilder();
-        text.AppendLine("og moves Oggio events between a local database and production, adds pictures to them and");
-        text.AppendLine("generates heroes for collections.");
+        text.AppendLine("og moves Oggio events between a local database and production, adds pictures to them, and reads,");
+        text.AppendLine("updates and illustrates collections.");
         text.AppendLine();
         text.AppendLine("Commands:");
         foreach (var command in commands)
-            text.AppendLine($"  og {command.Name,-26} {command.Summary}");
+            text.AppendLine($"  og {command.Name,-28} {command.Summary}");
         text.AppendLine();
         text.AppendLine("Examples:");
         foreach (var example in commands.SelectMany(c => c.Examples))
@@ -96,17 +131,23 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
         text.AppendLine($"  {"--help",-18} Show this help.");
         text.AppendLine($"  {"--version",-18} Print the installed version.");
         text.AppendLine();
-        text.AppendLine("Export, import and image commands need exactly one of --local or --production.");
+        text.AppendLine("Every command but validate needs exactly one of --local or --production.");
         if (commands.Any(c => c.Images))
         {
             text.AppendLine("Fetch and generate need exactly one of --event or --missing-only. Generating for more than");
             text.AppendLine("one event needs --limit. A dry run never calls Nano Banana and shows what it would cost.");
         }
-        if (commands.Any(c => c.Collections))
+        if (commands.Any(c => c.Hero))
         {
-            text.AppendLine("A hero is made from the collection's name, tagline and description and saved to its draft.");
-            text.AppendLine("Families see it once the collection is published in Oggio Admin. A dry run never calls");
+            text.AppendLine("A hero is made from the collection's name, tagline and description, or taken from a file, and");
+            text.AppendLine("saved to its draft. Families see it once the collection is published. A dry run never calls");
             text.AppendLine("Nano Banana and shows the prompt and what it would cost.");
+        }
+        if (commands.Any(c => c.Collections && !c.Hero))
+        {
+            text.AppendLine("Collection changes are drafts. Families see them once the collection is published in Oggio");
+            text.AppendLine("Admin, or with update --collection <link> --publish or --schedule <time>. og collections images");
+            text.AppendLine("gives the collection's events that have no picture one through og events images.");
         }
         text.AppendLine();
         text.AppendLine("Exit codes:");

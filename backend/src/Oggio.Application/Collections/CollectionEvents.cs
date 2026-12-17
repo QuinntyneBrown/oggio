@@ -86,9 +86,9 @@ public sealed class CollectionEvents(EventPages events, Catalog catalog, TimePro
 
         /// <summary>
         /// The events a collection leaves out only for lack of a described picture, soonest first (L2-361): those of a
-        /// hand-picked list that are still open, or those its rule matches today.
+        /// hand-picked list that have not ended, or those its rule matches today.
         /// </summary>
-        public async Task<string[]> Missing(EventChoice choice, CancellationToken token)
+        public async Task<(string Id, DateTimeOffset Start)[]> Missing(EventChoice choice, CancellationToken token)
         {
             IEnumerable<string> ids = choice.EventIds;
             if (choice.Mode == "rule")
@@ -99,8 +99,8 @@ public sealed class CollectionEvents(EventPages events, Catalog catalog, TimePro
                 ids = rule.Choose(candidates, Day(now)).Select(x => x.Id);
             }
             var starts = open.ToDictionary(x => x.Id, x => x.Item.Start);
-            return [.. ids.Distinct().Where(id => starts.ContainsKey(id) && !Shows(id))
-                .OrderBy(id => starts[id]).ThenBy(id => id, StringComparer.Ordinal)];
+            return [.. ids.Distinct().Where(id => starts.ContainsKey(id) && !Shows(id)).Select(id => (Id: id, Start: starts[id]))
+                .OrderBy(x => x.Start).ThenBy(x => x.Id, StringComparer.Ordinal)];
         }
 
         /// <summary>The events of a carousel's query, worked out as a rule's are (L2-329 criterion 4).</summary>

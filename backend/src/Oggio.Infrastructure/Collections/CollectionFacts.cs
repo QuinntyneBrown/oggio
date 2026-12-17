@@ -15,7 +15,7 @@ namespace Oggio.Infrastructure.Collections;
 /// sources that have not ended, their described pictures and their scores. Locally it reads the tables. In production
 /// it reads the transfer views, <c>dbo.ImageCatalogue</c> and <c>dbo.CollectionScores</c> (L2-362).
 /// </summary>
-public static class CollectionSources
+public static class CollectionFacts
 {
     public static string Probe(bool production) => production
         ? "SELECT TOP 0 Data, Version FROM dbo.ImageCatalogue; SELECT TOP 0 Id, Live FROM dbo.CollectionScores"
