@@ -36,14 +36,14 @@ export class JobsPage extends AdminPage {
     await this.zone.fill('America/Toronto');
     await this.nameField.fill('Pool');
     await this.page.getByLabel('Region', { exact: true }).fill('Toronto');
-    await this.page.getByLabel('Attribution', { exact: true }).fill('City Pool');
-    await this.page.getByLabel('Terms URL').fill('https://pool.example/terms');
-    await this.button('Revalidate').click();
-    await this.button('Approve').click();
+    await this.page.getByLabel('Credit', { exact: true }).fill('City Pool');
+    await this.page.getByLabel('Terms page').fill('https://pool.example/terms');
+    await this.button('Check again').click();
+    await this.button('Continue to approval').click();
   }
   async approveAndRun() {
     await this.page.getByLabel('I confirm publisher permission').check();
-    await this.button('Save and run this source').click();
+    await this.button('Approve and run now').click();
   }
   async retryFailed(source: string) {
     await this.button('Retry failed (1)').click();
@@ -76,7 +76,7 @@ export class JobsPage extends AdminPage {
     await this.page
       .getByRole('textbox', { name: 'Source address' })
       .fill('https://pool.example/events.ics');
-    for (const name of ['Read events', 'Preview events', 'Review mappings'])
+    for (const name of ['Read events', 'Preview events', 'Review settings'])
       await this.page.getByRole('button', { name, exact: true }).click();
   }
   async suggest() {
@@ -84,13 +84,6 @@ export class JobsPage extends AdminPage {
     await this.button('Suggest settings').click();
   }
   async acceptSuggestion() {
-    await this.button('Use suggested fields').click();
-  }
-  async reviewSource() {
-    await this.nameField.fill('Pool');
-    await this.button('Approve').click();
-  }
-  async backToMapping() {
-    await this.button('Back').click();
+    await this.button('Use suggested settings').click();
   }
 }
