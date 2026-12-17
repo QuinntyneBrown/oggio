@@ -1,9 +1,7 @@
 // Acceptance Test
 // Traces to: L2-061, L2-072, L2-073, L2-080, L2-085, L2-086
 // Description: Public calendars stay usable at 320 px and 200% zoom in each theme.
-import { day } from '../fixtures/day';
 import { hold } from '../fixtures/announcements';
-import { household } from '../fixtures/household';
 import { expect, test } from '../fixtures/pages';
 import { publishers, savedEvent, today } from '../fixtures/public-feeds';
 import {
@@ -135,40 +133,6 @@ for (const size of reflowSizes) {
           'source link': calendars.results.getByRole('link'),
         });
         expect(await calendars.accessibilityIssues()).toEqual([]);
-      });
-
-      test('more calendars from Ahead, above the tabs', async ({ ahead, calendars, page }) => {
-        await page.route('**/api/household', (route) => route.fulfill({ json: household() }));
-        await page.route('**/api/forecast**', (route) =>
-          route.fulfill({ json: [{ ...day, optionCount: 0, picks: [] }] }),
-        );
-        await page.route('**/api/discovery**', (route) =>
-          route.fulfill({
-            json: {
-              asOf: today,
-              days: 7,
-              travel: 'drive',
-              travelLimit: 25,
-              timeZone: 'America/Toronto',
-              checkedCount: 0,
-              events: [],
-            },
-          }),
-        );
-        await ahead.open();
-        await ahead.button('Find outings').press('Enter');
-        await expect(calendars.area).toBeVisible();
-        await calendars.area.selectOption({ label: 'Greater Toronto' });
-        for (const section of await calendars.sections.all()) await section.press('Enter');
-        await expectReflow(ahead, 'From Ahead', {
-          'Close calendars': ahead.button('Close calendars'),
-          Area: calendars.area,
-          'each link': calendars.links,
-          'Calendar files': calendars.file,
-          'Check calendars': calendars.check,
-          Cancel: calendars.cancel,
-        });
-        expect(await ahead.accessibilityIssues()).toEqual([]);
       });
     });
   }

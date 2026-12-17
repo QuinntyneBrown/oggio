@@ -88,7 +88,8 @@ for (const size of reflowSizes) {
         await expect(ahead.list.getByText('A day at home')).toHaveCount(7);
         await expectReflow(ahead, 'Quiet week', {
           ...ranges,
-          'Find outings': ahead.button('Find outings'),
+          'Find events': ahead.link('Find events'),
+          'Review your household': ahead.link('Review your household'),
         });
         await expectReadable(ahead.list.getByText('A day at home'), 'Quiet week');
         expect(await ahead.accessibilityIssues()).toEqual([]);

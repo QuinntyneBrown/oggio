@@ -43,7 +43,10 @@ publisher will be online.
    Leave an idle tab open beyond its deadline. Expect a prompt for a fresh
    check and a single refresh on return, preserving the search text.
 7. Test an area with no qualifying events. There must be no fallback listings.
-   **Find outings** should offer the public calendars with no automatic request.
+   Ahead should say **Nothing nearby fits yet** for both 7 and 30 days.
+   **Find events** should open Explore, and **Review your household** the
+   household. Through every step in Today and Ahead, the network panel should
+   show requests to Oggio only, plus Google for a signed-in member's photo.
    On finishing, `./stop` should leave other checkouts running.
 
 ## Search on small screens and under zoom

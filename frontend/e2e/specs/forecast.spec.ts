@@ -103,15 +103,24 @@ test('shows the top pick and plan on seven consecutive local dates', async ({
 });
 
 test('keeps all seven dates under the quiet week introduction', async ({ ahead, page }) => {
-  await page.route('**/api/forecast?days=7', (r) =>
-    r.fulfill({ json: week.map((d) => ({ ...d, picks: [], confidence: 'No picks' })) }),
-  );
+  const quiet = week.map((d) => ({ ...d, picks: [], confidence: 'No picks' }));
+  await page.route('**/api/forecast?days=*', (r) => r.fulfill({ json: quiet }));
   await ahead.open();
-  await expect(page.getByText(/approved public calendars/)).toBeVisible();
+  await expect(ahead.heading('Nothing nearby fits yet')).toBeVisible();
+  await expect(page.getByText(/suits your family in the next 7 days/)).toBeVisible();
+  await expect(ahead.link('Find events')).toHaveAttribute('href', '/explore');
+  await expect(ahead.link('Review your household')).toHaveAttribute('href', '/household');
+  // There is nothing to browse, so the way onward is Find events.
+  await expect(ahead.button('Find outings')).toHaveCount(0);
+  await expect(ahead.main).not.toContainText(/calendar/i);
+  expect(await ahead.accessibilityIssues()).toEqual([]);
   await expect(ahead.days).toHaveCount(7);
   await expect(page.getByText('A day at home')).toHaveCount(7);
   await expect(page.getByText('Nothing fits yet')).toHaveCount(7);
   await expect(page.locator('og-day-list og-confidence-meter, .tag')).toHaveCount(0);
+  await ahead.month.click();
+  await expect(page.getByText(/suits your family in the next 30 days/)).toBeVisible();
+  await expect(ahead.link('Find events')).toBeVisible();
 });
 
 for (const width of [320, 1280]) {
