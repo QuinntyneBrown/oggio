@@ -10,6 +10,9 @@ namespace Oggio.Infrastructure.Discovery;
 
 public sealed class FeedStore(FamilyDb db, PublicEventIndex index) : IFeedStore, IListings
 {
+    // A large source's save writes a snapshot of many megabytes and its kept events in one command. On a 10 DTU
+    // database that took longer than SQL's default 30 seconds, so the Toronto drop-in feed was never saved.
+    public const int SaveTimeoutSeconds = 120;
     private static readonly JsonSerializerOptions ReadOptions = new()
     {
         RespectNullableAnnotations = true,
@@ -86,7 +89,10 @@ public sealed class FeedStore(FamilyDb db, PublicEventIndex index) : IFeedStore,
             Retire(former, snapshot);
             former.Revision = Guid.NewGuid();
         }
-        await db.SaveChangesAsync(token);
+        var before = db.Database.GetCommandTimeout();
+        db.Database.SetCommandTimeout(SaveTimeoutSeconds);
+        try { await db.SaveChangesAsync(token); }
+        finally { db.Database.SetCommandTimeout(before); }
         observed[id] = row.Revision;
     }
     // L2-298: an event this refresh no longer lists keeps its last facts for 30 days, so that its page can say it

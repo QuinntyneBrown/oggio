@@ -194,7 +194,7 @@ The following 29 journeys match the [video series](videos/README.md) in episode 
 
 ### What supports the family journeys
 
-- [Discovery](sources.md#refresh-rules) uses approved feeds, checks freshness, merges duplicates and tags interests. Only tests can inject fictional listings (`L2-052`, `L2-054–L2-060`).
+- [Discovery](sources.md#refresh-rules) uses approved feeds, checks freshness, merges duplicates and tags interests. Only tests can inject fictional listings (`L2-052`, `L2-054–L2-060`). A large feed, such as Toronto's drop-in programs, gets two minutes to save.
 - [Listing details](sources.md) identify the source and show an unknown end time as “end unlisted”. Oggio reserves the rest of that day when planning (`L2-061–L2-063`).
 - [Household access](../backend/tests/Oggio.Tests/HouseholdTests.cs) uses a browser cookie. A conflicting save from a second tab preserves the first change (`L2-067–L2-069`).
 
