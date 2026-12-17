@@ -1,6 +1,7 @@
 import { Button } from '../button/button';
 import {
   Component,
+  computed,
   input,
   model,
   viewChild,
@@ -29,6 +30,8 @@ export class Dialog {
   readonly busyStatus = input('Please wait…');
   readonly stacked = input(false);
   readonly size = input<'sm' | 'md' | 'lg'>('md');
+  /** A question is always small. */
+  protected readonly panel = computed(() => (this.confirmation() ? 'sm' : this.size()));
   readonly heading = input.required<string>();
   protected readonly id = uniqueId();
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');

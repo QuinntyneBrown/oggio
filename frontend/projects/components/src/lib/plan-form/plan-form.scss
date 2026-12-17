@@ -4,20 +4,20 @@
 .plan-form,
 .fields {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 label,
 legend {
   display: grid;
   min-width: 0;
-  gap: var(--space-2);
+  gap: var(--space-1-5);
   font: var(--text-label);
 }
 .input {
   width: 100%;
   min-width: 0;
   min-height: var(--control-height-lg);
-  padding-inline: var(--space-3);
+  padding-inline: var(--space-4);
   font: var(--text-body);
   border-radius: var(--radius-md);
   color: var(--color-fg-default);
@@ -55,11 +55,15 @@ legend {
   position: relative;
   align-items: center;
   justify-content: center;
+  gap: var(--space-1-5);
   min-height: var(--target-comfortable);
   padding-inline: var(--space-4);
   border-radius: var(--radius-full);
   border: var(--border-width-hairline) solid var(--color-border-control);
   background: var(--color-bg-surface);
+}
+.chip og-icon {
+  --icon-size: var(--icon-size-xs);
 }
 .chip input {
   position: absolute;
@@ -84,10 +88,6 @@ legend {
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-2);
 }
-.time-grid .input {
-  padding-inline: var(--space-2);
-  font-size: var(--font-size-sm);
-}
 .weekday {
   position: relative;
   min-width: 0;
@@ -103,12 +103,26 @@ legend {
   place-items: center;
   pointer-events: none;
 }
+// The clock takes the room on the right.
+.time-grid input {
+  padding-inline: var(--space-3) var(--space-2);
+}
 @container (width < 28rem) {
   .time-grid input::-webkit-calendar-picker-indicator {
     display: none;
   }
+  .time-grid .input {
+    padding-inline: var(--space-2);
+  }
+  .weekday select {
+    padding-inline-end: var(--space-6);
+  }
+  .chevron {
+    inset-inline-end: var(--space-1);
+  }
 }
-@container (width < 23rem) {
+// A 320px phone has no room for the larger text.
+@container (width < 19rem) {
   .time-grid .input {
     padding-inline: var(--space-1);
     font-size: var(--font-size-xs);
@@ -125,10 +139,12 @@ legend {
     gap: var(--space-3);
   }
 }
+// The line above the buttons crosses the whole sheet, past the body's own padding.
 .actions {
   display: grid;
-  gap: var(--space-3);
-  padding-top: var(--space-4);
+  gap: var(--space-2);
+  margin-inline: calc(-1 * var(--space-5));
+  padding: var(--space-4) var(--space-5) 0;
   border-top: var(--border-width-hairline) solid var(--color-border-default);
 }
 @media (min-width: 36rem) {

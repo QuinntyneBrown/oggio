@@ -23,7 +23,7 @@ After DELETE succeeds on the Plans tab, the row disappears and a `Toast` offers 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
 | [`L2-028`](../../../specs/L2.md#l2-028-remove-a-plan-with-confirm-and-undo) | `L1-007` | Given the editor for "Swimming" (Leo, Tuesday 16:00), when "Remove this plan" is activated, then a dialog shows "Remove Swimming?", "Leo's Tue 16:00 slot will be free for picks again." and the buttons "Keep it" and "Remove plan". |
-| [`L2-234`](../../../specs/L2.md#l2-234-plan-sheet-and-removal-confirm) | `L1-007` | Given XS or SM, when the sheet opens, then it is a bottom sheet over a scrim; given MD or wider, it is a centred panel. It is a `dialog` with `aria-modal`, named by its title, and Escape or the scrim closes it without saving. |
+| [`L2-234`](../../../specs/L2.md#l2-234-plan-sheet-and-removal-confirm) | `L1-007` | Given XS or SM, when the sheet opens, then it is a bottom sheet over a scrim; given MD or wider, it is a centred panel at most 512 px wide. It is a `dialog` with `aria-modal`, named by its title, and Escape or the scrim closes it without saving. |
 
 <details>
 <summary>L2-028: Remove a plan with confirm and Undo · Implemented in the spec baseline</summary>
@@ -38,13 +38,14 @@ After DELETE succeeds on the Plans tab, the row disappears and a `Toast` offers 
 <details>
 <summary>L2-234: Plan sheet and removal confirm · Implemented</summary>
 
-1. Given XS or SM, when the sheet opens, then it is a bottom sheet over a scrim; given MD or wider, it is a centred panel. It is a `dialog` with `aria-modal`, named by its title, and Escape or the scrim closes it without saving.
+1. Given XS or SM, when the sheet opens, then it is a bottom sheet over a scrim; given MD or wider, it is a centred panel at most 512 px wide. It is a `dialog` with `aria-modal`, named by its title, and Escape or the scrim closes it without saving.
 2. Given the sheet for a new plan, when it renders, then its title is "Add a regular plan", Activity has focus and the footer holds the primary "Add plan" (disabled while Activity is blank). Given an existing plan, its title is "Change plan" and the footer holds "Save changes" and a ghost danger "Remove this plan" with a trash icon, at the start from SM.
 3. Given the footer, when it renders on XS, then the buttons stack with the primary on top at full width; from SM they share one row with the primary at the end and at least 200 px wide.
 4. Given "Remove this plan" on the Plans tab, when activated, then the sheet closes and the dialog of L2-028 opens. During setup it removes at once (L2-028 criterion 4).
 5. Given a save, when it is pending, then the fields are read-only, the button reads "Adding plan…" or "Saving…" with `aria-busy`, and Escape and the scrim wait; given it fails, then the message of L2-025 or "Couldn't update your plans. Please try again." shows at the top of the sheet and nothing typed is lost.
 6. Given the sheet closes, when focus returns, then it goes to the control that opened it.
 7. Given reduced motion, when the sheet opens, then it does not slide.
+8. Given the dialog of L2-028, or any other that asks for a yes or no, when it opens at any width, then it is a small centred panel at most 384 px wide with space on every side. Its buttons stack below MD, with the one that acts on top, and share a row from MD.
 
 </details>
 

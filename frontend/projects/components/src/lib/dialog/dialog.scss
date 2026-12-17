@@ -35,9 +35,17 @@
 @media (min-width: 48rem) {
   .dialog__panel {
     border-radius: var(--radius-xl);
-    max-width: var(--layout-dialog-max);
     animation-name: scale-in;
   }
+}
+// A yes or no question is a small card in the middle of any screen, with no line above its buttons.
+dialog.dialog--question {
+  place-items: center;
+  padding: var(--space-5);
+}
+.dialog--question .dialog__panel {
+  border-radius: var(--radius-xl);
+  animation-name: scale-in;
 }
 .dialog__panel--sm {
   max-width: var(--layout-narrow);
@@ -105,6 +113,14 @@
 .dialog__icon--info {
   background: var(--color-info-bg);
   color: var(--color-info-icon);
+}
+.dialog--question .dialog__body {
+  font: var(--text-body-compact);
+  color: var(--color-fg-muted);
+}
+.dialog--question .dialog__footer {
+  padding-top: var(--space-2);
+  border-top: 0;
 }
 .drawer {
   position: fixed;

@@ -404,9 +404,9 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
-| [Glance at the week](detailed-designs/plans/list-weekly-plans/README.md) | Open [Plans](mocks/pages/plans/default.html) and choose **Add a plan**. From 768 px, see weekly plans and travel time below the list, moving beside it at 992 px. | `L2-027`, `L2-232` | 100% |
+| [Glance at the week](detailed-designs/plans/list-weekly-plans/README.md) | Open [Plans](mocks/pages/plans/default.html) and choose **Add a plan**. From 768 px, see weekly plans and travel time below the list, moving beside it at 992 px. If the plans cannot load, read that they are safe and **Try again**. | `L2-027`, `L2-232` | 100% |
 | [Change a plan beside the list](detailed-designs/plans/finish-setup-with-plans/README.md) | From 1200 px, [edit beside the setup list](mocks/pages/setup-plans/editing.html). Move straight to **Where** after selecting a plan and type without changing **Activity**. Resize to the sheet and back without losing the draft. Cancel a change or remove a plan immediately during setup. Finish with saved plans or skip plans entirely. | `L2-030`, `L2-233` | 100% |
-| [Use the plan sheet](detailed-designs/plans/create-and-edit-weekly-plans/README.md) | On Plans, open [Add a regular plan](mocks/dialogs/plan-editor/default.html) or **Change plan** in a bottom sheet below 768 px or a centred dialog from 768 px. Return to the draft with **Keep it** or confirm removal and choose **Undo**. | `L2-234` | 100% |
+| [Use the plan sheet](detailed-designs/plans/create-and-edit-weekly-plans/README.md) | On Plans, open [Add a regular plan](mocks/dialogs/plan-editor/default.html) or **Change plan** in a bottom sheet below 768 px or a centred dialog from 768 px. Answer a small centred question to return to the draft with **Keep it** or confirm removal, then choose **Undo**. | `L2-234` | 100% |
 | [Fill in a plan](detailed-designs/plans/create-and-edit-weekly-plans/README.md) | Use **Activity**, **Who goes**, **Where**, **Every**, **From** and **Until** in that order. Choose the weekday from a menu in both editors. | `L2-025`, `L2-235` | 100% |
 
 ## Swipeable picks, top navigation and today's plans

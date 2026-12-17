@@ -24,7 +24,7 @@
 }
 .empty__text {
   color: var(--color-fg-muted);
-  max-width: 36ch;
+  max-width: var(--empty-text-max, 36ch);
 }
 .empty__actions {
   display: flex;

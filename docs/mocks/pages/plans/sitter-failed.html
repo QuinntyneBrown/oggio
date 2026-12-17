@@ -58,22 +58,24 @@
           </div>
           <button class="btn btn--ghost btn--icon" type="button" aria-label="Change Mass" data-mock-href="../../dialogs/plan-editor/edit.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
         </li></ul>
-        <section aria-labelledby="evenings" style="margin-top:var(--space-6)">
-        <h2 id="evenings">Evenings for two</h2>
-        <p class="page-sub">Tell us when you used a sitter to get evening suggestions on Today. This is optional.</p>
-        <div class="field"><label class="field__label" for="sitter-date">Sitter date</label><input class="input" id="sitter-date" name="sitter-date" type="date" value="2026-06-05" aria-describedby="sitter-date-help" autocomplete="off" required><span class="field__help" id="sitter-date-help">Choose today or one of the previous 59 days.</span></div>
-        <button class="btn" type="button" data-mock-href="../../pages/plans/sitter-recording.html">Try again</button>
-        <p role="alert">Couldn’t record this date.</p>
-      </section>
           </div>
           <section class="week-glance" aria-labelledby="wg-title">
           <h2 class="week-glance__title" id="wg-title">Your week at a glance</h2>
-          <p class="week-glance__lead">Shaded time is kept clear, with time either side for travel. Each plan is listed on the left.</p>
+          <p class="week-glance__lead">Shaded time is kept clear, with time either side for travel.</p>
           <div class="week-glance__chart" aria-hidden="true">
             <span></span><div class="week-glance__axis"><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span></div>
             <span class="week-glance__day">Mon</span><div class="week-glance__track"></div><span class="week-glance__day">Tue</span><div class="week-glance__track"><span class="week-glance__buffer" style="--from: 66.67; --span: 8.33; --pad: 4.17;"></span><span class="week-glance__block" style="--from: 66.67; --span: 8.33;" title="Swimming · 16:00–17:00"><span>Leo</span></span></div><span class="week-glance__day">Wed</span><div class="week-glance__track"></div><span class="week-glance__day">Thu</span><div class="week-glance__track"></div><span class="week-glance__day">Fri</span><div class="week-glance__track"></div><span class="week-glance__day">Sat</span><div class="week-glance__track"><span class="week-glance__buffer" style="--from: 8.33; --span: 8.34; --pad: 4.17;"></span><span class="week-glance__block" style="--from: 8.33; --span: 8.34;" title="Ballet · 09:00–10:00"><span>Ada</span></span></div><span class="week-glance__day">Sun</span><div class="week-glance__track"><span class="week-glance__buffer" style="--from: 16.67; --span: 10.41; --pad: 4.17;"></span><span class="week-glance__block" style="--from: 16.67; --span: 10.41;" title="Mass · 10:00–11:15"><span>Everyone</span></span></div>
           </div>
         </section>
+          <section class="evenings" aria-labelledby="evenings">
+        <h2 id="evenings">Evenings for two</h2>
+        <p>Tell us when you used a sitter to get evening suggestions on Today. This is optional.</p>
+        <div class="evenings__form">
+          <div class="field"><label class="field__label" for="sitter-date">Sitter date</label><input class="input" id="sitter-date" name="sitter-date" type="date" value="2026-06-05" aria-describedby="sitter-date-help" autocomplete="off" required><span class="field__help" id="sitter-date-help">Choose today or one of the previous 59 days.</span></div>
+          <button class="btn" type="button" data-mock-href="../../pages/plans/sitter-recording.html">Try again</button>
+        </div>
+        <p role="alert">Couldn’t record this date.</p>
+      </section>
         </div>
       </div>
   </main>

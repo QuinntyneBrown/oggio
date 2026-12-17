@@ -35,6 +35,7 @@ test.beforeEach(async ({ account, page }) => {
 });
 
 test('on a phone the action wraps under the heading and the answers stack', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto('/account');
   const title = await box(heading(page));
