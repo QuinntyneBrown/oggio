@@ -28,7 +28,7 @@ The weekly view takes the first pick for each populated day. The service provide
 
 Open the explanation on Sunday. Verified means the organiser's listing was checked again today and fits the family's plans. Likely means a recent listing looks suitable and still needs confirmation for that day. Early look means the listing is further out and could change. An empty day has no pick to rate. Give it the quiet day wording and leave off the meter, so it can never be mistaken for a tentative event.
 
-Try a whole week with no suggestions. The empty mock gives you an introduction explaining which calendars Oggio checks. The detailed design keeps every dated home day underneath that explanation. A parent checking Wednesday should still be able to find Wednesday. A failed request is a separate case. Keep the chosen range visible, offer a retry and fetch that same range again so the family can continue where they left off.
+Try a whole week with no suggestions. The empty mock says that nothing nearby fits yet and that Oggio looks for new events every morning. Find events opens Explore, where Maya can search everything in her area. The detailed design keeps every dated home day underneath that introduction. A parent checking Wednesday should still be able to find Wednesday. A failed request is a separate case. Keep the chosen range visible, offer a retry and fetch that same range again so the family can continue where they left off.
 
 ## Acceptance
 
