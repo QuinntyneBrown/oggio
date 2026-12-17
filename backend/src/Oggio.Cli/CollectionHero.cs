@@ -136,6 +136,7 @@ internal static class CollectionHero
             error.WriteLine("No collection has that link. Copy it from Oggio Admin › Collections.");
             return report.Finish("invalid", ExitCodes.Usage, current().Counts(), "Nothing was changed.");
         }
+        if (item.GoesLiveAt != null) return Scheduled(report, current, error);
         var draft = item.Draft;
         var prompt = NanoBanana.HeroPrompt(name ?? draft.Name, tagline ?? draft.Tagline, description ?? draft.Intro, template);
         record(current() with { Prompt = prompt });
@@ -171,6 +172,7 @@ internal static class CollectionHero
                 return report.Finish("failed", ExitCodes.Failed, current().Counts(), "Nothing was changed.");
             }
             var stored = book.Collections[index];
+            if (stored.GoesLiveAt != null) return Scheduled(report, current, error);
             book.Collections[index] = stored with
             {
                 Draft = stored.Draft with { Hero = hero }, Version = stored.Version + 1,
@@ -189,6 +191,13 @@ internal static class CollectionHero
         }
         error.WriteLine("The collections kept changing while og saved. Nothing was changed. Run the command again.");
         return report.Finish("failed", ExitCodes.Failed, current().Counts(), "Nothing was changed.");
+    }
+
+    // A scheduled draft goes live on its own, so a hero nobody reviewed would reach families.
+    private static int Scheduled(TransferReport report, Func<Outcome> current, TextWriter error)
+    {
+        error.WriteLine("This collection is scheduled to go live. Unschedule it in Oggio Admin first, so that the new hero is reviewed before families see it.");
+        return report.Finish("refused", ExitCodes.Refused, current().Counts(), "Nothing was changed.");
     }
 
     private static string Fit(string text) => text.Length <= 140 ? text : text[..139].TrimEnd() + "…";

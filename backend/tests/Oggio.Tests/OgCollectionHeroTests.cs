@@ -259,6 +259,19 @@ public sealed class OgCollectionHeroTests : IDisposable
     }
 
     [Fact]
+    public async Task L2_357_8_AScheduledCollectionIsRefusedBecauseItWouldGoLiveUnreviewed()
+    {
+        await Collections(Winter() with { GoesLiveAt = TransferSite.Now.AddDays(1) });
+        site.GeminiKey = "key";
+        var result = Json("collections", "hero", "generate", "--local", "--collection", "winter-weekends");
+        Assert.Equal(3, result.Exit);
+        Assert.Contains("This collection is scheduled to go live. Unschedule it in Oggio Admin first, so that the new hero is reviewed before families see it.",
+            result.Error);
+        Assert.Empty(site.Requests);
+        Assert.Equal(0, Photos());
+    }
+
+    [Fact]
     public async Task L2_357_5_APromptTemplateReplacesTheDefaultButKeepsTheRules()
     {
         await Collections(Winter());

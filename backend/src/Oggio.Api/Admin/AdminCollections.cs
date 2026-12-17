@@ -386,6 +386,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
             // Any other hero is the cover of an event.
             string[] gone = [.. new[] { item.Draft.Hero?.PhotoId, item.Live?.Hero?.PhotoId }.OfType<string>().Distinct()
                 .Where(photo => !book.Uses(photo) && book.Uploads.Remove(photo))];
+            foreach (var photo in gone) book.Generated.Remove(photo);
             var photos = gone.Select(photo => new AdminPhoto { Id = Guid.Parse(photo), Bytes = [], ContentType = "" }).ToArray();
             db.AdminPhotos.RemoveRange(photos);
             if (await Store(row, book, attempt, token))
@@ -513,6 +514,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
             foreach (var old in book.Uploads.Where(x => now - x.Value > UnusedFor && !book.Uses(x.Key)).Select(x => x.Key).ToArray())
             {
                 book.Uploads.Remove(old);
+                book.Generated.Remove(old);
                 db.AdminPhotos.Remove(new() { Id = Guid.Parse(old), Bytes = [], ContentType = "" });
             }
             book.Uploads[id.ToString("N")] = now;
