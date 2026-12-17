@@ -1,31 +1,35 @@
-<div [class.range-bar]="segmented()">
-  <div
-    [class]="segmented() ? 'seg' : 'tabs'"
-    role="tablist"
-    [attr.aria-label]="label()"
-    (keydown)="move($event)"
-  >
-    @for (item of items(); track $index) {
-      <button
-        #tab
-        type="button"
-        [class]="segmented() ? 'seg__item' : 'tab'"
-        role="tab"
-        [id]="id + '-' + $index"
-        [disabled]="item.disabled"
-        [attr.tabindex]="active() === $index ? 0 : -1"
-        [attr.aria-selected]="active() === $index"
-        [attr.aria-controls]="id + '-panel'"
-        (click)="selected.set($index)"
-      >
-        {{ item.label }}
-        @if (item.count !== undefined) {
-          <span class="badge badge--count">{{ item.count }}</span>
-        }
-      </button>
-    }
+<div [class.heading-bar]="segmented()">
+  <!-- A page title that shares the row with its switch from MD. -->
+  <ng-content select="[tabHeading]" />
+  <div [class.range-bar]="segmented()">
+    <div
+      [class]="segmented() ? 'seg' : 'tabs'"
+      role="tablist"
+      [attr.aria-label]="label()"
+      (keydown)="move($event)"
+    >
+      @for (item of items(); track $index) {
+        <button
+          #tab
+          type="button"
+          [class]="segmented() ? 'seg__item' : 'tab'"
+          role="tab"
+          [id]="id + '-' + $index"
+          [disabled]="item.disabled"
+          [attr.tabindex]="active() === $index ? 0 : -1"
+          [attr.aria-selected]="active() === $index"
+          [attr.aria-controls]="id + '-panel'"
+          (click)="selected.set($index)"
+        >
+          {{ item.label }}
+          @if (item.count !== undefined) {
+            <span class="badge badge--count">{{ item.count }}</span>
+          }
+        </button>
+      }
+    </div>
+    <ng-content select="[tabActions]" />
   </div>
-  <ng-content select="[tabActions]" />
 </div>
 <div
   role="tabpanel"

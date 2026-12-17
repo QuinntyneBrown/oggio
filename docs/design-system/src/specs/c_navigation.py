@@ -621,7 +621,7 @@ subtle_panel = {
                 "parts": [("Surface", "<code>--color-bg-subtle</code>, <code>--radius-xl</code>, no border or shadow."),
                           ("Heading", "The page’s own heading; it names the landmark."), ("Body", "Free content.")]},
     "variants": [
-        {"title": "Default", "html": KEY, "caption": "The confidence key beside the week, from XL.", "code": KEY_CODE},
+        {"title": "Default", "html": KEY, "caption": "The confidence key: under the week from MD and beside it from LG.", "code": KEY_CODE},
         {"title": "From LG", "html": '<section class="panel panel--from-lg" aria-labelledby="data-title"><h2 class="sure__title" id="data-title">Your data</h2>'
                                      '<p class="sure__lead">There’s no account. Your answers are tied to this browser.</p></section>',
          "caption": "<code>from=\"lg\"</code>: plain page content below LG (62rem), a panel from LG. Narrow the window to see the fill go.",

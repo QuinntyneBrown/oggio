@@ -29,9 +29,23 @@ for (const [width, height] of sizes) {
       expect(third.y).toBeGreaterThan(tomorrow.y);
       expect(third.x).toBe(tomorrow.x);
     }
+    // The title clears the logo. From MD it shares a row with the switch; on a phone the switch
+    // and How sure? share the next one (L2-041).
+    const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+    const periods = (await ahead.periods.boundingBox())!;
+    const sure = (await ahead.howSure.boundingBox())!;
+    const header = (await page.getByRole('banner').boundingBox())!;
+    expect(title.y).toBeGreaterThanOrEqual(header.y + header.height + 16);
+    if (width >= 768) expect(periods.y).toBeLessThan(title.y + title.height);
+    else expect(periods.y).toBeGreaterThanOrEqual(title.y + title.height);
+    if (width >= 390) expect(sure.y).toBeLessThan(periods.y + periods.height);
+    const columns = await ahead.days.evaluateAll(
+      (days) => new Set(days.slice(1).map((day) => day.getBoundingClientRect().x)).size,
+    );
+    expect(columns).toBe(width >= 1200 ? 3 : width >= 768 ? 2 : 1);
     const key = page.getByRole('complementary', { name: 'How sure are we?' });
-    if (width >= 1200) {
-      // The confidence key sits beside the week in the side region (L2-043, L2-084).
+    if (width >= 992) {
+      // The confidence key sits beside the week in the side region (L2-043).
       await expect(key).toBeVisible();
       const [list, side] = [
         await page.locator('.week__main').boundingBox(),
@@ -39,6 +53,10 @@ for (const [width, height] of sizes) {
       ];
       expect(side!.x).toBeGreaterThan(list!.x + list!.width);
       await expect(key.getByRole('term')).toHaveText(['Verified', 'Likely', 'Early look']);
+    } else if (width >= 768) {
+      // On a tablet it follows the week.
+      const last = (await ahead.days.last().boundingBox())!;
+      expect((await key.boundingBox())!.y).toBeGreaterThan(last.y + last.height);
     } else {
       await expect(key).toBeHidden();
     }
