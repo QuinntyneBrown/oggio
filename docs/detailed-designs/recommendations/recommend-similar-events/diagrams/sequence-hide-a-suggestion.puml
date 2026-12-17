@@ -1,0 +1,38 @@
+@startuml
+title UML sequence behaviour — Hide a suggestion
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Household member" as n0
+box "Frontend — Oggio web app" #EFF8FF
+  participant "SimilarEventsRow" as row
+  participant "NotInterested" as ni
+  participant "EventPage" as page
+end box
+box "Backend — Oggio API and Domain" #ECFDF3
+  participant "Personalisation\nController" as per
+  participant "EventRecommendations\nController" as ctl
+  participant "Ranking" as rank
+end box
+n0 -> row : Press ⋯ on a card
+row -> ni : open(eventId)
+n0 -> ni : L2-311 Choose a reason, Hide it
+ni -> per : POST not-interested
+alt Failed
+per --> ni : error
+ni --> n0 : We couldn’t hide this. Try again.
+else Saved
+per --> ni : message, personalisation
+ni -> page : L2-322 Hidden event
+page -> row : Remove the card, no placeholders
+page -> ctl : GET recommendations, with cookie
+ctl -> rank : L2-309 Eligible candidates
+rank --> ctl : Without the hidden event
+ctl --> page : 200, private, no-store
+page -> row : The refilled row, or no section under three
+ni --> n0 : L2-312 Toast with Undo
+end
+@enduml

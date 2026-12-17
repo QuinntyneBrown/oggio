@@ -41,7 +41,6 @@ class EventPageView {
   +Score: EventScoreView?
   +Details: EventDetails?
   +OtherDates: EventDate[]?
-  +Related: RelatedEvent[]?
 }
 class EventDetails {
   +Summary: string?

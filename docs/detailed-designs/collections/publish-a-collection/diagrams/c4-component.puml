@@ -1,0 +1,33 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Publish a collection
+Container_Boundary(adminapp, "Oggio Admin") {
+  Component(editor, "CollectionEditor", "Angular component", "The draft and its dirty state")
+  Component(bar, "PublishBar", "Angular component", "Discard, Save draft, Publish")
+  Component(dialog, "PublishDialog", "Angular component", "Now or at a date and time")
+  Component(menu, "More actions", "Angular", "Cancel schedule, Unpublish, Delete collection")
+  Component(check, "PublishCheck", "TypeScript", "What must be there before publishing")
+  Component(guard, "keepCollectionChanges", "Angular guard", "Asks before leaving a dirty editor")
+  Component(client, "CollectionsApi", "Angular service", "Typed calls")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AdminCollectionsController", "ASP.NET Core controller", "Publish, unschedule, unpublish, delete")
+  Component(store, "AdminCollections", "C#", "Draft, live version, schedule and history")
+  Component(scheck, "PublishCheck", "C#", "The same checks on the server")
+  Component(job, "CollectionSchedule", "Hosted service", "Publishes at the scheduled time")
+}
+ComponentDb(db, "Oggio database", "SQL")
+Rel(editor, bar, "Holds")
+Rel(bar, dialog, "Publish")
+Rel(dialog, check, "Before sending")
+Rel(editor, menu, "Holds")
+Rel(editor, guard, "On leaving")
+Rel(dialog, client, "Publishes")
+Rel(menu, client, "Unschedules, unpublishes, deletes")
+Rel(client, ctrl, "Requests", "HTTPS")
+Rel(ctrl, store, "Changes")
+Rel(store, scheck, "Checks")
+Rel(job, store, "Publishes due collections")
+Rel(store, db, "AdminDocuments: collections, and the subscriber tables")
+@enduml

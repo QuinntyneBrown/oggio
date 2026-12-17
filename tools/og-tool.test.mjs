@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-253, L2-255, L2-257, L2-258, L2-259, L2-260, L2-263, L2-345
+// Traces to: L2-253, L2-255, L2-257, L2-258, L2-259, L2-260, L2-263, L2-346
 // Description: Pack og, install it as a .NET tool outside the checkout and run the installed command.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

@@ -27,6 +27,18 @@
       >
     </main>
   }
+  @case ('#similar-loading') {
+    <main>
+      <h1>Similar events, loading</h1>
+      <og-similar-events [loading]="true" />
+    </main>
+  }
+  @case ('#similar-failed') {
+    <main>
+      <h1>Similar events, not loaded</h1>
+      <og-similar-events [failed]="!retried()" [events]="similar" (retry)="retried.set(true)" />
+    </main>
+  }
   @default {
     <og-skip-link /><og-top-bar [items]="nav" />
     <main id="main" class="og-ui">
@@ -34,7 +46,10 @@
         ><og-container-grid-stack layout="stack">
           <h1>Oggio components</h1>
           <nav class="cluster" aria-label="Screen examples">
-            @for (s of ['welcome', 'setup', 'app', 'error']; track s) {
+            @for (
+              s of ['welcome', 'setup', 'app', 'error', 'similar-loading', 'similar-failed'];
+              track s
+            ) {
               <a [href]="'#' + s" (click)="$event.preventDefault(); reload(s)">{{ s }}</a>
             }
           </nav>
@@ -194,6 +209,7 @@
           <og-status-banner heading="This event has ended."
             >It ran on Sat 13 June.</og-status-banner
           >
+          <og-similar-events [events]="similar" [personal]="true" />
           <og-action-bar [fixed]="false" (share)="sharing.set(true)"
             ><og-link variant="accent" href="https://example.org" [block]="true"
               >See the listing</og-link

@@ -1,6 +1,6 @@
 -- infra/setup.ps1 runs this as the Entra administrator after the migration. Operators of the og tool
 -- join one of these roles. None reaches households or policy changes. Only the image writer reaches the
--- Admin catalogue, and only through one view and two procedures (L2-350).
+-- Admin catalogue, and only through one view and two procedures (L2-351).
 IF DATABASE_PRINCIPAL_ID('oggio_transfer_reader') IS NULL
   CREATE ROLE oggio_transfer_reader
 IF DATABASE_PRINCIPAL_ID('oggio_transfer_writer') IS NULL

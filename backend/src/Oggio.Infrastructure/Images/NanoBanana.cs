@@ -12,7 +12,7 @@ public sealed record GeneratedImage(byte[] Bytes, string? Alt, string Prompt);
 public sealed class GenerationRefusedException(string message) : Exception(message);
 
 /// <summary>
-/// Generates a picture for an event with Google's Gemini image model, known as Nano Banana (L2-348). The key
+/// Generates a picture for an event with Google's Gemini image model, known as Nano Banana (L2-349). The key
 /// travels only in the request header and never appears in a message.
 /// </summary>
 public sealed class NanoBanana(HttpClient client, string key)

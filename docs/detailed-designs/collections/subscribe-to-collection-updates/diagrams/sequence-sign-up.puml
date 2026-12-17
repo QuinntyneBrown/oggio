@@ -1,0 +1,54 @@
+@startuml
+title UML sequence behaviour — Sign up
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Visitor or family" as v
+box "Frontend — Family web app" #E0F2FE
+  participant "og-signup-box" as b
+  participant "CollectionClient" as c
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "DeliveryLimits" as l
+  participant "CollectionsController" as ctl
+  participant "CollectionSignups" as s
+  participant "ShareStops" as st
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+v -> b : Email, Sign up
+alt not one @ with a dot in the domain, or over 254 characters
+  b --> v : "That email doesn’t look quite right." as an alert (L2-335 criterion 2)
+else looks right
+  b --> v : "Signing up…"
+  b -> c : signUp(slug, email)
+  c -> l : POST /api/collections/{slug}/signups
+  alt more than 10 a minute from this IP
+    l --> c : 429 (L2-341 criterion 6)
+  else within the limits
+    l -> ctl : SignUp
+    ctl -> s : SignUp(slug, email)
+    s -> st : Stopped(empty account, email)
+    alt stopped all Oggio emails
+      s -> s : Nothing (L2-335 criterion 5)
+    else new
+      s -> db : Subscription, and a CollectionSends row of kind confirm
+    else waiting, last email 24 hours ago or more
+      s -> db : ConfirmEmailSentAt now, and a new confirm row
+    else waiting under 24 hours, or confirmed
+      s -> s : Nothing
+    end
+    ctl --> c : 202, the same in every case (L2-335 criterion 4)
+  end
+  alt 202
+    c --> b : Accepted
+    b --> v : "Check your inbox" (L2-335 criterion 3)
+  else error or 10 seconds without an answer
+    b --> v : "Couldn’t sign you up. Try again." with the address kept (L2-335 criterion 6)
+  end
+end
+@enduml

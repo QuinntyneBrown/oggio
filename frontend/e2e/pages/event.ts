@@ -1,5 +1,6 @@
 import { AppScreen } from './app-screen';
 import { eventId, eventSlug, type EventAnswer } from '../fixtures/event';
+import { suggestions, type SimilarItem } from '../fixtures/similar';
 
 /** An event's public page: its facts, actions, states and share sheet (L2-293 to L2-302). */
 export class EventPage extends AppScreen {
@@ -23,6 +24,11 @@ export class EventPage extends AppScreen {
   readonly back = this.main.getByRole('link', { name: 'Back', exact: true });
   readonly signIn = this.link('Sign in');
   readonly getPicks = this.link('Get your picks');
+  /** "You may also like" (L2-320). */
+  readonly similar = this.section('You may also like');
+  readonly cards = this.similar.getByRole('link');
+  readonly scrollBack = this.similar.getByRole('button', { name: 'Scroll back', exact: true });
+  readonly scrollOn = this.similar.getByRole('button', { name: 'Scroll on', exact: true });
   readonly wordmark = this.link('Oggio, Welcome');
 
   /** Answer the public endpoint for the fixture's event. */
@@ -31,6 +37,12 @@ export class EventPage extends AppScreen {
       typeof answer === 'number'
         ? route.fulfill({ status: answer })
         : route.fulfill({ json: answer }),
+    );
+  }
+  /** Answer the event's recommendations (L2-344). */
+  serveSimilar(items: SimilarItem[], id = eventId) {
+    return this.page.route('**/api/events/' + id + '/recommendations', (route) =>
+      route.fulfill({ json: suggestions(items, id) }),
     );
   }
   /** Answer the household's own fit: a body, or a bare status. */

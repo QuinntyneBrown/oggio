@@ -1,0 +1,35 @@
+@startuml
+title UML sequence behaviour — Plan a mailing
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+box "Backend — Oggio API" #D1FADF
+  participant "CollectionUpdateJob" as j
+  participant "CollectionMail" as r
+  participant "AdminCollections" as ac
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+loop every minute
+  j -> r : Ready?
+  alt delivery, sender or postal address missing (L2-337 criterion 8)
+    r --> j : No: nothing is planned
+  else ready
+    j -> ac : Published collections with email updates on
+    loop each collection whose time in Toronto has passed (L2-337 criterion 1)
+      j -> db : Insert CollectionMailings for the collection and the Toronto date
+      alt already planned by another replica
+        db --> j : Unique key: nothing to do
+      else planned
+        j -> j : Headline and intro if NextEmail.SetAt is after the last mailing
+        j -> db : Confirmed subscribers with a member that joined after max(LastSentAt, ConfirmedAt) (L2-337 criterion 2)
+        j -> db : One CollectionSends row of kind update for each, unique by subscription, kind and date (L2-337 criterion 3)
+      end
+    end
+  end
+end
+@enduml

@@ -46,6 +46,7 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
     internal sealed class Reads : DbCommandInterceptor
     {
         public int Count;
+        public System.Collections.Concurrent.ConcurrentQueue<string> Commands { get; } = new();
         public bool Fail { get; set; }
         public override InterceptionResult<DbDataReader> ReaderExecuting(DbCommand command,
             CommandEventData data, InterceptionResult<DbDataReader> result)
@@ -57,6 +58,7 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
             CommandEventData data, InterceptionResult<DbDataReader> result, CancellationToken token = default)
         {
             Interlocked.Increment(ref Count);
+            Commands.Enqueue(command.CommandText);
             if (Fail) throw new TimeoutException("The test database is offline.");
             return ValueTask.FromResult(result);
         }

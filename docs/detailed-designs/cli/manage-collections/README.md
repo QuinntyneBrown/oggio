@@ -17,7 +17,7 @@ og collections images generate --production --collection <slug> --events --missi
 og collections images generate --production --all --missing-only --limit 10 --dry-run
 ```
 
-**Reading.** `list`, `show` and `export` call the collections admin API with the operator's Admin editor or owner role. They show each collection's slug, name, status, rule or hand-picked events, event count, events left out for lack of a picture and whether it has a hero. No subscriber or address is ever read or shown (`L2-351`).
+**Reading.** `list`, `show` and `export` call the collections admin API with the operator's Admin editor or owner role. They show each collection's slug, name, status, rule or hand-picked events, event count, events left out for lack of a picture and whether it has a hero. No subscriber or address is ever read or shown (`L2-352`).
 
 **Updating.** `update` sends what the collection editor sends, with the version it read. The API applies the editor's validation and history and answers 409 on a stale copy, which og reports without retrying. Saving makes a draft; `--publish` or `--schedule` with `--confirm` matches **Publish** and **Schedule** in Admin.
 
@@ -29,14 +29,14 @@ og collections images generate --production --all --missing-only --limit 10 --dr
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-351`](../../../specs/L2.md#l2-351-collections-from-the-command-line) | `L1-038` | Given collections, when an operator runs `og collections list`, `show --collection <slug>` or `export --output collections.json`, then og shows or writes each collection's slug, name, status, how its events are chosen, its event count, how many of its events are left out for lack of a picture, and whether it has a hero. No subscriber or address ever appears. |
+| [`L2-352`](../../../specs/L2.md#l2-352-collections-from-the-command-line) | `L1-038` | Given collections, when an operator runs `og collections list`, `show --collection <slug>` or `export --output collections.json`, then og shows or writes each collection's slug, name, status, how its events are chosen, its event count, how many of its events are left out for lack of a picture, and whether it has a hero. No subscriber or address ever appears. |
 
 <details>
-<summary>L2-351: Collections from the command line · Planned</summary>
+<summary>L2-352: Collections from the command line · Planned</summary>
 
 1. Given collections, when an operator runs `og collections list`, `show --collection <slug>` or `export --output collections.json`, then og shows or writes each collection's slug, name, status, how its events are chosen, its event count, how many of its events are left out for lack of a picture, and whether it has a hero. No subscriber or address ever appears.
 2. Given `og collections update --input collections.json`, when it runs, then it changes what the collection editor changes through the same validation, history and conflict rules (409 on a stale copy). Publishing or scheduling needs `--publish` or `--schedule <time>` together with `--confirm`.
-3. Given `og collections images generate --collection <slug> --hero`, when it runs, then it generates a hero of at least 2400 × 1000 px from the collection's public text and events, with the rules of L2-348, alt text and Keep in view, and adds it to the hero library.
+3. Given `og collections images generate --collection <slug> --hero`, when it runs, then it generates a hero of at least 2400 × 1000 px from the collection's public text and events, with the rules of L2-349, alt text and Keep in view, and adds it to the hero library.
 4. Given `--events --missing-only`, when it runs for a collection or for `--all`, then og gives the collection's events without a picture one through the event commands above, and reports how many events were left out for lack of a picture before and after.
 
 </details>

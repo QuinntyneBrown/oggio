@@ -6,13 +6,13 @@ participant "Collections admin API\n(issue 555)" as api
 participant "og events images" as events
 participant "NanoBanana" as model
 
-Operator -> cmd : og collections images generate --collection <slug> --hero --events --missing-only (L2-351)
+Operator -> cmd : og collections images generate --collection <slug> --hero --events --missing-only (L2-352)
 cmd -> api : read the collection and its events
 api --> cmd : name, tagline, introduction, events, which lack a picture
-cmd -> model : hero prompt from public text (L2-348)
+cmd -> model : hero prompt from public text (L2-349)
 model --> cmd : picture and alt text
 cmd -> api : save the hero as a draft change (409 if stale)
-cmd -> events : the events without a picture (L2-344 to L2-349)
+cmd -> events : the events without a picture (L2-345 to L2-350)
 events --> cmd : added, skipped, failed
 cmd --> Operator : events left out before and after
 @enduml

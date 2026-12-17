@@ -1,0 +1,107 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Manage collections
+class CollectionBook {
+  +Items: List<StoredCollection>
+  +Slugs: Dictionary<string, Guid>
+}
+class StoredCollection {
+  +Id: Guid
+  +Draft: CollectionDraft
+  +Live: CollectionDraft?
+  +GoesLiveAt: DateTimeOffset?
+  +PublishedAt: DateTimeOffset?
+  +Version: int
+  +EditedAt: DateTimeOffset
+  +EditedBy: string
+  +History: List<CollectionChange>
+}
+class CollectionDraft {
+  +Name: string
+  +Tagline: string
+  +Intro: string
+  +Slug: string
+  +Hero: HeroImage?
+  +Events: EventChoice
+  +Sections: CollectionSection[]
+  +Emails: EmailSettings
+}
+class HeroImage {
+  +PhotoId: Guid
+  +Alt: string
+  +Focus: "top"|"middle"|"bottom"
+}
+class CollectionSection {
+  +Id: Guid
+  +Kind: "carousel"|"text"|"featured"|"signup"
+  +Title: string?
+  +Source: string?
+  +Limit: int?
+  +Heading: string?
+  +Text: string?
+  +EventId: string?
+  +Why: string?
+}
+class CollectionChange {
+  +At: DateTimeOffset
+  +By: string
+  +Summary: string
+}
+class EventChoice
+class EmailSettings
+class AdminCollections {
+  +List(): CollectionRow[]
+  +Create(name, admin): StoredCollection
+  +Read(id): CollectionDetail
+  +Save(id, draft, version, admin): CollectionDetail
+}
+class AdminCollectionsController {
+  +List(): CollectionRow[]
+  +Create(body): IActionResult
+  +Read(id): CollectionDetail
+  +Save(id, body): IActionResult
+  +Preview(id, draft): PageView
+  +Heroes(): HeroChoice[]
+  +Upload(file): IActionResult
+  +Events(q): EventRow[]
+}
+class CollectionValidator {
+  +Check(draft, book, catalogue): Problem[]
+}
+class CollectionSlugs {
+  {static} +From(name): string
+  {static} +Valid(slug): bool
+  {static} +Free(slug, id, book): bool
+}
+class HeroUpload {
+  +Read(file): AdminPhoto
+}
+class HeroImages {
+  +Crop(photo, focus, size): byte[]
+}
+CollectionBook "1" *-- "*" StoredCollection
+StoredCollection "1" *-- "1..2" CollectionDraft : draft, live
+StoredCollection "1" *-- "*" CollectionChange : history
+CollectionDraft --> HeroImage
+CollectionDraft "1" *-- "1..12" CollectionSection
+CollectionDraft --> EventChoice
+CollectionDraft --> EmailSettings
+AdminCollectionsController --> AdminCollections
+AdminCollectionsController ..> CollectionValidator
+AdminCollectionsController ..> HeroUpload
+AdminCollections --> CollectionBook : one AdminDocument
+CollectionValidator ..> CollectionSlugs
+HeroImages ..> HeroImage
+note bottom of CollectionBook : A deleted collection's slugs stay in Slugs with Guid.Empty and are never reused
+note right of EventChoice : Choose collection events
+note right of EmailSettings : Send collection updates
+@enduml

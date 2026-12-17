@@ -5,7 +5,7 @@ namespace Oggio.Cli;
 internal sealed record ImageRequest(string Event, string Source, string? File, string? Alt, bool Cover, string? Template);
 
 /// <summary>
-/// Reads an image manifest (L2-346). Every entry is checked before og opens a database, and a manifest with
+/// Reads an image manifest (L2-347). Every entry is checked before og opens a database, and a manifest with
 /// any problem changes nothing.
 /// </summary>
 internal static class ImageManifest

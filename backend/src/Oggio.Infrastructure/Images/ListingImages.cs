@@ -10,7 +10,7 @@ namespace Oggio.Infrastructure.Images;
 public sealed record FoundImage(byte[] Bytes, Uri Source, string? Alt);
 
 /// <summary>
-/// Finds the picture an organiser published for its own listing (L2-347): the page's <c>og:image</c>, then
+/// Finds the picture an organiser published for its own listing (L2-348): the page's <c>og:image</c>, then
 /// <c>twitter:image</c>, then a JSON-LD <c>image</c>. It reads only the listing's own page and the picture
 /// it names, over public HTTPS, and keeps to robots.txt on both hosts.
 /// </summary>

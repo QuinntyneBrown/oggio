@@ -1,0 +1,27 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Choose collection events
+Container_Boundary(adminapp, "Oggio Admin") {
+  Component(tab, "EventsTab", "Angular component", "How events are chosen, the list and Add an event")
+  Component(query, "compile with the collection scope", "TypeScript", "Refuses household fields and occasion")
+  Component(client, "CollectionsApi", "Angular service", "Match and search")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AdminCollectionsController", "ASP.NET Core controller", "Match and search endpoints")
+  Component(rule, "CollectionRule", "C# in Oggio.Domain", "Parses and compiles a rule over public facts")
+  Component(events, "CollectionEvents", "C#", "Resolves a choice, caches live results for 60 s")
+  Component(catalogue, "AdminCatalogue", "C#", "Every area's events with admin edits")
+  Component(matcher, "CollectionMatcher", "Hosted service", "Notes when events join, every 5 minutes")
+}
+ComponentDb(db, "Oggio database", "SQL")
+Rel(tab, query, "Checks as it is typed")
+Rel(tab, client, "Unsaved choice")
+Rel(client, ctrl, "POST match, GET events", "HTTPS")
+Rel(ctrl, events, "Resolve")
+Rel(events, rule, "Parse and compile")
+Rel(events, catalogue, "Qualifying events")
+Rel(matcher, events, "Each live collection")
+Rel(catalogue, db, "Listings and edits")
+Rel(matcher, db, "CollectionMembers")
+@enduml

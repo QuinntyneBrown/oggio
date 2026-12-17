@@ -33,6 +33,8 @@ public sealed class EventPages(Catalog catalog, EventDetailsCache detailsCache, 
 
     private readonly SemaphoreSlim gate = new(1);
     private readonly ConcurrentDictionary<string, Answer> answers = new();
+    // Many events share a venue, so each position is measured once.
+    private readonly ConcurrentDictionary<(double, double), Whereabouts> whereabouts = new();
     private readonly (Area Area, Place[] Places)[] areas = [.. catalog.Areas.Select(area => (area,
         area.Places.Select(name => Place.Find(name, catalog) ??
             throw new InvalidDataException($"{area.Name} names an unknown place, {name}.")).ToArray()))];
@@ -73,7 +75,26 @@ public sealed class EventPages(Catalog catalog, EventDetailsCache detailsCache, 
     }
 
     private static string Slug(Listing item) => EventAddress.Slug(item.Title, item.Venue, Verification.EventId(item));
-    private static string? Hosted(string? path) => path?.StartsWith("/images/", StringComparison.Ordinal) == true ? path : null;
+    /// <summary>The path of a photo Oggio hosts. One from anywhere else is never shown.</summary>
+    public static string? Hosted(string? path) => path?.StartsWith("/images/", StringComparison.Ordinal) == true ? path : null;
+
+    /// <summary>Where an event is: the nearest place of its area, and the zone its day is counted in.</summary>
+    public readonly record struct Whereabouts(string? Place, TimeZoneInfo Zone)
+    {
+        public DateOnly Day(DateTimeOffset instant) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(instant, Zone).DateTime);
+    }
+
+    public Whereabouts Near(Listing item) => whereabouts.GetOrAdd((item.Latitude, item.Longitude), _ =>
+    {
+        var area = AreaOf(item);
+        var at = Array.FindIndex(areas, a => a.Area == area);
+        var place = area == null ? null : area.Places.Zip(areas[at].Places)
+            .MinBy(pair => pair.Second.KilometresTo(item.Latitude, item.Longitude)).First;
+        return new(place, TimeZoneInfo.FindSystemTimeZoneById(area?.Zone ?? "America/Toronto"));
+    });
+
+    /// <summary>Every event that had not ended when it was read. The same array until something changes.</summary>
+    public async Task<KnownEvent[]> Stored(IListings listings, CancellationToken token) => (await Read(listings, token)).Upcoming;
 
     private Area? AreaOf(Listing item) => areas.FirstOrDefault(a => a.Places.Any(place =>
         place.KilometresTo(item.Latitude, item.Longitude) <= Area.Kilometres)).Area;
@@ -107,18 +128,6 @@ public sealed class EventPages(Catalog catalog, EventDetailsCache detailsCache, 
         var dates = open.Where(other => Verification.Key(other.Item) is var (title, _, venue) && title == key.Item1 && venue == key.Item3)
             .OrderBy(other => other.Item.Start).Take(6)
             .Select(other => new { Slug = Slug(other.Item), Start = Local(other.Item.Start) }).ToArray();
-        // L2-294 criterion 10: something of the same kind, close by, that is not just another date of this.
-        var here = new Place(item.Latitude, item.Longitude, zone.Id);
-        var related = open.Where(other => (other.Item.Title, other.Item.Venue) != (item.Title, item.Venue) &&
-                (other.Item.Category != null && other.Item.Category == item.Category || other.Item.Interests.Intersect(item.Interests).Any()) &&
-                here.KilometresTo(other.Item.Latitude, other.Item.Longitude) <= Area.Kilometres)
-            .OrderBy(other => other.Item.Start).ThenBy(other => other.Item.Title, StringComparer.Ordinal)
-            .DistinctBy(other => (other.Item.Title, other.Item.Venue)).Take(3)
-            .Select(other => new
-            {
-                Slug = Slug(other.Item), other.Item.Title, Start = Local(other.Item.Start), Area = AreaOf(other.Item)?.Name,
-                other.Item.Price, Photo = Hosted(other.Item.ImagePath)
-            }).ToArray();
 
         var bytes = JsonSerializer.SerializeToUtf8Bytes(new
         {
@@ -142,8 +151,7 @@ public sealed class EventPages(Catalog catalog, EventDetailsCache detailsCache, 
             Photos = photos.Length == 0 ? null : photos,
             Score = score?.Number is { } number ? new { Number = number, score.Sources } : null,
             Details = details is null || details with { Status = null } is { Empty: true } ? null : details,
-            OtherDates = dates.Length == 0 ? null : dates,
-            Related = related.Length == 0 ? null : related
+            OtherDates = dates.Length == 0 ? null : dates
         }, Json);
         return new(bytes, Convert.ToHexString(SHA256.HashData(bytes)));
     }

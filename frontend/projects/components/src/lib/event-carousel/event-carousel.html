@@ -17,31 +17,31 @@
       <span class="nav">
         <button
           type="button"
-          [disabled]="atStart()"
+          [disabled]="track.atStart()"
           [attr.aria-label]="'Scroll ' + row.title + ' back'"
-          (click)="move(-1)"
+          (click)="track.move(-1)"
         >
           <og-icon class="back" name="chevron-right" />
         </button>
         <button
           type="button"
-          [disabled]="atEnd()"
+          [disabled]="track.atEnd()"
           [attr.aria-label]="'Scroll ' + row.title + ' forward'"
-          (click)="move(1)"
+          (click)="track.move(1)"
         >
           <og-icon name="chevron-right" />
         </button>
       </span>
     </div>
   </div>
-  <ul #track (scroll)="measure()">
+  <ul #track="ogScrollRow" [ogScrollRow]="row">
     @for (item of row.events; track item.id) {
-      <li (focusin)="reveal($event)">
+      <li>
         <og-carousel-card [event]="item" [today]="today()" [share]="share()(item.id)" />
       </li>
     }
     @if (more()) {
-      <li class="more" (focusin)="reveal($event)">
+      <li class="more">
         <a [ogDestination]="page()" (click)="opened.emit()">See all {{ row.count }}</a>
       </li>
     }

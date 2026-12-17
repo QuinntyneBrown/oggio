@@ -1,0 +1,67 @@
+@if (state() !== 'none') {
+  <section [attr.aria-labelledby]="id" [attr.aria-busy]="state() === 'loading' ? 'true' : null">
+    <div class="head">
+      <div class="names">
+        <h2 #heading [id]="id" tabindex="-1">You may also like</h2>
+        @if (state() === 'ready') {
+          <p>
+            {{ events().length }} events like this one{{
+              personal() ? ', picked for your family' : ''
+            }}
+          </p>
+        }
+      </div>
+      @if (row(); as track) {
+        @if (!track.atStart() || !track.atEnd()) {
+          <span class="nav">
+            <button
+              type="button"
+              [disabled]="track.atStart()"
+              aria-label="Scroll back"
+              (click)="track.move(-1)"
+            >
+              <og-icon class="back" name="chevron-right" />
+            </button>
+            <button
+              type="button"
+              [disabled]="track.atEnd()"
+              aria-label="Scroll on"
+              (click)="track.move(1)"
+            >
+              <og-icon name="chevron-right" />
+            </button>
+          </span>
+        }
+      }
+    </div>
+    @switch (state()) {
+      @case ('failed') {
+        <div class="failed">
+          <p role="alert">We couldn’t load suggestions just now.</p>
+          <og-button variant="secondary" size="sm" (activated)="again()"
+            ><og-icon name="refresh" />Try again</og-button
+          >
+        </div>
+      }
+      @case ('loading') {
+        <div class="track" aria-hidden="true">
+          @for (n of blank; track n) {
+            <div class="item">
+              <og-skeleton shape="card" />
+              <og-skeleton width="33%" />
+              <og-skeleton width="83%" />
+              <og-skeleton width="50%" />
+            </div>
+          }
+        </div>
+      }
+      @case ('ready') {
+        <ul class="track" [ogScrollRow]="events()">
+          @for (item of events(); track item.id) {
+            <li class="item"><og-similar-card [event]="item" [hideable]="personal()" /></li>
+          }
+        </ul>
+      }
+    }
+  </section>
+}

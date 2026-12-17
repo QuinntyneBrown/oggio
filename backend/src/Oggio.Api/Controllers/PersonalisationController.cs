@@ -133,7 +133,8 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
 
     private async Task<Listing?> Find(string eventId, DateTimeOffset now, CancellationToken token)
     {
-        if (eventId.Length != 64) return null;
+        // An event page knows its suggestions by their short IDs (L2-322).
+        if (eventId.Length is not (64 or Verification.ShortId)) return null;
         // A shared event can still be listed even when it no longer qualifies as a recommendation.
         if (index.Find(await listings.Upcoming(token), eventId.ToLowerInvariant()) is var (_, known) && known.Item.End > now)
             return known.Item;
@@ -168,7 +169,7 @@ public sealed class PersonalisationController(IHouseholds homes, IListings listi
         var minutes = travel.Minutes(family.ReadyHome(), item, walk);
         if (!family.Personal.ReasonsFor(item, minutes).Any(choice => choice.Id == reason))
             return Invalid("Choose a reason.");
-        var (next, limit) = family.Personal.NotInterested(eventId, item, minutes, family.TravelLimit(), reason, now);
+        var (next, limit) = family.Personal.NotInterested(Verification.EventId(item), item, minutes, family.TravelLimit(), reason, now);
         family = family with
         {
             Today = null, Undo = new(family.Personal, family.Answer("travel"), family.Today),

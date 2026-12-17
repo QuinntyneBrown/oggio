@@ -1,0 +1,56 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Publish a collection
+class StoredCollection {
+  +Draft: CollectionDraft
+  +Live: CollectionDraft?
+  +GoesLiveAt: DateTimeOffset?
+  +PublishedAt: DateTimeOffset?
+  +Version: int
+}
+class PublishRequest {
+  +Draft: CollectionDraft
+  +Version: int
+  +At: DateTimeOffset?
+}
+class PublishCheck {
+  {static} +Problems(draft, match): PublishProblem[]
+}
+class PublishProblem {
+  +Field: string
+  +Message: string
+}
+class AdminCollections {
+  +Publish(id, request, admin): CollectionDetail
+  +Unschedule(id, admin): CollectionDetail
+  +Unpublish(id, admin): CollectionDetail
+  +Delete(id, admin): void
+  +Due(now): Guid[]
+}
+class CollectionSchedule {
+  +Run(): Task
+}
+class AdminCollectionsController {
+  +Publish(id, body): IActionResult
+  +Unschedule(id): IActionResult
+  +Unpublish(id): IActionResult
+  +Delete(id): IActionResult
+}
+AdminCollectionsController ..> PublishRequest
+AdminCollectionsController --> AdminCollections
+AdminCollections --> StoredCollection : changes
+AdminCollections ..> PublishCheck
+PublishCheck ..> PublishProblem : returns
+CollectionSchedule --> AdminCollections : publishes due collections
+note bottom of PublishRequest : At is in Toronto time, 5 minutes to 365 days ahead
+note right of StoredCollection : Live is null for a draft or an unpublished collection
+@enduml

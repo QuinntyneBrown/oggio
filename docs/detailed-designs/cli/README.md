@@ -10,8 +10,8 @@ The proposed `og` command moves events between local SQLite and production Azure
 | Check publication permissions and duplicates | [Preview an import](preview-an-import/README.md) | `L2-259` to `L2-261` |
 | Apply changes and recover from failures | [Import events](import-events/README.md) | `L2-257`, `L2-262`, `L2-263` |
 | Trace what families see after a transfer | [Show imported events in the catalogue](show-imported-events/README.md) | `L2-264` |
-| Give events pictures from a file, their listing or Nano Banana | [Add pictures to events](attach-event-images/README.md) | `L2-344` to `L2-350` |
-| Read, update and give pictures to collections (planned) | [Manage collections from og](manage-collections/README.md) | `L2-351` |
+| Give events pictures from a file, their listing or Nano Banana | [Add pictures to events](attach-event-images/README.md) | `L2-345` to `L2-351` |
+| Read, update and give pictures to collections (planned) | [Manage collections from og](manage-collections/README.md) | `L2-352` |
 
 **Local to production.** The first three commands prepare a file and compare it with production. The last command requests a production write.
 

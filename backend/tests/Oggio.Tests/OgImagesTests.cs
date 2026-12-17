@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-344, L2-345, L2-346, L2-347, L2-348, L2-349
+// Traces to: L2-345, L2-346, L2-347, L2-348, L2-349, L2-350
 // Description: og adds pictures to one event or a batch, from a file, a manifest, the event's own listing or
 // Nano Banana, and removes them, through the same rules and storage as Oggio Admin's Event Images.
 using System.Net;

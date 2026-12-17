@@ -79,7 +79,9 @@ TEAM = [
     ("Ellie Marsh", "ellie@oggio.ca", "Editor", "3 days ago"),
     ("Josh Bennett", "josh@oggio.ca", "Invited", "Invited 1 Jun"),
 ]
-NAV = [("events", "Events", "images"), ("carousels", "Carousels", "rows"), ("home-page", "Home page", "home"), ("admins", "Admins", "users")]
+NAV = [("events", "Events", "images"), ("sources", "Sources", "refresh"), ("carousels", "Carousels", "rows"),
+       ("collections", "Collections", "layers"), ("home-page", "Home page", "home"), ("admins", "Admins", "users")]
+PHONE = ("events", "carousels", "collections", "home-page")  # the rest sit under More below 768 px (L2-325)
 
 
 def image(key, alt=""):
@@ -118,6 +120,8 @@ def summary(title, desc, action="", badges=""):
 
 
 def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_region, toast):
+    import collection
+    icons.update(collection.ICONS)
     icons.update({
         "images": '<rect x="6" y="2" width="16" height="16" rx="3"/><path d="M2 7v13a2 2 0 0 0 2 2h13M6 16l4-4 2 2 6-6 4 4"/><circle cx="11" cy="7" r="1"/>',
         "image-off": '<path d="m2 2 20 20M8 3h10a3 3 0 0 1 3 3v10M3 6v12a3 3 0 0 0 3 3h12M3 17l5-5 4 4 2-2M17 11l4 4"/>',
@@ -167,21 +171,20 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
   </div>
 </details>'''
 
-    def shell(active, body, *, opened=False, footer="", editor=False):
-        links = []
-        navigation = NAV.copy()
-        if active == "sources":
-            navigation.insert(1, ("sources", "Sources", "refresh"))
-        for sid, title, symbol in navigation:
-            current = ' aria-current="page"' if sid == active else ""
-            if sid == active[:len(sid)] and not current:
-                current = ' aria-current="page"'
-            links.append(f'<a href="{path(sid)}"{current}>{icon(symbol)}{title}</a>')
-        bottom = "".join(f"<li>{link}</li>" for link in links)
+    def shell(active, body, *, opened=False, footer="", editor=False, more=False):
+        links = {}
+        for sid, title, symbol in NAV:
+            current = ' aria-current="page"' if sid == active or sid == active[:len(sid)] else ""
+            links[sid] = f'<a href="{path(sid)}"{current}>{icon(symbol)}{title}</a>'
+        bottom = "".join(f"<li>{links[sid]}</li>" for sid in PHONE)
+        rest = [sid for sid, _, _ in NAV if sid not in PHONE]
+        inside = any('aria-current' in links[sid] for sid in rest)
+        bottom += (f'<li><details class="adm-navmore"{" open" if more else ""}><summary{" data-current" if inside else ""}>'
+                   f'{icon("more")}More</summary><div class="adm-menu">{"".join(links[sid] for sid in rest)}</div></details></li>')
         return f'''<div class="app adm">
   <aside class="app__side">
     <div class="app__brand">{brand("lg")}</div>
-    <nav class="side-nav" aria-label="Admin">{"".join(links)}</nav>
+    <nav class="side-nav" aria-label="Admin">{"".join(links.values())}</nav>
     <div class="app__household">{appearance(True)}{account(False, opened, editor)}</div>
   </aside>
   <div class="app__body">
@@ -923,3 +926,5 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
     # Event details (L1-034) reuse it too.
     import events
     events.register_admin(SimpleNamespace(**{**globals(), **locals()}))
+    # So do collections (L1-037).
+    collection.register_admin(SimpleNamespace(**{**globals(), **locals()}))

@@ -39,6 +39,31 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**17 December 2026: Collections.** No token changed value and no page moved.
+
+- Fourteen components added. For Oggio Admin: [More tab](components/more-tab.html), [Collection row](components/collection-row.html), [Collection editor](components/collection-editor.html), [Hero picker](components/hero-picker.html), [Section list](components/section-list.html), [Page preview](components/page-preview.html), [Collection source](components/source-panel.html) and [Email settings](components/email-settings.html). For families: [Collection hero](components/collection-hero.html), [Collection page](components/collection-page.html), [Collection carousel](components/collection-carousel.html), [Featured pick](components/featured-pick.html), [Signup box](components/signup-box.html) and [Collection email](components/collection-email.html). Share on a collection page opens the event page’s [Share sheet](components/share-sheet.html), which now shows a collection’s preview too.
+- `assets/admin.css` gained the eight admin sections and `assets/components.css` the six family sections, each named after its component.
+- Four shared rules changed:
+  - The admin bottom navigation has five tabs: Events, Carousels, Collections, Home page and More. Its columns share the width but never get narrower than their label. This replaces the five-item rule added with Sources.
+  - `.toast__body` gained `min-width: 0` and `overflow-wrap: anywhere`, so a long message wraps instead of pushing the close button out of a 320px toast.
+  - `.adm-picks` and the children of an editor's form gained `min-width: 0`, so a long caption no longer widens the editor past a 320px screen.
+  - `.adm-pending--wrap` lets the collection editor's three buttons keep their labels and wrap on a small phone. The Home page's publish bar is unchanged.
+- `tokens/contrast-pairs.json` gained one pair: tab labels on the bottom navigation bar.
+
+| Mock | Issue | Resolution |
+|---|---|---|
+| admin-collections (phone) | With Collections the admin bar would need six tabs. | Sources and Admins moved under More. |
+| admin-collection | The design had no bar for a draft with nothing unsaved. | The bar stays, with Publish only (L2-330). |
+| admin-collection-hero | The design's middle crop option was “center”. | “Middle”, to match Top and Bottom. |
+| admin-collection/email | The design showed an open rate. | Not built: Oggio's emails carry no tracking (L2-339). |
+| collection | The design laid the band at 75% ink over the photo. | The band is solid, so the name keeps its contrast on any picture. |
+| collection | The standard focus ring is 1.6:1 on the ink signup box. | Inside the box the ring uses `--color-fg-inverse`. |
+
+**17 December 2026: You may also like.** Two tokens added, `--carousel-card-similar` and `--carousel-card-similar-sm`, for the width of its cards (L1-036).
+
+- Two components added from the [event mocks](../mocks/pages/event/default.html): [Similar events](components/similar-events.html), the row, and [Similar event card](components/similar-card.html).
+- The row is the [Event carousel](components/event-carousel.html) with `.carousel--similar`. It replaces “More like this nearby”, so `.event-more__grid` and `.event-mini` are gone.
+
 **17 December 2026: event pages.** No token changed. Six components added from the [event mocks](../mocks/README.md#event-pages) (L1-034).
 
 - [Photo gallery](components/photo-gallery.html), [Fact list](components/fact-list.html), [Status banner](components/status-banner.html), [Action bar](components/action-bar.html), [Event panel](components/event-panel.html) and [Share sheet](components/share-sheet.html).

@@ -1,0 +1,43 @@
+@startuml
+title UML sequence behaviour — Fill a carousel on Today
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Family" as f
+box "Frontend — Family web app" #E0F2FE
+  participant "Today" as t
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "TodayCarouselsController" as c
+  participant "AdminCarousels" as ac
+  participant "Ranking" as r
+  participant "CollectionEvents" as ce
+  participant "CollectionMix" as m
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+f -> t : Opens Today
+t -> c : GET api/today/carousels
+c -> ac : Live(today)
+ac -> db : The carousels document
+c -> r : Today's eligible events for the household
+r --> c : onToday: published, eligible, not a pick, personalisation applied (L2-140 criterion 1)
+c -> ce : Live()
+ce --> c : Each published collection's events in order, from the cache
+loop each chosen collection, in order
+  c -> c : Keep its events that are in onToday
+end
+c -> m : Combine(lists, mix or sequence)
+m --> c : One list, repeats skipped (L2-331 criterion 5)
+c -> c : Keep the first Limit
+alt fewer than 3 events
+  c -> c : Leave the carousel out (L2-140 criterion 2)
+else 3 or more
+  c --> t : Title, note, count and the first 10 cards, no kind or collection (L2-331 criterion 6)
+end
+t --> f : The carousel with See all
+@enduml

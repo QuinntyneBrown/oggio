@@ -1517,6 +1517,7 @@
         "L2-244",
         "L2-245",
         "L2-246",
+        "L2-331",
         "L2-119"
       ],
       "not_applicable": {}
@@ -1533,6 +1534,7 @@
         "saved",
         "night-out",
         "weekend",
+        "collections",
         "new",
         "suggested",
         "thin",
@@ -1562,6 +1564,7 @@
         "L2-244",
         "L2-245",
         "L2-246",
+        "L2-331",
         "L2-119"
       ],
       "not_applicable": {
@@ -1782,6 +1785,244 @@
       "not_applicable": {
         "busy": "Leaving sends nothing, so there is nothing to wait for.",
         "invalid": "This confirmation has no editable fields."
+      }
+    },
+    {
+      "id": "admin-collections",
+      "kind": "page",
+      "title": "Admin · Collections",
+      "states": [
+        "default",
+        "published",
+        "scheduled",
+        "drafts",
+        "no-match",
+        "loading",
+        "empty",
+        "error",
+        "copied",
+        "more"
+      ],
+      "route": "/collections",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-325",
+        "L2-343",
+        "L2-119"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "admin-new-collection",
+      "kind": "dialog",
+      "title": "Admin · New collection",
+      "states": [
+        "default",
+        "busy",
+        "invalid"
+      ],
+      "opens_from": "admin-collections",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-325",
+        "L2-326"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "admin-collection",
+      "kind": "page",
+      "title": "Admin · Collection",
+      "states": [
+        "default",
+        "sections",
+        "menu",
+        "events",
+        "rule-error",
+        "email",
+        "emails-off",
+        "unsaved",
+        "stale",
+        "scheduled",
+        "hand-picked",
+        "email-unavailable",
+        "new",
+        "empty",
+        "invalid",
+        "rainy",
+        "free",
+        "dinosaurs",
+        "loading",
+        "error",
+        "missing"
+      ],
+      "route": "/collections/:id",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-326",
+        "L2-327",
+        "L2-328",
+        "L2-329",
+        "L2-330",
+        "L2-337",
+        "L2-339",
+        "L2-340",
+        "L2-341",
+        "L2-343",
+        "L2-119"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "admin-collection-hero",
+      "kind": "dialog",
+      "title": "Admin · Hero image",
+      "states": [
+        "default",
+        "uploaded",
+        "busy",
+        "invalid"
+      ],
+      "opens_from": "admin-collection",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-327"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "admin-publish-collection",
+      "kind": "dialog",
+      "title": "Admin · Publish a collection",
+      "states": [
+        "default",
+        "schedule",
+        "busy",
+        "invalid",
+        "changes"
+      ],
+      "opens_from": "admin-collection",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-330"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "admin-unpublish-collection",
+      "kind": "dialog",
+      "title": "Admin · Unpublish a collection",
+      "states": [
+        "default",
+        "busy"
+      ],
+      "opens_from": "admin-collection",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-330"
+      ],
+      "not_applicable": {
+        "invalid": "This confirmation has no editable fields."
+      }
+    },
+    {
+      "id": "admin-delete-collection",
+      "kind": "dialog",
+      "title": "Admin · Delete a collection",
+      "states": [
+        "default",
+        "busy"
+      ],
+      "opens_from": "admin-collection",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-330"
+      ],
+      "not_applicable": {
+        "invalid": "This confirmation has no editable fields."
+      }
+    },
+    {
+      "id": "admin-collection-notice",
+      "kind": "notification",
+      "title": "Admin · Collection feedback",
+      "states": [
+        "success",
+        "changes",
+        "info",
+        "saved",
+        "copied",
+        "test-sent",
+        "unpublished",
+        "unscheduled",
+        "deleted",
+        "danger"
+      ],
+      "opens_from": "admin-collection",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-114",
+        "L2-325",
+        "L2-330",
+        "L2-339"
+      ],
+      "not_applicable": {
+        "warning": "This outcome appears inline or in the confirmation dialog."
       }
     },
     {
@@ -2381,13 +2622,16 @@
         "share",
         "share-all",
         "share-done",
-        "share-all-done"
+        "share-all-done",
+        "collection",
+        "collection-done"
       ],
       "route": "/unsubscribe",
       "opens_from": "morning-email",
       "requirements": [
         "L2-192",
         "L2-290",
+        "L2-338",
         "L2-193",
         "L2-194",
         "L2-078",
@@ -2528,7 +2772,12 @@
         "sold-out",
         "cancelled",
         "past",
-        "not-found"
+        "not-found",
+        "also-like-few",
+        "also-like-long",
+        "also-like-loading",
+        "also-like-error",
+        "also-like-none"
       ],
       "route": "/e/:slug",
       "opens_from": "today",
@@ -2543,6 +2792,13 @@
         "L2-301",
         "L2-302",
         "L2-304",
+        "L2-318",
+        "L2-319",
+        "L2-320",
+        "L2-321",
+        "L2-322",
+        "L2-324",
+        "L2-344",
         "L2-078",
         "L2-079",
         "L2-080",
@@ -2655,6 +2911,121 @@
       "not_applicable": {
         "info": "Hiding always confirms what changed.",
         "warning": "There is nothing to warn about after a hide."
+      }
+    },
+    {
+      "id": "collection",
+      "kind": "page",
+      "title": "Collection",
+      "states": [
+        "default",
+        "member",
+        "emails-off",
+        "signup-sending",
+        "signup-sent",
+        "signup-invalid",
+        "signup-error",
+        "unavailable",
+        "unavailable-member",
+        "preview",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "route": "/c/:slug",
+      "opens_from": "collection-email",
+      "requirements": [
+        "L2-332",
+        "L2-333",
+        "L2-334",
+        "L2-335",
+        "L2-340",
+        "L2-342",
+        "L2-343",
+        "L2-078",
+        "L2-080",
+        "L2-085",
+        "L2-086",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "collection-share",
+      "kind": "dialog",
+      "title": "Share this collection",
+      "states": [
+        "default",
+        "copied",
+        "blocked"
+      ],
+      "opens_from": "collection",
+      "requirements": [
+        "L2-334",
+        "L2-297",
+        "L2-343",
+        "L2-080",
+        "L2-081",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "busy": "The sheet sends nothing and has no field to fill in: the link is read-only.",
+        "invalid": "The sheet sends nothing and has no field to fill in: the link is read-only."
+      }
+    },
+    {
+      "id": "collection-email",
+      "kind": "notification",
+      "title": "Collection emails",
+      "states": [
+        "default",
+        "generated",
+        "confirm"
+      ],
+      "opens_from": "collection",
+      "requirements": [
+        "L2-335",
+        "L2-336",
+        "L2-338",
+        "L2-340"
+      ],
+      "not_applicable": {
+        "info": "An email someone receives. It has no outcome of its own.",
+        "success": "An email someone receives. It has no outcome of its own.",
+        "warning": "An email someone receives. It has no outcome of its own.",
+        "danger": "An email someone receives. It has no outcome of its own."
+      }
+    },
+    {
+      "id": "collection-confirm",
+      "kind": "page",
+      "title": "Confirm collection updates",
+      "states": [
+        "default",
+        "loading",
+        "done",
+        "expired",
+        "error"
+      ],
+      "route": "/c/:slug/confirm",
+      "opens_from": "collection-email",
+      "requirements": [
+        "L2-335",
+        "L2-340",
+        "L2-078",
+        "L2-080",
+        "L2-085",
+        "L2-086",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "empty": "The page confirms one signup; there is no list to be empty."
       }
     }
   ]

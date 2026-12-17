@@ -14,9 +14,9 @@ og events images apply    --production --input images.json --confirm
 og events images remove   --production --event <id> --image <image id> --confirm
 ```
 
-**Preflight.** `CliHost` matches the longest command whose words begin the line, so `events images set` is found before `events import`. `EventImages` settles every flag before it reads configuration or opens a database (`L2-344`): exactly one target; for `fetch` and `generate` exactly one of `--event` and `--missing-only`; `--limit` from 1 to 500 and only with `--missing-only`; a batch generation needs `--limit`; a prompt template needs `{title}`; alt text has 1 to 140 characters. `apply` reads the whole manifest with `ImageManifest` and lists every problem by JSON path before any database opens (`L2-346`). A production change needs `--confirm`. Generation without `--dry-run` needs `GEMINI_API_KEY`; without it og exits 3 before reading anything (`L2-348`).
+**Preflight.** `CliHost` matches the longest command whose words begin the line, so `events images set` is found before `events import`. `EventImages` settles every flag before it reads configuration or opens a database (`L2-345`): exactly one target; for `fetch` and `generate` exactly one of `--event` and `--missing-only`; `--limit` from 1 to 500 and only with `--missing-only`; a batch generation needs `--limit`; a prompt template needs `{title}`; alt text has 1 to 140 characters. `apply` reads the whole manifest with `ImageManifest` and lists every problem by JSON path before any database opens (`L2-347`). A production change needs `--confirm`. Generation without `--dry-run` needs `GEMINI_API_KEY`; without it og exits 3 before reading anything (`L2-349`).
 
-**Target.** `TargetResolver` opens the chosen database with the same rules as transfers, adding a probe of the catalogue: `AdminDocuments` and `AdminPhotos` locally, the view `dbo.ImageCatalogue` in production. An operator without the image writer role fails the probe and gets exit 3 before anything is read (`L2-350`).
+**Target.** `TargetResolver` opens the chosen database with the same rules as transfers, adding a probe of the catalogue: `AdminDocuments` and `AdminPhotos` locally, the view `dbo.ImageCatalogue` in production. An operator without the image writer role fails the probe and gets exit 3 before anything is read (`L2-351`).
 
 **Selecting events.** `ImageStore.Events` reads the feeds in one snapshot, as an export does, and keys every listing that has not ended by `Verification.EventId`, the ID Oggio Admin uses. `ImageStore.Read` takes the catalogue and its version. An event's current pictures are those in the catalogue's edits; an event never edited has none, except the Welcome pick's original photo. `--missing-only` takes the events without a described cover, soonest first, up to `--limit` (50 for `fetch`).
 
@@ -28,11 +28,11 @@ og events images remove   --production --event <id> --image <image id> --confirm
 | `listing` | `ListingImages` reads robots.txt, then the listing page (2 MiB), then the first of `og:image`, `twitter:image` and JSON-LD `image`, then the picture (8 MiB) | 1024 px | `og:image:alt`, or "{title}, from the organiser’s listing" | og · from {host} |
 | `generated` | `NanoBanana` posts the prompt to `gemini-2.5-flash-image` with the key in `x-goog-api-key`, asking for a 16:9 picture and one sentence of alt text | 1024 px | The model's sentence, or "Illustration for {title}" | og · AI-generated with gemini-2.5-flash-image |
 
-`PhotoEncoder` is the code Event Images uploads now use too: it accepts an upright landscape JPEG or PNG of at most 8 MiB and 24 megapixels, decodes every pixel and encodes them again, so metadata and the original bytes are gone (`L2-345`). The 1024 px floor for web pictures is the owner's "web size" choice: generating at that size costs about US$0.039 a picture, against about US$0.134 for 2K. The hash of the original bytes is kept; a picture whose hash is already on the event is reported unchanged and not added again.
+`PhotoEncoder` is the code Event Images uploads now use too: it accepts an upright landscape JPEG or PNG of at most 8 MiB and 24 megapixels, decodes every pixel and encodes them again, so metadata and the original bytes are gone (`L2-346`). The 1024 px floor for web pictures is the owner's "web size" choice: generating at that size costs about US$0.039 a picture, against about US$0.134 for 2K. The hash of the original bytes is kept; a picture whose hash is already on the event is reported unchanged and not added again.
 
-`ListingImages` reads only the listing's own page and the one picture it names, over public HTTPS, with Oggio's user agent. It follows redirects itself, at most three, each to a public https address that robots.txt allows, and keeps to robots.txt on each host and to its crawl delay up to 10 seconds. Anything missing or refused is a skip with a reason, never a failure of the run (`L2-347`). The prompt for Nano Banana holds only the event's title, venue and category, and always ends with the rules: no identifiable real people, logos, brand marks, signage, readable text or watermarks, and no imitation of an organisation's artwork (`L2-348`). A dry run never calls the model; it reports the number of pictures and their estimated cost. A refused key stops generation, skips the remaining events and saves what was already made.
+`ListingImages` reads only the listing's own page and the one picture it names, over public HTTPS, with Oggio's user agent. It follows redirects itself, at most three, each to a public https address that robots.txt allows, and keeps to robots.txt on each host and to its crawl delay up to 10 seconds. Anything missing or refused is a skip with a reason, never a failure of the run (`L2-348`). The prompt for Nano Banana holds only the event's title, venue and category, and always ends with the rules: no identifiable real people, logos, brand marks, signage, readable text or watermarks, and no imitation of an organisation's artwork (`L2-349`). A dry run never calls the model; it reports the number of pictures and their estimated cost. A refused key stops generation, skips the remaining events and saves what was already made.
 
-**Saving.** A picture becomes the cover when the event has no described cover or when `--cover` is given; earlier pictures stay in the gallery. `ImageStore.Save` adds the photos and writes the merged catalogue in one transaction, conditional on the version og read (`L2-349`). If Oggio Admin saved in between, the update finds no row, the transaction rolls back, and og reads the catalogue again and merges again, up to three times. The merge only appends pictures and moves covers, so it cannot lose an editor's change. `remove` follows Event Images' deletion: the next described picture becomes the cover, the picture goes to the catalogue's deleted list for one minute, and Oggio Admin's next save purges its bytes. The Welcome pick's only described cover cannot be removed.
+**Saving.** A picture becomes the cover when the event has no described cover or when `--cover` is given; earlier pictures stay in the gallery. `ImageStore.Save` adds the photos and writes the merged catalogue in one transaction, conditional on the version og read (`L2-350`). If Oggio Admin saved in between, the update finds no row, the transaction rolls back, and og reads the catalogue again and merges again, up to three times. The merge only appends pictures and moves covers, so it cannot lose an editor's change. `remove` follows Event Images' deletion: the next described picture becomes the cover, the picture goes to the catalogue's deleted list for one minute, and Oggio Admin's next save purges its bytes. The Welcome pick's only described cover cannot be removed.
 
 **Reporting.** Each event gets one line on standard error. With `--json`, standard output holds one summary:
 
@@ -60,24 +60,24 @@ og events images remove   --production --event <id> --image <image id> --confirm
 
 ## Security
 
-The key is read from the environment and sent only in a request header; it is never written to a message, a file or the catalogue. Prompts carry public listing facts only, never anything about a household. Production uses the operator's Microsoft Entra identity and the role `oggio_image_writer`, a member of `oggio_transfer_reader` so it can read the feeds. Migration `20261217120000_EventImageCommands` adds the view `dbo.ImageCatalogue` (the catalogue's data and version only), `dbo.AddEventImage` (JPEG or PNG up to 8 MiB) and `dbo.SaveEventImages` (saves only over the expected version and only if the Welcome pick is unchanged). [transfer-roles.sql](../../../../infra/transfer-roles.sql) grants these and nothing else (`L2-350`). The owner applies the grants with `./infra/setup.ps1 -PermissionsOnly` after the release and adds operators to the role.
+The key is read from the environment and sent only in a request header; it is never written to a message, a file or the catalogue. Prompts carry public listing facts only, never anything about a household. Production uses the operator's Microsoft Entra identity and the role `oggio_image_writer`, a member of `oggio_transfer_reader` so it can read the feeds. Migration `20261217120000_EventImageCommands` adds the view `dbo.ImageCatalogue` (the catalogue's data and version only), `dbo.AddEventImage` (JPEG or PNG up to 8 MiB) and `dbo.SaveEventImages` (saves only over the expected version and only if the Welcome pick is unchanged). [transfer-roles.sql](../../../../infra/transfer-roles.sql) grants these and nothing else (`L2-351`). The owner applies the grants with `./infra/setup.ps1 -PermissionsOnly` after the release and adds operators to the role.
 
 ## Requirements
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-344`](../../../specs/L2.md#l2-344-image-commands) | `L1-038` | Given no database configuration, when an operator runs `og --help` or `og events images --help`, then it lists `og events images set`, `fetch`, `generate`, `apply` and `remove` with examples, flags and exit codes. `set` adds a file to one event. `fetch` adds the picture each event's own listing publishes. `generate` makes one with Nano Banana. `apply` reads a manifest (L2-346). `remove` takes one picture off an event. |
-| [`L2-345`](../../../specs/L2.md#l2-345-picture-checks-and-storage) | `L1-038` | Given a picture from any source, when og adds it, then it applies the rules of Event Images (L2-116) with the same code: a landscape, upright JPEG or PNG of at most 8 MiB and 24 megapixels, decoded and encoded again on the operator's computer so that no metadata, file name or original byte survives. A file must be at least 1600 px wide, as an upload is. A picture from a listing or from Nano Banana must be at least 1024 px wide (web size). |
-| [`L2-346`](../../../specs/L2.md#l2-346-pictures-from-a-file-or-a-manifest) | `L1-038` | Given `og events images set --event <id> --file <path> --alt <text>`, when it runs, then the file becomes a picture of that event with that alt text. |
-| [`L2-347`](../../../specs/L2.md#l2-347-pictures-from-the-events-listing) | `L1-038` | Given an event with a public https listing, when `fetch` runs, then og reads only that page and takes the first of `og:image`, `twitter:image` and a JSON-LD `image` (a URL, an ImageObject, a list, or inside `@graph`), resolved against the page and public https only. |
-| [`L2-348`](../../../specs/L2.md#l2-348-pictures-generated-with-nano-banana) | `L1-038` | Given no `GEMINI_API_KEY`, when `generate` or a manifest with `generate` runs without `--dry-run`, then og exits 3 with "Generating needs a Nano Banana (Gemini) API key. Create one at aistudio.google.com and set GEMINI_API_KEY." before it opens a database. Every other command works without a key. |
-| [`L2-349`](../../../specs/L2.md#l2-349-provenance-removal-and-concurrent-changes) | `L1-038` | Given any picture og adds, when it is saved, then the catalogue records its origin (`file`, `listing` or `generated`), a hash of its original bytes, and its source address or its model and prompt. Oggio Admin shows who added it ("og · from a file", "og · from {host}" or "og · AI-generated with {model}") where it shows an uploader. |
-| [`L2-350`](../../../specs/L2.md#l2-350-production-access-for-pictures) | `L1-038` | Given production, when og adds or removes pictures, then it signs in with the operator's Microsoft Entra identity as for transfers (L2-261) and needs the role `oggio_image_writer`. Neither transfer role can preview or change pictures; og exits 3 for them. |
+| [`L2-345`](../../../specs/L2.md#l2-345-image-commands) | `L1-038` | Given no database configuration, when an operator runs `og --help` or `og events images --help`, then it lists `og events images set`, `fetch`, `generate`, `apply` and `remove` with examples, flags and exit codes. `set` adds a file to one event. `fetch` adds the picture each event's own listing publishes. `generate` makes one with Nano Banana. `apply` reads a manifest (L2-347). `remove` takes one picture off an event. |
+| [`L2-346`](../../../specs/L2.md#l2-346-picture-checks-and-storage) | `L1-038` | Given a picture from any source, when og adds it, then it applies the rules of Event Images (L2-116) with the same code: a landscape, upright JPEG or PNG of at most 8 MiB and 24 megapixels, decoded and encoded again on the operator's computer so that no metadata, file name or original byte survives. A file must be at least 1600 px wide, as an upload is. A picture from a listing or from Nano Banana must be at least 1024 px wide (web size). |
+| [`L2-347`](../../../specs/L2.md#l2-347-pictures-from-a-file-or-a-manifest) | `L1-038` | Given `og events images set --event <id> --file <path> --alt <text>`, when it runs, then the file becomes a picture of that event with that alt text. |
+| [`L2-348`](../../../specs/L2.md#l2-348-pictures-from-the-events-listing) | `L1-038` | Given an event with a public https listing, when `fetch` runs, then og reads only that page and takes the first of `og:image`, `twitter:image` and a JSON-LD `image` (a URL, an ImageObject, a list, or inside `@graph`), resolved against the page and public https only. |
+| [`L2-349`](../../../specs/L2.md#l2-349-pictures-generated-with-nano-banana) | `L1-038` | Given no `GEMINI_API_KEY`, when `generate` or a manifest with `generate` runs without `--dry-run`, then og exits 3 with "Generating needs a Nano Banana (Gemini) API key. Create one at aistudio.google.com and set GEMINI_API_KEY." before it opens a database. Every other command works without a key. |
+| [`L2-350`](../../../specs/L2.md#l2-350-provenance-removal-and-concurrent-changes) | `L1-038` | Given any picture og adds, when it is saved, then the catalogue records its origin (`file`, `listing` or `generated`), a hash of its original bytes, and its source address or its model and prompt. Oggio Admin shows who added it ("og · from a file", "og · from {host}" or "og · AI-generated with {model}") where it shows an uploader. |
+| [`L2-351`](../../../specs/L2.md#l2-351-production-access-for-pictures) | `L1-038` | Given production, when og adds or removes pictures, then it signs in with the operator's Microsoft Entra identity as for transfers (L2-261) and needs the role `oggio_image_writer`. Neither transfer role can preview or change pictures; og exits 3 for them. |
 
 <details>
-<summary>L2-344: Image commands · Implemented</summary>
+<summary>L2-345: Image commands · Implemented</summary>
 
-1. Given no database configuration, when an operator runs `og --help` or `og events images --help`, then it lists `og events images set`, `fetch`, `generate`, `apply` and `remove` with examples, flags and exit codes. `set` adds a file to one event. `fetch` adds the picture each event's own listing publishes. `generate` makes one with Nano Banana. `apply` reads a manifest (L2-346). `remove` takes one picture off an event.
+1. Given no database configuration, when an operator runs `og --help` or `og events images --help`, then it lists `og events images set`, `fetch`, `generate`, `apply` and `remove` with examples, flags and exit codes. `set` adds a file to one event. `fetch` adds the picture each event's own listing publishes. `generate` makes one with Nano Banana. `apply` reads a manifest (L2-347). `remove` takes one picture off an event.
 2. Given a command line, when it names both or neither of `--local` and `--production`, both or neither of `--event` and `--missing-only` for `fetch` or `generate`, `--limit` outside 1 to 500 or without `--missing-only`, `generate --missing-only` without `--limit`, a `--prompt-template` without `{title}` or longer than 1,000 characters, alt text outside 1 to 140 characters, a missing file, or `--dry-run` with `--confirm`, then og exits 2 before it opens a database or makes a request.
 3. Given a production change without `--dry-run`, when `--confirm` is missing, then og exits 3 and changes nothing. Local changes need no confirmation, as for import (L2-257).
 4. Given `--missing-only`, when og chooses events, then it takes every event that has not ended and has no described cover, soonest first, up to `--limit` (50 by default for `fetch`).
@@ -86,7 +86,7 @@ The key is read from the environment and sent only in a request header; it is ne
 </details>
 
 <details>
-<summary>L2-345: Picture checks and storage · Implemented</summary>
+<summary>L2-346: Picture checks and storage · Implemented</summary>
 
 1. Given a picture from any source, when og adds it, then it applies the rules of Event Images (L2-116) with the same code: a landscape, upright JPEG or PNG of at most 8 MiB and 24 megapixels, decoded and encoded again on the operator's computer so that no metadata, file name or original byte survives. A file must be at least 1600 px wide, as an upload is. A picture from a listing or from Nano Banana must be at least 1024 px wide (web size).
 2. Given a picture that passes, when it is saved, then it is an Admin photo served at `/api/admin/photos/{id}` and listed in the event's Event Images gallery, never a link to another site. It becomes the cover if the event has no described cover, or if `--cover` is given. Earlier pictures stay in the gallery.
@@ -97,7 +97,7 @@ The key is read from the environment and sent only in a request header; it is ne
 </details>
 
 <details>
-<summary>L2-346: Pictures from a file or a manifest · Implemented</summary>
+<summary>L2-347: Pictures from a file or a manifest · Implemented</summary>
 
 1. Given `og events images set --event <id> --file <path> --alt <text>`, when it runs, then the file becomes a picture of that event with that alt text.
 2. Given `og events images apply --input images.json`, when the manifest is `{"version": 1, "images": [...]}` with 1 to 500 entries, then each entry names an `event` and exactly one of a `file` (relative to the manifest, with required `alt`) or a `source` of `listing` or `generate`, with optional `alt`, `cover` and, for `generate`, `prompt`. Each entry is handled as the matching command would handle it.
@@ -106,7 +106,7 @@ The key is read from the environment and sent only in a request header; it is ne
 </details>
 
 <details>
-<summary>L2-347: Pictures from the event's listing · Implemented</summary>
+<summary>L2-348: Pictures from the event's listing · Implemented</summary>
 
 1. Given an event with a public https listing, when `fetch` runs, then og reads only that page and takes the first of `og:image`, `twitter:image` and a JSON-LD `image` (a URL, an ImageObject, a list, or inside `@graph`), resolved against the page and public https only.
 2. Given each host, when og reads from it, then it first reads robots.txt and keeps to it and to its crawl delay (at most 10 seconds), sends Oggio's user agent, takes one page of at most 2 MiB and one picture of at most 8 MiB, follows at most three redirects and only to public https addresses that robots.txt allows, and never follows a listing to other pages.
@@ -116,7 +116,7 @@ The key is read from the environment and sent only in a request header; it is ne
 </details>
 
 <details>
-<summary>L2-348: Pictures generated with Nano Banana · Implemented</summary>
+<summary>L2-349: Pictures generated with Nano Banana · Implemented</summary>
 
 1. Given no `GEMINI_API_KEY`, when `generate` or a manifest with `generate` runs without `--dry-run`, then og exits 3 with "Generating needs a Nano Banana (Gemini) API key. Create one at aistudio.google.com and set GEMINI_API_KEY." before it opens a database. Every other command works without a key.
 2. Given a key, when og generates, then it calls `gemini-2.5-flash-image` at `generativelanguage.googleapis.com` with the key only in the `x-goog-api-key` header. The key never appears in a message, a file, the catalogue or the summary.
@@ -128,7 +128,7 @@ The key is read from the environment and sent only in a request header; it is ne
 </details>
 
 <details>
-<summary>L2-349: Provenance, removal and concurrent changes · Implemented</summary>
+<summary>L2-350: Provenance, removal and concurrent changes · Implemented</summary>
 
 1. Given any picture og adds, when it is saved, then the catalogue records its origin (`file`, `listing` or `generated`), a hash of its original bytes, and its source address or its model and prompt. Oggio Admin shows who added it ("og · from a file", "og · from {host}" or "og · AI-generated with {model}") where it shows an uploader.
 2. Given `og events images remove --event <id> --image <image id>`, when it runs, then the picture leaves the gallery as a deletion in Event Images does: the next described picture becomes the cover and the stored photo is purged after the minute for undo. The cover of the Welcome pick cannot be removed while it is the only described picture; og exits 3.
@@ -138,7 +138,7 @@ The key is read from the environment and sent only in a request header; it is ne
 </details>
 
 <details>
-<summary>L2-350: Production access for pictures · Implemented</summary>
+<summary>L2-351: Production access for pictures · Implemented</summary>
 
 1. Given production, when og adds or removes pictures, then it signs in with the operator's Microsoft Entra identity as for transfers (L2-261) and needs the role `oggio_image_writer`. Neither transfer role can preview or change pictures; og exits 3 for them.
 2. Given the image writer, when it uses the database, then it can read the feeds as a transfer reader, read the catalogue only through the view `dbo.ImageCatalogue`, and write only through `dbo.AddEventImage` (a JPEG or PNG up to 8 MiB) and `dbo.SaveEventImages`. It cannot read or delete photos, read other Admin documents or reach households.

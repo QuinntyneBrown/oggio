@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Recommend similar events
+Person(person, "Visitor or household member")
+System_Boundary(og, "Oggio") {
+  Container(web, "Oggio web app", "Angular", "Event page with\nYou may also like")
+  Container(api, "Oggio API", "ASP.NET Core", "Recommendation engine, events and\nvisitor answers in memory")
+  ContainerDb(db, "Database", "PostgreSQL", "Events, scores, details,\nhousehold records")
+}
+Rel(person, web, "Reads an event")
+Rel(web, api, "GET /api/events/{id}/recommendations", "JSON/HTTPS")
+Rel(api, db, "Events when they change,\na household for its own answer")
+@enduml

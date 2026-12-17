@@ -81,6 +81,7 @@ ICONS = {
     "trash": '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
     "info": '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
     "locate": '<path d="M2 12h3M19 12h3M12 2v3M12 19v3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/>',
+    "globe": '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>',
     "map-pin": '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
     "check-circle": '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
     "lock": '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
@@ -1878,7 +1879,7 @@ add("plan-toast", "stacked", "Two quick changes: newest at the bottom; each clos
 def main() -> None:
     import re
     import films
-    films.register(screen, add, today_page, P, why, lambda title: share.button(globals(), title, film=True))
+    films.register(screen, add, today_page, P, why, icon, lambda title: share.button(globals(), title, small=True, film=True))
     import admin
     admin.register(screen, add, ICONS, icon, wordmark, appearance, dialog, toast_region, toast)
     import score
@@ -1895,6 +1896,8 @@ def main() -> None:
     events.register(globals())
     import personalisation
     personalisation.register(globals())
+    import collection
+    collection.register(globals())
     for sub in FOLDER.values():
         folder = ROOT / sub
         if folder.exists():

@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Publish a collection
+Person(admin, "Oggio team member", "Publishes, schedules, unpublishes or deletes")
+Person(family, "Family or visitor", "Sees only the live version")
+System(og, "Oggio", "Keeps drafts apart from what families see")
+Rel(admin, og, "Publishes now or at a time", "HTTPS")
+Rel(family, og, "Opens the page and Today", "HTTPS")
+@enduml

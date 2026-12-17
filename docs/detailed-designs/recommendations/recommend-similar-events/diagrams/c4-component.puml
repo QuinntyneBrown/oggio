@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Recommend similar events
+Container_Boundary(web, "Oggio web app") {
+  Component(page, "EventPage", "Angular", "asks, and removes a hidden card")
+  Component(row, "SimilarEventsRow", "@oggio/components", "heading, count, cards, states")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(ctl, "EventRecommendationsController", ".NET", "visitor or household, cache rules")
+  Component(svc, "SimilarEvents", ".NET", "candidates, limits, visitor answers")
+  Component(pages, "EventPages", ".NET", "every event by its short ID")
+  Component(rank, "Ranking", ".NET", "the household's one filter")
+  Component(eng, "IRecommendationEngine", ".NET", "similar-events-v1")
+}
+Rel(page, row, "Items or a state")
+Rel(page, ctl, "GET recommendations")
+Rel(ctl, svc, "Recommend")
+Rel(svc, pages, "Seed and stored events")
+Rel(svc, rank, "L2-322 Household candidates only")
+Rel(svc, eng, "L2-318 Seed, candidates, limit")
+@enduml

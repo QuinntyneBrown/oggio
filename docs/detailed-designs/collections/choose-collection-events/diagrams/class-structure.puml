@@ -1,0 +1,75 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Choose collection events
+class EventChoice {
+  +Mode: "rule"|"picked"
+  +Rule: string?
+  +LastRule: string?
+  +EventIds: string[]
+}
+class CollectionRule {
+  {static} +Parse(text): CollectionRule | RuleProblem
+  +Matches(candidate): bool
+  +Order(candidates): CollectionCandidate[]
+}
+class RuleProblem {
+  +Message: string
+  +Position: int
+}
+class CollectionCandidate {
+  +Id: string
+  +Title: string
+  +Venue: string
+  +Organiser: string
+  +City: string
+  +Activity: string
+  +Category: string
+  +Start: DateTimeOffset
+  +Price: decimal?
+  +MinAge: int?
+  +MaxAge: int?
+  +Score: int?
+  +Verified: bool
+  +Text: string
+}
+class CollectionEvents {
+  +Resolve(choice, now): CollectionMatch
+  +Live(collectionId): CollectionMatch
+}
+class CollectionMatch {
+  +Events: CollectionCandidate[]
+  +Count: int
+  +NoPicture: int
+}
+class CollectionMemberRow {
+  +CollectionId: Guid
+  +EventId: string
+  +JoinedAt: DateTimeOffset
+}
+class CollectionMatcher {
+  +Run(): Task
+}
+class AdminCatalogue {
+  +Load(): Task
+}
+CollectionEvents ..> EventChoice : reads
+CollectionEvents ..> CollectionRule : parses
+CollectionRule ..> RuleProblem : or
+CollectionRule ..> CollectionCandidate : tests
+CollectionEvents --> AdminCatalogue : qualifying events
+CollectionEvents ..> CollectionMatch : returns
+CollectionMatch "1" o-- "*" CollectionCandidate
+CollectionMatcher --> CollectionEvents
+CollectionMatcher --> CollectionMemberRow : adds
+note bottom of CollectionMatch : A rule keeps at most 200 events, a hand-picked list at most 100
+note bottom of CollectionMemberRow : Kept until the event ends
+@enduml

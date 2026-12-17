@@ -9,6 +9,6 @@ System(oggio, "Oggio", "Collections (issue 555), Event Images and the hero libra
 System_Ext(gemini, "Gemini API", "Nano Banana, with GEMINI_API_KEY")
 
 Rel(operator, og, "og collections ...")
-Rel(og, oggio, "Collections admin API; event image commands", "L2-351")
-Rel(og, gemini, "Hero and event pictures", "L2-348")
+Rel(og, oggio, "Collections admin API; event image commands", "L2-352")
+Rel(og, gemini, "Hero and event pictures", "L2-349")
 @enduml

@@ -10,7 +10,7 @@ Container_Boundary(cli, "Oggio.Cli") {
  Component(report, "TransferReport", "C#", "Lines on standard error, one summary on standard output")
 }
 Container_Boundary(infra, "Oggio.Infrastructure") {
- Component(encoder, "PhotoEncoder", "SkiaSharp", "Rules of L2-116 and L2-345, shared with Oggio Admin")
+ Component(encoder, "PhotoEncoder", "SkiaSharp", "Rules of L2-116 and L2-346, shared with Oggio Admin")
  Component(listing, "ListingImages", "AngleSharp", "og:image, twitter:image, JSON-LD; robots.txt")
  Component(model, "NanoBanana", "HttpClient", "gemini-2.5-flash-image")
  Component(store, "ImageStore", "ADO.NET", "Events, catalogue copy, photos and versioned save")

@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-350
+// Traces to: L2-351
 // Description: In production og adds pictures only as the image writer, through one view and two procedures.
 using System.Text.Json;
 using Microsoft.Data.SqlClient;

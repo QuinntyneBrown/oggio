@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Publish a collection
+Person(admin, "Oggio team member")
+Person(family, "Family or visitor")
+System_Boundary(og, "Oggio") {
+  Container(adminapp, "Oggio Admin", "Angular", "Bar, publish, unpublish and delete dialogs")
+  Container(api, "Oggio API", "ASP.NET Core", "Publish endpoints and the CollectionSchedule hosted service")
+  Container(web, "Family web app", "Angular", "The collection page")
+  ContainerDb(db, "Oggio database", "SQL", "The collections document, subscriptions, sends and members")
+}
+Rel(admin, adminapp, "Publishes", "HTTPS")
+Rel(adminapp, api, "api/admin/collections", "JSON over HTTPS")
+Rel(api, db, "One versioned write per change", "EF Core")
+Rel(family, web, "Opens oggio.ca/c/{slug}", "HTTPS")
+Rel(web, api, "Reads the live version", "HTTPS")
+@enduml

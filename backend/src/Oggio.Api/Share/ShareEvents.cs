@@ -46,11 +46,8 @@ public sealed partial class ShareEvents(IListings listings, ShareEventIndex inde
     public Task<SharedEventResult> Find(string kind, string id, CancellationToken token) =>
         kind == Film ? FindFilm(id, token) : FindEvent(id, token);
 
-    /// <summary>
-    /// Where "See the event" goes, or null when the only link is oggio.ca (L2-289 criteria 4 and 5). This is the one
-    /// place that decides: the email, the page's preview and the sentence after sending all follow it.
-    /// </summary>
-    public static string? LinkTo(Listing item) => Facts.PublicLink(item.Url) ? item.Url : null;
+    /// <summary>Share links always open the Oggio occurrence, even without an organiser listing.</summary>
+    public static string LinkTo(Listing item) => "https://oggio.ca/e/" + EventAddress.Slug(item.Title, item.Venue, Verification.EventId(item));
 
     private async Task<SharedEventResult> FindEvent(string id, CancellationToken token)
     {
@@ -74,11 +71,11 @@ public sealed partial class ShareEvents(IListings listings, ShareEventIndex inde
         };
         return new(new(Film, number.ToString(CultureInfo.InvariantCulture), film.Title,
             "In theatres from " + film.Release.ToString("ddd d MMMM", CultureInfo.InvariantCulture), "Theatres near you", "Film",
-            film.Runtime > 0 ? $"{film.Certificate} · {time}" : film.Certificate, null, null), null);
+            film.Runtime > 0 ? $"{film.Certificate} · {time}" : film.Certificate, null, $"https://oggio.ca/e/film-{film.Id}"), null);
     }
 
     /// <summary>The time where the event is, whoever reads it.</summary>
-    private string When(Listing item)
+    internal string When(Listing item)
     {
         var near = catalog.Places.Values.MinBy(place => place.KilometresTo(item.Latitude, item.Longitude))!;
         var zone = TimeZoneInfo.FindSystemTimeZoneById(near.Zone);
