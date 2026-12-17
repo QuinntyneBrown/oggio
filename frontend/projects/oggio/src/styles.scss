@@ -84,3 +84,7 @@ body:has(.bottom-nav) :is(og-today, og-plans, og-household):has(og-toast):has(:f
 html {
   scroll-padding-top: calc(var(--og-header-height, 0px) + var(--space-4));
 }
+// Explore has its own sticky header outside AppShell.
+html:has(og-explore) {
+  scroll-padding-top: calc(var(--target-comfortable) + 2 * var(--s4) + var(--space-4));
+}
