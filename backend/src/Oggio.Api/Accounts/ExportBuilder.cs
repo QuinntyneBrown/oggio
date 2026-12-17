@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Oggio.Api.Share;
 using Oggio.Application;
 using Oggio.Domain;
 using Oggio.Infrastructure;
@@ -12,7 +13,7 @@ namespace Oggio.Api.Accounts;
 /// L2-212: the one file a family gets. Every value is named here, so nothing else a row holds, such as a
 /// session, a token, a hash or a Google identifier, can reach it.
 /// </summary>
-public sealed class ExportBuilder(FamilyDb db, AccountStore accounts, IHouseholds households, IListings listings,
+public sealed class ExportBuilder(FamilyDb db, AccountStore accounts, IHouseholds households, IListings listings, ShareContacts shares,
     TimeProvider clock, IConfiguration config)
 {
     private static readonly JsonSerializerOptions Format = new()
@@ -25,7 +26,8 @@ public sealed class ExportBuilder(FamilyDb db, AccountStore accounts, IHousehold
         "Your Oggio data. account: who you signed in as. household: what you told us about your family and home. " +
         "plans: your weekly plans and the plans added from picks. saved: events you saved. sitterBookings: sitter " +
         "dates you recorded. picks: empty, because Oggio works picks out when you ask and keeps none. " +
-        "preferences: your email and notification choices. devices: where you are signed in.";
+        "contacts: people whose email you saved for sharing events. preferences: your email and notification choices. " +
+        "devices: where you are signed in.";
 
     public async Task<(string Name, byte[] Content)> Build(Guid id, DateTimeOffset requestedAt, CancellationToken token)
     {
@@ -41,10 +43,12 @@ public sealed class ExportBuilder(FamilyDb db, AccountStore accounts, IHousehold
                               where session.AccountId == id && session.EndedAt == null
                               select push.Id).CountAsync(token);
 
+        var contacts = await shares.Read(id, token);
+
         var file = new
         {
             about = About,
-            version = 1,
+            version = 2,
             exportedAt = clock.GetUtcNow(),
             account = new { account.Name, account.Email, account.CreatedAt, photo = account.PictureUrl },
             household = family == null ? null : new
@@ -81,6 +85,8 @@ public sealed class ExportBuilder(FamilyDb db, AccountStore accounts, IHousehold
             }),
             sitterBookings = (family?.SitterBookings ?? []).Select(item => new { item.Date, item.RecordedAt }),
             picks = Array.Empty<object>(),
+            contacts = contacts.Family.Where(x => x.Email != null).Select(x => new { x.Name, x.Email, family = true })
+                .Concat(contacts.People.Select(x => new { x.Name, Email = (string?)x.Email, family = false })),
             preferences = new
             {
                 morningEmail = account.EmailPick, notifications = notified > 0, weeklyLookAhead = account.WeeklyLookAhead,

@@ -12,11 +12,18 @@ skinparam class {
 title Class structure — Share an event
 class ShareController {
   +Available(): IActionResult
-  +Read(kind, id): SharePageView
+  +Event(kind, id): SharedEvent
+  +People(): Contacts
   +SaveFamily(member, email): IActionResult
   +SavePerson(id?, name, email): IActionResult
   +RemovePerson(id): IActionResult
   +Send(request, key): IActionResult
+}
+class ShareContacts {
+  +Read(account): Contacts
+  +SaveFamily(account, member, email): FamilyContact
+  +SavePerson(account, id?, name, email): OtherContact
+  +RemovePerson(account, id): bool
 }
 class ShareRequest {
   +Kind: "event"|"film"
@@ -81,7 +88,8 @@ class ShareEmail {
 }
 ShareController ..> ShareRequest
 ShareController --> ShareEvents
-ShareController --> ShareContactRow
+ShareController --> ShareContacts
+ShareContacts --> ShareContactRow
 ShareController --> ShareQueue
 ShareEvents ..> SharedEvent
 ShareQueue --> ShareRow : one per person

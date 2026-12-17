@@ -13,7 +13,7 @@ public sealed class EditGroupHandler(IHouseholds store, Catalog data, IListings 
         if (request.Setup)
         {
             var saved = Onboarding.SaveGroup(current, request.Answer, data);
-            await store.Save(request.Id, saved, token);
+            await store.Save(request.Id, saved, Onboarding.Moved(current, request.Answer, saved), token);
             return Onboarding.SetupView(saved, data);
         }
         var changed = Onboarding.Edit(current, request.Answer, data);
@@ -30,7 +30,7 @@ public sealed class EditGroupHandler(IHouseholds store, Catalog data, IListings 
             }
             changed = changed with { Today = listings.AwaitingSources && selection?.Events.Length == 0 ? null : selection };
         }
-        await store.Save(request.Id, changed, token);
+        await store.Save(request.Id, changed, Onboarding.Moved(current, request.Answer, changed), token);
         return Onboarding.SetupView(changed, data);
     }
 }

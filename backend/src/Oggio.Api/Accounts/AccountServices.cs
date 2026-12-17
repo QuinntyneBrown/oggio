@@ -21,6 +21,8 @@ internal static class AccountServices
         services.AddScoped<AccountStore>();
         services.AddScoped<EmailPreferences>();
         services.AddSingleton<UnsubscribeTokens>();
+        services.AddScoped<Share.ShareContacts>();
+        services.AddScoped<Share.ShareSettings>();
         services.AddSingleton<Email.MorningEmailJob>();
         services.AddScoped<Email.MailAllowance>();
         services.AddSingleton<Email.IMailSender, Email.SmtpMailSender>();
