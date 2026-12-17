@@ -50,6 +50,7 @@
       >{{ saveLabel() }}</og-button
     >
     <span class="sr-only" role="status">{{ saveState() === 'saved' ? 'Event saved' : '' }}</span>
+    <og-not-interested variant="label" [eventId]="item.id" [title]="item.title" />
   }
   @if (canRephrase()) {
     <p class="sr-only" role="status">{{ rephrasing() ? 'Rephrasing…' : '' }}</p>

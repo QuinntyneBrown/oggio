@@ -142,6 +142,10 @@
             ></og-dialog
           >
           <og-toast [(open)]="toast" tone="success">Saved</og-toast>
+          <h2>Not interested</h2>
+          <og-not-interested eventId="e1" title="Farm feeding time" />
+          <og-not-interested variant="label" eventId="e1" title="Farm feeding time" />
+          <og-not-interested-sheet [(open)]="sheet" [reasons]="reasons" (hide)="sheet.set(false)" />
           <h2>Family plans</h2>
           <og-pick-card [pick]="pick" /><og-pick-summary [pick]="pick" />
           <og-next-card title="Storytime" reason="It’s close by." href="#main" />

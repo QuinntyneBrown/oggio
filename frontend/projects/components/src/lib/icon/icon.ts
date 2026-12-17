@@ -5,6 +5,8 @@ export type IconName =
   | 'grid'
   | 'image-off'
   | 'more'
+  | 'eye-off'
+  | 'rotate-ccw'
   | 'sign-out'
   | 'phone'
   | 'star'

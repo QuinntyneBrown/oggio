@@ -1,0 +1,105 @@
+import { Component, inject, Service, signal } from '@angular/core';
+import {
+  PersonalisationClient,
+  type NotInterestedReason,
+  type NotInterestedReasons,
+} from '@oggio/api';
+import { NotInterestedSheet, Toast, type NotInterestedOpener } from '@oggio/components';
+import { Destination } from '@oggio/components';
+
+/** The page's one "Not interested" sheet and its toast (L2-311, L2-312). */
+@Service()
+export class NotInterested implements NotInterestedOpener {
+  private readonly api = inject(PersonalisationClient);
+  readonly sheetOpen = signal(false);
+  readonly reasons = signal<NotInterestedReasons | undefined>(undefined);
+  readonly busy = signal(false);
+  readonly error = signal('');
+  readonly toast = signal('');
+  readonly toastOpen = signal(false);
+  readonly undoFailed = signal(false);
+  private eventId = '';
+  private returnFocus?: HTMLElement;
+
+  open(eventId: string, returnFocus: HTMLElement) {
+    this.eventId = eventId;
+    this.returnFocus = returnFocus;
+    this.reasons.set(undefined);
+    this.error.set('');
+    this.sheetOpen.set(true);
+    this.api.reasons(eventId).then(
+      (reasons) => {
+        if (this.eventId === eventId) this.reasons.set(reasons);
+      },
+      () => {
+        if (this.eventId === eventId)
+          this.error.set('We couldn’t load this event. Try again later.');
+      },
+    );
+  }
+
+  async hide(reason: NotInterestedReason) {
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      const answer = await this.api.notInterested(this.eventId, reason);
+      this.sheetOpen.set(false);
+      this.toast.set(answer.message);
+      this.undoFailed.set(false);
+      this.toastOpen.set(true);
+    } catch {
+      this.error.set('We couldn’t hide this. Try again.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  async undo() {
+    try {
+      await this.api.undo();
+    } catch {
+      // A later change has replaced what Undo would restore, or the request failed.
+      this.undoFailed.set(true);
+    }
+  }
+
+  /** The card that opened the sheet may have gone. Focus its list's heading if so. */
+  closed() {
+    const target = this.returnFocus;
+    if (target?.isConnected) target.focus();
+    else document.querySelector<HTMLElement>('main h1, main h2')?.focus();
+  }
+}
+
+@Component({
+  selector: 'og-not-interested-host',
+  imports: [Destination, NotInterestedSheet, Toast],
+  template: `
+    <og-not-interested-sheet
+      [open]="state.sheetOpen()"
+      (openChange)="change($event)"
+      [reasons]="state.reasons()"
+      [busy]="state.busy()"
+      [error]="state.error()"
+      (hide)="state.hide($event)"
+    />
+    @if (state.toastOpen()) {
+      <og-toast tone="success" action="Undo" [(open)]="state.toastOpen" (activated)="state.undo()">
+        {{ state.toast() }} <a ogDestination="/personalisation">Personalisation</a>
+      </og-toast>
+    }
+    @if (state.undoFailed()) {
+      <og-toast tone="danger" [(open)]="state.undoFailed">
+        Couldn’t undo. Your latest change is kept.
+      </og-toast>
+    }
+  `,
+})
+export class NotInterestedHost {
+  protected readonly state = inject(NotInterested);
+
+  protected change(open: boolean) {
+    this.state.sheetOpen.set(open);
+    if (!open) queueMicrotask(() => this.state.closed());
+  }
+}

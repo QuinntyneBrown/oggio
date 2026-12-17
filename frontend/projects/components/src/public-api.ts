@@ -82,6 +82,7 @@ export * from './lib/text-field/text-field';
 export * from './lib/textarea/textarea';
 export * from './lib/today-plan-row/today-plan-row';
 export * from './lib/toast/toast';
+export * from './lib/not-interested/not-interested';
 export * from './lib/tooltip/tooltip';
 export * from './lib/top-bar/top-bar';
 export * from './lib/welcome-screen/welcome-screen';

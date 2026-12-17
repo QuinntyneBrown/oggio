@@ -1,13 +1,15 @@
-import { Component, computed, input, linkedSignal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import type { CarouselEvent } from '@oggio/api';
 import { Landscape } from '../landscape/landscape';
+import { NOT_INTERESTED, NotInterestedButton } from '../not-interested/not-interested';
 import { ScoreMark } from '../score/score-mark';
 import { scoreVerdict } from '../score/verdict';
 
-/** One event of a carousel. The whole card is one link to the listing. */
+/** One event of a carousel. The card is one link to the listing, with "Not interested" beside it (L2-311). */
 @Component({
   selector: 'og-carousel-card',
-  imports: [Landscape, ScoreMark],
+  imports: [Landscape, NotInterestedButton, ScoreMark],
+  host: { '[class.hideable]': 'hideable' },
   styleUrl: './carousel-card.scss',
   templateUrl: './carousel-card.html',
 })
@@ -15,6 +17,7 @@ export class CarouselCard {
   readonly event = input.required<CarouselEvent>();
   /** The household's date, so an event on another day leads with its weekday. */
   readonly today = input.required<string>();
+  protected readonly hideable = !!inject(NOT_INTERESTED, { optional: true });
   protected readonly url = computed(() =>
     /^https?:\/\//i.test(this.event().url) ? this.event().url : null,
   );

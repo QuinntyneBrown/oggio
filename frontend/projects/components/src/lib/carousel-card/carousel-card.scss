@@ -1,6 +1,12 @@
 :host {
+  position: relative;
   display: block;
   min-width: 0;
+}
+/* L2-311: room for "Not interested", which sits beside the link at the end of the venue line. */
+:host(.hideable) .where,
+:host(.hideable) .title {
+  padding-right: var(--space-8);
 }
 .card {
   display: flex;
