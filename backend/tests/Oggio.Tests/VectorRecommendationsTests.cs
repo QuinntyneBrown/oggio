@@ -276,6 +276,33 @@ public sealed class VectorRecommendationsTests : IAsyncLifetime
         Assert.Contains(Verification.EventId(later), await Stored());
     }
 
+    // L2-318 criterion 13.
+    [Fact]
+    public async Task NothingIsSuggestedWhileTheVectorsCannotBeRead()
+    {
+        var pottery = Event("Pottery for kids", Now.AddDays(3));
+        var fair = Event("Kids' craft fair", Now.AddDays(4), "Library", 43.77, -79.41);
+        await Save(pottery, fair);
+        await Embed();
+        var embedded = embeddings.Calls.Count;
+
+        // A release adds the table before its grants are applied, so the API cannot read it yet.
+        await Run("ALTER TABLE EventEmbeddings RENAME TO Locked");
+        Assert.Empty(Titles(await Read(pottery)));
+        // Nothing could be kept, so nothing is sent to Azure OpenAI either.
+        Assert.Equal(embedded, embeddings.Calls.Count);
+
+        await Run("ALTER TABLE Locked RENAME TO EventEmbeddings");
+        clock.Advance(TimeSpan.FromMinutes(1));
+        Assert.Equal(["Kids' craft fair"], Titles(await Read(pottery)));
+    }
+
+    private async Task Run(string sql)
+    {
+        await using var db = Database();
+        await db.Database.ExecuteSqlRawAsync(sql);
+    }
+
     private async Task Score(Listing item, int number)
     {
         await using var scope = app.Services.CreateAsyncScope();
