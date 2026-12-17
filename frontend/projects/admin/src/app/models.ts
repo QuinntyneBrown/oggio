@@ -12,6 +12,8 @@ export interface Session {
   me: Admin | null;
   configured: boolean;
   emailInvites: boolean;
+  /** Collections ship behind a switch (L2-325). */
+  collections?: boolean;
   deniedEmail?: string;
 }
 

@@ -52,8 +52,8 @@ export class Dialog {
       if (this.shown) {
         if (!d.open) {
           d.showModal();
-          // An action marked for it takes the first focus, such as Cancel before a risky one.
-          d.querySelector<HTMLElement>('[data-autofocus] button')?.focus();
+          // A control marked for it takes the first focus, such as Cancel before a risky action or the one field of a form.
+          d.querySelector<HTMLElement>('[data-autofocus] :is(button, input)')?.focus();
         }
       } else if (d.open) d.close();
     });

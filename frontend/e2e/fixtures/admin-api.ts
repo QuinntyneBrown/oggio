@@ -6,6 +6,7 @@ import type {
   PickedEvent,
   SuggestedCarousel,
 } from '../../projects/admin/src/app/carousels-api';
+import { CollectionServer } from './admin-collections';
 import type { DetailsPage } from '../../projects/admin/src/app/details-model';
 import type {
   Admin,
@@ -122,6 +123,8 @@ export class AdminServer {
   googleAccount = this.members[0];
   readonly data = catalogue();
   readonly drafts: CarouselDetail[] = [];
+  /** Collections are off until a test sets `session.collections`. */
+  readonly collections = new CollectionServer();
   /** The order and statuses version the carousel list was last read at. */
   listVersion = 0;
   private removed?: { item: CarouselDetail; index: number };
@@ -176,7 +179,7 @@ export class AdminServer {
   /** Admin data requested so far. Session, sign-in and sign-out calls carry none. */
   get privateRequests() {
     return this.requests.filter((request) =>
-      /\/api\/admin\/(events|admins|photos|home|carousels)\b/.test(request),
+      /\/api\/admin\/(events|admins|photos|home|carousels|collections)\b/.test(request),
     );
   }
 
@@ -567,6 +570,7 @@ export class AdminServer {
     if (method !== 'GET' && request.headers()['x-oggio-admin'] !== '1')
       return this.unexpected(route);
     if (resource === 'carousels') return this.carousels(route, id, action, imageId);
+    if (resource === 'collections') return this.collections.answer(route, id, this.session.me.name);
     if (resource === 'jobs' && id === 'imports' && method !== 'GET')
       return this.upload(route, path);
     if (resource === 'jobs' && id === 'imports' && method === 'GET') {

@@ -61,7 +61,9 @@ export type IconName =
   | 'globe'
   | 'mail'
   | 'message'
-  | 'layers';
+  | 'layers'
+  | 'link'
+  | 'external-link';
 @Component({
   styleUrl: './icon.scss',
   selector: 'og-icon',

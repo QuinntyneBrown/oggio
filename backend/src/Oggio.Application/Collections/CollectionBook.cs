@@ -23,11 +23,18 @@ public sealed record CollectionSection(string Kind)
 public sealed record CollectionDraft(string Name, string Tagline, string Intro, string Slug, HeroImage? Hero,
     EventChoice Events, CollectionSection[] Sections);
 
+/// <summary>One line of a collection's history: what changed, who changed it and when (L2-341).</summary>
+public sealed record CollectionChange(string Summary, string Actor, DateTimeOffset At);
+
 public sealed record StoredCollection(Guid Id, CollectionDraft Draft)
 {
     /// <summary>What families see, set by the last publish. None while it is a draft.</summary>
     public CollectionDraft? Live { get; init; }
     public DateTimeOffset? PublishedAt { get; init; }
+    /// <summary>When a scheduled draft goes live.</summary>
+    public DateTimeOffset? GoesLiveAt { get; init; }
+    /// <summary>Every change, oldest first. Nothing is ever removed.</summary>
+    public List<CollectionChange> History { get; init; } = [];
 }
 
 /// <summary>The "collections" admin document.</summary>

@@ -143,6 +143,10 @@ The relay must also be allowed to send from `hello@oggio.ca`, sign it for SPF, D
 
 **Never change `Email__UnsubscribeKey` once sharing is on.** Oggio keeps only a hash of each address that asked for no more emails, made with this key. A new key forgets them all, and Oggio would write to those people again.
 
+### Collections
+
+Collections are hidden in Oggio Admin until the editor can publish them. Set `Collections__Enabled` to `true` to show them. Published collections need no setting: their pages answer as soon as one is published.
+
 ### What CI proves
 
 CI runs both builds against an isolated API. It sets the host name itself and replaces Google with a local responder, so a green run says nothing about the live domain.

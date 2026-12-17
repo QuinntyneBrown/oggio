@@ -1,0 +1,40 @@
+<a class="text-action" routerLink="/collections"><og-icon name="arrow-left" />Collections</a>
+@if (gone()) {
+  <div class="page-heading">
+    <div>
+      <h1 ogPageHeading>This collection doesn’t exist any more</h1>
+      <p>Someone may have deleted it.</p>
+    </div>
+  </div>
+} @else {
+  <div class="page-heading">
+    <div>
+      <div class="name">
+        <h1 ogPageHeading>{{ item()?.name ?? 'Collection' }}</h1>
+        @if (item(); as row) {
+          <span class="flag" [class]="row.status">{{ row.state }}</span>
+        }
+      </div>
+      @if (item(); as row) {
+        <p>{{ row.total }} {{ row.chosen }} · {{ row.readers }} · Edited {{ row.edited }}</p>
+      }
+    </div>
+    @if (item(); as row) {
+      <div class="actions">
+        <og-copy-link [name]="row.name" [address]="row.address" [feedback]="feedback" />
+        @if (row.status === 'published') {
+          <og-link [href]="row.link" [external]="true" [arrow]="false" variant="secondary" size="sm"
+            ><og-icon name="external-link" />View page</og-link
+          >
+        }
+      </div>
+    }
+  </div>
+  <og-load-state
+    label="this collection"
+    [loading]="source.isLoading()"
+    [error]="source.error()"
+    (retry)="source.reload()"
+  />
+}
+<og-feedback #feedback />

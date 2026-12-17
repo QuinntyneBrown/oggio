@@ -1,0 +1,162 @@
+:host {
+  --icon-size: 1rem;
+}
+@media (width < 36rem) {
+  // As wide as its words on a phone too, unlike the other pages' main button.
+  :host .page-heading > .create {
+    width: auto;
+  }
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+.find {
+  flex: 1 1 100%;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.filters button {
+  flex: none;
+  min-height: 2.75rem;
+  padding-inline: 0.625rem;
+  border-radius: var(--pill);
+  color: var(--muted);
+  font: var(--secondary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.filters button:hover {
+  background: var(--soft);
+}
+.filters button[aria-pressed='true'] {
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
+}
+.filters span {
+  margin-left: 0.125rem;
+  font: var(--caption);
+}
+.none:not(:empty) {
+  margin-top: 1.25rem;
+  color: var(--muted);
+}
+ul {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+li {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  padding: 0.75rem;
+  border: var(--admin-line);
+  border-radius: var(--radius-2xl);
+  background: var(--paper);
+}
+.art {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-lg);
+  background: var(--soft);
+  color: var(--muted);
+  --icon-size: 1.5rem;
+}
+.art img[data-focus='top'] {
+  object-position: top;
+}
+.art img[data-focus='bottom'] {
+  object-position: bottom;
+}
+.about {
+  min-width: 0;
+}
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+// Tall enough to press, without moving the text around it.
+h2 a {
+  display: inline-block;
+  padding-block: 0.625rem;
+  margin-block: -0.625rem;
+  text-decoration: none;
+}
+h2 a:hover {
+  text-decoration: underline;
+}
+.tagline {
+  margin-top: 0.125rem;
+  color: var(--muted);
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font: var(--secondary);
+}
+.facts b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.facts og-icon {
+  --icon-size: 0.875rem;
+}
+.facts span {
+  overflow-wrap: anywhere;
+}
+.facts span:has(og-icon) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+@media (min-width: 36rem) {
+  .filters button {
+    padding-inline: 0.875rem;
+  }
+  .find {
+    flex: 0 1 16rem;
+  }
+  li {
+    grid-template-columns: 10rem minmax(0, 1fr);
+  }
+  .art {
+    aspect-ratio: 16 / 10;
+  }
+}
+@media (min-width: 62rem) {
+  li {
+    grid-template-columns: 11.25rem minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 1rem;
+  }
+  .actions {
+    grid-column: auto;
+    justify-content: flex-end;
+  }
+}

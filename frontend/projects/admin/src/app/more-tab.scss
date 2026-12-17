@@ -1,0 +1,70 @@
+:host {
+  display: grid;
+  flex: 1;
+  min-width: max-content;
+  padding-inline: 0.125rem;
+}
+details {
+  position: relative;
+  display: grid;
+}
+summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 2.75rem;
+  // The bar's height without its line and the phone's own edge.
+  height: calc(4rem - 1px);
+  border-radius: 0.75rem;
+  color: var(--muted);
+  font: var(--caption);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:hover {
+  background: var(--soft);
+}
+summary:hover,
+summary.active,
+details[open] summary {
+  color: var(--ink);
+}
+// The tabs fill the bar to the edge of the screen, so the ring goes inside.
+summary:focus-visible {
+  outline-offset: calc(-1 * var(--ring));
+}
+.more-menu {
+  position: absolute;
+  right: 0.25rem;
+  bottom: calc(100% + 0.75rem);
+  display: grid;
+  gap: 0.25rem;
+  width: min(var(--rail), 70vw);
+  padding: 0.5rem;
+  border: var(--admin-line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--floating-shadow);
+}
+a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border-radius: 0.75rem;
+  color: var(--muted);
+  font: var(--button);
+  text-decoration: none;
+}
+a:hover,
+a.active {
+  background: var(--soft);
+  color: var(--ink);
+}

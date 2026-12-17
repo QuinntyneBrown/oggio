@@ -1,0 +1,43 @@
+// Acceptance Test
+// Traces to: L2-325, L2-326
+// Description: The address shown while a name is typed is the one the server makes, and edits read in plain words.
+import { describe, expect, it } from 'vitest';
+import { editedWhen, nameProblem, slugFrom } from './collection-words';
+
+describe('slugFrom', () => {
+  it.each([
+    ['Été à la plage & more!', 'ete-a-la-plage-more'],
+    ['  Ice -- cream  ', 'ice-cream'],
+    ['Straße 9', 'stra-e-9'],
+    [
+      'A sixty character address stops here and does not go on past it',
+      'a-sixty-character-address-stops-here-and-does-not-go-on-past',
+    ],
+    ['夏祭り', ''],
+  ])('makes the address of %s', (name, slug) => expect(slugFrom(name)).toBe(slug));
+});
+
+describe('nameProblem', () => {
+  it.each([
+    ['', 'Enter a name.'],
+    ['  ', 'Enter a name.'],
+    ['A!', 'Use at least 3 letters or numbers.'],
+    ['Zoo', ''],
+  ])('answers "%s" with "%s"', (name, problem) => expect(nameProblem(name)).toBe(problem));
+});
+
+describe('editedWhen', () => {
+  // Saturday 13 June, 11 AM in Toronto.
+  const now = new Date('2026-06-13T15:00:00Z');
+  it.each([
+    ['2026-06-13T14:59:40Z', 'just now'],
+    ['2026-06-13T14:59:00Z', '1 minute ago'],
+    ['2026-06-13T14:30:00Z', '30 minutes ago'],
+    ['2026-06-13T12:00:00Z', '3 hours ago'],
+    ['2026-06-13T05:00:00Z', '10 hours ago'],
+    ['2026-06-12T22:00:00Z', 'yesterday'],
+    ['2026-06-12T05:00:00Z', 'yesterday'],
+    ['2026-06-11T15:00:00Z', '11 Jun'],
+    ['2025-06-11T15:00:00Z', '11 Jun 2025'],
+  ])('reads %s as %s', (at, words) => expect(editedWhen(at, now)).toBe(words));
+});

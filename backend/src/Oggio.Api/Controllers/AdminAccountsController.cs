@@ -27,7 +27,8 @@ public sealed class AdminAccountsController(AdminDirectory directory, Invitation
             Response.Cookies.Delete(AdminServices.Denied, new CookieOptions { Secure = true });
         }
         return Ok(new { me = directory.Me, configured = AdminServices.Configured(config),
-            emailInvites = invitations.Enabled, deniedEmail });
+            emailInvites = invitations.Enabled,
+            collections = config.GetValue<bool>("Collections:Enabled"), deniedEmail });
     }
 
     [AllowAnonymous, HttpGet("google")]

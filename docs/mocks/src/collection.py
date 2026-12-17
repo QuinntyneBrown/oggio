@@ -288,7 +288,7 @@ def register_admin(k):
         return flag("Draft", "adm-muted")
 
     def emails_line(c):
-        return f'{icon("mail", "icon icon--sm")}{c["subs"]} subscribers' if c["emails"] else f'{icon("bell-off", "icon icon--sm")}Emails off'
+        return f'{icon("mail", "icon icon--sm")}{c["subs"]} subscribers' if c["emails"] else f'{icon("mail", "icon icon--sm")}Emails off'
 
     # ---- the list (L2-325) ----------------------------------------------------------------------------------------
     def row(key, status=None):
@@ -297,27 +297,31 @@ def register_admin(k):
         open_it = path("collection", editor_state[key])
         name = c["name"]
         view = (f'<a class="btn btn--sm" href="../../pages/collection/default.html" target="_blank" rel="noopener">'
-                f'{i("arrow-up-right")}View page<span class="sr-only"> of {name} (opens in a new tab)</span></a>') if status == "Published" else ""
+                f'{i("external-link")}View page<span class="sr-only"> of {name} (opens in a new tab)</span></a>') if status == "Published" else ""
         return f'''<li class="adm-coll">
   <a class="adm-coll__art" href="{open_it}" tabindex="-1" aria-label="Edit {name}">{hero(key, alt="")}</a>
   <div class="adm-coll__body">
     <h2 class="adm-coll__name"><a href="{open_it}">{name}</a>{status_flag(status, c.get("live", ""))}</h2>
     <p class="adm-coll__tagline">{escape(c["tagline"])}</p>
-    <p class="adm-coll__meta"><span>{ways(c)}</span><span>{emails_line(c)}</span><span>Edited {c["edited"]} by {c["by"]}</span></p>
+    <p class="adm-coll__meta"><span>{counted(ways(c))}</span><span>{emails_line(c)}</span><span>Edited {c["edited"]} by {c["by"]}</span></p>
   </div>
   <div class="adm-coll__tools">
     {button(i("link") + f'Copy link<span class="sr-only"> to {name}</span>', path("collections", "copied"), "btn btn--sm")}
     {view}
-    <a class="btn btn--sm btn--primary" href="{open_it}">{i("pencil")}Edit<span class="sr-only"> {name}</span></a>
+    <a class="btn btn--sm btn--primary" href="{open_it}">Edit<span class="sr-only"> {name}</span></a>
   </div>
 </li>'''
+
+    def counted(text):
+        n, rest = text.split(" ", 1)
+        return f"<b>{n}</b> {rest}"
 
     def collections(state="default", *, keys=LISTED, status=None, more=False):
         status = status or {}
         shown = {"published": [x for x in keys if status.get(x, COLLECTIONS[x]["status"]) == "Published"],
                  "scheduled": [x for x in keys if status.get(x, COLLECTIONS[x]["status"]) == "Scheduled"],
                  "drafts": [x for x in keys if status.get(x, COLLECTIONS[x]["status"]) == "Draft"]}
-        new = button(i("plus") + "New collection", modal("new-collection"))
+        new = button(i("plus") + "New collection", modal("new-collection"), "btn btn--sm btn--accent adm-newcoll")
         head = k.summary("Collections", "Themed sets of events with their own page and email list. Use them to fill carousels on Today.", new)
         current = state if state in shown else "default"
         if state not in ("loading", "empty", "error"):

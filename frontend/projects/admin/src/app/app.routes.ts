@@ -14,6 +14,9 @@ const requireAdmin: CanActivateFn = async () => {
   }
 };
 
+const requireCollections: CanActivateFn = () =>
+  !!inject(AdminApi).session()?.collections || inject(Router).parseUrl('/events');
+
 export const routes: Routes = [
   {
     path: 'sign-in',
@@ -104,6 +107,22 @@ export const routes: Routes = [
         title: 'Edit carousel · Oggio Admin',
         canDeactivate: [keepChanges],
         loadComponent: () => import('./carousel-editor').then((m) => m.CarouselEditor),
+      },
+      {
+        path: 'collections',
+        canActivate: [requireCollections],
+        children: [
+          {
+            path: '',
+            title: 'Collections · Oggio Admin',
+            loadComponent: () => import('./collections').then((m) => m.Collections),
+          },
+          {
+            path: ':id',
+            title: 'Collection · Oggio Admin',
+            loadComponent: () => import('./collection').then((m) => m.Collection),
+          },
+        ],
       },
       {
         path: 'home-page',
