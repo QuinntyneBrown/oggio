@@ -104,7 +104,7 @@ Adopted from the same [Today design](https://www.magicpatterns.com/os/anzSCvfTRB
 | Add to today’s plans | [Adding](pages/today/adding.html), [added](pages/today/added.html), [clash](pages/today/clash.html) and [failed](pages/today/add-failed.html). The design draws only the idle button; the other states, the copy and the toasts ([added](notifications/today-toast/added.html), [removed](notifications/today-toast/removed.html), [clash](notifications/today-toast/clash.html), [failed](notifications/today-toast/add-failed.html)) are assumptions. |
 | [Plans](pages/plans/today-plan.html) | A plan for today, marked Today only, above the weekly plans. |
 
-Open to change: the header scrolls away (not sticky), the household line and Appearance switch moved to a footer from MD because the design gives them no place, and the “See the listing” link, licence line and Rephrase button stay under the add button although the design omits them. `lead_pick`, `second_pick` and the Coming up panel are gone from `src/build.py`’s Today pages (the `coming_up` helper is unused).
+Changed from the mocks: the app header is sticky, though the mocks draw it scrolling away. Open to change: the household line and Appearance switch moved to a footer from MD because the design gives them no place, and the “See the listing” link, licence line and Rephrase button stay under the add button although the design omits them. `lead_pick`, `second_pick` and the Coming up panel are gone from `src/build.py`’s Today pages (the `coming_up` helper is unused).
 
 ## Today carousels
 

@@ -1,3 +1,11 @@
+// The header stays in view on every page. It is opaque so content scrolls under it unseen.
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background: var(--color-bg-canvas);
+}
 .header {
   display: flex;
   justify-content: space-between;
