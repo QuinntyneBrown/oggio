@@ -40,7 +40,7 @@ public sealed class CollectionsController(IMediator bus) : ControllerBase
         var answer = await bus.Send(new GetCollection(slug), token);
         if (answer.MovedTo is { } current) return Moved("/c/" + current);
         var (html, tag) = answer.File?.View is { } view
-            ? shell.Write(new(view.Name + " · Oggio", view.Tagline, $"{shell.Site}/c/{view.Slug}", shell.Site + view.Share.Photo, view.Hero.Alt))
+            ? shell.Write(new(view.Name + " · Oggio", view.Tagline, $"{shell.Site}/c/{view.Slug}", shell.Site + view.Share!.Photo, view.Hero!.Alt))
             : shell.Missing();
         if (answer.File != null) Shared(TimeSpan.FromMinutes(1));
         else

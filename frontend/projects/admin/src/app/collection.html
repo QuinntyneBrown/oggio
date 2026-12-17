@@ -26,6 +26,15 @@
           <og-link [href]="row.link" [external]="true" [arrow]="false" variant="secondary" size="sm"
             ><og-icon name="eye" />View page</og-link
           >
+        } @else {
+          <og-link
+            [href]="'/collections/' + row.id + '/preview'"
+            [external]="true"
+            [arrow]="false"
+            variant="secondary"
+            size="sm"
+            ><og-icon name="eye" />Preview</og-link
+          >
         }
         <og-menu
           label="More actions"
