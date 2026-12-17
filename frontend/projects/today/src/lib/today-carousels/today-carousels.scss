@@ -2,9 +2,14 @@
   display: block;
 }
 section {
-  margin-top: var(--space-14);
+  margin-top: var(--space-12);
   padding-top: var(--space-8);
   border-top: var(--border-width-hairline) solid var(--color-border-default);
+}
+@media (min-width: 62rem) {
+  section {
+    margin-top: var(--space-10);
+  }
 }
 h2 {
   margin: 0;

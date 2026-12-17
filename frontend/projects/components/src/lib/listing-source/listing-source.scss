@@ -13,6 +13,10 @@
     align-items: center;
     gap: var(--space-1) var(--space-4);
   }
+  // Save event and Not interested start where the listing link does, also on a new line.
+  .links {
+    --btn-inline: 0;
+  }
   .facts {
     font: var(--text-body-sm);
     color: var(--color-fg-muted);

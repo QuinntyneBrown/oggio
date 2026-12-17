@@ -155,6 +155,15 @@ test('offers the whole carousel only when there is more to show', async ({ page,
   await rows.open();
   await expect(rows.all('Free today')).toHaveAccessibleName('All 22 in Free today');
   await expect(rows.seeAll('Free today')).toHaveText('See all 22');
+  await expect(rows.seeAll('Free today').locator('og-icon')).toBeVisible();
+  const accent = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    probe.style.color = 'var(--color-fg-accent)';
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  });
+  await expect(rows.all('Free today')).toHaveCSS('color', accent);
   await expect(rows.all('Because Leo loves swimming')).toHaveCount(0);
   await expect(rows.seeAll('Because Leo loves swimming')).toHaveCount(0);
   await expect(rows.items('Because Leo loves swimming')).toHaveCount(3);

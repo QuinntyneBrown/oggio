@@ -22,6 +22,9 @@ import {
   Checkbox,
   ChipGroup,
   Chip,
+  CollectionPage,
+  type CollectionContent,
+  type CollectionEvent,
   ComingUp,
   ConfidenceMeter,
   ContainerGridStack,
@@ -111,6 +114,7 @@ const catalogSheet = signal(false);
     Checkbox,
     ChipGroup,
     Chip,
+    CollectionPage,
     ComingUp,
     ConfidenceMeter,
     ContainerGridStack,
@@ -214,6 +218,36 @@ class Catalog {
     cost: 'Free · ages 2–6',
     photo: i % 2 ? '/images/charlie-brown-christmas.jpg' : undefined,
   }));
+  private readonly outings: CollectionEvent[] = Array.from({ length: 8 }, (_, i) => ({
+    id: 'outing-' + i,
+    href: '#outing-' + i,
+    title: i ? 'Splash pad party ' + i : 'Paddle a canoe: a first try for the whole family',
+    when: 'Sat 13 Jun · 3:30 PM',
+    venue: 'Mooney’s Bay Beach',
+    where: 'Mooney’s Bay Beach · $10 · Ages 6+',
+    name: `Outing ${i}, Saturday 13 June, 3:30 PM, Mooney’s Bay Beach, $10, Ages 6+`,
+    photo: i % 2 ? '/images/charlie-brown-christmas.jpg' : undefined,
+    listing: i % 3 ? 'https://example.org/' + i : undefined,
+  }));
+  readonly collection: CollectionContent = {
+    name: 'Summer by the Water',
+    tagline: 'Beaches, splash pads and paddling around Ottawa',
+    intro: ['Ottawa is a river city, and summer is when it shows.'],
+    count: 8,
+    address: 'oggio.ca/c/summer-by-the-water',
+    updated: '13 June',
+    hero: {
+      src: '/images/charlie-brown-christmas.jpg',
+      srcset: '',
+      alt: 'A brightly lit stage',
+      focus: 'bottom',
+    },
+    sections: [
+      { kind: 'featured', event: this.outings[0], why: 'Calm water and patient instructors.' },
+      { kind: 'carousel', title: 'Everything in this collection', events: this.outings },
+      { kind: 'text', heading: 'Before you go', paragraphs: ['Pack sunscreen and water.'] },
+    ],
+  };
   readonly facts: Fact[] = [
     { term: 'When', icon: 'clock', value: 'Sat 13 June · 11:00 AM – 11:45 AM' },
     { term: 'Where', icon: 'map-pin', value: 'Rockcliffe Park branch', note: '380 Springfield Rd' },

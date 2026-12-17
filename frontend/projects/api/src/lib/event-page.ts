@@ -112,6 +112,13 @@ export function eventDay(instant: string) {
   return `${weekdays[at.weekday]} ${at.day} ${months[at.month - 1]}`;
 }
 
+/** "Saturday 13 June", for a name read aloud. */
+export function eventDayLong(instant: string) {
+  const at = parts(instant);
+  const weekday = ['Sun', 'Mon', 'Tues', 'Wednes', 'Thurs', 'Fri', 'Satur'][at.weekday] + 'day';
+  return `${weekday} ${at.day} ${months[at.month - 1]}`;
+}
+
 /** "Sat 13 Jun", for a card. September is "Sept", as elsewhere in Canadian English. */
 export function eventDayShort(instant: string) {
   const at = parts(instant);

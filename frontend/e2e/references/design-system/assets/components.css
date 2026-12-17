@@ -499,6 +499,9 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
 .page-title { font: var(--text-h1); letter-spacing: var(--letter-spacing-tight); }
 @media (min-width: 48rem) { .page-title { font-size: var(--font-size-4xl); } }
+/* Today's headline (L2-032). */
+.page-title--today { font-size: var(--font-size-auth-title); line-height: 1.05; }
+@media (min-width: 48rem) { .page-title--today { font-size: var(--font-size-landing-title-md); } }
 .page-sub { margin-top: var(--space-1); font-size: var(--font-size-compact); color: var(--color-fg-muted); }
 /* The four tab pages have the largest titles. */
 @media (min-width: 48rem) { .page-title--tab + .page-sub { font-size: var(--font-size-lg); } }
@@ -893,6 +896,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .pick-card__foot { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3); margin-top: auto; padding-top: var(--space-2); }
 .pick-card__foot .attribution { display: block; }
 .pick-card__links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); }
+.pick-card__links .btn--ghost { padding-inline: 0; }
 .pick-card__links .btn--link { --btn-height: var(--target-comfortable); padding-inline: 0; }
 
 /* == component: add-to-plans-button (L2-240) =============================== */
@@ -1084,7 +1088,8 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 
 /* == component: event-carousel ============================================== */
 /* Today's browse section (L2-135 to L2-139): a heading, then carousels of event cards. Only the track scrolls sideways. */
-.browse { margin-top: var(--space-14); padding-top: var(--space-8); border-top: var(--border-width-hairline) solid var(--color-border-default); }
+.browse { margin-top: var(--space-12); padding-top: var(--space-8); border-top: var(--border-width-hairline) solid var(--color-border-default); }
+@media (min-width: 62rem) { .browse { margin-top: var(--space-10); } }
 .browse__title { font: var(--text-h2); }
 .browse__sub { margin-top: var(--space-1); font: var(--text-body-sm); color: var(--color-fg-muted); }
 .browse__rows { display: flex; flex-direction: column; gap: var(--space-8); margin-top: var(--space-6); }

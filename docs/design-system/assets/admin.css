@@ -1,6 +1,4 @@
 /* Oggio Admin. Load after components.css. Use the same app shell, controls and themes as Oggio. */
-@font-face { font-family: Fredoka; font-weight: 300 700; src: url("../../videos/assets/fredoka.woff2"); font-display: swap; }
-@font-face { font-family: "DM Sans"; font-weight: 100 1000; src: url("../../videos/assets/dm-sans.woff2"); font-display: swap; }
 :root {
   --admin-line: var(--border-width-hairline) solid var(--color-border-default);
   --admin-ring: 0 0 0 var(--border-width-thick) var(--color-brand-accent);

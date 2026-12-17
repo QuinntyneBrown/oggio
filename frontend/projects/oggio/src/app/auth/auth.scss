@@ -25,6 +25,7 @@
   align-items: center;
   min-height: var(--target-comfortable);
   border-radius: var(--radius-md);
+  text-decoration: none;
 }
 .auth__scroll {
   flex: 1;
@@ -140,8 +141,20 @@
 .auth__legal span {
   white-space: nowrap;
 }
-.auth__switch a,
+// The terms read as one sentence. Each link's 44 px box overlaps the space around its words.
 .auth__legal a {
+  --inline: var(--space-2);
+  --block: calc((var(--target-comfortable) - 1lh) / 2);
+  display: inline-block;
+  margin: calc(-1 * var(--block)) calc(-1 * var(--inline));
+  padding: var(--block) var(--inline);
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+.auth__legal a:hover {
+  color: var(--color-fg-default);
+}
+.auth__switch a {
   display: inline-flex;
   align-items: center;
   justify-content: center;

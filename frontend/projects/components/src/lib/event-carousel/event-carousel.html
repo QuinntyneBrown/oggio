@@ -42,7 +42,10 @@
     }
     @if (more()) {
       <li class="more">
-        <a [ogDestination]="page()" (click)="opened.emit()">See all {{ row.count }}</a>
+        <a [ogDestination]="page()" (click)="opened.emit()"
+          ><span class="more__icon"><og-icon name="chevron-right" /></span>See all
+          {{ row.count }}</a
+        >
       </li>
     }
   </ul>
