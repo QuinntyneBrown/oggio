@@ -2,10 +2,12 @@ import type { Route } from '@playwright/test';
 import type { CollectionDraftView } from '../../projects/api/src/lib/collection';
 import type {
   CollectionDetail,
+  CollectionEmails,
   CollectionEvent,
   CollectionRow,
   CollectionSave,
   CollectionSection,
+  EmailSummary,
   RuleMatch,
 } from '../../projects/admin/src/app/collections-api';
 
@@ -129,13 +131,23 @@ export class CollectionServer {
   matches: RuleMatch = { count: 3, events: pickable.slice(0, 3), noPicture: 0 };
   /** The rules the server was asked to work out, oldest first. */
   readonly rules: string[] = [];
+  /** What a collection's emails open with, and whether the server can send any. */
+  opensWithEmails: CollectionEmails = { on: true, every: 'weekly', headline: '', intro: '' };
+  emailsReady = true;
+  /** The counts and the next times. The events are the saved ones. */
+  emailFacts: Omit<EmailSummary, 'new' | 'events' | 'subscribers'> = {
+    thisWeek: 46,
+    lastSent: '2026-06-11T21:00:00Z',
+    weekly: '2026-06-18T21:00:00Z',
+    monthly: '2026-07-06T12:00:00Z',
+  };
   /** Events that have ended or lost their picture. */
   readonly ended: string[] = [];
   private readonly more = new Map<
     string,
     Pick<
       CollectionDetail,
-      'draft' | 'events' | 'rule' | 'sections' | 'unpublished' | 'version' | 'history'
+      'draft' | 'events' | 'rule' | 'sections' | 'emails' | 'unpublished' | 'version' | 'history'
     > & { mode: CollectionRow['mode'] }
   >();
 
@@ -158,6 +170,8 @@ export class CollectionServer {
         rule: this.opensWithRule ?? '',
         events: row.hero ? this.opensWith : [],
         sections: this.opensWithSections,
+        emails:
+          row.subscribers === null ? { ...this.opensWithEmails, on: false } : this.opensWithEmails,
         unpublished: false,
         version: 1,
         history: [{ summary: 'created it', actor: row.editedBy, at: row.editedAt }],
@@ -170,6 +184,7 @@ export class CollectionServer {
       ...more,
       events: mode === 'rule' ? (match?.events ?? []) : more.events,
       noPicture: match?.noPicture ?? 0,
+      emailsReady: this.emailsReady,
       featured: pickable.filter((x) => featured.includes(x.id) && !this.ended.includes(x.id)),
       others: this.rows
         .filter((other) => other.id !== row.id && other.status !== 'draft')
@@ -243,6 +258,17 @@ export class CollectionServer {
       );
       return route.fulfill({ json: found });
     }
+    if (action === 'email') {
+      const row = this.rows.find((item) => item.id === key)!;
+      const { events } = this.detail(row);
+      const json: EmailSummary = {
+        subscribers: row.subscribers ?? 0,
+        ...this.emailFacts,
+        new: events.length,
+        events: events.slice(0, 6),
+      };
+      return route.fulfill(this.refusals.shift() ?? { json });
+    }
     if (action === 'page') return route.fulfill(this.refusals.shift() ?? this.page(key!));
     if (request.method() === 'DELETE') {
       const version = Number(new URL(request.url()).searchParams.get('version'));
@@ -286,10 +312,11 @@ export class CollectionServer {
         mode,
         rule,
         sections,
+        emails,
         goesLiveAt = null,
         ...draft
       } = request.postDataJSON() as CollectionSave & { goesLiveAt?: string | null };
-      const details = { version, ...draft, eventIds, mode, rule, sections };
+      const details = { version, ...draft, eventIds, mode, rule, sections, emails };
       if (publish) this.published.push({ ...details, goesLiveAt });
       else this.saved.push(details);
       const refused = this.refusals.shift();
@@ -320,6 +347,7 @@ export class CollectionServer {
         rule,
         events: eventIds.map((id) => [...this.opensWith, ...pickable].find((x) => x.id === id)!),
         sections,
+        emails,
         unpublished: (!publish || !!goesLiveAt) && before.row.status === 'published',
         version: version + 1,
         history: [

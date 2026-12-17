@@ -41,6 +41,7 @@ import {
   type EditedSection,
   type Problems,
 } from './collection-words';
+import { CollectionEmailsTab } from './collection-emails';
 import { CollectionEventsTab } from './collection-events-tab';
 import { CollectionHero } from './collection-hero';
 import { CollectionPreview } from './collection-preview';
@@ -51,6 +52,7 @@ import { CollectionSections } from './collection-sections';
 import {
   CollectionsApi,
   type CollectionDetail,
+  type CollectionEmails,
   type CollectionEvent,
   type CollectionRow,
   type CollectionWords,
@@ -72,6 +74,7 @@ interface Picked {
   /** The hand-picked events. */
   events: readonly CollectionEvent[];
   sections: readonly EditedSection[];
+  emails: CollectionEmails;
 }
 
 const nothing: Chosen = { count: 0, events: [], noPicture: 0, problem: '' };
@@ -111,6 +114,7 @@ function facts(draft: (CollectionWords & Picked) | undefined) {
   imports: [
     Alert,
     Button,
+    CollectionEmailsTab,
     CollectionEventsTab,
     CollectionHero,
     CollectionPreview,
@@ -176,6 +180,7 @@ export class Collection {
           const event = detail.featured.find(({ id }) => id === section.eventId);
           return event ? { ...section, event } : section;
         }),
+        emails: detail.emails,
       }
     );
   });
@@ -234,6 +239,7 @@ export class Collection {
   protected readonly tabs = computed(() => [
     { label: 'Page' },
     { label: 'Events · ' + this.chosen().count },
+    { label: 'Email updates' },
   ]);
   /** What stopped the last save, by field. */
   private readonly refused = linkedSignal<unknown, Problems>({
@@ -349,6 +355,12 @@ export class Collection {
     this.values.update((values) => values && { ...values, sections });
     this.refused.update((all) => without(all, 'sections'));
   }
+  protected setEmails(emails: CollectionEmails) {
+    this.values.update((values) => values && { ...values, emails });
+  }
+  protected fixed(fields: string[]) {
+    this.refused.update((all) => without(all, ...fields));
+  }
   protected setHero(hero: HeroImage | null) {
     this.values.update((values) => values && { ...values, hero });
     this.refused.update((all) => without(all, 'hero', 'alt', 'focus'));
@@ -449,6 +461,11 @@ export class Collection {
             query: queryOf(section),
             event: undefined,
           })),
+          emails: {
+            ...typed.emails,
+            headline: typed.emails.headline.trim(),
+            intro: typed.emails.intro.trim(),
+          },
         };
         const saved = publish
           ? await this.api.publish(this.id(), details, publish.at)
@@ -490,7 +507,13 @@ export class Collection {
   }
   /** Opens the tab and section that hold a field, then goes to it. An alert about events takes focus itself. */
   protected goTo(field: string) {
-    this.tab.set(field === 'events' || field === 'rule' ? 1 : 0);
+    this.tab.set(
+      ['events', 'rule'].includes(field)
+        ? 1
+        : ['every', 'headline', 'mailIntro'].includes(field)
+          ? 2
+          : 0,
+    );
     const [, at, part] = field.split('.');
     if (part) this.afterRender(() => this.sections()?.show(+at, part));
     else

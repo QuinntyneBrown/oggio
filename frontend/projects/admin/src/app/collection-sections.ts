@@ -88,7 +88,13 @@ const most = 12;
               </span>
             </div>
             @if (row.waits) {
-              <p class="waits">Email updates are off — turn them on in Email updates</p>
+              <p class="waits">
+                {{
+                  emailsReady()
+                    ? 'Email updates are off — turn them on in Email updates'
+                    : 'Email updates can’t go out yet, so the page leaves this out'
+                }}
+              </p>
             }
             @if (open() === index) {
               <og-collection-section-fields
@@ -134,6 +140,8 @@ export class CollectionSections {
   readonly sections = model.required<readonly EditedSection[]>();
   readonly others = input.required<readonly CollectionChoice[]>();
   readonly emailsOff = input.required<boolean>();
+  /** False until the server can send emails, whatever the collection chose. */
+  readonly emailsReady = input.required<boolean>();
   readonly problems = input.required<Problems>();
   protected readonly most = most;
   protected readonly adding = signal(false);

@@ -151,13 +151,14 @@
                 [altProblem]="problems().alt ?? ''"
               />
               <og-collection-sections
+                [emailsReady]="!!detail()?.emailsReady"
                 [sections]="draft.sections"
                 (sectionsChange)="setSections($event)"
                 [others]="detail()?.others ?? []"
-                [emailsOff]="item()?.subscribers === null"
+                [emailsOff]="!draft.emails.on || !detail()?.emailsReady"
                 [problems]="problems()"
               />
-            } @else {
+            } @else if (tab() === 1) {
               <og-collection-events-tab
                 [events]="draft.events"
                 (eventsChange)="setEvents($event)"
@@ -172,6 +173,18 @@
                 [failed]="draft.mode === 'rule' && !!match.error()"
                 (retry)="match.reload()"
               />
+            } @else if (detail(); as opened) {
+              <og-collection-emails
+                [id]="opened.row.id"
+                [version]="opened.version"
+                [name]="draft.name"
+                [tagline]="draft.tagline"
+                [ready]="opened.emailsReady"
+                [emails]="draft.emails"
+                (emailsChange)="setEmails($event)"
+                [problems]="problems()"
+                (edited)="fixed($event)"
+              />
             }
           </div>
           <div class="side">
@@ -179,7 +192,7 @@
               [draft]="draft"
               [chosen]="chosen()"
               [others]="detail()?.others ?? []"
-              [emailsOff]="item()?.subscribers === null"
+              [emailsOff]="!draft.emails.on || !detail()?.emailsReady"
             />
             <section aria-labelledby="history-title">
               <h2 id="history-title">History</h2>
