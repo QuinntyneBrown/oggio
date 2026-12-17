@@ -4,10 +4,10 @@ LAYOUT_WITH_LEGEND()
 title Components — Publish a collection
 Container_Boundary(adminapp, "Oggio Admin") {
   Component(editor, "CollectionEditor", "Angular component", "The draft and its dirty state")
-  Component(bar, "PublishBar", "Angular component", "Discard, Save draft, Publish")
-  Component(dialog, "PublishDialog", "Angular component", "Now or at a date and time")
+  Component(bar, "The bar", "Angular template", "Discard, Save draft, Publish")
+  Component(dialog, "CollectionPublish", "Angular component", "Now or at a date and time")
   Component(menu, "More actions", "Angular", "Cancel schedule, Unpublish, Delete collection")
-  Component(check, "PublishCheck", "TypeScript", "What must be there before publishing")
+  Component(check, "publishProblems", "TypeScript", "What must be there before publishing")
   Component(guard, "keepCollectionChanges", "Angular guard", "Asks before leaving a dirty editor")
   Component(client, "CollectionsApi", "Angular service", "Typed calls")
 }
@@ -19,8 +19,8 @@ Container_Boundary(api, "Oggio API") {
 }
 ComponentDb(db, "Oggio database", "SQL")
 Rel(editor, bar, "Holds")
-Rel(bar, dialog, "Publish")
-Rel(dialog, check, "Before sending")
+Rel(bar, check, "Publish")
+Rel(bar, dialog, "Once nothing is missing")
 Rel(editor, menu, "Holds")
 Rel(editor, guard, "On leaving")
 Rel(dialog, client, "Publishes")

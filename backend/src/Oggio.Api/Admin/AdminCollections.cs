@@ -48,10 +48,11 @@ public sealed record CollectionChoice(Guid Id, string Name, int Events, string[]
 
 /// <summary>
 /// One collection as its editor opens it. <c>Events</c> and <c>Featured</c> are those of its events that families could
-/// see now. <c>History</c> is newest first.
+/// see now. <c>Unpublished</c> says that a published collection has saved changes families do not see yet.
+/// <c>History</c> is newest first.
 /// </summary>
 public sealed record CollectionDetail(CollectionRow Row, CollectionWords Draft, CollectionEvent[] Events, CollectionSection[] Sections,
-    CollectionEvent[] Featured, CollectionChoice[] Others, int Version, CollectionChange[] History);
+    CollectionEvent[] Featured, CollectionChoice[] Others, bool Unpublished, int Version, CollectionChange[] History);
 
 /// <summary>A detail that breaks a rule, with the field to show it under.</summary>
 public sealed class CollectionFieldException(string name, string message) : Exception(message)
@@ -116,7 +117,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
         CollectionEvent[] Events(IEnumerable<string> ids) =>
             [.. ids.Where(showing.ContainsKey).Select(id => Event(id, showing[id].Item, showing[id].Photo))];
         return new(Row(item, [.. showing.Keys]), Words(draft), Events(draft.Events.EventIds), draft.Sections, Events(Featured(draft.Sections)),
-            [.. others.Select(Choice)], item.Version, [.. item.History.AsEnumerable().Reverse()]);
+            [.. others.Select(Choice)], item.Live != null && !Same(item.Live, draft), item.Version, [.. item.History.AsEnumerable().Reverse()]);
     }
 
     private static IEnumerable<string> Featured(IEnumerable<CollectionSection?> sections) =>
@@ -146,8 +147,14 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
 
     private static CollectionWords Words(CollectionDraft draft) => new(draft.Name, draft.Tagline, draft.Intro, draft.Slug, draft.Hero);
 
-    /// <summary>Saves the details to the draft. Families see them after the next publish.</summary>
-    internal async Task<CollectionDetail> Save(Guid id, CollectionDetails typed, CancellationToken token)
+    // A record compares its arrays by reference, so the two are compared as they are stored.
+    private static bool Same(CollectionDraft one, CollectionDraft other) => JsonSerializer.Serialize(one) == JsonSerializer.Serialize(other);
+
+    /// <summary>
+    /// Saves the details to the draft. Families see them after the next publish, which <paramref name="publish"/> makes
+    /// part of the same write (L2-330 criteria 2 and 5).
+    /// </summary>
+    internal async Task<CollectionDetail> Save(Guid id, CollectionDetails typed, bool publish, CancellationToken token)
     {
         var next = Checked(typed);
         for (var attempt = 0; ; attempt++)
@@ -159,11 +166,18 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
             var item = book.Collections[index];
             if (item.Version != typed.Version) throw new StaleCollectionException(item.History[^1]);
             var before = Words(item.Draft);
-            var showing = await pages.Showing([.. typed.EventIds!, .. item.Draft.Events.EventIds, .. Featured(typed.Sections ?? [])], listings, photos, token);
+            var others = Others(item, book).ToArray();
+            var showing = await pages.Showing([.. typed.EventIds!, .. item.Draft.Events.EventIds, .. Featured(typed.Sections ?? []), .. others.SelectMany(Shown)],
+                listings, photos, token);
             var events = Picked(typed.EventIds!, item.Draft.Events, showing.ContainsKey);
             var sections = CollectionSections.Checked(typed.Sections, item.Draft.Sections,
-                [.. Others(item, book).Select(other => other.Id.ToString())], showing.ContainsKey);
-            if (before == next && events == item.Draft.Events && sections == item.Draft.Sections) return await Detail(item, book, token);
+                [.. others.Select(other => other.Id.ToString())], showing.ContainsKey);
+            var draft = new CollectionDraft(next.Name, next.Tagline, next.Intro, next.Slug, next.Hero, events, sections);
+            if (publish)
+                PublishCheck.Ensure(draft, showing.ContainsKey, source => others.FirstOrDefault(other => other.Id.ToString() == source) is { } other ? Shown(other) : []);
+            var changed = before != next || events != item.Draft.Events || sections != item.Draft.Sections;
+            var goesLive = publish && (item.Live == null || !Same(item.Live, draft));
+            if (!changed && !goesLive) return await Detail(item, book, token);
 
             if (next.Hero is { } hero && hero.PhotoId != before.Hero?.PhotoId && !await CanUse(hero.PhotoId, book, token))
                 throw new CollectionFieldException("hero", "That image is no longer here. Choose another.");
@@ -171,10 +185,20 @@ public sealed class AdminCollections(FamilyDb db, CollectionPages pages, IListin
             item = item with
             {
                 Version = item.Version + 1,
-                Draft = new(next.Name, next.Tagline, next.Intro, next.Slug, next.Hero, events, sections),
-                History = [.. item.History, new(Changes(before, next, events != item.Draft.Events, sections != item.Draft.Sections),
-                    directory.Me.Name, clock.GetUtcNow())]
+                Draft = draft,
+                History = changed ? [.. item.History, new(Changes(before, next, events != item.Draft.Events, sections != item.Draft.Sections),
+                    directory.Me.Name, clock.GetUtcNow())] : item.History
             };
+            // From its first publish an address is kept for good, so nothing is left to let go.
+            if (goesLive)
+                item = item with
+                {
+                    Live = draft,
+                    PublishedAt = clock.GetUtcNow(),
+                    GoesLiveAt = null,
+                    UnpublishedSlug = null,
+                    History = [.. item.History, new("published it", directory.Me.Name, clock.GetUtcNow())]
+                };
             book.Collections[index] = item;
             row.Data = JsonSerializer.Serialize(book);
             row.Version = Guid.NewGuid();

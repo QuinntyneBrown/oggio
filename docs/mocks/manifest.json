@@ -1861,6 +1861,7 @@
         "email",
         "emails-off",
         "unsaved",
+        "unpublished",
         "stale",
         "scheduled",
         "hand-picked",

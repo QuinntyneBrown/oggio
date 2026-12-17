@@ -192,7 +192,7 @@ For an existing installation:
 2. After the [embeddings migration](../backend/src/Oggio.Infrastructure/Migrations/20261217134103_EventEmbeddings.cs), apply the grants with `./infra/setup.ps1 -PermissionsOnly`. The API reads and adds rows in `dbo.EventEmbeddings`. The discovery job also deletes them.
 3. `setup.ps1` then runs the discovery job once with `--embed-events` to embed every stored event. Each scheduled run after that embeds only events whose text changed, and records the counts in its job history.
 
-Production always uses the vector engine. Until the backfill finishes, an event without a vector is embedded when its page asks, and the others are left out of its row. Locally, set `Embeddings__Endpoint` and sign in with `az login` to use the same account, or leave it unset to keep the points engine `similar-events-v1`. `Recommendations__Engine=points` forces the points engine on a local run.
+Production always uses the vector engine. Until the grants are applied, event pages and Today leave these suggestions out. Until the backfill finishes, an event without a vector is embedded when its page asks, and the others are left out of its row. Locally, set `Embeddings__Endpoint` and sign in with `az login` to use the same account, or leave it unset to keep the points engine `similar-events-v1`. `Recommendations__Engine=points` forces the points engine on a local run.
 
 ### Operator event transfers
 

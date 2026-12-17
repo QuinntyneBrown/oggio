@@ -76,6 +76,26 @@ h1 {
 .history strong {
   color: var(--ink);
 }
+// Each gap is a link in the alert's own colour, one after another as in the design.
+.fix ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fix button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
 // It crosses the page beside the sidebar, and sits on the tabs of a phone.
 .save-bar {
   position: fixed;
@@ -96,9 +116,21 @@ h1 {
   margin-inline: auto;
 }
 :host:has(.save-bar) .layout {
-  padding-bottom: 7rem;
+  padding-bottom: 12rem;
+}
+// The three buttons share a row from 375 px.
+@media (max-width: 47.99rem) {
+  .save-bar {
+    padding-inline: 0.75rem;
+  }
+  .save-bar .actions {
+    gap: 0.25rem;
+  }
 }
 @media (min-width: 48rem) {
+  :host:has(.save-bar) .layout {
+    padding-bottom: 7rem;
+  }
   .save-bar {
     left: var(--rail);
     padding-inline: 2.5rem;

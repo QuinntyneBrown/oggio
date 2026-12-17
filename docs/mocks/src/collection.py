@@ -702,12 +702,15 @@ def register_admin(k):
                    f'{button("Discard", path("collection", editor_state[key]), "btn btn--ghost")}'
                    f'{button("Save draft", notice("collection-notice", "saved") if state != "rule-error" else path("collection", "rule-error"), "btn")}'
                    f'{publish}</div></footer>')
+        elif state == "unpublished":
+            bar = (f'<footer class="adm-pending adm-pending--wrap" aria-label="Unpublished changes"><p><span><b>Unpublished changes</b> · the live page won’t change until you publish</span></p><div>'
+                   f'{publish}</div></footer>')
         elif status == "Draft":
             bar = (f'<footer class="adm-pending adm-pending--wrap" aria-label="Draft"><p><span><b>Draft</b> · it stays a draft until you publish</span></p><div>'
                    f'{button("Publish", modal("publish-collection") if key != "canada" else path("collection", "invalid"), "btn btn--primary")}</div></footer>')
         return k.shell("collections", back + head + tabs + f'<div class="adm-editor adm-editor--collection">{form}{side}</div>', footer=bar)
 
-    edit_states = ("default", "sections", "text-section", "featured-ended", "signup-section", "menu", "events", "rule-error", "email", "emails-off", "unsaved", "stale", "scheduled",
+    edit_states = ("default", "sections", "text-section", "featured-ended", "signup-section", "menu", "events", "rule-error", "email", "emails-off", "unsaved", "unpublished", "stale", "scheduled",
                    "hand-picked", "email-unavailable", "new", "empty", "invalid", "rainy", "free", "dinosaurs", "loading", "error", "missing")
     k.group("collection", "Collection", "L2-114 L2-326 L2-327 L2-328 L2-329 L2-330 L2-337 L2-339 L2-340 L2-341 L2-343",
             {st: editor(st) for st in edit_states}, route="/collections/:id")
@@ -746,7 +749,7 @@ def register_admin(k):
         later = state in ("schedule", "invalid")
         c = COLLECTIONS["summer" if changes else "dinosaurs"]
         slug = "summer" if changes else c["slug"]
-        lead = f'The page goes live at <b>oggio.ca/c/{slug}</b> with {c["count"]} events.'
+        lead = f'The page goes live at <b class="adm-code">oggio.ca/c/{slug}</b> with {c["count"]} events.'
         if changes:
             lead += f' {c["subs"]} subscribers get the next update as normal.'
         body = radios("when", "When", [("Now", "", busy), ("At a date and time", "Toronto time", busy)], "At a date and time" if later else "Now")
