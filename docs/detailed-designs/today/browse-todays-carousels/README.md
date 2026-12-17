@@ -18,7 +18,7 @@ The section loads after the picks. The picks stay usable while the carousels are
 
 | State | Condition | Rendering |
 |---|---|---|
-| Pending | No value and no error | Heading and three placeholder carousels in a group labelled "Finding more for today" with `aria-busy="true"`, then "Finding more for today…" |
+| Pending | No value and no error | Heading and three placeholder carousels in a group labelled "Finding more for today" with `aria-busy="true"`, then "Finding more for today…" on screen only, as the group already says it |
 | Failed | The resource reports an error | Heading, then an `og-empty-state` with the `alert` input: "We couldn’t load the rest of today.", "Your picks above are fine." and a Try again button that calls `resource.reload()` |
 | Empty | `carousels` is empty | Nothing. The component renders no heading |
 | Ready | One or more carousels | Heading, count line, one `EventCarousel` per entry, end line and the Ahead link |
