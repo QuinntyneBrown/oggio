@@ -18,24 +18,29 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   styles: `
     nav {
       display: flex;
-      gap: 1.5rem;
-      margin-top: 1.25rem;
+      gap: 0.25rem;
+      margin-top: 1.5rem;
       border-bottom: var(--admin-line);
     }
     a {
       display: inline-flex;
       align-items: center;
-      min-height: 3rem;
-      min-width: 3rem;
+      min-height: 2.75rem;
+      padding-inline: 0.75rem;
       justify-content: center;
+      margin-bottom: -1px;
       color: var(--muted);
+      font: var(--secondary);
       font-weight: 600;
       text-decoration: none;
-      border-bottom: 0.1875rem solid transparent;
+      border-bottom: 2px solid transparent;
     }
+    a:hover,
     .current {
       color: var(--ink);
-      border-bottom-color: var(--admin-accent);
+    }
+    .current {
+      border-bottom-color: currentColor;
     }
   `,
 })

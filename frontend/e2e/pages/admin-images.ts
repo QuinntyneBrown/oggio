@@ -32,6 +32,15 @@ export class AdminImagesPage extends AdminPage {
   readonly upload = new AdminUpload(this.page);
   readonly notice = this.status.filter({ has: this.button('Dismiss') });
   readonly warning = this.text('1 image needs alt text.');
+  readonly altNotice = this.main.locator('.needs-alt');
+  readonly gallery = this.main.getByRole('region', { name: /^\d+ images?$/ });
+  readonly noAltBadge = this.photos.getByText('No alt', { exact: true });
+  readonly coverStar = this.photos.filter({ hasText: 'Cover' }).locator('svg').first();
+  readonly hint = this.main.locator('.placeholder');
+
+  textColour(part: Locator) {
+    return part.evaluate((element) => getComputedStyle(element).color);
+  }
   readonly confirmDelete = this.confirmation.getByRole('button', { name: 'Delete image' });
   readonly keep = this.confirmation.getByRole('button', { name: 'Keep it' });
   readonly undo = this.button('Undo');

@@ -388,13 +388,11 @@
 .adm-swing { display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-6); padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-xl); background: var(--color-danger-bg); color: var(--color-danger-fg); font: var(--text-body-compact); }
 .adm-swing > .icon { display: none; }
-.adm .adm-swing h2 { font: var(--text-body-compact); font-weight: var(--font-weight-semibold); color: inherit; }
-.adm-swing__actions { display: flex; gap: var(--space-2); }
-.adm-swing__actions .btn { flex: 1; }
+.adm-swing__actions { display: flex; flex-direction: column; gap: var(--space-2); }
 /* == component: score-panel == the live score, where it came from and how to change it */
 .adm-scoring { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10); margin-top: var(--space-8); align-items: start; }
 .adm-scorecard { padding: var(--space-6); border-radius: var(--radius-2xl); background: var(--color-bg-subtle); }
-.adm .adm-scorecard h2 { font: var(--text-label); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); }
+.adm-scorecard__label { font: var(--text-label); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); }
 .adm-scorecard__value { display: flex; align-items: center; gap: var(--space-5); margin-top: var(--space-3);
   font: var(--font-weight-semibold) var(--font-size-7xl) / 1 var(--font-family-brand); letter-spacing: var(--letter-spacing-display); }
 .adm-scorecard__verdict { margin-top: var(--space-4); font: var(--text-h3); }
@@ -430,7 +428,11 @@
 .dialog .range-field__head { align-items: center; }
 .adm-keeps { padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--color-accent-subtle); font: var(--text-body-sm); }
 @media (min-width: 36rem) { .adm-scorecard__actions { flex-direction: row; } .adm-scorecard__actions .btn { flex: 1; } }
-@media (min-width: 48rem) { .adm-scorecard { padding: var(--space-8); } }
+@media (min-width: 48rem) {
+  .adm-scorecard { padding: var(--space-8); }
+  .adm-swing__actions { flex-direction: row; }
+  .adm-swing__actions .btn { flex: 1; }
+}
 @media (min-width: 62rem) {
   .adm-swing { flex-direction: row; align-items: center; }
   .adm-swing > .icon { display: block; flex: none; }

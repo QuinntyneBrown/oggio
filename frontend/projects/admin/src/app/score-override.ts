@@ -15,11 +15,12 @@ import {
   Button,
   Dialog,
   FormField,
+  Icon,
   ScoreMark,
-  scoreVerdict,
   Slider,
-  Textarea,
   TextField,
+  Textarea,
+  scoreVerdict,
 } from '@oggio/components';
 import { AdminApi } from './admin-api';
 import type { ScorePage } from './models';
@@ -27,7 +28,7 @@ import type { ScorePage } from './models';
 /** A new public number with the reason families read beside it (L2-130). */
 @Component({
   selector: 'og-score-override',
-  imports: [Alert, Button, Dialog, FormField, ScoreMark, Slider, Textarea, TextField],
+  imports: [Alert, Button, Dialog, FormField, Icon, ScoreMark, Slider, Textarea, TextField],
   templateUrl: './score-override.html',
   styleUrl: './score-override.scss',
 })

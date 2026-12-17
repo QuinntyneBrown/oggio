@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test';
 import { AdminPage } from './admin';
 
 /** One event's live score, breakdown and history. */
@@ -47,6 +48,24 @@ export class AdminScorePage extends AdminPage {
   readonly reason = this.sheet.getByRole('textbox', { name: 'Why are you changing it?' });
   readonly cancel = this.sheet.getByRole('button', { name: 'Cancel' });
   readonly revertDialog = this.page.getByRole('alertdialog');
+
+  readonly source = this.main.locator('.source');
+  readonly cardLabel = this.card.getByText('Live score', { exact: true });
+  readonly byAi = this.text('Ratings and reasons by AI');
+
+  icons(part: Locator) {
+    return part.locator('svg');
+  }
+  /** The colour of the round mark before each history entry. */
+  historyMarks() {
+    return this.history.evaluateAll((items) =>
+      items.map((item) => getComputedStyle(item, '::before').backgroundColor),
+    );
+  }
+  async noticeBoxes() {
+    const [own, accept] = await this.noticeActions.all();
+    return [await this.box(own), await this.box(accept)];
+  }
 
   get noticeActions() {
     return this.notice.getByRole('button');
