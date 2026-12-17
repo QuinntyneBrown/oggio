@@ -194,7 +194,7 @@ Verify that `https://oggio.ca/sitemap.xml` lists events, that one of its address
 
 ### Recommendations
 
-"You may also like" and Today's saved-event row use `vector-events-v2` ([detailed design](detailed-designs/recommendations/recommend-similar-events/README.md)). The Bicep adds an Azure OpenAI account `oai-<suffix>` with keys turned off and a Standard deployment of `text-embedding-3-small` in the app's region. The API and job identities hold *Cognitive Services OpenAI User* on it. `Embeddings__Endpoint`, `Embeddings__Deployment` and `Embeddings__ClientId` are set on the API and the discovery and score jobs. Only public event text is sent.
+"You may also like" and Today's saved-event row use `vector-events-v2` ([detailed design](detailed-designs/recommendations/recommend-similar-events/README.md)). The Bicep adds an Azure OpenAI account `oai-<suffix>` with keys turned off and a GlobalStandard deployment of `text-embedding-3-small`, the only kind Canada Central offers. The account stays in the app's region, and Azure may process a request in another one. The API and job identities hold *Cognitive Services OpenAI User* on it. `Embeddings__Endpoint`, `Embeddings__Deployment` and `Embeddings__ClientId` are set on the API and the discovery and score jobs. Only public event text is sent.
 
 For an existing installation:
 

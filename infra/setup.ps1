@@ -100,8 +100,22 @@ function Invoke-Permissions([switch]$Check) {
     return
   }
 }
-function Start-Job-AndWait([string]$job, [int]$minutes, [string[]]$override = @()) {
-  $run = az containerapp job start -g $group -n $job @override --query name -o tsv
+# $arguments replaces the container's arguments for one run. The start API replaces the whole container, so the
+# override carries the job's own image, command and settings, or the run would start without its database.
+function Start-Job-AndWait([string]$job, [int]$minutes, [string[]]$arguments = @()) {
+  $url = "https://management.azure.com/subscriptions/$(az account show --query id -o tsv)/resourceGroups/$group/providers/Microsoft.App/jobs/$job"
+  $body = New-TemporaryFile
+  try {
+    $start = @{}
+    if ($arguments) {
+      $container = az rest --method get --url "$url`?api-version=2024-03-01" --query 'properties.template.containers[0]' -o json | ConvertFrom-Json
+      $container.args = $arguments
+      $start = @{ containers = @($container) }
+    }
+    $start | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $body.FullName -Encoding utf8
+    $run = az rest --method post --url "$url/start?api-version=2024-03-01" --body "@$($body.FullName)" --query name -o tsv
+  }
+  finally { Remove-Item -LiteralPath $body.FullName }
   $end = (Get-Date).AddMinutes($minutes)
   do {
     Start-Sleep 5
@@ -140,6 +154,5 @@ Write-Host "Discovery: $(Start-Job-AndWait "discover-$suffix" 10)"
 # L2-318: a one-off pass that embeds every stored event, so "You may also like" has them all at once.
 # Each scheduled discovery run then embeds only what changed.
 Write-Host 'Embedding events for recommendations…'
-$discoveryImage = az containerapp job show -g $group -n "discover-$suffix" --query 'properties.template.containers[0].image' -o tsv
-Write-Host "Embeddings: $(Start-Job-AndWait "discover-$suffix" 10 @('--image', $discoveryImage, '--container-name', 'discovery', '--command', 'dotnet', '--args', '/job/Oggio.Discovery.dll --embed-events'))"
+Write-Host "Embeddings: $(Start-Job-AndWait "discover-$suffix" 10 @('/job/Oggio.Discovery.dll', '--embed-events'))"
 Write-Host "Ready: $($result.OGGIO_ORIGIN.value)"

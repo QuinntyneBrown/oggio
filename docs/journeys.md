@@ -110,6 +110,8 @@ A card on Explore gets its link after [#519](https://github.com/QuinntyneBrown/o
 
 Oggio finds events that are alike in what they actually are, using vectors of each event's text, not a points system ([#584](https://github.com/QuinntyneBrown/oggio/issues/584)). A pottery class and a kids' craft fair appear together even though they share no activity tag.
 
+Live on oggio.ca since 17 December 2026: production answers `vector-events-v2` from the Azure OpenAI account `oai-<suffix>`, and every upcoming event has been embedded.
+
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
 | [Find something similar](mocks/pages/event/default.html) | Swipe the row, or use the buttons beside it, at the end of any event. Each card says in a few words why it is there: "Also at Rockcliffe Park branch", "Same weekend", "Similar to Clay for little hands". Press one to open its page. | `L2-318`, `L2-319`, `L2-320`, `L2-344` | 100% |

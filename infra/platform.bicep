@@ -175,10 +175,12 @@ resource openai 'Microsoft.CognitiveServices/accounts@2024-10-01' = {
 }
 
 // Capacity is thousands of tokens a minute. A run embeds at most a few thousand short texts.
+// Canada Central sells this model only as GlobalStandard: the account and its data stay in the region, and Azure
+// may process a request in another one. Only public event text is sent (L2-323).
 resource embeddingModel 'Microsoft.CognitiveServices/accounts/deployments@2024-10-01' = {
   parent: openai
   name: 'text-embedding-3-small'
-  sku: { name: 'Standard', capacity: 120 }
+  sku: { name: 'GlobalStandard', capacity: 120 }
   properties: {
     model: { format: 'OpenAI', name: 'text-embedding-3-small', version: '1' }
   }
