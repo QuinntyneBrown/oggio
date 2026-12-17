@@ -55,7 +55,7 @@ test('saves the draft and opens on what was saved (L2-330 criteria 1 and 2)', as
   await expect(collection.bar).toContainText(
     'Unsaved changes · the live page won’t change until you publish',
   );
-  const release = await api.hold('collections');
+  const release = await api.hold('collections/*');
   await collection.submit();
   await expect(collection.saving).toBeDisabled();
   release();
@@ -85,7 +85,7 @@ test('keeps what is typed while a save travels, as a new change (L2-330 criterio
 }) => {
   await collection.openAt();
   await collection.write('tagline', 'Beaches');
-  const release = await api.hold('collections');
+  const release = await api.hold('collections/*');
   await collection.submit();
   await collection.write('tagline', 'Beaches and boats');
   release();
