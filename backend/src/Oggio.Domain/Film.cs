@@ -27,6 +27,7 @@ public sealed record Film(int Id, string Title, string Certificate, int Runtime,
 public sealed record FilmSettings(string Ceiling = "14A", string Window = "release-day",
     bool Search = true, bool Enabled = true)
 {
+    [System.Text.Json.Serialization.JsonIgnore]
     public bool Valid => Film.Rank(Ceiling) >= 0 && Window is "release-day" or "first-weekend" or "whole-run";
 }
 

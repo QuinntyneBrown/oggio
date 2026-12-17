@@ -77,7 +77,9 @@ export class FilmFeed {
     const saved = this.feed()?.settings;
     return (
       saved &&
-      (Object.keys(saved) as (keyof typeof saved)[]).some((k) => saved[k] !== this.settings()[k])
+      (Object.keys(this.settings()) as (keyof typeof saved)[]).some(
+        (k) => saved[k] !== this.settings()[k],
+      )
     );
   });
 

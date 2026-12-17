@@ -18,7 +18,7 @@ public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, R
     private bool Owner => directory.Me.Role == "Owner";
 
     [HttpGet]
-    public async Task<IActionResult> Dashboard(CancellationToken token)
+    public async Task<IActionResult> Dashboard([FromServices] FilmFeed films, CancellationToken token)
     {
         var now = clock.GetUtcNow();
         var runs = await history.Recent(token);
@@ -57,7 +57,7 @@ public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, R
         }).ToArray();
         return Ok(new
         {
-            environment = environment.EnvironmentName, now, sources,
+            environment = environment.EnvironmentName, now, sources, filmStatus = await films.Status(token),
             unavailable = All.Value.Sources.ExceptBy(registry.Sources.Select(s => s.Url), s => s.Url)
                 .Select(s => new { id = CalendarEstimate.Id(s), host = s.Url.IdnHost, s.Region, s.Format }),
             schedule = config["Jobs:Schedule"], scoring = config["Jobs:Scoring"],

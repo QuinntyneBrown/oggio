@@ -27,6 +27,16 @@ public sealed class FilmFeed(FamilyDb db, TimeProvider clock, TmdbReader reader,
         row.Version = Guid.NewGuid();
     }
 
+    public async Task<string> Status(CancellationToken token)
+    {
+        var data = await Load<FilmCatalogue>(FeedStore.FilmKey, token);
+        if (data == null) return "Not connected";
+        if (!data.Settings.Enabled) return "Paused";
+        if (Now - data.CheckedAt >= TimeSpan.FromHours(48)) return "Stale";
+        if (await Load<Connection>(Access, token) is { Failed: true }) return "Failed";
+        return data.Releases.Length == 0 ? "Empty" : "Healthy";
+    }
+
     public async Task<object> View(CancellationToken token)
     {
         var account = await Load<Connection>(Access, token);
