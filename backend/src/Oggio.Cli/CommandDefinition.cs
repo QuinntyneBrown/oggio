@@ -1,8 +1,15 @@
 namespace Oggio.Cli;
 
-/// <summary>One command and the flags it accepts. Parsing and help read the same table.</summary>
+/// <summary>
+/// One command and the flags it accepts. Parsing and help read the same table. Every flag in
+/// <paramref name="Values"/> is required; those in <see cref="Optional"/> may be left out.
+/// </summary>
 public sealed record CommandDefinition(string Name, string Summary, string[] Switches, string[] Values, string[] Examples)
 {
+    public string[] Optional { get; init; } = [];
+    public bool Images => Name.StartsWith("events images ", StringComparison.Ordinal);
+    private static readonly string[] Write = ["--local", "--production", "--dry-run", "--confirm", "--json"];
+
     public static readonly CommandDefinition[] All =
     [
         new("events export", "Write every stored listing in one database to a new JSON file.",
@@ -16,7 +23,25 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
             ["--local", "--production", "--dry-run", "--confirm", "--json"], ["--input"],
             ["og events import --production --input events.json --dry-run",
              "og events import --production --input events.json --confirm",
-             "og events import --local --input events.json"])
+             "og events import --local --input events.json"]),
+        new("events images set", "Add a picture from a file to one event.",
+            [.. Write, "--cover"], ["--event", "--file", "--alt"],
+            ["og events images set --production --event <id> --file poster.jpg --alt \"Children at a winter market\" --dry-run"]),
+        new("events images fetch", "Add the picture each event's own listing publishes.",
+            [.. Write, "--cover", "--missing-only"], [],
+            ["og events images fetch --production --event <id> --dry-run",
+             "og events images fetch --local --missing-only --limit 50"]) { Optional = ["--event", "--limit"] },
+        new("events images generate", "Generate a picture with Nano Banana (needs GEMINI_API_KEY).",
+            [.. Write, "--cover", "--missing-only"], [],
+            ["og events images generate --production --event <id> --dry-run",
+             "og events images generate --production --missing-only --limit 20 --confirm"])
+            { Optional = ["--event", "--limit", "--prompt-template"] },
+        new("events images apply", "Add the pictures a manifest lists.",
+            Write, ["--input"],
+            ["og events images apply --production --input images.json --dry-run"]),
+        new("events images remove", "Remove one picture from an event.",
+            Write, ["--event", "--image"],
+            ["og events images remove --production --event <id> --image <image id> --confirm"])
     ];
 
     private static readonly Dictionary<string, string> Flags = new()
@@ -27,37 +52,50 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
         ["--output"] = "The new event file to write. An existing file is never replaced.",
         ["--dry-run"] = "Compare and report without writing. Cannot be used with --confirm.",
         ["--confirm"] = "Required for a production write.",
-        ["--json"] = "Print one summary as JSON on standard output."
+        ["--json"] = "Print one summary as JSON on standard output.",
+        ["--event"] = "The event's ID, as Oggio Admin and exports show it.",
+        ["--file"] = "A landscape JPG or PNG on this computer.",
+        ["--alt"] = "Alt text of 1 to 140 characters.",
+        ["--cover"] = "Make the new picture the event's cover.",
+        ["--missing-only"] = "Every upcoming event without a cover, soonest first.",
+        ["--limit"] = "The most events to change, 1 to 500.",
+        ["--prompt-template"] = "Your own prompt, with {title}, {venue} and {category}.",
+        ["--image"] = "The picture's ID from Oggio Admin or the last summary."
     };
 
     public static string Help(string? name = null)
     {
         var commands = All.Where(c => name == null || c.Name == name).ToArray();
         var text = new System.Text.StringBuilder();
-        text.AppendLine("og moves Oggio events between a local database and production.");
+        text.AppendLine("og moves Oggio events between a local database and production, and adds pictures to them.");
         text.AppendLine();
         text.AppendLine("Commands:");
         foreach (var command in commands)
-            text.AppendLine($"  og {command.Name,-16} {command.Summary}");
+            text.AppendLine($"  og {command.Name,-23} {command.Summary}");
         text.AppendLine();
         text.AppendLine("Examples:");
         foreach (var example in commands.SelectMany(c => c.Examples))
             text.AppendLine("  " + example);
         text.AppendLine();
         text.AppendLine("Flags:");
-        foreach (var flag in commands.SelectMany(c => c.Switches.Concat(c.Values)).Distinct())
-            text.AppendLine($"  {flag,-14} {Flags[flag]}");
-        text.AppendLine($"  {"--help",-14} Show this help.");
-        text.AppendLine($"  {"--version",-14} Print the installed version.");
+        foreach (var flag in commands.SelectMany(c => c.Switches.Concat(c.Values).Concat(c.Optional)).Distinct())
+            text.AppendLine($"  {flag,-18} {Flags[flag]}");
+        text.AppendLine($"  {"--help",-18} Show this help.");
+        text.AppendLine($"  {"--version",-18} Print the installed version.");
         text.AppendLine();
-        text.AppendLine("Export and import need exactly one of --local or --production.");
+        text.AppendLine("Export, import and image commands need exactly one of --local or --production.");
+        if (commands.Any(c => c.Images))
+        {
+            text.AppendLine("Fetch and generate need exactly one of --event or --missing-only. Generating for more than");
+            text.AppendLine("one event needs --limit. A dry run never calls Nano Banana and shows what it would cost.");
+        }
         text.AppendLine();
         text.AppendLine("Exit codes:");
         text.AppendLine("  0  Success, including unchanged and older copies.");
         text.AppendLine("  2  Usage error, invalid file or unresolved conflict.");
         text.AppendLine("  3  Missing confirmation or permission.");
         text.AppendLine("  4  Storage, concurrency or cancellation failure, or unknown commit result.");
-        text.AppendLine("  5  Completed, with some sources excluded.");
+        text.AppendLine("  5  Completed, with some sources or events excluded.");
         return text.ToString();
     }
 }

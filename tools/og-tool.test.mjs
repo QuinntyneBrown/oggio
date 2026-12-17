@@ -1,11 +1,12 @@
 // Acceptance Test
-// Traces to: L2-253, L2-255, L2-257, L2-258, L2-259, L2-260, L2-263
+// Traces to: L2-253, L2-255, L2-257, L2-258, L2-259, L2-260, L2-263, L2-345
 // Description: Pack og, install it as a .NET tool outside the checkout and run the installed command.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { deflateSync } from 'node:zlib';
 import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { after, before, test } from 'node:test';
@@ -52,6 +53,55 @@ test('the installed command reads a local database with its own SQLite library',
   const output = join(scratch, 'events.json');
   execFileSync(og, ['events', 'export', '--local', '--output', output], { cwd: scratch, encoding: 'utf8', env: { ...env, LocalDatabase: file } });
   assert.equal(readFileSync(output, 'utf8'), '{"schemaVersion":1,"feeds":[]}');
+});
+
+// A plain PNG, so that the installed tool must load its own image library to encode it.
+function png(width, height) {
+  const crc = (bytes) => {
+    let c = ~0;
+    for (const byte of bytes) {
+      c ^= byte;
+      for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1;
+    }
+    return ~c >>> 0;
+  };
+  const chunk = (type, data) => {
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const out = Buffer.alloc(body.length + 8);
+    out.writeUInt32BE(data.length, 0);
+    body.copy(out, 4);
+    out.writeUInt32BE(crc(body), body.length + 4);
+    return out;
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header.set([8, 2, 0, 0, 0], 8);
+  const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(width * 3, 0x7a)]);
+  const pixels = deflateSync(Buffer.concat(Array.from({ length: height }, () => row)));
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', header), chunk('IDAT', pixels), chunk('IEND', Buffer.alloc(0))]);
+}
+
+test('the installed command adds a picture with its own image library', () => {
+  const file = join(scratch, 'pictures.db');
+  const database = createDatabase(file);
+  database.exec(`CREATE TABLE AdminDocuments (Id TEXT PRIMARY KEY, Data TEXT NOT NULL, Version TEXT NOT NULL);
+    CREATE TABLE AdminPhotos (Id TEXT PRIMARY KEY, Bytes BLOB NOT NULL, ContentType TEXT NOT NULL);
+    INSERT INTO AdminDocuments VALUES ('catalogue', '{}', '00000000-0000-0000-0000-000000000000');`);
+  database.close();
+  const picture = join(scratch, 'walk.png');
+  writeFileSync(picture, png(1600, 900));
+  const result = spawnSync(og, ['events', 'images', 'set', '--local', '--event', 'charlie-brown-christmas', '--file', picture,
+    '--alt', 'A jazz trio on stage', '--json'], { cwd: scratch, encoding: 'utf8', env: { ...env, LocalDatabase: file } });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).counts.added, 1);
+  const check = new DatabaseSync(file);
+  const photo = check.prepare('SELECT ContentType, length(Bytes) AS size FROM AdminPhotos').get();
+  const catalogue = JSON.parse(check.prepare("SELECT Data FROM AdminDocuments WHERE Id = 'catalogue'").get().Data);
+  check.close();
+  assert.equal(photo.ContentType, 'image/png');
+  assert.ok(photo.size > 0);
+  assert.equal(catalogue.Edits['charlie-brown-christmas'].Images.at(-1).Alt, 'A jazz trio on stage');
 });
 
 test('the installed tool exports, validates, previews, imports and replays 100,000 listings within 512 MiB', (t) => {

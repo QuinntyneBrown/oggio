@@ -14,27 +14,30 @@ public static class CliHost
             output.WriteLine(Version);
             return ExitCodes.Success;
         }
-        if (args is ["--help"] or ["events", "--help"])
+        if (args is ["--help"] or ["events", "--help"] or ["events", "images", "--help"])
         {
             output.Write(CommandDefinition.Help());
             return ExitCodes.Success;
         }
-        var name = string.Join(' ', args.Take(2));
-        var command = CommandDefinition.All.FirstOrDefault(c => c.Name == name);
-        if (command == null) return Usage(error, "Choose a command: events export, events validate or events import.");
-        if (args is [_, _, "--help"])
+        // The longest command whose words begin the line: "events images set" before "events images".
+        var command = CommandDefinition.All.Where(c => c.Name.Split(' ') is var words && args.Length >= words.Length &&
+            words.SequenceEqual(args.Take(words.Length))).MaxBy(c => c.Name.Length);
+        if (command == null)
+            return Usage(error, "Choose a command: events export, events validate, events import or events images set, fetch, generate, apply or remove.");
+        var start = command.Name.Split(' ').Length;
+        if (args.Length == start + 1 && args[start] == "--help")
         {
             output.Write(CommandDefinition.Help(command.Name));
             return ExitCodes.Success;
         }
         var given = new Dictionary<string, string>();
-        for (var at = 2; at < args.Length; at++)
+        for (var at = start; at < args.Length; at++)
         {
             var flag = args[at];
-            var takesValue = command.Values.Contains(flag);
+            var takesValue = command.Values.Contains(flag) || command.Optional.Contains(flag);
             // Unknown words may hold a secret, so the message never repeats them.
             if (!takesValue && !command.Switches.Contains(flag))
-                return Usage(error, $"og {command.Name} does not accept argument {at - 1}.");
+                return Usage(error, $"og {command.Name} does not accept argument {at - start + 1}.");
             if (given.ContainsKey(flag)) return Usage(error, $"Use {flag} once.");
             if (takesValue && (at + 1 >= args.Length || args[at + 1].StartsWith("--", StringComparison.Ordinal)))
                 return Usage(error, $"{flag} needs a value.");
@@ -42,6 +45,7 @@ public static class CliHost
         }
         if (command.Values.FirstOrDefault(flag => !given.ContainsKey(flag)) is { } needed)
             return Usage(error, $"og {command.Name} needs {needed}.");
+        if (command.Images) return EventImages.Run(command, given, output, error, environment);
         if (command.Name == "events validate")
             return ValidateEvents.Run(given["--input"], given.ContainsKey("--json"), output, error, environment);
 
