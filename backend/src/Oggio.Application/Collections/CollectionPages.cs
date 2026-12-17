@@ -76,6 +76,9 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
 
     public static string Crop(HeroImage hero, string size) => $"/images/collections/{hero.PhotoId}/{hero.Focus}/{size}.jpg";
 
+    /// <summary>Where anyone can get the picture of an event.</summary>
+    public static string Picture(CollectionEntry entry) => $"/api/events/{EventAddress.Short(entry.Id)}/photos/{entry.Photo.Src}";
+
     public async Task<CollectionAnswer> Find(string slug, CollectionSources sources, CancellationToken token)
     {
         if (!Address().IsMatch(slug) || await Read(sources.Store, token) is not { } now) return CollectionAnswer.None;
@@ -157,7 +160,7 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
     private static readonly Pictures Public = new(
         hero => [.. Widths.Select(width => new CollectionPicture(Crop(hero, width.ToString(CultureInfo.InvariantCulture)), width))],
         hero => new(Crop(hero, "og")),
-        entry => $"/api/events/{EventAddress.Short(entry.Id)}/photos/{entry.Photo.Src}");
+        Picture);
 
     private static async Task<CollectionFile> Draw(CollectionDraft page, DateTimeOffset updated, Func<Guid, EventChoice?> other, Pictures pictures,
         CollectionEvents.Open open, CancellationToken token)

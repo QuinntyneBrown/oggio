@@ -108,6 +108,7 @@ test('a list with nobody and nothing to send says so (criterion 2)', async ({
     /Next/,
   ]);
   await expect(collection.nextEmail).toContainText('Nothing new to send yet.');
+  await expect(collection.testEmail).toBeDisabled();
 });
 
 test('a refused headline opens the tab, and the counts can be asked for again', async ({
@@ -129,6 +130,43 @@ test('a refused headline opens the tab, and the counts can be asked for again', 
   await expect(collection.main).toContainText('Couldn’t load the email updates. Try again.');
   await collection.act('Try again');
   await expect(collection.mailFacts).toHaveCount(3);
+});
+
+test('sends a test of what is saved to the admin alone (criterion 5)', async ({
+  api,
+  collection,
+}) => {
+  await collection.openAt();
+  await collection.showTab(/Email updates/);
+  const release = await api.hold('collections/*/email/test');
+  await collection.sendTest();
+  await expect(collection.nextEmail).toContainText('Sending…');
+  release();
+  await expect(
+    collection.status.filter({ hasText: 'Test email sent to ' + api.session.me!.email }),
+  ).toBeVisible();
+  expect(api.collections.tests).toHaveLength(1);
+
+  // A test is of the saved draft, so changes are saved first.
+  await collection.write('headline', 'Cool');
+  await expect(collection.testEmail).toBeDisabled();
+  await expect(collection.nextEmail).toContainText('Save your changes to send a test of them.');
+  await collection.submit();
+  await expect(collection.testEmail).toBeEnabled();
+  await expect(collection.nextEmail).not.toContainText('Save your changes');
+
+  const detail = 'You can send 5 tests an hour. Try again later.';
+  api.collections.refusals.push({ status: 429, json: { detail } });
+  await collection.sendTest();
+  await expect(collection.main).toContainText(detail);
+});
+
+test('a test waits until the server can send', async ({ api, collection }) => {
+  api.collections.emailsReady = false;
+  await collection.openAt();
+  await collection.showTab(/Email updates/);
+  await expect(collection.mailed).toHaveCount(3);
+  await expect(collection.testEmail).toBeDisabled();
 });
 
 for (const width of [320, 768, 1280]) {

@@ -92,6 +92,11 @@ public sealed class DeliveryLimits(TimeProvider clock)
     // L2-207: listing and ending devices.
     private readonly Window lists = new(clock, 60), endings = new(clock, 10), endingAddresses = new(clock, 30);
 
+    // L2-337 criterion 7: a test email of a collection goes to the admin who asks for it.
+    private readonly Hourly tests = new(clock, 5);
+    /// <summary>Null when this admin may have another test email, otherwise how long to wait.</summary>
+    internal TimeSpan? TestEmail(string admin) => tests.TrySpend(admin);
+
     public static void Use(WebApplication app) =>
         app.Use(async (context, next) =>
         {
