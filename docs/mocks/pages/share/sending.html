@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share · sending — Oggio mocks</title>
+<meta name="mock:kind" content="page">
+<meta name="mock:screen" content="share">
+<meta name="mock:state" content="sending">
+<meta name="mock:requirements" content="L2-285 L2-286 L2-287 L2-288 L2-290 L2-291 L2-292 L2-078 L2-080 L2-085 L2-086 L2-087 L2-088 L2-089">
+<meta name="description" content="The share is on its way. A second press does nothing.">
+<link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
+<link rel="stylesheet" href="../../../design-system/assets/components.css">
+<link rel="stylesheet" href="../../assets/mock.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <header class="app__top">
+    <div class="app__top-inner">
+      <a class="wordmark wordmark--lg" href="../../pages/today/default.html" aria-label="Oggio, Today"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></a>
+      <nav class="top-nav" aria-label="Primary"><ul><li><a href="../../pages/today/default.html" aria-current="page"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Today</a></li><li><a href="../../pages/ahead/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M7 14h4M13 18H7"/></svg>Ahead</a></li><li><a href="../../pages/plans/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>Plans</a></li><li><a href="../../pages/household/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Household</a></li></ul></nav>
+      <span class="app__top-end"><a class="account-link" href="../../pages/account/default.html" aria-label="My account"><span class="account-avatar" aria-hidden="true">M</span></a></span>
+    </div>
+  </header>
+  <main id="main" class="app__main">
+      <div class="page page--wide">
+        <a class="back-link" href="../../pages/today/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>Back</a>
+        <h1 class="page-title" tabindex="-1">Share this</h1>
+        
+        <div class="share-grid">
+          <div class="share-main">
+            <div class="share-event"><img src="../../assets/carousels/toddler.jpg" alt=""><div><p class="share-event__title">Animal tales storytime</p>
+              <p class="text-caption">Sat 13 June · 11:00 AM – 11:45 AM · Rockcliffe Park branch, Ottawa Public Library</p></div></div>
+            <div class="share-people" inert>
+            <section class="settings" aria-labelledby="share-family">
+            <h2 class="settings__title" id="share-family">Your family</h2>
+            <p class="settings__text">Add an email for anyone you’d like to send things to. It’s saved for next time.</p>
+            <ul class="settings__list"><li class="setting-row setting-row--stack share-person">
+              <label class="choice share-person__pick"><input type="checkbox" aria-label="Share with Luca" aria-describedby="luca-line" checked></label>
+              <span class="avatar" aria-hidden="true">L</span>
+              <span class="setting-row__text"><span><span class="setting-row__label">Luca</span> <span class="share-person__what">· Partner</span></span>
+                <span class="setting-row__hint" id="luca-line">luca@example.com</span></span>
+              <button class="settings__action" type="button" data-mock-href="../../pages/share/family-email.html">Change email<span class="visually-hidden"> for Luca</span></button>
+            </li><li class="setting-row setting-row--stack share-person">
+              <label class="choice share-person__pick"><input type="checkbox" aria-label="Share with Leo" aria-describedby="leo-line" disabled></label>
+              <span class="avatar" aria-hidden="true">L</span>
+              <span class="setting-row__text"><span><span class="setting-row__label">Leo</span> <span class="share-person__what">· 8</span></span>
+                <span class="setting-row__hint" id="leo-line">No email yet</span></span>
+              <button class="settings__action" type="button" data-mock-href="../../pages/share/family-email.html">Add email<span class="visually-hidden"> for Leo</span></button>
+            </li><li class="setting-row setting-row--stack share-person">
+              <label class="choice share-person__pick"><input type="checkbox" aria-label="Share with Ada" aria-describedby="ada-line" disabled></label>
+              <span class="avatar" aria-hidden="true">A</span>
+              <span class="setting-row__text"><span><span class="setting-row__label">Ada</span> <span class="share-person__what">· 5</span></span>
+                <span class="setting-row__hint" id="ada-line">No email yet</span></span>
+              <button class="settings__action" type="button" data-mock-href="../../pages/share/family-email.html">Add email<span class="visually-hidden"> for Ada</span></button>
+            </li></ul>
+          </section>
+            <section class="settings" aria-labelledby="share-others">
+            <h2 class="settings__title" id="share-others">Other people</h2>
+            <p class="settings__text">Grandparents, friends, anyone you often send plans to.</p>
+            <ul class="settings__list"><li class="setting-row setting-row--stack share-person">
+              <label class="choice share-person__pick"><input type="checkbox" aria-label="Share with Nonna Rosa" aria-describedby="rosa-line" checked></label>
+              <span class="avatar" aria-hidden="true">R</span>
+              <span class="setting-row__text"><span><span class="setting-row__label">Nonna Rosa</span></span>
+                <span class="setting-row__hint" id="rosa-line">rosa@example.com</span></span>
+              <button class="settings__action" type="button" data-mock-href="../../pages/share/editing.html">Edit<span class="visually-hidden"> Nonna Rosa</span></button>
+            </li><li class="setting-row setting-row--stack share-person">
+              <label class="choice share-person__pick"><input type="checkbox" aria-label="Share with Priya" aria-describedby="priya-line"></label>
+              <span class="avatar" aria-hidden="true">P</span>
+              <span class="setting-row__text"><span><span class="setting-row__label">Priya</span></span>
+                <span class="setting-row__hint" id="priya-line">priya@example.com</span></span>
+              <button class="settings__action" type="button" data-mock-href="../../pages/share/editing.html">Edit<span class="visually-hidden"> Priya</span></button>
+            </li><li><button class="settings__action share-add" type="button" data-mock-href="../../pages/share/adding.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add someone</button></li></ul>
+          </section>
+            <div class="field"><label class="field__label" for="share-note">Add a note <span class="text-muted">(optional)</span></label>
+              <textarea class="input textarea" id="share-note" rows="3" maxlength="500" placeholder="Fancy coming along?">Ada would love this. Want to meet us there?</textarea></div>
+            </div>
+            <div class="share-send"><button class="btn btn--accent btn--lg" type="button" aria-busy="true" disabled><svg class="icon spin" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>Sending…</button><p class="share-send__to">To Luca and Nonna Rosa</p></div>
+          </div>
+          <aside class="share-side" aria-labelledby="share-preview">
+            <h2 class="share-side__title" id="share-preview">What they’ll get</h2>
+            <div class="share-preview"><p class="share-preview__from"><strong>Maya via Oggio</strong> · hello@oggio.ca<br>Maya shared: Animal tales storytime</p>
+              <div class="share-mail"><span class="wordmark" role="img" aria-label="Oggio"><span aria-hidden="true">oggi</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle class="mark__ring" cx="50" cy="50" r="41.5"/><circle class="mark__dot" cx="50" cy="50" r="15"/></svg></span><p class="share-mail__title">Maya thought you’d like this</p><blockquote class="share-mail__note">“Ada would love this. Want to meet us there?”</blockquote><img class="share-mail__photo" src="../../assets/carousels/toddler.jpg" alt="">
+          <p class="share-mail__event">Animal tales storytime</p><p class="text-caption">Sat 13 June · 11:00 AM – 11:45 AM · Rockcliffe Park branch, Ottawa Public Library</p><span class="btn btn--accent btn--sm">See the event<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></svg></span><p class="share-mail__close">Find your own good things at <strong>oggio.ca</strong></p></div></div>
+          </aside>
+        </div>
+      </div>
+  </main>
+  <footer class="app__foot"><p>Maya’s household&nbsp;· Ottawa</p><div class="appearance appearance--compact" role="radiogroup" aria-label="Appearance"><label class="appearance__option" title="Light"><input type="radio" name="appearance-rail" value="light" aria-label="Light"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></label><label class="appearance__option" title="Dark"><input type="radio" name="appearance-rail" value="dark" aria-label="Dark"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></label><label class="appearance__option" title="Match this device"><input type="radio" name="appearance-rail" value="system" checked aria-label="Auto"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></label></div></footer>
+  <nav class="bottom-nav" aria-label="Primary"><ul><li><a href="../../pages/today/default.html" aria-current="page"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Today</a></li><li><a href="../../pages/ahead/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M7 14h4M13 18H7"/></svg>Ahead</a></li><li><a href="../../pages/plans/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>Plans</a></li><li><a href="../../pages/household/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Household</a></li></ul></nav>
+</div>
+
+<nav class="mock-bar" aria-label="Mock navigation">
+  <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">⌂</a>
+  <span class="mock-bar__screen">Share</span>
+  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="film.html">film</a></li><li><a href="loading.html">loading</a></li><li><a href="empty.html">empty</a></li><li><a href="solo.html">solo</a></li><li><a href="family-email.html">family-email</a></li><li><a href="family-invalid.html">family-invalid</a></li><li><a href="adding.html">adding</a></li><li><a href="invalid.html">invalid</a></li><li><a href="editing.html">editing</a></li><li><a href="once.html">once</a></li><li><a href="stopped.html">stopped</a></li><li><a href="note-link.html">note-link</a></li><li><a href="sending.html" aria-current="page">sending</a></li><li><a href="sent.html">sent</a></li><li><a href="sent-film.html">sent-film</a></li><li><a href="error.html">error</a></li><li><a href="limit.html">limit</a></li><li><a href="ended.html">ended</a></li><li><a href="unlisted.html">unlisted</a></li><li><a href="edge.html">edge</a></li></ul>
+  <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
+  <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
+</nav>
+<script src="../../assets/mock.js"></script>
+</body>
+</html>

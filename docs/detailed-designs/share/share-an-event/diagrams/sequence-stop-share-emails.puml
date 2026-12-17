@@ -1,0 +1,40 @@
+@startuml
+title UML sequence behaviour — Stop share emails
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Recipient" as r
+participant "Mail app" as a
+box "Frontend" #E0F2FE
+  participant "Unsubscribe page" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "EmailController" as c
+  participant "ShareStops" as s
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+alt one click in the mail app
+  r -> a : Unsubscribe
+  a -> c : POST /unsubscribe?t=token (RFC 8058)
+else a link in the footer
+  r -> p : Open the link
+  p -> c : GET /api/unsubscribe?t=token
+  c -> s : Verify signature and expiry
+  c --> p : One sender's first name, or all (L2-290)
+  p --> r : Ask; nothing has changed
+  r -> p : Stop emails
+  p -> c : POST /api/unsubscribe?t=token
+end
+c -> s : Verify signature and expiry
+alt valid
+  s -> db : Save the address hash, with the account or for every sender
+  c --> r : You won't get these any more
+else invalid or expired
+  c --> r : This link has expired
+end
+@enduml

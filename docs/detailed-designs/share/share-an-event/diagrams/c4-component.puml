@@ -1,0 +1,46 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Share an event
+Container_Boundary(web, "Family web app") {
+  Component(btn, "Share button", "Angular", "On Today, Film, carousels, Ahead and Explore")
+  Component(page, "SharePage", "Angular component", "People, note, preview, outcome")
+  Component(client, "ShareApi", "Angular service", "Availability, contacts, send")
+  Component(stopui, "Unsubscribe page", "Angular component", "Asks, then confirms")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(guard, "CrossSiteGuard", "Middleware", "Refuses cross-site writes")
+  Component(ctrl, "ShareController", "ASP.NET Core controller", "Contacts and shares")
+  Component(people, "ShareContacts", "C#", "Family and other people")
+  Component(events, "ShareEvents", "C#", "Finds a listing or film by ID")
+  Component(queue, "ShareQueue", "C#", "Limits and one row per person")
+  Component(unsub, "EmailController", "ASP.NET Core controller", "Reads and applies a link")
+  Component(stops, "ShareStops", "C#", "Address hashes and signed links")
+}
+Container_Boundary(job, "Share job") {
+  Component(run, "ShareJob", "C#", "Claim, check again, send, erase")
+  Component(build, "ShareEmail", "C#", "HTML, text and headers")
+  Component(allow, "MailAllowance", "C#", "Slots shared with exports")
+  Component(send, "SmtpMailSender", "C#", "Sender name and delivery")
+}
+ComponentDb(db, "Oggio database", "SQL")
+Rel(btn, page, "Opens with an event ID")
+Rel(page, client, "Reads and writes")
+Rel(client, guard, "Requests", "HTTPS")
+Rel(guard, ctrl, "Same-origin only")
+Rel(ctrl, people, "Reads and saves")
+Rel(ctrl, events, "Looks up")
+Rel(ctrl, queue, "Adds emails")
+Rel(queue, stops, "Refuses stopped people")
+Rel(stopui, unsub, "Reads, then confirms", "HTTPS")
+Rel(unsub, stops, "Verifies and saves")
+Rel(people, db, "ShareContacts")
+Rel(events, db, "Events")
+Rel(queue, db, "Shares")
+Rel(stops, db, "ShareStops")
+Rel(run, db, "Claims and clears rows")
+Rel(run, stops, "Checks again")
+Rel(run, build, "Event, names, note")
+Rel(run, allow, "Asks for a slot")
+Rel(run, send, "Hands over")
+@enduml

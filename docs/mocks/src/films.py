@@ -8,9 +8,9 @@ card = f'''{poster}<span>In theatres · 13 June 2026<strong>The Lighthouse Fox</
 PG · 1h 34m<br>Playing at theatres near you</span>'''
 
 
-def register(screen, add, page, P, why):
+def register(screen, add, page, P, why, share):
     screen("film", "page", "Film", ["default", "loading", "empty", "error", "no-search"],
-           route="/today/films/:id", opens_from="today", reqs="L2-278 L2-279")
+           route="/today/films/:id", opens_from="today", reqs="L2-278 L2-279 L2-285")
     add("today", "films", "A film opens on a day with no local picks.",
         page('<h1 class="page-title">Today in theatres</h1>', f'''<section class="film-list">
         <h2>Out today, wherever you watch</h2><a class="film-row" href="{P("film")}">{card} ›</a>{credit}</section>'''))
@@ -26,6 +26,7 @@ def register(screen, add, page, P, why):
         <p>A young fox keeps a lighthouse burning through one stormy night while the keeper is away.</p>
         {why("Your family chose Films and this rating fits everyone.")}
         <p>Films are outside your travel limit. You choose where to watch.</p>
+        <p>{share("The Lighthouse Fox")}</p>
         <h2>Where to watch</h2>{search if state == 'default' else ''}
         <p>Check times and prices with the cinema.</p>{credit}</article>'''))
     for state, message in [("loading", "Checking today’s films…"), ("empty", "This film is no longer on Today."),
