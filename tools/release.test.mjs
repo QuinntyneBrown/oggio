@@ -25,7 +25,7 @@ const listed = { status: 200, body: '[{"key":"greater-toronto","name":"Greater T
 const none = { status: 200, body: '[]' };
 
 // Records every change, with responses chosen by each test.
-function cloud({ schema = true, health = () => 'Healthy', score = () => unscored, areas = () => listed, fail } = {}) {
+function cloud({ minReplicas = 1, schema = true, health = () => 'Healthy', score = () => unscored, areas = () => listed, fail } = {}) {
   const state = { traffic: 'old', discovery: 'image-old', actions: [] };
   const act = (name) => {
     state.actions.push(name);
@@ -37,11 +37,11 @@ function cloud({ schema = true, health = () => 'Healthy', score = () => unscored
     live: async () => ({ revision: state.traffic, origin: 'https://site', commit: 'a', discoveryImage: state.discovery }),
     schemaChanged: async () => schema,
     migrate: async () => act('migrate'),
-    create: async () => (act('create'), { name: 'new', origin: 'https://new' }),
+    create: async () => (act('create'), { name: 'new', origin: 'https://new', minReplicas }),
     route: async (name) => ((state.traffic = name), act('route ' + name)),
     discovery: async (image) => ((state.discovery = image), act('discovery ' + image)),
     retire: async (name) => act('retire ' + name),
-    tidy: async () => act('tidy'),
+    tidy: async (keep) => { state.kept = keep; act('tidy'); },
     get: async (url) => {
       const target = url.startsWith('https://new') ? 'new' : state.traffic;
       if (url.endsWith('/api/events/areas')) return areas(target, state);
@@ -59,6 +59,20 @@ test('checks a revision before sending it traffic', async () => {
   const azure = cloud();
   await release(next, azure, quiet);
   assert.deepEqual(azure.state.actions, ['migrate', 'create', 'route new', 'discovery image-new', 'tidy']);
+});
+
+test('keep only the serving revision warm after both checks pass', async () => {
+  const azure = cloud();
+  await release(next, azure, quiet);
+  assert.deepEqual(azure.state.kept, ['new']);
+});
+
+test('reject a revision that can sleep before it receives traffic', async () => {
+  const azure = cloud({ minReplicas: 0 });
+  await assert.rejects(release(next, azure, quiet), /minimum replica/);
+  assert.ok(!azure.state.actions.includes('route new'));
+  assert.equal(azure.state.actions.at(-1), 'retire new');
+  assert.equal(azure.state.traffic, 'old');
 });
 
 test('missing EventScores access blocks traffic even with healthy events and liveness', async () => {

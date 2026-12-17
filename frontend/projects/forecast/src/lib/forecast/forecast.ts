@@ -33,6 +33,7 @@ import {
   ShareLink,
   Tabs,
   type ConfidenceLevel,
+  NotInterestedButton,
 } from '@oggio/components';
 
 function preview(day: Day, index: number): DayPreview {
@@ -55,6 +56,7 @@ function preview(day: Day, index: number): DayPreview {
   selector: 'og-forecast',
   imports: [
     Discover,
+    NotInterestedButton,
     DecimalPipe,
     EmptyState,
     NgTemplateOutlet,

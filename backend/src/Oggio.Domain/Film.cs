@@ -44,8 +44,9 @@ public sealed record FilmSettings(string Ceiling = "14A", string Window = "relea
 
 public sealed record FilmCatalogue(DateTimeOffset CheckedAt, FilmSettings Settings, Film[] Releases)
 {
-    public static bool Interested(Household family) => family.Answers.Any(a =>
-        a.Key.EndsWith("-interests", StringComparison.Ordinal) && a.Value.Contains("Films"));
+    // L2-306: choosing Films on Personalisation counts as interest, and turning it off removes films.
+    public static bool Interested(Household family) => family.Personal.WantsFilms && (family.Personal.AsksForFilms ||
+        family.Answers.Any(a => a.Key.EndsWith("-interests", StringComparison.Ordinal) && a.Value.Contains("Films")));
 
     public Film[] For(Household family, DateOnly day, DateTimeOffset now)
     {

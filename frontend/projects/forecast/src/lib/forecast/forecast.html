@@ -110,6 +110,13 @@
                           <og-share-link [href]="address" [title]="item.title" />
                         }
                       </og-listing-source>
+                      @if (item.id) {
+                        <og-not-interested
+                          variant="label"
+                          [eventId]="item.id"
+                          [title]="item.title"
+                        />
+                      }
                     </article>
                   }
                 </og-day-panel>

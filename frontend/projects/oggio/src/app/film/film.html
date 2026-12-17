@@ -18,6 +18,7 @@
       <og-share-link size="md" [href]="address" [title]="film.title" />
     }
     <p>Your travel limit doesn’t apply to films. You choose where to watch.</p>
+    <og-not-interested variant="label" [eventId]="'film-' + film.id" [title]="film.title" />
     <h2>Where to watch</h2>
     @if (day.value()?.filmSearch) {
       <og-form-field
@@ -39,6 +40,6 @@
   } @else if (day.isLoading()) {
     <p role="status">Checking today’s films…</p>
   } @else {
-    <h1 ogPageHeading>This film is no longer on Today.</h1>
+    <h1 #gone ogPageHeading>This film is no longer on Today.</h1>
   }
 </main>

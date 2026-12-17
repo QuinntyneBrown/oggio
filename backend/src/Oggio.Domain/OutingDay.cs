@@ -6,5 +6,7 @@ public record OutingDay(DateOnly Date, Pick[] Picks, int CheckedCount, int Trave
     public Film[] Films { get; init; } = [];
     public bool FilmSearch { get; init; }
     public bool PlansFilledDay { get; init; }
+    /// <summary>Personalisation left out every outing that would otherwise have been picked (L2-309).</summary>
+    public bool PersonalisationFilteredDay { get; init; }
     public string Confidence => Picks.FirstOrDefault()?.Confidence ?? "No picks";
 }

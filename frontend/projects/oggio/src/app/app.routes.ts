@@ -10,6 +10,8 @@ import {
   SharingClient,
 } from '@oggio/api';
 import { Today } from '@oggio/today';
+import { NOT_INTERESTED } from '@oggio/components';
+import { NotInterested } from './not-interested/not-interested-host';
 import type { AccountPage } from './account/account';
 import { Welcome } from './welcome/welcome';
 import { backendForToday, startToday } from './today-head-start';
@@ -104,6 +106,8 @@ const signedIn: CanActivateFn = async () => {
   await family.restore().catch(() => undefined);
   return true;
 };
+/** L2-311: "Not interested" shows only on a household's own suggestions. */
+const hideable = [{ provide: NOT_INTERESTED, useExisting: NotInterested }];
 /** L2-285: a share address opens for a signed-in browser while sharing is on. It needs no household. */
 const canShare: CanActivateFn = async (_, { url }) => {
   const router = inject(Router);
@@ -202,10 +206,18 @@ export const routes: Routes = [
     canActivateChild: [resume],
     loadChildren: () => import('./household/edit.routes').then((m) => m.editRoutes),
   },
+  {
+    path: 'personalisation',
+    title: 'Personalisation · Oggio',
+    canActivate: [resume],
+    loadComponent: () =>
+      import('./personalisation/personalisation').then((m) => m.PersonalisationPage),
+  },
   { path: 'forecast', pathMatch: 'full', redirectTo: 'ahead' },
   { path: 'commitments', pathMatch: 'full', redirectTo: 'plans' },
   {
     path: 'ahead',
+    providers: hideable,
     title: 'Ahead · Oggio',
     canActivate: [resume],
     loadComponent: () => import('@oggio/forecast').then((m) => m.Forecast),
@@ -252,6 +264,7 @@ export const routes: Routes = [
   },
   {
     path: 'today',
+    providers: hideable,
     title: 'Today · Oggio',
     canActivate: [resume],
     // Returning households land here every day, so it ships in the main bundle like Welcome.
@@ -260,11 +273,13 @@ export const routes: Routes = [
   {
     path: 'today/films/:id',
     title: 'Film · Oggio',
+    providers: hideable,
     canActivate: [resume],
     loadComponent: () => import('./film/film').then((m) => m.Film),
   },
   {
     path: 'today/carousels/:slug',
+    providers: hideable,
     title: 'Today · Oggio',
     canActivate: [resume],
     loadComponent: () => import('./today-carousel/today-carousel').then((m) => m.TodayCarouselPage),

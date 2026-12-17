@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 267 of 291 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **17 partial requirements**. The planned requirements cover [sharing](#share-an-event) and [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 279 of 303 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **17 partial requirements**. The planned requirements cover [sharing](#share-an-event) and [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -24,6 +24,7 @@
 | [Canadian films](#canadian-films) | `L2-277–L2-280` | 4/4 | 0 | 0 | 0 |
 | [Find events](#find-events) | `L2-281–L2-284` | 4/4 | 0 | 0 | 0 |
 | [Share an event](#share-an-event) | `L2-285–L2-292` | 7/8 | 1 | 0 | 0 |
+| [Personalisation](#personalisation) | `L2-305–L2-316` | 12/12 | 0 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -484,3 +485,17 @@ The [form layout](design-system/components/form-layout.html), [slider](design-sy
 | [Connect a source](mocks/pages/admin-film-feed/no-key.html) | The owner connects TMDB from Sources or Add source, reviews the next 30 days, chooses a certificate and saves the release window. | `L2-277`, `L2-280` | 100% |
 | [Find a film](mocks/pages/today/films.html) | Luca chooses Films. Before TMDB connects, Oggio selections link to Alberta ratings. A PG opening appears even without a nearby listing. A 14A film stays hidden while either child is under 14. | `L2-278` | 100% |
 | [Choose a cinema](mocks/pages/film/default.html) | The family reads the running time and rating, then checks a cinema or follows an optional external search. Returning to Today leaves plans unchanged. | `L2-279` | 100% |
+
+## Personalisation
+
+**12 of 12 implemented (100%).** [Detailed design](detailed-designs/recommendations/personalise-suggestions/README.md) · [Level picker](design-system/components/level-picker.html) · [Not interested](design-system/components/not-interested.html) · [Checks](../frontend/e2e/specs/personalisation.spec.ts)
+
+A household chooses what Oggio suggests from Household → Personalisation, and can say "Not interested" to an event on Today, in any carousel or on Ahead, and to a film on its own page. Every suggestion follows these choices; the home page's featured pick stays the same for every family.
+
+| Journey | What you will be able to do | Requirements | Completion |
+|---|---|---|---:|
+| [Choose what you’re into](mocks/pages/personalisation/default.html) | Open Personalisation from Household. Love, Like or Never each activity, or switch to [only the activities you choose](mocks/pages/personalisation/films-only.html) and see nothing but films. Each change saves at once, and a [failed save](mocks/pages/personalisation/failed.html) can be tried again. | `L2-305`, `L2-306`, `L2-316` | 100% |
+| [Set your limits](mocks/pages/personalisation/default.html) | Set how far you’ll travel (shared with Household), a price per child, times of day and indoors or out, and how adventurous suggestions should be. | `L2-307`, `L2-308` | 100% |
+| [See only what fits](mocks/pages/today/default.html) | Today’s picks, every carousel, Ahead and the morning email leave out what you excluded and lead with what you love. When that leaves nothing, Today [says so](mocks/pages/today/personalised.html) and links to Personalisation. The [featured pick](mocks/pages/welcome/default.html) is unchanged. | `L2-309`, `L2-310` | 100% |
+| [Say "Not interested"](mocks/dialogs/not-interested/default.html) | Press ⋯ on a card, or Not interested on a pick, choose why, and hide it. The reason teaches Oggio: no more of an activity, a shorter trip, a lower price or a muted organiser. [Undo](mocks/notifications/not-interested-toast/success.html) from the toast. Hide a film, or every film, from [its page](mocks/pages/film/default.html). | `L2-311`, `L2-312` | 100% |
+| [Bring something back](mocks/pages/personalisation/default.html) | See everything hidden and every muted organiser, bring one back, or [start again](mocks/pages/personalisation/reset.html). Personalisation is in the data export and goes with the household. | `L2-313`, `L2-314`, `L2-315` | 100% |

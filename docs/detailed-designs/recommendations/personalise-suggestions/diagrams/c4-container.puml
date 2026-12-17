@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Personalise suggestions
+Person(person, "Household member")
+System_Boundary(og, "Oggio") {
+  Container(web, "Oggio web app", "Angular", "Personalisation page,\nNot interested sheet and toast")
+  Container(api, "Oggio API", "ASP.NET Core", "PersonalisationController,\nSchedule, Ranking")
+  ContainerDb(db, "Household store", "PostgreSQL", "Household JSON with\npersonalisation inside")
+}
+Rel(person, web, "Choose, hide, undo")
+Rel(web, api, "GET, PUT, POST, DELETE /api/personalisation", "JSON/HTTPS")
+Rel(api, db, "Read and write the household")
+@enduml

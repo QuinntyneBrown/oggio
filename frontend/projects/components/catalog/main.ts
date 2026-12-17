@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
+import type { NotInterestedReasons } from '@oggio/api';
 import { form, FormField as BindField } from '@angular/forms/signals';
 import {
   Accordion,
@@ -73,8 +74,14 @@ import {
   TopBar,
   WelcomeScreen,
   Icon,
+  NOT_INTERESTED,
+  NotInterestedButton,
+  NotInterestedSheet,
 } from '../src/public-api';
 document.title = 'Oggio component catalog';
+/** The catalog's one Not interested sheet, opened by either button. */
+const catalogSheet = signal(false);
+
 @Component({
   selector: 'og-root',
   imports: [
@@ -144,12 +151,17 @@ document.title = 'Oggio component catalog';
     TextField,
     Textarea,
     Toast,
+    NotInterestedButton,
+    NotInterestedSheet,
     Tooltip,
     TopBar,
     WelcomeScreen,
     Icon,
     BindField,
     AppearanceSwitch,
+  ],
+  providers: [
+    { provide: NOT_INTERESTED, useFactory: () => ({ open: () => catalogSheet.set(true) }) },
   ],
   templateUrl: './catalog.html',
   styleUrl: './catalog.scss',
@@ -173,6 +185,21 @@ class Catalog {
   readonly screen = location.hash;
   readonly dialog = signal(false);
   readonly toast = signal(false);
+  readonly sheet = catalogSheet;
+  readonly reasons: NotInterestedReasons = {
+    title: 'Farm feeding time',
+    venue: 'Riverdale Farm',
+    start: '2026-07-11T14:00:00-04:00',
+    imagePath: null,
+    choices: [
+      { id: 'once', label: 'Just not this one', effect: 'Hides this only' },
+      {
+        id: 'organiser',
+        label: 'Not Riverdale Farm',
+        effect: 'Mutes everything from Riverdale Farm',
+      },
+    ],
+  };
   readonly interests = [
     { label: 'Art', value: 'art' },
     { label: 'Sports', value: 'sports' },

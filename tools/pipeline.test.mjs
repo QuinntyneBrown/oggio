@@ -195,3 +195,8 @@ test('a merge during CI waits for the same PR run while the release build procee
   assert.deepEqual(await simulate({ ...success, conclusion: 'cancelled' }), [null, 1]);
   assert.deepEqual(await simulate(pending), [null, 2]);
 });
+
+test('both initial provisioning and subsequent API releases keep a replica running', () => {
+  assert.match(read('infra/platform.bicep'), /scale: \{ minReplicas: 1, maxReplicas: 2 \}/);
+  assert.match(read('tools/deploy.mjs'), /template\.scale = \{ \.\.\.template\.scale, minReplicas: 1 \}/);
+});
