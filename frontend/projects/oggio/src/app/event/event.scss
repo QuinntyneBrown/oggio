@@ -1,18 +1,15 @@
 :host {
   display: block;
-  --sun: #ffcf57;
-  --ink: #172b37;
   --edge: 1px solid var(--color-border-default);
   overflow-wrap: anywhere;
 }
-main,
-og-header {
-  max-width: 1120px;
+main {
+  max-width: 1280px;
   margin: auto;
   padding: 1rem var(--layout-margin);
 }
 main {
-  padding-bottom: 8rem;
+  padding-bottom: calc(10rem + env(safe-area-inset-bottom));
 }
 .grid,
 .cards {
@@ -21,12 +18,11 @@ main {
   align-items: start;
 }
 .grid {
-  grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 1fr);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
 }
 .cards {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 }
-aside,
 .cards a,
 dialog,
 .preview,
@@ -39,21 +35,44 @@ dialog,
   background: var(--color-bg-surface);
   border: var(--edge);
 }
-aside {
-  position: sticky;
-  top: 1rem;
+.grid > :only-child {
+  grid-column: 1/-1;
+  max-width: 46rem;
 }
-article {
-  max-width: 44rem;
+.grid > :empty {
+  display: none;
+}
+article.grid:has(> div:first-child:empty) {
+  display: block;
+  max-width: 46rem;
+}
+og-header {
+  max-width: 1280px;
+  margin: auto;
+}
+og-header a:first-of-type {
+  margin-left: auto;
+}
+.eyebrow {
+  margin-top: 0;
+  color: var(--color-fg-accent);
+}
+.overview {
+  min-width: 0;
+}
+.notice:not(:empty) {
+  padding: 0.7rem 1rem;
+  background: var(--color-accent-subtle);
+  border-radius: 1rem;
 }
 h1,
 h2 {
-  font-family: Fredoka, sans-serif;
+  font-family: var(--font-family-brand);
   line-height: 1.1;
   margin: 0.5rem 0 1rem;
 }
 h1 {
-  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-size: clamp(2rem, 3.6vw, 3rem);
 }
 h2 {
   font-size: 1.6rem;
@@ -75,7 +94,7 @@ dl {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 1rem;
-  margin-top: 0;
+  margin-block: 1.5rem 1rem;
 }
 dd {
   margin: 0;
@@ -83,6 +102,7 @@ dd {
 button,
 a {
   display: inline-flex;
+  gap: 0.4rem;
   align-items: center;
   justify-content: center;
   color: inherit;
@@ -103,8 +123,8 @@ button {
   font-weight: 600;
 }
 .primary {
-  background: var(--sun);
-  color: var(--ink);
+  background: var(--color-brand-accent);
+  color: var(--color-fg-on-brand-accent);
   text-decoration: none;
   text-align: center;
 }
@@ -122,13 +142,13 @@ section {
   margin-top: 2rem;
 }
 .invite {
-  background: var(--ink);
+  background: var(--palette-ink);
   color: white;
 }
 .fit,
 .banner {
-  background: #fff0c7;
-  color: var(--ink);
+  background: var(--color-accent-subtle);
+  color: var(--color-fg-default);
 }
 .banner {
   margin-bottom: 1rem;
@@ -170,14 +190,13 @@ input {
   border-radius: 12px;
   padding: 0.5rem;
 }
-@media (max-width: 760px) {
+@media (max-width: 991px) {
   .grid {
     grid-template-columns: 100%;
     gap: 1rem;
   }
-  aside {
-    position: static;
-  }
+}
+@media (max-width: 767px) {
   .actions {
     position: fixed;
     bottom: 0;
@@ -192,9 +211,75 @@ input {
   }
   .actions a {
     flex: 1;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.94rem;
   }
+  .actions og-icon {
+    display: none;
+  }
+
   og-header a {
     font-size: 0.85rem;
     padding: 0.4rem;
   }
+}
+
+@media (min-width: 768px) {
+  .actions {
+    display: contents;
+  }
+  .actions .primary {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 767px) {
+  dialog[open] {
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+}
+.invite .primary {
+  background: white;
+  color: var(--palette-ink);
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+a,
+button {
+  scroll-margin-block: 9rem;
+}
+
+.tools {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+}
+.tools > button,
+.tools > a,
+.actions button {
+  border: 1px solid var(--color-border-strong);
+  font-weight: 600;
+  font-size: 0.94rem;
+  flex: auto;
+  text-decoration: none;
+}
+.tools button:hover,
+.tools > a:hover {
+  background: var(--color-bg-subtle);
+}
+@media (max-width: 767px) {
+  .tools .actions a + button {
+    flex: 0 0 auto;
+  }
+}
+.invite .primary {
+  margin-top: 1rem;
 }

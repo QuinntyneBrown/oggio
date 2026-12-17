@@ -9,29 +9,30 @@
   @if (page(); as p) {
     @let d = p.details;
     @if (sharer()) {
-      <p>{{ sharer() }} shared this with you</p>
+      <p class="banner">{{ sharer() }} shared this with you</p>
     }
     @if (p.status) {
       <strong class="banner">{{ banners[p.status] }}</strong>
     }
     <div class="grid">
-      <div>
-        @if (p.photos.length) {
-          <og-event-gallery [photos]="p.photos" />
+      @if (p.photos.length) {
+        <og-event-gallery [photos]="p.photos" />
+      }
+      <div class="overview">
+        @if (p.category || p.area) {
+          <p class="eyebrow">
+            {{ p.category }}
+            @if (p.category && p.area) {
+              ·
+            }
+            {{ p.area }}
+          </p>
         }
-        <p class="eyebrow">
-          {{ p.category }}
-          @if (p.category && p.area) {
-            ·
-          }
-          {{ p.area }}
-        </p>
         <h1>{{ p.title }}</h1>
         @if (d['summary']) {
           <p class="lead">{{ d['summary'] }}</p>
         }
-      </div>
-      <aside>
+
         <dl>
           <dt>When</dt>
           <dd>{{ p.when }}</dd>
@@ -58,91 +59,106 @@
         @if (p.checkedAt) {
           <small>Last confirmed {{ p.checkedAt | date: 'mediumDate' }}</small>
         }
-        <div class="actions">
-          @if (p.url) {
-            <a class="primary" [href]="p.url" target="_blank" rel="noopener noreferrer"
-              >{{ p.price === 0 || p.status ? 'See it' : 'Book' }} on the organiser's site</a
+        <div class="tools">
+          <div class="actions">
+            @if (p.url) {
+              <a class="primary" [href]="p.url" target="_blank" rel="noopener noreferrer"
+                >{{
+                  p.price === 0 || p.status || (p.price == null && !d['priceNote'])
+                    ? 'See it'
+                    : 'Book'
+                }}
+                on the organiser's site</a
+              >
+            }
+            <button (click)="notice.set(''); sheet.showModal()">
+              <og-icon name="share" />Share
+            </button>
+          </div>
+          @if (p.start && !p.status) {
+            <button (click)="calendar(p)"><og-icon name="calendar" />Add to calendar</button>
+          }
+          @if (p.kind === 'event') {
+            <a
+              [href]="
+                'https://www.google.com/maps/dir/?api=1&destination=' +
+                encode(p.venue + ' ' + (p.area || ''))
+              "
+              ><og-icon name="map-pin" />Directions</a
             >
           }
-          <button (click)="notice.set(''); sheet.showModal()">Share</button>
         </div>
-        @if (p.start && !p.status) {
-          <button (click)="calendar(p)">Add to calendar</button>
-        }
-        @if (p.kind === 'event') {
-          <a
-            [href]="
-              'https://www.google.com/maps/dir/?api=1&destination=' +
-              encode(p.venue + ' ' + (p.area || ''))
-            "
-            >Directions</a
-          >
-        }
-      </aside>
+      </div>
     </div>
-    <article>
-      @if (member(); as m) {
-        <section class="fit">
-          <h2>Why it fits your family</h2>
-          @if (m.interests?.length) {
-            <p>Matches your interests in {{ m.interests?.join(', ') }}.</p>
+    <article class="grid">
+      <div>
+        @for (key of ['about', 'goodToKnow']; track key) {
+          @if (d[key]) {
+            <section>
+              <h2>{{ key === 'about' ? 'About' : 'Good to know' }}</h2>
+              <p>{{ d[key] }}</p>
+            </section>
           }
-          @if (m.minutes != null) {
-            <p>A {{ m.minutes }} minute {{ m.mode }} from home.</p>
-          } @else {
-            <p>{{ p.ages || p.category }}</p>
-          }
-        </section>
-      } @else {
-        <section class="invite">
-          <h2>Find your family’s next outing</h2>
-          <p>Get one or two local picks that fit your interests and schedule.</p>
-          <a href="/sign-up" class="primary">Get your picks</a>
-        </section>
-      }
-      @for (key of ['about', 'goodToKnow']; track key) {
-        @if (d[key]) {
+        }
+        @if (member()?.minutes != null || d['car'] || d['bus'] || d['bike']) {
           <section>
-            <h2>{{ key === 'about' ? 'About' : 'Good to know' }}</h2>
-            <p>{{ d[key] }}</p>
+            <h2>Getting there</h2>
+            @if (member()?.minutes != null) {
+              <p>{{ member()?.minutes }} min {{ member()?.mode }} from home</p>
+            }
+            @for (t of transport; track t[0]) {
+              @if (d[t[0]]) {
+                <p>
+                  <b>{{ t[1] }}</b> · {{ d[t[0]] }}
+                </p>
+              }
+            }
           </section>
         }
-      }
-      @if (member()?.minutes != null || d['car'] || d['bus'] || d['bike']) {
-        <section>
-          <h2>Getting there</h2>
-          @if (member()?.minutes != null) {
-            <p>{{ member()?.minutes }} min {{ member()?.mode }} from home</p>
-          }
-          @for (t of transport; track t[0]) {
-            @if (d[t[0]]) {
-              <p>
-                <b>{{ t[1] }}</b> · {{ d[t[0]] }}
-              </p>
+        @if (p.dates.length) {
+          <section>
+            <h2>Other dates</h2>
+            @for (x of p.dates; track x.slug) {
+              <a [href]="'/e/' + x.slug">{{ x.when }}</a>
             }
-          }
-        </section>
-      }
-      @if (p.dates.length) {
-        <section>
-          <h2>Other dates</h2>
-          @for (x of p.dates; track x.slug) {
-            <a [href]="'/e/' + x.slug">{{ x.when }}</a>
-          }
-        </section>
-      }
-      @if (p.score != null) {
-        <section>
-          <h2>The Oggio score</h2>
-          <strong>{{ p.score }} / 100</strong>
-        </section>
-      }
-      @if (d['organiser']) {
-        <section>
-          <h2>Organiser</h2>
-          {{ d['organiser'] }}
-        </section>
-      }
+          </section>
+        }
+      </div>
+      <div>
+        @if (member(); as m) {
+          <section class="fit">
+            <h2>Why it fits your family</h2>
+            @if (m.interests?.length) {
+              <p>Matches your interests in {{ m.interests?.join(', ') }}.</p>
+            }
+            @if (m.minutes != null) {
+              <p>A {{ m.minutes }} minute {{ m.mode }} from home.</p>
+            } @else {
+              @if (p.ages || p.category) {
+                <p>{{ p.ages || p.category }}</p>
+              }
+            }
+          </section>
+        } @else {
+          <section class="invite">
+            <h2>Find your family’s next outing</h2>
+            <p>Get one or two local picks that fit your interests and schedule.</p>
+            <a href="/sign-up" class="primary">Get your picks</a>
+          </section>
+        }
+        @if (p.score != null) {
+          <section>
+            <h2>The Oggio score</h2>
+            <og-event-score [score]="{ number: p.score }" [eventId]="p.id" [word]="true" />
+          </section>
+        }
+        @if (d['organiser']) {
+          <section>
+            <h2>Organiser</h2>
+            {{ d['organiser'] }}
+          </section>
+        }
+      </div>
     </article>
     @if (p.nearby.length) {
       <section>
@@ -175,7 +191,7 @@
           Copy
         </button>
       </div>
-      <p role="status">{{ notice() }}</p>
+      <p role="status" class="notice">{{ notice() }}</p>
       <a [href]="'https://wa.me/?text=' + encode(p.title + ' ' + address(p))">WhatsApp</a>
       <a
         [href]="
@@ -188,7 +204,9 @@
       <button (click)="more(p, url)">More</button>
     </dialog>
   } @else {
-    <h1 role="status">{{ state() }}</h1>
+    <div role="status">
+      <h1>{{ state() }}</h1>
+    </div>
     <a href="/explore">Browse events</a>
   }
 </main>

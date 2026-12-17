@@ -32,8 +32,10 @@
     <div class="foot">
       <ng-content select="[plan]" />
       <div class="links">
-        @if (item.id) {
-          <a class="pill" [href]="'/e/' + item.id">Event details<span class="sr-only"> for {{item.title}}</span></a>
+        @if (item.id && !linkedTitle()) {
+          <a [class.pill]="!strip" [class.small]="compact()" [href]="'/e/' + item.id"
+            >Event details<span class="sr-only"> for {{ item.title }}</span></a
+          >
         }
         @if (listing(); as source) {
           <a

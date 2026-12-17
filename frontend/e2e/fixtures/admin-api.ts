@@ -96,6 +96,8 @@ function catalogue(): Catalogue {
 
 /** Mutable data is per browser context. Every write must use the admin header. */
 export class AdminServer {
+  details: Record<string, string> = {};
+  staleDetails = false;
   readonly members: Admin[] = [
     {
       id: 'a1',
@@ -587,6 +589,17 @@ export class AdminServer {
     }
     if (method === 'GET' && resource === 'events' && !id)
       return json({ ...this.data, scores: this.listed() });
+    if (resource === 'events' && action === 'details') {
+      if (method === 'PUT') {
+        if (this.staleDetails) return route.fulfill({ status: 409 });
+        this.details = request.postDataJSON().fields;
+      }
+      return json({
+        title: this.data.events.find((x) => x.id === id)?.title,
+        fields: this.details,
+        version: '00000000-0000-0000-0000-000000000000',
+      });
+    }
     if (resource === 'events' && action === 'score') {
       const score = this.scores.get(id);
       if (!score) return route.fulfill({ status: 404 });

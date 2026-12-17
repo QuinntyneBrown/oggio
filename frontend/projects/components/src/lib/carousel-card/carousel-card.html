@@ -23,5 +23,7 @@
   </span>
 </a>
 @if (url(); as link) {
-  <a [href]="link" target="_blank" rel="noopener noreferrer">Original listing<span class="sr-only"> for {{item.title}} (opens in a new tab)</span></a>
+  <a [href]="link" target="_blank" rel="noopener noreferrer"
+    >Original listing<span class="sr-only"> for {{ item.title }} (opens in a new tab)</span></a
+  >
 }

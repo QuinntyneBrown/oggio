@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 
 interface Details {
+  title?: string;
   version: string;
   fields: Record<string, string>;
 }
@@ -11,9 +12,12 @@ interface Details {
 @Component({
   host: { '(window:beforeunload)': 'warn($event)' },
   imports: [FormsModule, RouterLink],
-  template: ` <main>
+  template: ` <section>
     <a routerLink="/events">← Events</a>
     <h1>Event details</h1>
+    @if (data()?.title) {
+      <strong>{{ data()?.title }}</strong>
+    }
     <p style="overflow-wrap:anywhere">
       Event ID <code>{{ eventId }}</code>
     </p>
@@ -46,14 +50,15 @@ interface Details {
       </form>
     }
     <p role="status">{{ message() }}</p>
-  </main>`,
+  </section>`,
   styles: `
-    main {
+    section {
       max-width: 44rem;
       margin: auto;
       padding: 2rem 1rem;
     }
     fieldset {
+      min-width: 0;
       border: none;
       padding: 0;
     }
@@ -65,6 +70,7 @@ interface Details {
     textarea,
     select,
     button {
+      min-width: 0;
       font: inherit;
       padding: 0.75rem;
       border: 1px solid var(--color-border-default);
@@ -76,8 +82,8 @@ interface Details {
       text-align: right;
     }
     button {
-      background: #ffcd52;
-      color: #262118;
+      background: var(--color-accent);
+      color: var(--color-fg-on-accent);
       cursor: pointer;
     }
   `,
@@ -122,6 +128,7 @@ export class EventDetails {
     this.message.set('Saving…');
     this.http.put<Details>(this.url, form, { headers: { 'X-Oggio-Admin': '1' } }).subscribe({
       next: (value) => {
+        value.fields['status'] ??= '';
         this.data.set(value);
         this.dirty = false;
         this.saving.set(false);

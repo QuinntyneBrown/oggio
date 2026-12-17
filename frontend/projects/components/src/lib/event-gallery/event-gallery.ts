@@ -24,7 +24,7 @@ import { Component, input, linkedSignal } from '@angular/core';
     }
     .hero {
       border-radius: 24px;
-      aspect-ratio: 16/10;
+      aspect-ratio: var(--art-event-cover);
     }
     div {
       display: flex;
@@ -33,7 +33,7 @@ import { Component, input, linkedSignal } from '@angular/core';
       overflow: auto;
     }
     button {
-      width: 84px;
+      width: var(--size-event-thumb);
       flex: none;
       padding: 0;
       border: 0;
@@ -42,7 +42,7 @@ import { Component, input, linkedSignal } from '@angular/core';
       cursor: pointer;
     }
     button[aria-pressed='true'] {
-      outline: 3px solid #d18b14;
+      outline: 3px solid var(--color-focus-ring);
       outline-offset: 2px;
     }
   `,

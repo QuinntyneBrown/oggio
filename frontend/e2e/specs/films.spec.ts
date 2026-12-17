@@ -25,7 +25,7 @@ for (const search of [true, false]) {
         }),
       );
       await today.open();
-      const row = page.getByRole('link', { name: /The Lighthouse Fox/ });
+      const row = page.getByRole('link', { name: /^(?!Event details).*The Lighthouse Fox/ });
       await expect(row).toContainText('Playing at theatres near you');
       await expect(row).toContainText('PG · 1h 34m');
       await expect(row).toContainText('11 July 2026');
@@ -70,7 +70,7 @@ test('reviewed releases use local artwork and link to the provincial rating', as
     route.fulfill({ json: { ...day, picks: [], films: [film], filmSearch: true } }),
   );
   await today.open();
-  const row = page.getByRole('link', { name: /Flavia/ });
+  const row = page.getByRole('link', { name: /^(?!Event details).*Flavia/ });
   await expect(row.locator('img')).toHaveJSProperty('naturalWidth', 240);
   await expect(page.getByText(/Ratings from Alberta/)).toBeVisible();
   await expect(page.getByAltText('TMDB')).toHaveCount(0);

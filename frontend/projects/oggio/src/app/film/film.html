@@ -8,7 +8,9 @@
     <og-film-summary [film]="film" [detail]="true"
       ><h1 ogPageHeading>{{ film.title }}</h1></og-film-summary
     >
-    <a [href]="'/e/film-' + film.id">Event details</a>
+    <a [href]="'/e/film-' + film.id"
+      >Event details<span class="sr-only"> for {{ film.title }}</span></a
+    >
     @if (film.overview) {
       <p>{{ film.overview }}</p>
     }

@@ -73,7 +73,6 @@
               </span>
             </a>
             <div class="wide">
-              <a [routerLink]="['/events', event.id, 'details']">Details</a>
               <a class="score" [routerLink]="['/events', event.id, 'score']">
                 <og-score-badge [score]="row.score.number" />
                 @if (row.score.proposed !== null) {

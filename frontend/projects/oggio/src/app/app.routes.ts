@@ -121,7 +121,7 @@ const canShare: CanActivateFn = async (_, { url }) => {
   return true;
 };
 export const routes: Routes = [
-  { path: 'e/:slug', loadComponent: () => import('./event/event').then(m => m.EventPage) },
+  { path: 'e/:slug', loadComponent: () => import('./event/event').then((m) => m.EventPage) },
   {
     path: '',
     pathMatch: 'full',

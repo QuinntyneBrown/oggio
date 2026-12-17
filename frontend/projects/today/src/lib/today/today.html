@@ -47,6 +47,9 @@
           <a [ogDestination]="'/today/films/' + film.id">
             <og-film-summary [film]="film" /><og-icon name="chevron-right" />
           </a>
+          <a class="film-page" [href]="'/e/film-' + film.id"
+            >Event details<span class="sr-only"> for {{ film.title }}</span></a
+          >
         }
         @if (result.films?.[0]?.ratingSource) {
           <p>Selected by Oggio · Ratings from Alberta. Check local listings before you go.</p>

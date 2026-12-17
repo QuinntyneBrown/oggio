@@ -76,3 +76,11 @@ og-landscape {
   font: var(--font-weight-semibold) var(--title-size, var(--font-size-compact)) /
     var(--line-height-snug) var(--font-family-brand);
 }
+
+a[target] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-fg-link);
+  font-size: var(--font-size-compact);
+}

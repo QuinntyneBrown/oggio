@@ -79,6 +79,8 @@ test('tabbing scrolls each card into view and can return to the first', async ({
   await expect(add).toHaveCount(2);
   await add.first().focus();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Event details for Splash morning' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(today.listing('Splash morning')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(today.saveEvent('Splash morning')).toBeFocused();
@@ -88,9 +90,12 @@ test('tabbing scrolls each card into view and can return to the first', async ({
     .poll(async () => (await today.pick('Outdoor games').boundingBox())!.x)
     .toBeCloseTo(20, 0);
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Event details for Outdoor games' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(today.listing('Outdoor games')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(today.saveEvent('Outdoor games')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Shift+Tab');

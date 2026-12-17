@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { DatePipe, CurrencyPipe } from '@angular/common';
-import { Header, EventGallery } from '@oggio/components';
+import { Header, EventGallery, EventScore, Icon } from '@oggio/components';
 
 interface Related {
   slug: string;
@@ -36,7 +36,7 @@ interface Member {
 }
 
 @Component({
-  imports: [Header, EventGallery, DatePipe, CurrencyPipe],
+  imports: [Header, Icon, EventGallery, EventScore, DatePipe, CurrencyPipe],
   templateUrl: './event.html',
   styleUrl: './event.scss',
 })
@@ -111,6 +111,22 @@ export class EventPage {
         .replace(/[-:]/g, '')
         .replace(/\.\d+Z/, 'Z');
     const escape = (s: string) => s.replace(/[\\;,]/g, '\\$&').replace(/\r\n?|\n/g, '\\n');
+    // Fold on character boundaries so a UTF-8 code point never spans two calendar lines.
+    const encoder = new TextEncoder();
+    const fold = (line: string) => {
+      let length = 0;
+      let result = '';
+      for (const character of line) {
+        const size = encoder.encode(character).length;
+        if (length + size > 75) {
+          result += '\r\n ';
+          length = 1;
+        }
+        result += character;
+        length += size;
+      }
+      return result;
+    };
     const data = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
@@ -126,7 +142,9 @@ export class EventPage {
       'END:VEVENT',
       'END:VCALENDAR',
       '',
-    ].join('\r\n');
+    ]
+      .map(fold)
+      .join('\r\n');
     const a = document.createElement('a');
     a.download = p.slug + '.ics';
     a.href = URL.createObjectURL(new Blob([data], { type: 'text/calendar;charset=utf-8' }));

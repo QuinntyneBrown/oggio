@@ -80,7 +80,7 @@ document.title = 'Oggio component catalog';
   selector: 'og-root',
   imports: [
     EventGallery,
-  Accordion,
+    Accordion,
     AddButton,
     Alert,
     AccountAvatar,

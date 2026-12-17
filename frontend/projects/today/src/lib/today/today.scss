@@ -91,6 +91,12 @@ h1 {
     padding-block: var(--space-3);
     border-top: 1px solid var(--color-border-default);
   }
+  a.film-page {
+    border-top: 0;
+    min-height: 44px;
+    text-decoration: underline;
+    padding-top: 0;
+  }
   a:last-of-type {
     border-bottom: 1px solid var(--color-border-default);
   }
