@@ -35,6 +35,7 @@ internal static class AdminServices
         services.AddScoped<AdminCatalogue>();
         services.AddScoped<Oggio.Application.Events.IEventPhotos, CataloguePhotos>();
         services.AddScoped<AdminCarousels>();
+        services.AddScoped<AdminCollections>();
         services.AddSingleton<Invitations>();
         services.AddScoped<ScoreStore>();
         services.AddScoped<AdminScores>();

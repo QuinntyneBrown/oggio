@@ -115,20 +115,13 @@ public sealed partial class CollectionPages(EventPages events, TimeProvider cloc
     private async Task<CollectionFile> Build(StoredCollection item, CollectionBook book, CollectionSources sources, CancellationToken token)
     {
         var live = item.Live!;
-        var now = clock.GetUtcNow();
         var wanted = live.Sections.Where(s => s.Kind == "featured").Select(s => s.EventId).ToHashSet();
         var others = live.Sections.Where(s => s.Kind == "carousel" && s.Source != "self")
             .Select(s => Guid.TryParse(s.Source, out var id) ? Live(book, id) : null).OfType<StoredCollection>().DistinctBy(x => x.Id).ToArray();
         foreach (var id in others.Append(item).SelectMany(x => Picked(x.Live!))) wanted.Add(id);
 
-        // L2-328: published, not ended, with a described picture.
-        var open = (await events.Stored(sources.Listings, token)).Select(known => known.Item)
-            .Where(x => x.End > now && x.VerifiedAt != null && x.StartConflict == null)
-            .Select(x => (Id: Verification.EventId(x), Item: x)).Where(x => wanted.Contains(x.Id)).ToArray();
-        var photos = await sources.Photos.For([.. open.Select(x => x.Id)], token);
-        var cards = new Dictionary<string, CollectionCard>();
-        foreach (var (id, x) in open)
-            if (photos.TryGetValue(id, out var own) && own.Length > 0) cards[id] = Card(id, x, own[0]);
+        var cards = (await Showing(wanted, sources.Listings, sources.Photos, token))
+            .ToDictionary(x => x.Key, x => Card(x.Key, x.Value.Item, x.Value.Photo));
 
         CollectionCard[] Events(CollectionDraft from) => [.. Picked(from).Select(id => cards.GetValueOrDefault(id)).OfType<CollectionCard>()];
         CollectionBlock? Block(CollectionSection section)
@@ -155,6 +148,22 @@ public sealed partial class CollectionPages(EventPages events, TimeProvider cloc
             new(Crop(hero, "og")), [.. live.Sections.Select(Block).OfType<CollectionBlock>()]);
         var bytes = JsonSerializer.SerializeToUtf8Bytes(view, Json);
         return new(view, bytes, Convert.ToHexString(SHA256.HashData(bytes))[..32]);
+    }
+
+    /// <summary>The events of these a collection can show: published, not ended, with a described picture (L2-328).</summary>
+    public async Task<Dictionary<string, (Listing Item, EventPhoto Photo)>> Showing(HashSet<string> wanted, IListings listings, IEventPhotos photos,
+        CancellationToken token)
+    {
+        if (wanted.Count == 0) return [];
+        var now = clock.GetUtcNow();
+        var open = (await events.Stored(listings, token)).Select(known => known.Item)
+            .Where(x => x.End > now && x.VerifiedAt != null && x.StartConflict == null)
+            .Select(x => (Id: Verification.EventId(x), Item: x)).Where(x => wanted.Contains(x.Id)).ToArray();
+        var described = await photos.For([.. open.Select(x => x.Id)], token);
+        var found = new Dictionary<string, (Listing, EventPhoto)>();
+        foreach (var (id, item) in open)
+            if (described.TryGetValue(id, out var own) && own.Length > 0) found[id] = (item, own[0]);
+        return found;
     }
 
     private CollectionCard Card(string id, Listing item, EventPhoto photo) => new(EventAddress.Short(id),
