@@ -14,7 +14,10 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Button, Icon, Link, PageHeading } from '@oggio/components';
 import { AdminApi } from './admin-api';
 import { AskEvents } from './ask-events';
+import { LoadState } from './load-state';
 import { SavedSearches } from './saved-searches';
+import { SourceAttention } from './source-attention';
+import { SourceTrend } from './source-trend';
 import {
   JobsApi,
   type Dashboard,
@@ -52,7 +55,18 @@ function next(cron: string | null, now: Date) {
 
 @Component({
   selector: 'og-jobs',
-  imports: [Button, Icon, Link, PageHeading, RouterLink, AskEvents, SavedSearches],
+  imports: [
+    Button,
+    Icon,
+    Link,
+    LoadState,
+    PageHeading,
+    RouterLink,
+    AskEvents,
+    SavedSearches,
+    SourceAttention,
+    SourceTrend,
+  ],
   templateUrl: './jobs.html',
   styleUrl: './jobs.scss',
   host: { '(document:visibilitychange)': 'visibility()' },
@@ -77,7 +91,6 @@ export class Jobs {
   readonly attempts = signal<Attempt[] | null>(null);
   readonly error = signal('');
   readonly busy = signal(false);
-  readonly days = signal(7);
   readonly utc = signal(false);
   readonly pending = signal<Source[]>([]);
   private readonly confirm = viewChild<ElementRef<HTMLDialogElement>>('confirm');
@@ -91,13 +104,19 @@ export class Jobs {
   readonly discovery = computed(() => this.runs().filter((r) => r.job === 'Discovery'));
   readonly last = computed(() => this.discovery().find((r) => !active(r)));
   readonly latestInventory = computed(
-    () => this.discovery().find((r) => r['upcoming'] != null)?.['upcoming'],
+    () => this.discovery().find((r) => r['upcoming'] != null)?.['upcoming'] ?? undefined,
   );
   readonly success = computed(() => this.discovery().find((r) => r.status === 'Completed'));
   readonly running = computed(() => this.discovery().find(active));
   readonly problems = computed(() => this.sources().filter(needs));
   readonly failures = computed(() => this.problems().filter((s) => s.status === 'Failed').length);
-  readonly never = computed(() => this.problems().filter((s) => s.status === 'Never run').length);
+  /** What is wrong, in a few words. Empty when every source that should run does. */
+  readonly problem = computed(() => {
+    const check = this.problems().length - this.failures() - this.tally('Awaiting approval');
+    return [this.failures() && this.failures() + ' failing', check && check + ' to check']
+      .filter(Boolean)
+      .join(', ');
+  });
   readonly byId = computed(() => new Map(this.sources().map((s) => [s.id, s])));
   readonly source = computed(() => this.byId().get(this.id));
   readonly run = computed(() => this.runs().find((r) => r.id === this.id));
@@ -125,51 +144,6 @@ export class Jobs {
       next: next(job.cron, new Date(d.now)),
       latest: d.runs.find((r) => r.job === job.job),
     }));
-  });
-  readonly trend = computed(() => {
-    const n = this.days(),
-      end = Date.parse((this.data()?.now ?? '').slice(0, 10)) + day;
-    const bins = Array.from({ length: 2 * n }, (_, i) => ({
-      date: new Date(end - (2 * n - i) * day),
-      count: 0,
-      added: 0,
-      complete: true,
-      known: false,
-    }));
-    for (const r of this.discovery()) {
-      const bin = bins[2 * n - Math.ceil((end - Date.parse(r.queuedAt)) / day)];
-      if (bin && r.checked != null) {
-        bin.count += r.checked;
-        if (typeof r['added'] === 'number') bin.added += r['added'];
-        else bin.complete = false;
-        bin.known = true;
-      }
-    }
-    const max = Math.max(1, ...bins.slice(n).map((b) => b.count));
-    const sum = (from: number) => {
-      const span = bins.slice(from, from + n);
-      return span.some((b) => b.known) ? span.reduce((a, b) => a + b.count, 0) : null;
-    };
-    const current = bins.slice(n);
-    return {
-      total: sum(n),
-      prior: sum(0),
-      added:
-        sum(n) != null && current.every((b) => b.complete)
-          ? current.reduce((a, b) => a + b.added, 0)
-          : null,
-      first: current[0].date.toISOString().slice(0, 10),
-      bars: bins.slice(n).map((b) => ({
-        label:
-          b.date.toISOString().slice(0, 10) +
-          ' · ' +
-          (b.known
-            ? b.count + ' checked · ' + (b.complete ? b.added : 'Unknown') + ' new'
-            : 'Unknown'),
-        added: b.count && b.complete ? (100 * b.added) / b.count : 0,
-        height: b.known ? Math.max(3, (b.count / max) * 100) : 0,
-      })),
-    };
   });
   readonly rows = computed<Row[]>(() =>
     this.search.dataset() === 'Runs'
@@ -286,6 +260,16 @@ export class Jobs {
     }
     if (!this.destroy.destroyed && !document.hidden && (this.runs().some(active) || this.error()))
       this.timeout = setTimeout(() => this.refresh(), 7000);
+  }
+  again() {
+    this.error.set('');
+    void this.refresh();
+  }
+  tally(status: string) {
+    return this.sources().filter((s) => s.status === status).length;
+  }
+  seeAll() {
+    this.search.apply('Sources | where NOT status IN ("Healthy", "Paused")');
   }
   time(value: unknown) {
     if (!value) return 'Unknown';

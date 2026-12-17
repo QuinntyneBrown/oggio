@@ -28,8 +28,8 @@
     }
     <h2>Where are the events?</h2>
     <p>
-      Use a public HTTPS feed or events page. Read events asks Oggio to retrieve the address. Preview
-      never writes live events.
+      Use a public HTTPS feed or events page. Read events asks Oggio to retrieve the address.
+      Preview never writes live events.
     </p>
     @if (revision(); as r) {
       <section class="card">
@@ -187,8 +187,7 @@
             type="checkbox"
             [checked]="consent()"
             (change)="consent.set(allow.checked); cancelAI()"
-          />Allow local model loading and inference on parsed event facts. No cloud
-          fallback.</label
+          />Allow local model loading and inference on parsed event facts. No cloud fallback.</label
         >
         @if (working()) {
           <button (click)="cancelAI()">Cancel suggestion</button>
