@@ -800,9 +800,12 @@
         "preview",
         "mapping",
         "approve",
+        "editing",
         "empty",
         "loading",
-        "error"
+        "error",
+        "duplicate",
+        "forbidden"
       ],
       "route": "/jobs/new",
       "opens_from": "admin-sources",
@@ -816,6 +819,7 @@
         "L2-109",
         "GH-438",
         "L2-280",
+        "L2-356",
         "L2-119"
       ],
       "not_applicable": {}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Add a source · editing — Oggio mocks</title>
+<meta name="mock:kind" content="page">
+<meta name="mock:screen" content="admin-add-source">
+<meta name="mock:state" content="editing">
+<meta name="mock:requirements" content="L2-078 L2-082 L2-083 L2-087 L2-088 L2-089 L2-109 GH-438 L2-280 L2-356 L2-119">
+<meta name="description" content="Oggio Admin · Add a source · editing">
+<link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
+<link rel="stylesheet" href="../../../design-system/assets/components.css">
+<link rel="stylesheet" href="../../../design-system/assets/admin.css">
+<link rel="stylesheet" href="../../assets/mock.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="src-wizard"><header><div class="src-top"><a class="src-close" href="../../pages/admin-sources/default.html" aria-label="Close"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></a><div><h1>Edit Salt Bay Lido</h1><p>Check the events and the settings, then approve.</p></div>
+          <button type="button" class="src-text">Save draft and stop reading</button></div><ol aria-label="Steps"><li><button type="button" data-mock-href="../../pages/admin-add-source/default.html"><span class="src-mark src-mark--done"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span class="sr-only">Done</span></span>Source address</button></li><li><button type="button" data-mock-href="../../pages/admin-add-source/preview.html"><span class="src-mark src-mark--done"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span class="sr-only">Done</span></span>Preview events</button></li><li><button type="button" aria-current="step" data-mock-href="../../pages/admin-add-source/editing.html"><span class="src-mark">3</span>Review settings</button></li><li><button type="button" data-mock-href="../../pages/admin-add-source/approve.html"><span class="src-mark">4</span>Approve</button></li></ol></header>
+          <main id="main"><div class="src-question"><h2>How should it be read?</h2><p>Fill in what the feed doesn’t say, and check the rest against the publisher’s page.</p></div><div class="src-check"><p><strong>8 of 8 ready</strong></p><label>Test with<select class="input"><option>Family Splash Session</option><option>Toddler Paddle</option><option>Lido Lates</option><option>Junior Lifeguard Taster</option><option>Heritage Tour</option><option>Family Splash Session</option></select></label>
+          <button type="button" class="btn btn--sm" data-mock-href="../../pages/admin-add-source/editing.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></svg>Check again</button></div>
+          <div class="src-names" aria-hidden="true"><span>Setting</span><span>Value</span><span>What it does</span><span>Result for this event</span><span>Status</span></div>
+          <ul class="src-settings" aria-label="Settings"><li><div class="src-what"><p class="src-strong">Type of feed</p><p class="src-count">Required</p></div>
+              <div class="src-value"><p class="src-strong">iCal feed</p></div><p class="src-how">Oggio works this out from the address.</p><p class="src-result"><span class="sr-only">For this event: </span>→ 24 events</p>
+              <span class="src-status src-status--good">Found</span></li><li><div class="src-what"><p class="src-strong">Time zone</p><p class="src-count">Required</p></div>
+              <div class="src-value"><input class="input" aria-label="Time zone" value="America/Toronto"></div><p class="src-how">Used for times the feed gives without a zone.</p><p class="src-result"><span class="sr-only">For this event: </span>→ Jun 14, 1:00 p.m.</p>
+              <span class="src-status src-status--good">Filled</span></li><li><div class="src-what"><p class="src-strong">Source name</p><p class="src-count">Required</p></div>
+              <div class="src-value"><input class="input" aria-label="Source name" value="Salt Bay Lido"></div><p class="src-how">How the source is listed in Admin.</p>
+              <span class="src-status src-status--good">Filled</span></li><li><div class="src-what"><p class="src-strong">Region</p><p class="src-count">Required</p></div>
+              <div class="src-value"><input class="input" aria-label="Region" value="Toronto"></div><p class="src-how">The town or city that the events belong to.</p>
+              <span class="src-status src-status--good">Filled</span></li><li><div class="src-what"><p class="src-strong">Credit</p><p class="src-count">Required</p></div>
+              <div class="src-value"><input class="input" aria-label="Credit" value="Salt Bay Lido Trust"></div><p class="src-how">Named beside each event that families see.</p>
+              <span class="src-status src-status--good">Filled</span></li><li><div class="src-what"><p class="src-strong">Terms page</p><p class="src-count">Required</p></div>
+              <div class="src-value"><input class="input" aria-label="Terms page" value="https://saltbaylido.example/terms"></div><p class="src-how">Where the publisher says how listings may be used.</p>
+              <span class="src-status src-status--good">Filled</span></li><li><div class="src-what"><p class="src-strong">Intended use</p><p class="src-count">Required</p></div>
+              <div class="src-value"><input class="input" aria-label="Intended use" value="Hosted event listings"></div><p class="src-how">What the publisher’s permission covers.</p>
+              <span class="src-status src-status--good">Filled</span></li><li><div class="src-what"><p class="src-strong">Venue</p><p class="src-count">Optional</p></div>
+              <div class="src-value"><input class="input" aria-label="Venue" value=""><div class="src-pair"><label>Latitude<input class="input" type="number"></label><label>Longitude<input class="input" type="number"></label></div></div><p class="src-how">Only if the feed names a place without saying where it is. Copy the name exactly.</p><p class="src-result"><span class="sr-only">For this event: </span>→ Salt Bay Lido</p>
+              <span class="src-status src-status--quiet">Optional</span></li></ul>
+          <section class="src-suggest" aria-labelledby="suggest"><div><h3 id="suggest">Suggest settings</h3>
+          <fieldset><legend class="sr-only">Suggest with</legend><label><input type="radio" name="model" checked>Gemini Nano</label><label><input type="radio" name="model">Gemma</label></fieldset></div>
+          <p class="src-count"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Runs on this device. Nothing is sent anywhere.</p><p>Ready to use.</p>
+          <label class="src-agree"><input type="checkbox">Allow local model loading and inference on the events’ dates, prices and ages. Chrome may download several GB first.</label>
+          <button type="button" class="btn" disabled><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0Z"/></svg>Suggest settings</button></section><details class="src-history" open><summary>History</summary><ul><li>Version 2 · Approved · Jun 10, 2026, 9:14 a.m.</li><li>Version 1 · Saved as a draft · Jun 9, 2026, 4:02 p.m.</li></ul>
+          <button type="button" class="src-text">Restore the version before</button></details></main>
+          <footer><a class="btn btn--ghost" href="../../pages/admin-add-source/preview.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>Back</a><p>All settings filled</p><div class="src-next"><button type="button" class="btn btn--primary" data-mock-href="../../pages/admin-add-source/approve.html">Continue to approval</button></div></footer></div>
+
+<nav class="mock-bar" aria-label="Mock navigation">
+  <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">⌂</a>
+  <span class="mock-bar__screen">Admin · Add a source</span>
+  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="preview.html">preview</a></li><li><a href="mapping.html">mapping</a></li><li><a href="approve.html">approve</a></li><li><a href="editing.html" aria-current="page">editing</a></li><li><a href="empty.html">empty</a></li><li><a href="loading.html">loading</a></li><li><a href="error.html">error</a></li><li><a href="duplicate.html">duplicate</a></li><li><a href="forbidden.html">forbidden</a></li></ul>
+  <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
+  <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
+</nav>
+<script src="../../assets/mock.js"></script>
+</body>
+</html>

@@ -56,39 +56,11 @@ def chart():
 
 
 def register(group, shell, skeleton, icon, empty, retry, dialog):
+    import add_source
     import films
     films.feed(group, shell, skeleton)
     home = path("sources")
     run = path("sources", "running")
-    steps = ["Source address", "Preview events", "Review mappings", "Approve"]
-    states = ["default", "preview", "mapping", "approve"]
-
-    def wizard(state):
-        index = states.index(state) if state in states else 0
-        trail = "".join(f'<span class="{"btn btn--primary" if index == j else ""}">{j+1} · {s}</span>'
-                        for j, s in enumerate(steps))
-        content = f"""<h2>Where are the events?</h2><p>Paste a public HTTPS feed or events page.</p>
-        <div class="src-line"><input aria-label="Source address" class="input" type="url" value="https://lido.example/events.ics">
-        {button("Read events", path("add-source"))}</div>"""
-        sample = '<article class="src-card"><h3>Family swim</h3>14 June · 10 am EDT · Salt Bay Lido · All ages · $4</article>'
-        if index == 0:
-            content += button("Films from TMDB", path("film-feed", "no-key"), "btn")
-            content += {"loading": '<p role="status">Reading events…</p>', "empty": "<p>Valid feed, no events. Try a different address.</p>",
-                        "error": '<p role="alert">Publisher unavailable. Try again later.</p>'}.get(state,
-                        '<div class="src-card"><h3>✓ Found 24 events</h3>Salt Bay Lido Trust · iCalendar · 18 in the next 60 days</div>')
-        elif index == 1:
-            content = "<h2>Preview events</h2>24 accepted · 1 skipped (missing date)" + sample
-        elif index == 2:
-            content = "<h2>Review mappings</h2>Suggested from iCalendar · Confirm the missing time zone." + "".join(
-                f'<label>{key}<input class="input" value="{val}"></label>' for key, val in
-                [("Name", "Salt Bay Lido Trust"), ("Region", "Ottawa"), ("Time zone", "America/Toronto"), ("Venue", "Salt Bay Lido")])
-        else:
-            content = "<h2>Approve Salt Bay Lido Trust</h2>" + sample + '<label><input required type="checkbox"> I confirm permission for hosted listings and credit to Salt Bay Lido Trust.</label>'
-        back = button("Back", path("add-source", states[index-1]), "btn") if index else ""
-        action = button(steps[index+1], path("add-source", states[index+1]) if state in states else "") if index < 3 else '<button class="btn btn--primary">Approve and run</button>'
-        return f"""<main id="main" class="src-wizard"><header class="src-card"><h1>Add a source</h1>
-        <p>Owners only. Nothing is published until you approve it.</p><div class="src-line">{trail}</div></header>
-        <form action="{run}"><section>{content}</section><footer class="src-line src-card"><a href="{home}">Cancel</a>{back}{action}</footer></form></main>"""
 
     def small(name):
         return icon(name, "icon icon--sm")
@@ -219,7 +191,7 @@ def register(group, shell, skeleton, icon, empty, retry, dialog):
                  ("Live events", "—" if waiting else "326" if state == "default" else "0"), ("Health, 30 days", "—" if waiting else "100% of reads worked" if state == "default" else "61% of reads worked"),
                  ("Last run", "Never" if waiting else "5 h ago · 30 s"), ("Region", "Toronto")]
         about = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in facts)
-        edit = path("add-source", "mapping")
+        edit = path("add-source", "editing")
         notice = {"awaiting-approval": f"""<div class="src-notice"><h3>Awaiting approval</h3><p>An owner checks the preview and the field mappings before it runs.</p>{button("Review and approve", path("add-source", "approve"))}</div>""",
                   "degraded": f"""<div class="src-notice src-notice--check"><h3>{small("alert-triangle")}Some events were left out</h3><p>Last read well 5 h ago.</p></div>"""}.get(
             state, "" if status in ("Healthy", "Paused") else f"""<div class="src-notice src-notice--bad"><h3>{small("alert-circle")}Publisher unavailable</h3><p>Last read well 29 h ago.</p><p class="src-count">3 runs in a row</p></div>""")
@@ -248,5 +220,4 @@ def register(group, shell, skeleton, icon, empty, retry, dialog):
     group("source", "One source", "L2-355 L2-085 L2-087 L2-089", {s: drawer(s) for s in
           ("default", "failed", "degraded", "awaiting-approval", "paused", "loading", "error", "busy", "gone")},
           kind="dialog", origin="sources", na={"invalid": "The drawer has no inputs."})
-    group("add-source", "Add a source", "GH-438 L2-280", {s: wizard(s) for s in states + ["empty", "loading", "error"]},
-          route="/jobs/new", origin="sources")
+    add_source.register(group, icon)

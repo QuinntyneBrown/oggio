@@ -1,278 +1,368 @@
-<header class="line">
-  <div>
-    <h1 ogPageHeading #heading tabindex="-1">
-      {{ revision() ? 'Manage source' : 'Add a source' }}
-    </h1>
-    <p>Owners only. A draft stays out of discovery until approval.</p>
+<og-skip-link />
+<header>
+  <div class="top">
+    <a class="close" routerLink="/jobs" aria-label="Close"><og-icon name="x" /></a>
+    <div class="title">
+      <h1 ogPageHeading>{{ title() }}</h1>
+      <p>{{ about() }}</p>
+    </div>
+    @if (owner && mapping().url) {
+      <button class="text-action draft" type="button" [disabled]="busy()" (click)="save('draft')">
+        {{ revision()?.enabled ? 'Save draft and stop reading' : 'Save draft' }}
+      </button>
+    }
   </div>
-  <a routerLink="/jobs">Cancel</a>
+  @if (owner) {
+    <ol aria-label="Steps">
+      @for (label of steps; track label) {
+        <li>
+          <button
+            #mark
+            type="button"
+            [disabled]="!can($index)"
+            [attr.aria-current]="$index === step() ? 'step' : null"
+            (click)="go($index)"
+          >
+            <span class="mark" [class.done]="$index < step()">
+              @if ($index < step()) {
+                <og-icon name="check" /><span class="sr-only">Done</span>
+              } @else {
+                {{ $index + 1 }}
+              }
+            </span>
+            {{ label }}
+          </button>
+        </li>
+      }
+    </ol>
+  }
 </header>
-@if (!owner) {
-  <p role="alert">An owner can add or edit a source.</p>
-} @else {
-  <div class="line">
-    @for (label of steps; track label) {
-      <strong
-        [attr.aria-current]="$index === step() ? 'step' : null"
-        [class.add]="$index === step()"
-        >{{ $index + 1 }} · {{ label }}</strong
-      >
-    }
-  </div>
-  @if (step() === 0) {
-    @if (!revision()) {
-      <a class="card" routerLink="/jobs/films"
-        ><strong>Films from TMDB</strong> Canadian cinema releases. Families choose where to watch.
-        →</a
-      >
-    }
-    <h2>Where are the events?</h2>
-    <p>
-      Use a public HTTPS feed or events page. Read events asks Oggio to retrieve the address. Preview
-      never writes live events.
-    </p>
-    @if (revision(); as r) {
-      <section class="card">
-        <h2>
-          {{ r.mapping.name }} ·
-          {{ r.enabled ? 'Enabled' : r.approved ? 'Paused' : 'Awaiting approval' }}
-        </h2>
-        <div class="line">
-          @if (r.approved) {
-            <button (click)="save(r.enabled ? 'pause' : 'resume')" [disabled]="busy()">
-              {{ r.enabled ? 'Pause' : 'Revalidate and resume' }}
-            </button>
-          }
-          @if (r.version > 1) {
-            <button (click)="save('rollback')" [disabled]="busy()">
-              Restore previous revision as draft
-            </button>
+<main id="main" tabindex="-1">
+  @if (!owner) {
+    <p>Only owners can add or edit a source.</p>
+    <og-link href="/jobs" variant="secondary">Back to Sources</og-link>
+  } @else {
+    <p class="said" role="status">{{ busy() ? 'Working…' : message() }}</p>
+    @if (issue()) {
+      <div class="wrong" role="alert">
+        <og-icon name="alert-circle" />
+        <div>
+          <p class="strong">{{ issue() }}</p>
+          @if (duplicate()) {
+            <a [routerLink]="['/jobs/sources', duplicate()]">Open it</a>
           }
         </div>
-        <details>
-          <summary>Change history</summary>
-          @for (v of versions(); track v.version) {
-            <p>{{ v.version }} · {{ v.action }} · {{ v.changedAt }} · {{ v.actor }}</p>
-          }
-        </details>
-      </section>
-    }
-  }
-  @if (step() === 0 || step() === 2) {
-    <label
-      >Source address<input
-        #url
-        type="url"
-        maxlength="2048"
-        autocomplete="off"
-        placeholder="https://library.example/events.ics"
-        [value]="mapping().url"
-        (input)="edit('url', url.value)"
-    /></label>
-    @if (step() === 2) {
-      <div class="grid">
-        <label
-          >Adapter<select
-            #format
-            [value]="mapping().format"
-            (change)="edit('format', format.value)"
-          >
-            <option value="ical">iCalendar</option>
-            <option value="rss">RSS / Atom</option>
-            <option value="jsonld">JSON-LD</option>
-          </select></label
-        >
-        @for (field of fields; track field[0]) {
-          <label
-            >{{ field[1]
-            }}<input
-              #input
-              maxlength="240"
-              [type]="field[0] === 'latitude' || field[0] === 'longitude' ? 'number' : 'text'"
-              step="any"
-              [value]="mapping()[field[0]] ?? ''"
-              (input)="edit(field[0], input.value)"
-          /></label>
-        }
       </div>
-      <p>
-        Map the exact publisher venue to coordinates when the feed omits them. Confirm the time zone
-        for local times. Revalidate after mapping changes.
-      </p>
     }
-    <div class="line">
-      <og-button [disabled]="busy() || !mapping().url" (activated)="read()">{{
-        step() ? 'Revalidate' : 'Read events'
-      }}</og-button>
-      <button [disabled]="busy() || !mapping().url" (click)="save('draft')">
-        {{ revision()?.enabled ? 'Save as draft and disable' : 'Save draft' }}
-      </button>
+    <div class="intro">
+      <h2 #heading tabindex="-1">{{ headings()[step()] }}</h2>
+      @switch (step()) {
+        @case (0) {
+          <p>
+            Paste an iCal or RSS feed, or a web page that lists events. Reading it changes nothing.
+          </p>
+        }
+        @case (1) {
+          <p>
+            The first {{ preview()?.samples?.length }} of {{ preview()?.accepted }} events, as
+            families would see them. Anything missing is flagged.
+          </p>
+        }
+        @case (2) {
+          <p>Fill in what the feed doesn’t say, and check the rest against the publisher’s page.</p>
+        }
+        @case (3) {
+          <p>
+            Once approved, Oggio reads this source on its schedule and keeps its events up to date.
+          </p>
+        }
+      }
     </div>
-  }
-  @if (preview(); as p) {
-    <section class="card" role="status">
-      <h2>{{ p.format || 'Source read' }} · {{ p.accepted }} accepted</h2>
-      <p>{{ p.rejected }} rejected · {{ p.duplicates }} duplicates</p>
-      @if (p.rejected) {
-        <p>
-          Check missing venue coordinates, invalid or past dates, unavailable events and unsupported
-          recurring entries.
-        </p>
-      }
-      @if (p.blocker) {
-        <strong>{{ p.blocker }}</strong>
-      }
-      @if (p.localTimes) {
-        <p>
-          The feed uses local times without a zone. Confirm {{ mapping().zone }} against the
-          publisher’s listing.
-        </p>
-      }
-      @for (link of p.links; track link) {
-        <button (click)="edit('url', link); go(0)">Use candidate {{ link }}</button>
-      }
-      @for (venue of p.venues; track venue) {
-        <button (click)="edit('venue', venue); go(2)">Map {{ venue }}</button>
-      }
-    </section>
-    @if (step() > 0) {
-      <h2>Sample events · {{ mapping().zone }}</h2>
-      @for (s of p.samples; track $index) {
-        <article class="card">
-          <h3>{{ s.title }}</h3>
-          <p>{{ local(s.start) }} – {{ local(s.end) }} · {{ s.venue }}</p>
-          <p>
-            {{
-              s.minAge === 0 && s.maxAge === 120
-                ? 'Age guidance unknown'
-                : 'Ages ' + s.minAge + '–' + s.maxAge
-            }}
-            · {{ s.price === null ? 'Price unknown' : '$' + s.price }}
-          </p>
-          <a [href]="s.url" target="_blank" rel="noopener noreferrer">Original listing ↗</a>
-        </article>
-      }
-    }
-    @if (step() === 2) {
-      <section class="card">
-        <h2>Suggest settings on this device</h2>
-        <label
-          >Provider<select
-            #providerChoice
-            [value]="provider()"
-            (change)="cancelAI(); provider.set(providerChoice.value); consent.set(false); check()"
-          >
-            <option>Gemini Nano</option>
-            <option>Gemma</option>
-          </select></label
-        >
-        <p>{{ available() }}</p>
-        @if (provider() === 'Gemma') {
-          <label
-            >Local Gemma model<input
-              type="file"
-              accept=".task,.bin"
-              #model
-              (change)="cancelAI(); file.set(model.files?.[0])"
-          /></label>
-          @if (file(); as f) {
-            <p>{{ f.size }} bytes · File stays on device</p>
+    @switch (step()) {
+      @case (0) {
+        <div class="address">
+          <form (submit)="$event.preventDefault(); read()">
+            <label class="link"
+              ><span class="sr-only">Source address</span><og-icon name="link" /><input
+                #url
+                type="url"
+                maxlength="240"
+                autocomplete="off"
+                placeholder="https://example.org/events.ics"
+                [attr.aria-invalid]="!!preview()?.blocker || null"
+                [value]="mapping().url"
+                (input)="edit({ url: url.value })"
+            /></label>
+            <og-button [submit]="true" [loading]="busy()" [disabled]="!mapping().url">{{
+              busy() ? 'Reading…' : 'Read events'
+            }}</og-button>
+          </form>
+          @if (preview(); as p) {
+            @if (p.blocker) {
+              <div class="wrong" role="alert">
+                <og-icon name="alert-circle" />
+                <div>
+                  <p class="strong">{{ p.blocker }}</p>
+                  @if (p.links.length) {
+                    <p>The page links to these feeds. One of them may work.</p>
+                    @for (link of p.links; track link) {
+                      <button
+                        class="text-action"
+                        type="button"
+                        (click)="edit({ url: link }); read()"
+                      >
+                        Read {{ link }}
+                      </button>
+                    }
+                  } @else if (p.format) {
+                    <p>
+                      {{ p.rejected }} events were left out. They may be over, or at a place the
+                      feed doesn’t locate.
+                    </p>
+                    <button class="text-action" type="button" (click)="go(2)">Set the venue</button>
+                  } @else {
+                    <p>Look for “Subscribe” on the site for a feed, or try another page.</p>
+                  }
+                </div>
+              </div>
+            } @else {
+              <div class="found" data-testid="found">
+                <p class="strong"><og-icon name="check-circle" />Found {{ p.accepted }} events</p>
+                <dl>
+                  <div>
+                    <dt>Publisher</dt>
+                    <dd>{{ host() }}</dd>
+                  </div>
+                  <div>
+                    <dt>Type</dt>
+                    <dd>{{ kind(p.format) }}</dd>
+                  </div>
+                  <div>
+                    <dt>Left out</dt>
+                    <dd>{{ p.rejected }}</dd>
+                  </div>
+                </dl>
+              </div>
+            }
           }
-        } @else {
-          <p>Chrome may download several GB. Exact size depends on Chrome.</p>
-        }
-        <label class="line"
-          ><input
-            #allow
-            type="checkbox"
-            [checked]="consent()"
-            (change)="consent.set(allow.checked); cancelAI()"
-          />Allow local model loading and inference on parsed event facts. No cloud
-          fallback.</label
-        >
-        @if (working()) {
-          <button (click)="cancelAI()">Cancel suggestion</button>
-        } @else {
-          <button (click)="ask()" [disabled]="!consent() || (provider() === 'Gemma' && !file())">
-            Suggest settings
-          </button>
-        }
-        <p role="status">{{ progress() }}</p>
-        @if (proposal(); as x) {
-          <p>
-            {{ x.confidence }} confidence · {{ x.format }} matches parser · Zone {{ x.zone }} vs
-            {{ mapping().zone }} · Venue {{ p.venues[x.venueIndex] ?? 'Uncertain' }} vs
-            {{ mapping().venue || 'Unmapped' }}
-          </p>
-          <p>
-            Missing evidence · {{ x.missing.join(', ') || 'None reported' }}. Verify local times and
-            venues against samples.
-          </p>
-          <button (click)="accept()">Use suggested fields</button>
-        }
-      </section>
-    }
-    @if (step() === 3) {
-      <section class="card">
-        <h2>Approve {{ mapping().name }}</h2>
-        @if (blockers()) {
-          <p role="alert">Go back to complete {{ blockers() }}.</p>
-        }
-        <p>
-          {{ mapping().url }} · {{ mapping().region }} · {{ mapping().format }} ·
-          {{ mapping().zone }}
-        </p>
-        <p>
-          Scope · {{ mapping().usage }} · Attribution · {{ mapping().credit }} · Terms ·
-          {{ mapping().terms }}
-        </p>
-        <label class="line"
-          ><input
-            type="checkbox"
-            #agree
-            [checked]="permission()"
-            (change)="permission.set(agree.checked)"
-          />I confirm publisher permission for hosted use, this scope and attribution.</label
-        >
-        <p>Approval reads the source again before enabling it.</p>
-      </section>
-    }
-  }
-  @if (busy()) {
-    <p role="status">Working…</p>
-  }
-  @if (message()) {
-    <p role="status">{{ message() }}</p>
-  }
-  @if (issue()) {
-    <p role="alert">
-      {{ issue() }}
-      @if (duplicate()) {
-        <a [routerLink]="['/jobs/sources', duplicate()]">Open existing source</a>
+          @if (!revision()) {
+            <a class="films" routerLink="/jobs/films">
+              <span class="symbol"><og-icon name="ticket" /></span>
+              <span
+                ><strong>Films from TMDB</strong
+                ><span>Canadian cinema releases. Families choose where to watch.</span></span
+              >
+              <og-icon name="chevron-right" />
+            </a>
+          }
+        </div>
       }
-    </p>
+      @case (1) {
+        @if (preview(); as p) {
+          <ul class="cards" aria-label="Events">
+            @for (s of p.samples; track $index) {
+              <li>
+                <h3>{{ s.title }}</h3>
+                <p><og-icon name="clock" />{{ local(s.start) }}</p>
+                <p><og-icon name="map-pin" />{{ s.venue }}</p>
+                @if (!(s.minAge === 0 && s.maxAge === 120)) {
+                  <p>
+                    <og-icon name="users" />Ages {{ s.minAge
+                    }}{{ s.maxAge === 120 ? '+' : '–' + s.maxAge }}
+                  </p>
+                }
+                @if (s.price !== null) {
+                  <p><og-icon name="ticket" />{{ s.price ? '$' + s.price.toFixed(2) : 'Free' }}</p>
+                }
+                <p class="listing">
+                  <a [href]="s.url" target="_blank" rel="noopener noreferrer"
+                    >Original listing<span class="sr-only">
+                      of {{ s.title }} (opens in a new tab)</span
+                    ></a
+                  >
+                </p>
+                @if (s.minAge === 0 && s.maxAge === 120) {
+                  <p class="gap"><og-icon name="alert-triangle" />No ages given</p>
+                }
+                @if (s.price === null) {
+                  <p class="gap"><og-icon name="alert-triangle" />No price given</p>
+                }
+              </li>
+            }
+          </ul>
+          <p class="quiet" data-testid="left-out">
+            {{ p.rejected }} left out, because they are over, unavailable or have no place Oggio can
+            find. {{ p.duplicates }} listed twice.
+          </p>
+        }
+      }
+      @case (2) {
+        <div class="tools">
+          <p>
+            <strong>{{ settings.length - missing().length }} of {{ settings.length }} ready</strong>
+          </p>
+          @if (preview()?.samples?.length) {
+            <label
+              >Test with<select #sample (change)="tested.set(sample.selectedIndex)">
+                @for (s of preview()!.samples; track $index) {
+                  <option [selected]="$index === tested()">{{ s.title }}</option>
+                }
+              </select></label
+            >
+          }
+          <og-button
+            variant="secondary"
+            size="sm"
+            [disabled]="busy() || !mapping().url"
+            (activated)="read()"
+            ><og-icon name="refresh" />Check again</og-button
+          >
+        </div>
+        @if (!preview() || preview()?.blocker) {
+          <p class="notice">
+            <og-icon name="info" />{{
+              preview()?.blocker ?? 'Choose “Check again” to read the events with these settings.'
+            }}
+          </p>
+        }
+        <div class="heads" aria-hidden="true">
+          <span>Setting</span><span>Value</span><span>What it does</span
+          ><span>Result for this event</span><span>Status</span>
+        </div>
+        <ul class="rows" aria-label="Settings">
+          @for (s of settings; track s.key) {
+            <li [class.needed]="state(s) === 'Needed'">
+              <div class="name">
+                <p class="strong">{{ s.label }}</p>
+                <p class="quiet">{{ s.optional ? 'Optional' : 'Required' }}</p>
+              </div>
+              <div class="value">
+                @if (s.key === 'format') {
+                  <p class="strong">{{ kind(mapping().format) }}</p>
+                } @else {
+                  <input
+                    #value
+                    [type]="s.key === 'terms' ? 'url' : 'text'"
+                    maxlength="240"
+                    autocomplete="off"
+                    [attr.aria-label]="s.label"
+                    [attr.aria-describedby]="'how-' + s.key"
+                    [attr.list]="s.key === 'venue' ? 'venues' : s.key === 'zone' ? 'zones' : null"
+                    [value]="mapping()[s.key] ?? ''"
+                    (input)="change(s.key, value.value)"
+                  />
+                }
+                @if (s.key === 'venue') {
+                  <datalist id="venues">
+                    @for (venue of preview()?.venues; track venue) {
+                      <option [value]="venue"></option>
+                    }
+                  </datalist>
+                  <div class="pair">
+                    @for (part of places; track part[0]) {
+                      <label
+                        >{{ part[1]
+                        }}<input
+                          #place
+                          type="number"
+                          step="any"
+                          [value]="mapping()[part[0]] ?? ''"
+                          (input)="change(part[0], place.value)"
+                      /></label>
+                    }
+                  </div>
+                }
+              </div>
+              <p class="how" [id]="'how-' + s.key">{{ s.how }}</p>
+              @if (result(s.key); as text) {
+                <p class="result"><span class="sr-only">For this event: </span>→ {{ text }}</p>
+              }
+              <span class="status" [attr.data-tone]="tones[state(s)]">{{ state(s) }}</span>
+            </li>
+          }
+        </ul>
+        <datalist id="zones">
+          @for (zone of zones; track zone) {
+            <option [value]="zone"></option>
+          }
+        </datalist>
+        @if (preview(); as p) {
+          @if (p.samples.length) {
+            <og-source-assist [preview]="p" (accepted)="edit($event)" />
+          }
+        }
+        @if (revision(); as r) {
+          <details>
+            <summary>History</summary>
+            <ul>
+              @for (v of versions(); track v.version) {
+                <li data-testid="version">
+                  Version {{ v.version }} · {{ actions[v.action] ?? v.action }} ·
+                  {{ when(v.changedAt) }}
+                </li>
+              }
+            </ul>
+            @if (r.version > 1) {
+              <button
+                class="text-action"
+                type="button"
+                [disabled]="busy()"
+                (click)="save('rollback')"
+              >
+                Restore the version before
+              </button>
+            }
+          </details>
+        }
+      }
+      @case (3) {
+        <og-source-approval
+          [mapping]="mapping()"
+          [preview]="preview()!"
+          [(permission)]="permission"
+        />
+      }
+    }
   }
-  <footer class="line card">
+</main>
+@if (owner) {
+  <footer>
     @if (step()) {
-      <button (click)="go(step() - 1)">Back</button>
-    } @else {
-      <a routerLink="/jobs">Cancel</a>
-    }
-    @if (step() < 3) {
-      <og-button
-        [disabled]="busy() || !preview() || (step() === 2 && !!preview()?.blocker)"
-        (activated)="go(step() + 1)"
-        >{{ steps[step() + 1] }}</og-button
+      <og-button variant="ghost" (activated)="go(step() - 1)" [disabled]="!can(step() - 1)"
+        ><og-icon name="arrow-left" />Back</og-button
       >
     } @else {
-      <button [disabled]="busy() || !permission() || !!blockers()" (click)="save('approve')">
-        Approve for next scheduled check
-      </button>
-      <og-button
-        [disabled]="busy() || !permission() || !!blockers()"
-        (activated)="save('approve', true)"
-        >Save and run this source</og-button
-      >
+      <og-link variant="ghost" href="/jobs">Cancel</og-link>
     }
+    <p>{{ hint() }}</p>
+    <div class="next">
+      @switch (step()) {
+        @case (0) {
+          <og-button [disabled]="busy() || !can(1)" (activated)="go(1)">Preview events</og-button>
+        }
+        @case (1) {
+          <og-button [disabled]="busy()" (activated)="go(2)">Review settings</og-button>
+        }
+        @case (2) {
+          <og-button [disabled]="busy() || !can(3)" (activated)="go(3)"
+            >Continue to approval</og-button
+          >
+        }
+        @case (3) {
+          <og-button
+            variant="secondary"
+            [disabled]="busy() || !permission()"
+            (activated)="save('approve')"
+            >Approve for the next run</og-button
+          >
+          <og-button
+            variant="accent"
+            [disabled]="busy() || !permission()"
+            (activated)="save('approve', true)"
+            ><og-icon name="check" />Approve and run now</og-button
+          >
+        }
+      }
+    </div>
   </footer>
 }

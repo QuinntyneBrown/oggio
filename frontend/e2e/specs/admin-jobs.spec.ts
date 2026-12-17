@@ -67,10 +67,7 @@ test('untrusted publisher text and malformed local output stay outside activatio
   await jobs.checkAccessibility();
   await jobs.suggest();
   await expect(jobs.invalid).toBeVisible();
-  await jobs.reviewSource();
-  await expect(jobs.button('Save and run this source')).toBeDisabled();
-  await jobs.backToMapping();
-  await expect(jobs.nameField).toHaveValue('Pool');
+  await expect(jobs.button('Continue to approval')).toBeDisabled();
   expect(approval.starts).toBe(0);
 });
 
@@ -96,7 +93,7 @@ test.describe('owner approval', () => {
           await expect(jobs.zone).toHaveValue('America/Vancouver');
         }
         await jobs.completeMapping();
-        await expect(jobs.button('Save and run this source')).toBeDisabled();
+        await expect(jobs.button('Approve and run now')).toBeDisabled();
         expect(approval.approvedZone).toBe('');
         await jobs.approveAndRun();
         await expect(jobs.matches).toHaveAttribute('href', '/events?run=poolcheck&source=pool');

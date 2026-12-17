@@ -32,6 +32,19 @@ export const routes: Routes = [
     title: 'Sign in · Oggio Admin',
     loadComponent: () => import('./sign-in').then((m) => m.SignIn),
   },
+  // Adding a source fills the window, so these two stand outside the shell.
+  {
+    path: 'jobs/new',
+    title: 'Add a source · Oggio Admin',
+    canActivate: [requireAdmin],
+    loadComponent: () => import('./source-wizard').then((m) => m.SourceWizard),
+  },
+  {
+    path: 'jobs/sources/:id/edit',
+    title: 'Edit source · Oggio Admin',
+    canActivate: [requireAdmin],
+    loadComponent: () => import('./source-wizard').then((m) => m.SourceWizard),
+  },
   {
     // Drawn as the family app draws it, so it has none of Admin's navigation.
     path: 'collections/:id/preview',
@@ -75,16 +88,6 @@ export const routes: Routes = [
             title: (route) =>
               (route.paramMap.has('source') ? 'Source' : 'Sources') + ' · Oggio Admin',
             loadComponent: () => import('./jobs').then((m) => m.Jobs),
-          },
-          {
-            path: 'new',
-            title: 'Add a source · Oggio Admin',
-            loadComponent: () => import('./source-wizard').then((m) => m.SourceWizard),
-          },
-          {
-            path: 'sources/:id/edit',
-            title: 'Edit source · Oggio Admin',
-            loadComponent: () => import('./source-wizard').then((m) => m.SourceWizard),
           },
         ],
       },
