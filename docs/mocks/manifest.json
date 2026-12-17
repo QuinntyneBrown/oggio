@@ -2245,6 +2245,7 @@
         "solo",
         "with-partner",
         "with-kids",
+        "removes",
         "loading",
         "error",
         "submitting"
@@ -2436,7 +2437,9 @@
         "faith",
         "location",
         "driving",
+        "removes",
         "invalid",
+        "refused",
         "loading",
         "error",
         "saving"
@@ -2444,6 +2447,7 @@
       "route": "/household/edit/{section}",
       "opens_from": "household",
       "requirements": [
+        "L2-007",
         "L2-012",
         "L2-013",
         "L2-014",

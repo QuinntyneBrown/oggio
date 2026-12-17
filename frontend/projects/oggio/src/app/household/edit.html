@@ -16,17 +16,24 @@
         <h1 ogPageHeading>
           <span class="crumb">
             <a routerLink="/household" [replaceUrl]="true">Your household</a>
-            <span aria-hidden="true">›</span> </span
+            <span aria-hidden="true">›</span><span class="sr-only">–</span></span
           >{{ heading() }}
         </h1>
       </header>
       <p class="lead">{{ lead() }}</p>
       <div class="layout">
         <section [attr.aria-label]="'Edit ' + heading()">
-          @if (message()) {
-            <div #summary tabindex="-1" class="error">
-              <og-alert tone="danger">{{ message() }}</og-alert>
-            </div>
+          @if (summary(); as problem) {
+            <og-alert
+              class="summary"
+              tone="danger"
+              [heading]="problem.heading"
+              [focusOnOpen]="true"
+            >
+              @if (problem.note) {
+                <p>{{ problem.note }}</p>
+              }
+            </og-alert>
           }
           <og-household-fields
             [group]="group"
@@ -40,16 +47,16 @@
         <nav class="side" aria-labelledby="other-answers">
           <div class="related">
             <h2 id="other-answers">{{ otherHeading() }}</h2>
-            <og-list>
+            <og-list inner>
               @for (row of others(); track row.label) {
                 <li>
-                  <og-row-link [href]="row.href" [label]="row.label" [value]="row.value" />
+                  <og-row-link [href]="row.href" [label]="row.label" [value]="row.value" compact />
                 </li>
               }
             </og-list>
           </div>
           <p class="note">
-            <og-icon name="calendar" />
+            <og-icon name="calendar-clock" />
             <span
               ><strong>Changes apply from tomorrow’s picks.</strong> Today’s stay as they are.</span
             >
@@ -61,21 +68,22 @@
       <div class="actions">
         <og-button
           size="lg"
+          variant="secondary"
+          [block]="true"
+          [disabled]="saving()"
+          (activated)="cancel()"
+        >
+          Cancel
+        </og-button>
+        <og-button
+          class="save busy-label"
+          size="lg"
           [block]="true"
           [submit]="true"
           [disabled]="disabled()"
           [loading]="saving()"
         >
           {{ saving() ? 'Saving…' : group === 'child-name' ? 'Save' : 'Save changes' }}
-        </og-button>
-        <og-button
-          class="cancel"
-          size="lg"
-          variant="secondary"
-          [disabled]="saving()"
-          (activated)="cancel()"
-        >
-          Cancel
         </og-button>
       </div>
     </footer>

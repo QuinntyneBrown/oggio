@@ -4,6 +4,9 @@
   margin: 0;
   border-block: var(--border-width-hairline) solid var(--color-border-default);
 }
+.list--inner {
+  border-block: 0;
+}
 :host {
   display: block;
 }

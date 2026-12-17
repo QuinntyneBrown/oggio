@@ -73,6 +73,7 @@ export type IconName =
   | 'smartphone'
   | 'share'
   | 'calendar-plus'
+  | 'calendar-clock'
   | 'bus'
   | 'bike'
   | 'ban'

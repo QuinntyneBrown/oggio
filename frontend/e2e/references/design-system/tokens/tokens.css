@@ -108,6 +108,7 @@
   --font-size-landing-title: 1.875rem; /* 30px resume welcome title on phones */
   --font-size-landing-title-md: 2.75rem; /* 44px resume welcome title from MD, setup questions from XL */
   --font-size-page-md: 2.625rem; /* 42px page titles from MD: Ahead, Plans, Household, Personalisation */
+  --font-size-subpage-md: 2.25rem; /* 36px titles from MD on pages below a tab: Edit an answer, Unavailable */
   --font-size-question-sm: 1.75rem; /* 28px setup questions on phones, 32px from SM */
   --font-size-auth-title: 2.125rem; /* 34px sign-in heading on phones (L2-166) */
   --font-size-wordmark: 1.625rem;

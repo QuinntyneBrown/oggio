@@ -1120,6 +1120,7 @@ def link_list(*pairs):
 
 
 HH = link_list(("You", "Maya"), ("Children", "Leo, 8 · Ada, 5"), ("Getting about", "One car · up to 25 min"))
+PANEL = f'<div class="ds-block" style="max-width: 22rem;">{part("pages/household-edit/default", "edit-other")}</div>'
 
 row_link = {
     "slug": "row-link",
@@ -1137,14 +1138,17 @@ row_link = {
             {"title": "Grouped answers", "html": '<div class="ds-block">' + part("pages/household/default", "answers-groups") + "</div>",
              "caption": "<code>.answers-group</code>: rows under small group titles, label beside value from 576px."},{"html": HH, "caption": "A ruled list of answers.",
                   "code": '<ul class="rows"><li><a class="row-link" href="/setup/name">\n  <span class="row-link__text"><span class="row-link__label">You</span>'
-                          '<span class="row-link__value truncate">Maya</span></span><svg class="icon" aria-hidden="true">…</svg>\n</a></li></ul>'}],
-    "sizes": {"na": "One density."},
-    "states": {"note": "Forced with <code>data-state</code>.", "columns": [DEF, HOVER, FOCUS], "rows": [("Row", block(link_row("You", "Maya", "{s}")))]},
-    "responsive": ["The text starts and ends with the lines around the row; the hover colour reaches 12px past them. A long value is truncated and the chevron stays.", "From 768px the label is 15px and the value 17px."],
-    "theming": "Transparent on the canvas; hover uses <code>--color-bg-row-hover</code>.",
+                          '<span class="row-link__value truncate">Maya</span></span><svg class="icon" aria-hidden="true">…</svg>\n</a></li></ul>'},
+            {"title": "Compact, in a side panel", "html": PANEL,
+             "caption": "<code>.row-link--compact</code> in <code>.rows--inner</code>: lines only between the rows, the small type at every width and the value on one line.",
+             "code": '<ul class="rows rows--inner"><li><a class="row-link row-link--compact" href="/household/edit/partner">…</a></li></ul>'}],
+    "sizes": {"na": "One density, and a compact variant for a side panel."},
+    "states": {"note": "Forced with <code>data-state</code>. The compact row brightens on its panel instead of darkening on the page.", "columns": [DEF, HOVER, FOCUS], "rows": [("Row", block(link_row("You", "Maya", "{s}"))), ("Compact", '<div class="edit-other" style="min-width: 14rem;">' + link_row("You", "Maya", "{s}").replace('class="row-link"', 'class="row-link row-link--compact"') + "</div>")]},
+    "responsive": ["The text starts and ends with the lines around the row; the hover colour reaches 12px past them. A long value is truncated and the chevron stays.", "From 768px the label is 15px and the value 17px. The compact row stays at 14px and 16px."],
+    "theming": "Transparent on the canvas; hover uses <code>--color-bg-row-hover</code>. The compact row sits on <code>--color-bg-subtle</code> and mixes in <code>--color-bg-surface</code> on hover.",
     "themes": HH,
     "tokens": ["--color-fg-default", "--color-border-default"],
-    "a11y": a11y("Native link.", "The name is label plus value, for example \"Faith Catholic\". The chevron is hidden.",
+    "a11y": a11y("Native link.", "The name is label plus value, for example \"Faith Catholic\", also where the value is cut off. The chevron is hidden.",
                  [TEXT, MUTED, ("Value on hover", "--color-fg-default", "--color-bg-subtle", 4.5), RING_PAGE],
                  keys=LINK_KEYS, focus=RING, motion="Background transition over <code>--duration-fast</code>; reduced motion removes it.",
                  touch="The whole row is the target, well above 44px."),
@@ -1158,9 +1162,9 @@ row_link = {
          "Every detail at once buries the answer and drops the chevron."),
     ],
     "code": '<a class="row-link" href="/setup/faith">…</a>',
-    "classes": [(".row-link", "The link."), (".row-link__text / __label / __value", "Text."), (".rows", "Ruled list."),
+    "classes": [(".row-link", "The link."), (".row-link--compact", "In a side panel."), (".row-link__text / __label / __value", "Text."), (".rows", "Ruled list."), (".rows--inner", "Lines only between the rows."),
                 (".data-section", "\"Your data\" block under the list.")],
-    "sources": ["pages/household/default", "pages/household/edge"],
+    "sources": ["pages/household/default", "pages/household/edge", "pages/household-edit/default"],
 }
 
 

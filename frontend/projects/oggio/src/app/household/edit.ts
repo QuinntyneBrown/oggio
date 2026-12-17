@@ -1,20 +1,9 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import {
-  afterNextRender,
-  Component,
-  computed,
-  DestroyRef,
-  ElementRef,
-  inject,
-  Injector,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { FAMILY, setupDestination, setupGroupKey, type Household } from '@oggio/api';
+import { FAMILY, setupDestination, setupFailure, setupGroupKey, type Household } from '@oggio/api';
 import { Alert, Button, Icon, List, PageHeading, RowLink } from '@oggio/components';
-import { childShortcuts, householdAnswers, sections, type Section } from './answers';
+import { childShortcuts, otherAnswers, sections, type Section } from './answers';
 import { HouseholdFields, type EditGroup } from './fields/household-fields';
 
 const leads: Record<Section, string> = {
@@ -41,8 +30,6 @@ export class Edit {
   private readonly router = inject(Router);
   private readonly api = inject(FAMILY);
   private readonly lifetime = inject(DestroyRef);
-  private readonly injector = inject(Injector);
-  private readonly alert = viewChild<ElementRef<HTMLElement>>('summary');
   protected readonly fields = viewChild(HouseholdFields);
   // Each edit starts with the server snapshot. Other answers never include unsaved input.
   protected readonly household = this.api.state()!;
@@ -68,16 +55,16 @@ export class Edit {
   protected readonly others = computed(() =>
     this.group === 'child-name'
       ? childShortcuts(this.household, this.childIndex())
-      : householdAnswers(this.household)
-          .flatMap((group) => group.rows)
-          .filter((row) => row.label !== this.heading()),
+      : otherAnswers(this.household, this.group),
   );
   protected readonly saving = signal(false);
   protected readonly errors = signal<Record<string, string[]>>({});
-  private readonly failure = signal('');
-  protected readonly message = computed(() =>
-    Object.keys(this.errors()).length ? 'Some answers need another look.' : this.failure(),
-  );
+  private readonly failure = signal<ReturnType<typeof setupFailure> | undefined>(undefined);
+  /** A refusal goes when its last field is corrected. */
+  protected readonly summary = computed(() => {
+    const failure = this.failure();
+    return failure?.keyed && !Object.keys(this.errors()).length ? undefined : failure;
+  });
   protected readonly disabled = computed(() => {
     const fields = this.fields();
     return !fields?.valid() || fields.locating() || this.saving();
@@ -101,7 +88,7 @@ export class Edit {
     event.preventDefault();
     const fields = this.fields();
     if (!fields || this.disabled()) return;
-    this.failure.set('');
+    this.failure.set(undefined);
     this.errors.set({});
     this.saving.set(true);
     const key = this.group === 'child-name' ? 'children' : this.group;
@@ -116,13 +103,9 @@ export class Edit {
       });
     } catch (error) {
       if (this.lifetime.destroyed) return;
-      const problem = error instanceof HttpErrorResponse ? error.error : null;
-      if (problem?.errors && Object.keys(problem.errors).length) {
-        this.errors.set(problem.errors);
-      } else {
-        this.failure.set(problem?.detail || 'Couldn’t save. Please try again.');
-      }
-      afterNextRender(() => this.alert()?.nativeElement.focus(), { injector: this.injector });
+      const failure = setupFailure(error);
+      this.errors.set(failure.fields);
+      this.failure.set(failure);
     } finally {
       this.saving.set(false);
     }

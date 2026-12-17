@@ -43,7 +43,7 @@ export class HouseholdPage extends AppScreen {
 }
 
 /** The form inside the finished app, separate from the first-time setup wizard. */
-class HouseholdEditor extends Screen {
+export class HouseholdEditor extends Screen {
   get up() {
     return this.link('Your household');
   }
@@ -62,6 +62,17 @@ class HouseholdEditor extends Screen {
   }
   get others() {
     return this.page.getByRole('navigation', { name: 'Your other answers' });
+  }
+  /** The tinted panel that holds the other answers. */
+  get panel() {
+    return this.others
+      .locator('div')
+      .filter({ has: this.page.getByRole('heading') })
+      .first();
+  }
+  /** What went wrong with a save, above the form. */
+  get summary() {
+    return this.alert.filter({ hasText: /^(Couldn’t save|Some answers need another look)/ });
   }
   get name() {
     return this.page.getByRole('textbox', { name: 'First name', exact: true });

@@ -19,4 +19,6 @@ export class List {
   readonly label = input<string>();
   /** Lays the rows out in two columns from XL. */
   readonly columns = input(false, { transform: booleanAttribute });
+  /** Lines only between the rows, for a list inside a panel. */
+  readonly inner = input(false, { transform: booleanAttribute });
 }

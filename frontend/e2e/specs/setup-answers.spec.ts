@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-012, L2-013, L2-014, L2-015, L2-016, L2-017, L2-020, L2-022, L2-023, L2-227
+// Traces to: L2-007, L2-012, L2-013, L2-014, L2-015, L2-016, L2-017, L2-020, L2-022, L2-023, L2-227
 // Description: Every question's answers look like their mock, at each width, in both themes and in each state a family meets.
 import { expect, test } from '../fixtures/app';
 import { answerLocation } from '../fixtures/geolocation';
@@ -32,6 +32,7 @@ const states: Record<string, State> = {
     saved: { name: null, home: null },
     act: (setup) => setup.next(),
   },
+  'setup-about/removes': { group: 'about', act: (setup) => setup.radio('Just me').check() },
   'setup-partner/default': { group: 'partner' },
   'setup-partner/empty': {
     group: 'partner',

@@ -47,6 +47,8 @@ function clippedText(page: Page) {
       const words = node.textContent!.trim();
       if (!words || !owner.checkVisibility({ visibilityProperty: true })) continue;
       if (owner.closest('.sr-only, .visually-hidden, .skip-link, [aria-hidden=true]')) continue;
+      // Beside an edit a summary ends in "…" on purpose. Its row opens the whole answer (L2-229).
+      if (owner.closest('.row-link--compact')) continue;
       // Inspect every line of both cards at its snap position, including the one left offscreen
       // after the last keyboard action. An unreachable card still fails the same clipping check.
       const card = owner.closest('og-today-pick, .cards > li');
