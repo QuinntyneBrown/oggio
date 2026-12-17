@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**17 December 2026 · 316 of 355 requirements implemented (89%).** The [L2 register](specs/L2.md) lists **0 gaps** and **31 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**17 December 2026 · 316 of 356 requirements implemented (89%).** The [L2 register](specs/L2.md) lists **0 gaps** and **31 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -20,7 +20,7 @@
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 3/4 | 1 | 0 | 0 |
 | [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 5/5 | 0 | 0 | 0 |
 | [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 12/12 | 0 | 0 | 0 |
-| [CLI event images](#cli-event-images) | `L2-345–L2-352` | 7/8 | 0 | 0 | 0 |
+| [CLI event images](#cli-event-images) | `L2-345–L2-352`, `L2-357` | 7/9 | 0 | 0 | 0 |
 | [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 2/12 | 4 | 0 | 0 |
 | [Canadian films](#canadian-films) | `L2-277–L2-280`, `L2-317` | 5/5 | 0 | 0 | 0 |
 | [Find events](#find-events) | `L2-281–L2-284` | 4/4 | 0 | 0 | 0 |
@@ -497,7 +497,7 @@ Operators use [`og`](detailed-designs/cli/README.md) to copy events from local S
 
 ## CLI event images
 
-**7 of 8 implemented (88%).** All trace to [L1-038](specs/L1.md#l1-038-event-images-from-the-command-line), tracked in [issue 563](https://github.com/QuinntyneBrown/oggio/issues/563). The collection commands wait for [collections](https://github.com/QuinntyneBrown/oggio/issues/555).
+**7 of 9 implemented (78%).** All trace to [L1-038](specs/L1.md#l1-038-event-images-from-the-command-line), tracked in [issue 563](https://github.com/QuinntyneBrown/oggio/issues/563). Generating a collection's hero is tracked in [issue 632](https://github.com/QuinntyneBrown/oggio/issues/632).
 
 Operators use [`og events images`](detailed-designs/cli/attach-event-images/README.md) to give events pictures without opening Oggio Admin, one event at a time or in batches. Each picture passes the checks of Event Images and appears there with where it came from. Choose exactly one target (`--local` or `--production`), preview with `--dry-run` and confirm production changes with `--confirm`. Effort is the estimated days left for one intermediate developer to implement and test each journey.
 
@@ -509,7 +509,8 @@ Operators use [`og events images`](detailed-designs/cli/attach-event-images/READ
 | [Generate a picture with Nano Banana](detailed-designs/cli/attach-event-images/README.md#description) | Set `GEMINI_API_KEY`, preview with `og events images generate --missing-only --limit 20 --dry-run` to see the cost, then run it. Prompts use only public facts and ask for no people, logos or text. Pictures are labelled AI-generated in Event Images. | `L2-349` | 100% | 0 |
 | [Remove a picture or recover from a clash](detailed-designs/cli/attach-event-images/README.md#description) | Run `og events images remove --event <id> --image <image id>`. The next described picture becomes the cover. If Oggio Admin saves at the same time, og merges into the newer catalogue instead of overwriting it. | `L2-350` | 100% | 0 |
 | [Change pictures in production](detailed-designs/cli/attach-event-images/README.md#security) | Join `oggio_image_writer` and use your Microsoft Entra sign-in. The role reads the catalogue through one view and writes through two procedures. | `L2-351` | 100% | 0 |
-| [Give collections pictures and update them](detailed-designs/cli/manage-collections/README.md) | Once collections exist, list, export and update them from `og`, generate a hero and fill in pictures for a collection's events. | `L2-352` | 0% | 6 |
+| [Give collections pictures and update them](detailed-designs/cli/manage-collections/README.md) | List, export and update collections from `og` and fill in pictures for a collection's events. | `L2-352` | 0% | 6 |
+| [Generate a collection's hero](detailed-designs/cli/generate-collection-hero/README.md) | Set `GEMINI_API_KEY`, preview with `og collections hero generate --production --collection <slug> --dry-run` to see the prompt and the cost, then run it with `--confirm`. The hero is made from the collection's name, tagline and description, checked like an upload and saved to the draft with alt text and Keep in view. The team reviews and publishes it in Oggio Admin. | `L2-357` | 0% | 3 |
 
 ## Admin event imports
 
