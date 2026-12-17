@@ -194,6 +194,14 @@ test('takes the keyboard through a row and brings each card into view', async ({
   await expect(rows.cards('Free today').first()).toBeFocused();
   await rows.focusCard('Free today', 9);
   await expect(rows.cards('Free today').nth(9)).toBeInViewport({ ratio: 1 });
+  // Each card is followed by its "Not interested" button (L2-311).
+  await page.keyboard.press('Tab');
+  const hide = rows
+    .items('Free today')
+    .nth(9)
+    .getByRole('button', { name: /^Not interested: / });
+  await expect(hide).toBeFocused();
+  await expect(hide).toBeInViewport({ ratio: 1 });
   await page.keyboard.press('Tab');
   await expect(rows.seeAll('Free today')).toBeFocused();
   await expect(rows.seeAll('Free today')).toBeInViewport({ ratio: 1 });

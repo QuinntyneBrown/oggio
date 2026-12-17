@@ -1,0 +1,370 @@
+// Acceptance Test
+// Traces to: L2-305, L2-306, L2-307, L2-309, L2-311, L2-312, L2-313, L2-314, L2-316
+// Description: Choose what Oggio suggests, save as you go, and hide an event from a carousel with a reason and Undo.
+import AxeBuilder from '@axe-core/playwright';
+import type { Page, Request } from '@playwright/test';
+import type { NotInterestedReasons, Personalisation } from '@oggio/api';
+import { freeToday } from '../fixtures/carousels';
+import { day } from '../fixtures/day';
+import { expect, test } from '../fixtures/app';
+
+test.use({ complete: true, viewport: { width: 1280, height: 900 } });
+
+const activities: Personalisation['activities'] = [
+  { id: 'films', label: 'Films' },
+  { id: 'nature', label: 'Nature' },
+  { id: 'animals', label: 'Animals' },
+  { id: 'arts', label: 'Arts & crafts' },
+  { id: 'books', label: 'Books & stories' },
+  { id: 'museums', label: 'Museums' },
+  { id: 'music', label: 'Music & dance' },
+  { id: 'theatre', label: 'Theatre' },
+  { id: 'sport', label: 'Sport' },
+  { id: 'swimming', label: 'Swimming' },
+  { id: 'festivals', label: 'Festivals' },
+];
+
+const fresh: Personalisation = {
+  mode: 'mix',
+  level: {},
+  only: [],
+  priceMax: null,
+  timesOfDay: ['morning', 'afternoon', 'evening'],
+  setting: 'any',
+  discovery: 'balanced',
+  mutedOrganisers: [],
+  hidden: [],
+  travel: 25,
+  canUndo: false,
+  activities,
+};
+
+/** The personalisation API in memory. Returns every saved body. */
+async function serve(page: Page, start: Personalisation = fresh) {
+  let view = structuredClone(start);
+  const saves: Record<string, unknown>[] = [];
+  await page.route('**/api/personalisation', async (route) => {
+    const req = route.request();
+    if (req.method() === 'PUT') {
+      const body = req.postDataJSON();
+      saves.push(body);
+      view = { ...view, ...body };
+    } else if (req.method() === 'DELETE') view = { ...structuredClone(fresh), travel: view.travel };
+    await route.fulfill({ json: view, headers: { 'cache-control': 'private, no-store' } });
+  });
+  await page.route('**/api/personalisation/hidden/*', (route) => {
+    const id = decodeURIComponent(route.request().url().split('/').at(-1)!);
+    view = { ...view, hidden: view.hidden.filter((h) => h.id !== id) };
+    return route.fulfill({ json: view });
+  });
+  return saves;
+}
+
+test('saves each choice as it is made, with only the chosen activities', async ({ page, api }) => {
+  void api;
+  const saves = await serve(page);
+  await page.goto('/personalisation');
+  await expect(page.getByRole('heading', { level: 1, name: 'Personalisation' })).toBeVisible();
+  for (const name of ['What you’re into', 'Your limits', 'Something new?', 'Not interested'])
+    await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+  await expect(page.getByText('Today’s featured pick is the same for every family')).toBeVisible();
+
+  const mode = page.getByRole('radiogroup', { name: 'How to use your activities' });
+  await expect(mode.getByRole('radio', { name: /A mix/ })).toHaveAttribute('aria-checked', 'true');
+  const films = page.getByRole('radiogroup', { name: 'Films: how much' });
+  await films.getByRole('radio', { name: 'Never' }).click();
+  await expect(page.getByRole('status')).toHaveText('Saved');
+  expect(saves.at(-1)).toMatchObject({ level: { films: 'never' } });
+
+  await mode.getByRole('radio', { name: /Only the activities/ }).click();
+  await expect(page.getByRole('alert')).toHaveText(
+    'Choose at least one activity, or only the featured pick will show.',
+  );
+  await page.getByRole('button', { name: /^Films/ }).click();
+  await expect(page.getByRole('button', { name: /^Films/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect.poll(() => saves.at(-1)).toMatchObject({ mode: 'only', only: ['films'] });
+
+  await page.getByRole('button', { name: 'Up to $10' }).click();
+  await page.getByRole('button', { name: 'Evening' }).click();
+  await page.getByRole('button', { name: 'Indoors' }).click();
+  await expect
+    .poll(() => saves.at(-1))
+    .toMatchObject({ priceMax: 10, timesOfDay: ['morning', 'afternoon'], setting: 'indoor' });
+
+  const axe = await new AxeBuilder({ page }).analyze();
+  expect(axe.violations).toEqual([]);
+});
+
+test('says when a save fails and tries again', async ({ page, api }) => {
+  void api;
+  await serve(page);
+  await page.goto('/personalisation');
+  await page.route('**/api/personalisation', (route) =>
+    // A reply that cannot be read fails the save without a console error the fixture would refuse.
+    route.request().method() === 'PUT'
+      ? route.fulfill({ contentType: 'application/json', body: '{' })
+      : route.fallback(),
+  );
+  await page
+    .getByRole('radiogroup', { name: 'How adventurous' })
+    .getByRole('radio', { name: /Surprise us/ })
+    .click();
+  await expect(page.getByRole('status')).toHaveText('Couldn’t save. Try again.');
+  await page.unroute('**/api/personalisation');
+  await serve(page);
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('status')).toHaveText('Saved');
+});
+
+test('lists hidden events, brings one back and starts again', async ({ page, api }) => {
+  void api;
+  await serve(page, {
+    ...fresh,
+    mutedOrganisers: ['Riverdale Farm'],
+    hidden: [
+      {
+        id: 'a',
+        title: 'Ukulele for beginners',
+        reason: 'age',
+        detail: 'Not the right ages',
+        at: '2026-07-10T14:00:00Z',
+      },
+      {
+        id: 'b',
+        title: 'Bug hunt',
+        reason: 'once',
+        detail: 'Just not this one',
+        at: '2026-07-09T14:00:00Z',
+      },
+    ],
+  });
+  await page.goto('/personalisation');
+  await expect(page.getByRole('button', { name: 'Unmute Riverdale Farm' })).toBeVisible();
+  await expect(page.getByText('Not the right ages · Jul 10')).toBeVisible();
+  await page.getByRole('button', { name: /Bring back\W+Ukulele for beginners/ }).click();
+  await expect(page.getByText('Ukulele for beginners')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Bring back\W+Bug hunt/ })).toBeFocused();
+
+  await page.getByRole('button', { name: 'Start personalisation again' }).click();
+  const dialog = page.getByRole('alertdialog', { name: 'Start personalisation again?' });
+  await expect(dialog).toContainText('Your household and weekly plans stay as they are.');
+  await dialog.getByRole('button', { name: 'Start again' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('Nothing hidden. Tap ⋯ on any event')).toBeVisible();
+});
+
+test('hides an event from a carousel with a reason, then Undo brings it back', async ({
+  page,
+  api,
+}) => {
+  void api;
+  await serve(page);
+  let events = freeToday.events;
+  await page.route('**/api/today', (route) => route.fulfill({ json: day }));
+  await page.route('**/api/today/carousels/free-today', (route) =>
+    route.fulfill({ json: { ...freeToday, events, count: events.length } }),
+  );
+  const reasons: NotInterestedReasons = {
+    title: 'Outing p0',
+    venue: 'Main Library',
+    start: '2026-07-11T13:30:00-04:00',
+    imagePath: null,
+    choices: [
+      { id: 'once', label: 'Just not this one', effect: 'Hides this only' },
+      {
+        id: 'activity',
+        label: 'Not into books & stories',
+        effect: 'Stops suggesting books & stories',
+      },
+      { id: 'organiser', label: 'Not Main Library', effect: 'Mutes everything from Main Library' },
+    ],
+  };
+  await page.route('**/api/personalisation/reasons/p0', (route) =>
+    route.fulfill({ json: reasons }),
+  );
+  const hides: Request[] = [];
+  await page.route('**/api/personalisation/not-interested', (route) => {
+    hides.push(route.request());
+    events = freeToday.events.slice(1);
+    return route.fulfill({
+      json: { message: 'Muted Main Library.', personalisation: { ...fresh, canUndo: true } },
+    });
+  });
+  await page.route('**/api/personalisation/undo', (route) => {
+    events = freeToday.events;
+    return route.fulfill({ json: fresh });
+  });
+
+  await page.goto('/today/carousels/free-today');
+  const cards = page
+    .getByRole('main')
+    .getByRole('list')
+    .getByRole('link', { name: /new tab/ });
+  await expect(cards).toHaveCount(22);
+  const more = page.getByRole('button', { name: 'Not interested: Outing p0' });
+  const size = await more.boundingBox();
+  expect(size?.height).toBe(36);
+  await more.click();
+
+  const sheet = page.getByRole('dialog', { name: 'Not interested?' });
+  await expect(sheet).toContainText('Outing p0');
+  const why = sheet.getByRole('group', { name: 'Tell us why, and we’ll get it right next time' });
+  await expect(why.getByRole('radio', { name: /Just not this one/ })).toBeChecked();
+  await why.getByRole('radio', { name: /Not Main Library/ }).check();
+  await expect((await new AxeBuilder({ page }).include('dialog').analyze()).violations).toEqual([]);
+  await sheet.getByRole('button', { name: 'Hide it' }).click();
+
+  await expect(sheet).toBeHidden();
+  expect(hides[0].postDataJSON()).toEqual({ eventId: 'p0', reason: 'organiser' });
+  const toast = page.getByRole('status').filter({ hasText: 'Muted Main Library.' });
+  await expect(toast).toBeVisible();
+  await expect(toast.getByRole('link', { name: 'Personalisation' })).toHaveAttribute(
+    'href',
+    '/personalisation',
+  );
+  await expect(cards).toHaveCount(21);
+  await toast.getByRole('button', { name: 'Undo' }).click();
+  await expect(cards).toHaveCount(22);
+});
+
+test('Cancel changes nothing and returns focus to the button', async ({ page, api }) => {
+  void api;
+  await serve(page);
+  await page.route('**/api/today/carousels/free-today', (route) =>
+    route.fulfill({ json: freeToday }),
+  );
+  await page.route('**/api/personalisation/reasons/p1', (route) =>
+    route.fulfill({
+      json: {
+        title: 'Outing p1',
+        venue: 'Main Library',
+        start: '2026-07-11T13:30:00-04:00',
+        imagePath: null,
+        choices: [{ id: 'once', label: 'Just not this one', effect: 'Hides this only' }],
+      },
+    }),
+  );
+  await page.goto('/today/carousels/free-today');
+  const more = page.getByRole('button', { name: 'Not interested: Outing p1', exact: true });
+  await more.click();
+  const sheet = page.getByRole('dialog', { name: 'Not interested?' });
+  await sheet.getByRole('button', { name: 'Cancel' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(more).toBeFocused();
+});
+
+test('says when Undo fails and keeps the latest change', async ({ page, api }) => {
+  void api;
+  await serve(page);
+  await page.route('**/api/today/carousels/free-today', (route) =>
+    route.fulfill({ json: freeToday }),
+  );
+  await page.route('**/api/personalisation/reasons/p1', (route) =>
+    route.fulfill({
+      json: {
+        title: 'Outing p1',
+        venue: 'Main Library',
+        start: '2026-07-11T13:30:00-04:00',
+        imagePath: null,
+        choices: [{ id: 'once', label: 'Just not this one', effect: 'Hides this only' }],
+      },
+    }),
+  );
+  await page.route('**/api/personalisation/not-interested', (route) =>
+    route.fulfill({
+      json: {
+        message: 'Hidden. We won’t suggest it again.',
+        personalisation: { ...fresh, canUndo: true },
+      },
+    }),
+  );
+  // A body that does not parse fails the request without a console error.
+  await page.route('**/api/personalisation/undo', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '{' }),
+  );
+  await page.goto('/today/carousels/free-today');
+  await page.getByRole('button', { name: 'Not interested: Outing p1', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Not interested?' })
+    .getByRole('button', { name: 'Hide it' })
+    .click();
+  const toast = page.getByRole('status').filter({ hasText: 'Hidden. We won’t suggest it again.' });
+  await toast.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('alert')).toContainText('Couldn’t undo. Your latest change is kept.');
+});
+
+test('Today says when personalisation leaves nothing, and links to it', async ({ page, api }) => {
+  void api;
+  await page.route('**/api/today', (route) =>
+    route.fulfill({
+      json: { ...day, picks: [], checkedCount: 3, personalisationFilteredDay: true },
+    }),
+  );
+  await page.route('**/api/forecast?days=7', (route) => route.fulfill({ json: [] }));
+  await page.goto('/today');
+  await expect(
+    page.getByRole('heading', { name: 'Nothing fits your personalisation today.' }),
+  ).toBeVisible();
+  await expect(page.getByRole('main')).toContainText('Your personalisation leaves them all out.');
+  await expect(page.getByRole('link', { name: 'Change personalisation' })).toHaveAttribute(
+    'href',
+    '/personalisation',
+  );
+  expect((await new AxeBuilder({ page }).include('main').analyze()).violations).toEqual([]);
+});
+
+test('a film can be hidden from its own page', async ({ page, api }) => {
+  void api;
+  await serve(page);
+  const film = {
+    id: -33906,
+    title: 'Flavia Girl Detective',
+    release: '2026-12-04',
+    certificate: 'PG',
+    runtime: 96,
+    poster: '/images/flavia.svg',
+  };
+  let films = [film];
+  await page.route('**/api/today', (route) =>
+    route.fulfill({ json: { ...day, picks: [], films, filmSearch: true } }),
+  );
+  await page.route('**/api/personalisation/reasons/film--33906', (route) =>
+    route.fulfill({
+      json: {
+        title: film.title,
+        venue: 'In cinemas',
+        start: null,
+        imagePath: null,
+        choices: [
+          { id: 'once', label: 'Just not this one', effect: 'Hides this only' },
+          { id: 'activity', label: 'Not into films', effect: 'Stops suggesting films' },
+        ],
+      },
+    }),
+  );
+  const hides: Request[] = [];
+  await page.route('**/api/personalisation/not-interested', (route) => {
+    hides.push(route.request());
+    films = [];
+    return route.fulfill({
+      json: { message: 'No more films suggestions.', personalisation: { ...fresh, canUndo: true } },
+    });
+  });
+  await page.goto('/today/films/-33906');
+  await page.getByRole('button', { name: 'Not interested: Flavia Girl Detective' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Not interested?' });
+  await expect(sheet).toContainText('In cinemas');
+  await sheet.getByRole('radio', { name: /Not into films/ }).check();
+  await sheet.getByRole('button', { name: 'Hide it' }).click();
+  expect(hides[0].postDataJSON()).toEqual({ eventId: 'film--33906', reason: 'activity' });
+  await expect(
+    page.getByRole('status').filter({ hasText: 'No more films suggestions.' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'This film is no longer on Today.' }),
+  ).toBeFocused();
+});

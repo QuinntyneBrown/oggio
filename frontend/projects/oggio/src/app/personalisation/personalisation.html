@@ -1,0 +1,322 @@
+<main>
+  <div class="page">
+    <a class="back" ogDestination="/household"><og-icon name="arrow-left" />Household</a>
+    <div class="top">
+      <div>
+        <h1 ogPageHeading>Personalisation</h1>
+        <p class="lede">
+          What you’re into decides your For You row and every suggestion. Changes save as you make
+          them.
+        </p>
+      </div>
+      <!-- Announced once by the status line below. Only the failed state holds a control. -->
+      <p
+        class="status"
+        [class.failed]="status() === 'failed'"
+        [attr.aria-hidden]="status() === 'failed' ? null : true"
+      >
+        @switch (status()) {
+          @case ('saving') {
+            Saving…
+          }
+          @case ('saved') {
+            <og-icon name="check" />Saved
+          }
+          @case ('failed') {
+            Couldn’t save. <og-button variant="link" (activated)="retry()">Try again</og-button>
+          }
+        }
+      </p>
+    </div>
+    <p class="sr-only" role="status">{{ announcement() }}</p>
+
+    @if (loadFailed()) {
+      <p role="alert">We couldn’t load your personalisation.</p>
+      <og-button variant="secondary" (activated)="load()">Try again</og-button>
+    } @else if (view(); as v) {
+      <div class="layout">
+        <div class="form">
+          <section aria-labelledby="into">
+            <h2 id="into">What you’re into</h2>
+            <div
+              class="choices two"
+              role="radiogroup"
+              aria-label="How to use your activities"
+              (keydown)="arrows($event)"
+            >
+              @for (m of modes; track m.id) {
+                <button
+                  type="button"
+                  role="radio"
+                  class="choice"
+                  [attr.aria-checked]="v.mode === m.id"
+                  [attr.tabindex]="v.mode === m.id ? 0 : -1"
+                  (click)="change(() => ({ mode: m.id }))"
+                >
+                  <span class="choice-label">{{ m.label }}</span>
+                  <span class="choice-note">{{ m.note }}</span>
+                </button>
+              }
+            </div>
+            <p class="note">
+              <og-icon name="info" />Today’s featured pick is the same for every family, so it
+              always shows.
+            </p>
+
+            @if (v.mode === 'mix') {
+              <ul class="activities mix">
+                @for (a of v.activities; track a.id) {
+                  @let level = levelOf(a.id);
+                  <li
+                    class="activity"
+                    [class.love]="level === 'love'"
+                    [class.never]="level === 'never'"
+                  >
+                    <p class="activity-name">{{ a.label }}</p>
+                    <p class="activity-hint">{{ hints[a.id] }}</p>
+                    <div
+                      class="levels"
+                      role="radiogroup"
+                      [attr.aria-label]="a.label + ': how much'"
+                      (keydown)="arrows($event)"
+                    >
+                      @for (l of levels; track l.id; let i = $index) {
+                        <button
+                          type="button"
+                          role="radio"
+                          [class]="'level ' + l.id"
+                          [attr.aria-checked]="level === l.id"
+                          [attr.tabindex]="
+                            level === l.id || (level === 'neutral' && i === 0) ? 0 : -1
+                          "
+                          (click)="setLevel(a.id, l.id)"
+                        >
+                          {{ l.label }}
+                        </button>
+                      }
+                    </div>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <ul class="activities only">
+                @for (a of v.activities; track a.id) {
+                  @let on = v.only.includes(a.id);
+                  <li>
+                    <button
+                      type="button"
+                      class="pick"
+                      [class.on]="on"
+                      [attr.aria-pressed]="on"
+                      (click)="toggleOnly(a.id)"
+                    >
+                      <span class="box" aria-hidden="true">
+                        @if (on) {
+                          <og-icon name="check" />
+                        }
+                      </span>
+                      <span>
+                        <span class="activity-name">{{ a.label }}</span>
+                        <span class="activity-hint">{{ hints[a.id] }}</span>
+                      </span>
+                    </button>
+                  </li>
+                }
+              </ul>
+              @if (v.only.length === 0) {
+                <p class="warning" role="alert">
+                  Choose at least one activity, or only the featured pick will show.
+                </p>
+              }
+            }
+          </section>
+
+          <section aria-labelledby="limits" class="limits">
+            <h2 id="limits">Your limits</h2>
+            <div class="row">
+              <div class="row-head">
+                <label for="travel">How far you’ll travel</label>
+                <span>Up to {{ v.travel }} min</span>
+              </div>
+              <input
+                id="travel"
+                type="range"
+                min="5"
+                max="60"
+                step="5"
+                [value]="v.travel"
+                [attr.aria-valuetext]="v.travel + ' minutes'"
+                (change)="setTravel($event)"
+              />
+            </div>
+            <div class="row" role="group" aria-labelledby="price-label">
+              <p class="row-head" id="price-label">Price per child</p>
+              <div class="pills">
+                @for (p of prices; track p.label) {
+                  <button
+                    type="button"
+                    class="pill"
+                    [attr.aria-pressed]="v.priceMax === p.value"
+                    (click)="change(() => ({ priceMax: p.value }))"
+                  >
+                    {{ p.label }}
+                  </button>
+                }
+              </div>
+            </div>
+            <div class="row" role="group" aria-labelledby="times-label">
+              <p class="row-head" id="times-label">Times of day</p>
+              <div class="pills">
+                @for (t of times; track t) {
+                  <button
+                    type="button"
+                    class="pill"
+                    [attr.aria-pressed]="v.timesOfDay.includes(t)"
+                    (click)="toggleTime(t)"
+                  >
+                    @if (v.timesOfDay.includes(t)) {
+                      <og-icon name="check" />
+                    }
+                    {{ capital(t) }}
+                  </button>
+                }
+              </div>
+            </div>
+            <div class="row" role="group" aria-labelledby="setting-label">
+              <p class="row-head" id="setting-label">Indoors or out</p>
+              <div class="pills">
+                @for (s of settings; track s.value) {
+                  <button
+                    type="button"
+                    class="pill"
+                    [attr.aria-pressed]="v.setting === s.value"
+                    (click)="change(() => ({ setting: s.value }))"
+                  >
+                    {{ s.label }}
+                  </button>
+                }
+              </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="discovery">
+            <h2 id="discovery">Something new?</h2>
+            <div
+              class="choices three"
+              role="radiogroup"
+              aria-label="How adventurous"
+              (keydown)="arrows($event)"
+            >
+              @for (d of discoveries; track d.id) {
+                <button
+                  type="button"
+                  role="radio"
+                  class="choice"
+                  [attr.aria-checked]="v.discovery === d.id"
+                  [attr.tabindex]="v.discovery === d.id ? 0 : -1"
+                  (click)="change(() => ({ discovery: d.id }))"
+                >
+                  <span class="choice-label">{{ d.label }}</span>
+                  <span class="choice-note">{{ d.note }}</span>
+                </button>
+              }
+            </div>
+          </section>
+
+          <section aria-labelledby="hidden-title">
+            <h2 id="hidden-title" tabindex="-1">Not interested</h2>
+            <p class="lede">
+              Everything you’ve hidden from anywhere in Oggio. Bring any of it back.
+            </p>
+            @if (nothingHidden()) {
+              <p class="empty">
+                Nothing hidden. Tap ⋯ on any event or film and choose “Not interested”.
+              </p>
+            } @else {
+              @if (v.mutedOrganisers.length) {
+                <p class="muted-title">Muted organisers</p>
+                <div class="pills">
+                  @for (o of v.mutedOrganisers; track o) {
+                    <button
+                      type="button"
+                      class="chip"
+                      [attr.aria-label]="'Unmute ' + o"
+                      (click)="unmute(o)"
+                    >
+                      {{ o }}<og-icon name="x" />
+                    </button>
+                  }
+                </div>
+              }
+              <ul class="hidden-list">
+                @for (h of v.hidden; track h.id; let i = $index) {
+                  <li>
+                    <div class="hidden-text">
+                      <p class="hidden-name">{{ h.title }}</p>
+                      <p class="hidden-detail">{{ h.detail }} · {{ date(h.at) }}</p>
+                    </div>
+                    <button type="button" class="bring" (click)="bringBack(h.id, i)">
+                      <og-icon name="rotate-ccw" />Bring back<span class="sr-only"
+                        >: {{ h.title }}</span
+                      >
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+            <og-button variant="danger-quiet" (activated)="confirmReset.set(true)"
+              >Start personalisation again</og-button
+            >
+          </section>
+        </div>
+
+        <aside class="preview" aria-labelledby="preview-title">
+          <h2 id="preview-title">Suggested today</h2>
+          @if (picks(); as list) {
+            @if (list.length) {
+              <ul>
+                @for (p of list; track p.url) {
+                  <li>
+                    <p class="hidden-name">{{ p.title }}</p>
+                    <p class="hidden-detail">{{ p.when }} · {{ p.venue }}</p>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="empty">Nothing fits your personalisation today.</p>
+            }
+          } @else {
+            <og-skeleton shape="rect" />
+          }
+        </aside>
+      </div>
+    } @else {
+      <div class="loading" aria-busy="true" aria-label="Loading your personalisation">
+        @for (n of [1, 2, 3, 4]; track n) {
+          <og-skeleton shape="rect" />
+        }
+      </div>
+    }
+  </div>
+</main>
+<og-dialog
+  heading="Start personalisation again?"
+  [(open)]="confirmReset"
+  [busy]="resetting()"
+  [confirmation]="true"
+  describedby="reset-text"
+  size="sm"
+>
+  <p id="reset-text">
+    Every interest goes back to neutral and everything you hid comes back. Your household and weekly
+    plans stay as they are.
+  </p>
+  <div actions class="dialog-actions">
+    <og-button variant="secondary" data-autofocus (activated)="confirmReset.set(false)"
+      >Keep it</og-button
+    >
+    <og-button variant="danger" [loading]="resetting()" (activated)="startAgain()"
+      >Start again</og-button
+    >
+  </div>
+</og-dialog>

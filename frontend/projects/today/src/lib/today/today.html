@@ -63,9 +63,16 @@
       <div class="quiet">
         <og-empty-state
           [quiet]="true"
-          heading="Nothing worth going out for today."
+          [heading]="
+            personalised()
+              ? 'Nothing fits your personalisation today.'
+              : 'Nothing worth going out for today.'
+          "
           [message]="summary()"
         >
+          @if (personalised()) {
+            <a class="change" ogDestination="/personalisation">Change personalisation</a>
+          }
           @if (tomorrowPick(); as tomorrow) {
             <og-next-card
               href="/ahead"

@@ -81,11 +81,13 @@ export class Today {
       ?.steps.filter((step) => /^child\d+-name$/.test(step.key))
       .flatMap((step) => step.values ?? []);
     const who = children?.length ? new Intl.ListFormat('en-CA').format(children) : 'your household';
-    const why = this.day.value().plansFilledDay
-      ? ' Your plans for today leave no room for more.'
-      : checkedCount
-        ? ` ${checkedCount === 1 ? 'It didn’t suit' : 'None suited'} ${who}${planLabel ? ' around ' + planLabel : ''}.`
-        : '';
+    const why = this.day.value().personalisationFilteredDay
+      ? ' Your personalisation leaves them all out.'
+      : this.day.value().plansFilledDay
+        ? ' Your plans for today leave no room for more.'
+        : checkedCount
+          ? ` ${checkedCount === 1 ? 'It didn’t suit' : 'None suited'} ${who}${planLabel ? ' around ' + planLabel : ''}.`
+          : '';
     return `${checked}${why} A slow day at home is a fine plan${this.name() ? ', ' + this.name() : ''}.`;
   });
   protected readonly date = computed(() => {
@@ -99,6 +101,9 @@ export class Today {
       timeZone,
     }).format(date ? Date.parse(date) : Date.now());
   });
+  protected readonly personalised = computed(
+    () => this.day.hasValue() && !!this.day.value().personalisationFilteredDay,
+  );
   private answer(key: string, index = 0) {
     return this.household()?.steps.find((step) => step.key === key)?.values?.[index];
   }

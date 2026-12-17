@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { OutingsClient, SharingClient } from '@oggio/api';
@@ -10,6 +10,7 @@ import {
   FormField,
   Icon,
   Link,
+  NotInterestedButton,
   PageHeading,
   ShareLink,
   TextField,
@@ -24,6 +25,7 @@ import {
     FormField,
     Icon,
     Link,
+    NotInterestedButton,
     PageHeading,
     ShareLink,
     TextField,
@@ -43,6 +45,8 @@ export class Film {
   private readonly sharing = inject(SharingClient);
   protected readonly share = computed(() => this.sharing.address('film', this.release()?.id));
   protected readonly place = signal('');
+  private readonly gone = viewChild<ElementRef<HTMLElement>>('gone');
+  private shown = false;
   protected readonly search = computed(() => {
     const near = this.place().trim();
     const query = this.release()?.title + ' showtimes near ' + (near || 'me');
@@ -50,6 +54,14 @@ export class Film {
   });
 
   constructor() {
+    effect(() => {
+      if (this.release()) this.shown = true;
+    });
+    // L2-311: after "Not interested" the film leaves Today. Say so where focus was.
+    effect(() => {
+      const heading = this.gone();
+      if (heading && this.shown) heading.nativeElement.focus();
+    });
     void this.sharing.check();
   }
 }

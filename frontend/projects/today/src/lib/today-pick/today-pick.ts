@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { HouseholdRecordsClient, OutingsClient, SharingClient, type Pick } from '@oggio/api';
-import { Button, Icon, PickCard, ShareLink } from '@oggio/components';
+import { Button, Icon, NotInterestedButton, PickCard, ShareLink } from '@oggio/components';
 import { REASONS } from '../reasons';
 
 export interface PickNotice {
@@ -18,7 +18,7 @@ interface Clash {
 
 @Component({
   selector: 'og-today-pick',
-  imports: [Button, Icon, PickCard, ShareLink],
+  imports: [Button, Icon, NotInterestedButton, PickCard, ShareLink],
   templateUrl: './today-pick.html',
   styleUrl: './today-pick.scss',
 })

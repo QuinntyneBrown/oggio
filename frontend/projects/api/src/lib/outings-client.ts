@@ -1,4 +1,4 @@
-import { computed, effect, inject, Service, signal } from '@angular/core';
+import { computed, effect, inject, Service, signal, untracked } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import type { CarouselDay, CarouselPage } from './carousels';
@@ -6,6 +6,7 @@ import type { Day } from './day';
 import { readDiscovery } from './discovery';
 import type { TodayPlan } from './today-plan';
 import { outingRefresh } from './outing-refresh';
+import { PersonalisationClient } from './personalisation';
 
 function recheck(read: () => Day | undefined, reload: () => void, paused: () => boolean) {
   const refresh = outingRefresh(reload);
@@ -35,7 +36,16 @@ function recheck(read: () => Day | undefined, reload: () => void, paused: () => 
 @Service()
 export class OutingsClient {
   private readonly http = inject(HttpClient);
+  private readonly personalisation = inject(PersonalisationClient);
   readonly todayDate = signal('');
+
+  /** L2-309: ask again once personalisation changes, so a hidden event leaves at once. */
+  private followPersonalisation(reload: () => void) {
+    const start = this.personalisation.revision();
+    effect(() => {
+      if (this.personalisation.revision() !== start) untracked(reload);
+    });
+  }
 
   todayPlans() {
     return firstValueFrom(this.http.get<TodayPlan[]>('/api/today/plans'));
@@ -54,6 +64,7 @@ export class OutingsClient {
       const days = count();
       return days === undefined ? undefined : '/api/forecast?days=' + days;
     });
+    this.followPersonalisation(() => resource.reload());
     const refreshPending = recheck(
       () => (resource.hasValue() ? resource.value()[0] : undefined),
       () => resource.reload(),
@@ -74,7 +85,7 @@ export class OutingsClient {
   }
   /** The rows under today's picks. Ask only once the picks are on screen. */
   carousels() {
-    return httpResource<CarouselDay>(() => '/api/today/carousels', {
+    const resource = httpResource<CarouselDay>(() => '/api/today/carousels', {
       parse: (response) => {
         const day = response as CarouselDay;
         if (!Array.isArray(day?.carousels) || !Number.isFinite(day.total))
@@ -82,16 +93,23 @@ export class OutingsClient {
         return day;
       },
     });
+    this.followPersonalisation(() => resource.reload());
+    return resource;
   }
   carousel(slug: () => string) {
-    return httpResource<CarouselPage>(() => '/api/today/carousels/' + encodeURIComponent(slug()), {
-      parse: (response) => {
-        const page = response as CarouselPage;
-        if (!Array.isArray(page?.events) || !page.title || !page.date)
-          throw new Error('Incomplete carousel response');
-        return page;
+    const resource = httpResource<CarouselPage>(
+      () => '/api/today/carousels/' + encodeURIComponent(slug()),
+      {
+        parse: (response) => {
+          const page = response as CarouselPage;
+          if (!Array.isArray(page?.events) || !page.title || !page.date)
+            throw new Error('Incomplete carousel response');
+          return page;
+        },
       },
-    });
+    );
+    this.followPersonalisation(() => resource.reload());
+    return resource;
   }
   today() {
     const resource = httpResource<Day>(() => '/api/today', {
@@ -107,6 +125,7 @@ export class OutingsClient {
         return day;
       },
     });
+    this.followPersonalisation(() => resource.reload());
     const refreshPending = recheck(
       () => (resource.hasValue() ? resource.value() : undefined),
       () => resource.reload(),
