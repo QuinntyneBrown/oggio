@@ -30,11 +30,14 @@
 .adm-heading p { font: var(--text-body-compact); margin-top: var(--space-1); }
 .adm-heading > .btn, .adm-heading > .search { width: 100%; }
 .adm-heading > div:has(.adm-flag) { flex: 1 1 60%; }
-.adm-pair, .adm-logo, .adm-identity, .adm-tools, .adm-option, .adm-status, .adm-issue, .adm-back, .adm-public {
+.adm-pair, .adm-logo, .adm-identity, .adm-tools, .adm-option, .adm-status, .adm-issue, /* == component: back-link-admin == the way back to the list */
+.adm-back, .adm-public {
   display: flex; align-items: center; gap: var(--space-3);
 }
 .adm-pair { justify-content: space-between; }
+/* == component: admin-logo == the wordmark with its Admin flag */
 .adm-logo { gap: var(--space-2); }
+/* == component: status-flag == a short status or role beside its subject */
 .adm-flag, .adm-avatar {
   flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
   font: var(--text-overline); color: var(--color-fg-accent); background: var(--color-accent-subtle);
@@ -49,6 +52,7 @@
 .adm-flag.adm-white { background: var(--color-bg-surface); color: var(--color-fg-default); }
 .adm-flag.adm-muted, .adm-avatar--muted { color: var(--color-fg-muted); background: var(--color-bg-subtle); }
 .adm-avatar { width: var(--admin-avatar); height: var(--admin-avatar); }
+/* == layout: admin messages == */
 .adm-alert {
   display: flex; align-items: start; gap: var(--space-2); background: var(--color-danger-bg); color: var(--color-danger-fg);
   max-width: none; margin-top: var(--space-6); padding: var(--space-3) var(--space-4);
@@ -63,6 +67,7 @@
 .adm-back { color: var(--color-fg-muted); margin-bottom: var(--space-3); text-decoration: none; }
 .adm-public { color: var(--color-fg-accent); }
 .adm-public:hover, .adm-back:hover { text-decoration: underline; }
+/* == layout: admin utilities == */
 .adm-crop { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; }
 @media (min-width: 36rem) {
   .adm-heading > .btn { width: auto; }
@@ -106,7 +111,7 @@
   .adm-entry aside p { font: var(--text-h4); margin-top: var(--space-1); }
 }
 
-/* Account and event disclosures */
+/* == component: account-menu == who is signed in, appearance and Sign out; row actions share the disclosure */
 .adm-account, .adm-actions { position: relative; }
 .adm-account summary, .adm-actions summary {
   cursor: pointer; list-style: none; border-radius: var(--radius-full); display: flex;
@@ -138,6 +143,7 @@
   .adm-account .adm-menu { left: calc(-1 * var(--space-3)); bottom: calc(100% + var(--space-2)); top: auto; width: calc(var(--admin-rail) - var(--space-8)); transform-origin: bottom left; }
 }
 
+/* == layout: events == */
 /* Search, filter navigation and event rows */
 .adm .search { display: block; }
 .adm .search input { min-height: var(--control-height-md); border-radius: var(--radius-full); font-size: var(--font-size-compact); }

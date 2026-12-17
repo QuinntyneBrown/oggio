@@ -39,6 +39,11 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**16 December 2026: Admin shell pieces.** No token, style or existing page changed.
+
+- Four components added: [Admin logo](components/admin-logo.html), [Account menu](components/account-menu.html), [Status flag](components/status-flag.html) and [Admin back link](components/back-link-admin.html).
+- `assets/admin.css` names their sections. Only comments were added.
+
 **16 December 2026: Admin event imports.** No token changed value, no style changed and no page moved.
 
 - Five components added from the import mocks: [File upload](components/file-upload.html), [Import progress](components/import-progress.html), [Import stats](components/import-stats.html), [Import table](components/import-table.html) and [Import checks](components/import-checks.html).
