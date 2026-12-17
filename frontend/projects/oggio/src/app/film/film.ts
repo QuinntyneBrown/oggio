@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { OutingsClient, SharingClient } from '@oggio/api';
 import {
+  BrandMark,
   Button,
   Destination,
   FilmCredits,
@@ -13,11 +14,13 @@ import {
   NotInterestedButton,
   PageHeading,
   ShareLink,
+  Skeleton,
   TextField,
 } from '@oggio/components';
 
 @Component({
   imports: [
+    BrandMark,
     Button,
     Destination,
     FilmCredits,
@@ -28,6 +31,7 @@ import {
     NotInterestedButton,
     PageHeading,
     ShareLink,
+    Skeleton,
     TextField,
   ],
   selector: 'og-film',

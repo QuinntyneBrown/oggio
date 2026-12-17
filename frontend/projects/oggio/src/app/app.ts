@@ -69,6 +69,8 @@ export class App {
         this.path() === item.href ||
         (item.href === '/today' &&
           (!!this.path()?.startsWith('/today/') || !!this.path()?.startsWith('/e/'))) ||
+        // L2-317: what is coming to theatres opens from Today and stays in the shell.
+        (item.href === '/today' && this.path() === '/films') ||
         (item.href === '/today' && /^\/(today|share)\//.test(this.path() ?? '')) ||
         (this.editing() && item.href === '/household'),
     })),
