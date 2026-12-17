@@ -25,7 +25,7 @@ An event's ID comes from its title, start and venue. When one of those changes a
 
 ### Public facts
 
-`EventPages` is a singleton beside `AreaEvents`. It keeps a dictionary from short ID to event, rebuilt only when the store hands back a different array of upcoming events. A request therefore reads memory and never the database. The same build groups sessions by title and venue for "Other dates" and by area for "More like this nearby".
+`EventPages` is a singleton beside `AreaEvents`. It keeps a dictionary from short ID to event, rebuilt only when the store hands back a different array of upcoming events. A request therefore reads memory and never the database. The same build groups sessions by title and venue for "Other dates". "You may also like" reads the same events through [its own endpoint](../../recommendations/recommend-similar-events/README.md). Until it ships, this build also picks up to three related events.
 
 `EventDetailsCache` holds every stored detail in memory and asks the database for one revision number at most every 30 seconds. `KeptEvents` does the same for events that ended or left their source.
 
