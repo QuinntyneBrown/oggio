@@ -104,10 +104,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
           await ahead.open();
           await expect(ahead.days).toHaveCount(7);
           await expectContrast(ahead, 'Next 7 days', ['Next 7 days']);
-          await ahead.button('How sure?').click();
-          await expect(page.getByRole('dialog')).toBeVisible();
-          await expectContrast(ahead, 'How sure', ['Verified', 'Likely', 'Early look']);
-          await ahead.button('Got it').click();
+          if (width < 992) {
+            await ahead.howSure.click();
+            await expect(page.getByRole('dialog')).toBeVisible();
+            await expectContrast(ahead, 'How sure', ['Verified', 'Likely', 'Early look']);
+            await ahead.gotIt.click();
+          } else {
+            await expect(ahead.sure).toContainText('An early look from listings further out.');
+          }
           await ahead.month.click();
           await expect(ahead.picker.getByRole('button').first()).toBeVisible();
           await expectContrast(ahead, 'Next 30 days', ['Next 30 days']);

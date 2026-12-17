@@ -1,29 +1,28 @@
 @let item = pick();
-@if (variant() === 'forecast') {
-  <og-card
-    ><article class="event-card">
-      <div class="event-card__meta">
-        <strong>{{ item.when }}</strong>
-        @if (item.id) {
-          <og-not-interested [eventId]="item.id" [title]="item.title" />
-        }
-      </div>
-      <h2>
-        @if (page(); as href) {
-          <a class="event-link" [ogDestination]="href">{{ item.title }}</a>
-        } @else {
-          {{ item.title }}
-        }
-      </h2>
-      @if (item.score; as score) {
-        <og-event-score [score]="score" [eventId]="item.id" />
+<article class="event-card" [attr.aria-label]="item.title">
+  <div class="event-card__head">
+    <h3>
+      @if (page(); as href) {
+        <a class="event-link" [ogDestination]="href">{{ item.title }}</a>
+      } @else {
+        {{ item.title }}
       }
-      <p>{{ item.venue }} · {{ item.minutes }} min {{ item.travel }} · {{ item.price }}</p>
-      <p class="event-card__why"><span class="sr-only">Why it fits: </span>{{ item.reason }}</p>
-      <og-listing-source [pick]="item"><ng-content select="[share]" /></og-listing-source></article
-  ></og-card>
-} @else {
-  <og-pick-card [pick]="item" [summary]="variant() === 'compact'" [reworded]="reworded()"
-    ><ng-content
-  /></og-pick-card>
-}
+    </h3>
+    @if (item.id) {
+      <span class="event-card__hide"
+        ><og-not-interested [eventId]="item.id" [title]="item.title"
+      /></span>
+    }
+  </div>
+  @if (item.score; as score) {
+    <span class="event-card__score"><og-event-score [score]="score" [eventId]="item.id" /></span>
+  }
+  <p>{{ item.venue }} · {{ item.when }}</p>
+  <p>{{ item.minutes }} min {{ item.travel }} · {{ item.price }}</p>
+  <p><span class="sr-only">Why it fits: </span>{{ item.reason }}</p>
+  <div class="event-card__source">
+    <og-listing-source [pick]="item" [compact]="true"
+      ><ng-content select="[share]"
+    /></og-listing-source>
+  </div>
+</article>

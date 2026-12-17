@@ -16,7 +16,6 @@ import {
   Button,
   ConfidenceMeter,
   confidenceLevel,
-  ContainerGridStack,
   DatePicker,
   DayList,
   DayPanel,
@@ -31,10 +30,18 @@ import {
   PageHeading,
   Panel,
   ShareLink,
+  Skeleton,
   Tabs,
   type ConfidenceLevel,
   NotInterestedButton,
 } from '@oggio/components';
+
+/** The line under a day's title (L2-041): today's other pick, or why this one fits. The plan it follows has its own tag. */
+function line([pick, other]: Day['picks'], index: number, options?: number) {
+  if (!pick) return options ? 'More nearby options' : 'Nothing fits yet';
+  if (index === 0 && other) return `Plus ${other.title} at ${other.when.split(/ [–·] /)[0]}`;
+  return pick.reason.split(' It starts after ')[0];
+}
 
 function preview(day: Day, index: number): DayPreview {
   const pick = day.picks[0];
@@ -44,7 +51,7 @@ function preview(day: Day, index: number): DayPreview {
     name: ['Today', 'Tomorrow'][index] ?? formatDate(day.date, 'EEEE', 'en'),
     date: formatDate(day.date, 'EEE d', 'en'),
     pick: pick && [pick.title, pick.venue].filter(Boolean).join(', '),
-    note: pick ? undefined : day.optionCount ? 'More nearby options' : 'Nothing fits yet',
+    note: line(day.picks, index, day.optionCount),
     confidence: confidenceLevel(day.confidence),
     tag: pick?.afterPlan ? 'After ' + pick.afterPlan : undefined,
     eventId: pick?.id,
@@ -63,7 +70,7 @@ function preview(day: Day, index: number): DayPreview {
     PageHeading,
     Panel,
     ShareLink,
-    ContainerGridStack,
+    Skeleton,
     DatePicker,
     DayPanel,
     ListingSource,
@@ -82,7 +89,7 @@ function preview(day: Day, index: number): DayPreview {
 })
 export class Forecast {
   protected readonly ranges = [{ label: 'Next 7 days' }, { label: 'Next 30 days' }];
-  /** L2-043: what each confidence level means, in the dialog and beside the week from XL. */
+  /** L2-043: what each confidence level means, in the dialog and in a panel from MD. */
   protected readonly levels: readonly { level: ConfidenceLevel; text: string }[] = [
     {
       level: 'verified',
@@ -123,24 +130,30 @@ export class Forecast {
     (this.days.hasValue() ? this.days.value() : []).map((day) => {
       const date = formatDate(day.date, 'EEEE d MMMM', 'en');
       const confidence = confidenceLevel(day.confidence);
+      const pick = day.picks[0];
       return {
         date: day.date,
         optionCount: day.optionCount,
-        label: date + ': ' + day.confidence,
+        title: pick?.title,
+        label: `${date}: ${day.confidence}${pick ? ', ' + pick.title : ''}`,
         confidence,
         preview: {
           date,
           confidence,
-          pick: day.picks[0]?.title,
-          eventId: day.picks[0]?.id,
-          score: day.picks[0]?.score,
+          pick: pick?.title,
+          tag: pick?.afterPlan ? 'After ' + pick.afterPlan : undefined,
+          eventId: pick?.id,
+          score: pick?.score,
         },
         picks: day.picks,
       };
     }),
   );
   protected readonly selected = linkedSignal(() => this.month()[0]?.date ?? '');
-  protected readonly detail = computed(() => this.month().find((d) => d.date === this.selected()));
+  /** The day chosen in the month. The week has no chosen day. */
+  protected readonly detail = computed(() =>
+    this.count() === 30 ? this.month().find((d) => d.date === this.selected()) : undefined,
+  );
   protected readonly period = computed(() => {
     const days = this.month();
     if (!days.length) return '';
@@ -149,7 +162,9 @@ export class Forecast {
       .join(' to ');
   });
   protected readonly explaining = signal(false);
-  protected readonly browse = viewChild<Button>('browse');
+  private readonly browse = viewChild<Button>('browse');
+  private readonly browseDay = viewChild<Button>('browseDay');
+  private readonly list = viewChild(DayList);
   private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
   private readonly injector = inject(Injector);
 
@@ -157,11 +172,18 @@ export class Forecast {
     void this.sharing.check();
   }
 
+  /** Returns to the button that opened the search. */
   protected closeSearch() {
+    const date = this.browsing();
     this.browsing.set(null);
-    // The last outing can leave while the search is open, and its button with it.
-    afterNextRender(() => (this.browse() ?? this.title().nativeElement).focus(), {
-      injector: this.injector,
-    });
+    afterNextRender(
+      () => {
+        if (date && this.list()?.focusDay(date)) return;
+        // The last outing can leave while the search is open, and its button with it.
+        const opener = (date && this.browseDay()) || this.browse();
+        (opener ?? this.title().nativeElement).focus();
+      },
+      { injector: this.injector },
+    );
   }
 }

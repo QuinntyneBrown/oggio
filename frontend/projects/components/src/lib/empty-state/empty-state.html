@@ -1,5 +1,4 @@
 <section
-  [attr.role]="error() ? 'alert' : null"
   [class]="quiet() ? 'quiet-day' : card() ? 'empty-card' : 'empty'"
   [class.empty--compact]="compact()"
   [class.empty--error]="error()"
@@ -9,11 +8,14 @@
   } @else if (!card()) {
     <div class="empty__icon"><og-icon [name]="error() ? 'alert-circle' : 'calendar'" /></div>
   }
-  @if (quiet()) {
-    <h1 ogPageHeading>{{ heading() }}</h1>
-  } @else {
-    <h2 [class]="card() ? 'empty-card__title' : 'empty__title'">{{ heading() }}</h2>
-  }
-  <p class="empty__text">{{ message() }}</p>
+  <!-- The alert is the words alone, so it doesn't read out the buttons. -->
+  <div class="empty__words" [attr.role]="error() ? 'alert' : null">
+    @if (quiet()) {
+      <h1 ogPageHeading>{{ heading() }}</h1>
+    } @else {
+      <h2 [class]="card() ? 'empty-card__title' : 'empty__title'">{{ heading() }}</h2>
+    }
+    <p class="empty__text">{{ message() }}</p>
+  </div>
   <div class="empty__actions"><ng-content /></div>
 </section>

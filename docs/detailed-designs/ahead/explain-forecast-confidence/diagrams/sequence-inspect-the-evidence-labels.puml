@@ -19,14 +19,21 @@ actor "Household member" as n0
 box "Frontend — Oggio Angular" #E0F2FE
   participant "Forecast" as nfc
   participant "ConfidenceMeter" as ncm
-  participant "DialogFrame" as ndlg
+  participant "Panel" as npn
+  participant "Dialog" as ndlg
 end box
 n0 -> nfc : Read Ahead
 nfc -> ncm : L2-043 Map label to filled bars
 ncm --> n0 : Text and meter
-n0 -> nfc : How sure
-nfc -> ndlg : Open explanations
+opt from MD
+nfc -> npn : Introduction and explanations
+npn --> n0 : Three definitions with the days
+end
+opt below LG
+n0 -> nfc : How sure?
+nfc -> ndlg : Introduction and explanations
 ndlg --> n0 : Three definitions
 n0 -> ndlg : Escape
 ndlg --> nfc : Restore opener
+end
 @enduml

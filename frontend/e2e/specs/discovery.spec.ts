@@ -83,7 +83,8 @@ for (const width of [320, 390, 768, 1280]) {
       await expect(ahead.button('Browse 10 outings')).toBeVisible();
       expect(calls).toEqual([]);
       const worker = page.waitForEvent('worker');
-      await page.getByRole('button', { name: /View outing for Tomorrow/ }).click();
+      const tomorrow = page.getByRole('button', { name: /View outing for Tomorrow/ });
+      await tomorrow.click();
       await worker;
       await expect(ahead.heading('Find outings')).toBeFocused();
       await expect(ahead.heading(evening.title)).toBeVisible();
@@ -119,8 +120,9 @@ for (const width of [320, 390, 768, 1280]) {
       expect(page.url()).toMatch(/\/ahead$/);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       expect(await ahead.accessibilityIssues()).toEqual([]);
+      // Going back returns to the button that opened the search.
       await ahead.button('Back to forecast').click();
-      await expect(ahead.button('Browse 10 outings')).toBeFocused();
+      await expect(tomorrow).toBeFocused();
       await ahead.month.click();
       await ahead.button('Find outings').click();
       await expect(results(page).getByRole('listitem').first()).toHaveAttribute(

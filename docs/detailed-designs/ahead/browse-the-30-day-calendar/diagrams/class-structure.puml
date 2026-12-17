@@ -11,22 +11,35 @@ skinparam class {
 }
 title Class structure — Browse the 30-day calendar
 class "Forecast" as nfc {
-  +count: Signal<7 or 30>
-  +days: HttpResourceRef<Day[]>
+  #count: Signal<7 or 30>
+  #days: HttpResourceRef<Day[]>
+  #month: Signal<date, label, title, picks>
+  #selected: Signal<string>
+  #detail: Signal<chosen day or undefined>
 }
 class "OutingsClient" as noc {
-  +today(): HttpResourceRef<Day>
-  +forecast(count: Function): HttpResourceRef<Day[]>
+  +forecast(count: Function, paused: Function): resource and refreshPending
 }
-class "MonthGrid" as ncal <<proposed>> {
-  +selected: string
-  +select(date: string): void
-}
-class "ConfidenceMeter" as ncm <<proposed>> {
+class "DatePicker" as ncal {
+  +days: dates with a label, title and confidence
+  +value: string
   +label: string
-  +bars(): number
+  +showLegend: boolean
+  +firstColumn: number
+}
+class "DayPanel" as npl {
+  +day: DayPreview
+  +emptyText: string
+}
+class "EventCard" as nec {
+  +pick: Pick
+}
+class "ConfidenceMeter" as ncm {
+  +level: ConfidenceLevel
 }
 nfc ..> noc : Request 30 days
-nfc ..> ncal : Align Monday-first grid
-ncal --> ncm : Render confidence
+nfc --> ncal : Pass 30 dates, bind the chosen one
+nfc --> npl : Pass the chosen day
+npl o-- nec : Holds the second pick
+npl --> ncm : Render confidence
 @enduml

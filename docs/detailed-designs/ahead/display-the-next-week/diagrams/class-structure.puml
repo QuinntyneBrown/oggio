@@ -11,17 +11,35 @@ skinparam class {
 }
 title Class structure — Display the next week
 class "Forecast" as nfc {
-  +count: Signal<7 or 30>
-  +days: HttpResourceRef<Day[]>
+  #count: Signal<7 or 30>
+  #days: HttpResourceRef<Day[]>
+  #week: Signal<DayPreview[]>
+  #browsing: Signal<string or null>
+  #closeSearch(): void
 }
 class "OutingsClient" as noc {
-  +today(): HttpResourceRef<Day>
-  +forecast(count: Function): HttpResourceRef<Day[]>
+  +forecast(count: Function, paused: Function): resource and refreshPending
 }
-class "ConfidenceMeter" as ncm <<proposed>> {
-  +label: string
-  +bars(): number
+class "DayList" as ndl {
+  +days: DayPreview[]
+  +emptyText: string
+  +loading: boolean
+  +browse: output<string>
+  +focusDay(isoDate: string): boolean
+}
+class "DayPreview" as npv <<interface>> {
+  +date: string
+  +pick?: string
+  +note?: string
+  +tag?: string
+  +confidence?: ConfidenceLevel
+  +optionCount?: number
+}
+class "ConfidenceMeter" as ncm {
+  +level: ConfidenceLevel
 }
 nfc ..> noc : Load seven days
-nfc --> ncm : Show label and bars
+nfc --> ndl : Pass day previews
+ndl --> "0..7" npv : Draw one card each
+ndl --> ncm : Show label and bars
 @enduml

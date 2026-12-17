@@ -91,7 +91,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Confidence meter](components/confidence-meter.html) | Oggio | — | — | pages/ahead/default, pages/today/default, dialogs/how-sure/default |
 | [Danger link](components/danger-link.html) | Oggio | Remove | Default, Hover, Focus, Disabled | core set |
 | [Data panel](components/data-panel.html) | Oggio | — | — | pages/account/default, pages/account/export-requesting, pages/account/export-pending |
-| [Day list](components/day-list.html) | Oggio | — | — | pages/ahead/default |
+| [Day list](components/day-list.html) | Oggio | — | — | pages/ahead/default, pages/ahead/loading, pages/ahead/empty |
 | [Day panel](components/day-panel.html) | Oggio | — | — | pages/ahead/month |
 | [Device row](components/device-row.html) | Oggio | — | — | pages/account/default, pages/account/devices-many, pages/account/devices-loading |
 | [Edit answer](components/edit-answer.html) | Oggio | — | — | pages/household-edit/default, pages/household-edit/about, pages/household-edit/child-name |
@@ -175,7 +175,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Empty and error states](patterns/empty-states.html) | Nothing to show is a normal day, not a failure. A failure says what is safe and how to try again. |
 | [Navigation and page structure](patterns/navigation.html) | Four destinations, a rail on wide screens and tabs on phones. Setup is a straight line with Back. |
 | [Dialogs and overlays](patterns/dialogs.html) | A dialog for a short task or a confirmation: a bottom sheet on phones, centred from tablet up. |
-| [Data tables and lists](patterns/tables.html) | Oggio shows its data as lists: plan rows by week, a row per day ahead, and event and member rows in Admin. |
+| [Data tables and lists](patterns/tables.html) | Oggio shows its data as lists: plan rows by week, a card per day ahead, and event and member rows in Admin. |
 | [Notifications](patterns/notifications.html) | Toasts confirm what just happened. A banner slot is reserved for lasting conditions; no mock uses it yet. |
 | [Browsing more events](patterns/browsing.html) | Under today's picks, everything else that is on: carousels to scan sideways, and a page for all of one. |
 | [Importing events](patterns/imports.html) | Bring a file of events into Oggio Admin: choose, check, preview, import, and undo if it was wrong. |

@@ -8,7 +8,7 @@
 <meta name="mock:screen" content="ahead">
 <meta name="mock:state" content="empty">
 <meta name="mock:requirements" content="L2-011 L2-040 L2-041 L2-042 L2-043 L2-050 L2-053 L2-110 L2-111 L2-112 L2-075 L2-076 L2-238 L2-239 L2-078 L2-079 L2-080 L2-082 L2-083 L2-085 L2-086 L2-089 L2-109 L2-173 L2-174">
-<meta name="description" content="No day has a pick yet: seven “A day at home” rows would hide why, so say it once.">
+<meta name="description" content="No day has a pick or an outing: the card says why and where to look, above the seven days.">
 <link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
 <link rel="stylesheet" href="../../../design-system/assets/components.css">
 <link rel="stylesheet" href="../../assets/mock.css">
@@ -28,22 +28,36 @@
         <div class="heading-bar">
           <h1 class="page-title page-title--tab">Coming up</h1>
           <div class="range-bar">
-        <nav class="seg" aria-label="Range"><a class="seg__item" href="../../pages/ahead/default.html" aria-current="page">Next 7 days</a><a class="seg__item" href="../../pages/ahead/month.html">Next 30 days</a></nav>
-        <button class="btn btn--ghost btn--sm" type="button" data-mock-href="../../dialogs/how-sure/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>How sure?</button>
-      </div>
+            <nav class="seg" aria-label="Range"><a class="seg__item" href="../../pages/ahead/default.html" aria-current="page">Next 7 days</a><a class="seg__item" href="../../pages/ahead/month.html">Next 30 days</a></nav>
+            <button class="btn btn--ghost btn--sm range-bar__sure" type="button" data-mock-href="../../dialogs/how-sure/default.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>How sure?</button>
+          </div>
         </div>
-        
         <div class="page-grid">
-        <div class="page-grid__main"><div class="empty-card" style="margin-top: var(--space-8);">
-        <h2 class="empty-card__title">Nothing nearby fits yet</h2>
-        <p>No event near you suits your family in the next 7 days. We look for new ones every morning. You can also search everything in your area.</p>
-        <div class="cluster"><a class="btn btn--primary" href="../../pages/explore/default.html">Find events</a><a class="btn" href="../../pages/household/default.html">Review your household</a></div>
-      </div></div>
-        <aside class="sure" aria-labelledby="sure-title">
-          <h2 class="sure__title" id="sure-title">How sure are we?</h2>
-          <p class="sure__lead">Picks firm up as the day gets closer. Today’s are always checked that morning.</p>
-          <dl class="sure__levels"><div><dt><span class="confidence confidence--verified"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Verified</span></dt><dd>The organiser’s listing was checked again today and it fits everyone’s plans.</dd></div><div><dt><span class="confidence confidence--likely"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Likely</span></dt><dd>Listed recently and a good fit, but not yet checked again for that day.</dd></div><div><dt><span class="confidence confidence--early"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Early look</span></dt><dd>An early look from listings further out. Expect it to change.</dd></div></dl>
-        </aside>
+        <div class="page-grid__main"><div class="empty-card">
+            <h2 class="empty-card__title">Nothing nearby fits yet</h2>
+            <p>No event near you suits your family in the next 7 days. We look for new ones every morning. You can also search everything in your area.</p>
+            <div class="cluster"><a class="btn btn--primary" href="../../pages/explore/default.html">Find events</a><a class="btn" href="../../pages/personalisation/default.html">Change personalisation</a><a class="btn" href="../../pages/household/default.html">Review your household</a></div>
+          </div>
+          <ol class="days"><li class="day day--today" aria-current="date">
+          <div><span class="day__name">Today</span><span class="day__date">Sat 13</span></div>
+          <div class="day__body"><span class="day__pick day__pick--none">A day at home</span><span class="day__note">Nothing fits yet</span></div></li><li class="day day--none">
+          <div><span class="day__name">Tomorrow</span><span class="day__date">Sun 14</span></div>
+          <div class="day__body"><span class="day__pick day__pick--none">A day at home</span><span class="day__note">Nothing fits yet</span></div></li><li class="day day--none">
+          <div><span class="day__name">Monday</span><span class="day__date">Mon 15</span></div>
+          <div class="day__body"><span class="day__pick day__pick--none">A day at home</span><span class="day__note">Nothing fits yet</span></div></li><li class="day day--none">
+          <div><span class="day__name">Tuesday</span><span class="day__date">Tue 16</span></div>
+          <div class="day__body"><span class="day__pick day__pick--none">A day at home</span><span class="day__note">Nothing fits yet</span></div></li><li class="day day--none">
+          <div><span class="day__name">Wednesday</span><span class="day__date">Wed 17</span></div>
+          <div class="day__body"><span class="day__pick day__pick--none">A day at home</span><span class="day__note">Nothing fits yet</span></div></li><li class="day day--none">
+          <div><span class="day__name">Thursday</span><span class="day__date">Thu 18</span></div>
+          <div class="day__body"><span class="day__pick day__pick--none">A day at home</span><span class="day__note">Nothing fits yet</span></div></li><li class="day day--none">
+          <div><span class="day__name">Friday</span><span class="day__date">Fri 19</span></div>
+          <div class="day__body"><span class="day__pick day__pick--none">A day at home</span><span class="day__note">Nothing fits yet</span></div></li></ol></div>
+        <div class="page-grid__side"><section class="sure" aria-labelledby="sure-title">
+            <h2 class="sure__title" id="sure-title">How sure?</h2>
+            <p class="sure__lead">Picks firm up as the day gets closer. Today’s are always checked that morning.</p>
+            <ul class="explain"><li><span class="confidence confidence--verified"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Verified</span><span>The organiser’s listing was checked again today and it fits everyone’s plans.</span></li><li><span class="confidence confidence--likely"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Likely</span><span>Listed recently and a good fit, but not yet checked again for that day.</span></li><li><span class="confidence confidence--early"><span class="confidence__bars" aria-hidden="true"><i></i><i></i><i></i></span>Early look</span><span>An early look from listings further out. Expect it to change.</span></li></ul>
+          </section></div>
       </div>
       </div>
   </main>

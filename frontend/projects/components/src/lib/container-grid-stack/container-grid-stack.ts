@@ -15,7 +15,6 @@ export class ContainerGridStack {
     | 'cluster'
     | 'sidebar-layout'
     | 'today-grid'
-    | 'month-layout'
     | 'time-grid'
     | 'person-grid'
   >('container');

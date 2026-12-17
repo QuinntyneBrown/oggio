@@ -84,17 +84,21 @@ def menu_row(text, ic, cls=""):
             f'<button class="menu__item{cls}" type="button" role="menuitem" {{s}}>{icon(ic)}{text}</button></div>')
 
 
-def day(num, name, dot="", pressed="false", attrs=""):
+def day(num, name, dot="", pressed="false", attrs="", title=""):
     cls = f" cal__dot--{dot}" if dot else ""
-    return (f'<button class="cal__day" type="button" aria-pressed="{pressed}" aria-label="{name}" {attrs}>{num}'
-            f'<span class="cal__dot{cls}" aria-hidden="true"></span></button>')
+    label = name + (f", {title}" if title else "")
+    shown = f'<span class="cal__pick" aria-hidden="true">{title}</span>' if title else ""
+    return (f'<div class="cal__cell"><button class="cal__day" type="button" aria-pressed="{pressed}" aria-label="{label}" {attrs}>{num}'
+            f'<span class="cal__dot{cls}" aria-hidden="true"></span></button>{shown}</div>')
 
 
 CAL = ('<div class="ds-block"><div class="cal" role="group" aria-label="15 to 21 June">'
-       + "".join(f'<span class="cal__dow" aria-hidden="true">{d}</span>' for d in "MTWTFSS")
-       + day(15, "Monday 15 June: No picks") + day(16, "Tuesday 16 June: Likely", "likely") + day(17, "Wednesday 17 June: Likely", "likely")
-       + day(18, "Thursday 18 June: No picks") + day(19, "Friday 19 June: Early look", "early", "true")
-       + day(20, "Saturday 20 June: Verified", "verified") + day(21, "Sunday 21 June: Early look", "early") + "</div></div>")
+       + "".join(f'<span class="cal__dow" aria-hidden="true">{d[0]}<span>{d[1:]}</span></span>' for d in ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"))
+       + day(15, "Monday 15 June: No picks") + day(16, "Tuesday 16 June: Likely", "likely", title="Lego builders")
+       + day(17, "Wednesday 17 June: Likely", "likely", title="Pyjama storytime")
+       + day(18, "Thursday 18 June: No picks") + day(19, "Friday 19 June: Early look", "early", "true", title="Family movie night")
+       + day(20, "Saturday 20 June: Verified", "verified", title="Saturday farm visit")
+       + day(21, "Sunday 21 June: Early look", "early", title="Paper boat regatta") + "</div></div>")
 
 WEEKDAYS = group("Every", '<div class="weekday-grid">' + "".join(
     f'<label class="chip"><input type="radio" name="day" value="{d}" aria-label="{d}" {"checked" if d == "Saturday" else ""}>{d[:2]}</label>'
@@ -717,45 +721,49 @@ COMPONENTS = [
         "native": "Native date and time inputs; buttons for the grid",
         "overview": "<p>For a typed date use <code>input type=\"date\"</code>. Oggio's own pieces are the month grid on Ahead, where a dot shows "
                     "how sure a day's picks are, and the weekday and time controls for regular plans.</p>",
-        "anatomy": {"figure": CAL, "callouts": [(4, 6), (64, 45), (78, 90)],
-                    "parts": [("Weekday headings", "Decorative; each day's name says the weekday."), ("Selected day", "<code>aria-pressed=\"true\"</code>, accent fill."),
-                              ("Confidence dots", "Three for verified, two for likely, one for early look, none for no picks. The count works without colour.")]},
+        "anatomy": {"figure": CAL, "callouts": [(15, 20), (56, 81), (79, 67)],
+                    "parts": [("Weekday headings", "Decorative; each day's name says the weekday. One letter on phones, three from 768px."), ("Selected day", "<code>aria-pressed=\"true\"</code>, accent fill."),
+                              ("Confidence dots", "Three for verified, two for likely, one for early look, none for no picks. The count works without colour. "
+                               "From 1200px the day's event sits above them.")]},
         "variants": [
             {"title": "Month grid", "html": CAL, "caption": "One selected day. Ahead shows 30 days with blank cells before the first.",
-             "code": '<div class="cal" role="group" aria-label="13 June to 12 July">\n  <span class="cal__dow" aria-hidden="true">M</span>\n'
-                     '  <button class="cal__day" type="button" aria-pressed="false" aria-label="Saturday 13 June: Verified">13<span class="cal__dot cal__dot--verified" aria-hidden="true"></span></button>\n</div>'},
+             "code": '<div class="cal" role="group" aria-label="13 June to 12 July">\n  <span class="cal__dow" aria-hidden="true">M<span>on</span></span>\n  <div class="cal__cell">\n'
+                     '    <button class="cal__day" type="button" aria-pressed="false" aria-label="Saturday 13 June: Verified, Animal tales storytime">13<span class="cal__dot cal__dot--verified" aria-hidden="true"></span></button>\n'
+                     '    <span class="cal__pick" aria-hidden="true">Animal tales storytime</span>\n  </div>\n</div>'},
             {"title": "Native date", "html": field("Date", inp('type="date" value="2026-06-13"')),
              "caption": "Use a labelled native field for one date. On Plans, Sitter date accepts today or any of the previous 59 days at home. Keep the value on failure and clear it after confirmation."},
             {"title": "Weekday", "html": WEEKDAYS, "caption": "Radios drawn as a seven column chip grid."},
             {"title": "Start and end time", "html": TIMES},
         ],
-        "sizes": {"na": "One size: day cells are square and at least <code>--target-comfortable</code> tall."},
+        "sizes": {"na": "Day cells follow the width: square on phones, 5:4 from 768px and 88px tall from 1200px. They are never shorter than <code>--target-comfortable</code>."},
         "states": {"note": "Selected is the pressed row. Invalid applies to the date input, not to the grid.",
                    "columns": BASE,
                    "rows": [("Day", day(16, "Tuesday 16 June: Likely", "likely", attrs="{s}")),
                             ("Selected day", day(19, "Friday 19 June: Early look", "early", "true", "{s}")),
                             ("Date input", field("Date", inp('type="date" value="2026-06-13" {s}'))),
                             ("Invalid date", field("Date", inp('type="date" aria-invalid="true" aria-describedby="f{n}-e" {s}'), err("Choose a date.")))]},
-        "responsive": ["Seven equal columns at every width.", "From 62rem <code>.month-layout</code> puts the day's details beside the grid."],
+        "responsive": ["Seven equal columns at every width. The gaps grow from 2px to 4px and 8px, so a day stays 44px wide on a phone.",
+                       "From 1200px each day names its event on one line.", "<code>.page-grid--month</code> puts the chosen day under the grid, and beside it from 62rem."],
         "theming": "Selected uses <code>--color-accent</code>; every dot switches to <code>--color-fg-on-accent</code> there. "
                    "Verified and early dots keep their colour on the accent fill.",
         "a11y": {"role": "A <code>role=\"group\"</code> of toggle buttons, not an APG <code>grid</code>.",
                  "keys": [("<kbd>Tab</kbd>", "Moves through every day; there is no arrow key navigation."), ("<kbd>Enter</kbd>, <kbd>Space</kbd>", "Selects a day.")],
                  "focus": RING,
-                 "labelling": "Each day's <code>aria-label</code> gives date and confidence, so the dot's colour is not the only cue.",
+                 "labelling": "Each day's <code>aria-label</code> gives the date, the confidence and the event, so the dot's colour is not the only cue. "
+                              "The number is the button's visible label. The event's title is drawn over the cell, outside the button, and hidden from assistive technology, which already has it in the name.",
                  "contrast": [("Day number", "--color-fg-default", "--color-bg-surface", 4.5), ("Selected day number", "--color-fg-on-accent", "--color-accent", 4.5),
                               ("Verified dot", "--color-success-solid", "--color-bg-surface", 3), ("Early dot", "--color-fg-subtle", "--color-bg-surface", 3),
                               ("Early dot on selected", "--color-fg-on-accent", "--color-accent", 3)],
                  "motion": "Border and fill transition over <code>--duration-fast</code>.",
                  "touch": "Day cells are at least 44px tall; on very narrow screens they are narrower than tall but above 24px."},
-        "content": ["Name days in full in labels: \"Friday 19 June: Early look\".", "Weekday buttons show two letters and are named in full."],
+        "content": ["Name days in full in labels: \"Friday 19 June: Early look, Family movie night\".", "Weekday buttons show two letters and are named in full."],
         "dos": [
             (WEEKDAYS, "A weekly plan asks for a weekday.", field("Every", inp('type="date"')), "A calendar date for something that repeats."),
             (TIMES, "Two native time inputs, From and Until.", field("When", inp('type="text" placeholder="9 to 10"')), "Free text times cannot be checked."),
         ],
         "code": '<input class="input" type="date" id="date">\n<div class="time-grid">…</div>',
-        "classes": [(".cal / .cal__dow / .cal__day", "Month grid."), (".cal__dot--verified / --likely / --early", "Confidence."),
-                    (".month-layout", "Grid beside details."), (".weekday-grid", "Seven chips."), (".time-grid", "From and Until."), ('aria-pressed="true"', "Selected day.")],
+        "classes": [(".cal / .cal__dow / .cal__cell / .cal__day", "Month grid."), (".cal__pick", "The day's event, from 1200px."), (".cal__dot--verified / --likely / --early", "Confidence."),
+                    (".page-grid--month", "Grid with the chosen day."), (".weekday-grid", "Seven chips."), (".time-grid", "From and Until."), ('aria-pressed="true"', "Selected day.")],
         "sources": ["pages/ahead/month", "dialogs/plan-editor/default", "dialogs/plan-editor/invalid"],
     },
 ]

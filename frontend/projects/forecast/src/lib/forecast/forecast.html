@@ -1,13 +1,7 @@
 <main class="forecast">
-  <og-tabs
-    [panelTabStop]="!browse() || awaiting()"
-    [segmented]="true"
-    label="Forecast period"
-    [items]="ranges"
-    [(selected)]="range"
-  >
+  <og-tabs [segmented]="true" label="Forecast period" [items]="ranges" [(selected)]="range">
     <h1 tabHeading #title ogPageHeading>Coming up</h1>
-    <span tabActions class="explain-button">
+    <span tabActions class="action" [class.action--explain]="browsing() === null">
       <og-button
         variant="ghost"
         size="sm"
@@ -20,160 +14,179 @@
         }
       </og-button>
     </span>
-    <div class="results">
-      @if (days.error() && !days.isLoading()) {
-        <og-inline-message tone="danger">We couldn’t load the forecast.</og-inline-message>
-        <p>Today’s picks still work. Try again in a moment.</p>
-        <div class="actions">
-          <og-button (activated)="title.focus(); days.reload()">Try again</og-button>
-          <og-link href="/today">Back to Today</og-link>
-        </div>
-      } @else if (schedule.refreshPending() && browsing() === null) {
+    @if (days.error() && !days.isLoading()) {
+      <og-empty-state
+        [error]="true"
+        heading="We couldn’t load the forecast."
+        message="Today’s picks still work. Try again in a moment."
+      >
+        <og-button (activated)="title.focus(); days.reload()"
+          ><og-icon name="refresh" />Try again</og-button
+        >
+        <og-link variant="secondary" href="/today">Back to Today</og-link>
+      </og-empty-state>
+    } @else if (schedule.refreshPending() && browsing() === null) {
+      <div class="notice">
         <p role="status">Your forecast needs a fresh check.</p>
         <og-button (activated)="days.reload()">Refresh forecast</og-button>
-      } @else if (days.isLoading() && !days.hasValue()) {
-        <og-inline-message tone="pending">Checking the forecast…</og-inline-message>
-      } @else {
-        @if (browsing() === null) {
-          @if (awaiting()) {
-            <p role="status">Getting the latest events. This page will update automatically.</p>
-          }
-          @if (total() || !empty()) {
-            <div class="browse">
-              <og-button #browse variant="secondary" (activated)="browsing.set('')">
-                <og-icon name="search" />
-                @if (total()) {
-                  Browse {{ total() | number }} {{ total() === 1 ? 'outing' : 'outings' }}
-                } @else {
-                  Find outings
-                }
-              </og-button>
-            </div>
-          }
+      </div>
+    } @else if (browsing() !== null) {
+      <div class="notice">
+        @defer (when browsing() !== null) {
+          <og-discover [listings]="listings" [initialDay]="browsing() ?? ''" />
+        } @loading {
+          <og-inline-message tone="pending" icon="loader">Opening search…</og-inline-message>
+        } @error {
+          <og-inline-message tone="danger"
+            >Search didn’t load. Reload the page to try again.</og-inline-message
+          >
         }
-        @if (browsing() !== null) {
-          @defer (when browsing() !== null) {
-            <og-discover [listings]="listings" [initialDay]="browsing() ?? ''" />
-          } @loading {
-            <og-inline-message tone="pending">Opening search…</og-inline-message>
-          } @error {
-            <og-inline-message tone="danger"
-              >Search didn’t load. Reload the page to try again.</og-inline-message
-            >
+      </div>
+    } @else {
+      <div class="columns" [class.columns--month]="count() === 30">
+        <div class="main">
+          @if (count() === 30) {
+            <p class="month-intro">
+              An early look. Most of these will change as organisers publish and confirm.
+            </p>
           }
-        } @else if (count() === 7) {
-          <div class="week">
-            <div class="week__main">
-              <ng-container [ngTemplateOutlet]="quiet" />
+          @if (days.isLoading() && !days.hasValue()) {
+            @if (count() === 7) {
+              <og-day-list [loading]="true" />
+            } @else {
+              <div class="month-blank"><og-skeleton shape="art" /></div>
+            }
+            <p class="waiting">
+              <og-inline-message tone="pending" icon="loader"
+                >Checking the forecast…</og-inline-message
+              >
+            </p>
+          } @else {
+            @if (awaiting()) {
+              <p role="status" class="awaiting">
+                Getting the latest events. This page will update automatically.
+              </p>
+            } @else if (empty() && !total()) {
+              <og-empty-state
+                [card]="true"
+                heading="Nothing nearby fits yet"
+                [message]="
+                  'No event near you suits your family in the next ' +
+                  count() +
+                  ' days. We look for new ones every morning. You can also search everything in your area.'
+                "
+              >
+                <og-link variant="primary" href="/explore">Find events</og-link>
+                <og-link variant="secondary" href="/personalisation"
+                  >Change personalisation</og-link
+                >
+                <og-link variant="secondary" href="/household">Review your household</og-link>
+              </og-empty-state>
+            }
+            @if (count() === 7) {
               <og-day-list
                 [days]="week()"
                 emptyText="A day at home"
                 (browse)="browsing.set($event)"
               />
-            </div>
-            <aside ogPanel class="sure" aria-labelledby="sure-title">
-              <h2 class="sure__title" id="sure-title">How sure are we?</h2>
-              <p class="sure__lead">
-                Picks firm up as the day gets closer. Today's are always checked that morning.
-              </p>
-              <dl class="sure__levels">
-                @for (item of levels; track item.level) {
-                  <div>
-                    <dt><og-confidence-meter [level]="item.level" /></dt>
-                    <dd>{{ item.text }}</dd>
+            } @else {
+              <div class="month">
+                <og-date-picker
+                  [days]="month()"
+                  [label]="period()"
+                  [(value)]="selected"
+                  [showLegend]="true"
+                />
+              </div>
+            }
+          }
+        </div>
+        <div class="side">
+          @if (detail(); as day) {
+            <og-day-panel [day]="day.preview" emptyText="Nothing yet — we'll keep looking.">
+              @if (day.picks[0]; as item) {
+                <article class="chosen" [attr.aria-label]="item.title">
+                  <p>{{ item.venue }} · {{ item.when }}</p>
+                  <p>{{ item.minutes }} min {{ item.travel }} · {{ item.price }}</p>
+                  <p><span class="sr-only">Why it fits: </span>{{ item.reason }}</p>
+                  <div class="chosen__source">
+                    <og-listing-source [pick]="item" [compact]="true">
+                      @if (sharing.address('event', item.id); as address) {
+                        <og-share-link [href]="address" [title]="item.title" />
+                      }
+                    </og-listing-source>
                   </div>
-                }
-              </dl>
-            </aside>
-          </div>
-        } @else {
-          <ng-container [ngTemplateOutlet]="quiet" />
-          <p class="month-intro">
-            An early look. Most of these will change as organisers publish and confirm.
-          </p>
-          <og-container-grid-stack layout="month-layout">
-            <div class="calendar">
-              <og-date-picker
-                [days]="month()"
-                [label]="period()"
-                [(value)]="selected"
-                [showLegend]="true"
-              />
-            </div>
-            @if (detail(); as day) {
-              <div class="details">
-                <og-day-panel [day]="day.preview" emptyText="Nothing yet — we'll keep looking.">
-                  @if (day.picks[0]; as item) {
-                    <article [attr.aria-label]="item.title">
-                      @if (item.afterPlan; as plan) {
-                        <span class="tag"><og-icon name="repeat" />After {{ plan }}</span>
-                      }
-                      <p>{{ item.venue }} · {{ item.when }}</p>
-                      <p>{{ item.minutes }} min {{ item.travel }} · {{ item.price }}</p>
-                      <p><span class="sr-only">Why it fits: </span>{{ item.reason }}</p>
-                      <og-listing-source [pick]="item" [compact]="true">
-                        @if (sharing.address('event', item.id); as address) {
-                          <og-share-link [href]="address" [title]="item.title" />
-                        }
-                      </og-listing-source>
-                      @if (item.id) {
-                        <og-not-interested
-                          variant="label"
-                          [eventId]="item.id"
-                          [title]="item.title"
-                        />
-                      }
-                    </article>
+                  @if (item.id) {
+                    <div class="chosen__hide">
+                      <og-not-interested variant="label" [eventId]="item.id" [title]="item.title" />
+                    </div>
                   }
-                </og-day-panel>
-                @if (day.picks[1]; as alternative) {
+                </article>
+              }
+              @if (day.picks[1]; as alternative) {
+                <div class="second">
                   <og-event-card [pick]="alternative">
                     @if (sharing.address('event', alternative.id); as address) {
                       <og-share-link share [href]="address" [title]="alternative.title" />
                     }
                   </og-event-card>
-                }
-                @if (day.optionCount) {
+                </div>
+              }
+              @if (day.optionCount) {
+                <div class="browse-day">
                   <og-button
+                    #browseDay
                     variant="secondary"
+                    size="sm"
                     [block]="true"
                     (activated)="browsing.set(day.date)"
                   >
                     Browse {{ day.optionCount | number }}
                     {{ day.optionCount === 1 ? 'outing' : 'outings' }} on this day
                   </og-button>
-                }
+                </div>
+              }
+            </og-day-panel>
+          }
+          <div class="side__rest">
+            <section ogPanel class="sure" aria-labelledby="sure-title">
+              <h2 class="sure__title" id="sure-title">How sure?</h2>
+              <ng-container [ngTemplateOutlet]="explanation" />
+            </section>
+            @if (days.hasValue() && (total() || !empty())) {
+              <div class="browse">
+                <og-button
+                  #browse
+                  variant="secondary"
+                  [block]="true"
+                  (activated)="browsing.set('')"
+                >
+                  <og-icon name="search" />
+                  @if (total()) {
+                    Browse {{ total() | number }} {{ total() === 1 ? 'outing' : 'outings' }}
+                  } @else {
+                    Find outings
+                  }
+                </og-button>
               </div>
             }
-          </og-container-grid-stack>
-        }
-      }
-    </div>
-  </og-tabs>
-  <ng-template #quiet>
-    @if (!awaiting() && empty() && !total()) {
-      <og-empty-state
-        [card]="true"
-        heading="Nothing nearby fits yet"
-        [message]="
-          'No event near you suits your family in the next ' +
-          count() +
-          ' days. We look for new ones every morning. You can also search everything in your area.'
-        "
-      >
-        <og-link variant="primary" href="/explore">Find events</og-link>
-        <og-link variant="secondary" href="/personalisation">Change personalisation</og-link>
-        <og-link variant="secondary" href="/household">Review your household</og-link>
-      </og-empty-state>
+          </div>
+        </div>
+      </div>
     }
-  </ng-template>
-  <og-dialog heading="How sure are we?" [(open)]="explaining" [stacked]="true">
+  </og-tabs>
+  <ng-template #explanation>
     <p>Picks firm up as the day gets closer. Today's are always checked that morning.</p>
     <ul class="explain">
       @for (item of levels; track item.level) {
-        <li><og-confidence-meter [level]="item.level" />{{ item.text }}</li>
+        <li>
+          <og-confidence-meter [level]="item.level" /><span>{{ item.text }}</span>
+        </li>
       }
     </ul>
+  </ng-template>
+  <og-dialog heading="How sure are we?" [(open)]="explaining" [stacked]="true">
+    <ng-container [ngTemplateOutlet]="explanation" />
     <og-button actions size="lg" [block]="true" (activated)="explaining.set(false)"
       >Got it</og-button
     >
