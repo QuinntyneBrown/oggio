@@ -13,7 +13,7 @@ export const fonts = font('Fredoka', 'fredoka', '300 700') + font('DM Sans', 'dm
 // The screens as they ship. docs/mocks moves ahead to the next design, so it cannot judge the app
 // until that design is built. See references/README.md.
 export const shipped = resolve('e2e/references/mocks');
-const mocks = resolve('../docs/mocks');
+export const mocks = resolve('../docs/mocks');
 
 async function capture(page: Page) {
   await page.evaluate(async () => {

@@ -74,6 +74,10 @@ export class AdminCollectionPage extends AdminPage {
   setSignups(on: boolean) {
     return this.signups.setChecked(on);
   }
+  readonly testEmail = this.nextEmail.getByRole('button', { name: 'Send me a test' });
+  sendTest() {
+    return this.testEmail.click();
+  }
   retryEmails() {
     return this.mailProblem.getByRole('button', { name: 'Try again' }).click();
   }

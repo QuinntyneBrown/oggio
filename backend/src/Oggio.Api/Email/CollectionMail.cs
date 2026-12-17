@@ -10,4 +10,16 @@ public sealed class CollectionMail(IConfiguration config, EmailPreferences email
 {
     public bool Ready => config.GetValue<bool>("Collections:Emails") && email.Available &&
         !string.IsNullOrWhiteSpace(config["Email:PostalAddress"]);
+
+    /// <summary>
+    /// The next email for an admin to look at. It belongs to no subscription, so its links to stop open the page that
+    /// says a link has ended, and it has no unsubscribe header.
+    /// </summary>
+    public Mail Test(string to, CollectionMailing mailing)
+    {
+        var site = config["Email:SiteUrl"] ?? "https://oggio.ca";
+        var stop = site + "/unsubscribe?t=test";
+        var built = CollectionUpdateEmail.Build(to, mailing, site, stop, stop, config["Email:PostalAddress"]!.Trim());
+        return built with { Subject = "[Test] " + built.Subject };
+    }
 }

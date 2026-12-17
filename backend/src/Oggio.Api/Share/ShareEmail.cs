@@ -31,10 +31,7 @@ public static class ShareEmail
             text.Append($"“{note}”\n— {sender}\n\n");
             rows.Append(Row("16px 0 0", Note(Ink($"“{E(note).Replace("&#xA;", "<br>")}”", 15) + Soft(E("— " + sender), 14, 1.5, above: 4))));
         }
-        // A mail app that knows no aspect-ratio shows the whole picture.
-        if (item.Image != null)
-            rows.Append(Row("28px 0 0", $"<img src=\"{E(site + item.Image)}\" alt=\"\" width=\"552\" style=\"display:block;width:100%;height:auto;" +
-                "aspect-ratio:16/9;object-fit:cover;border:0;border-radius:12px\">"));
+        if (item.Image != null) rows.Append(Row("28px 0 0", Photo(site + item.Image, "")));
         text.Append($"{item.Title}\n").AppendJoin("", facts.Select(x => $"{x.Label}: {x.Value}\n")).Append('\n');
         var table = Facts(facts.Select(x => (Aside("span", x.Label, 15), E(x.Value))), width: 80, size: 15, room: 8);
         rows.Append(Row(item.Image == null ? "28px 0 0" : "20px 0 0", Event(item.Title))).Append(Row(item.Link == null ? "12px 0 32px" : "12px 0 0", table));

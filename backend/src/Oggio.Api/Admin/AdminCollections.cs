@@ -100,13 +100,16 @@ public sealed class StaleCollectionException(CollectionChange last) : Exception(
     public CollectionChange Last => last;
 }
 
+/// <summary>A test email that can't be sent, with the reason to show.</summary>
+public sealed class CannotTestException(string message) : Exception(message);
+
 public sealed class TakenSlugException(string slug) : Exception($"oggio.ca/c/{slug} is taken. Choose another name.");
 
 /// <summary>
 /// The team's collections (L2-325). They share one document, whose version protects each write across replicas.
 /// </summary>
 public sealed class AdminCollections(FamilyDb db, CollectionEvents events, CollectionPages pages, IListings listings, IEventPhotos photos,
-    IScores scores, AdminDirectory directory, AdminCatalogue catalogue, CollectionMail mail, TimeProvider clock)
+    IScores scores, AdminDirectory directory, AdminCatalogue catalogue, CollectionMail mail, ICollectionStore store, TimeProvider clock)
 {
     private const int LongestName = 60;
     private const int LongestTagline = 100;
@@ -116,7 +119,6 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
     private const int MostCovers = 24;
     private const int MostOffered = 6;
     private const int MostPreviewed = 5;
-    private const int MostMailed = 6;
     private const string PhotoPath = "/api/admin/photos/";
     private static readonly TimeSpan Soonest = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan Latest = TimeSpan.FromDays(365);
@@ -183,7 +185,25 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
         var now = clock.GetUtcNow();
         // Nobody can sign up and nothing has been sent yet, so every event is still new.
         return new(0, 0, null, CollectionEmails.Next(CollectionEmails.Weekly, now, Toronto),
-            CollectionEmails.Next(CollectionEmails.Monthly, now, Toronto), shown.Length, [.. shown.Take(MostMailed).Select(Event)]);
+            CollectionEmails.Next(CollectionEmails.Monthly, now, Toronto), shown.Length, [.. shown.Take(CollectionUpdateEmail.MostEvents).Select(Event)]);
+    }
+
+    /// <summary>
+    /// The next email as the saved draft has it, for the admin who asked (L2-337 criterion 7). A hero that families can't
+    /// see yet has no public address, so it is left out.
+    /// </summary>
+    /// <exception cref="CannotTestException">There is nothing to send, or no way to send it.</exception>
+    internal async Task<Mail> TestEmail(Guid id, CancellationToken token)
+    {
+        var draft = (Book(await Load(token)).Collections.Find(item => item.Id == id) ?? throw new KeyNotFoundException()).Draft;
+        if (!mail.Ready) throw new CannotTestException("Email updates can’t go out yet.");
+        var shown = (await (await Open(token)).Of(draft.Events, token)).Events;
+        if (shown.Length == 0) throw new CannotTestException("There is nothing new to send yet.");
+        var hero = draft.Hero is { } image && await pages.Uses(image.PhotoId, store, token) ? image : null;
+        return mail.Test(directory.Me.Email, new(draft.Name, draft.Tagline, draft.Slug, draft.Emails.Headline, draft.Emails.Intro,
+            draft.Emails.Every, hero == null ? null : CollectionPages.Crop(hero, "email"), hero?.Alt ?? "", shown.Length, shown.Length,
+            [.. shown.Take(CollectionUpdateEmail.MostEvents).Select(entry => new MailedEvent(entry.Item.Title, entry.Item.Venue, entry.Start,
+                entry.Item.Price, EventAddress.Slug(entry.Item.Title, entry.Item.Venue, entry.Id), CollectionPages.Picture(entry)))]));
     }
 
     private static IEnumerable<string> Featured(IEnumerable<CollectionSection?> sections) =>

@@ -1,6 +1,6 @@
 // Acceptance Test
-// Traces to: L2-339, L2-341
-// Description: An admin turns a collection's email updates on or off, chooses how often they go and writes the next one.
+// Traces to: L2-336, L2-337, L2-339, L2-341
+// Description: An admin turns a collection's email updates on or off, chooses how often they go, writes the next one and sends it to themselves.
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -27,8 +27,17 @@ public sealed class AdminCollectionEmailsTests
     private sealed class Sender(bool ready) : IMailSender
     {
         public bool Ready => ready;
-        public Task Send(Mail mail, CancellationToken token) => throw new InvalidOperationException("Nothing may be sent.");
+        public List<Mail> Sent { get; } = [];
+        public bool Busy { get; set; }
+        public Task Send(Mail mail, CancellationToken token)
+        {
+            if (Busy) throw new TransientMailException();
+            Sent.Add(mail);
+            return Task.CompletedTask;
+        }
     }
+
+    private static Sender Outbox(AdminApiTests.Site site) => (Sender)site.Services.GetRequiredService<IMailSender>();
 
     // The site's clock starts on Friday 18 December 2026, 4:30 PM in Toronto.
     private static readonly DateTimeOffset Now = new(2026, 12, 18, 21, 30, 0, TimeSpan.Zero);
@@ -62,7 +71,9 @@ public sealed class AdminCollectionEmailsTests
             var catalogue = JsonSerializer.Deserialize<Catalogue>(row.Data)!;
             foreach (var item in Events)
             {
-                var photo = Guid.NewGuid().ToString("N");
+                var id = Guid.NewGuid();
+                var photo = id.ToString("N");
+                db.AdminPhotos.Add(new() { Id = id, Bytes = [1], ContentType = "image/jpeg" });
                 catalogue.Edits[Verification.EventId(item)] = AdminEvent.From(item) with { CoverId = photo, Images = [new(photo, "", "A pool", "", "", "", "")] };
             }
             row.Data = JsonSerializer.Serialize(catalogue);
@@ -190,5 +201,99 @@ public sealed class AdminCollectionEmailsTests
         Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"{Path}/{Guid.NewGuid()}/email")).StatusCode);
         using var visitor = site.Browser();
         Assert.Equal(HttpStatusCode.Unauthorized, (await visitor.GetAsync($"{Path}/{id}/email")).StatusCode);
+    }
+
+    private static Task<HttpResponseMessage> Test(HttpClient admin, Guid id) => admin.PostAsync($"{Path}/{id}/email/test", null);
+
+    // L2-336 criteria 3, 4, 7 and 9, L2-337 criterion 7 and L2-339 criterion 5.
+    [Fact]
+    public async Task ATestIsTheNextEmailAndGoesToTheAdminOnly()
+    {
+        await using var site = Site();
+        var (admin, id) = await Open(site);
+        string[] all = [.. Events.Select(Verification.EventId)];
+        await Json(await Save(admin, id, 1, Emails(every: "weekly", headline: "Jump <in>", intro: "New pools are open. Bring a towel."), all));
+        var before = await admin.GetStringAsync($"{Path}/{id}");
+        Assert.Equal(HttpStatusCode.Accepted, (await Test(admin, id)).StatusCode);
+
+        var mail = Assert.Single(Outbox(site).Sent);
+        Assert.Equal(("owner@example.org", "[Test] 8 new in Swims", "New pools are open."), (mail.To, mail.Subject, mail.Preheader));
+        Assert.Empty(mail.Headers);
+        Assert.Contains("Jump &lt;in&gt;", mail.Html);
+        Assert.Contains("updates (every Thursday).", mail.Html);
+        Assert.Contains("SAT 19 DEC · 4:30 PM", mail.Html);
+        Assert.Contains("1 Test Street, Ottawa", mail.Html);
+        // The collection has no hero, and only six events fit.
+        Assert.DoesNotContain("/images/collections/", mail.Html);
+        foreach (var part in new[] { mail.Html, mail.Text })
+        {
+            Assert.Contains("Swim 6", part);
+            Assert.DoesNotContain("Swim 7", part);
+            Assert.Contains("See all 8 in Swims", part);
+        }
+        Assert.Contains("Jump <in>", mail.Text);
+        Assert.Equal(before, await admin.GetStringAsync($"{Path}/{id}"));
+    }
+
+    // L2-337 criteria 5 and 7.
+    [Fact]
+    public async Task OnlyFiveTestsGoInAnHour()
+    {
+        await using var site = Site();
+        var (admin, id) = await Open(site);
+        await Json(await Save(admin, id, 1, Emails(), Verification.EventId(Events[0])));
+        for (var i = 0; i < 5; i++) Assert.Equal(HttpStatusCode.Accepted, (await Test(admin, id)).StatusCode);
+        var refused = await Test(admin, id);
+        Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
+        Assert.NotNull(refused.Headers.RetryAfter);
+        Assert.Equal(5, Outbox(site).Sent.Count);
+    }
+
+    [Fact]
+    public async Task ATestThatCannotGoSaysWhy()
+    {
+        await using (var off = Site("Collections:Emails"))
+        {
+            var (admin, id) = await Open(off);
+            await Json(await Save(admin, id, 1, Emails(), Verification.EventId(Events[0])));
+            Assert.Equal(HttpStatusCode.Conflict, (await Test(admin, id)).StatusCode);
+            Assert.Empty(Outbox(off).Sent);
+        }
+        await using var site = Site();
+        var (owner, empty) = await Open(site);
+        var refused = await Test(owner, empty);
+        Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+        Assert.Equal("There is nothing new to send yet.", (await refused.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("detail").GetString());
+        Assert.Equal(HttpStatusCode.NotFound, (await Test(owner, Guid.NewGuid())).StatusCode);
+
+        await Json(await Save(owner, empty, 1, Emails(), Verification.EventId(Events[0])));
+        Outbox(site).Busy = true;
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await Test(owner, empty)).StatusCode);
+    }
+
+    // L2-336 criteria 2 and 8: until it is published, a hero has no address that a mail app can open.
+    [Fact]
+    public async Task TheHeroShowsOnceThePageIsPublished()
+    {
+        await using var site = Site();
+        var (admin, id) = await Open(site);
+        var photo = (await admin.GetFromJsonAsync<JsonElement>($"{Path}/heroes"))[0].GetProperty("photoId").GetString()!;
+        object Body(int version) => new
+        {
+            version, name = "Swims", tagline = "Warm pools", intro = "", slug = "swims", hero = new { photoId = photo, alt = "A pool", focus = "top" },
+            eventIds = new[] { Verification.EventId(Events[0]) }, sections = AdminCollectionSectionsTests.Made, emails = Emails()
+        };
+        var saved = await Json(await admin.PutAsJsonAsync($"{Path}/{id}", Body(1)));
+        Assert.Equal(HttpStatusCode.Accepted, (await Test(admin, id)).StatusCode);
+        await Json(await admin.PostAsJsonAsync($"{Path}/{id}/publish", Body(saved.GetProperty("version").GetInt32())));
+        Assert.Equal(HttpStatusCode.Accepted, (await Test(admin, id)).StatusCode);
+
+        var sent = Outbox(site).Sent;
+        Assert.DoesNotContain("/images/collections/", sent[0].Html);
+        Assert.Contains($"src=\"https://oggio.ca/images/collections/{photo}/top/email.jpg\" alt=\"A pool\"", sent[1].Html);
+        Assert.Contains("href=\"https://oggio.ca/c/swims\"", sent[1].Html);
+        // Without a headline the subject is one, and the tagline is the intro.
+        Assert.Contains(">1 new in Swims</h1>", sent[1].Html);
+        Assert.Equal("Warm pools", sent[1].Preheader);
     }
 }
