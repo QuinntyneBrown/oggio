@@ -866,9 +866,9 @@ add("setup-plans", "error", "A change to a weekly plan fails. Previously saved p
 # ---- Today (L2-032 – L2-039, L2-048, L2-052, L2-061, L2-062, L2-073, L2-074) ----------------------
 screen("today", "page", "Today", ["default", "second", "one", "picks-only", "adding", "added", "clash", "add-failed", "carousels-loading",
                                   "carousels-error", "empty", "loading", "error", "sample", "rephrasing", "rephrased", "edge", "no-saved", "no-weekend",
-                                  "saving", "saved", "save-failed", "films"],
+                                  "saving", "saved", "save-failed", "films", "personalised"],
        route="/today", reqs="L2-278 L2-279 L2-244 L2-245 L2-246 L2-247 L2-011 L2-032 L2-033 L2-034 L2-035 L2-036 L2-236 L2-237 L2-240 L2-241 L2-243 L2-037 L2-039 L2-048 L2-052 L2-061 L2-062 L2-073 L2-074 L2-084 "
-                            "L2-125 L2-135 L2-136 L2-137 L2-139 " + R_APP)
+                            "L2-125 L2-135 L2-136 L2-137 L2-139 L2-309 L2-311 " + R_APP)
 
 
 def meta(p):
@@ -1236,6 +1236,17 @@ add("today", "empty", "Nothing qualifies: the real number checked, an honest qui
           <span class="next-card__text"><span class="next-card__kicker">Tomorrow looks good</span><span class="next-card__title">{TOMORROW["title"]}</span><span class="next-card__why">{TOMORROW["why"]}</span></span>
           {icon("chevron-right")}
         </a>
+      </section>
+      </div>'''))
+
+# L2-309: personalisation left out everything that would have been picked.
+add("today", "personalised", "Personalisation left out every listing that would have suited; a link leads to it.", today_page(
+    "", f'''<div>
+      <section class="quiet-day" style="margin-top: var(--space-10);">
+        {mark("mark--muted")}
+        <h1 class="page-title">Nothing fits your personalisation today.</h1>
+        <p>We checked 14 listings within a 25-minute drive. Your personalisation leaves them all out. A slow day at home is a fine plan, {YOU}.</p>
+        <a class="btn btn--link" href="{P("personalisation")}">Change personalisation</a>
       </section>
       </div>'''))
 add("today", "loading", "Placeholder blocks shaped like the pick strip while today is checked.", today_page(

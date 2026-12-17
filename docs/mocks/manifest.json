@@ -205,7 +205,8 @@
         "saving",
         "saved",
         "save-failed",
-        "films"
+        "films",
+        "personalised"
       ],
       "route": "/today",
       "requirements": [
@@ -240,6 +241,8 @@
         "L2-136",
         "L2-137",
         "L2-139",
+        "L2-309",
+        "L2-311",
         "L2-075",
         "L2-076",
         "L2-238",
@@ -618,7 +621,8 @@
       "requirements": [
         "L2-278",
         "L2-279",
-        "L2-285"
+        "L2-285",
+        "L2-311"
       ],
       "not_applicable": {}
     },
