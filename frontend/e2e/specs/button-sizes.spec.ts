@@ -47,6 +47,8 @@ for (const width of [320, 390, 1280]) {
         await page.goto(path);
         await expect(plans.title).toBeVisible();
         await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+        // Ahead has no button on a wide screen until its days arrive.
+        await expect(page.locator('main :is(.btn, .pill):visible').first()).toBeVisible();
         await audit.measure(plans, path);
       }
       await household.privacy.deleteEverything.click();
