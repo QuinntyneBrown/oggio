@@ -13,16 +13,14 @@ export interface CalendarEvent {
   interests: string[];
   audience: string | null;
   provider: string | null;
-  /** Public audience bounds. Absent for calendars with no age information. */
-  minAge?: number;
-  maxAge?: number;
+  /** The ages the event is for. */
+  minAge: number;
+  maxAge: number;
 }
 
 export interface DiscoveryEvent extends CalendarEvent {
   id?: string;
   score?: PublicScore;
-  minAge: number;
-  maxAge: number;
   minutes: number;
   verifiedToday: boolean;
   confidence: string;

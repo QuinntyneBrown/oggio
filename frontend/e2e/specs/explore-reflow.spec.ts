@@ -19,7 +19,7 @@ const long = stored(
   {
     venue: 'St-Laurent branch, in the community room beside the St-Laurent Complex arena',
     price: 1249.5,
-    provider: 'Has Things',
+    provider: 'Middlesex County Library',
   },
 );
 

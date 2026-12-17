@@ -33,9 +33,7 @@ export function validTimes(start: unknown, end: unknown) {
 }
 
 /** Everything the sessions of one activity share. */
-export function validFacts(
-  item: Omit<CalendarEvent, 'start' | 'end'> & { minAge: number; maxAge: number },
-): boolean {
+export function validFacts(item: Omit<CalendarEvent, 'start' | 'end'>): boolean {
   const link = typeof item?.url === 'string' ? URL.parse(item.url) : null;
   return (
     !!link &&
