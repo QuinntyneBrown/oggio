@@ -18,6 +18,12 @@ export class AdminCollectionPage extends AdminPage {
   readonly toFix = this.main.getByRole('alert').filter({ hasText: 'before publishing' });
   readonly gaps = this.toFix.getByRole('listitem');
   readonly question = this.page.getByRole('alertdialog', { name: /^Publish/ });
+  readonly when = this.question.getByRole('radio');
+  readonly date = this.question.getByLabel('Date', { exact: true });
+  readonly time = this.question.getByLabel('Time', { exact: true });
+  readonly scheduling = this.question.getByRole('button', { name: 'Scheduling…' });
+  readonly flag = this.main.locator('.page-heading .flag');
+  readonly more = this.main.getByRole('button', { name: 'More actions' });
   readonly publishing = this.question.getByRole('button', { name: 'Publishing…' });
   readonly stale = this.main.getByRole('status').filter({ hasText: 'changed this collection' });
   readonly leaving = this.page.getByRole('alertdialog', { name: 'Discard your changes?' });
@@ -169,6 +175,30 @@ export class AdminCollectionPage extends AdminPage {
   confirmPublish(choice = 'Publish now') {
     return this.question.getByRole('button', { name: choice }).click();
   }
+  /** Stops the browser's clock at a moment. */
+  stopClock(at: string) {
+    return this.page.clock.setFixedTime(at);
+  }
+  chooseNow() {
+    return this.question.getByRole('radio', { name: 'Now' }).check();
+  }
+  chooseLater() {
+    return this.question.getByRole('radio', { name: /^At a date and time/ }).check();
+  }
+  async setTime(date: string, time: string) {
+    await this.date.fill(date);
+    await this.time.fill(time);
+  }
+  /** Opens More actions, and says whether all of it is on the screen. */
+  async menuFits() {
+    await this.more.press('Enter');
+    const box = (await this.main.getByRole('menu', { name: 'More actions' }).boundingBox())!;
+    return box.x >= 0 && box.x + box.width <= this.page.viewportSize()!.width;
+  }
+  async cancelSchedule() {
+    await this.more.press('Enter');
+    await this.main.getByRole('menuitem', { name: 'Cancel schedule' }).press('Enter');
+  }
   /** Follows one line of the list of things to fix. */
   fix(words: string) {
     return this.toFix.getByRole('button', { name: words }).press('Enter');
@@ -211,6 +241,16 @@ export class AdminCollectionPage extends AdminPage {
       this.page.locator(':focus').boundingBox(),
     ]);
     return field!.y + field!.height > bar!.y;
+  }
+  /** A radio is as large as the row around it. */
+  smallInQuestion() {
+    return this.question
+      .locator('button, label:has(input[type="radio"]), input:not([type="radio"])')
+      .evaluateAll((controls) =>
+        controls
+          .filter((item) => item.checkVisibility() && item.getBoundingClientRect().height < 43.9)
+          .map((item) => item.textContent?.trim() || item.getAttribute('aria-label')),
+      );
   }
   smallTargets() {
     return this.main
