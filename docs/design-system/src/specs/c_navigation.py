@@ -692,13 +692,13 @@ DLG_CODE = ('<div class="backdrop"></div>\n<div class="dialog" role="alertdialog
 
 dialog = {
     "slug": "dialog", "name": "Dialog", "group": "Containers",
-    "lead": "A modal for one short task or one decision: a sheet on phones, centred on larger screens.",
+    "lead": "A modal for one short task or one decision: a sheet on phones, centred on larger screens. A yes or no question is a small card in the middle of any screen.",
     "native": "ARIA dialog on <code>&lt;div&gt;</code>",
     "overview": "<p>Use a dialog to add or change a plan, confirm a removal, or explain a term without losing the page.</p>"
                 "<ul><li><b>Default</b>: information with one button.</li><li><b>Form</b>: add or change a plan.</li><li><b>Destructive</b>: <code>alertdialog</code> with a red confirm.</li></ul>",
     "anatomy": {"figure": CONFIRM, "callouts": [(30, 14), (92, 14), (40, 48), (90, 85)],
                 "parts": [("Title", "A question for decisions, a task name for forms."), ("Close", "Icon button labelled “Close”."),
-                          ("Body", "Scrolls when tall."), ("Footer", "Sticky actions above a hairline.")]},
+                          ("Body", "Scrolls when tall."), ("Footer", "Sticky actions, above a hairline except in a question.")]},
     "variants": [
         {"title": "Default", "html": SURE},
         {"title": "Destructive", "html": CONFIRM, "code": DLG_CODE},
@@ -707,7 +707,7 @@ dialog = {
         {"title": "Drawer", "html": contain('<div class="backdrop"></div><div class="drawer"><div class="drawer__header"><h2 class="drawer__title">Add a regular plan</h2><button class="btn btn--ghost btn--icon" type="button" aria-label="Close">' + X + '</button></div><div class="drawer__body"><p>Core set; no mock uses it.</p></div><div class="drawer__footer"><button class="btn btn--primary" type="button">Add plan</button></div></div>'),
          "caption": "Slides from the right, or left with <code>.drawer--left</code>. There is no bottom drawer class."},
     ],
-    "sizes": {"note": "From 768px: small is <code>--layout-narrow</code>, default <code>--layout-dialog-max</code>, large <code>--layout-dialog-lg</code>. Below 768px default and large share <code>--layout-welcome-max</code>.",
+    "sizes": {"note": "From 768px: small is <code>--layout-narrow</code>, default <code>--layout-welcome-max</code> (512px), large <code>--layout-dialog-lg</code>. Below 768px large is also 512px. An <code>alertdialog</code> is always small.",
               "html": panel("Small", "<p>Confirmations.</p>", KEEP, " dialog__panel--sm") + panel("Large", "<p>Longer forms.</p>", KEEP, " dialog__panel--lg")},
     "states": {"note": "The matrix shows the footer and close controls; full busy, invalid and failed panels follow.", "columns": BTN_STATES,
                "rows": [("Confirm", '<button class="btn btn--danger" type="button" {s}>Remove plan</button>'),
@@ -715,6 +715,7 @@ dialog = {
                         ("Close", '<button class="btn btn--ghost btn--icon" type="button" aria-label="Close" {s}>' + X + '</button>')],
                "extra": DIALOG_EXTRA},
     "responsive": ["Below 768px the panel sits at the bottom with rounded top corners, slides up, and buttons are full width with the confirm on top.",
+                   "An <code>alertdialog</code> is centred at every width, with 20px of page around it and no hairline above its buttons.",
                    "From 768px it is centred, scales in, and buttons sit in a right-aligned row, unless <code>.dialog__footer--stack</code>.",
                    "The footer pads for the safe area."],
     "theming": "Panel on <code>--color-bg-surface-raised</code> over <code>--color-bg-backdrop</code>, both themed.",
@@ -739,7 +740,7 @@ dialog = {
     "classes": [(".backdrop", "Dimmed page."), (".dialog / .dialog__panel", "Positioning and surface."), (".dialog__panel--sm / --lg", "Size."),
                 (".dialog__header / __title / __body / __desc / __footer", "Parts."), (".dialog__footer--stack", "Keep actions stacked."),
                 (".dialog__icon--danger / --info", "Optional icon."), (".drawer / .drawer--left", "Side sheet.")],
-    "tokens": ["--layout-dialog-max", "--layout-narrow", "--layout-dialog-lg"],
+    "tokens": ["--layout-welcome-max", "--layout-narrow", "--layout-dialog-lg"],
     "sources": ["dialogs/plan-editor/default", "dialogs/plan-editor/invalid", "dialogs/remove-plan/default", "dialogs/delete-household/failed", "dialogs/how-sure/default"],
 }
 

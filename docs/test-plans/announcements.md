@@ -31,7 +31,7 @@ Use only the keyboard, with NVDA and Chrome on Windows or VoiceOver and Safari o
 
 | Step | Expect to hear, once |
 | --- | --- |
-| 1. Open Plans on a slow connection | "Loading your plans…" |
+| 1. Open Plans on a slow connection | "Loading your plans…". If they do not load: "We couldn’t load your plans. They’re safe, and picks still work around them. Try again in a moment." |
 | 2. Change a plan and save | "Please wait…", then "Plan changed. Picks now work around …" |
 | 3. Go offline and save a plan | "Couldn't update your plans. Please try again." |
 | 4. Go online, remove the plan, then press Undo | "… removed. Picks can use that time again.", then "Plan added. …" |

@@ -1,6 +1,7 @@
 <dialog
   #dialog
   class="dialog"
+  [class.dialog--question]="confirmation()"
   [attr.aria-labelledby]="id"
   [attr.aria-describedby]="describedby() || null"
   aria-modal="true"
@@ -11,7 +12,7 @@
   (click)="backdrop($event)"
   (focusin)="remember($event)"
 >
-  <div class="dialog__panel" [class]="'dialog__panel--' + size()">
+  <div class="dialog__panel" [class]="'dialog__panel--' + panel()">
     <span class="dialog__edge" tabindex="0" (focus)="wrap($event, 'start')"></span>
     <header class="dialog__header">
       <h2 class="dialog__title" [id]="id">{{ heading() }}</h2>

@@ -18,8 +18,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: var(--space-14);
-  height: var(--space-14);
+  width: var(--space-12);
+  height: var(--space-12);
   flex: none;
   border-radius: var(--radius-lg);
   background: var(--color-bg-subtle);
@@ -59,7 +59,7 @@
   font: var(--text-body);
   font-weight: var(--font-weight-semibold);
 }
-@media (max-width: 26rem) {
+@media (max-width: 21rem) {
   .plan-row {
     gap: var(--space-2);
   }

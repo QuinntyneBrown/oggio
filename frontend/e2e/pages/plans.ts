@@ -22,6 +22,20 @@ export class PlansPage extends AppScreen {
   get recordDate() {
     return this.button('Record date');
   }
+  /** The weekly list, with its lines above and below. */
+  get list() {
+    return this.page.locator('og-plans og-list ul');
+  }
+  get when() {
+    return this.page.locator('.plan-row__when');
+  }
+  /** The rows that hold the list's place while it loads. */
+  get blanks() {
+    return this.page.locator('og-plans .blank li');
+  }
+  get evenings() {
+    return this.page.getByRole('region', { name: 'Evenings for two' });
+  }
   get empty() {
     return this.heading('No regular plans');
   }

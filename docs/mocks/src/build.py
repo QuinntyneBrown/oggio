@@ -1583,7 +1583,7 @@ def week_glance(plans) -> str:
         rows.append(f'<span class="week-glance__day">{d}</span><div class="week-glance__track">{blocks}</div>')
     return f'''<section class="week-glance" aria-labelledby="wg-title">
           <h2 class="week-glance__title" id="wg-title">Your week at a glance</h2>
-          <p class="week-glance__lead">Shaded time is kept clear, with time either side for travel. Each plan is listed on the left.</p>
+          <p class="week-glance__lead">Shaded time is kept clear, with time either side for travel.</p>
           <div class="week-glance__chart" aria-hidden="true">
             <span></span><div class="week-glance__axis"><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span></div>
             {"".join(rows)}
@@ -1591,7 +1591,7 @@ def week_glance(plans) -> str:
         </section>'''
 
 
-TODAY_PLAN = {"title": "Animal tales storytime", "start": "11:00 AM", "end": "11:45 AM", "where": "Rockcliffe Park branch, Ottawa Public Library"}
+TODAY_PLAN = {"title": "Animal tales storytime", "start": "11:00", "end": "11:45", "where": "Rockcliffe Park branch, Ottawa Public Library"}
 
 
 def today_group(plans) -> str:
@@ -1600,14 +1600,14 @@ def today_group(plans) -> str:
         f'''<li class="plan-row">
           <div class="plan-row__when" aria-hidden="true"><span class="plan-row__day">Today</span></div>
           <div class="plan-row__body">
-            <p class="plan-row__title truncate">{p["title"]} <span class="tag">Today only</span></p>
-            <p class="plan-row__meta"><span>{icon("clock")}<span class="visually-hidden">Today, </span>{p["start"]} – {p["end"]}</span><span>{icon("map-pin")}{p["where"]}</span></p>
+            <p class="plan-row__title">{p["title"]} <span class="tag">Today only</span></p>
+            <p class="plan-row__meta"><span>{icon("clock")}Today · {p["start"]} – {p["end"]}</span><span>{icon("map-pin")}{p["where"]}</span></p>
           </div>
           <button class="btn btn--ghost btn--icon" type="button" aria-label="Remove {esc(p["title"])} from today’s plans" data-mock-href="{P("plans")}">{icon("trash")}</button>
         </li>''' for p in plans)
-    return (f'<section aria-labelledby="today-plans"><h2 class="section-label" id="today-plans" style="margin-top: var(--space-8);">Today</h2>'
-            f'<ul class="rows" style="margin-top: var(--space-3);" aria-labelledby="today-plans">{rows}</ul></section>'
-            '<h2 class="section-label" id="weekly-plans" style="margin-top: var(--space-8);">Every week</h2>')
+    return (f'<section aria-labelledby="today-plans"><h2 class="section-label" id="today-plans">Today</h2>'
+            f'<ul class="rows" aria-labelledby="today-plans">{rows}</ul></section>'
+            '<h2 class="section-label" id="weekly-plans">Every week</h2>')
 
 
 def sitter_form(state):
@@ -1620,17 +1620,20 @@ def sitter_form(state):
     action = ' aria-disabled="true"' if state == "recording" else f' data-mock-href="{P("plans", "sitter-recording")}"'
     feedback = {"recorded": '<p role="status">Date recorded.</p>',
                 "failed": '<p role="alert">Couldn’t record this date.</p>'}.get(state, "")
-    return f'''<section aria-labelledby="evenings" style="margin-top:var(--space-6)">
+    return f'''<section class="evenings" aria-labelledby="evenings">
         <h2 id="evenings">Evenings for two</h2>
-        <p class="page-sub">Tell us when you used a sitter to get evening suggestions on Today. This is optional.</p>
-        {control}
-        <button class="btn" type="button"{action}>{submit}</button>
+        <p>Tell us when you used a sitter to get evening suggestions on Today. This is optional.</p>
+        <div class="evenings__form">
+          {control}
+          <button class="btn" type="button"{action}>{submit}</button>
+        </div>
 {("        " + feedback) if feedback else ""}
       </section>'''
 
 
 def plans_page(inner, *, add_disabled=False, sub_extra="", plans=None, glance=True, today=None, sitter="idle"):
-    btn = (f'<button class="btn btn--primary" type="button" disabled aria-describedby="limit">{icon("plus")}<span>Add<span class="from-sm"> a plan</span></span></button>' if add_disabled else
+    limit = ' aria-describedby="limit"' if sub_extra else ""
+    btn = (f'<button class="btn btn--primary" type="button" disabled{limit}>{icon("plus")}<span>Add<span class="from-sm"> a plan</span></span></button>' if add_disabled else
            f'<button class="btn btn--primary" type="button" data-mock-href="{D("plan-editor")}">{icon("plus")}<span>Add<span class="from-sm"> a plan</span></span></button>')
     side = week_glance(sorted_plans(plans or [])) if glance else ""
     return app("plans", f'''      <div class="page page--plans">
@@ -1646,9 +1649,9 @@ def plans_page(inner, *, add_disabled=False, sub_extra="", plans=None, glance=Tr
           <div class="plans-main">
 {("        " + today_group(today)) if today else ""}
         {inner}
-{("        " + sitter_form(sitter)) if glance else ""}
           </div>
           {side}
+{("          " + sitter_form(sitter)) if glance else ""}
         </div>
       </div>''')
 
@@ -1663,17 +1666,17 @@ add("plans", "today-plan", "A plan for today from a pick sits above the weekly p
     note("Added from Today’s “Add to today’s plans”. It ends at midnight and is not one of the 30 weekly plans (L2-241, L2-242).", "bottom: 6rem; right: 1rem;"))
 add("plans", "loading", "Placeholder rows while plans load.", plans_page(
     '<ul class="rows" aria-hidden="true">' + "".join(
-        '<li class="plan-row"><span class="skeleton skeleton--row" style="width: 3.5rem;"></span><span style="flex: 1;"><span class="skeleton skeleton--text" style="width: 40%;"></span><span class="skeleton skeleton--text" style="width: 70%;"></span></span></li>' for _ in range(3))
-    + "</ul>" + status("Loading your plans…"), glance=False))
+        '<li class="plan-row"><span class="skeleton skeleton--row" style="width: var(--space-12); height: var(--space-12);"></span><span style="flex: 1;"><span class="skeleton skeleton--text" style="width: 40%;"></span><span class="skeleton skeleton--text" style="width: 60%;"></span></span></li>' for _ in range(3))
+    + "</ul>" + status("Loading your plans…"), glance=False, add_disabled=True))
 add("plans", "empty", "No plans yet: what they’re for and one way to add the first.", plans_page(
-    f'''<div class="empty-card" style="margin-top: var(--space-10);">
+    f'''<div class="empty-card">
         <h2 class="empty-card__title">No regular plans</h2>
         <p>Add lessons, clubs or services and we’ll pick around them, travel included.</p>
         <button class="btn" type="button" data-mock-href="{D("plan-editor")}">{icon("plus")}Add a plan</button>
       </div>'''))
 add("plans", "error", "Loading failed: saved plans still shape picks; retry.", plans_page(
-    page_error("Couldn't update your plans. Please try again.", "Your saved plans are safe and picks still work around them.",
-               f'<button class="btn btn--primary" type="button" data-mock-href="{P("plans", "loading")}">{icon("refresh")}Try again</button>'), glance=False))
+    page_error("We couldn’t load your plans.", "They’re safe, and picks still work around them. Try again in a moment.",
+               f'<button class="btn btn--primary" type="button" data-mock-href="{P("plans", "loading")}">{icon("refresh")}Try again</button>'), glance=False, add_disabled=True))
 add("plans", "limit", "Thirty plans: Add is disabled and says why.", plans_page(
     plans_list(PLANS + more_plans(27)), add_disabled=True, plans=PLANS + more_plans(27),
     sub_extra=f'<p class="hint" id="limit" style="margin-top: var(--space-4);">{icon("info")}You can keep up to 30 weekly plans.</p>'))
@@ -1916,18 +1919,18 @@ screen("plan-toast", "notification", "Plan message", ["success", "info", "with-a
            "danger": "Plan failures stay inside the sheet or confirm so nothing typed is lost (dialogs/plan-editor/failed, dialogs/remove-plan/failed)."})
 WITH_BALLET = plans_page(plans_list(PLANS), plans=PLANS)
 add("plan-toast", "success", "Plan added, with See week.",
-    WITH_BALLET + toast_region(toast("success", "Plan added. Picks now work around Ballet.", "See week", P("ahead"))),
+    WITH_BALLET + toast_region(toast("info", "Plan added. Picks now work around Ballet.", "See week", P("ahead"), "repeat")),
     note("Closes after 4.5 s without interaction; announced politely (L2-029.3).", "bottom: 10rem; right: 1rem;"))
 add("plan-toast", "info", "Plan changed, with See week.",
     PLANS_DEFAULT + toast_region(toast("info", "Plan changed. Picks now work around Swimming.", "See week", P("ahead"), "repeat")))
 WITHOUT_SWIM = plans_page(plans_list([PLANS[1], PLANS[2]]), plans=[PLANS[1], PLANS[2]])
 add("plan-toast", "with-action", "Swimming removed, with Undo for 4.5 s.",
-    WITHOUT_SWIM + toast_region(toast("success", "Swimming removed. Picks can use that time again.", "Undo", P("plans"), "trash")),
+    WITHOUT_SWIM + toast_region(toast("info", "Swimming removed. Picks can use that time again.", "Undo", P("plans"), "repeat")),
     note("Undo recreates the plan with the same fields (L2-028.3).", "bottom: 10rem; right: 1rem;"))
 add("plan-toast", "stacked", "Two quick changes: newest at the bottom; each closes on its own.",
     plans_page(plans_list(SWIM_TEAM := [PLANS[1], PLANS[2], dict(PLANS[0], title="Swim team", day="Sat", dayname="Saturday", **{"from": "07:00", "until": "08:30"})]), plans=SWIM_TEAM) + toast_region(
-        toast("success", "Swimming removed. Picks can use that time again.", "Undo", P("plans"), "trash"),
-        toast("success", "Plan added. Picks now work around Swim team.", "See week", P("ahead"))))
+        toast("info", "Swimming removed. Picks can use that time again.", "Undo", P("plans"), "repeat"),
+        toast("info", "Plan added. Picks now work around Swim team.", "See week", P("ahead"), "repeat")))
 
 
 # ==========================================================================
