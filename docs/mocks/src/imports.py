@@ -223,11 +223,11 @@ def upload(state, icon):
     checks = [("Every file is accepted", "Any name or size, one file or many"),
               ("Events are counted", 'From an array, or { "events": […] }')]
     checklist = "".join(f'<li>{icon("check-circle", "icon icon--sm")}<span><b>{a}</b><small>{b}</small></span></li>' for a, b in checks)
-    intro = "Release to upload" if over else "Drop event files here"
+    intro = "Drop to upload" if over else "Drop event files here"
     if offline:
         error = f'<p class="adm-alert" role="alert">You’re offline. Reconnect to upload or change events. {button("Retry", page(), SMALL)}</p>'
     box = f"""<div class="imp-drop imp-box{" imp-over" if over else ""}">
-      <span class="imp-symbol">{icon("upload", "icon icon--lg")}</span>
+      <span class="imp-symbol">{icon("cloud-upload", "icon icon--lg")}</span>
       <h2>{intro}</h2><p class="text-muted">JSON works best. Every file is accepted.</p>
       <div class="imp-line">{picker("Choose files", offline)}
       {button("Try with a sample file", "" if offline else page("sample"), "btn btn--link btn--sm")}</div></div>"""
@@ -246,19 +246,23 @@ def upload(state, icon):
       <p>Nothing is imported until you’ve seen the preview.</p></aside></div>"""
 
 
-def progress(state):
+def progress(state, icon):
     importing = state == "submitting"
     retry = state == "retrying"
     name = FAILED if retry else FILE
     phase = {"checking": "Checking every row…", "submitting": "Importing drafts…", "retrying": "Retrying upload…"}.get(state, "Uploading…")
-    value, detail = ("4", "4 of 12 events imported") if importing else ("50", "50% · 3 of 6 KB") if retry else ("46", "46% · 14 of 31 KB")
+    value, detail = ("4", "4 of 12 events") if importing else ("50", "3 of 6 KB") if retry else ("46", "14 of 31 KB")
     attrs = f'max="{12 if importing else 100}" value="{value}"'
     if state == "checking":
         attrs, detail = "", "Upload complete · 31 KB"
     cancel = message("warning" if importing else "info")
-    return f"""<section class="imp-box imp-panel"><p>{name}</p><h2>{phase}</h2>
-    <progress aria-label="{phase}" {attrs}></progress><div class="imp-line"><span role="status">{detail}</span>
-    {button("Cancel", cancel, SMALL)}</div></section>"""
+    percent = "" if state == "checking" else "33%" if importing else f"{value}%"
+    after = ("Cancelling keeps the events already imported. You can undo them from the history." if importing
+             else "Every event is counted next. Cancelling now imports nothing.")
+    return f"""<section class="imp-box imp-panel imp-flight"><div class="imp-file"><span class="imp-tile">{icon("file-json")}</span>
+    <div><small>{phase}</small><h2>{name}</h2></div>{button("Cancel", cancel, "btn btn--ghost btn--sm")}</div>
+    <progress aria-label="{phase}" {attrs}></progress><p class="imp-figures"><span role="status">{detail}</span><b>{percent}</b></p>
+    <small>{after}</small></section>"""
 
 
 def preview(state):
@@ -310,7 +314,7 @@ def preview(state):
     <div class="imp-line">{button("Choose a different file", page(), "btn btn--ghost") if not sample else ""}{action}</div></section>"""
 
 
-def result(state):
+def result(state, icon):
     details = ""
     if state in RESULTS:
         name, status, counts = RESULTS[state]
@@ -324,8 +328,8 @@ def result(state):
         heading = "Earlier import"
     if state == "upload-failed" or state == "import-failed":
         reason = "Connection lost at 72%." if state == "upload-failed" else "The import stopped before the first write."
-        return f"""<section class="imp-box imp-panel"><h2>{name}</h2>
-          <p role="alert" class="imp-danger">{reason} Nothing was imported.</p>
+        return f"""<section class="imp-box imp-panel imp-flight imp-failed"><div class="imp-file"><span class="imp-tile">{icon("alert-circle")}</span>
+          <div><h2>{name}</h2><p role="alert">{reason} Nothing was imported.</p></div></div>
           <div class="imp-line">{button("Retry", page("retrying" if state == "upload-failed" else "preview"))}
           {button("Choose a different file", page(), "btn")}</div></section>"""
     if state.startswith("expired"):
@@ -364,9 +368,9 @@ def register(group, shell, icon, dialog, toast_region, toast):
     downloads()
     template = download(TEMPLATE, icon("download", "icon icon--sm") + "Download template")
     back = f'<a class="adm-back" href="{path("sources")}">{icon("arrow-left")}Sources</a>'
-    header = f"""{back}<header><h1>Import events</h1>
-      <p>Upload event files. Every file is accepted, and nothing is imported until you’ve checked it.</p>
-      <div class="imp-line">{button("Format", modal("import-format"), "btn btn--ghost btn--sm")}{template}</div></header>"""
+    header = f"""{back}<header><div><h1>Import events</h1>
+      <p>Upload event files. Every file is accepted, and nothing is imported until you’ve checked it.</p></div>
+      <div class="imp-line">{button(icon("file-json", "icon icon--sm") + "Format", modal("import-format"), "btn btn--ghost btn--sm")}{template}</div></header>"""
 
     def render(state):
         if state in ("error", "forbidden"):
@@ -376,14 +380,14 @@ def register(group, shell, icon, dialog, toast_region, toast):
             return shell("sources", f'{back}<h1>Import events</h1><p role="alert">{reason}</p>{action}')
         annotation = ""
         if state in ("uploading", "checking", "submitting", "retrying"):
-            content = progress(state)
+            content = progress(state, icon)
             next_page = {"submitting": "success", "retrying": "retry-preview", "checking": "preview", "uploading": "checking"}[state]
             annotation = f'Progress is paused. <a href="{page(next_page)}">Continue the walkthrough</a>.'
         elif state in ("preview", "preview-live", "live-next", "sample-next", "preview-next", "preview-empty", "ready", "duplicates",
                        "errors", "corrected-preview", "retry-preview", "sample", "remaining"):
             content = preview(state)
         elif state in RESULTS or state == "selected-undone" or any(state == h[-1] for h in HISTORY):
-            content = result(state)
+            content = result(state, icon)
             if state == "success":
                 annotation = f'<a href="{page("corrected-preview")}">Preview corrected rows</a>. The picker keeps files on this device.'
         else:

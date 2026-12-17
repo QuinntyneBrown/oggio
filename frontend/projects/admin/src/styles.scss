@@ -176,6 +176,10 @@ og-admin-root img {
     width: 100%;
   }
 }
+// Words typed in the search field stop before the picker's button inside it.
+.find .search .input {
+  padding-right: 7.25rem;
+}
 .stack {
   display: grid;
   gap: 1rem;

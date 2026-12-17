@@ -407,7 +407,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
 
     def home(state="default", pick=LIVE, live=LIVE, phone=False):
         head = summary("Home page", "The one event every visitor sees first, before they tell us about their family.",
-                       f'<a class="adm-public" href="https://oggio.ca/" target="_blank" rel="noopener">Open oggio.ca {i("arrow-up-right")}</a>')
+                       f'<a class="adm-public" href="https://oggio.ca/" target="_blank" rel="noopener">Open oggio.ca {i("external-link")}</a>')
         foot = ""
         if state == "loading":
             body = f'<div class="adm-home"><div class="skeleton skeleton--art"></div>{skeleton()}</div>'
@@ -428,7 +428,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
                 choices += button("Show more events", path("home-page"), "btn btn--block")
             body = (f'<div class="adm-home">{home_view(pick, live, phone)}'
                     f'<section><div class="adm-pair"><h2>Choose the event</h2><small>{sum(not e.blocked for e in catalog)} ready</small></div>'
-                    f'{button("Choose event", modal("home-events"))}{search("Find an event", path("home-page", "results"), query)}{choices}</section></div>')
+                    f'<div class="adm-find-events">{search("Find an event", path("home-page", "results"), query)}{button("<span>Open picker</span>", modal("home-events"), "adm-opener")}</div>{choices}</section></div>')
             if live != pick:
                 target = modal("set-home", "default" if pick == DINO else pick.key)
                 foot = (f'<footer class="adm-pending"><p>Replacing <b>{live.title}</b></p><div>'

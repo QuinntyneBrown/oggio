@@ -284,6 +284,11 @@
 
 /* == component: home-preview == the home page as visitors will see it, desktop or phone */
 .adm-home { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10); margin-top: var(--space-8); }
+.adm-find-events { position: relative; }
+.adm-find-events .search .input { padding-right: 7.25rem; }
+.adm-opener { position: absolute; inset-block: 0; right: 0; display: flex; align-items: center; min-height: var(--target-comfortable); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-full); background: none; cursor: pointer; }
+.adm-opener span { padding: var(--space-1) calc(var(--space-2) + var(--space-0-5)); border-radius: var(--radius-full); background: var(--color-bg-subtle); color: var(--color-fg-muted); font: var(--text-caption); font-weight: var(--font-weight-semibold); white-space: nowrap; }
+.adm-opener:hover span { color: var(--color-fg-accent); }
 .adm-home .search, .adm-choices, .adm-preview { margin-top: var(--space-3); }
 .adm-toggle { display: flex; border-radius: var(--radius-full); border: var(--admin-line); padding: var(--space-1); background: var(--color-bg-subtle); }
 .adm-mode { display: grid; place-items: center; border-radius: var(--radius-full); color: var(--color-fg-muted); width: var(--target-comfortable); min-height: var(--target-comfortable); }
@@ -955,7 +960,9 @@
 
 /* == layout: imports == Event imports in Sources: the page, its columns and boxes (L2-265) */
 .imp { display: grid; gap: var(--space-6); grid-template-columns: minmax(0, 1fr); }
-.imp header p { max-width: var(--layout-measure); color: var(--color-fg-muted); margin-block: var(--space-1) var(--space-4); }
+.imp header { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-4); }
+.imp header > div:first-child { flex: 1 1 16rem; min-width: 0; }
+.imp header p { max-width: var(--layout-measure); color: var(--color-fg-muted); margin-top: var(--space-1); }
 .imp .adm-back { margin-bottom: calc(-1 * var(--space-4)); }
 .imp-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .imp .btn { white-space: normal; line-height: var(--line-height-snug); text-align: center; }
@@ -964,7 +971,20 @@
 .imp-box { border: var(--admin-line); border-radius: var(--radius-lg); background: var(--color-bg-surface); }
 /* == component: import-progress == the file panel: uploading, checking, preview and outcome (L2-269) */
 .imp-panel, .imp-checks { padding: var(--space-4); }
-.imp-panel progress { width: 100%; accent-color: var(--color-brand-accent); }
+.imp-flight { max-width: 48rem; }
+.imp-failed { border-color: var(--color-danger-fg); }
+.imp-file { display: flex; flex-wrap: wrap; align-items: start; gap: var(--space-4); }
+.imp-file > div { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
+.imp .imp-file h2 { font: var(--font-weight-semibold) var(--font-size-lg)/1.25 var(--font-family-brand); }
+.imp-tile { display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: var(--radius-md); background: var(--color-bg-subtle); color: var(--color-fg-muted); }
+.imp-failed .imp-tile { background: var(--color-danger-bg); color: var(--color-danger-fg); }
+.imp-panel progress { appearance: none; display: block; width: 100%; height: 0.625rem; overflow: hidden; border: 0; border-radius: var(--radius-full); background: var(--color-border-default); }
+.imp-panel progress::-webkit-progress-bar { background: none; }
+.imp-panel progress::-webkit-progress-value { border-radius: var(--radius-full); background: var(--color-brand-accent); }
+.imp-panel progress::-moz-progress-bar { border-radius: var(--radius-full); background: var(--color-brand-accent); }
+.imp-panel progress:indeterminate { background: linear-gradient(90deg, var(--color-border-default) 30%, var(--color-brand-accent) 50%, var(--color-border-default) 70%); }
+.imp-figures { display: flex; justify-content: space-between; gap: var(--space-3); max-width: none; margin-top: calc(-1 * var(--space-2)); color: var(--color-fg-muted); font: var(--text-body-sm); font-variant-numeric: tabular-nums; }
+.imp-figures b { color: var(--color-fg-default); }
 .imp .imp-panel h2, .imp .imp-drop h2 { font: var(--text-h2); }
 /* == component: file-upload == the drop zone and its file picker (L2-266) */
 .imp-drop {
@@ -979,6 +999,7 @@
   background: var(--color-bg-subtle); color: var(--color-fg-muted); border-radius: var(--radius-lg);
 }
 .imp-over { border-color: var(--color-brand-accent); background: var(--color-accent-subtle); }
+.imp-over .imp-symbol { background: var(--color-brand-accent); color: var(--color-fg-on-brand-accent); }
 .imp-picker:focus-within { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: var(--space-1); }
 .imp-picker:has(:disabled) { background: var(--color-bg-subtle); color: var(--color-fg-disabled); cursor: not-allowed; }
 /* == component: import-checks == the destination choice and the What we check list (L2-267) */
