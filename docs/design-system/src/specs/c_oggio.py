@@ -323,8 +323,8 @@ welcome_screen = {
                   ("Primary action", "Inline beside the event from 768px; sticky bottom bar on phones.")],
     },
     "variants": [
-            {"title": "Side panel", "html": '<div class="ds-contain ds-force" style="height: 22rem">' + part("pages/unavailable/default", "welcome-side") + "</div>",
-             "caption": "<code>.welcome-side</code>: the illustration beside the message from 768px, on Unavailable, Unsubscribe and Export download."},
+            {"title": "Side panel", "html": '<div class="ds-contain ds-force" style="height: 22rem">' + part("pages/unsubscribe/default", "welcome-side") + "</div>",
+             "caption": "<code>.welcome-side</code>: the illustration beside the message from 768px, on Unsubscribe and Export download."},
         {"title": "First visit", "html": W_FIRST, "caption": "Featured pick directly under the top bar with Find events.",
          "code": '<main id="main" class="landing">\n  <header class="landing__header">…</header>\n'
                  '  <div class="landing__scroll"><div class="landing__inner">\n    <h1 class="visually-hidden">Oggio — today’s pick</h1>\n'
@@ -364,9 +364,9 @@ welcome_screen = {
                 (".landing__scroll / __inner", "Centred 1280px content area."), (".landing__title / __lead", "Resume heading and stopped-at line."),
                 (".landing__event / __media / __badge", "Featured pick photo and Today’s pick pill."),
                 (".landing__details / __info / __date / __meta / __action-md", "Event details row and desktop action."),
-                (".landing__foot", "Sticky mobile action bar."), (".welcome / .welcome-layout", "Centred layout retained for Unavailable.")],
+                (".landing__foot", "Sticky mobile action bar."), (".welcome / .welcome-layout", "Layout of the pages an email opens.")],
     "sources": ["pages/welcome/default", "pages/welcome/resume", "pages/welcome/deleted"],
-    "drift": "The section also retains <code>.welcome</code> / <code>.welcome-layout</code> for Unavailable and <code>.auth-layout</code> / <code>.auth-card</code>.",
+    "drift": "The section also retains <code>.welcome</code> / <code>.welcome-layout</code> for the pages an email opens and <code>.auth-layout</code> / <code>.auth-card</code>.",
 }
 
 

@@ -1,7 +1,99 @@
-<og-welcome-screen
-  heading="We couldn’t load your family’s plans."
-  lead="Check your connection and try again."
->
-  <og-link href="/" [reload]="true" [primary]="true"><og-icon name="refresh" />Try again</og-link>
-  <og-link href="/explore">Browse public events</og-link>
-</og-welcome-screen>
+<header>
+  <og-brand-mark [wordmark]="true" size="lg" />
+</header>
+<main>
+  <div class="art">
+    <svg
+      viewBox="0 0 400 300"
+      role="img"
+      aria-label="A kite caught in a tree above an empty picnic blanket"
+    >
+      <path
+        fill="var(--color-illo-cloud)"
+        d="M34 78q-6-18 15-17c0-28 40-33 47-5q24-5 27 22zM196 52q0-11 14-12 5-26 29-13 9 4 10 15 15-4 20 10z"
+      />
+      <path
+        fill="none"
+        stroke="var(--color-illo-ink)"
+        stroke-width="3"
+        stroke-linecap="round"
+        d="M150 96q10 0 13 7 3-9 11-11M184 122q7 0 10 5 2-7 8-9"
+      />
+      <path fill="var(--color-illo-lime)" d="M0 196Q92 138 214 178T400 160V300H0z" />
+      <path fill="var(--color-illo-meadow)" d="M0 238Q150 178 400 212V300H0z" />
+      <ellipse cx="318" cy="234" rx="58" ry="9" fill="var(--color-illo-pine)" opacity="0.25" />
+      <path
+        fill="none"
+        stroke="var(--color-illo-bark)"
+        stroke-width="10"
+        stroke-linecap="round"
+        d="M306 232V142"
+      />
+      <path
+        fill="var(--color-illo-pine)"
+        d="M306 168c-46 8-74-22-58-54-12-34 20-60 46-50 24-18 62-4 62 26 22 22 10 62-18 64-8 12-20 16-32 14z"
+      />
+      <path
+        fill="none"
+        stroke="var(--color-illo-bark)"
+        stroke-width="5"
+        stroke-linecap="round"
+        d="M306 170V128m0 26-20-16m20 4 18-14"
+      />
+      <path
+        fill="none"
+        stroke="var(--color-illo-bark)"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        d="M262 132c-30 18-2 34-22 52s-30 14-18 34"
+      />
+      <path
+        fill="var(--color-illo-orange)"
+        d="m247 151-11-3 3 11zm0 0 11 4-8 7zM240 184l-11-5 1 11zm0 0 10 5-9 6z"
+      />
+      <path
+        fill="var(--color-illo-sun)"
+        stroke="var(--color-illo-bark)"
+        stroke-width="3"
+        stroke-linejoin="round"
+        d="m294 62 18 36-50 34-8-46z"
+      />
+      <path
+        fill="none"
+        stroke="var(--color-illo-bark)"
+        stroke-width="2.5"
+        d="m294 62-32 70m-8-46 58 12"
+      />
+      <path fill="var(--color-illo-trail)" d="m64 252 104-14 46 32-128 20z" />
+      <path
+        fill="none"
+        stroke="var(--color-illo-blush)"
+        stroke-width="5"
+        d="m98 247 36 35m0-40 42 33m-100-14 108-15"
+      />
+      <path
+        fill="none"
+        stroke="var(--color-illo-bark)"
+        stroke-width="4"
+        d="M96 238c0-38 48-38 48 0"
+      />
+      <path fill="var(--color-illo-orange)" d="M88 236h64l-7 32q-25 6-50 0z" />
+      <path
+        fill="none"
+        stroke="var(--color-illo-blush)"
+        stroke-width="3"
+        stroke-linecap="round"
+        d="M96 247h48m-46 10h44"
+      />
+      <circle cx="172" cy="257" r="7" fill="var(--color-illo-sun)" />
+    </svg>
+  </div>
+  <h1 ogPageHeading>We couldn’t load your family’s plans.</h1>
+  <p>Check your connection and try again.</p>
+  <div class="actions">
+    <og-link href="/" [reload]="true" variant="primary" [block]="true"
+      ><og-icon name="refresh" />Try again</og-link
+    >
+    <og-link href="/explore">Browse public events</og-link>
+  </div>
+</main>

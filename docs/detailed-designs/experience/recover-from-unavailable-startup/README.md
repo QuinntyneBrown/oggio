@@ -10,6 +10,8 @@ The guard catches a failed `FamilyClient.open()` and redirects to the unguarded 
 
 The recovery screen renders its own heading, connection hint and action without a household dependency. A failed creation on an already loaded Welcome screen uses the inline error state.
 
+The page has the logo and one centred column, and no tabs, because the tabs need the household that could not load. Its picture is an inline SVG drawn with the illustration tokens, so it follows the theme and needs no request of its own while the connection is down. "Browse public events" leads to Explore, which works without a household.
+
 | Mock | States |
 |---|---|
 | Unavailable | [default](../../../mocks/pages/unavailable/default.html) |
@@ -27,6 +29,7 @@ The recovery screen renders its own heading, connection hint and action without 
 <summary>L2-077: Unavailable · Implemented in the spec baseline</summary>
 
 1. Given `POST /api/household` fails on start-up, when the guard runs, then `/unavailable` shows "We couldn’t load your family’s plans.", "Check your connection and try again." and a "Try again" link to `/`.
+2. Given any width, when the page renders, then a picture, the message, "Try again" and "Browse public events" sit in one centred column. The title is 30 px, 36 px from MD and 44 px from XL.
 
 </details>
 

@@ -555,7 +555,7 @@ FEATURED = {
 
 
 def welcome(copy: str, actions: str, top: str = "", sample: bool = True) -> str:
-    """Centred shell retained for Unavailable (L2-077)."""
+    """The shell of the pages an email opens: downloads and stopping emails."""
     card = f'''
     <div class="sample-card">
       <span class="verified">{icon("badge-check")}Verified today</span>
@@ -1716,10 +1716,18 @@ add("household", "saved", "Back from a saved edit: the new answer shows and a to
 screen("unavailable", "page", "Unavailable", ["default"], route="/unavailable", reqs="L2-076 L2-077 L2-078 L2-085",
        na={"loading": "Static page shown after opening the household failed; nothing loads.",
            "empty": "No collection.", "error": "This page is the error state for opening the app."})
-add("unavailable", "default", "Opening the household failed: the welcome layout, centred like Welcome, with the message and Try again as the main button (#45).", welcome(
-    '<h1 class="welcome__title">We couldn’t load your family’s plans.</h1><p class="welcome__lead">Check your connection and try again.</p>',
-    f'<a class="btn btn--primary btn--lg btn--block" href="{P("welcome", "loading")}">{icon("refresh")}Try again</a>',
-    sample=False))
+add("unavailable", "default", "Opening the household failed: a kite caught in a tree, the message, and Try again as the main button, centred at every width (#45).", f'''<div class="unavailable">
+<header class="unavailable__top">{wordmark("lg")}</header>
+<main id="main" class="unavailable__main">
+  <div class="unavailable__art">{(Path(__file__).parent / "kite.svg").read_text(encoding="utf-8").strip()}</div>
+  <h1 class="unavailable__title" tabindex="-1">We couldn’t load your family’s plans.</h1>
+  <p class="unavailable__lead">Check your connection and try again.</p>
+  <div class="unavailable__actions">
+    <a class="btn btn--primary" href="{P("welcome", "loading")}">{icon("refresh")}Try again</a>
+    <a class="link" href="{P("explore")}">Browse public events</a>
+  </div>
+</main>
+</div>''')
 
 # ==========================================================================
 # DIALOGS

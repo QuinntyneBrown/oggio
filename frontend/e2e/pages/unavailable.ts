@@ -4,6 +4,8 @@ import { Screen } from './screen';
 export class UnavailablePage extends Screen {
   readonly path = '/unavailable';
 
+  readonly art = this.page.getByRole('img', { name: /^A kite caught in a tree/ });
+
   get headline() {
     return this.heading('We couldn’t load your family’s plans.');
   }
