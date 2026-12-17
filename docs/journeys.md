@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**17 December 2026 · 306 of 351 requirements implemented (87%).** The [L2 register](specs/L2.md) lists **0 gaps** and **29 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**17 December 2026 · 302 of 351 requirements implemented (86%).** The [L2 register](specs/L2.md) lists **0 gaps** and **30 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -17,7 +17,7 @@
 | [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 8/8 | 0 | 0 | 0 |
 | [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 4/4 | 0 | 0 | 0 |
 | [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 8/8 | 0 | 0 | 0 |
-| [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 3/4 | 1 | 0 | 0 |
+| [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 2/4 | 2 | 0 | 0 |
 | [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 5/5 | 0 | 0 | 0 |
 | [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 12/12 | 0 | 0 | 0 |
 | [CLI event images](#cli-event-images) | `L2-345–L2-352` | 7/8 | 0 | 0 | 0 |
@@ -27,7 +27,7 @@
 | [Share an event](#share-an-event) | `L2-285–L2-292` | 8/8 | 0 | 0 | 0 |
 | [Event pages](#event-pages) | `L2-293–L2-304` | 9/12 | 3 | 0 | 0 |
 | [Personalisation](#personalisation) | `L2-305–L2-316` | 12/12 | 0 | 0 | 0 |
-| [You may also like](#you-may-also-like) | `L2-318–L2-324`, `L2-344` | 8/8 | 0 | 0 | 0 |
+| [You may also like](#you-may-also-like) | `L2-318–L2-324`, `L2-344` | 5/8 | 0 | 0 | 0 |
 | [Collections](#collections) | `L2-325–L2-343` | 1/19 | 10 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
@@ -106,11 +106,13 @@ A card on Explore gets its link after [#519](https://github.com/QuinntyneBrown/o
 
 ## You may also like
 
-**8 of 8 implemented (100%).** An event page ends with up to fifteen events like the one you are reading, best match first. Oggio picks them from the event itself, or from the event and your choices once you have set up your family. [Detailed design](detailed-designs/recommendations/recommend-similar-events/README.md) · [#544](https://github.com/QuinntyneBrown/oggio/issues/544)
+**5 of 8 implemented (63%).** An event page ends with up to fifteen events like the one you are reading, best match first. Oggio picks them from the event itself, or from the event and your choices once you have set up your family. [Detailed design](detailed-designs/recommendations/recommend-similar-events/README.md) · [#544](https://github.com/QuinntyneBrown/oggio/issues/544)
+
+Oggio is moving from a points system to events that are alike in what they actually are, using vectors of each event's text ([#584](https://github.com/QuinntyneBrown/oggio/issues/584)). A pottery class and a kids' craft fair will appear together even though they share no activity tag.
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
-| [Find something similar](mocks/pages/event/default.html) | Swipe the row, or use the buttons beside it, at the end of any event. Each card says in a few words why it is there: "Also at Rockcliffe Park branch", "More animals in Kanata". Press one to open its page. | `L2-318`, `L2-319`, `L2-320`, `L2-344` | 100% |
+| [Find something similar](mocks/pages/event/default.html) | Swipe the row, or use the buttons beside it, at the end of any event. Each card says in a few words why it is there: "Also at Rockcliffe Park branch", "Same weekend", "Similar to Clay for little hands". Press one to open its page. | `L2-318`, `L2-319`, `L2-320`, `L2-344` | 25% |
 | [Keep reading while it loads](mocks/pages/event/also-like-loading.html) | The event shows first. If suggestions [fail to load](mocks/pages/event/also-like-error.html), press **Try again**. With [nothing similar](mocks/pages/event/also-like-none.html) nearby, the row is left out. | `L2-321`, `L2-323`, `L2-324` | 100% |
 | [Get suggestions for your family](mocks/pages/event/member.html) | See only events that fit your ages, plans and [personalisation](#personalisation). Press ⋯ on a card, then **Hide it**, and it leaves the row. | `L2-322` | 100% |
 
@@ -422,7 +424,7 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 
 ## Saved-event, sitter and weekend carousels
 
-**3 of 4 implemented (75%).** The [updated Today mock](mocks/pages/today/default.html) adds two personal signals and one automatic rule to the [carousel design](#today-carousels). Each row needs at least three qualifying events.
+**2 of 4 implemented (50%).** The [updated Today mock](mocks/pages/today/default.html) adds two personal signals and one automatic rule to the [carousel design](#today-carousels). Each row needs at least three qualifying events.
 
 **Household inputs.** [Save event](mocks/pages/today/saved.html) on a pick and [Record date](mocks/pages/plans/sitter-recorded.html) on Plans are optional. Both [stay private and are erased with the household](test-plans/household-setup.md#review-privacy-and-delete-everything). Matching rows now reach Today. Export and restore checks remain open. With no matching records, [omit both personal rows](mocks/pages/today/no-saved.html). The weekend rule works independently.
 
