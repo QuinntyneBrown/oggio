@@ -8,7 +8,7 @@ System_Boundary(og, "Oggio") {
   Container(cB, "Browser runtime", "Web APIs", "Document")
   Container(cJ, "Discovery job", ".NET worker", "Program, Registry")
 }
-System_Ext(cX, "Calendar publisher")
+System_Ext(cX, "Event publisher")
 Rel(person, cF, "Open a pick")
 Person(maintainer, "Maintainer")
 Rel(maintainer, cJ, "Request source list")

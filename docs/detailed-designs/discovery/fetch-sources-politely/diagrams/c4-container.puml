@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Fetch sources politely
+Person(person, "Source maintainer")
+System_Boundary(og, "Oggio") {
+  Container(cJ, "Discovery job", ".NET worker", "RefreshHandler, PoliteFetcher")
+}
+System_Ext(cX, "Event publisher")
+Rel(person, cJ, "Refresh source")
+Rel(cJ, cX, "GET robots.txt")
+@enduml

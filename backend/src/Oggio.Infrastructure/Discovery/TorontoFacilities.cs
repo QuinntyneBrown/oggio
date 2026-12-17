@@ -4,7 +4,7 @@ using Oggio.Domain;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class TorontoAdapter : IFacilityCalendar
+public sealed partial class TorontoAdapter : IFacilityAdapter
 {
     public bool Applies(Listing item) =>
         item.Title.StartsWith("Leisure Skate", StringComparison.OrdinalIgnoreCase) ||

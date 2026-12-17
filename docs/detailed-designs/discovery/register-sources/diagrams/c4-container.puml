@@ -1,0 +1,10 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Register sources
+Person(person, "Source maintainer")
+System_Boundary(og, "Oggio") {
+  Container(cJ, "Discovery job", ".NET worker", "Program, Registry, RefreshHandler")
+}
+Rel(person, cJ, "Start discovery")
+@enduml

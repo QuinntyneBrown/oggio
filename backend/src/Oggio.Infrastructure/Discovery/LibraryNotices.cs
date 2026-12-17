@@ -12,7 +12,7 @@ public sealed partial class LibraryAdapter
 
     // A tourism listing can corroborate a library programme but cannot
     // reopen registration, expand its age band or verify its availability.
-    // Only attach a link after both calendars pass freshness checks.
+    // Only attach a link after both sources pass freshness checks.
     internal static Listing[] AttachNotices(Listing[] listings)
     {
         static bool Supplement(Listing e) => e is { Provider: "Destination Toronto", Category: Notice };

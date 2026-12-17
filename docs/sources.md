@@ -1,6 +1,6 @@
 # Event sources
 
-See [Admin Sources](admin-sources.md) for run history, retries and owner review of additional calendars.
+See [Admin Sources](admin-sources.md) for run history, retries and owner review of additional sources.
 
 [Household picks](discovery.md#household-results) and the events on
 [Explore](discovery.md#area-results) come from an operator-reviewed registry.
@@ -29,13 +29,13 @@ Each entry expires 21 days after opening. Actual cinema availability varies. Che
 ## Optional school calendar
 
 The [family search](../tools/families/README.md#school-holidays) can read a school year table once
-on request. Source and table settings are in `SchoolCalendars` in the registry. Scheduled
+on request. Source and table settings are in `SchoolYears` in the registry. Scheduled
 refreshes exclude this table. Only the [Ontario Ministry of Education calendar](https://www.ontario.ca/page/school-year-calendars)
 is configured. © King's Printer for Ontario. Use it for private, non-commercial planning and retain
 the credit. See the [copyright information](https://www.ontario.ca/page/copyright-information).
 The release time, age range and vacation months are local planning assumptions.
 
-## Shared calendars
+## Shared sources
 
 [The registry](../backend/src/Oggio.Discovery/sources.json) lists the
 shared entries, [local programmes](#local-programmes), personal
@@ -49,7 +49,7 @@ entries cover different categories at the same provider.
 | [Ottawa Public Library RSS](https://booking.biblioottawalibrary.ca/en/rss-events) | Programs at 25 mapped branches. Require a start and an explicit audience such as all ages, adults or one age range. Ignore publication dates and ambiguous ages. |
 | [Brampton](https://bramlib.libnet.info/events), [Hamilton](https://events.hpl.ca/events), [Oakville](https://attend.opl.on.ca/events) and [Waterloo](https://calendar.wpl.ca/events) public libraries | Selected in-person programs from each Communico **Add To Calendar** subscription. The maps cover 9, 24, 7 and 4 branches respectively. A subscription includes up to 500 sessions before filtering. Later dates may be missing. |
 | [Ajax](https://ajaxlibrary.libnet.info/events), [Cambridge](https://ideaexchange.libnet.info/events) and [Middlesex County](https://middlesex.libnet.info/events) public libraries | The same subscription checks cover 4, 5 and 14 locations respectively, including River Heights EarlyON in Middlesex. Exclude placeholder locations even when they have coordinates. |
-| [613cal](https://613cal.ca/agents.txt) | Ottawa-area single, timed events with known venues, coordinates and a family, all-ages or adult audience. Exclude nightlife, conferences and incomplete calendars. [613cal](https://613cal.ca/) invites readers to use and cite the event feed. Show the source and original listing. |
+| [613cal](https://613cal.ca/agents.txt) | Ottawa-area single, timed events with known venues, coordinates and a family, all-ages or adult audience. Exclude nightlife, conferences and incomplete listings. [613cal](https://613cal.ca/) invites readers to use and cite the event feed. Show the source and original listing. |
 | [Togather](https://togather.foundation/llms.txt) | Greater Toronto music, arts, culture and community events. Query a fixed 75 km area around Toronto. Require published in-person events with usable coordinates and a [CC0](https://creativecommons.org/publicdomain/zero/1.0/) declaration on each record. Leave library events to the direct feed. Assume no child eligibility without all-ages evidence. The [public Toronto node](https://staging.toronto.togather.foundation/api/v1/events) is a staging service. Availability and identifiers can change. |
 | [Artsdata](https://docs.artsdata.ca/architecture/overview.html) | Canadian performances and cultural events at [59 mapped venues](arts-venues.md). Query the [public knowledge graph](https://docs.artsdata.ca/architecture/sparql.html) with known place identifiers. Check the municipality, time zone, attendance mode and status. Titles alone never determine a location. Artsdata and the underlying Wikidata coordinate statements use CC0. |
 
@@ -70,7 +70,7 @@ The earliest export timestamp limits freshness. Skip closures, virtual,
 private, recurring and unrecognised programs. Discard descriptions after
 checking the audience and availability. Use the listing for registration,
 accessibility, fees and capacity. The subscription can omit changes to
-availability. These calendars do not carry a municipal open data licence.
+availability. These subscriptions do not carry a municipal open data licence.
 
 [Audience rules](../backend/src/Oggio.Infrastructure/Discovery/LibraryAudience.cs)
 vary by library. Check [Brampton's children's guide](https://www.bramptonlibrary.ca/children),
@@ -102,7 +102,7 @@ Most of its branch entries lacked coordinates when checked.
 - Request Toronto recreation by local date in two 15-day windows.
   Keep the activity rules in the reader so a new programme category does
   not require a matching change to an upstream title filter. Both windows
-  must be complete before the saved calendar changes.
+  must be complete before the saved events change.
 - Check [public swimming](https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/swim-water-activities/drop-in-swimming/),
   [skating and ice programs](https://www.toronto.ca/explore-enjoy/parks-recreation/program-activities/ice-snow-activities/public-leisure-skating/)
   and [free recreation centres](https://www.toronto.ca/explore-enjoy/parks-recreation/how-to-use-our-services/how-to-register-for-recreation-programs/free-lower-cost-recreation-options/)
@@ -115,7 +115,7 @@ Most of its branch entries lacked coordinates when checked.
   Both rules require a minimum age below 18. A family or caregiver session,
   a reservation, a missing section or an open age range needs independent
   price evidence. A free child place cannot establish the cost for an adult.
-  The new column changes the source URL. Refresh the calendar after updating.
+  The new column changes the source URL. Refresh the source after updating.
   Toronto's swimming policy also specifies ages zero through five with
   caregivers for preschool swim. An explicit younger maximum still applies.
   Only the reviewed source can replace a missing upper bound. Conflicting
@@ -134,7 +134,7 @@ Most of its branch entries lacked coordinates when checked.
   A free admission label covers the session. Equipment, rentals and reservations may have separate conditions.
 - For swimming, `PoolSupervision` records the applicable city's age bands.
   Check Toronto's swimming policy above and [Mississauga's wristband rules](https://www.mississauga.ca/recreation-and-sports/sports-and-activities/swimming/swimming-wristbands/)
-  when updating these limits. Use the category on a community calendar
+  when updating these limits. Use the category on a community schedule
   or a recognized municipal swim programme to attach the rules. Family
   search plans for the strictest ratio among the supervised children
   present without assuming swim tests or extra equipment. Review the
@@ -147,7 +147,7 @@ Most of its branch entries lacked coordinates when checked.
   pad cannot establish a future closure or a pool's availability.
   Check [current alerts](https://www.toronto.ca/explore-enjoy/parks-recreation/places-spaces/parks-recreation-service-alerts/outdoor-rink-closures-service-alerts/)
   before leaving. Both supplements are limited to 512 KiB each within
-  the same calendar budget. Their absence preserves the schedule.
+  the same source's budget. Their absence preserves the schedule.
 - [Library matching](../backend/src/Oggio.Infrastructure/Discovery/LibraryAdapter.cs)
   narrows audience bands using published titles and [Ready for Reading](https://tpl.ca/ready-for-reading/programs/),
   [After School Club](https://tpl.ca/programs-and-classes/programs-for-kids-families/after-school-clubs/)
@@ -177,14 +177,14 @@ reads a small set of reviewed publisher pages. The local API needs a restart
 after a registry change. Hosted discovery and SQL Server exclude these
 sources. Keep these facts local and check publisher terms before any other use.
 
-| Calendar | Selection |
+| Source | Selection |
 | --- | --- |
 | [BurlOak Theatre Group](https://www.botg.ca/holidaypantomime) · [access rules](https://www.botg.ca/robots.txt) · [Visit Oakville](https://visitoakville.com/events/) · [access rules](https://visitoakville.com/robots.txt) | For personal search, credit both hosts. Read the all-ages series and its current show, then one directory and at most one matching article. The directory supplies a title and dated range. Require the same venue, street, town, booking link and a shared passage. Keep only the producer’s explicit starts inside that range. Discard the description. Leave price and end time unknown. Never request the box office or images. |
 | [Evergreen](https://www.evergreen.ca/evergreen-brick-works/explore/) · [copyright notice](https://www.evergreen.ca/privacy-accessibility-policies/) | Credit Evergreen and the authors. Keep the notice with the data. Use the text for personal or community planning only. No resale or commercial use. No images. Read up to two featured programme pages and check their dates, venue and separate daily schedules. A free activity can still require payment at the entrance. Check parking and the shuttle before leaving. |
 | [Burlington IQ](https://burlingtoniq.ca/holiday-events/) · [privacy](https://burlingtoniq.ca/privacy/) · [park location](https://mapcarta.com/W25795899) © OpenStreetMap contributors | A single seasonal guide may publish dates without times in its event record. Read daily hours only when the visible answer, structured answer, weekday, date range and reviewed street agree. Require an invitation to families or all ages. Skip exceptions and leave admission unknown. Check the linked organiser before travelling. |
 | [The Oakville Digest](https://oakvilledigest.ca/events/) · [terms](https://oakvilledigest.ca/terms/) | Read up to eight upcoming pages. A matched article can confirm a minimum age, a fee per participant or a family spectator game when its date, hours, place and age evidence agree with the structured listing. Leave tiered admission unpriced. This uses the same pages without opening ticket links. The [lab](https://visitoakville.com/partner/steamulation-lab-2/) pin estimates the street block from neighbouring addresses in the [Oakville address layer](https://skfd.github.io/oakville-address-layer/). Contains information licensed under the [Open Government Licence — Town of Oakville](https://www.oakville.ca/town-hall/town-studies-plans-projects/town-initiatives/open-data/open-data-licence/). |
 | [Kakiout](https://kakiout.com/toronto) · [API](https://kakiout.com/openapi.yaml) · [terms](https://kakiout.com/terms) | Read public family events through the next 30 days, including events already underway. Require a published, in-person listing with a confirmed duration or explicit daily programme hours that agree with both endpoints. Skip ambiguous dates, booking status and age limits. Check availability and age suitability with the organiser. Credit Kakiout and retain the link to its listing. |
-| [Experience Brampton](https://experiencebrampton.ca/events/) · [city terms](https://www.brampton.ca/EN/Online-Services/Pages/TermsofUse.aspx) | Compare the monthly calendar with each linked event. Require the same title, start time and a known venue for a family programme. Check admission and duration separately with the organiser. |
+| [Experience Brampton](https://experiencebrampton.ca/events/) · [city terms](https://www.brampton.ca/EN/Online-Services/Pages/TermsofUse.aspx) | Compare the monthly listing with each linked event. Require the same title, start time and a known venue for a family programme. Check admission and duration separately with the organiser. |
 | [Sauga Arts HUB](https://www.saugaartshub.com/events/month/) · [content policy](https://www.saugaartshub.com/content-policy/) | Read the published month grid and structured events. Confirm the title, dates, times, address, venue, age guidance and cost against the linked page. Check the organiser’s listing for tickets and age recommendations. |
 | [Live Port Credit](https://liveportcredit.com/feed/) | Read the community RSS feed once. Use dated, family-friendly entries with explicit hours, a recognised address and clear admission information. Individual vendors may charge separately. |
 | [Voice Linking Association](https://www.voicelinking.org/newslist) · [RSS](https://www.voicelinking.org/newslist?format=rss) · [access rules](https://www.voicelinking.org/robots.txt) | Personal planning only. Read the public feed once, with no requests for articles, images or registration pages. Keep the link to the organiser. Confirm registration and availability. The [municipal centre directory](https://www.oakville.ca/parks-recreation-culture/facilities-rentals/facility-locations/community-centres/) names the site. The [pool location](https://www.places2swim.com/locations/queen-elizabeth-park-pool-in-oakville-ontario-canada/c76ca2fe-8079-4022-b774-c93a7ca82641) approximates the building, so check the correct entrance. |
@@ -194,16 +194,16 @@ sources. Keep these facts local and check publisher terms before any other use.
 | [Ontario Parks](https://www.ontarioparks.ca/events) · [© King's Printer for Ontario](https://www.ontario.ca/page/copyright-information) · [map](https://mapcarta.com/W151891140) | Read one public agenda. Match the date, weekday, start and mapped park to the corresponding panel. Require a family invitation and end time. Skip conflicting times, restricted ages and webinars. Check park admission, weather and the exact meeting place with the park. |
 | [Downsview Park](https://downsviewpark.ca/events) · [terms](https://downsviewpark.ca/terms-and-conditions) | Follow upcoming single dates. Verify each against its full Smart Date fields, title, park zone and any linked [programme rules](https://downsviewpark.ca/nature-connection). Free admission requires an explicit tag. Register with the park and check the meeting point. |
 | [Toronto and Region Conservation Authority](https://calendar.trca.ca/) · [terms](https://trca.ca/terms-of-service/) | Read current programmes for temporary personal planning. Match a reviewed address, venue, title, times, admission type and age guidance across the index and detail page. Verify tickets with the organiser. Keep these facts local. |
-| [Christmas Fair Etobicoke](https://christmasfair.ca/) | Read dates from the organiser’s calendar link on its public homepage. Confirm the address and displayed market hours for each day. Admission and the hours for individual attractions are separate. |
+| [Christmas Fair Etobicoke](https://christmasfair.ca/) | Read dates from the organiser’s Google Calendar link on its public homepage. Confirm the address and displayed market hours for each day. Admission and the hours for individual attractions are separate. |
 | [The Riverwood Conservancy](https://theriverwoodconservancy.org/) · [privacy](https://theriverwoodconservancy.org/privacy-policy/) | Follow links directly under the events menu. Match the heading, weekday, complete date, start and end times, family eligibility and meeting point. Check registration and donations on the event page. |
 | [Harbourfront Centre](https://harbourfrontcentre.com/whats-on/) · [privacy policy](https://harbourfrontcentre.com/privacy-policy/) | For free family programmes, corroborate the date and first start on the weekly board with the venue, admission and individual performance times. Use numbered notes to distinguish topics within one programme. Venue points approximate the campus location from [Wikidata](https://www.wikidata.org/wiki/Q126485614). |
-| [Peel Art Gallery, Museum and Archives](https://pama.imiscloud.com/PAMA/PAMA/Events/Events_List.aspx) · [privacy](https://www.pama.peelregion.ca/about/privacy) · [Peel website terms](https://www.peelregion.ca/about/privacy/terms-use) | Read public iMIS calendar facts for personal use. Validate event and site keys against the public list. Confirm the date, timezone, title, age guidance and reviewed address on the registration page. Keep each booking separate. Membership discounts do not establish free admission. Confirm the finish time and check availability with the museum. The [museum location](https://en.wikipedia.org/wiki/Peel_Art_Gallery%2C_Museum_and_Archives) is approximate. |
+| [Peel Art Gallery, Museum and Archives](https://pama.imiscloud.com/PAMA/PAMA/Events/Events_List.aspx) · [privacy](https://www.pama.peelregion.ca/about/privacy) · [Peel website terms](https://www.peelregion.ca/about/privacy/terms-use) | Read public iMIS event facts for personal use. Validate event and site keys against the public list. Confirm the date, timezone, title, age guidance and reviewed address on the registration page. Keep each booking separate. Membership discounts do not establish free admission. Confirm the finish time and check availability with the museum. The [museum location](https://en.wikipedia.org/wiki/Peel_Art_Gallery%2C_Museum_and_Archives) is approximate. |
 | [Toronto International Ballet Theatre](https://www.torontoballet.ca/) · [terms](https://www.torontoballet.ca/terms-conditions) | Match a current season and venue to individual performance times and audience information. Check ticket dates in the page without contacting sellers. Confirm seats and duration at booking. |
 | [The Christmas Story](https://www.thechristmasstory.ca/faq) | Match the weekday and time on reservation links with the year in the booking path. Children are welcome. Suggested donations are optional. |
-| [Second City Toronto](https://ca.tickets.secondcity.com/agb) | Public ticket calendar, single on-sale Kids performances at the Mainstage. Use the displayed minute. Record a published starting price as a lower bound and leave hidden end times unknown. |
-| [Royal Botanical Gardens](https://www.rbg.ca/events-experiences/) · [terms](https://www.rbg.ca/website-terms-policies/) | Follow featured experiences and read structured events at Hendrie Park. For the winter operating calendar, account for the January rollover and closures. |
+| [Second City Toronto](https://ca.tickets.secondcity.com/agb) | Public ticket listing, single on-sale Kids performances at the Mainstage. Use the displayed minute. Record a published starting price as a lower bound and leave hidden end times unknown. |
+| [Royal Botanical Gardens](https://www.rbg.ca/events-experiences/) · [terms](https://www.rbg.ca/website-terms-policies/) | Follow featured experiences and read structured events at Hendrie Park. For winter opening dates, account for the January rollover and closures. |
 | [Downey’s Farm](https://downeysfarm.com/) | Check linked festival and farm event pages for structured schedules. Use explicit Santa dates and farm hours where published. Individual activities can require separate reservations. |
-| [Mississauga neighbourhood schedules](https://onkids.ca/mississauga/) · [personal use terms](https://onkids.ca/terms/) | Use small public boards for local, non-commercial planning only. Read the dated sessions for reviewed locations. The publication date must be fresh. Do not fetch the individual calendar downloads. These boards never request the booking system. Library programmes come from the city's catalogue instead. Check the linked schedule and confirm exceptions with the operator. |
+| [Mississauga neighbourhood schedules](https://onkids.ca/mississauga/) · [personal use terms](https://onkids.ca/terms/) | Use small public boards for local, non-commercial planning only. Read the dated sessions for reviewed locations. The publication date must be fresh. Do not fetch the download for each session. These boards never request the booking system. Library programmes come from the city's catalogue instead. Check the linked schedule and confirm exceptions with the operator. |
 | [Mississauga recreation locations](https://www.mississauga.ca/recreation-and-sports/locations-and-rentals/locations/) · [indoor facility types](https://www.mississauga.ca/recreation-and-sports/locations-and-rentals/) · [terms](https://www.mississauga.ca/home/privacy-and-terms/) | © City of Mississauga. For private study, share one directory read across approved pool and skating boards. Match a reviewed programme, venue name, street and facility type. The directory can flag a general site notice. Check the linked location for affected dates and activities. |
 | [Active Mississauga](https://anc.ca.apm.activecommunities.com/activemississauga/activity/search) · [city terms](https://anc.ca.apm.activecommunities.com/activemississauga/publiccontents/termsofuse) · [vendor terms](http://www.activenetwork.com/information/terms-of-use.htm) | Read the city's public registration catalogue directly, without an account. Search only library drop-in programmes for the next 14 days at 16 mapped branches. Take single dates from the search. Take a weekly programme's dates only from its own date page, including breaks and exception dates. Each pass reads the 20 date pages with the soonest sessions. Skip full sessions, older adult programmes, unmapped branches and any date page with an unfamiliar layout. Never read fees, enrolment or participant data. A price is never assumed. Confirm closures with the branch. |
 | [City of Mississauga](https://www.mississauga.ca/arts-and-culture/) · [terms](https://www.mississauga.ca/home/privacy-and-terms/) | © City of Mississauga. Combine featured links with the current guide linked by [Visit Mississauga](https://www.visitmississauga.ca/). The city supplies the Family or All Ages designation, venue and either the session list or a matching structured performance. Check Adamson Estate, Benares Historic House, Bradley Museum, Meadowvale Theatre and Living Arts Centre. Local searches use recognised activity terms from the programme text. |
@@ -216,10 +216,10 @@ Require separate adult and youth admission on every copy of the sports card.
 Leave the price unknown. Skip truncated descriptions, conflicting copies and
 age restrictions. A shortened card without the workshop description cannot
 confirm a child's minimum age or a per-person price. This uses the existing
-calendar pages without opening event details.
+listing pages without opening event details.
 
 The adapter reads public listing facts only. It never follows ticket links.
-The calendar template reader does not contact the calendar provider.
+The Google Calendar link reader does not contact Google.
 For an event details panel, it accepts one UTC interval or an explicit
 daily repeat of up to seven dates. If the local hours, date span or venue
 disagree, it skips the whole repeat. The organiser page is the source.
@@ -231,7 +231,7 @@ results when publishers change their markup or publish a new programme.
 For a required iMIS booking, check the separate registration deadline
 against the event start and local time zone. A date alone leaves the exact
 cutoff unknown. A precise deadline expires a recommendation even if a
-second calendar omits the cutoff. A short instructor-led making workshop
+second source omits the cutoff. A short instructor-led making workshop
 with a registration deadline can show the booked class window. Leave the
 finish unconfirmed for performances, receptions and conflicting schedules.
 When the listing gives a per-project charge with tax and separate admission,
@@ -246,7 +246,7 @@ check [Stay Happening](https://stayhappening.com/mississauga--kids)
 listing. A refresh can use one category page and one linked event there.
 Require the same location, host, event hours, class times and price, and
 independent age and duration evidence. Skip conflicting sessions. No
-registration portal is contacted. Keep the original calendar link and
+registration portal is contacted. Keep the original listing link and
 confirm the total charge with the organiser.
 
 For a dated series included in venue admission, the same monthly reader
@@ -260,14 +260,14 @@ page is public and no form is submitted. Membership benefits do not make
 general admission free.
 
 For a near-term link in a guide that names a configured venue, the importer
-can check one public venue calendar such as
+can check one public venue page such as
 [Celebration Square](https://www.mississauga.ca/arts-and-culture/locations/celebration-square/).
 It follows a new city event URL only when the venue heading, event title,
 schedule identifier and local start agree. It reads the venue page once
 even for several referrals. The destination must independently confirm its
 canonical URL, family audience, address, date and both times. Conflicting
 or missing links leave the original URL in place. Programme names and
-dates come from the calendars. The detail cap stays at eight pages.
+dates come from the sources. The detail cap stays at eight pages.
 
 On a recurring City programme page, use shared descriptions and activity
 lists for search topics. A heading with a separate date or a date in its
@@ -301,7 +301,7 @@ address, two local times, date, title and public link. It skips all-day
 entries, restricted audiences and ambiguous bookings. The
 [centre's EarlyON policy](https://cdrcp.com/earlyon/) covers children
 from birth to six with a caregiver. Admission must also be zero on the
-calendar. Check space before leaving. No account access, registration
+timetable. Check space before leaving. No account access, registration
 links or event detail requests are needed. See the
 [publisher's privacy policy](https://cdrcp.com/privacy-policy/).
 
@@ -313,10 +313,10 @@ matching event record. A repeated family activity can also qualify when
 its description pairs its own title with the entire published age range
 from birth in years. Other recurring programmes stay on the directory
 feed. The optional centre qualifier identifies the operator as written
-in the directory. If both calendars agree on the programme, location,
+in the directory. If both sources agree on the programme, location,
 times, admission and eligible ages, the directory entry gains a direct
 centre link. Each source retains its own verification history. If both
-calendars show exactly one session on the local day and agree on duration
+sources show exactly one session on the local day and agree on duration
 but give different starts, the centre time is shown with a warning and both
 links. The visit stays unconfirmed. Multiple possible matches remain separate.
 
@@ -331,7 +331,7 @@ and address on the venue page. On a shared board, verify the same details
 in the venue directory and require the session link to agree. The reader skips
 ambiguous or moved locations. Check the provider for closures and exact entrances.
 If a board shows a weekday and date above the sessions, both must agree
-with the calendar day ID. Ignore repeated day IDs and hidden times. The
+with the day’s ID. Ignore repeated day IDs and hidden times. The
 displayed publication date must also be visible and unambiguous.
 
 The [swim](https://onkids.ca/mississauga/drop-in-swim/) and
@@ -415,7 +415,7 @@ Run `dotnet test backend/tests/Oggio.Tests --filter FullyQualifiedName~LocalProg
 for offline examples. The December 2026 comparison can also replay privately
 captured responses from that week. Set `OGGIO_PROGRAM_REPLAY` to an absolute
 directory with one `<hostname>.html` per local programme. Use the current
-calendar format for Oakville and detail pages for linked sources.
+listing format for Oakville and detail pages for linked sources.
 The replay supplies synthetic index links for those pages. Set
 `OGGIO_PROGRAM_RUNS` to 1–400 (default 300). The test shuffles publisher order,
 clears its temporary SQLite feeds, runs discovery, reads the merged index and
@@ -438,7 +438,7 @@ matching headliner and ticket listings at the same venue and start time.
 
 The following sources are for personal use in development SQLite only.
 They have no general open-data licence. The links below document the
-publishers' calendars and policies. The [registry](../backend/src/Oggio.Discovery/sources.json)
+publishers' listings and policies. The [registry](../backend/src/Oggio.Discovery/sources.json)
 lists exact venue names and rounded coordinates.
 
 | Publisher | Scope |
@@ -447,8 +447,8 @@ lists exact venue names and rounded coordinates.
 | [West End YMCA](https://www.ymcagta.org/find-a-y/west-end-ymca) and [Mississauga YMCA](https://www.ymcagta.org/find-a-y/mississauga-ymca) · [terms](https://www.ymcagta.org/terms-of-use) | Read only public, dated Virtuagym child and youth programme facts with an explicit age range. Skip registered sessions and public holidays. Confirm day-pass access, fees, adult supervision and space with the centre. |
 | [Scotiabank Arena](https://www.scotiabankarena.com/events) · [policy](https://www.scotiabankarena.com/privacy-policy) | On-sale games with a dated start and a venue detail link on the upcoming page. The arena schedule takes precedence over syndicated game times. For cards marked as team games without an overriding age restriction, apply the [arena child ticket policy](https://www.scotiabankarena.com/plan-your-visit/plan-your-visit-faq). Check seats and adult accompaniment before attending. |
 | [Coca-Cola Coliseum](https://www.coca-colacoliseum.com/events) · [policy](https://www.coca-colacoliseum.com/privacy-policy) | Same schedule checks for home games. The [children's ticket policy](https://www.coca-colacoliseum.com/plan-your-visit/faq) requires an adult and a ticket for children older than 24 months. Use the [Coliseum coordinates](https://en.wikipedia.org/wiki/Coca-Cola_Coliseum). |
-| [Destination Toronto](https://www.destinationtoronto.com/events) · [policy](https://www.destinationtoronto.com/privacy-policy) | Share one embedded calendar across music, nightlife, arts, family events, festivals and guided tours that name a mapped sports venue. Require coordinates near the mapped venue or inside the approved area for new venues. For direct listings treat inverted ends, one-hour placeholders and long spans as unknown. Family screenings require a specific duration, the film and children’s categories, a readable description and no conflicting restriction. Confirm the rating before booking. |
-| [TTC service updates](https://www.ttc.ca/riding-the-ttc/Updates) · [website terms](https://www.ttc.ca/transparency-and-accountability/policies/web-site-terms-and-conditions-of-use) | For personal, non-commercial use only. When a tourism calendar lists workshops, check the current TTC events article if available. Require a matching city listing link, programme name, venue and first start. Interpret only printed dates and times within verified calendar rows. The schedule can narrow a run but cannot introduce an event. Store no article text. No request goes to the embedded city link. |
+| [Destination Toronto](https://www.destinationtoronto.com/events) · [policy](https://www.destinationtoronto.com/privacy-policy) | Share one embedded listing across music, nightlife, arts, family events, festivals and guided tours that name a mapped sports venue. Require coordinates near the mapped venue or inside the approved area for new venues. For direct listings treat inverted ends, one-hour placeholders and long spans as unknown. Family screenings require a specific duration, the film and children’s categories, a readable description and no conflicting restriction. Confirm the rating before booking. |
+| [TTC service updates](https://www.ttc.ca/riding-the-ttc/Updates) · [website terms](https://www.ttc.ca/transparency-and-accountability/policies/web-site-terms-and-conditions-of-use) | For personal, non-commercial use only. When a tourism site lists workshops, check the current TTC events article if available. Require a matching city listing link, programme name, venue and first start. Interpret only printed dates and times within verified rows. The schedule can narrow a run but cannot introduce an event. Store no article text. No request goes to the embedded city link. |
 | [Tonightlife](https://tonightlife.co/events) · [listing checks](https://tonightlife.co/about/how-we-check) | Headliner cards at CODA, the Phoenix and REBEL. Require the link date and section date to agree. Check ID and doors with the club. |
 | [Tourism Hamilton](https://tourismhamilton.com/events-calendar/partner/td-coliseum/) · [city terms](https://www.hamilton.ca/terms-use) | Read the venue grid for the next 30 local days. Ignore unrelated suggestions, then check each listed title, venue and day against the performance page for the start time. The card alone does not establish age limits. No automated requests to the league or Coliseum. |
 
@@ -458,21 +458,21 @@ restriction. Confirm age suitability with the organiser. A second sitting
 on that date needs two complete, non-overlapping time ranges and an exact
 match between the first range and the dated entry. A price of zero requires
 an explicit free flag without conflicting payment language. These checks
-use the same calendar response and retain no description.
+use the same response and retain no description.
 
-Keep library announcements from that calendar out of the search results
+Keep library announcements from that source out of the search results
 unless the library independently lists the session. For a unique match
 on branch, coordinates, heading and both times, show the announcement
 as a second link. The library supplies ages, cost, registration status
 and the date of the last update. A second link cannot verify availability.
 
-For a multi-day exhibition at a reviewed venue, the tourism calendar
+For a multi-day exhibition at a reviewed venue, the tourism listing
 can include the venue name or its initials in the title. Check the
-[TorontoDo venue calendar](https://torontodo.com/venues/royal-ontario-museum-toronto)
+[TorontoDo venue page](https://torontodo.com/venues/royal-ontario-museum-toronto)
 ([privacy](https://torontodo.com/privacy)) and at most one event page.
 Use its heading only when the words also identify the organiser’s event
 URL and the title, venue and full date range agree. Keep the tourism
-calendar’s explicit sessions, original heading and link. A stated
+listing’s explicit sessions, original heading and link. A stated
 surcharge is separate from admission. A starting price is only a lower
 bound. Check the cost of tickets for the whole household before booking.
 
@@ -490,7 +490,7 @@ highlights, their times, venues and absence of duplicates in the lineup.
   [policy](https://mississaugadropin.com/robots.txt) excludes API crawling.
 - The Toronto Festivals & Events file, which is on a
   [disallowed download path](https://ckan0.cf.opendata.inter.prod-toronto.ca/robots.txt).
-- Eventbrite, paywalled pages, private calendars and general search results.
+- Eventbrite, paywalled pages, private listings and general search results.
 
 ## Refresh rules
 
@@ -503,7 +503,7 @@ must share the scheme, host and path of `Url`.
 
 Run `./ingest --estimate` to inspect the next local refresh offline. Add
 `--region "Greater Toronto"` to narrow the estimate. This reads an existing
-development SQLite calendar without running migrations. A missing database
+development SQLite database without running migrations. A missing database
 gives a first-run estimate. The JSON identifies sources by the same short
 ID as `--health` and groups network limits by host.
 
@@ -515,7 +515,7 @@ Individual location links do not add requests.
 
 To select by travel time across region boundaries, use
 `./ingest --estimate --for-families tools/families/households.tsv`.
-The optional [family selector](../tools/families/README.md#refresh-fewer-calendars)
+The optional [family selector](../tools/families/README.md#refresh-fewer-sources)
 also works for local refreshes, `--list` and `--health`. It keeps feeds with
 unrestricted new locations. A reader with a geographic limit can skip
 a feed only when its whole accepted area and any mapped exceptions are
@@ -530,15 +530,15 @@ no intervening refresh, configuration change or publisher update. Use
 stored timestamp or advances the clock for an actual refresh.
 
 Use `./ingest --estimate --source <id>` with one of those ten-character
-IDs to inspect an individual calendar. Run `./ingest --source <id> --traffic`
-to refresh just that calendar if due or if its mapping has changed. This
+IDs to inspect an individual source. Run `./ingest --source <id> --traffic`
+to refresh just that source if due or if its mapping has changed. This
 keeps the normal publication, caching, request and delay rules, including
 any approved companion pages. You can also combine the selector with
-`--region` or `--health`. To select several calendars for one pass,
+`--region` or `--health`. To select several sources for one pass,
 give `--source` a comma-separated list of IDs without spaces. A repeated,
 unknown, ambiguous or disabled ID stops the entire command before it
 reads a publisher. Selections respect the current region and household
-reach filters. The [local recheck planner](../tools/families/README.md#recheck-the-calendars-behind-current-results)
+reach filters. The [local recheck planner](../tools/families/README.md#recheck-the-sources-behind-current-results)
 can produce a verified group for a saved set of family choices.
 Use the normal broad refresh to find newly published activities.
 
@@ -554,17 +554,17 @@ Use the normal broad refresh to find newly published activities.
   edit or another process updating the cache can change that set.
 
 Use the traffic report for actual request and byte counts. Publishers
-can return fewer pages, and calendar indexes can save individual visits.
+can return fewer pages, and index pages can save individual visits.
 
 The job checks robots once per host per pass and applies its rules to each URL.
-Each refresh prints aggregate `Calendar traffic` counters. `Requests`
+Each refresh prints aggregate `Source traffic` counters. `Requests`
 includes policy fetches and attempts without a response. `Policies` counts
 robots requests. `Conditional` and `NotModified` count requests with
 validators and HTTP 304 responses. `BodyBytes` uses available buffered
 body lengths, excluding 304s. `UnknownSize` counts other responses with
 no length. Use these figures to compare refreshes. They exclude headers
 and cannot measure compressed network traffic or a bill.
-Run `./ingest --traffic` for a second JSON line, `Calendar publishers`,
+Run `./ingest --traffic` for a second JSON line, `Source publishers`,
 with those counts per host. `RequestedDelaySeconds` is the sum of
 rate-limit pauses requested on that host. Multiple hosts can be
 waiting at once, so the sum can exceed elapsed time. When present,
@@ -589,7 +589,7 @@ or how many pages can be requested. Each response has a 30 second and
 response cannot replace a good snapshot. Each pass has 440 seconds for
 refresh work. The hosted job allows 480 seconds including startup and shutdown.
 
-The local macOS launcher accepts up to 8,192 characters in a calendar
+The local macOS launcher accepts up to 8,192 characters in a source
 request, including encoded filters such as a full venue list. The
 endpoint through the path and all public event links retain their
 2,048-character limit. A paged query must use its registered endpoint.
@@ -613,7 +613,7 @@ An early refresh keeps the last confirmation time of an unchanged session.
 It cannot verify a new or rescheduled session. Today needs verification on
 the household's local date.
 
-The index of a linked calendar always gets a fresh request. A detail page
+The index of a linked source always gets a fresh request. A detail page
 can reuse its own ETag or modification date for up to 48 hours when the
 full URL, published card, reader settings and venue rules still agree.
 The cache stores a digest of the index evidence alongside the validators.
@@ -624,7 +624,7 @@ unrequested 304 cannot confirm any session.
 For city programmes, a recurring drop-in may describe the invitation to
 children and adults and the requirement for supervision in the programme
 itself. That can establish a family audience if the age panel is absent.
-The calendar also checks the date and time in each session link. A free
+The reader also checks the date and time in each session link. A free
 activity needs an explicit offer with no conflicting fee or condition.
 
 When the age, category and accessibility labels all disappear, an unchanged
@@ -668,7 +668,7 @@ attempt time and a count capped at two. The log reports these skips
 separately from reused sessions.
 
 The same two-read pause applies to an unchanged, named appointment
-when the calendar rules out a start in the next 48 hours. The index is
+when the index rules out a start in the next 48 hours. The index is
 still read on every due refresh. A registration with a date but no time
 protects the whole local day at that boundary. A dated timetable must
 have all its published days beyond the cutoff. Count an empty result
@@ -687,7 +687,7 @@ again. Deferral never renews the check time of a saved event.
 For a recurring programme with individually dated cards, the last
 published date can link to a further session of the same programme.
 Read at most one such page per refresh and only after the selected
-calendar cards. A full queue defers this lead. A previous result keeps
+event cards. A full queue defers this lead. A previous result keeps
 its original timestamp only while the same parent page links to it
 and the title, venue, admission type and time window still agree.
 Removing the link removes that result.
@@ -699,7 +699,7 @@ the index. Keep publisher examples in tests only.
 
 ## Monitoring coverage
 
-`./ingest --health` reads stored diagnostics for approved calendars. Add
+`./ingest --health` reads stored diagnostics for approved sources. Add
 `--region` to narrow the report. The source ID is a short hash of the
 registered URL so multiple feeds at one host can be distinguished without
 logging their query strings. Routine refreshes print warnings automatically.
@@ -721,7 +721,7 @@ do, health reports `partial` unless a stronger warning applies.
 The library can change an event identifier while keeping the same session.
 For a mapped location, `BranchCode` comes from the city's [branch directory](https://open.toronto.ca/dataset/library-branch-general-information/).
 When updating the map, match the physical location by name and coordinates.
-Keep codes unique within the feed. They supply a branch calendar link
+Keep codes unique within the feed. They supply a link to the branch’s events
 for people to check if the event page moves. The reader never fetches
 that page or uses it as evidence of a match or registration status.
 
@@ -762,7 +762,7 @@ without these signals restores the sessions. No branch pages are fetched.
   publisher before changing matching rules. A `drop` means 30-day volume
   fell to a quarter or less of a baseline of at least ten. The baseline is
   the larger of today's peak and the median of up to 14 previous UTC daily
-  peaks. Source counts precede cross-calendar deduplication.
+  peaks. Source counts still include events that several sources list.
 
 The health command exits 1 if any selected source needs review. The
 7- and 30-day counts are snapshots at the last successful observation.
@@ -774,7 +774,7 @@ Raw keyword tags are discarded after matching against the setup catalog.
 Run `dotnet test backend/tests/Oggio.Tests --filter FullyQualifiedName~YearRoundDiscoveryTests`
 to replay changing event links, locations, categories and dates across
 27 months, including leap day and daylight-saving transitions. Synthetic
-calendars verify the pipeline, while live reports measure publisher supply.
+sources verify the pipeline, while live reports measure publisher supply.
 
 ## Adding a source
 
@@ -786,7 +786,7 @@ calendars verify the pipeline, while live reports measure publisher supply.
    `jsonld`, `toronto-drop-in`, `toronto-library`, `library-ical`, `613cal`, `shared-events`
    and `artsdata`. All `local-` formats are restricted to personal use
    with the local database. Use exact venue keys where the feed omits coordinates.
-   A single-venue team calendar can specify `AccompaniedTeamGames`
+   A single-venue team source can specify `AccompaniedTeamGames`
    with a reviewed on-site policy URL. This enables the arena schedule
    reader. Confirm the publisher allows children with an adult and
    identifies team games separately from concerts and private events.
@@ -807,10 +807,10 @@ calendars verify the pipeline, while live reports measure publisher supply.
    the mapping version in [RefreshHandler](../backend/src/Oggio.Application/Discovery/Refresh/RefreshHandler.cs).
    For a local publisher that embeds schema.org Event objects, start with
    `local-schema`. When one approved page contains the whole listing,
-   set `SinglePage` to true. This caps the estimate at one calendar request
+   set `SinglePage` to true. This caps the estimate at one listing request
    and lets a validator cover that document. Leave it off for paginated
    listings, where a validator can only describe the first page.
-   For a calendar that links to events, configure
+   For a source that links to events, configure
    `DetailPath` as the approved path prefix. The reader accepts one plain
    slug below that path on the same HTTPS host. Root paths require
    `DetailSuffixes` or the exact same-site URL of an `EventMenu`.
@@ -818,7 +818,7 @@ calendars verify the pipeline, while live reports measure publisher supply.
    requires each menu label to match its event heading, allowing an
    optional leading year matching the session. Two query formats have
    separate rules. A city occurrence selector still belongs to the same
-   schedule. A `local-imis` calendar uses the event and website keys from
+   schedule. A `local-imis` source uses the event and website keys from
    each dated row as separate detail identities. Configure the reviewed
    directory for the public display endpoint and map full addresses to
    named venues. For a single registered venue, the street and postal
@@ -846,14 +846,14 @@ calendars verify the pipeline, while live reports measure publisher supply.
    coverage. An occurrence date in a link can help prioritise new or
    recurring programmes, but every session must come from a detail page.
    With WP Event Manager, set `CategoryPath` on a local structured
-   calendar to the publisher’s category archive prefix. The index can
+   source to the publisher’s category archive prefix. The index can
    suggest one category when two distinct upcoming titles begin with
    the same words as a published category tag. Require a matching
    canonical URL, the same vetted locations and the same eight detail
    requests across the two indexes. Read the complete local date,
    hours, address and admission type from the event card, compare the
    detail page with its embedded schema and reject disagreements.
-   A `local-venue` calendar can also use `Series` to expand multi-day runs.
+   A `local-venue` source can also use `Series` to expand multi-day runs.
    The first group spans venues, allowing a second programme at a venue
    when its heading names an additional family activity. Priorities
    use publisher categories. The series reader

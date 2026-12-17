@@ -8,7 +8,7 @@ using Oggio.Domain;
 namespace Oggio.Infrastructure.Discovery;
 
 /// <summary>One shared monthly query for the Canadian Artsdata knowledge graph.</summary>
-public sealed partial class ArtsdataAdapter(Catalog catalog) : IPagedCalendar
+public sealed partial class ArtsdataAdapter(Catalog catalog) : IPagedAdapter
 {
     public string Format => "artsdata";
     // Use canonical venue identifiers, never title-only geocoding or household coordinates.
@@ -66,7 +66,7 @@ public sealed partial class ArtsdataAdapter(Catalog catalog) : IPagedCalendar
     {
         using var doc = JsonDocument.Parse(content);
         var rows = doc.RootElement.GetProperty("results").GetProperty("bindings");
-        if (rows.GetArrayLength() > 3500) throw new InvalidDataException("Incomplete Artsdata calendar.");
+        if (rows.GetArrayLength() > 3500) throw new InvalidDataException("Incomplete Artsdata feed.");
         const string prefix = "http://kg.artsdata.ca/resource/";
         var cities = new Dictionary<string, Place?>(StringComparer.Ordinal);
         var candidates = new List<(Listing Event, bool English)>();

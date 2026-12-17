@@ -25,9 +25,9 @@ export class JobSearch {
   readonly examples = examples;
   readonly validate = compileJobs;
   readonly instructions =
-    'Return JSON with one query string. Choose one calendar dataset and only its listed fields. ' +
+    'Return JSON with one query string. Choose one dataset and only its listed fields. ' +
     JSON.stringify(datasets) +
-    ' Use | where, AND, OR, NOT, IN, IS NULL, =, ~, >=, ago(7d), quoted text, | summarize, | order by. For calendars that failed twice this week use SourceRuns | where status = "Failed" AND startedAt >= ago(7d) | summarize attempts = count() by source | where attempts >= 2 | order by attempts DESC. Examples: ' +
+    ' Use | where, AND, OR, NOT, IN, IS NULL, =, ~, >=, ago(7d), quoted text, | summarize, | order by. For sources that failed twice this week use SourceRuns | where status = "Failed" AND startedAt >= ago(7d) | summarize attempts = count() by source | where attempts >= 2 | order by attempts DESC. Examples: ' +
     examples.join('\n');
   current = () => this.applied();
   switch(mode: string) {

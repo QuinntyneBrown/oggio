@@ -31,7 +31,7 @@ class "Verification" as nvr {
   +Check(prior: FeedSnapshot?, listings: IEnumerable<Listing>, now: DateTimeOffset, catalog: Catalog): Listing[]
   +Merge(feeds: IEnumerable<FeedSnapshot>, now: DateTimeOffset): Listing[]
 }
-CalendarAdapter ..|> nad
+IcalAdapter ..|> nad
 FeedAdapter ..|> nad
 SchemaAdapter ..|> nad
 TorontoAdapter ..|> nad

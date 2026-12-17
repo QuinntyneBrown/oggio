@@ -112,7 +112,6 @@ test('keeps all seven dates under the quiet week introduction', async ({ ahead, 
   await expect(ahead.link('Review your household')).toHaveAttribute('href', '/household');
   // There is nothing to browse, so the way onward is Find events.
   await expect(ahead.button('Find outings')).toHaveCount(0);
-  await expect(ahead.main).not.toContainText(/calendar/i);
   expect(await ahead.accessibilityIssues()).toEqual([]);
   await expect(ahead.days).toHaveCount(7);
   await expect(page.getByText('A day at home')).toHaveCount(7);

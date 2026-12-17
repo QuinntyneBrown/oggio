@@ -94,7 +94,6 @@ it('does not display broken or mismatched responses and tries again', async () =
   request().flush({ ...outings, events: [] });
   await view.whenStable();
   expect(host.querySelector('a')?.getAttribute('href')).toBe('/explore');
-  expect(host.textContent).not.toMatch(/calendar/i);
   expect(host.querySelectorAll('article')).toHaveLength(0);
 });
 

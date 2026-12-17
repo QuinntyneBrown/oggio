@@ -1,8 +1,0 @@
-@startuml
-!include <C4/C4_Context>
-LAYOUT_WITH_LEGEND()
-title Context — Register calendar sources
-Person(person, "Calendar maintainer")
-System(og, "Oggio", "A source is a public calendar with an\napproved format, a region, a time zone and\nrecorded terms.")
-Rel(person, og, "Review calendar approvals")
-@enduml

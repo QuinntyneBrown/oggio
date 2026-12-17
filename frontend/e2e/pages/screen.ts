@@ -211,10 +211,13 @@ export abstract class Screen {
       .getByRole('img', { name: /^Oggio(, Today)?$/ })
       .filter({ visible: true })
       .evaluateAll((marks) =>
-        marks.map((mark) => ({
-          ring: getComputedStyle(mark.querySelector('.mark__ring')!).stroke,
-          dot: getComputedStyle(mark.querySelector('.mark__dot')!).fill,
-        })),
+        // The page may replace a logo after it is found. One that has left has no colours to read.
+        marks
+          .filter((mark) => mark.isConnected)
+          .map((mark) => ({
+            ring: getComputedStyle(mark.querySelector('.mark__ring')!).stroke,
+            dot: getComputedStyle(mark.querySelector('.mark__dot')!).fill,
+          })),
       );
   }
   colourScheme() {

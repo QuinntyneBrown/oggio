@@ -41,17 +41,17 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
     public string? VenueCalendarUrl { get; init; }
 
     // A corroborated event-specific link to a reviewed organizer. The
-    // calendar URL remains the source for scheduling and revalidation.
+    // publisher's URL remains the source for scheduling and revalidation.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? OrganizerUrl { get; init; }
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public CalendarEvidence? Corroboration { get; init; }
+    public SourceEvidence? Corroboration { get; init; }
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ScheduleConflict? StartConflict { get; init; }
 
-    // Retain the source record for review when the wider calendar indicates
+    // Retain the source record for review when the wider schedule indicates
     // reduced hours. A repeated sighting alone cannot resolve these doubts.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool HoursUncertain { get; init; }
@@ -76,7 +76,7 @@ public record Listing(string Title, DateTimeOffset Start, DateTimeOffset End, st
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public SupervisionPolicy? Supervision { get; init; }
 
-    // When a linked calendar's page was last read, and when that reading's audience expires. An export
+    // When a linked source's page was last read, and when that reading's audience expires. An export
     // carries them so a copy keeps the original evidence without the publisher's fetch state.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? DetailCheckedAt { get; init; }
@@ -94,9 +94,9 @@ public record FacilityCheck(string Page, bool ConfirmedIndoor, Notice Status, Da
 public record ScheduleConflict(string Page, DateTimeOffset OtherStart);
 public record ProgrammeWindow(DateTimeOffset Start, DateTimeOffset End);
 
-// Preserve the primary calendar heading when a second listing confirms
+// Preserve the primary source's heading when a second listing confirms
 // a more specific title, fee, age group or session within the event.
-public record CalendarEvidence(string Page, string PublisherTitle);
+public record SourceEvidence(string Page, string PublisherTitle);
 
 public record TicketQuote(decimal Minimum, decimal? Maximum, string? Extras);
 

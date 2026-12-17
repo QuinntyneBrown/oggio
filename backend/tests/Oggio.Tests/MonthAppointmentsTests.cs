@@ -7,14 +7,14 @@ using Oggio.Infrastructure.Discovery;
 
 namespace Oggio.Tests;
 
-public partial class MonthCalendarTests
+public partial class MonthAdapterTests
 {
     private static readonly AppointmentBoard Programme = new(new("https://museum.example/public/Events_Calendar.aspx"),
         "https://museum.example/terms", true, "Art Centre Inc.", "8 Pine Street", "New City",
         "8 Pine Street, New City ON, L2W 1Y4");
-    private static Source Exhibitions => Calendar with
+    private static Source Exhibitions => Site with
     {
-        Series = Calendar.Series! with { Appointments = Programme }
+        Series = Site.Series! with { Appointments = Programme }
     };
 
     private static Show Workshop => new(Winter, "creative-lab/2034-12-30", "Creative lab",
@@ -45,9 +45,9 @@ public partial class MonthCalendarTests
     public async Task UsesOnePublicTimetableForMuseumDropInsAndDoesNotAssumeFreeAdmission()
     {
         var store = new FakeFeed();
-        var pages = new CalendarIndexTests.Pages();
+        var pages = new LinkIndexTests.Pages();
         var clock = new Clock(new DateTimeOffset(2034, 12, 30, 13, 0, 0, TimeSpan.Zero));
-        var handler = new RefreshHandler(store, pages, [reader], Infrastructure.LocalData.Load(), clock, new CalendarIndex());
+        var handler = new RefreshHandler(store, pages, [reader], Infrastructure.LocalData.Load(), clock, new LinkIndex());
         pages.Bodies[Exhibitions.Url.AbsolutePath] = Included(Board(Winter, Workshop));
         pages.Bodies[Programme.Url.AbsolutePath] = ProgrammePage();
         pages.Bodies["/events/month/2035-01/"] = Board(Winter.AddMonths(1));
@@ -127,9 +127,9 @@ public partial class MonthCalendarTests
     public async Task FailureIsReportedAndOrdinaryEventsRemainAvailable()
     {
         var store = new FakeFeed();
-        var pages = new CalendarIndexTests.Pages();
+        var pages = new LinkIndexTests.Pages();
         var clock = new Clock(new DateTimeOffset(2034, 12, 30, 13, 0, 0, TimeSpan.Zero));
-        var handler = new RefreshHandler(store, pages, [reader], Infrastructure.LocalData.Load(), clock, new CalendarIndex());
+        var handler = new RefreshHandler(store, pages, [reader], Infrastructure.LocalData.Load(), clock, new LinkIndex());
         var single = new Show(Winter, "pottery", "Paper folding", Price: 9);
         pages.Bodies[Exhibitions.Url.AbsolutePath] = Included(Board(Winter, Workshop, single));
         pages.Bodies["/events/month/2035-01/"] = Board(Winter.AddMonths(1));
@@ -148,8 +148,8 @@ public partial class MonthCalendarTests
         Assert.Empty(reader.Index(disabled, board, Winter).Series);
         var now = new DateTimeOffset(2034, 12, 30, 13, 0, 0, TimeSpan.Zero);
         var catalog = Infrastructure.LocalData.Load();
-        var enabled = await CalendarEstimate.Read([Exhibitions], null, catalog, now, default);
-        var plain = await CalendarEstimate.Read([disabled], null, catalog, now, default);
+        var enabled = await RefreshEstimate.Read([Exhibitions], null, catalog, now, default);
+        var plain = await RefreshEstimate.Read([disabled], null, catalog, now, default);
         Assert.Equal(plain.PageLimit + 1, enabled.PageLimit);
         Assert.Equal(1, Assert.Single(enabled.Publishers, p => p.Host == Programme.Url.Host).PageLimit);
     }

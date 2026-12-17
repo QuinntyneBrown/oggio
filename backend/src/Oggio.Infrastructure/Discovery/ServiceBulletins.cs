@@ -74,7 +74,7 @@ public sealed partial class LocalProgramAdapter
 
     public VenueClosure[] Closures(Source source, ServiceBulletin bulletin, string html)
     {
-        using var doc = CalendarIndex.Canonical(html, bulletin.Url);
+        using var doc = LinkIndex.Canonical(html, bulletin.Url);
         if (source.Notices is not { Approved: true } policy ||
             doc.QuerySelectorAll("meta[property='article:published_time']") is not [var published] ||
             published.GetAttribute("content") is not { } stamp || Facts.ParseDate(stamp, source.Zone) != bulletin.Published ||

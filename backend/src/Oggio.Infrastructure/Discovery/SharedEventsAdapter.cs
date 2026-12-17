@@ -5,10 +5,10 @@ using Oggio.Domain;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed class SharedEventsAdapter : IPagedCalendar
+public sealed class SharedEventsAdapter : IPagedAdapter
 {
     public string Format => "shared-events";
-    internal static readonly CalendarArea Area = new(42, 45, -81, -77);
+    internal static readonly SourceArea Area = new(42, 45, -81, -77);
 
     public Uri Page(Source source, DateOnly first, string? cursor)
     {

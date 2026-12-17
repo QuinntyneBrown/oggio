@@ -125,7 +125,7 @@
       }
     } @else {
       <h1 ogPageHeading>Source unavailable</h1>
-      <p>This calendar is outside the active registry.</p>
+      <p>This source is outside the active registry.</p>
     }
   } @else {
     <header class="line">
@@ -252,7 +252,7 @@
         </p>
       }
       <details>
-        <summary>{{ d.unavailable.length }} calendars available only in local development</summary>
+        <summary>{{ d.unavailable.length }} sources available only in local development</summary>
         @for (s of d.unavailable; track s.id) {
           <p>{{ s.id }} · {{ s.host }} · {{ s['region'] }} · {{ s['format'] }}</p>
         }
@@ -332,7 +332,7 @@
       } @else if (search.mode() === 'Ask') {
         <og-ask-events
           [validate]="search.validate"
-          example="Which calendars failed twice this week?"
+          example="Which sources failed twice this week?"
           [instructions]="search.instructions"
           (proposed)="search.draft.set($event); search.switch('Query')"
         />
@@ -499,7 +499,7 @@
     <details>
       <summary>Fields and counts</summary>
       <p>
-        Sources has one row per calendar, Runs per execution and SourceRuns per calendar in a run.
+        Sources has one row per source, Runs one per run and SourceRuns one per source in a run.
         Dates use ISO timestamps or ago(7d). History covers 90 days.
       </p>
       <p>

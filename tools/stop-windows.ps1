@@ -3,7 +3,7 @@
 $ErrorActionPreference = 'Stop'
 $root = (Get-Location).Path
 $api = Join-Path $root 'backend\src\Oggio.Api\bin\Debug\net10.0\Oggio.Api.dll'
-$calendar = Join-Path $root 'backend\src\Oggio.Discovery\bin\Debug\net10.0\Oggio.Discovery.dll'
+$discovery = Join-Path $root 'backend\src\Oggio.Discovery\bin\Debug\net10.0\Oggio.Discovery.dll'
 $angular = Join-Path $root 'frontend\node_modules\@angular\cli\bin\ng.js'
 $proxy = Join-Path $root '.oggio\proxy.json'
 $launcher = Join-Path $root 'tools\local.mjs'
@@ -23,8 +23,8 @@ foreach ($entry in Get-CimInstance Win32_Process -Filter $filter) {
     $hostProcess = $entry.Name -eq 'node.exe' -and $argv[1] -eq $launcher -and $argv[2] -eq 'browser'
     $frontend = $entry.Name -eq 'node.exe' -and $argv[1] -eq $angular -and $argv[2] -eq 'serve' -and
         $argv[3] -eq 'oggio' -and $argv -contains $proxy
-    $backend = $entry.Name -eq 'dotnet.exe' -and $argv[1] -eq $api -and $argv -contains '--LocalCalendarRefresh'
-    $watch = $entry.Name -eq 'dotnet.exe' -and $argv[1] -eq $calendar -and $argv[2] -eq '--watch'
+    $backend = $entry.Name -eq 'dotnet.exe' -and $argv[1] -eq $api -and $argv -contains '--LocalRefresh'
+    $watch = $entry.Name -eq 'dotnet.exe' -and $argv[1] -eq $discovery -and $argv[2] -eq '--watch'
     if (!($browser -or $hostProcess -or $frontend -or $backend -or $watch)) { continue }
 
     # Keep a handle to this process so a recycled PID cannot target another app.

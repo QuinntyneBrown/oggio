@@ -8,7 +8,7 @@ Attribution identifies the provider of a listing and its location data. A missin
 
 `FeedAdapter` extracts event times from the event itself. For supported Ottawa entries without an end, it sets `UnknownEnd` and reserves through local midnight. `Ranking.ForDay` formats the start with the unlisted-end suffix. On Explore, [AreaEvents.cs](../../../../backend/src/Oggio.Application/Areas/AreaEvents.cs) adds what to check when sources disagree about the start or a holiday may close the library.
 
-`EventCard` links the Ottawa licence and OpenStreetMap credit for library events. Toronto facility links receive the Toronto licence. The [source inventory](../../../sources.md) records enabled calendars, exclusions and licence coverage alongside registry changes.
+`EventCard` links the Ottawa licence and OpenStreetMap credit for library events. Toronto facility links receive the Toronto licence. The [source inventory](../../../sources.md) records enabled sources, exclusions and licence coverage alongside registry changes.
 
 | Mock | States |
 |---|---|

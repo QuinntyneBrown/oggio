@@ -38,7 +38,7 @@ Ordering runs on the device in the search worker. It uses the listings already l
 
 A free outing has price 0. An outing with no published price sorts after every paid outing with a published price in both orders and never among the free ones: before them in `price-high`, after them in `price-low`. Public feeds often publish only whether an outing is free, so an unknown price is usually a paid one. Hits arrive in start order from the API, and `Array.prototype.sort` is stable, so equal keys keep a deterministic order.
 
-Daily selection from the query ("one each day") and on-device AI priorities already apply only when the sort is `variety`. The new orders inherit that rule without a change to `Discover.result` or `CalendarToolbox`.
+Daily selection from the query ("one each day") and on-device AI priorities already apply only when the sort is `variety`. The new orders inherit that rule without a change to `Discover.result` or `EventToolbox`.
 
 `Discover` (`discover.ts`, `discover.html`) changes in two places. The select iterates `sortOrders`. `activeFilters` adds the label of any order other than `variety`. `reset` already returns the sort to `variety` through `emptyFilters`.
 

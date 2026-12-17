@@ -163,7 +163,7 @@ public class FamilyAvailabilityTests
     }
 
     [Fact]
-    public void RejectsStaleCalendarsEvenWhenThereAreNoEligibleEvents()
+    public void RejectsStaleSourcesEvenWhenThereAreNoEligibleEvents()
     {
         var valid = new FamilyAvailability([new(new(9, 0))], Coverage: new(new(2028, 3, 4), new(2028, 3, 17)));
         Assert.Single(Find(valid));

@@ -28,18 +28,18 @@ class FeedSnapshot {
 class EffectiveFeed {
  +Blocks(current: FeedRow, former: FeedRow?): FeedSnapshot[]
 }
-class PublicCalendarIndex {
- +ReadInventory(): Task<CalendarInventory>
+class PublicEventIndex {
+ +ReadInventory(): Task<EventInventory>
  +Invalidate(): void
 }
 class Verification {
  +Merge(feeds: FeedSnapshot[], now: DateTimeOffset): Listing[]
  +Upcoming(feeds: FeedSnapshot[], now: DateTimeOffset): KnownEvent[]
 }
-PublicCalendarIndex --> FeedRow : compares revisions
-PublicCalendarIndex --> EffectiveFeed : materializes
+PublicEventIndex --> FeedRow : compares revisions
+PublicEventIndex --> EffectiveFeed : materializes
 EffectiveFeed ..> FeedRow : decodes
 EffectiveFeed ..> FeedSnapshot : yields
-PublicCalendarIndex --> Verification : merges
+PublicEventIndex --> Verification : merges
 Verification ..> FeedSnapshot : checks age
 @enduml

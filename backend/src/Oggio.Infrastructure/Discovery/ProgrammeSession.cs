@@ -88,7 +88,7 @@ public sealed partial class LocalSchemaAdapter
 
     private Listing? Programme(Source source, IDocument page)
     {
-        if (CalendarIndex.Restricted(page) ||
+        if (LinkIndex.Restricted(page) ||
             page.QuerySelectorAll("link[rel=canonical]") is not [var canonical] ||
             canonical.GetAttribute("href") != source.Url.AbsoluteUri ||
             page.QuerySelectorAll(".wpem-event-title h3") is not [var heading] ||
@@ -96,8 +96,8 @@ public sealed partial class LocalSchemaAdapter
             page.QuerySelectorAll(".wpem-single-event-sidebar-info") is not [var side] ||
             page.QuerySelectorAll(".wpem-venue-name") is not [var venue] ||
             side.QuerySelectorAll(".wpem-event-date-time-text") is not [var begins, var ends] ||
-            CalendarIndex.DisplayedTime(Attendance.WordsIn(begins), source.Zone) is not { } start ||
-            CalendarIndex.DisplayedTime(Attendance.WordsIn(ends), source.Zone) is not { } end ||
+            LinkIndex.DisplayedTime(Attendance.WordsIn(begins), source.Zone) is not { } start ||
+            LinkIndex.DisplayedTime(Attendance.WordsIn(ends), source.Zone) is not { } end ||
             Field(side, "Location") is not { } address || !source.Venues.TryGetValue(address, out var place) ||
             place.Name != Attendance.WordsIn(venue) || Field(side, "Entry Fee") is not { } fee ||
             !fee.StartsWith("Ticket Price: ", StringComparison.Ordinal) || Attendance.UnavailableIn(side)) return null;

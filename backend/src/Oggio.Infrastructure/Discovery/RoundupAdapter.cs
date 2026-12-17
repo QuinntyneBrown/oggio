@@ -30,7 +30,7 @@ public sealed partial class RoundupAdapter(Catalog catalog) : IEventAdapter
             !Link(source, home.Value, out _) ||
             channel.Elements(Atom + "link").Where(e => (string?)e.Attribute("rel") == "self").ToArray()
                 is not [var self] || (string?)self.Attribute("href") != source.Url.AbsoluteUri)
-            throw new InvalidDataException("Unexpected calendar feed identity.");
+            throw new InvalidDataException("Unexpected feed identity.");
         var parser = new HtmlParser();
         foreach (var item in channel.Elements("item"))
         {

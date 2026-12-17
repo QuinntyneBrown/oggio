@@ -36,7 +36,7 @@ public static class EffectiveFeed
     public static ImportedBlock? Publisher(FeedRow row) => FeedStore.Decode(row) is not { } snapshot ? null
         : new(snapshot.Source, snapshot.CheckedAt, snapshot.GeneratedAt, snapshot.Listings.Select(item => Evidence(snapshot, item)).ToArray());
 
-    // A linked calendar's page attempt and audience expiry travel with the listing they describe.
+    // A linked source's page attempt and audience expiry travel with the listing they describe.
     private static Listing Evidence(FeedSnapshot snapshot, Listing item)
     {
         if (snapshot.Details is not { } details || !Uri.TryCreate(item.Url, UriKind.Absolute, out var page)) return item;

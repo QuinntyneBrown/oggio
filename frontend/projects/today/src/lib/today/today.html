@@ -9,7 +9,7 @@
     <h1 ogPageHeading>Today</h1>
     <og-today-status [failed]="true" (retry)="day.reload()" />
   } @else if (day.value(); as result) {
-    @if (result.awaitingCalendars) {
+    @if (result.awaitingSources) {
       <p role="status">Getting the latest events. This page will update automatically.</p>
     }
     @if (result.picks.length) {

@@ -6,11 +6,11 @@ namespace Oggio.Infrastructure.Discovery;
 
 // WP Event Manager publishes a small chronological page and category
 // archives. Look for a category shared by distinct sessions of a programme.
-public sealed partial class CalendarIndex : ISessionNavigation
+public sealed partial class LinkIndex : ISessionNavigation
 {
     private const string PublishedRow = ".event_listing.status-publish";
 
-    // A calendar can end part way through a weekend. A publisher's own
+    // A schedule can end part way through a weekend. A publisher's own
     // navigation sometimes explicitly identifies another date of this run.
     public Uri? NextSession(Source source, string html, string title)
     {
@@ -56,12 +56,12 @@ public sealed partial class CalendarIndex : ISessionNavigation
         return category == null ? null : new Uri(source.Url, prefix + category.Key + "/");
     }
 
-    private static CalendarLink[] ProgrammeLinks(Source source, IDocument page, Uri origin)
+    private static EventLink[] ProgrammeLinks(Source source, IDocument page, Uri origin)
     {
         if (page.QuerySelectorAll("link[rel=canonical]") is not [var canonical] ||
             canonical.GetAttribute("href") != origin.AbsoluteUri)
-            throw new InvalidDataException("Missing or mismatched programme calendar.");
-        var links = new List<CalendarLink>();
+            throw new InvalidDataException("Missing or mismatched programme page.");
+        var links = new List<EventLink>();
         foreach (var (uri, _, anchor) in Links(page, origin, source.Url, source.DetailPath!))
         {
             if (uri.Query.Length > 0 || !anchor.ClassList.Contains("wpem-event-action-url") ||

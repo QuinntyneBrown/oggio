@@ -6,8 +6,8 @@ internal static class CanadianHolidays
 {
     public static HashSet<DateOnly> Dates(string province, IEnumerable<int> years)
     {
-        var calendar = new CanadaPublicHoliday { Province = province };
-        return years.Distinct().SelectMany(calendar.PublicHolidaysInformation)
+        var holidays = new CanadaPublicHoliday { Province = province };
+        return years.Distinct().SelectMany(holidays.PublicHolidaysInformation)
             .SelectMany(day => new[] { day.HolidayDate, day.ObservedDate })
             .Select(DateOnly.FromDateTime).ToHashSet();
     }

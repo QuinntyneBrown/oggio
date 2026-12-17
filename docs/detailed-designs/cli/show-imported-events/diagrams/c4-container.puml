@@ -10,10 +10,10 @@ System_Boundary(sys, "Oggio") {
  Container(api, "Oggio.Api", "ASP.NET Core", "Reads eligible occurrences")
  ContainerDb(db, "Oggio database", "SQLite or Azure SQL", "Feeds and source policy")
 }
-System_Ext(pub, "Calendar publisher")
+System_Ext(pub, "Event publisher")
 Rel(family, api, "Requests outings")
 Rel(api, db, "Reads revisions and blocks")
 Rel(cli, db, "Commits imports")
 Rel(job, db, "Replaces complete snapshots")
-Rel(job, pub, "Fetches scheduled calendars")
+Rel(job, pub, "Fetches scheduled sources")
 @enduml

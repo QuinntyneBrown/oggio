@@ -9,12 +9,12 @@ public sealed partial class LocalProgramAdapter
 {
     // Both the public details panel and the event metadata have to confirm
     // the session. The guide is never the source for ages, time or admission.
-    private Listing? VenueProgramme(Source source, VenueCalendar policy, IDocument page)
+    private Listing? VenueProgramme(Source source, VenueSource policy, IDocument page)
     {
-        if (CalendarIndex.Restricted(page) || page.QuerySelector("base[href]") != null ||
+        if (LinkIndex.Restricted(page) || page.QuerySelector("base[href]") != null ||
             page.QuerySelectorAll("link[rel=canonical]") is not [var canonical] ||
             canonical.GetAttribute("href") != source.Url.AbsoluteUri ||
-            CalendarIndex.SessionStart(source.Url, source.Zone) is not { } expected ||
+            LinkIndex.SessionStart(source.Url, source.Zone) is not { } expected ||
             page.QuerySelectorAll("h1.event-title") is not [var title] ||
             page.QuerySelectorAll("[aria-label='Event location'] a") is not [var place] ||
             page.QuerySelectorAll("[aria-label='Event date']") is not [var date] ||

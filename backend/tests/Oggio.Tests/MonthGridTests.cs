@@ -9,7 +9,7 @@ namespace Oggio.Tests;
 
 public class MonthGridTests
 {
-    private static readonly Source Calendar = CalendarIndexTests.Calendar with { Format = "local-program", ConfirmStarts = true };
+    private static readonly Source Site = LinkIndexTests.Site with { Format = "local-program", ConfirmStarts = true };
     private const string Grid = """
         <a href="/events/other">Other story</a>
         <a href="/events/show/">Also promoted here</a>
@@ -26,7 +26,7 @@ public class MonthGridTests
     public async Task ImportsTheConfirmedStartWithoutGuessingADurationAndDetectsChanges()
     {
         const string detail = """
-            <link rel="canonical" href="https://calendar.example/events/show/">
+            <link rel="canonical" href="https://events.example/events/show/">
             <section class="event-hero">
               <h1>Summer Story</h1>
               <time datetime="2036-07-06T13:15:00">Jul 6 <span>• 1:15 - 4 PM</span></time>
@@ -35,14 +35,14 @@ public class MonthGridTests
               <p>Try our board games.</p><p hidden>Plus a craft table.</p>
             </section></html>
             """;
-        var pages = new CalendarIndexTests.Pages();
+        var pages = new LinkIndexTests.Pages();
         var store = new FakeFeed();
         var clock = new Clock(new DateTimeOffset(2036, 7, 5, 12, 0, 0, TimeSpan.Zero));
         var reader = new LocalProgramAdapter(Infrastructure.LocalData.Load());
-        var handler = new RefreshHandler(store, pages, [reader], Infrastructure.LocalData.Load(), clock, new CalendarIndex());
+        var handler = new RefreshHandler(store, pages, [reader], Infrastructure.LocalData.Load(), clock, new LinkIndex());
         pages.Bodies["/whats-on/"] = Grid;
         pages.Bodies["/events/show/"] = detail;
-        await handler.Handle(new(Calendar), default);
+        await handler.Handle(new(Site), default);
         var show = Assert.Single(Verification.Merge([store.Latest!], clock.GetUtcNow()));
         Assert.Equal("Summer Story", show.Title);
         Assert.Contains("Board games", ActivitySearch.AfterStorage(show).Interests);
@@ -52,10 +52,10 @@ public class MonthGridTests
         Assert.Equal(2, pages.Visits.Count);
         clock.Advance(TimeSpan.FromHours(2));
         pages.Bodies["/whats-on/"] = Grid.Replace("1:15 pm", "2:30 pm");
-        await handler.Handle(new(Calendar), default);
+        await handler.Handle(new(Site), default);
         Assert.Empty(store.Latest!.Listings);
 
-        var source = Calendar with { Url = new(show.Url) };
+        var source = Site with { Url = new(show.Url) };
         foreach (var alternative in new[] { "1:15 PM", "1:15 PM - TBD", "1:15 PM - 11 AM", "1:15 PM - 4:74 PM" })
         {
             var partial = Assert.Single(reader.Parse(source, detail.Replace("1:15 - 4 PM", alternative)));
@@ -72,16 +72,16 @@ public class MonthGridTests
     [Fact]
     public async Task RefusesUndatedNavigationAndAvoidsFetchingPastStarts()
     {
-        var pages = new CalendarIndexTests.Pages();
+        var pages = new LinkIndexTests.Pages();
         var store = new FakeFeed();
         var clock = new Clock(new DateTimeOffset(2036, 7, 6, 17, 16, 0, TimeSpan.Zero));
         var handler = new RefreshHandler(store, pages, [new LocalProgramAdapter()],
-            Infrastructure.LocalData.Load(), clock, new CalendarIndex());
+            Infrastructure.LocalData.Load(), clock, new LinkIndex());
         pages.Bodies["/whats-on/"] = Grid.Replace("post-listing__month", "replacement");
-        await Assert.ThrowsAsync<InvalidDataException>(() => handler.Handle(new(Calendar), default));
+        await Assert.ThrowsAsync<InvalidDataException>(() => handler.Handle(new(Site), default));
         Assert.Null(store.Latest);
         pages.Bodies["/whats-on/"] = Grid;
-        await handler.Handle(new(Calendar), default);
+        await handler.Handle(new(Site), default);
         Assert.Empty(store.Latest!.Listings);
         Assert.Equal(2, pages.Visits.Count);
     }
@@ -89,8 +89,8 @@ public class MonthGridTests
     [Fact]
     public void UsesDatedGridEntriesAndRejectsConflicts()
     {
-        var parser = new CalendarIndex();
-        var entry = Assert.Single(parser.Details(Calendar, Grid));
+        var parser = new LinkIndex();
+        var entry = Assert.Single(parser.Details(Site, Grid));
         Assert.Equal(new DateOnly(2036, 7, 6), entry.Day);
         Assert.Equal("/events/show/", entry.Url.AbsolutePath);
         var start = new DateTimeOffset(2036, 7, 6, 17, 15, 0, TimeSpan.Zero);
@@ -99,10 +99,10 @@ public class MonthGridTests
         Assert.True(entry.Matches(item));
         Assert.False(entry.Matches(item with { Title = "New Story" }));
         Assert.False(entry.Matches(item with { Start = start.AddDays(1) }));
-        Assert.Empty(parser.Details(Calendar, Grid.Replace("1:15 pm", "13:90")));
-        Assert.Empty(parser.Details(Calendar, Grid.Replace("2036-07", "2036-13")));
-        Assert.Empty(parser.Details(Calendar, Grid.Replace(">6<", ">45<")));
-        Assert.Empty(parser.Details(Calendar, Grid.Replace("Summer", "Sold out")));
-        Assert.Empty(parser.Details(Calendar, Grid.Replace("/events/show/", "/events/show/?next=new")));
+        Assert.Empty(parser.Details(Site, Grid.Replace("1:15 pm", "13:90")));
+        Assert.Empty(parser.Details(Site, Grid.Replace("2036-07", "2036-13")));
+        Assert.Empty(parser.Details(Site, Grid.Replace(">6<", ">45<")));
+        Assert.Empty(parser.Details(Site, Grid.Replace("Summer", "Sold out")));
+        Assert.Empty(parser.Details(Site, Grid.Replace("/events/show/", "/events/show/?next=new")));
     }
 }

@@ -338,6 +338,22 @@ it('reserves the only option on a constrained day and maximizes distinct activit
   expect(find('daily', 'time').ids).toEqual([0, 1, 2, 3, 4]);
 });
 
+it('names the dates it searched as the cards do, with the year unless it is this year', () => {
+  const winter = new EventIndex(
+    [outing('Skating', '2026-12-31T11:00'), outing('Skating', '2027-01-01T11:00')],
+    '2026-12-30',
+  );
+  const told = (query: string) =>
+    winter.search({
+      filters: { ...emptyFilters(), query },
+      now: Date.parse('2026-12-30T10:00:00-05:00'),
+    }).constraints;
+  expect(told('skating Dec 31')).toEqual(['Thu, Dec 31']);
+  expect(told('skating Jan 1')).toEqual(['Fri, Jan 1, 2027']);
+  expect(told('skating except Jan 1')).toEqual(['Except Fri, Jan 1, 2027']);
+  expect(told('skating January 2, 2026')).toEqual(['No matching date']);
+});
+
 it('can rearrange a chain of choices across days and preserves explicit filters', () => {
   const schedule = new EventIndex(
     [

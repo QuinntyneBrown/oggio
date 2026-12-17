@@ -7,7 +7,7 @@ using static Oggio.Infrastructure.Discovery.Attendance;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class MonthCalendar
+public sealed partial class MonthAdapter
 {
     // A free open house can host several paid classes. Its registration
     // requirements, audience and duration cannot be inherited from the parent.
@@ -60,13 +60,13 @@ public sealed partial class MonthCalendar
         return new(name, [.. starts], fee.Minimum, topics.InFields([line]));
     }
 
-    public bool MayNeedCompanion(CalendarLink link) => link is Card { CheckClasses: true };
+    public bool MayNeedCompanion(EventLink link) => link is Card { CheckClasses: true };
 
-    public async Task<Listing[]> Sessions(Source detail, CalendarLink link, string content, Func<Uri, Task<string>> read)
+    public async Task<Listing[]> Sessions(Source detail, EventLink link, string content, Func<Uri, Task<string>> read)
     {
         if (link is not Card { CheckClasses: true } card || detail.Url != card.Url ||
             detail.Series?.Companion is not { Approved: true } other) return [];
-        using var page = CalendarIndex.Canonical(content, detail.Url);
+        using var page = LinkIndex.Canonical(content, detail.Url);
         if (Details(detail, card, page) is not { } body) return [];
         if (!WordsIn(body).Contains('$')) return Single(detail, card, body);
         var e = card.Summary;

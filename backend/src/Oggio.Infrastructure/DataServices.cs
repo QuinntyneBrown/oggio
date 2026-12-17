@@ -7,9 +7,9 @@ namespace Oggio.Infrastructure;
 
 public static class DataServices
 {
-    public const int CalendarByteLimit = 4 * 1024 * 1024;
+    public const int SourceByteLimit = 4 * 1024 * 1024;
 
-    public static HttpClient CalendarClient(Func<HttpMessageHandler, HttpMessageHandler>? wrap = null)
+    public static HttpClient SourceClient(Func<HttpMessageHandler, HttpMessageHandler>? wrap = null)
     {
         var http = new SocketsHttpHandler
         {
@@ -19,7 +19,7 @@ public static class DataServices
         };
         return new HttpClient(wrap?.Invoke(http) ?? http)
         {
-            MaxResponseContentBufferSize = CalendarByteLimit, Timeout = TimeSpan.FromSeconds(30)
+            MaxResponseContentBufferSize = SourceByteLimit, Timeout = TimeSpan.FromSeconds(30)
         };
     }
 
@@ -35,43 +35,43 @@ public static class DataServices
         services.AddScoped<IHouseholds, Households>();
         services.AddScoped<IScores, Scores.ScoreStore>();
         services.AddSingleton(registry ?? Registry.Load());
-        services.AddSingleton(s => new PublicCalendarIndex(s.GetRequiredService<TimeProvider>(),
+        services.AddSingleton(s => new PublicEventIndex(s.GetRequiredService<TimeProvider>(),
             s.GetRequiredService<Registry>(), refreshingLocally));
         services.AddSingleton<Oggio.Application.Areas.AreaEvents>();
         services.AddScoped<IFeedStore, FeedStore>();
-        services.AddScoped<CalendarMonitor>();
+        services.AddScoped<SourceMonitor>();
         services.AddScoped<JobHistory>();
         services.AddTransient<DiscoveryWorker>();
-        services.AddScoped<CalendarReader>();
+        services.AddScoped<SourceReader>();
         services.AddScoped<IListings, FeedStore>();
-        services.AddSingleton<IEventAdapter, CalendarAdapter>();
-        services.AddSingleton<IEventAdapter, LibraryCalendarAdapter>();
+        services.AddSingleton<IEventAdapter, IcalAdapter>();
+        services.AddSingleton<IEventAdapter, LibraryIcalAdapter>();
         services.AddSingleton<IEventAdapter, SchemaAdapter>();
-        services.AddSingleton<ICalendarIndex, CalendarIndex>();
+        services.AddSingleton<ILinkIndex, LinkIndex>();
         services.AddSingleton<IEventAdapter, LocalSchemaAdapter>();
         services.AddSingleton<IEventAdapter, FeedAdapter>();
         services.AddSingleton<IEventAdapter, RoundupAdapter>();
         services.AddSingleton<IEventAdapter, NewsAdapter>();
         services.AddSingleton<IEventAdapter, TorontoAdapter>();
         services.AddSingleton<IEventAdapter, LibraryAdapter>();
-        services.AddSingleton<IEventAdapter, OttawaCalendarAdapter>();
+        services.AddSingleton<IEventAdapter, OttawaAdapter>();
         services.AddSingleton<IEventAdapter, SharedEventsAdapter>();
         services.AddSingleton<IEventAdapter, ArtsdataAdapter>();
-        services.AddSingleton<IEventAdapter, DropInCalendar>();
+        services.AddSingleton<IEventAdapter, DropInAdapter>();
         services.AddSingleton<IEventAdapter, LocalProgramAdapter>();
         services.AddSingleton<IEventAdapter, LocalVenueAdapter>();
-        services.AddSingleton<IEventAdapter, TimetableCalendar>();
-        services.AddSingleton<IEventAdapter, WeeklyCalendar>();
-        services.AddSingleton<IEventAdapter, RegistrationCalendar>();
-        services.AddSingleton<IEventAdapter, ClassCalendar>();
-        services.AddSingleton<IEventAdapter, DailyCalendar>();
-        services.AddSingleton<IEventAdapter, CentreCalendar>();
-        services.AddSingleton<IEventAdapter, AccordionCalendar>();
-        services.AddSingleton<IEventAdapter, MonthCalendar>();
-        services.AddSingleton<IEventAdapter, SeasonCalendar>();
-        services.AddSingleton<IEventAdapter, KakioutCalendar>();
-        services.AddSingleton<IEventAdapter, ActiveNetCalendar>();
-        services.AddSingleton(_ => CalendarClient());
+        services.AddSingleton<IEventAdapter, TimetableAdapter>();
+        services.AddSingleton<IEventAdapter, WeeklyAdapter>();
+        services.AddSingleton<IEventAdapter, RegistrationAdapter>();
+        services.AddSingleton<IEventAdapter, ClassAdapter>();
+        services.AddSingleton<IEventAdapter, DailyAdapter>();
+        services.AddSingleton<IEventAdapter, CentreAdapter>();
+        services.AddSingleton<IEventAdapter, AccordionAdapter>();
+        services.AddSingleton<IEventAdapter, MonthAdapter>();
+        services.AddSingleton<IEventAdapter, SeasonAdapter>();
+        services.AddSingleton<IEventAdapter, KakioutAdapter>();
+        services.AddSingleton<IEventAdapter, ActiveNetAdapter>();
+        services.AddSingleton(_ => SourceClient());
         services.AddSingleton<IFetcher>(s => new PoliteFetcher(s.GetRequiredService<HttpClient>(), (delay, token) => Task.Delay(delay, s.GetRequiredService<TimeProvider>(), token)));
         services.AddDbContext<FamilyDb>(options =>
         {

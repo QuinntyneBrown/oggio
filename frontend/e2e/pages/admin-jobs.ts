@@ -53,9 +53,9 @@ export class JobsPage extends AdminPage {
     await confirm.press('Enter');
   }
   async selectAcrossPages() {
-    await this.page.getByLabel('Select City Library 0 calendar0').press('Space');
+    await this.page.getByLabel('Select City Library 0 source0').press('Space');
     await this.page.getByRole('button', { name: 'Next', exact: true }).click();
-    await this.page.getByLabel('Select City Library 20 calendar20').check();
+    await this.page.getByLabel('Select City Library 20 source20').check();
     await this.openQuery();
   }
   async openQuery() {
@@ -70,17 +70,17 @@ export class JobsPage extends AdminPage {
   }
   async saveAndReopen() {
     await this.page.getByRole('button', { name: 'Saved searches' }).click();
-    await this.page.getByLabel('Search name').fill('Failed calendars');
+    await this.page.getByLabel('Search name').fill('Failed sources');
     await this.page.getByRole('button', { name: 'Save search', exact: true }).click();
     await this.page.reload();
     await this.page.getByRole('button', { name: 'Saved searches' }).click();
-    await this.page.getByRole('button', { name: 'Use Failed calendars' }).click();
+    await this.page.getByRole('button', { name: 'Use Failed sources' }).click();
   }
-  async readCalendar() {
+  async readEvents() {
     await this.page
-      .getByRole('textbox', { name: 'Calendar address' })
+      .getByRole('textbox', { name: 'Source address' })
       .fill('https://pool.example/events.ics');
-    for (const name of ['Read calendar', 'Preview events', 'Review mappings'])
+    for (const name of ['Read events', 'Preview events', 'Review mappings'])
       await this.page.getByRole('button', { name, exact: true }).click();
   }
   async suggest() {

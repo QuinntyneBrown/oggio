@@ -6,7 +6,7 @@ using static Oggio.Infrastructure.Discovery.Attendance;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class AccordionCalendar
+public sealed partial class AccordionAdapter
 {
     private IEnumerable<Listing> TimedActivities(Source source, IDocument page)
     {

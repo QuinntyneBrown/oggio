@@ -6,7 +6,7 @@ using Oggio.Domain;
 
 namespace Oggio.Infrastructure.Discovery;
 
-public sealed partial class DropInCalendar
+public sealed partial class DropInAdapter
 {
     // The row following a location can contain its service notice. Reject
     // an incomplete table or ambiguous row order instead of reporting that
@@ -16,7 +16,7 @@ public sealed partial class DropInCalendar
         if (!policy.Approved || !content.Contains("</html>", StringComparison.OrdinalIgnoreCase)) return null;
         using var page = new HtmlParser().ParseDocument(content);
         const string hidden = "[hidden],[aria-hidden=true],template,del,s,strike,[style]";
-        if (CalendarIndex.Restricted(page) || page.QuerySelector("base[href]") != null ||
+        if (LinkIndex.Restricted(page) || page.QuerySelector("base[href]") != null ||
             page.QuerySelectorAll("link[rel=canonical]") is not [var canonical] ||
             canonical.GetAttribute("href") != policy.Url.AbsoluteUri ||
             page.QuerySelectorAll("main table.locations-table > tbody") is not [var body] ||

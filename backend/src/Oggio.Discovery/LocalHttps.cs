@@ -6,8 +6,8 @@ using Oggio.Infrastructure.Discovery;
 
 internal static class LocalHttps
 {
-    public static HttpClient Client(string runtime) => DataServices.CalendarClient(primary =>
-        new CalendarProtocol(primary, (message, token) => Request(runtime, message, token)));
+    public static HttpClient Client(string runtime) => DataServices.SourceClient(primary =>
+        new PublisherProtocol(primary, (message, token) => Request(runtime, message, token)));
 
     private sealed record Reply(int Status, byte[] Body, string? ContentType, string? Robots,
         string? Tag, string? Modified);
@@ -20,7 +20,7 @@ internal static class LocalHttps
         var start = new ProcessStartInfo(runtime)
         {
             UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true,
-            ArgumentList = { Path.Combine(AppContext.BaseDirectory, "calendar-https.mjs") }
+            ArgumentList = { Path.Combine(AppContext.BaseDirectory, "source-https.mjs") }
         };
         start.Environment.Clear();
         using var process = Process.Start(start) ?? throw new HttpRequestException("Cannot start local HTTPS reader.");
@@ -28,7 +28,7 @@ internal static class LocalHttps
         {
             await JsonSerializer.SerializeAsync(process.StandardInput.BaseStream, new
             {
-                url = message.RequestUri!.AbsoluteUri, limit = DataServices.CalendarByteLimit,
+                url = message.RequestUri!.AbsoluteUri, limit = DataServices.SourceByteLimit,
                 agent = message.Headers.UserAgent.ToString(), accept = message.Headers.Accept.ToString(),
                 tag = message.Headers.IfNoneMatch.ToString(),
                 modified = message.Headers.IfModifiedSince?.ToString("R", System.Globalization.CultureInfo.InvariantCulture)
@@ -37,8 +37,8 @@ internal static class LocalHttps
             var payload = await process.StandardOutput.ReadToEndAsync(token);
             await process.WaitForExitAsync(token);
             if (process.ExitCode != 0 || JsonSerializer.Deserialize<Reply>(payload) is not { } reply ||
-                reply.Body.Length > DataServices.CalendarByteLimit)
-                throw new HttpRequestException("Calendar TLS 1.3 request failed.");
+                reply.Body.Length > DataServices.SourceByteLimit)
+                throw new HttpRequestException("TLS 1.3 request to a source failed.");
             var result = new HttpResponseMessage((HttpStatusCode)reply.Status)
             {
                 RequestMessage = message, Content = new ByteArrayContent(reply.Body)

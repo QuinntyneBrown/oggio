@@ -2,7 +2,7 @@ namespace Oggio.Infrastructure.Discovery;
 
 // A large branch network sometimes publishes recurring sessions through a
 // holiday. A public holiday alone is insufficient evidence of reduced hours.
-// Surface uncertainty only when the calendar itself also changes markedly.
+// Surface uncertainty only when the schedule itself also changes markedly.
 internal static class LibraryHours
 {
     internal sealed record Session(CityData.Row Row, string Branch, DateTime Start, DateTime End, bool? Recurring);
