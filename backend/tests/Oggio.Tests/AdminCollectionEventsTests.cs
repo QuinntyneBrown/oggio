@@ -91,7 +91,7 @@ public sealed class AdminCollectionEventsTests : IAsyncLifetime
     private static string[] Titles(JsonElement events) => [.. events.EnumerateArray().Select(x => x.GetProperty("title").GetString()!)];
 
     private Task<HttpResponseMessage> Save(int version, params string[] eventIds) => admin.PutAsJsonAsync($"{Path}/{collection}",
-        new { version, name = "Little Ones", tagline = "", intro = "", slug = "little-ones", hero = (object?)null, eventIds });
+        new { version, name = "Little Ones", tagline = "", intro = "", slug = "little-ones", hero = (object?)null, eventIds, sections = AdminCollectionSectionsTests.Made });
 
     private async Task<JsonElement> Saved(int version, params Listing[] events)
     {
@@ -178,7 +178,7 @@ public sealed class AdminCollectionEventsTests : IAsyncLifetime
     public async Task ASaveMustSayWhatTheEventsAre()
     {
         await Saved(1, Walk);
-        var body = new { version = 2, name = "Little Ones", tagline = "", intro = "", slug = "little-ones", hero = (object?)null };
+        var body = new { version = 2, name = "Little Ones", tagline = "", intro = "", slug = "little-ones", hero = (object?)null, sections = AdminCollectionSectionsTests.Made };
         Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync($"{Path}/{collection}", body)).StatusCode);
         Assert.Single(await Picked());
     }
