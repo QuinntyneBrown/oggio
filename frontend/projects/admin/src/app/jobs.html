@@ -100,53 +100,6 @@
           <a routerLink="/events" [queryParams]="{ run: id, source: a.source }">Matching events</a>
         </article>
       }
-    } @else if (source(); as s) {
-      <h1 ogPageHeading>{{ s.name }}</h1>
-      <section class="card">
-        <h2>{{ s.status }} · {{ s.id }}</h2>
-        <p>{{ s.host }} · {{ s['region'] }} · {{ s['zone'] }} · {{ s['format'] }}</p>
-        <p>
-          {{ s['approved'] ? 'Approved' : 'Terms pending' }} ·
-          {{ s['enabled'] ? 'Enabled' : 'Disabled' }} · {{ s['credit'] }} · {{ s['terms'] }}
-        </p>
-        <p>
-          Last attempt {{ time(s['lastAttempt']) }} · Last good data {{ time(s.lastSuccess) }} ({{
-            age(s)
-          }}
-          old) · Next due {{ time(s.nextDue) }}
-        </p>
-        <p>{{ s['failures'] }} consecutive failures · {{ s['reason'] }} {{ s['skip'] }}</p>
-        <p>
-          Upcoming in 7 days {{ s['upcoming7d'] ?? 'Unknown' }} · 30 days
-          {{ s['upcoming30d'] ?? 'Unknown' }}
-        </p>
-        <div class="line">
-          @if (s.lastGoodRun) {
-            <a [routerLink]="['/jobs/runs', s.lastGoodRun]">Last good snapshot</a
-            ><a routerLink="/events" [queryParams]="{ run: s.lastGoodRun, source: s.id }"
-              >Matching events</a
-            >
-          }
-          @if (owner) {
-            @if (s['managed']) {
-              <a [routerLink]="['/jobs/sources', id, 'edit']">Manage source</a>
-            }
-            @if (s['enabled']) {
-              <og-button (activated)="review([s.id])">Run source</og-button>
-            }
-          }
-        </div>
-      </section>
-      <h2>Recent runs</h2>
-      @for (a of recent(); track a.run) {
-        <a [routerLink]="['/jobs/runs', a.run]"
-          >{{ time(a.startedAt) }} · {{ a.status }} {{ a['reason'] }} ·
-          {{ a['checked'] ?? 'Unknown' }} checked</a
-        >
-      }
-    } @else {
-      <h1 ogPageHeading>Source unavailable</h1>
-      <p>This source is outside the active registry.</p>
     }
   } @else {
     @if (d.sources.length || d.runs.length) {
@@ -409,9 +362,7 @@
           [trends]="d.trends ?? {}"
           [owner]="owner"
           [selected]="selected()"
-          [now]="d.now"
-          [upcoming]="schedules()[0].next"
-          [daily]="daily()"
+          [times]="times()"
           [films]="narrowed() ? null : (d.filmStatus ?? 'Not connected')"
           (toggled)="toggle($event)"
           (pageSelected)="selectPage($event)"
@@ -506,6 +457,22 @@
   <div class="line">
     <button (click)="utc.set(!utc())">{{ utc() ? 'Show local time' : 'Show UTC' }}</button>
   </div>
+  @if (!isRun) {
+    <og-source-drawer
+      [open]="!!opened()"
+      [source]="source()"
+      [runs]="recent()"
+      [failing]="failing()"
+      [owner]="owner"
+      [times]="times()"
+      [time]="moment"
+      (closed)="close()"
+      (ran)="review([opened()])"
+      (every)="every()"
+      (reload)="loadAttempts()"
+      (changed)="refresh()"
+    />
+  }
   <dialog #confirm aria-labelledby="review-title">
     <h2 id="review-title">{{ question() }}</h2>
     <p>

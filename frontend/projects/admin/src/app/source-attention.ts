@@ -2,16 +2,9 @@ import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '@oggio/components';
 import type { Source } from './jobs-api';
+import { reasons } from './source-words';
 
 const order = ['Failed', 'Degraded', 'Stale', 'Empty', 'Never run', 'Awaiting approval'];
-const words: Record<string, string> = {
-  Failed: 'The last read failed',
-  Degraded: 'Some events were left out',
-  Stale: 'No new data for two days',
-  Empty: 'Read, but it had no events',
-  'Never run': 'Not read yet',
-  'Awaiting approval': 'Awaiting approval',
-};
 const shown = 5;
 
 /** The sources a person should look at: failures, then the doubtful, then those to approve (L2-353). */
@@ -86,7 +79,7 @@ export class SourceAttention {
     return Number(source['failures'] ?? 0);
   }
   protected reason(source: Source) {
-    return source['reason'] ?? words[source.status];
+    return source['reason'] ?? reasons[source.status];
   }
   /** Only a source someone added here has a form to approve it on. */
   protected edit(source: Source) {

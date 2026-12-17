@@ -35,6 +35,16 @@ Every source shares one schedule, so the list says how many runs there are in a 
 
 The query box takes a condition by itself. `expand` (`job-search.ts`) reads `status = "Failed"` as `Sources | where status = "Failed"`. A query that starts with Sources, Runs or SourceRuns is used as it is.
 
+### One source
+
+A source follows [L2-355](specs/L2.md#l2-355-one-source-in-a-drawer). `SourceDrawer` (`source-drawer.ts`) shows it over the list, in the shared dialog with `[drawer]="true"`.
+
+`/jobs` and `/jobs/sources/{id}` are one route with a matcher, so the list is never rebuilt behind the drawer. The router scrolls to the top of every new address, and `Jobs.hold` puts the page back.
+
+The recent runs come from `GET /api/admin/jobs/attempts`, which the page reads once, for the first drawer or the first query of `SourceRuns`. Pausing and resuming read the latest revision first, then save it with the new state, as the wizard does.
+
+`GET /api/admin/jobs` gives each source `url`, its address without the query string, because some addresses hold a key there. `source-words.ts` holds the words that the list, "Needs attention" and the drawer share.
+
 ## Reading the numbers
 
 - **Sources** has one row per configured source. It distinguishes the last attempt, the publication or check time of the latest usable data and the estimated next due time. The worker decides whether a request is due using the current snapshot and mapping. Freshness still expires after 48 hours.

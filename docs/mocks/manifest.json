@@ -759,6 +759,39 @@
       }
     },
     {
+      "id": "admin-source",
+      "kind": "dialog",
+      "title": "Admin · One source",
+      "states": [
+        "default",
+        "failed",
+        "degraded",
+        "awaiting-approval",
+        "paused",
+        "loading",
+        "error",
+        "busy",
+        "gone"
+      ],
+      "opens_from": "admin-sources",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-355",
+        "L2-085",
+        "L2-087",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "invalid": "The drawer has no inputs."
+      }
+    },
+    {
       "id": "admin-add-source",
       "kind": "page",
       "title": "Admin · Add a source",

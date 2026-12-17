@@ -704,10 +704,10 @@ dialog = {
         {"title": "Destructive", "html": CONFIRM, "code": DLG_CODE},
         {"title": "Destructive with icon", "html": DANGER_ICON, "caption": "<code>.dialog__icon</code> is available; the mocks leave it out."},
         {"title": "Form and scrollable", "html": FORM, "caption": "The panel stops at 92dvh. The plan actions stack below 576px and share a row from 576px."},
-        {"title": "Drawer", "html": contain('<div class="backdrop"></div><div class="drawer"><div class="drawer__header"><h2 class="drawer__title">Add a regular plan</h2><button class="btn btn--ghost btn--icon" type="button" aria-label="Close">' + X + '</button></div><div class="drawer__body"><p>Core set; no mock uses it.</p></div><div class="drawer__footer"><button class="btn btn--primary" type="button">Add plan</button></div></div>'),
-         "caption": "Slides from the right, or left with <code>.drawer--left</code>. There is no bottom drawer class."},
+        {"title": "Drawer", "html": contain('<div class="backdrop"></div><div class="dialog dialog--drawer" role="dialog" aria-modal="true" aria-label="Park Museum"><div class="dialog__panel"><div class="dialog__header"><h2 class="dialog__title">Park Museum</h2><button class="btn btn--ghost btn--icon" type="button" aria-label="Close">' + X + '</button></div><div class="dialog__body"><p>One source of Oggio Admin.</p></div><div class="dialog__footer"><button class="btn btn--ghost" type="button">Pause</button><button class="btn btn--primary" type="button">Run now</button></div></div></div>'),
+         "caption": "<code>.dialog--drawer</code> shows one item beside its list. It fills a phone, and is 520px wide at the right edge from 768px. Its quiet actions stay left and the main one right."},
     ],
-    "sizes": {"note": "From 768px: small is <code>--layout-narrow</code>, default <code>--layout-welcome-max</code> (512px), large <code>--layout-dialog-lg</code>. Below 768px large is also 512px. An <code>alertdialog</code> is always small.",
+    "sizes": {"note": "From 768px: small is <code>--layout-narrow</code>, default <code>--layout-welcome-max</code> (512px), large <code>--layout-dialog-lg</code>. Below 768px large is also 512px. An <code>alertdialog</code> is always small. A drawer is <code>--layout-drawer</code>.",
               "html": panel("Small", "<p>Confirmations.</p>", KEEP, " dialog__panel--sm") + panel("Large", "<p>Longer forms.</p>", KEEP, " dialog__panel--lg")},
     "states": {"note": "The matrix shows the footer and close controls; full busy, invalid and failed panels follow.", "columns": BTN_STATES,
                "rows": [("Confirm", '<button class="btn btn--danger" type="button" {s}>Remove plan</button>'),
@@ -740,7 +740,7 @@ dialog = {
     "classes": [(".backdrop", "Dimmed page."), (".dialog / .dialog__panel", "Positioning and surface."), (".dialog__panel--sm / --lg", "Size."),
                 (".dialog__header / __title / __body / __desc / __footer", "Parts."), (".dialog__footer--stack", "Keep actions stacked."),
                 (".dialog__icon--danger / --info", "Optional icon."), (".drawer / .drawer--left", "Side sheet.")],
-    "tokens": ["--layout-welcome-max", "--layout-narrow", "--layout-dialog-lg"],
+    "tokens": ["--layout-welcome-max", "--layout-narrow", "--layout-dialog-lg", "--layout-drawer"],
     "sources": ["dialogs/plan-editor/default", "dialogs/plan-editor/invalid", "dialogs/remove-plan/default", "dialogs/delete-household/failed", "dialogs/how-sure/default"],
 }
 

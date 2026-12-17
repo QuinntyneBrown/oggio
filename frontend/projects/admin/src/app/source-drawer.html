@@ -1,0 +1,145 @@
+<og-dialog
+  [heading]="source()?.name ?? 'Source unavailable'"
+  [drawer]="true"
+  [open]="open()"
+  [busy]="busy()"
+  (openChange)="$event || closed.emit()"
+>
+  <ng-container badge>
+    @if (open() && source(); as s) {
+      <span class="status" [attr.data-tone]="tones[s.status]">{{ s.status }}</span>
+    }
+  </ng-container>
+  <ng-container header>
+    @if (open() && source(); as s) {
+      <div class="about">
+        @if (s.url; as url) {
+          <a [href]="url" target="_blank" rel="noreferrer"
+            ><span>{{ url }}</span
+            ><og-icon name="external-link" /><span class="sr-only"> (opens in a new tab)</span></a
+          >
+        }
+      </div>
+    }
+  </ng-container>
+  @if (open() && source(); as s) {
+    <p role="status" class="said">{{ said() }}</p>
+    @if (problem()) {
+      <p role="alert" class="notice bad">{{ problem() }}</p>
+    }
+    @if (s.status === 'Awaiting approval') {
+      <div class="notice" data-testid="notice">
+        <h3>Awaiting approval</h3>
+        <p>An owner checks the preview and the field mappings before it runs.</p>
+        @if (!owner()) {
+          <p><strong>Only owners can approve sources.</strong></p>
+        } @else if (s['managed']) {
+          <og-link variant="primary" [href]="'/jobs/sources/' + s.id + '/edit'"
+            >Review and approve</og-link
+          >
+        }
+      </div>
+    } @else if (wrong()) {
+      <div class="notice" [class.bad]="failed()" [class.check]="!failed()" data-testid="notice">
+        <h3>
+          <og-icon [name]="failed() ? 'alert-circle' : 'alert-triangle'" />{{
+            s['reason'] ?? reasons[s.status]
+          }}
+        </h3>
+        <p>{{ s.lastSuccess ? 'Last read well ' + ago(s.lastSuccess) : 'Never read well' }}.</p>
+        @if (s['failures']) {
+          <p class="count">
+            {{ s['failures'] }} {{ s['failures'] === 1 ? 'run' : 'runs in a row' }}
+          </p>
+        }
+      </div>
+    }
+    <dl>
+      @for (fact of facts(); track fact[0]) {
+        <div>
+          <dt>{{ fact[0] }}</dt>
+          <dd>{{ fact[1] }}</dd>
+        </div>
+      }
+    </dl>
+    @if (s.status !== 'Awaiting approval') {
+      <section aria-labelledby="recent">
+        <h3 id="recent">Recent runs</h3>
+        @if (failing()) {
+          <p role="alert">
+            Couldn’t load its runs.
+            <button type="button" class="text-action" (click)="reload.emit()">Try again</button>
+          </p>
+        } @else if (runs(); as all) {
+          <ul>
+            @for (a of all.slice(0, 6); track a.run) {
+              <li>
+                <og-icon [name]="marks[a.status]?.[0] ?? 'clock'" [class]="marks[a.status]?.[1]" />
+                <div>
+                  <a [routerLink]="['/jobs/runs', a.run]"
+                    >{{ time()(a.startedAt) }}<span class="sr-only">, {{ a.status }}</span></a
+                  >
+                  <p>{{ changes(a) }}</p>
+                </div>
+                <span class="length">{{ seconds(a) }}</span>
+              </li>
+            } @empty {
+              <li>Not read yet.</li>
+            }
+          </ul>
+          @if (all.length) {
+            <button type="button" class="text-action" (click)="every.emit()">All its runs</button>
+          }
+        } @else {
+          <p role="status">Loading its runs…</p>
+        }
+      </section>
+    }
+    <details>
+      <summary>More about this source</summary>
+      <dl>
+        @for (fact of more(); track fact[0]) {
+          <div>
+            <dt>{{ fact[0] }}</dt>
+            <dd>{{ fact[1] }}</dd>
+          </div>
+        }
+      </dl>
+      @if (s.lastGoodRun; as run) {
+        <p>
+          <a [routerLink]="['/jobs/runs', run]">Last good snapshot</a>
+          <a routerLink="/events" [queryParams]="{ run, source: s.id }">Matching events</a>
+        </p>
+      }
+    </details>
+  } @else {
+    <p>Oggio no longer reads this source. Its past runs are still under Run history.</p>
+  }
+  <ng-container actions>
+    @if (open() && source(); as s) {
+      @if (owner() && s.status !== 'Awaiting approval') {
+        <div class="quiet">
+          @if (s['managed']) {
+            @if (s['enabled']) {
+              <og-button variant="ghost" [disabled]="busy()" (activated)="change('pause')"
+                ><og-icon name="pause" />Pause</og-button
+              >
+            }
+            <og-link variant="ghost" [href]="'/jobs/sources/' + s.id + '/edit'">Edit</og-link>
+          }
+        </div>
+        @if (s['enabled']) {
+          <og-button [disabled]="busy()" (activated)="ran.emit()"
+            ><og-icon [name]="again(s) ? 'rotate-ccw' : 'play'" />{{
+              again(s) ? 'Retry now' : 'Run now'
+            }}</og-button
+          >
+        } @else if (s['managed']) {
+          <og-button [loading]="busy()" (activated)="change('resume')"
+            ><og-icon name="play" />Resume</og-button
+          >
+        }
+      }
+    }
+  </ng-container>
+</og-dialog>

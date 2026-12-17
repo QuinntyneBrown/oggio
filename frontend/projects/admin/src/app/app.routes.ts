@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { Router, type CanActivateFn, type Routes } from '@angular/router';
+import { Router, type CanActivateFn, type Routes, type UrlMatcher } from '@angular/router';
 import { AdminApi } from './admin-api';
 import { keepChanges } from './carousel-editor-guard';
 
@@ -17,6 +17,15 @@ const requireAdmin: CanActivateFn = async () => {
 const requireCollections: CanActivateFn = () =>
   !!inject(AdminApi).session()?.collections || inject(Router).parseUrl('/events');
 
+/** The list of sources, and the list with one of them in a drawer. */
+const sources: UrlMatcher = (segments) => {
+  if (!segments.length) return { consumed: [] };
+  const [path, source] = segments;
+  return segments.length === 2 && path.path === 'sources'
+    ? { consumed: segments, posParams: { source } }
+    : null;
+};
+
 export const routes: Routes = [
   {
     path: 'sign-in',
@@ -33,11 +42,6 @@ export const routes: Routes = [
         path: 'jobs',
         children: [
           {
-            path: '',
-            title: 'Sources · Oggio Admin',
-            loadComponent: () => import('./jobs').then((m) => m.Jobs),
-          },
-          {
             path: 'films',
             title: 'Film feed · Oggio Admin',
             loadComponent: () => import('./film-feed/film-feed').then((m) => m.FilmFeed),
@@ -53,8 +57,10 @@ export const routes: Routes = [
             loadComponent: () => import('./jobs').then((m) => m.Jobs),
           },
           {
-            path: 'sources/:id',
-            title: 'Source · Oggio Admin',
+            // One route for both, so that the list stays as it is behind the drawer.
+            matcher: sources,
+            title: (route) =>
+              (route.paramMap.has('source') ? 'Source' : 'Sources') + ' · Oggio Admin',
             loadComponent: () => import('./jobs').then((m) => m.Jobs),
           },
           {

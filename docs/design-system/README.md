@@ -373,7 +373,7 @@ Run on 15 December 2026, after the Oggio score update:
 ## Known limits
 
 - Fonts are named, not shipped; system stacks stand in.
-- `select`, `switch`, `table`, `menu`, `tabs`, `breadcrumb`, `pagination`, `tooltip` and `drawer` are core-set components no mock uses yet.
+- `select`, `switch`, `table`, `menu`, `tabs`, `breadcrumb`, `pagination` and `tooltip` are core-set components no mock uses yet.
 - The Angular app in `frontend/` has not adopted these styles.
 - The carousel form layout (`.adm-editor`, `.adm-form`, kind and size choices) and the Add events sheet have no component pages; they compose [Form field](components/form-field.html), [Radio group](components/radio-group.html), [Dialog](components/dialog.html) and the pages above.
 

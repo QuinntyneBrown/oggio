@@ -3,13 +3,7 @@ import { RouterLink } from '@angular/router';
 import { Icon, type IconName } from '@oggio/components';
 import type { Source } from './jobs-api';
 import { kindOf, type Kind } from './source-kinds';
-
-const hour = 3600000;
-/** A length of time in its largest whole unit. */
-function span(ms: number) {
-  if (ms < hour) return Math.max(1, Math.round(ms / 60000)) + ' min';
-  return ms < 48 * hour ? Math.floor(ms / hour) + ' h' : Math.floor(ms / hour / 24) + ' days';
-}
+import { again, ago, next, schedule, tones, type Timetable } from './source-words';
 
 /** Every source in a row: columns when there is room, and a card when there is not (L2-354). */
 @Component({
@@ -23,10 +17,7 @@ export class SourceTable {
   readonly trends = input<Record<string, number[]>>({});
   readonly owner = input(false);
   readonly selected = input<string[]>([]);
-  readonly now = input.required<string>();
-  /** When the next scheduled run starts, and how many there are in a day. */
-  readonly upcoming = input<string | null>(null);
-  readonly daily = input(0);
+  readonly times = input.required<Timetable>();
   /** The state of the film feed, when its row leads the list. */
   readonly films = input<string | null>(null);
   readonly toggled = output<string>();
@@ -40,40 +31,23 @@ export class SourceTable {
     'RSS feed': 'rss',
     'Removed source': 'globe',
   };
-  protected readonly tones: Record<string, string> = {
-    Healthy: 'good',
-    Failed: 'bad',
-    Paused: 'quiet',
-    'Awaiting approval': 'quiet',
-    'Not connected': 'quiet',
-  };
+  protected readonly tones = tones;
+  protected readonly again = again;
   protected readonly allSelected = computed(
     () => !!this.rows().length && this.rows().every((s) => this.selected().includes(s.id)),
   );
   protected kind(s: Source) {
     return kindOf(String(s['format']));
   }
-  protected again(s: Source) {
-    return ['Failed', 'Degraded'].includes(s.status);
-  }
   protected schedule(s: Source) {
-    if (s.status === 'Paused') return 'Paused';
-    if (!s['enabled']) return 'Not yet';
-    return this.daily() === 1
-      ? 'Once a day'
-      : this.daily()
-        ? `${this.daily()} times a day`
-        : 'By hand';
+    return schedule(s, this.times());
   }
-  /** A source that is not due yet waits for a later run than the next one. */
   protected next(s: Source) {
-    const start = this.upcoming();
-    if (!start || !s['enabled']) return '';
-    const left = Math.max(Date.parse(start), Date.parse(s.nextDue ?? start)) - this.time();
-    return 'Next in ' + span(left);
+    const when = next(s, this.times());
+    return when && 'Next ' + when;
   }
   protected ago(date: unknown) {
-    return date ? span(this.time() - Date.parse(String(date))) + ' ago' : 'never';
+    return ago(date, this.times().now);
   }
   protected result(s: Source) {
     if (s['result'] === 'Failed') return `Failed after ${s['seconds']} s`;
@@ -97,8 +71,5 @@ export class SourceTable {
         return `${((i / (counts.length - 1)) * 54 + 1).toFixed(1)},${y.toFixed(1)}`;
       })
       .join(' ');
-  }
-  private time() {
-    return Date.parse(this.now());
   }
 }

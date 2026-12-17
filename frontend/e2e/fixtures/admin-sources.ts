@@ -9,6 +9,8 @@ const source = (id: string, name: string, format: string, more: object = {}) => 
   id,
   name,
   host: id + '.example',
+  url: `https://${id}.example/events`,
+  credit: name,
   region: 'Toronto',
   format,
   status: 'Healthy',
@@ -110,18 +112,66 @@ export const dashboard = {
   schedule: '0 10,12,16,21 * * *',
 };
 
+const attempt = (run: string, daysAgo: number, more: object = {}) => ({
+  run,
+  result: {
+    source: 'dome',
+    host: 'dome.example',
+    status: 'Completed',
+    startedAt: at(daysAgo),
+    endedAt: at(daysAgo, '04:00').replace(':00Z', ':12Z'),
+    added: 1,
+    updated: 5,
+    removed: 2,
+    rejected: 0,
+    ...more,
+  },
+});
+const failure = { status: 'Failed', reason: 'Publisher unavailable', added: null };
+export const attempts = [
+  attempt('run0', 0, failure),
+  attempt('run1', 1, failure),
+  attempt('run2', 2, { status: 'Partial', rejected: 3 }),
+  ...[3, 4, 5, 6, 7].map((day) => attempt('run' + day, day)),
+];
+
 export const test = base.extend<{
+  history: { broken: boolean; saved: string[] };
   board: Partial<typeof dashboard>;
   broken: { on: boolean };
   sources: SourcesPage;
 }>({
   board: [{}, { option: true }],
   broken: async ({}, use) => use({ on: false }),
-  sources: async ({ page, board, broken }, use) => {
+  history: async ({}, use) => use({ broken: false, saved: [] }),
+  sources: async ({ page, board, broken, history }, use) => {
+    const paused = new Set<string>();
+    const revision = { id: 'dome', version: 3, approved: true, mapping: { name: 'The Dome' } };
+    await page.route('**/api/admin/jobs/attempts', (route) =>
+      history.broken ? route.fulfill({ status: 500 }) : route.fulfill({ json: attempts }),
+    );
+    await page.route('**/api/admin/jobs/sources/dome', (route) =>
+      route.fulfill({ json: [{ ...revision, enabled: !paused.has('dome') }] }),
+    );
+    await page.route('**/api/admin/jobs/sources', (route) => {
+      const { id, action, version } = route.request().postDataJSON();
+      history.saved.push(`${action} ${id} ${version}`);
+      if (action === 'pause') paused.add(id);
+      else paused.delete(id);
+      return route.fulfill({ json: { ...revision, version: 4, enabled: action === 'resume' } });
+    });
     await page.route('**/api/admin/jobs', (route) =>
       broken.on
         ? route.fulfill({ status: 500 })
-        : route.fulfill({ json: { ...dashboard, ...board } }),
+        : route.fulfill({
+            json: {
+              ...dashboard,
+              ...board,
+              sources: (board.sources ?? sources).map((s) =>
+                paused.has(s.id) ? { ...s, status: 'Paused', enabled: false } : s,
+              ),
+            },
+          }),
     );
     await use(new SourcesPage(page));
   },
