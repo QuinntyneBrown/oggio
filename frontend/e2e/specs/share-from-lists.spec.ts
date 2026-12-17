@@ -108,7 +108,12 @@ for (const back of ['the page', 'the browser'])
     await page.keyboard.press('Tab');
     await expect(link).toBeFocused();
     expect(await link.evaluate((x) => !!x.parentElement!.closest('a'))).toBe(false);
+    // "Not interested" is the next stop, as it is drawn below Share, and covers none of it.
+    await page.keyboard.press('Tab');
+    const hide = card.getByRole('button', { name: 'Not interested: Outing a3', exact: true });
+    await expect(hide).toBeFocused();
     const box = (await link.boundingBox())!;
+    expect((await hide.boundingBox())!.y).toBeGreaterThanOrEqual(box.y + box.height);
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
     await expect.poll(() => track.evaluate((x) => x.scrollLeft)).toBeGreaterThan(100);
     const before = [await places(page), await track.evaluate((x) => x.scrollLeft)];
