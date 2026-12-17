@@ -1,0 +1,62 @@
+<og-dialog [heading]="heading()" [(open)]="open">
+  <div class="share-sheet">
+    <div class="share-sheet__preview">
+      @if (photo(); as picture) {
+        <img [src]="picture" alt="" />
+      }
+      <p class="share-sheet__site">{{ site() }}</p>
+      <p class="share-sheet__title">{{ title() }}</p>
+      @if (line()) {
+        <p class="share-sheet__line">{{ line() }}</p>
+      }
+    </div>
+    <og-form-field
+      label="Link"
+      help="Anyone with the link can see this page. They don’t need an account."
+    >
+      <div class="share-sheet__link" (focusin)="select($event)">
+        <og-text-field
+          [value]="shown()"
+          [readonly]="true"
+          [describedBy]="state() === 'blocked' ? blockedId : ''"
+          [spellcheck]="false"
+        />
+        <og-button
+          size="sm"
+          [variant]="state() === 'copied' ? 'secondary' : 'primary'"
+          (activated)="copy()"
+        >
+          @if (state() === 'copied') {
+            <og-icon name="check" />Copied
+          } @else {
+            Copy
+          }
+        </og-button>
+      </div>
+      @if (state() === 'blocked') {
+        <p class="share-sheet__blocked" role="alert" [id]="blockedId">
+          <og-icon name="alert-circle" />Press Ctrl+C or ⌘C to copy
+        </p>
+      }
+    </og-form-field>
+    <ul class="share-sheet__ways">
+      <li>
+        <a class="share-sheet__way" [href]="whatsApp()" target="_blank" rel="noopener noreferrer"
+          ><og-icon name="message" />WhatsApp<span class="visually-hidden">
+            (opens in a new tab)</span
+          ></a
+        >
+      </li>
+      <li>
+        <a class="share-sheet__way" [href]="email()"><og-icon name="mail" />Email</a>
+      </li>
+      @if (native) {
+        <li>
+          <button class="share-sheet__way" type="button" (click)="more()">
+            <og-icon name="more" />More
+          </button>
+        </li>
+      }
+    </ul>
+  </div>
+</og-dialog>

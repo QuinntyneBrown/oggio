@@ -1,0 +1,78 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Open an event page
+class EventsController {
+  +Find(id): IActionResult
+  +Calendar(id): IActionResult
+  +Fit(id): IActionResult
+}
+class EventPages {
+  +Find(shortId): EventPageView?
+  +Upcoming(): EventAddressView[]
+}
+class EventAddress <<static>> {
+  +Slug(title, venue, id): string
+  +Id(slug): string?
+}
+class EventPageView {
+  +Id: string
+  +Slug: string
+  +Title: string
+  +Start: DateTimeOffset
+  +End: DateTimeOffset?
+  +TimeZone: string
+  +Venue: string
+  +Price: decimal?
+  +Url: string?
+  +Category: string?
+  +Area: string?
+  +Status: string?
+  +CheckedAt: DateTimeOffset?
+  +Photos: EventPhoto[]?
+  +Score: EventScoreView?
+  +Details: EventDetails?
+  +OtherDates: EventDate[]?
+  +Related: RelatedEvent[]?
+}
+class EventDetails {
+  +Summary: string?
+  +About: string[]?
+  +GoodToKnow: string[]?
+  +Ages: string?
+  +PriceNote: string?
+  +Address: string?
+  +Organiser: string?
+  +GettingThere: Dictionary<string, string>?
+  +Status: string?
+}
+class EventFit {
+  +Why: string
+  +Minutes: int
+  +Mode: string
+}
+class KeptEventRow {
+  +Id: string
+  +Data: string
+  +EndedAt: DateTimeOffset
+}
+class EventDocument {
+  +Render(slug): (int status, string html)
+  +Sitemap(): string
+}
+EventsController --> EventPages
+EventsController ..> EventFit
+EventPages ..> EventPageView
+EventPages ..> EventAddress
+EventPages --> KeptEventRow : falls back to
+EventPageView *-- EventDetails
+EventDocument --> EventPages
+@enduml

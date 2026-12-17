@@ -1,0 +1,33 @@
+.status-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: none;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+  color: var(--color-fg-default);
+  font: var(--text-body-compact);
+  overflow-wrap: anywhere;
+}
+.status-banner__icon {
+  display: flex;
+  margin-top: var(--space-0-5);
+  color: var(--color-fg-muted);
+}
+.status-banner strong {
+  font-weight: var(--font-weight-semibold);
+}
+.status-banner--sold {
+  background: var(--color-accent-subtle);
+}
+.status-banner--sold .status-banner__icon {
+  color: var(--color-fg-accent);
+}
+.status-banner--cancelled {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-fg);
+}
+.status-banner--cancelled .status-banner__icon {
+  color: var(--color-danger-icon);
+}

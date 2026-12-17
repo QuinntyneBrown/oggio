@@ -1,0 +1,40 @@
+@startuml
+title UML sequence behaviour — Save details
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Editor" as u
+box "Frontend" #E0F2FE
+  participant "EventDetailsPage" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminEventDetailsController" as c
+  participant "DetailKeys" as k
+  participant "EventDetailStore" as s
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+u -> p : Change fields, Save
+p -> c : PUT /api/admin/events/{id}/details with the version
+c -> k : Check every key and value
+alt a value is invalid
+  c --> p : 400 naming each field
+  p --> u : Summary and field errors, focus on the first (L2-303)
+else all valid
+  c -> s : Replace(event, details, version, actor)
+  s -> db : Compare the version, in one transaction
+  alt someone else saved
+    s --> c : Conflict
+    c --> p : 409
+    p --> u : Someone else changed these details. Reload
+  else unchanged
+    s -> db : Upsert changed keys, delete emptied ones, bump the revision
+    c --> p : 200 with the new version
+    p --> u : Details saved
+  end
+end
+@enduml

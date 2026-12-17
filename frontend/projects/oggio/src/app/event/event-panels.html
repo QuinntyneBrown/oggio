@@ -1,0 +1,51 @@
+<aside class="side" [class.side--solo]="solo()" aria-label="About this page">
+  @if (visitor()) {
+    <section class="event-panel event-panel--invite" aria-labelledby="event-invite">
+      <og-brand-mark [wordmark]="true" />
+      <h2 id="event-invite">One good thing to do today, picked for your family.</h2>
+      <p>
+        Tell us who’s coming and what you’ve got on. Each morning we pick from what’s on nearby.
+      </p>
+      <og-link href="/" variant="accent" [block]="true">Get your picks — free</og-link>
+    </section>
+  } @else if (fit(); as reason) {
+    <section class="event-panel event-panel--fit" aria-labelledby="event-fit">
+      <h2 id="event-fit">Why it fits your family</h2>
+      <p class="why">
+        <og-brand-mark aria-hidden="true" /><span>{{ reason.reason }}</span>
+      </p>
+      <p class="event-panel__travel">
+        <og-icon [name]="reason.mode === 'walk' ? 'walk' : 'car'" />{{ travel() }}
+      </p>
+    </section>
+  }
+  @if (score(); as score) {
+    <section class="event-panel" aria-labelledby="event-score">
+      <h2 id="event-score">The Oggio score</h2>
+      <p class="event-panel__score">
+        <og-score-mark [score]="score.number" size="xl" /><span
+          ><b>{{ score.number }}</b
+          >{{ verdict().verdict }}</span
+        >
+      </p>
+      <p>
+        From {{ score.sources }}
+        {{ score.sources === 1 ? 'review or listing' : 'reviews and listings' }}: what families say,
+        how well it’s made for children, value, and whether it runs as listed.
+      </p>
+    </section>
+  }
+  @if (organiser() || host()) {
+    <section class="event-panel" aria-labelledby="event-organiser">
+      <h2 id="event-organiser">Organiser</h2>
+      @if (organiser(); as name) {
+        <p class="event-panel__name">{{ name }}</p>
+      }
+      @if (listing() && host()) {
+        <span class="event-section__link"
+          ><og-link [external]="true" [href]="listing()">{{ host() }}</og-link></span
+        >
+      }
+    </section>
+  }
+</aside>

@@ -74,6 +74,12 @@ import {
   TopBar,
   WelcomeScreen,
   Icon,
+  ActionBar,
+  FactList,
+  PhotoGallery,
+  ShareSheet,
+  StatusBanner,
+  type Fact,
   NOT_INTERESTED,
   NotInterestedButton,
   NotInterestedSheet,
@@ -157,6 +163,11 @@ const catalogSheet = signal(false);
     TopBar,
     WelcomeScreen,
     Icon,
+    ActionBar,
+    FactList,
+    PhotoGallery,
+    ShareSheet,
+    StatusBanner,
     BindField,
     AppearanceSwitch,
   ],
@@ -185,6 +196,15 @@ class Catalog {
   readonly screen = location.hash;
   readonly dialog = signal(false);
   readonly toast = signal(false);
+  readonly sharing = signal(false);
+  readonly photos = [
+    { src: '/images/charlie-brown-christmas.jpg', alt: 'A low table set with a picture book' },
+    { src: '/images/charlie-brown-christmas.jpg?2', alt: 'A soft play corner with a slide' },
+  ];
+  readonly facts: Fact[] = [
+    { term: 'When', icon: 'clock', value: 'Sat 13 June · 11:00 AM – 11:45 AM' },
+    { term: 'Where', icon: 'map-pin', value: 'Rockcliffe Park branch', note: '380 Springfield Rd' },
+  ];
   readonly sheet = catalogSheet;
   readonly reasons: NotInterestedReasons = {
     title: 'Farm feeding time',

@@ -166,6 +166,12 @@ The list of areas on Explore can still load when the API cannot read `dbo.EventS
 
 If Azure Monitor reports a denied SQL permission, check the table against [the grants](../infra/permissions.sql). Migrations create tables before the identities have access. After a migration adds a table, pull `main`, because the script reads the grants from your checkout. Then run `./infra/setup.ps1 -PermissionsOnly` as the SQL server’s Entra administrator. It ends with “Every table has its grants.” or names the tables that were left out. Confirm the temporary firewall rule is gone, check the score response and reload Today with a completed household. Retry the release if it rolled back.
 
+### Event pages
+
+After the [event pages migration](../backend/src/Oggio.Infrastructure/Migrations/20261217035544_EventPages.cs), reapply [SQL permissions](../infra/permissions.sql) on existing installations with `./infra/setup.ps1 -PermissionsOnly` as the SQL server’s Entra administrator. The API reads `dbo.KeptEvents` and reads and writes `dbo.EventDetails`. The discovery job writes `dbo.KeptEvents` and erases expired rows from both. Until the grants are applied, event pages still open, without added details and without events that have left their source.
+
+Verify that `https://oggio.ca/sitemap.xml` lists events, that one of its addresses answers 200 with the event's title in `<title>`, and that `https://oggio.ca/e/nothing` answers 404.
+
 ### Operator event transfers
 
 [`og`](detailed-designs/cli/README.md) reads and writes production with the operator's own Microsoft Entra identity. Set it up once:

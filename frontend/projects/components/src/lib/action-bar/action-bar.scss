@@ -1,0 +1,47 @@
+// The main action stays in reach, above the tab bar and the safe area (L2-295).
+.action-bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--layout-margin) max(env(safe-area-inset-bottom), var(--space-3));
+  border-top: var(--border-width-hairline) solid var(--color-border-default);
+  background: var(--color-bg-canvas);
+}
+.action-bar--above-tabs {
+  bottom: calc(var(--layout-bottom-nav-height) + env(safe-area-inset-bottom));
+  padding-bottom: var(--space-3);
+}
+.action-bar--static {
+  position: static;
+}
+.action-bar__share {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--control-height-lg);
+  height: var(--control-height-lg);
+  padding: 0;
+  border: var(--border-width-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  color: var(--color-fg-default);
+  cursor: pointer;
+}
+.action-bar__share:hover {
+  background: var(--color-bg-subtle);
+}
+.action-bar__share:focus-visible {
+  border-radius: var(--radius-full);
+}
+.action-bar__main {
+  flex: 1;
+  min-width: 0;
+  // A label that wraps keeps to the middle and stays inside the button.
+  --btn-height: var(--control-height-lg);
+  text-align: center;
+  line-height: var(--line-height-snug);
+}

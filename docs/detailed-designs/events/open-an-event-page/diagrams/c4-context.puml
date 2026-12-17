@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Open an event page
+Person(visitor, "Anyone with the link", "Needs no account or household")
+Person(family, "Household", "Also sees why the event fits")
+System(og, "Oggio", "Serves one public page per event")
+System_Ext(chat, "Messaging or mail app", "Shows a preview of the link")
+System_Ext(site, "Organiser's listing", "Booking and the organiser's own details")
+System_Ext(map, "Map service", "Directions to the venue")
+Rel(family, og, "Opens and shares an event", "HTTPS")
+Rel(family, chat, "Sends the link")
+Rel(chat, og, "Reads the page's tags", "HTTPS, no script")
+Rel(chat, visitor, "Delivers the link")
+Rel(visitor, og, "Opens the page", "HTTPS")
+Rel(visitor, site, "Follows the main action", "HTTPS")
+Rel(visitor, map, "Follows Directions", "HTTPS")
+@enduml

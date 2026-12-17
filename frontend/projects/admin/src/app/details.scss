@@ -1,0 +1,95 @@
+:host {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.page-heading {
+  margin-top: 0.75rem;
+}
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 2.5rem;
+  margin-top: 1.5rem;
+}
+form,
+fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  min-width: 0;
+}
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+legend {
+  padding: 0;
+  font: 600 1.125rem/1.3 var(--brand);
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+}
+.errors {
+  padding: 1rem;
+  border: var(--admin-line);
+  border-color: currentColor;
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--color-danger-fg);
+}
+.errors ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.errors a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: inherit;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding-top: 1.25rem;
+  border-top: var(--admin-line);
+}
+.changed {
+  flex: 1 1 100%;
+}
+.issue {
+  color: var(--color-danger-fg);
+  font-weight: 600;
+}
+.actions og-button {
+  flex: 1 1 auto;
+}
+aside .stack {
+  gap: 0.75rem;
+}
+@media (min-width: 36rem) {
+  .changed {
+    flex: 1 1 auto;
+  }
+  .actions og-button {
+    flex: none;
+  }
+}
+@media (min-width: 62rem) {
+  .editor {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  aside {
+    position: sticky;
+    top: 1.5rem;
+  }
+}

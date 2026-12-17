@@ -56,3 +56,9 @@ body:has(.adm-pending, .adm-details, .adm ~ .toast-region, .adm-entry ~ .toast-r
 
 /* Freeze entrance animations when capturing a static import overlay. */
 [data-chrome="off"] body:has(.imp) :is(.dialog__panel, .toast, .backdrop) { animation: none; }
+
+/* Event page: below MD the mock bar sits above the fixed action bar. */
+@media (max-width: 47.99rem) {
+  body:has(.action-bar) .mock-bar { bottom: calc(var(--space-20) + var(--space-3)); }
+  body:has(.action-bar):has(.bottom-nav) .mock-bar { bottom: calc(var(--layout-bottom-nav-height) + var(--space-20) + var(--space-3)); }
+}

@@ -77,6 +77,9 @@ export class AdminEventsPage extends AdminPage {
   scoreAction() {
     return this.page.getByRole('menuitem', { name: 'Score and override' }).click();
   }
+  detailsAction() {
+    return this.page.getByRole('menuitem', { name: 'Details' }).click();
+  }
   openGallery(title: string) {
     return this.row(title).locator('a[href$="/images"]').click();
   }

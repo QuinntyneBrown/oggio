@@ -52,7 +52,14 @@ export type IconName =
   | 'moon'
   | 'monitor'
   | 'laptop'
-  | 'smartphone';
+  | 'smartphone'
+  | 'share'
+  | 'calendar-plus'
+  | 'bus'
+  | 'bike'
+  | 'ban'
+  | 'mail'
+  | 'message';
 @Component({
   styleUrl: './icon.scss',
   selector: 'og-icon',
