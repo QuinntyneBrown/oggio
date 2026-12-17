@@ -1,5 +1,12 @@
 // The release rules, separate from Azure and GitHub so that tests can replay failures.
 
+// Azure otherwise runs the first readiness check while the server is still
+// starting, then waits a full readiness interval before checking again.
+export function apiProbes(probes = []) {
+  const startup = { type: 'Startup', httpGet: { path: '/health', port: 8080 }, periodSeconds: 2, failureThreshold: 10 };
+  return [...probes.filter((probe) => probe.type !== 'Startup'), startup];
+}
+
 // Walk forward from the live commit. Stop at unfinished checks, so commits always ship in order.
 // A commit's status is 'verified' with a digest, 'failed', 'pending' or 'expired'.
 export async function queue(commits, status) {

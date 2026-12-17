@@ -183,7 +183,7 @@ Retail prices for Canada Central in USD, checked on 14 December 2026.
 | **S0** | **About $16.20** | Always on, 10 DTU, 250 GB included |
 | Serverless, 0.5 vCore minimum | About $15 for the four daily jobs alone, $228 if never paused | A request after a pause waits for the database to resume |
 
-S0 has a fixed price and no cold start. Move to S1, about $32, if the load alert fires repeatedly. Container Apps, logs, Key Vault and data transfer are billed by use. The app scales to zero, so the first visit after a quiet period is slow.
+S0 has a fixed price and no cold start. Move to S1, about $32, if the load alert fires repeatedly. Container Apps, logs, Key Vault and data transfer are billed by use. The app scales to zero. A cold visit includes scheduling and downloading the image, which can take longer than ten seconds before the process starts. The [startup probe](https://learn.microsoft.com/en-us/azure/container-apps/health-probes) checks `/health` every two seconds during startup. This avoids waiting for a failed early readiness check to repeat. Keep the regular ten-second readiness and thirty-second liveness intervals once running. Allow at least a minute for a cold diagnostic request and record the first and second timings separately.
 
 Subscription owners are emailed at 60% of a $40 monthly budget, when the forecast passes it, and when SQL averages over 80% of its capacity for 15 minutes. Budgets do not stop spending.
 

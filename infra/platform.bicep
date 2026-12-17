@@ -223,6 +223,7 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = if (deployCode) {
             { name: 'Jobs__Scoring', value: empty(scoringConfig) ? '' : scoringCron }
           ], adminConfig.?env ?? [], scoringConfig.?env ?? [])
           probes: [
+            { type: 'Startup', httpGet: { path: '/health', port: 8080 }, periodSeconds: 2, failureThreshold: 10 }
             { type: 'Liveness', httpGet: { path: '/health', port: 8080 }, periodSeconds: 30 }
             { type: 'Readiness', httpGet: { path: '/health', port: 8080 }, periodSeconds: 10 }
           ]

@@ -124,3 +124,14 @@ test('a rehearsal fails when it cannot reach or restore the release', async () =
   await assert.rejects(rehearse(cloud({ schema: false, fail: 'create' }), quiet), /create failed/);
   await assert.rejects(rehearse(cloud({ schema: false, fail: 'route old' }), quiet), /route old failed/);
 });
+
+test('a cold API can pass startup immediately without waiting for another readiness period', async () => {
+  const { apiProbes } = await import('./release.mjs');
+  const readiness = { type: 'Readiness', httpGet: { path: '/health', port: 8080 }, periodSeconds: 10 };
+  const liveness = { type: 'Liveness', httpGet: readiness.httpGet, periodSeconds: 30 };
+  const probes = apiProbes([liveness, readiness]);
+  assert.deepEqual(probes, [liveness, readiness, {
+    type: 'Startup', httpGet: readiness.httpGet, periodSeconds: 2, failureThreshold: 10,
+  }]);
+  assert.deepEqual(apiProbes(probes), probes);
+});

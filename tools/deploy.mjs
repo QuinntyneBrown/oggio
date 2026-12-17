@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
-import { migrationInputs, queue, rehearse, release } from './release.mjs';
+import { apiProbes, migrationInputs, queue, rehearse, release } from './release.mjs';
 
 const need = (name) => process.env[name] || (() => { throw Error('Missing ' + name); })();
 const repository = need('GITHUB_REPOSITORY');
@@ -93,6 +93,7 @@ const azure = {
     template.revisionSuffix = `c${commit.slice(0, 10)}-${Date.now().toString(36)}`;
     const [container] = template.containers;
     container.image = next;
+    container.probes = apiProbes(container.probes);
     container.env = [...container.env.filter((item) => item.name !== 'OGGIO_COMMIT'), { name: 'OGGIO_COMMIT', value: commit }];
     await arm('PATCH', app, { properties: { template } });
     const name = `oggio-${suffix}--${template.revisionSuffix}`;
