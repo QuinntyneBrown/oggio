@@ -9,7 +9,7 @@ namespace Oggio.Api.Share;
 
 public sealed record FamilyContact(string Member, string Name, int? Age, Guid? Id, string? Email, bool Stopped = false);
 public sealed record OtherContact(Guid Id, string Name, string Email, bool Stopped = false);
-public sealed record Contacts(IReadOnlyList<FamilyContact> Family, IReadOnlyList<OtherContact> People);
+public sealed record Contacts(IReadOnlyList<FamilyContact> Family, IReadOnlyList<OtherContact> People, string Sender);
 
 /// <summary>
 /// L2-286, L2-287: the addresses an account saved. Family members are read from the household each time, so
@@ -32,7 +32,8 @@ public sealed partial class ShareContacts(FamilyDb db, ShareStops stops)
                     saved != null && stopped.Contains(saved.Email));
             })],
             [.. rows.Where(x => x.Member == null).Select(x => new OtherContact(x.Id, x.Name!, x.Email, stopped.Contains(x.Email)))
-                .OrderBy(x => x.Name, StringComparer.InvariantCultureIgnoreCase).ThenBy(x => x.Id)]);
+                .OrderBy(x => x.Name, StringComparer.InvariantCultureIgnoreCase).ThenBy(x => x.Id)],
+            await Sender(account, token) ?? throw new UnauthorizedAccessException());
     }
 
     /// <summary>Saves a family member's address, or removes it when empty. Returns the contact, if there is one.</summary>

@@ -1,6 +1,14 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
-import { ACCOUNTS, FAMILY, setupDestination, setupGroupKey, setupRoute } from '@oggio/api';
+import {
+  ACCOUNTS,
+  FAMILY,
+  returnAddress,
+  setupDestination,
+  setupGroupKey,
+  setupRoute,
+  SharingClient,
+} from '@oggio/api';
 import { Today } from '@oggio/today';
 import type { AccountPage } from './account/account';
 import { Welcome } from './welcome/welcome';
@@ -96,6 +104,22 @@ const signedIn: CanActivateFn = async () => {
   await family.restore().catch(() => undefined);
   return true;
 };
+/** L2-285: a share address opens for a signed-in browser while sharing is on. It needs no household. */
+const canShare: CanActivateFn = async (_, { url }) => {
+  const router = inject(Router);
+  const family = inject(FAMILY);
+  const accounts = inject(ACCOUNTS);
+  const address = returnAddress(url.split(/[?#]/, 1)[0]);
+  if (!address || !(await inject(SharingClient).check())) return router.createUrlTree(['/today']);
+  try {
+    if (!(await accounts.identify()))
+      return router.createUrlTree(['/sign-in'], { queryParams: { return: address } });
+  } catch {
+    // The page explains a failed read.
+  }
+  await family.restore().catch(() => undefined);
+  return true;
+};
 export const routes: Routes = [
   {
     path: '',
@@ -160,6 +184,13 @@ export const routes: Routes = [
   },
   // L2-175: any path under /account is My Account.
   { path: 'account', children: [{ path: '**', redirectTo: '/account' }] },
+  {
+    // Its title never names the event or a person.
+    path: 'share/:kind/:id',
+    title: 'Share · Oggio',
+    canActivate: [canShare],
+    loadComponent: () => import('./share/share').then((m) => m.SharePage),
+  },
   {
     path: 'household',
     title: 'Household · Oggio',

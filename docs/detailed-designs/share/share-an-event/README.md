@@ -20,6 +20,12 @@ Signing in and returning to the page belong to [Sign in with Google](../../accou
 
 `SharePage` opens at `/share/event/:id` or `/share/film/:id`. It makes two reads at once: the event, and the household's people with the saved contacts and who has stopped these emails. Saving a contact then refreshes only the second. Names and ages of family members come from the household each time, so a changed name never goes stale. Both addresses join the list of places sign-in may return to, and neither needs a household.
 
+A pick shows **Share** only when its ID is one Oggio can look up again, so samples never offer it. "Back" and "Back to today" open the page Share came from and put focus on the same Share button. Someone who arrived from an address or from signing in goes to Today, or to Explore when there is no household.
+
+`ShareList` holds the people and who is chosen for as long as the page is open. One editor is open at a time. The browser checks a name, email or note before asking the server, with the same words, because a one-time person is not saved and so has no earlier check. An unchanged request keeps its `Idempotency-Key` when it is tried again. Any change to it gets a new key.
+
+On a phone the button is pinned above the tabs. The "removed" message, with its "Undo", sits above the button.
+
 The preview beside the form is a small Angular copy of the email's layout. It follows the note as it is typed and is left out below LG.
 
 ### Contacts
@@ -52,7 +58,7 @@ A stop for every sender has no account and outlives them all. **Changing `Email_
 
 ### Availability
 
-Sharing is on when `Share:Enabled`, email delivery and `Email:PostalAddress` are all set. `GET /api/share` answers 204 when it is on and 404 when it is not, and the web app asks once per visit. Every other share address also answers 404 when it is off.
+Sharing is on when `Share:Enabled`, email delivery and `Email:PostalAddress` are all set. `GET /api/share` answers `{"available":true}` or `{"available":false}`, and the web app asks once per visit. It answers 200 both ways, so a visit to Today leaves no failed request in the browser's log. Every other share address also answers 404 when it is off.
 
 | Endpoint | Purpose |
 |---|---|

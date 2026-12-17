@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { OutingsClient } from '@oggio/api';
+import { OutingsClient, shareAddress, SharingClient } from '@oggio/api';
 import {
   Button,
   Destination,
@@ -38,10 +38,18 @@ export class Film {
       ? this.day.value().films?.find((f) => String(f.id) === this.params().get('id'))
       : undefined,
   );
+  private readonly sharing = inject(SharingClient);
+  protected readonly share = computed(() =>
+    this.sharing.available() ? shareAddress('film', this.release()?.id) : null,
+  );
   protected readonly place = signal('');
   protected readonly search = computed(() => {
     const near = this.place().trim();
     const query = this.release()?.title + ' showtimes near ' + (near || 'me');
     return 'https://www.google.com/search?q=' + encodeURIComponent(query);
   });
+
+  constructor() {
+    void this.sharing.check();
+  }
 }

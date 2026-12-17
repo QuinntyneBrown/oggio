@@ -111,7 +111,7 @@ public sealed class ShareContactsTests
         await using (var site = Site())
         {
             using var stranger = site.Browser();
-            Assert.Equal(HttpStatusCode.NoContent, (await stranger.GetAsync("/api/share")).StatusCode);
+            Assert.Equal("""{"available":true}""", await stranger.GetStringAsync("/api/share"));
             Assert.Equal(HttpStatusCode.Unauthorized, (await stranger.GetAsync(People)).StatusCode);
             Assert.Equal(HttpStatusCode.Unauthorized,
                 (await stranger.PostAsJsonAsync(People, new { name = "Priya", email = "priya@example.test" })).StatusCode);
@@ -120,7 +120,7 @@ public sealed class ShareContactsTests
         {
             await using var site = Site(without: setting);
             using var maya = await SignedIn(site, Maya, household: false);
-            Assert.Equal(HttpStatusCode.NotFound, (await maya.GetAsync("/api/share")).StatusCode);
+            Assert.Equal("""{"available":false}""", await maya.GetStringAsync("/api/share"));
             Assert.Equal(HttpStatusCode.NotFound, (await maya.GetAsync(People)).StatusCode);
             Assert.Equal(HttpStatusCode.NotFound,
                 (await maya.PostAsJsonAsync(People, new { name = "Priya", email = "priya@example.test" })).StatusCode);

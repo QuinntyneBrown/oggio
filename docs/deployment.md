@@ -126,7 +126,7 @@ The [share migration](../backend/src/Oggio.Infrastructure/Migrations/20261217035
 
 The same run grants `dbo.ImportRuns` and `dbo.ImportParts`, which an earlier migration added without any. Until then, uploading an event file in Oggio Admin fails in production.
 
-Sharing stays hidden, and its addresses answer 404, until Google sign-in, the [family email settings](#family-emails) and these are all set:
+Sharing stays hidden, and `GET /api/share` answers `{"available":false}`, until Google sign-in, the [family email settings](#family-emails) and these are all set:
 
 | Setting | Value |
 | --- | --- |

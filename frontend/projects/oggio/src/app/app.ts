@@ -64,7 +64,7 @@ export class App {
       ...item,
       current:
         this.path() === item.href ||
-        (item.href === '/today' && !!this.path()?.startsWith('/today/')) ||
+        (item.href === '/today' && /^\/(today|share)\//.test(this.path() ?? '')) ||
         (this.editing() && item.href === '/household'),
     })),
   );
