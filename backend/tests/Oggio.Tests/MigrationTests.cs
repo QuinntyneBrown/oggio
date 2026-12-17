@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-104, L2-171, L2-188, L2-194, L2-218, L2-291
+// Traces to: L2-104, L2-171, L2-188, L2-194, L2-218, L2-291, L2-318
 // Description: Verify migration coverage, additive push storage and repeatable SQL Server migrations.
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -27,6 +27,22 @@ public class MigrationTests
         Assert.Contains("[Endpoint] nvarchar(512)", script);
         Assert.DoesNotContain("DROP TABLE", script);
         Assert.DoesNotContain("ALTER TABLE", script);
+    }
+
+    // L2-318: Azure SQL keeps each event's vector in its native type, so it can compare them itself.
+    [Fact]
+    public void EventEmbeddingsAreNativeVectorsInSqlServer()
+    {
+        using var services = Services("Server=localhost;Database=OggioScript;Integrated Security=True");
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
+        var script = db.GetService<IMigrator>().GenerateScript("EventImageCommands", "EventEmbeddings",
+            MigrationsSqlGenerationOptions.Idempotent);
+        Assert.Contains("CREATE TABLE [EventEmbeddings]", script);
+        Assert.Contains("[Vector] vector(1536) NOT NULL", script);
+        Assert.Contains("[TextHash] nvarchar(64) NOT NULL", script);
+        Assert.DoesNotContain("ALTER TABLE", script);
+        Assert.DoesNotContain("DROP TABLE", script);
     }
 
     [Fact]
