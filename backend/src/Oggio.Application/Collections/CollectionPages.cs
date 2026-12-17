@@ -63,6 +63,12 @@ public interface ICollectionMail
     bool Ready { get; }
 }
 
+/// <summary>For a host that sends no email.</summary>
+public sealed class NoCollectionMail : ICollectionMail
+{
+    public bool Ready => false;
+}
+
 /// <summary>
 /// Published collections for anyone (L2-332, L2-333, L2-342), built from the live version and never the draft. Each
 /// request asks the store for one revision, so a publish shows at once. A built page is reused for a minute. Do not
