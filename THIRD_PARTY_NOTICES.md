@@ -24,6 +24,11 @@ The data is distributed under [CC BY 4.0](https://creativecommons.org/licenses/b
 The server reads the city field with the [MaxMind DB Reader](https://github.com/maxmind/MaxMind-DB-Reader-dotnet)
 under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
+## Film data and images
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.
+See [TMDB data, images and logo](docs/licenses/tmdb.md) for attribution and commercial licensing.
+
 ## Calendar and location data
 
 The [shared registry](backend/src/Oggio.Discovery/sources.json) and

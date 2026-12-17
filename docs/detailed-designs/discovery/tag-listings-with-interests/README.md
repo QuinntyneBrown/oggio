@@ -8,7 +8,7 @@ An interest tag connects an event title to the same choices a household sees dur
 
 `Verification.Check` reads `Catalog.Interests` and its keyword dictionary. It matches the label or a keyword without regard to case, emitting each matching label once. Rechecks also refresh tags on an unchanged feed.
 
-The target catalog covers all 15 choices. Books includes both spellings of storytime. Swimming includes splash and Leisure Swim. Leisure Skate receives a tag only through a catalog mapping. The remaining editorial keyword choices are `<TO SUPPLY>`.
+The target catalog covers all 16 choices. Books includes both spellings of storytime. Swimming includes splash and Leisure Swim. Leisure Skate receives a tag only through a catalog mapping. The remaining editorial keyword choices are `<TO SUPPLY>`.
 
 **Implementation references** — [RefreshHandler.cs](../../../../backend/src/Oggio.Application/Discovery/Refresh/RefreshHandler.cs) · [Verification.cs](../../../../backend/src/Oggio.Domain/Verification.cs) · [Catalog.cs](../../../../backend/src/Oggio.Domain/Catalog.cs) · [FeedStore.cs](../../../../backend/src/Oggio.Infrastructure/Discovery/FeedStore.cs)
 

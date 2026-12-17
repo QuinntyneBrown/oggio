@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 252 of 275 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **16 partial requirements**. The 12 planned requirements cover [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 256 of 279 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **16 partial requirements**. The 12 planned requirements cover [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -21,6 +21,7 @@
 | [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 5/5 | 0 | 0 | 0 |
 | [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 12/12 | 0 | 0 | 0 |
 | [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 2/12 | 3 | 0 | 0 |
+| [Canadian films](#canadian-films) | `L2-277–L2-280` | 4/4 | 0 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -448,3 +449,13 @@ The [form layout](design-system/components/form-layout.html), [slider](design-sy
 | [Review rows](mocks/pages/admin-import/preview.html) | Inspect notes, possible duplicates and updates before confirming. | `L2-269–L2-271` | 0% |
 | [Review notes](mocks/pages/admin-import/success.html) | Reconcile the totals and download the rows that need attention. | `L2-272` | 0% |
 | [Find an earlier upload](mocks/pages/admin-import/selected.html) | Search and page through history, retry an interrupted upload or undo a specific import. | `L2-273–L2-275` | 0% |
+
+## Canadian films
+
+**4 of 4 implemented (100%).** [Detailed design](detailed-designs/discovery/recommend-theatrical-openings/README.md) · [Film row](design-system/patterns/browsing.html) · [Operator guide](admin-sources.md#canadian-films)
+
+| Journey | Expected result | Requirements | Implemented |
+|---|---|---|---:|
+| [Connect a source](mocks/pages/admin-film-feed/no-key.html) | The owner connects TMDB from Sources or Add source, reviews the next 30 days, chooses a certificate and saves the release window. | `L2-277`, `L2-280` | 100% |
+| [Find a film](mocks/pages/today/films.html) | Luca chooses Films. A PG opening appears even without a nearby listing. A 14A film stays hidden while either child is under 14. | `L2-278` | 100% |
+| [Choose a cinema](mocks/pages/film/default.html) | The family reads the running time and rating, then checks a cinema or follows an optional external search. Returning to Today leaves plans unchanged. | `L2-279` | 100% |
