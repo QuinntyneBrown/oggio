@@ -799,7 +799,7 @@ def register(g):
         cards = "".join(f"<li>{card(x)}</li>" for x in keys)
         return f'''<section class="carousel carousel--collection" aria-labelledby="{cid}">
   <div class="carousel__head">
-    <div><h2 class="carousel__title" id="{cid}">{escape(title)}</h2><p class="carousel__note">{len(keys)} events</p></div>
+    <h2 class="carousel__title" id="{cid}">{escape(title)}</h2><p class="carousel__note">{len(keys)}<span> events</span></p>
     <div class="carousel__tools"><span class="carousel__nav">
       <button class="carousel__btn" type="button" data-carousel-scroll="back" aria-label="Scroll {escape(title)} back" disabled>{icon("chevron-left")}</button>
       <button class="carousel__btn" type="button" data-carousel-scroll="forward" aria-label="Scroll {escape(title)} forward">{icon("chevron-right")}</button>
@@ -813,7 +813,7 @@ def register(g):
         return f'''<section class="collection-pick" aria-labelledby="pick-title">
   <div class="collection-pick__art">{photo(key)}</div>
   <div class="collection-pick__body">
-    <p class="collection-pick__eyebrow">{icon("star", "icon icon--sm")}Our pick</p>
+    <p class="collection-pick__eyebrow">Our pick</p>
     <h2 class="collection-pick__title" id="pick-title">{escape(title)}</h2>
     <p class="collection-pick__why">{escape(why)}</p>
     <ul class="collection-pick__facts"><li>{icon("clock", "icon icon--sm")}{when(key)}</li><li>{icon("map-pin", "icon icon--sm")}{escape(venue)}</li></ul>
@@ -864,9 +864,9 @@ def register(g):
     <p class="collection-hero__tagline">{escape(c["tagline"])}</p>
   </div>
 </div>'''
-        share = f'<button class="btn" type="button" data-mock-href="{D("collection-share")}">{icon("share")}Share</button>'
+        share = f'<button class="btn btn--sm" type="button" data-mock-href="{D("collection-share")}">{icon("share")}Share</button>'
         anchor = "#signup" if signup_state == "sent" else "#signup-email"
-        updates = f'<a class="btn btn--ghost" href="{anchor}">{icon("bell")}Get updates</a>' if emails else ""
+        updates = f'<a class="btn btn--sm btn--accent" href="{anchor}">{icon("mail")}Get updates</a>' if emails else ""
         intro = f'<div class="collection-intro"><p>{escape(c["intro"])}</p><div class="cluster">{share}{updates}</div></div>'
         parts = ""
         for n, sec in enumerate(c["sections"], 1):
@@ -929,7 +929,7 @@ def register(g):
   <h1 class="visually-hidden">Collection</h1>
   <p class="visually-hidden" role="status">Loading…</p>
   <div aria-hidden="true"><div class="collection-hero collection-hero--waiting"><span class="skeleton"></span></div>
-    <div class="collection-body"><span class="skeleton skeleton--text" style="width: 80%;"></span><span class="skeleton skeleton--text" style="width: 60%;"></span>
+    <div class="collection-body">
     <div class="collection-sections">{rows}</div></div></div>
 </main>
 </div>'''

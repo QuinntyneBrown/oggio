@@ -1,0 +1,202 @@
+// The row runs to both edges of the page, so the next card always shows.
+:host {
+  display: block;
+  min-width: 0;
+  --bleed: var(--layout-margin);
+}
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font: var(--text-h2);
+  letter-spacing: var(--letter-spacing-tight);
+  overflow-wrap: anywhere;
+}
+.head p {
+  flex: none;
+  margin: 0;
+  font: var(--text-body-sm);
+  line-height: calc(var(--font-size-2xl) * var(--line-height-snug));
+  color: var(--color-fg-muted);
+}
+.nav {
+  display: none;
+  flex: none;
+  gap: var(--space-1-5);
+}
+button {
+  display: inline-grid;
+  place-items: center;
+  width: var(--target-comfortable);
+  height: var(--target-comfortable);
+  padding: 0;
+  border: var(--border-width-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  color: var(--color-fg-default);
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  background: var(--color-bg-subtle-hover);
+}
+button:disabled {
+  color: var(--color-fg-disabled);
+  cursor: default;
+}
+button:focus-visible,
+.card:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+// An icon has no box of its own to turn.
+.back {
+  display: grid;
+  rotate: 180deg;
+}
+.track {
+  position: relative;
+  display: flex;
+  gap: var(--space-4);
+  margin: var(--space-3) calc(-1 * var(--bleed)) 0;
+  padding: var(--space-1) var(--bleed) var(--space-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--bleed);
+  scrollbar-width: none;
+  list-style: none;
+}
+div.track {
+  overflow: hidden;
+}
+.item {
+  position: relative;
+  flex: none;
+  width: var(--carousel-card-similar);
+  scroll-snap-align: start;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--radius-lg);
+  color: var(--color-fg-default);
+  text-decoration: none;
+}
+.visual {
+  display: contents;
+}
+.art {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: var(--carousel-ratio);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+}
+img,
+og-landscape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+// The scene stands on the bottom of the frame.
+og-landscape {
+  display: grid;
+  align-items: end;
+}
+.when {
+  margin-top: var(--space-3);
+  font: var(--text-caption);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-fg-accent);
+}
+.title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  margin-top: var(--space-0-5);
+  font: var(--text-h4);
+}
+.card:hover .title {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.where {
+  overflow: hidden;
+  margin-top: var(--space-1);
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+// The organiser's listing sits over the corner of the picture, beside the card's own link.
+.tools {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  aspect-ratio: var(--carousel-ratio);
+  padding: var(--space-1);
+  pointer-events: none;
+}
+.tools a {
+  display: grid;
+  place-items: center;
+  width: var(--target-comfortable);
+  height: var(--target-comfortable);
+  border-radius: var(--radius-full);
+  color: var(--color-fg-default);
+  pointer-events: auto;
+  --icon-size: var(--icon-size-sm);
+}
+.tools a:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+}
+.disc {
+  display: grid;
+  padding: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-1);
+}
+.tools a:hover .disc {
+  background: var(--color-bg-subtle-hover);
+}
+// A phone shows the number alone, so the team's title keeps its line. The word is still read aloud.
+@media (max-width: 35.99rem) {
+  .unit {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (min-width: 36rem) {
+  .item {
+    width: var(--carousel-card-similar-sm);
+  }
+}
+@media (min-width: 48rem) {
+  h2 {
+    font-size: calc(var(--font-size-md) * 1.75);
+  }
+  .nav {
+    display: inline-flex;
+  }
+  .head {
+    align-items: center;
+  }
+}

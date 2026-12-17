@@ -21,6 +21,8 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 | Film: streaming services | Left out | Streaming is outside L1-031 |
 | British places, dates and certificates | Canadian ones | Oggio serves families in Canada |
 | Personalisation: "Needs", quieter times, film certificates, "Where you watch" and streaming services | Left out | No event carries these facts, so the controls would change nothing (see the decisions in [L2](specs/L2.md)) |
+| Collection page: the count on the hero in violet | Cream, like the rest of the text | Violet on ink is hard to read, and L2-343 asks for a contrast of 4.5:1 |
+| Collection page: rows with no scroll buttons or listing link | Both are there | L2-343 criterion 5 and L2-300 |
 | Choices 32 to 40 pixels tall | At least 44 pixels to press. The Love, Like and Never track is drawn at the design's size inside that | L2-316 |
 | Household: Personalisation is the last row of the answers | A section beside the answers, between Appearance and Your data | L2-305 criterion 2 places it there |
 | Ahead: "How sure?" goes away from 992 pixels | It stays | L2-041 criterion 1 asks for it, and the 30-day view has no panel |
@@ -34,6 +36,8 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 |---|---|---|
 | Film | The wide picture above the title | A backdrop image in the film catalogue |
 | Film | The star rating beside the genres | The TMDB score in the film catalogue |
+| Collection | "Get updates" and the signup box | Email updates for collections (L2-335 to L2-340) |
+| Collection | Any published collection to show | The public API and the Admin editor (L2-325 to L2-331) |
 
 ## Log
 
@@ -44,3 +48,4 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 | 3 | 17 December 2026 | Every family mock and the design system | 333 family mocks and most design system pages named Fredoka and DM Sans but never loaded them, so they showed a system font on most computers. Only the admin pages loaded the files. All of them now do, and the mocks match the design and the app in type. The app already shipped both fonts and is unchanged. |
 | 4 | 17 December 2026 | Ahead, Household, Plans, My Account | On phones Ahead's title was squashed under the logo and the days were plain rows. The title has its space back and each day is a card. From 768 pixels the title and the 7 or 30 day switch share a row, the days sit two to a row, and the "How sure are we?" panel follows them. The panel moves beside the week from 992 pixels, and the days sit three to a row from 1200. "Browse outings" is a small button, not a slab across the page. The titles of all four pages grow to 52 pixels from 1200. On Household and Plans the line under the title is 18 pixels from 768. |
 | 5 | 17 December 2026 | Today, Sign up, Sign in | Today's headline is the design's size: 34 pixels, then 44 from 768. The actions under a pick line up, also when they wrap. "All 12" beside each row was the browser's default blue and is now violet. The "See all" card at the end of a row has its arrow. There is less empty space above "Everything else on today". On Sign up and Sign in the logo is no longer underlined, and the line about the terms reads as one sentence. |
+| 6 | 17 December 2026 | Collection | The page did not exist in the app. It now has the design’s slim header, the picture from edge to edge with the name on a band across it, the introduction with Share beside it, "Our pick" in seven and five columns, rows of 240 and 260 pixel cards, text sections and the footer, with type, spacing and columns measured from the design at four widths. It also shows loading, failed, not available and nothing coming up. The mock had drifted: a solid card over the picture (cream in dark), a boxed pick, small titles, larger cards and a plain "Get updates". It now follows the design too. |

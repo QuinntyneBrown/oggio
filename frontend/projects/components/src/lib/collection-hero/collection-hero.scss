@@ -1,0 +1,86 @@
+// The picture and the band share one cell. A long name makes the cell taller and the picture fills it.
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--palette-ink);
+}
+img,
+.band,
+.waiting {
+  grid-area: 1 / 1;
+}
+img,
+.waiting {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+}
+img {
+  object-fit: cover;
+}
+.top {
+  object-position: 50% 0%;
+}
+.bottom {
+  object-position: 50% 100%;
+}
+.waiting {
+  background: var(--color-bg-subtle);
+}
+// Dark in both themes (L2-332). At 75% the text keeps 4.5:1 over a white picture.
+.band {
+  align-self: end;
+  padding: var(--space-5) var(--layout-margin);
+  background: color-mix(in srgb, var(--palette-ink) 75%, transparent);
+  color: var(--palette-cream);
+}
+.band > * {
+  max-width: var(--layout-content-wide);
+  margin: 0 auto;
+}
+.count {
+  font: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+}
+.band > h1 {
+  margin-top: var(--space-1);
+  color: inherit;
+  font: var(--text-h1);
+  line-height: 1.05;
+  letter-spacing: var(--letter-spacing-tight);
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.band > .tagline {
+  margin-top: var(--space-1-5);
+  font-size: var(--font-size-compact);
+}
+@media (min-width: 36rem) {
+  img,
+  .waiting {
+    aspect-ratio: 16 / 9;
+  }
+}
+@media (min-width: 48rem) {
+  .band {
+    padding-block: calc(var(--space-6) + var(--space-1));
+  }
+  .band > h1 {
+    font-size: calc(var(--font-size-md) * 3);
+  }
+  .band > .tagline {
+    font-size: var(--font-size-lg);
+  }
+}
+@media (min-width: 62rem) {
+  img,
+  .waiting {
+    aspect-ratio: 21 / 8;
+  }
+}
+@media (min-width: 75rem) {
+  .band > h1 {
+    font-size: calc(var(--font-size-md) * 3.5);
+  }
+}

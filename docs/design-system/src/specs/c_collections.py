@@ -727,11 +727,11 @@ collection_hero = {
     "slug": "collection-hero",
     "name": "Collection hero",
     "group": "Oggio",
-    "lead": "A collection’s picture with its count, name and tagline on a solid band: the first thing anyone with the link sees.",
+    "lead": "A collection’s picture with its count, name and tagline on a dark band across it: the first thing anyone with the link sees.",
     "native": "<code>&lt;div&gt;</code> holding an <code>&lt;img&gt;</code> and the page’s <code>&lt;h1&gt;</code>",
     "overview": "<p>Use once, at the top of a collection page. The picture is cropped to keep the edge the team chose in view. The band "
-                "carries the name, which is the page’s only <code>&lt;h1&gt;</code>, and stays solid so the text keeps its contrast on any "
-                "photo. Below 992px the band sits under the picture; from 992px it is a card over its lower left corner (L2-332).</p>",
+                "carries the name, which is the page’s only <code>&lt;h1&gt;</code>. It lies across the bottom of the picture from edge to edge, at 75% "
+                "ink in both themes, which keeps the text above 4.5:1 even over a white photo (L2-332, L2-343).</p>",
     "anatomy": {
         "figure": block(HERO),
         "parts": [("Picture", "4:3, 16:9 from 576px, 21:8 from 992px, keeping the chosen edge."), ("Count", "“Collection · {n} events”."),
@@ -739,22 +739,23 @@ collection_hero = {
     },
     "variants": [
         {"title": "Default", "html": block(HERO), "caption": "Summer by the Water, keeping the bottom edge in view.", "code": HERO_CODE_PAGE},
-        {"title": "Loading", "html": block(HERO_WAIT), "caption": "A placeholder with the picture’s ratio and the band’s height, so nothing moves."},
+        {"title": "Loading", "html": block(HERO_WAIT), "caption": "A placeholder with the picture’s ratio, so nothing moves."},
     ],
-    "sizes": {"na": "Full width. The band is at most <code>--layout-content-max</code> wide from 992px."},
+    "sizes": {"na": "Full width. The band’s text lines up with the page’s content."},
     "states": {"na": STATIC},
-    "responsive": ["Below 576px the picture is 4:3 and the band sits under it, full width.", "From 576px the picture is 16:9.",
-                   "From 992px the picture is 21:8 and the band becomes a card 32px above its lower edge, inside the page margin."],
-    "theming": "The band uses <code>--color-bg-inverse</code> and <code>--color-fg-inverse</code>: ink with cream text in light, the reverse in dark.",
+    "responsive": ["The picture is 4:3, 16:9 from 576px and 21:8 from 992px. The band covers its lower edge at every width.",
+                   "The name is 32px, 48px from 768px and 56px from 1200px.",
+                   "A long name makes the picture taller, so the band never spills out of it."],
+    "theming": "The band is ink with cream text in both themes, because it sits on a photo and not on the page.",
     "themes": block(HERO),
-    "tokens": ["--color-bg-inverse", "--color-fg-inverse", "--layout-margin", "--layout-content-max"],
+    "tokens": ["--palette-ink", "--palette-cream", "--layout-margin", "--layout-content-wide"],
     "a11y": a11y("A picture and the page’s heading. The name is the only <code>&lt;h1&gt;</code>.",
                  "The picture’s alt text is the one the team wrote in Admin. The count and tagline are plain text after the heading.",
                  [INK]),
     "content": ["Count: “Collection · 18 events”, counting events that are on and eligible today.",
                 "Name: up to 60 characters. Tagline: up to 100, one line."],
     "dos": [
-        (block(HERO), "Keep the band solid.", block(swap(HERO, 'class="collection-hero__band"', 'class="collection-hero__band" style="background: none"')),
+        (block(HERO), "Keep the band behind the text.", block(swap(HERO, 'class="collection-hero__band"', 'class="collection-hero__band" style="background: none"')),
          "Text straight on a photo can fall below 4.5:1 wherever the picture is light."),
         (block(HERO), "Keep the tagline to one line.",
          block(swap(HERO, "Beaches, splash pads and paddling around Ottawa",
@@ -766,7 +767,7 @@ collection_hero = {
                 (".collection-hero__count / __title / __tagline", "Its text."), (".collection-hero--waiting", "Loading."),
                 ('img[data-focus="top|middle|bottom"]', "The edge every crop keeps.")],
     "sources": ["pages/collection/default", "pages/collection/loading", "pages/collection/member", "pages/collection/preview"],
-    "drift": "the design laid the band at 75% ink over the photo; the band is solid so the name keeps its contrast on any picture.",
+    "drift": "the design set the count in violet, which is hard to read on ink; it is cream like the rest of the text.",
 }
 
 # ---------------------------------------------------------- collection page ----
@@ -785,7 +786,7 @@ PAGE_CODE = """<div class="collection-page">
   <main id="main" class="collection">
     <div class="collection-hero">…</div>
     <div class="collection-body">
-      <div class="collection-intro"><p>…</p><div class="cluster"><button class="btn" type="button">…Share</button><a class="btn btn--ghost" href="#signup-email">…Get updates</a></div></div>
+      <div class="collection-intro"><p>…</p><div class="cluster"><button class="btn btn--sm" type="button">…Share</button><a class="btn btn--sm btn--accent" href="#signup-email">…Get updates</a></div></div>
       <div class="collection-sections">…featured event, carousels, text, signup…</div>
       <footer class="collection-foot"><p><code>oggio.ca/c/summer-by-the-water</code></p><p>Chosen by the Oggio team. Updated 13 June.</p></footer>
     </div>
@@ -824,10 +825,11 @@ collection_page = {
         {"title": "Not available", "html": block(GONE), "caption": "Unpublished, deleted or never there: the same page, so a link reveals nothing."},
         {"title": "Footer", "html": body(FOOT), "caption": "The address in full, so it can be read out or copied by hand."},
     ],
-    "sizes": {"na": "Content is capped at <code>--layout-content-wide</code>; reading text at <code>--layout-content-max</code>."},
+    "sizes": {"na": "Content is capped at <code>--layout-content-wide</code>; reading text at 36rem."},
     "states": {"na": "The page’s controls are the standard <a href=\"button.html\">button</a> and links with their own states."},
     "responsive": ["One column at every width, inside <code>--layout-margin</code>.", "The header sticks to the top; the page has no bottom bar.",
-                   "Carousels scroll sideways; text keeps a reading width.", "From 992px the hero’s band becomes a card over the picture."],
+                   "Share and Get updates sit under the introduction on a phone and at the far edge beside it from 576px.",
+                   "Sections are 48px apart, and 64px from 768px.", "Carousels scroll sideways; text keeps a reading width of 36rem."],
     "theming": "The page uses the family app’s canvas and surfaces. The preview banner uses the warning colours in both themes.",
     "tokens": ["--layout-content-wide", "--layout-content-max", "--layout-margin", "--z-sticky"],
     "a11y": a11y("Landmarks: <code>&lt;header&gt;</code>, <code>&lt;main&gt;</code> and <code>&lt;footer&gt;</code>. The hero’s name is the "
@@ -862,7 +864,7 @@ ROW_A = lift(PG, "carousel--collection", 0)
 ROW_B = lift(PG, "carousel--collection", 2)
 CARD = re.search(r"<li>(<a class=\"event-card\".*?)</li>", ROW_A, re.S).group(1)
 CAROUSEL_CODE = """<section class="carousel carousel--collection" aria-labelledby="c-2">
-  <div class="carousel__head"><div><h2 class="carousel__title" id="c-2">This weekend</h2><p class="carousel__note">7 events</p></div>…scroll buttons…</div>
+  <div class="carousel__head"><h2 class="carousel__title" id="c-2">This weekend</h2><p class="carousel__note">7<span> events</span></p>…scroll buttons…</div>
   <ul class="carousel__track">
     <li><a class="event-card" href="/e/splash-pad-opening-day-brewer-park-…" aria-label="Splash pad opening day, Saturday 13 June, 10:00 AM, Brewer Park, Free, all ages">
       <span class="event-card__art"><img src="…" alt=""></span>
@@ -897,12 +899,12 @@ collection_carousel = {
         {"title": "One card", "html": narrow(f'<div class="carousel carousel--collection"><ul class="carousel__track" style="margin: 0; padding: 0; overflow: visible"><li>{CARD}</li></ul></div>', "18rem"),
          "caption": "Wider than a Today card, with the day in the meta line."},
     ],
-    "sizes": {"note": "Cards are <code>--carousel-card-wide</code> (248px), and <code>--carousel-card-wide-sm</code> (280px) from 576px.",
+    "sizes": {"note": "Cards are <code>--carousel-card-similar</code> (240px), and <code>--carousel-card-similar-sm</code> (260px) from 576px.",
               "html": block(ROW_A)},
     "states": {"na": "The cards and scroll buttons are the <a href=\"event-card.html\">event card</a> and <a href=\"event-carousel.html\">event carousel</a> with their own states."},
-    "responsive": ["Cards are 248px wide, 280px from 576px.", "The track scrolls sideways; the scroll buttons show from 768px."],
+    "responsive": ["Cards are 240px wide, 260px from 576px.", "Below 576px the count is the number alone, so the title keeps its line. The word is still read aloud.", "The track scrolls sideways; the scroll buttons show from 768px."],
     "theming": "As the event carousel. The meta line uses <code>--color-fg-accent</code> in both themes.",
-    "tokens": ["--carousel-card-wide", "--carousel-card-wide-sm"],
+    "tokens": ["--carousel-card-similar", "--carousel-card-similar-sm"],
     "a11y": a11y("A <code>&lt;section&gt;</code> named by its title, holding a list of links.",
                  "Each card is one link to the event’s page, named “{title}, {weekday day month}, {time}, {place}, {price}, {ages}”. The organiser’s listing "
                  "is its own link beside it, named “{title} on the organiser’s site (opens in a new tab)”. The count follows the title as text.",
@@ -914,7 +916,7 @@ collection_carousel = {
          "Lead with the day: a collection spans weeks.",
          narrow(f'<div class="carousel carousel--collection"><ul class="carousel__track" style="margin: 0; padding: 0; overflow: visible"><li>{swap(CARD, "Sat 13 Jun · ", "")}</li></ul></div>', "18rem"),
          "A time alone reads as today."),
-        (block(ROW_A), "Count what the family can go to.", block(swap(ROW_A, "7 events", "7 results")),
+        (block(ROW_A), "Count what the family can go to.", block(swap(ROW_A, "7<span> events</span>", "7<span> results</span>")),
          "“Results” sounds like a search the family never made."),
     ],
     "code": CAROUSEL_CODE,
@@ -927,7 +929,7 @@ PICK = lift(PG, "collection-pick")
 PICK_CODE = """<section class="collection-pick" aria-labelledby="pick-title">
   <div class="collection-pick__art"><img src="…" alt=""></div>
   <div class="collection-pick__body">
-    <p class="collection-pick__eyebrow"><svg class="icon icon--sm" aria-hidden="true">…star…</svg>Our pick</p>
+    <p class="collection-pick__eyebrow">Our pick</p>
     <h2 class="collection-pick__title" id="pick-title">Paddle a canoe: first try</h2>
     <p class="collection-pick__why">Our favourite way to start the summer: calm water, patient instructors and life jackets in every size.</p>
     <ul class="collection-pick__facts"><li>…Sat 13 Jun · 3:30 PM</li><li>…Mooney’s Bay Beach</li></ul>
@@ -946,17 +948,17 @@ featured_pick = {
                 "household. If the event has ended, the section is left out, and Admin asks for another (L2-329, L2-332).</p>",
     "anatomy": {
         "figure": block(PICK),
-        "parts": [("Picture", "The event’s photo."), ("Eyebrow", "“Our pick” with a star."), ("Title", "An <code>&lt;h2&gt;</code>."),
+        "parts": [("Picture", "The event’s photo."), ("Eyebrow", "“Our pick”."), ("Title", "An <code>&lt;h2&gt;</code>."),
                   ("Why", "“Why we picked it”: the team’s words, up to 280 characters."), ("Facts", "Day and time; place."), ("Button", "“See the event”.")],
     },
     "variants": [{"html": block(PICK), "caption": "Paddle a canoe: first try.", "code": PICK_CODE}],
     "sizes": {"na": "Fills the content width."},
     "states": {"na": "The button is the standard primary <a href=\"button.html\">button</a>."},
-    "responsive": ["Below 768px the picture sits on top at 16:10.", "From 768px picture and text sit side by side, 7 to 5, and the picture fills the height."],
-    "theming": "A <code>--color-bg-surface</code> card with a hairline; the eyebrow uses <code>--color-fg-accent</code>.",
+    "responsive": ["Below 768px the picture sits on top at 16:10.", "From 768px picture and text sit side by side, 7 to 5, with the text centred against the picture."],
+    "theming": "It sits on the page’s canvas with no box of its own; the eyebrow uses <code>--color-fg-accent</code>.",
     "a11y": a11y("A <code>&lt;section&gt;</code> named by its title. The facts are a list; their icons are decorative.",
                  "The button’s name ends with the event: “See the event: Paddle a canoe: first try”. The picture has <code>alt=\"\"</code>: the title says what it is.",
-                 [ON_SURFACE, MUTED_SURFACE, ("Eyebrow on surface", "--color-fg-accent", "--color-bg-surface", 4.5), RING_SURFACE],
+                 [TEXT, MUTED, ACCENT, RING_PAGE],
                  keys=LINK_KEYS, focus=RING, motion="None.", touch="The button is 44px tall."),
     "content": ["Why: the team’s reason, in their words, in one or two sentences. No superlatives about the venue.",
                 "Facts: “Sat 13 Jun · 3:30 PM” and the place."],
@@ -968,7 +970,7 @@ featured_pick = {
          "“See the event” alone is ambiguous in a list of links."),
     ],
     "code": PICK_CODE,
-    "classes": [(".collection-pick", "The card."), (".collection-pick__art / __body", "Picture and text."),
+    "classes": [(".collection-pick", "The section."), (".collection-pick__art / __body", "Picture and text."),
                 (".collection-pick__eyebrow / __title / __why / __facts", "Its text.")],
     "sources": ["pages/collection/default"],
 }

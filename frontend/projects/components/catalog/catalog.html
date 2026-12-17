@@ -39,6 +39,15 @@
       <og-similar-events [failed]="!retried()" [events]="similar" (retry)="retried.set(true)" />
     </main>
   }
+  @case ('#collection') {
+    <og-collection-page [content]="collection" />
+  }
+  @case ('#collection-loading') {
+    <og-collection-page />
+  }
+  @case ('#collection-missing') {
+    <og-collection-page state="missing" [member]="true" />
+  }
   @default {
     <og-skip-link /><og-top-bar [items]="nav" />
     <main id="main" class="og-ui">
@@ -47,7 +56,17 @@
           <h1>Oggio components</h1>
           <nav class="cluster" aria-label="Screen examples">
             @for (
-              s of ['welcome', 'setup', 'app', 'error', 'similar-loading', 'similar-failed'];
+              s of [
+                'welcome',
+                'setup',
+                'app',
+                'error',
+                'similar-loading',
+                'similar-failed',
+                'collection',
+                'collection-loading',
+                'collection-missing',
+              ];
               track s
             ) {
               <a [href]="'#' + s" (click)="$event.preventDefault(); reload(s)">{{ s }}</a>

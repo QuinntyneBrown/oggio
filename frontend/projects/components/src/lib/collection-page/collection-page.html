@@ -1,0 +1,112 @@
+<og-skip-link target="collection" />
+<header>
+  <div class="bar">
+    @if (member()) {
+      <a class="today" ogDestination="/today"><og-icon name="arrow-left" />Today</a>
+      <og-brand-mark [wordmark]="true" size="lg" aria-hidden="true" />
+    } @else {
+      <a class="home" ogDestination="/"
+        ><og-brand-mark [wordmark]="true" size="lg" label="Oggio"
+      /></a>
+      <og-link href="/" variant="primary" size="sm">Get your picks</og-link>
+    }
+  </div>
+</header>
+<main
+  id="collection"
+  tabindex="-1"
+  [attr.aria-busy]="!content() && state() === 'loading' ? 'true' : null"
+>
+  @if (content(); as page) {
+    <og-collection-hero
+      [image]="page.hero"
+      [name]="page.name"
+      [tagline]="page.tagline"
+      [count]="page.count"
+    />
+    <div class="body">
+      <div class="intro">
+        <div class="words">
+          @for (words of page.intro; track $index) {
+            <p>{{ words }}</p>
+          }
+        </div>
+        <og-button variant="secondary" size="sm" (activated)="share.emit()"
+          ><og-icon name="share" />Share</og-button
+        >
+      </div>
+      <div class="sections">
+        @for (section of page.sections; track $index) {
+          @switch (section.kind) {
+            @case ('featured') {
+              <og-featured-pick [event]="section.event" [why]="section.why" />
+            }
+            @case ('carousel') {
+              <og-collection-carousel [heading]="section.title" [events]="section.events" />
+            }
+            @case ('text') {
+              <section class="text" [attr.aria-labelledby]="'text-' + $index">
+                <h2 [id]="'text-' + $index">{{ section.heading }}</h2>
+                @for (words of section.paragraphs; track $index) {
+                  <p>{{ words }}</p>
+                }
+              </section>
+            }
+          }
+        } @empty {
+          <section class="none">
+            <span class="disc"><og-icon name="calendar" /></span>
+            <h2>Nothing’s coming up in {{ page.name }} right now.</h2>
+            <p>New dates are added as they’re announced.</p>
+          </section>
+        }
+      </div>
+    </div>
+  } @else {
+    @switch (state()) {
+      @case ('missing') {
+        <div class="gone">
+          <span class="disc"><og-icon name="layers" /></span>
+          <h1 ogPageHeading>This collection isn’t available</h1>
+          <p>
+            It may not be published yet, or it’s been retired. Have a look at what’s on near you
+            instead.
+          </p>
+          @if (member()) {
+            <og-link href="/today" variant="primary">Back to today</og-link>
+          } @else {
+            <og-link href="/explore" variant="primary">See what’s on</og-link>
+          }
+        </div>
+      }
+      @case ('failed') {
+        <div class="gone">
+          <og-error-page
+            role="alert"
+            heading="Couldn’t load this collection"
+            message="Check your connection and try again."
+            ><og-button (activated)="retry.emit()"
+              ><og-icon name="refresh" />Try again</og-button
+            ></og-error-page
+          >
+        </div>
+      }
+      @default {
+        <h1 class="sr-only">Collection</h1>
+        <p class="sr-only" role="status">Loading…</p>
+        <og-collection-hero />
+        <div class="body">
+          <div class="sections"><og-collection-carousel /><og-collection-carousel /></div>
+        </div>
+      }
+    }
+  }
+</main>
+@if (content(); as page) {
+  <footer>
+    <div>
+      <p class="address">{{ page.address }}</p>
+      <p>Chosen by the Oggio team. Updated {{ page.updated }}.</p>
+    </div>
+  </footer>
+}
