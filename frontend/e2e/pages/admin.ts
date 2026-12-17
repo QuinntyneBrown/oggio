@@ -8,6 +8,7 @@ export class AdminPage extends Screen {
   readonly confirmation = this.page.getByRole('alertdialog');
   /** The bar beside the page from MD. */
   readonly sidebar = this.page.locator('og-admin-root aside');
+  readonly currentLink = this.sidebar.locator('nav a.active');
 
   /** Use one size and appearance for every page the test opens. Call before opening a page. */
   view(size: { width: number; height: number }, appearance: Appearance) {

@@ -19,10 +19,11 @@ for (const { width, title, picture } of sizes) {
       const box = await events.box(events.picture(name));
       expect([box.width, box.height]).toEqual(picture);
     }
-    const name = events.row('Seashore safari').locator('strong').first();
-    await expect(name).toHaveCSS('font-size', width < 768 ? '15px' : '16px');
-    const when = events.row('Seashore safari').getByText('Hove Lagoon');
-    await expect(when).toHaveCSS('font-size', '14px');
+    await expect(events.name('Seashore safari')).toHaveCSS(
+      'font-size',
+      width < 768 ? '15px' : '16px',
+    );
+    await expect(events.when('Seashore safari', 'Hove Lagoon')).toHaveCSS('font-size', '14px');
   });
 }
 
@@ -34,7 +35,7 @@ test('every filter and its count share one line from MD', async ({ events }) => 
     const last = await events.box(events.tab('Drafts'));
     expect(last.y).toBe(first.y);
   }
-  const ink = await events.title.evaluate((h) => getComputedStyle(h).color);
+  const ink = await events.token('--color-fg-default');
   await expect(events.tab('All')).toHaveCSS('color', ink);
 });
 
@@ -42,15 +43,12 @@ test('from XL the columns are 130, 150 and 120 px wide, 24 px apart', async ({ e
   await events.open();
   await events.fit(1280);
   await expect(events.columns).toHaveCSS('column-gap', '24px');
-  const heads = events.columns.locator('span');
-  const widths = await heads.evaluateAll((all) =>
-    all.slice(1, 4).map((head) => Math.round(head.getBoundingClientRect().width)),
-  );
-  expect(widths).toEqual([130, 150, 120]);
+  const heads = [1, 2, 3].map((n) => events.heads.nth(n));
+  const places = await Promise.all(heads.map((head) => events.box(head)));
+  expect(places.map(({ width }) => width)).toEqual([130, 150, 120]);
   for (const row of ['Seashore safari', 'Storytime']) {
-    const cells = await events.row(row).locator('.wide').all();
-    for (const [i, cell] of cells.entries())
-      expect((await events.box(cell)).x).toBe((await events.box(heads.nth(i + 1))).x);
+    for (const [i, cell] of (await events.cells(row)).entries())
+      expect((await events.box(cell)).x).toBe(places[i].x);
   }
 });
 
@@ -60,7 +58,7 @@ test('a long title beside Home keeps its words whole', async ({ events, api }) =
   await events.open();
   for (const width of [320, 390, 768, 992, 1200]) {
     await events.fit(width);
-    const name = events.row(long).locator('strong').first();
+    const name = events.name(long);
     // Five lines of text at most, and wide enough for "Seashore".
     expect((await events.box(name)).height).toBeLessThanOrEqual(5 * 24);
     expect((await events.box(name)).width).toBeGreaterThanOrEqual(68);
@@ -81,13 +79,10 @@ test('the status is a dot and a word, and what is missing is red beside an icon'
   await expect(published).toHaveCSS('font-size', '14px');
   const danger = await events.token('--color-danger-fg');
   for (const words of ['1 missing alt text', '71 → 53']) {
-    const note = events.scoreLink('Seashore safari').locator('..').locator('..').getByText(words);
-    const shown = note.filter({ visible: true });
-    await expect(shown).toHaveCSS('color', danger);
-    await expect(shown.locator('og-icon')).toHaveCount(1);
+    await expect(events.note('Seashore safari', words)).toHaveCSS('color', danger);
+    await expect(events.noteIcon('Seashore safari', words)).toHaveCount(1);
   }
-  const overridden = events.scoreLink('Family print workshop').getByText('Overridden');
-  await expect(overridden.locator('og-icon')).toHaveCount(1);
+  await expect(events.noteIcon('Family print workshop', 'Overridden')).toHaveCount(1);
 });
 
 test('the sidebar is tinted, and 232 then 256 px wide', async ({ events }) => {
@@ -100,31 +95,30 @@ test('the sidebar is tinted, and 232 then 256 px wide', async ({ events }) => {
     expect((await events.box(events.sidebar)).width).toBe(rail);
   }
   await expect(events.sidebar).toHaveCSS('background-color', await events.token('--color-bg-rail'));
-  const current = events.sidebar.locator('nav a.active');
-  await expect(current).toHaveCSS('background-color', await events.token('--color-bg-surface'));
+  const surface = await events.token('--color-bg-surface');
+  await expect(events.currentLink).toHaveCSS('background-color', surface);
 });
 
-test('the row menu has rounded corners, bold actions and its own picture for the score', async ({
-  events,
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await events.open();
-  await events.fit(1280);
-  await events.openMenu('Lantern parade');
-  await expect(events.menu).toHaveCSS('border-radius', '16px');
-  expect((await events.box(events.menu)).width).toBe(256);
-  for (const item of await events.menu.getByRole('menuitem').all())
-    await expect(item).toHaveCSS('font-weight', '600');
-  const pictures = await events.menu
-    .locator('[role=menuitem] > og-icon:first-child svg')
-    .evaluateAll((all) => all.map((svg) => svg.innerHTML));
-  expect(new Set(pictures).size).toBe(4);
-  // An arrow ends each action that opens something. The last one here is switched off.
-  const item = await events.box(events.manage);
-  const arrow = await events.box(events.manage.locator('og-icon svg').last());
-  expect(item.x + item.width - arrow.x - arrow.width).toBe(12);
-  await expect(events.feature.locator('og-icon')).toHaveCount(1);
+test.describe('the row menu', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+  test('has rounded corners, bold actions and its own picture for the score', async ({
+    events,
+  }) => {
+    await events.open();
+    await events.fit(1280);
+    await events.openMenu('Lantern parade');
+    await expect(events.menu).toHaveCSS('border-radius', '16px');
+    expect((await events.box(events.menu)).width).toBe(256);
+    for (const item of [events.manage, events.feature])
+      await expect(item).toHaveCSS('font-weight', '600');
+    expect(new Set(await events.menuPictures()).size).toBe(4);
+    // An arrow ends each action that opens something. The last one here is switched off.
+    const item = await events.box(events.manage);
+    const arrow = await events.box(events.menuIcons(events.manage).last());
+    expect(item.x + item.width - arrow.x - arrow.width).toBe(12);
+    await expect(events.menuIcons(events.feature)).toHaveCount(1);
+  });
 });
 
 for (const width of [390, 1280]) {
@@ -136,7 +130,7 @@ for (const width of [390, 1280]) {
     await expect(events.tab('All')).toHaveText(/^\s*All\s*$/);
     const search = await events.box(events.searchBox);
     const blank = await events.box(events.blanks.first());
-    const picture = await events.box(events.blanks.first().locator('.thumbnail'));
+    const picture = await events.box(events.blankPicture);
     release();
     await expect(events.rows.first()).toBeVisible();
     expect(await events.box(events.searchBox)).toEqual(search);
@@ -147,7 +141,10 @@ for (const width of [390, 1280]) {
   });
 }
 
-test('a failed list says what to do, with the words alone as the alert', async ({ events, api }) => {
+test('a failed list says what to do, with the words alone as the alert', async ({
+  events,
+  api,
+}) => {
   await api.failNext('events');
   await events.open();
   await expect(events.alert).toHaveText(

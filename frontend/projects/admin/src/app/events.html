@@ -81,8 +81,8 @@
                 <og-score-badge [score]="row.score.number" />
                 @if (row.score.proposed !== null) {
                   <span class="issue inline fine-icon"
-                    ><og-icon name="alert-triangle" /><span class="sr-only">Score review: </span>{{ row.score.number ?? 'New' }} →
-                    {{ row.score.proposed }}</span
+                    ><og-icon name="alert-triangle" /><span class="sr-only">Score review: </span
+                    >{{ row.score.number ?? 'New' }} → {{ row.score.proposed }}</span
                   >
                 } @else if (row.score.overridden) {
                   <span class="overridden inline fine-icon"

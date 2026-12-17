@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test';
 import { AdminPage } from './admin';
 import { PublishDialog } from './admin-publish';
 
@@ -10,6 +11,8 @@ export class AdminEventsPage extends AdminPage {
   readonly searchBox = this.main.getByRole('searchbox', { name: 'Search events' });
   /** The rows that stand in for events while they load. */
   readonly blanks = this.main.locator('.blank');
+  readonly blankPicture = this.blanks.first().locator('.thumbnail');
+  readonly heads = this.columns.locator('span');
   readonly more = this.button('Show more events');
   readonly empty = this.heading('No events yet');
   readonly manage = this.page.getByRole('menuitem', { name: 'Manage images' });
@@ -24,6 +27,33 @@ export class AdminEventsPage extends AdminPage {
   }
   cover(title: string) {
     return this.row(title).locator('img');
+  }
+  /** The event's title, as the row shows it. */
+  name(title: string) {
+    return this.row(title).locator('strong').first();
+  }
+  when(title: string, venue: string) {
+    return this.row(title).getByText(venue);
+  }
+  /** The score, images and status of a row, from LG. */
+  cells(title: string) {
+    return this.row(title).locator('.wide').all();
+  }
+  /** Words under a score or a count, such as what is missing. */
+  note(title: string, words: string) {
+    return this.row(title).getByText(words).filter({ visible: true });
+  }
+  noteIcon(title: string, words: string) {
+    return this.note(title, words).locator('og-icon');
+  }
+  /** The drawing before each action of the open menu. */
+  menuPictures() {
+    return this.menu
+      .locator('[role=menuitem] > og-icon:first-child svg')
+      .evaluateAll((all) => all.map((svg) => svg.innerHTML));
+  }
+  menuIcons(action: Locator) {
+    return action.locator('og-icon svg');
   }
   picture(title: string) {
     return this.row(title).locator('.thumbnail');
