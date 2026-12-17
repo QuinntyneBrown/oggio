@@ -627,6 +627,23 @@
       "not_applicable": {}
     },
     {
+      "id": "films",
+      "kind": "page",
+      "title": "Coming to theatres",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "route": "/films",
+      "opens_from": "today",
+      "requirements": [
+        "L2-317"
+      ],
+      "not_applicable": {}
+    },
+    {
       "id": "admin-film-feed",
       "kind": "page",
       "title": "Admin · Film feed",

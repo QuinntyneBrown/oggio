@@ -13,7 +13,9 @@ def register(screen, add, page, P, why, share):
            route="/today/films/:id", opens_from="today", reqs="L2-278 L2-279 L2-285 L2-311")
     add("today", "films", "A film opens on a day with no local picks.",
         page('<h1 class="page-title">Today in theatres</h1>', f'''<section class="film-list">
-        <h2>Out today, wherever you watch</h2><a class="film-row" href="{P("film")}">{card} ›</a>{credit}</section>'''))
+        <h2>Out today, wherever you watch</h2><a class="film-row" href="{P("film")}">{card} ›</a>{credit}</section>
+        <p><a href="{P("films")}">See what’s coming to theatres ›</a></p>'''))
+    ahead(screen, add, page, P)
     back = f'<a class="back-link" href="{P("today", "films")}">← Today</a>'
     search = '''<label>Near (optional)<input class="input" type="text" value="Ottawa"></label>
         <p>Only the place typed here goes into your search.</p>
@@ -34,6 +36,27 @@ def register(screen, add, page, P, why, share):
                            ("error", "We couldn’t load this film.")]:
         retry = button("Try again", P("film")) if state == "error" else ""
         add("film", state, message, page(back, f'<h1 class="page-title">Film</h1><p role="status">{message}</p>{retry}'))
+
+
+
+def ahead(screen, add, page, P):
+    screen("films", "page", "Coming to theatres", ["default", "loading", "empty", "error"],
+           route="/films", opens_from="today", reqs="L2-317")
+    head = f'''<a class="back-link" href="{P("today", "films")}">← Today</a><h1 class="page-title">Coming to theatres</h1>
+        <p>Films opening in the next year. Dates can change.</p>'''
+    def row(when, title, facts):
+        return f'''<div class="film-row">{poster}<span>{when}<strong>{title}</strong>{facts}</span></div>'''
+    add("films", "default", "Films months away, before they have a rating.", page(head, f'''
+        <p><a href="#july">July 2026</a> · <a href="#june">June 2027</a></p>
+        <section class="film-list"><h2 id="july">July 2026</h2>
+        {row("Opens 17 July 2026", "The Kite Makers", "G · 1h 28m · Family")}</section>
+        <section class="film-list"><h2 id="june">June 2027</h2>
+        {row("Expected 4 June 2027", "The Lighthouse Fox 2", "Not yet rated · Animation, Adventure")}</section>
+        <p>“Expected” means only a United States date is listed. Check the rating before you book.</p>{credit}'''))
+    for state, message in [("loading", "Finding films…"), ("empty", "No films to show yet. Check back tomorrow."),
+                           ("error", "We couldn’t load the films.")]:
+        retry = button("Try again", P("films")) if state == "error" else ""
+        add("films", state, message, page(head, f'<p role="status">{message}</p>{retry}'))
 
 
 def feed(group, shell, skeleton):

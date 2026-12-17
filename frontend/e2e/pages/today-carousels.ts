@@ -79,8 +79,9 @@ export class TodayCarouselsPage extends TodayPage {
       .first()
       .evaluate((card) => card.getBoundingClientRect().width);
   }
+  /** Where the pick sits on the page. Clicking a control below it may scroll the window. */
   top(title: string) {
-    return this.pick(title).evaluate((card) => card.getBoundingClientRect().top);
+    return this.pick(title).evaluate((card) => card.getBoundingClientRect().top + scrollY);
   }
   expectNoSidewaysScroll() {
     return expect

@@ -46,7 +46,7 @@ public sealed class FilmFeed(FamilyDb db, TimeProvider clock, TmdbReader reader,
         {
             account?.Suffix, account?.Attempt, account?.Failed, data?.CheckedAt,
             settings = data?.Settings ?? new FilmSettings(),
-            films = data?.Releases.Where(f => f.Release >= today && f.Release < today.AddDays(30)) ?? []
+            films = data?.Releases.Where(f => Film.Rank(f.Certificate) >= 0 && f.Release >= today && f.Release < today.AddDays(30)) ?? []
         };
     }
 
@@ -64,7 +64,9 @@ public sealed class FilmFeed(FamilyDb db, TimeProvider clock, TmdbReader reader,
         if (account == null && replacement == null) return scheduled;
         var old = await Load<FilmCatalogue>(FeedStore.FilmKey, token);
         if (scheduled && (old?.Settings.Enabled != true || Now - account!.Attempt < TimeSpan.FromHours(1)
-            || old.CheckedAt > Now.AddDays(-1))) return true;
+            || old.CheckedAt > Now.AddDays(-1)
+            // A snapshot from a version that looked less far ahead is due now.
+            && old.Days == FilmCatalogue.Horizon)) return true;
 
         // Claim this run with the document version before making requests on another replica.
         if (account != null && replacement == null)
@@ -94,11 +96,11 @@ public sealed class FilmFeed(FamilyDb db, TimeProvider clock, TmdbReader reader,
         }
 
         var releases = downloads.Select(d => d.Film).ToArray();
-        foreach (var id in (old?.Releases ?? []).Select(f => f.Id).Except(releases.Select(f => f.Id)))
+        foreach (var id in (old?.Releases ?? []).Select(f => f.Id).Except(downloads.Where(d => d.Jpeg != null).Select(d => d.Film.Id)))
             if (await db.AdminDocuments.FindAsync([PosterKey(id)], token) is { } row) db.Remove(row);
         foreach (var download in downloads)
-            await Store(PosterKey(download.Film.Id), download.Jpeg, token);
-        await Store(FeedStore.FilmKey, new FilmCatalogue(Now, old?.Settings ?? new(), releases), token);
+            if (download.Jpeg is { } jpeg) await Store(PosterKey(download.Film.Id), jpeg, token);
+        await Store(FeedStore.FilmKey, new FilmCatalogue(Now, old?.Settings ?? new(), releases, FilmCatalogue.Horizon), token);
         await Store(Access, new Connection(protector.Protect(key), key[^4..], Now, false), token);
         await db.SaveChangesAsync(token);
         return true;

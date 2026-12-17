@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 288 of 315 requirements implemented (91%).** The [L2 register](specs/L2.md) lists **0 gaps** and **20 partial requirements**. The planned requirements cover [sharing](#share-an-event) and [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 289 of 316 requirements implemented (91%).** The [L2 register](specs/L2.md) lists **0 gaps** and **20 partial requirements**. The planned requirements cover [sharing](#share-an-event) and [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -21,7 +21,7 @@
 | [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 5/5 | 0 | 0 | 0 |
 | [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 12/12 | 0 | 0 | 0 |
 | [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 2/12 | 3 | 0 | 0 |
-| [Canadian films](#canadian-films) | `L2-277–L2-280` | 4/4 | 0 | 0 | 0 |
+| [Canadian films](#canadian-films) | `L2-277–L2-280`, `L2-317` | 5/5 | 0 | 0 | 0 |
 | [Find events](#find-events) | `L2-281–L2-284` | 4/4 | 0 | 0 | 0 |
 | [Share an event](#share-an-event) | `L2-285–L2-292` | 7/8 | 1 | 0 | 0 |
 | [Event pages](#event-pages) | `L2-293–L2-304` | 9/12 | 3 | 0 | 0 |
@@ -495,13 +495,14 @@ The [form layout](design-system/components/form-layout.html), [slider](design-sy
 
 ## Canadian films
 
-**4 of 4 implemented (100%).** [Detailed design](detailed-designs/discovery/recommend-theatrical-openings/README.md) · [Film row](design-system/patterns/browsing.html) · [Operator guide](admin-sources.md#canadian-films)
+**5 of 5 implemented (100%).** [Detailed design](detailed-designs/discovery/recommend-theatrical-openings/README.md) · [Film row](design-system/patterns/browsing.html) · [Operator guide](admin-sources.md#canadian-films)
 
 | Journey | Expected result | Requirements | Implemented |
 |---|---|---|---:|
 | [Connect a source](mocks/pages/admin-film-feed/no-key.html) | The owner connects TMDB from Sources or Add source, reviews the next 30 days, chooses a certificate and saves the release window. | `L2-277`, `L2-280` | 100% |
 | [Find a film](mocks/pages/today/films.html) | Luca chooses Films. Before TMDB connects, Oggio selections link to Alberta ratings. A PG opening appears even without a nearby listing. A 14A film stays hidden while either child is under 14. | `L2-278` | 100% |
 | [Choose a cinema](mocks/pages/film/default.html) | The family reads the running time and rating, then checks a cinema or follows an optional external search. Returning to Today leaves plans unchanged. | `L2-279` | 100% |
+| [See what’s coming](mocks/pages/films/default.html) | In December, Luca opens “See what’s coming to theatres” from Today and finds next summer’s films by month. Films without a Canadian rating say “Not yet rated”. | `L2-317` | 100% |
 
 ## Personalisation
 

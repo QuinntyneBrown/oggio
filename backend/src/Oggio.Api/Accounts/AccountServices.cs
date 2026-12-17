@@ -88,7 +88,7 @@ internal static class ReturnAddress
 
     /// <summary>My Account, Share and the public pages open even before setup is finished.</summary>
     public static bool NeedsSetup(string address) =>
-        address.Split('?', '#')[0] is not ("/account" or "/account/export" or "/explore" or "/terms" or "/privacy" or "/unavailable")
+        address.Split('?', '#')[0] is not ("/account" or "/account/export" or "/explore" or "/films" or "/terms" or "/privacy" or "/unavailable")
         && !address.StartsWith("/share/", StringComparison.Ordinal);
 
     public static string Carry(string page, string? target) =>

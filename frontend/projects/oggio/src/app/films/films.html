@@ -1,0 +1,55 @@
+<main>
+  <a ogDestination="/today">← Today</a>
+  <header>
+    <h1 ogPageHeading>Coming to theatres</h1>
+    <p>Films opening in the next year. Dates can change.</p>
+  </header>
+  @if (films.error()) {
+    <p role="alert">We couldn’t load the films.</p>
+    <og-button (activated)="films.reload()">Try again</og-button>
+  } @else if (films.hasValue()) {
+    @if (months().length > 1) {
+      <nav aria-label="Months">
+        @for (month of months(); track month.key) {
+          <a [href]="'/films#month-' + month.key" (click)="jump($event, month.key)">{{
+            month.name
+          }}</a>
+        }
+      </nav>
+    }
+    @for (month of months(); track month.key) {
+      <section [attr.aria-labelledby]="'month-' + month.key">
+        <h2 [id]="'month-' + month.key" tabindex="-1">{{ month.name }}</h2>
+        <ul>
+          @for (film of month.films; track film.id) {
+            <li>
+              <div class="film">
+                <og-film-summary [film]="film" [coming]="true" />
+                @if (film.overview) {
+                  <details>
+                    <summary>
+                      About<span class="sr-only">{{ ' ' + film.title }}</span>
+                    </summary>
+                    <p>{{ film.overview }}</p>
+                  </details>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <p role="status">No films to show yet. Check back tomorrow.</p>
+    }
+    @if (months().length) {
+      <p>“Expected” means only a United States date is listed. Check the rating before you book.</p>
+      @if (reviewed()) {
+        <p>Selected by Oggio · Ratings from Alberta.</p>
+      } @else {
+        <og-film-credits />
+      }
+    }
+  } @else {
+    <p role="status">Finding films…</p>
+  }
+</main>

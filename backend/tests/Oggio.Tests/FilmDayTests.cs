@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-278
+// Traces to: L2-278, L2-317
 // Description: A family can choose Films and see an opening without any local sources.
 using System.Net.Http.Json;
 using Oggio.Application;
@@ -43,6 +43,23 @@ public class FilmDayTests
         Assert.Empty(today!.Picks);
         Assert.Equal(count, today.Films.Length);
         if (count > 0) Assert.Equal(Film, today.Films[0]);
+    }
+
+    [Theory]
+    [InlineData(9, "PG", "Adventure", true)]
+    [InlineData(9, "14A", "Adventure", false)]
+    [InlineData(9, "", "Action, Adventure", true)]
+    [InlineData(9, "", "Horror, Comedy", false)]
+    [InlineData(14, "", "Horror, Comedy", true)]
+    [InlineData(14, "18A", "Drama", false)]
+    public void MonthsAheadAgesStillApply(int age, string certificate, string genres, bool visible)
+    {
+        // No Films interest: the family asked by opening the page.
+        var family = new Household(new() { ["child1-age"] = [age.ToString(System.Globalization.CultureInfo.InvariantCulture)] });
+        var film = Film with { Certificate = certificate, Genres = genres, Release = Opening.AddMonths(7) };
+        Film[] Ahead(DateOnly day) => new FilmSettings().Ahead([film], family, day);
+        Assert.Equal(visible, Ahead(Opening).Length == 1);
+        Assert.Empty(Ahead(film.Release));
     }
 
     [Theory]
