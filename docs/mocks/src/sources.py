@@ -55,10 +55,10 @@ def chart():
       <tbody>{rows}</tbody></table></div></details></section>"""
 
 
-def register(group, shell, skeleton, icon, empty, retry, dialog):
+def register(group, shell, skeleton, icon, empty, retry, dialog, toasts):
     import add_source
     import films
-    films.feed(group, shell, skeleton)
+    films.feed(group, shell, skeleton, icon, toasts)
     home = path("sources")
     run = path("sources", "running")
 
@@ -111,7 +111,7 @@ def register(group, shell, skeleton, icon, empty, retry, dialog):
             <button type="button" class="src-text">Rename<span class="sr-only"> {name}</span></button>
             <button type="button" class="src-text">Delete<span class="sr-only"> {name}</span></button></div>""" for name, text in
             [("Poor health", "health &lt; 80 | order by health"), ("Not read in a day", "lastAttempt &lt; ago(1d)")]) + "</section>" if state == "saved-queries" else ""
-        films = "" if rows == [] or pressed != "All" else f"""<div class="src-row"><span></span><div class="src-name"><span class="src-symbol">{small("ticket")}</span>
+        films = "" if rows == [] or pressed != "All" else f"""<div class="src-row"><span></span><div class="src-name"><span class="src-symbol">{small("clapperboard")}</span>
           <div><a href="{path("film-feed")}">Films from TMDB</a><p>Canadian theatres <span class="src-anywhere">Anywhere</span></p></div></div>
           <span class="src-status src-status--good">Healthy</span></div>"""
         mistake = '<p class="src-mistake" id="mistake" role="alert">Put text in double quotes.</p>' if state == "query-error" else ""

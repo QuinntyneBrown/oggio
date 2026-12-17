@@ -144,6 +144,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Event chooser](components/event-chooser.html) | Oggio Admin | Row | Default, Hover, Focus | pages/admin-home-page/default, pages/admin-home-page/results, pages/admin-home-page/paged |
 | [Event pick list](components/event-pick-list.html) | Oggio Admin | Move down | Default, Hover, Focus, Disabled | pages/admin-carousel/default, pages/admin-carousel/thin, pages/admin-carousel/suggested |
 | [File upload](components/file-upload.html) | Oggio Admin | Choose files | Default, Hover, Focus | pages/admin-import/default, pages/admin-import/dragging, pages/admin-import/accepted |
+| [Film feed](components/film-feed.html) | Oggio Admin | — | — | pages/admin-film-feed/default, pages/admin-film-feed/no-key, pages/admin-film-feed/failed |
 | [Hero picker](components/hero-picker.html) | Oggio Admin | — | — | pages/admin-collection/default, pages/admin-collection/new, dialogs/admin-collection-hero/default |
 | [Home preview](components/home-preview.html) | Oggio Admin | — | — | pages/admin-home-page/default, pages/admin-home-page/phone, pages/admin-home-page/dino |
 | [Image details](components/image-details.html) | Oggio Admin | — | — | pages/admin-event-images/selected, pages/admin-event-images/editing, pages/admin-event-images/invalid |

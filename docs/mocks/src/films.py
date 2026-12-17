@@ -1,5 +1,5 @@
 """Theatrical subset of the five Oggio film frames. The poster belongs to the design fixture."""
-from admin import path, button, summary
+from admin import path, button
 
 poster = '<img src="../../assets/lighthouse-fox.jpg" alt="" width="48" height="72">'
 credit = '''<footer class="film-credit"><img src="../../assets/tmdb.svg" alt="TMDB" width="77" height="10">
@@ -87,30 +87,76 @@ def ahead(screen, add, page, P, icon):
         add("films", state, message, page("", f'<div class="film-page">{head}<p role="{role}">{message}</p>{retry}</div>'))
 
 
-def feed(group, shell, skeleton):
+def feed(group, shell, skeleton, icon, toasts):
+    """Admin · Film feed, as film-feed.html draws it (L2-280)."""
+    here = lambda state: path("film-feed", state)  # noqa: E731
+    # The film, its opening day, its facts and its poster.
+    films = [("Harbour Mice", "Sat, Jun 13", "G · 1h 22m · Animation, Family", ""),
+             ("The Lighthouse Fox", "Sat, Jun 13", "PG · 1h 34m · Animation, Adventure", '<img src="../../assets/lighthouse-fox.jpg" alt="" width="64" height="96">'),
+             ("The Kite Makers", "Fri, Jun 26", "G · 1h 28m · Family", "")]
+    windows = [("Release day only", "Opening day in theatres."), ("Release day and its first weekend", "Most families go at the weekend."),
+               ("Every day for three weeks", "Good for quiet weeks. It can crowd out local events.")]
+
+    def small(name):
+        return icon(name, "icon icon--sm")
+
+    def wrong(title, text=""):
+        return f'<div class="feed-wrong" role="alert">{icon("alert-circle")}<div><p>{title}</p>{text and f"<p>{text}</p>"}</div></div>'
+
+    def switch(name, label, hint, on, off):
+        return f"""<div class="feed-toggle"><div><p id="{name}">{label}</p><p class="feed-hint" id="{name}-hint">{hint}</p></div>
+          <label class="switch"><input type="checkbox" role="switch" aria-labelledby="{name}" aria-describedby="{name}-hint"{" checked" if on else ""}{off}></label></div>"""
+
     def view(state):
         connected = state not in ("no-key", "checking")
-        home = path("film-feed")
-        head = button("← Sources", path("sources"), "btn") + summary("Family films, Canada", "From TMDB · Daily")
+        owner = state != "read-only"
+        running = state == "running"
+        paused = state == "paused"
+        off = "" if owner and not running else " disabled"
+        stands = "Not connected yet" if not connected else f'{"Paused" if paused else "Daily"} · last read {"29" if state == "failed" else "7"} h ago'
+        unread = state in ("loading", "error")
+        run = ('<button type="button" class="btn" aria-busy="true" disabled>' if running else f'<button type="button" class="btn" data-mock-href="{here("running")}">') + small("play") + "Run now</button>"
+        save = (f'<button type="button" class="btn btn--accent" data-mock-href="{here("saved")}">' if state == "changed" else '<button type="button" class="btn btn--accent" disabled>') + small("check") + "Save changes</button>"
+        if state == "changed":
+            run = run.replace(f' data-mock-href="{here("running")}"', " disabled")
+        head = f"""<a class="adm-back" href="{path("sources")}">{icon("arrow-left")}Sources</a>
+          <header class="feed-head"><span class="feed-tile">{icon("clapperboard")}</span><div><h1>Family films, Canada</h1><p>From TMDB{"" if unread else " · " + stands}</p></div>
+          {f'<div class="feed-actions">{run}{save}</div>' if connected and owner and not unread else ""}</header>
+          <div class="feed-note">{icon("globe")}<p><strong>Films aren’t tied to a place.</strong> They skip the travel check, so every family can get them wherever they live.
+          Oggio says the day a film opens, and the family picks where to watch.</p></div>"""
         if state == "loading":
-            return shell("sources", head + skeleton())
-        status = {"error": '<p role="alert">Couldn’t refresh TMDB. Try again.</p>',
-                  "saved": '<p role="status">Settings saved.</p>', "running": '<p role="status">Refreshing films…</p>'}.get(state, "")
-        connect = ('Connected · ••••3f9a ' + button("Replace token", path("film-feed", "no-key"), "btn") if connected else
-                   '<label>TMDB read access token<input class="input" type="password"></label>' +
-                   (button("Connect", path("film-feed", "checking")) if state == "no-key" else '<p role="status">Checking…</p>'))
-        def radios(title, options):
-            return f'<fieldset><legend>{title}</legend>' + "".join(
-                f'<label><input type="radio" name="{title}" {"checked" if not i else ""}> {opt}</label> '
-                for i, opt in enumerate(options)) + '</fieldset>'
-        settings = (radios("Highest certificate", ["14A", "G", "PG", "18A"]) +
-                    radios("Which days it’s a pick", ["Release day only", "Release day and its first weekend", "Every day for three weeks"]) +
-                    '<label><input type="checkbox" checked> Show a link to find showtimes</label><label><input type="checkbox" checked> Enable film feed</label>' +
-                    button("Save changes", path("film-feed", "saved")) + button("Run now", path("film-feed", "running"), "btn"))
-        preview = ("Connect TMDB to preview films. Connecting replaces Oggio’s reviewed releases on Today." if not connected else "No matching films." if state == "empty"
-                   else f'<div class="film-row">{card}</div>')
-        return shell("sources", head + status + f'''<div class="src-stack"><p>Canadian cinema releases skip the travel check.
-        Families choose where to watch.</p><div class="src-grid"><section class="src-card src-stack"><h2>Connection</h2>
-        {connect}{settings if connected else ""}</section><aside class="src-card"><h2>Next 30 days</h2>{preview}</aside></div>{credit}</div>''')
+            return shell("sources", head + '<p role="status">Loading the film feed…</p>' + skeleton())
+        if state == "error":
+            return shell("sources", head + wrong("Couldn’t load the film feed.") + button("Try again", here("default")))
+        replace = f'<button type="button" class="feed-text" data-mock-href="{here("no-key")}">Replace token</button>' if owner else ""
+        checking = state == "checking"
+        go = '<button type="button" class="btn btn--primary" aria-busy="true" disabled>Checking…</button>' if checking else button("Connect", here("checking"))
+        connection = (f"""<div class="feed-connected"><p><span class="feed-dot"></span>Connected with a read access token ending <span class="feed-code">••••3f9a</span></p>{replace}</div>""" if connected else
+                      f"""<form class="feed-token" action="{here("default")}"><label for="token">TMDB read access token</label>
+                      <span class="feed-key">{small("lock")}<input class="input" id="token" type="password" aria-describedby="token-help"{' value="0000000000000000" disabled' if checking else ""}></span>
+                      <p class="feed-hint" id="token-help">From your TMDB account settings, under API. Read access is enough. Connecting publishes matching releases. Commercial use requires a licence.</p>{go}</form>""")
+        if state == "failed":
+            connection = wrong("The last refresh failed", "These films stay for 48 hours after they were read. Run it again, or replace the token.") + connection
+        if not owner:
+            connection += '<p class="feed-hint">An owner can manage this connection.</p>'
+        ceiling = "G" if state == "changed" else "PG"
+        ratings = "".join(f'<label><input type="radio" name="ceiling"{" checked" if r == ceiling else ""}>{r}</label>' for r in ("G", "PG", "14A", "18A"))
+        days = "".join(f'<label><input type="radio" name="window"{"" if n else " checked"}><span>{label}<small>{hint}</small></span></label>' for n, (label, hint) in enumerate(windows))
+        settings = f"""<section><h2>What to bring in</h2>{switch("feeding", "Bring in new films", "Canadian cinema releases. Turn this off to pause the feed.", not paused, off)}
+          <fieldset class="feed-rating"{off}><legend>Highest certificate</legend><div>{ratings}</div></fieldset>
+          <p class="feed-hint">Canadian ratings from TMDB. Films with no rating are left out, and each family’s ages can narrow the list further.</p></section>
+          <section><fieldset class="feed-days"{off}><legend><h2>Which days it’s a pick</h2></legend>{days}</fieldset></section>
+          <section><h2>Helping families find where to watch</h2>{switch("showtimes", "Link to showtimes near the family", "Opens a search for the film near a place the family enters. Oggio doesn’t list times or check seats.", True, off)}</section>""" if connected else ""
+        shown = [] if state == "empty" else [f for f in films if state != "changed" or f[2].startswith("G ")]
+        total = 0 if state == "empty" else len(films)
+        rows = "".join(f"""<li>{image or f'<span class="feed-blank">{icon("clapperboard")}</span>'}<div><p class="feed-opens">{day} · In theatres</p><h3>{title}</h3>
+          <p class="feed-hint">{facts}</p><p class="feed-where">{small("globe")}Anywhere</p></div></li>""" for title, day, facts, image in shown)
+        listed = (f'<ul aria-labelledby="coming">{rows}</ul>' if rows else '<p class="feed-none">No films match. Try a higher certificate, or check again after a run.</p>')
+        preview = ('<p class="feed-none">Connect TMDB to preview films. Connecting replaces Oggio’s reviewed releases on Today.</p>' if not connected
+                   else ('<p class="feed-none">Paused films stay off Today.</p>' if paused else "") + listed)
+        count = f'<p class="feed-hint">{len(shown)} of {total} films</p>' if connected else ""
+        body = f"""{head}<div class="feed-layout"><div class="feed-settings"><section><h2>Connection</h2>{connection}</section>{settings}{credit}</div>
+          <aside class="feed-films" aria-labelledby="coming"><div><h2 id="coming">Next 30 days</h2>{count}</div>{preview}</aside></div>"""
+        return shell("sources", body) + (toasts("Saved. The next run uses these settings.") if state == "saved" else "")
     group("film-feed", "Film feed", "L2-277 L2-280", {s: view(s) for s in
-          ("default", "loading", "empty", "error", "no-key", "checking", "saved", "running")}, route="/jobs/films", origin="sources")
+          ("default", "loading", "empty", "error", "no-key", "checking", "changed", "saved", "running", "failed", "paused", "read-only")}, route="/jobs/films", origin="sources")

@@ -654,8 +654,12 @@
         "error",
         "no-key",
         "checking",
+        "changed",
         "saved",
-        "running"
+        "running",
+        "failed",
+        "paused",
+        "read-only"
       ],
       "route": "/jobs/films",
       "opens_from": "admin-sources",
