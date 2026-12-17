@@ -815,7 +815,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .spinner--lg { width: var(--space-10); height: var(--space-10); border-width: 3px; }
 
 /* == component: skeleton =================================================== */
-.skeleton { display: block; background: linear-gradient(90deg, var(--color-bg-subtle) 25%, var(--color-bg-subtle-hover) 37%, var(--color-bg-subtle) 63%); background-size: 400% 100%; border-radius: var(--radius-md); animation: shimmer var(--duration-shimmer) var(--ease-standard) infinite; min-height: 1em; }
+.skeleton { display: block; max-width: 100%; background: linear-gradient(90deg, var(--color-bg-subtle) 25%, var(--color-bg-subtle-hover) 37%, var(--color-bg-subtle) 63%); background-size: 400% 100%; border-radius: var(--radius-md); animation: shimmer var(--duration-shimmer) var(--ease-standard) infinite; min-height: 1em; }
 .skeleton--text { height: 0.9em; margin-block: 0.3em; }
 .skeleton--text:last-child { width: 60%; }
 .skeleton--title { height: 1.5em; width: 40%; }
@@ -1439,7 +1439,11 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 /* == component: push-notification ========================================= */
 /* Push notification preview (derived, L2-191): what the device shows. */
 .push-notification { display: flex; gap: var(--space-3); width: 100%; max-width: 24rem; padding: var(--space-3) var(--space-4); background: var(--color-bg-surface-raised); color: var(--color-fg-default); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-xl); box-shadow: var(--shadow-3); }
-.push-notification__icon { display: grid; flex: none; place-items: center; width: var(--space-10); height: var(--space-10); border-radius: var(--radius-md); background: var(--color-accent-subtle); }
+/* The phone draws the app icon, which looks the same in both themes. */
+.app-icon { flex: none; width: var(--space-10); height: var(--space-10); }
+.app-icon__tile { fill: var(--palette-sun); }
+.app-icon__ring { fill: none; stroke: var(--palette-cream); stroke-width: 10.5; }
+.app-icon__dot { fill: var(--palette-ink); }
 .push-notification__text { display: grid; flex: 1 1 0; gap: var(--space-0-5); min-width: 0; }
 .push-notification__source { display: flex; justify-content: space-between; gap: var(--space-3); font: var(--text-caption); color: var(--color-fg-muted); }
 .push-notification__title { font-weight: var(--font-weight-semibold); }

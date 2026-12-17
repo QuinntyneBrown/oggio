@@ -158,7 +158,7 @@ email_preview = {
 PN = part("notifications/push-notification/default", "push-notification")
 PN2 = part("notifications/push-notification/changed", "push-notification")
 PUSH_CODE = """<div class="push-notification" role="group" aria-label="Notification">
-  <span class="push-notification__icon" aria-hidden="true">…brand mark…</span>
+  <svg class="app-icon" aria-hidden="true" viewBox="0 0 100 100">…app icon…</svg>
   <span class="push-notification__text">
     <span class="push-notification__source"><span>Oggio</span><span>7:02 AM</span></span>
     <span class="push-notification__title">Today’s pick is ready</span>
@@ -172,12 +172,12 @@ push_notification = {
     "group": "Oggio",
     "lead": "What a device shows when today’s pick is ready or changes. Derived, not in Magic Patterns.",
     "native": "<code>&lt;div role=\"group\"&gt;</code>",
-    "overview": "<p>The operating system draws the real notification; this specimen is the content Oggio sends into it: the brand mark, “Oggio”, a title and one line with the pick’s name and start. "
+    "overview": "<p>The operating system draws the real notification; this specimen is the content Oggio sends into it: the app icon, “Oggio”, a title and one line with the pick’s name and start. "
                 "It holds no name of a person, no reason and no address, because the push service sees it. A changed pick replaces the first notification (the same tag).</p>",
     "anatomy": {
         "figure": block(PN),
         "callouts": [(10, 50), (30, 20), (30, 80)],
-        "parts": [("Icon", "The brand mark on the accent tint."), ("Source and time", "“Oggio” and the time it arrived."), ("Title and body", "What happened, then the pick’s title and start.")],
+        "parts": [("Icon", "The app icon: the mark on violet, the same in both themes."), ("Source and time", "“Oggio” and the time it arrived."), ("Title and body", "What happened, then the pick’s title and start.")],
     },
     "variants": [
         {"title": "Ready", "html": block(PN), "caption": "Sent the first time that day there is a verified pick.", "code": PUSH_CODE},
@@ -186,7 +186,7 @@ push_notification = {
     "sizes": {"na": "The system sets the size; the specimen is at most 24rem wide."},
     "states": {"na": "The operating system owns tapping and dismissing. Tapping opens or focuses Today."},
     "responsive": ["The system adapts it to the device; the text wraps over two lines at most."],
-    "theming": "The specimen uses the raised surface and the accent tint; the system applies its own theme to the real notification.",
+    "theming": "The specimen uses the raised surface; the system applies its own theme to the real notification. The app icon does not change.",
     "a11y": {
         "role": "The operating system’s notification; the specimen is a named group.",
         "keys": NONE_KEYS, "focus": "Handled by the system.",
