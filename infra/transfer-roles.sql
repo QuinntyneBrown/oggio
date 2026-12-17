@@ -1,10 +1,15 @@
 -- infra/setup.ps1 runs this as the Entra administrator after the migration. Operators of the og tool
--- join one of these roles. Neither reaches households, admin documents or policy changes.
+-- join one of these roles. None reaches households or policy changes. Only the image writer reaches the
+-- Admin catalogue, and only through one view and two procedures (L2-350).
 IF DATABASE_PRINCIPAL_ID('oggio_transfer_reader') IS NULL
   CREATE ROLE oggio_transfer_reader
 IF DATABASE_PRINCIPAL_ID('oggio_transfer_writer') IS NULL
   CREATE ROLE oggio_transfer_writer
+IF DATABASE_PRINCIPAL_ID('oggio_image_writer') IS NULL
+  CREATE ROLE oggio_image_writer
 ALTER ROLE oggio_transfer_reader ADD MEMBER oggio_transfer_writer
+-- Finding events reads the same feeds as an export.
+ALTER ROLE oggio_transfer_reader ADD MEMBER oggio_image_writer
 GO
 IF OBJECT_ID('dbo.TransferFeeds') IS NOT NULL
   GRANT SELECT ON dbo.TransferFeeds TO oggio_transfer_reader
@@ -13,6 +18,12 @@ IF OBJECT_ID('dbo.TransferSourceDirectory') IS NOT NULL
 -- Writers change production through this procedure alone.
 IF OBJECT_ID('dbo.ApplyEventImport') IS NOT NULL
   GRANT EXECUTE ON dbo.ApplyEventImport TO oggio_transfer_writer
+IF OBJECT_ID('dbo.ImageCatalogue') IS NOT NULL
+  GRANT SELECT ON dbo.ImageCatalogue TO oggio_image_writer
+IF OBJECT_ID('dbo.AddEventImage') IS NOT NULL
+  GRANT EXECUTE ON dbo.AddEventImage TO oggio_image_writer
+IF OBJECT_ID('dbo.SaveEventImages') IS NOT NULL
+  GRANT EXECUTE ON dbo.SaveEventImages TO oggio_image_writer
 -- An export reads one consistent view of the feeds. Azure SQL enables this by default.
 IF EXISTS (SELECT 1 FROM sys.databases WHERE database_id = DB_ID() AND snapshot_isolation_state = 0)
   ALTER DATABASE CURRENT SET ALLOW_SNAPSHOT_ISOLATION ON
