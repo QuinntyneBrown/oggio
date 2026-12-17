@@ -16,6 +16,8 @@ export async function queue(commits, status) {
 export const migrationInputs = [
   'backend/src/Oggio.Infrastructure/Migrations',
   'backend/src/Oggio.Infrastructure/Transfer/TransferPolicy.cs',
+  // Holds the operator's own source address.
+  'backend/src/Oggio.Domain/Verification.cs',
   'backend/src/Oggio.Discovery/sources.json',
   'backend/src/Oggio.Discovery/publication-grants.json',
 ];
