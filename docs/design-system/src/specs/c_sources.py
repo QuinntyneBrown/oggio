@@ -208,4 +208,57 @@ source_wizard = {
     "sources": [ADD + s for s in ("default", "preview", "mapping", "approve", "error", "empty", "duplicate", "editing")],
 }
 
-COMPONENTS = [source_list, source_attention, activity_chart, source_wizard]
+# -------------------------------------------------------------- film feed ----
+FEED = "pages/admin-film-feed/"
+
+
+def feed(state, cls="feed-layout"):
+    return adm(bare(clean(raw(FEED + state, cls))))
+
+
+FEED_CODE = """<div class="feed-layout">
+  <div class="feed-settings">
+    <section><h2>Connection</h2>…</section>
+    <section><h2>What to bring in</h2>
+      <div class="feed-toggle"><div><p id="feeding">Bring in new films</p><p class="feed-hint">…</p></div><label class="switch">…</label></div>
+      <fieldset class="feed-rating"><legend>Highest certificate</legend><div><label><input type="radio" name="ceiling">G</label>…</div></fieldset>
+    </section>
+    <section><fieldset class="feed-days"><legend><h2>Which days it’s a pick</h2></legend><label><input type="radio" name="window"><span>Release day only<small>…</small></span></label>…</fieldset></section>
+  </div>
+  <aside class="feed-films" aria-labelledby="coming"><div><h2 id="coming">Next 30 days</h2><p class="feed-hint">3 of 3 films</p></div><ul>…</ul></aside>
+</div>"""
+
+film_feed = {
+    "slug": "film-feed",
+    "name": "Film feed",
+    "group": "Oggio Admin",
+    "admin": True,
+    "lead": "Connect TMDB, choose which films become picks, and see them before saving.",
+    "native": "<code>&lt;section&gt;</code>, <code>&lt;fieldset&gt;</code> and <code>&lt;aside&gt;</code>",
+    "overview": "<p>Settings on the left, what they would give families on the right. Nothing changes for families until Save changes.</p>",
+    "anatomy": {"figure": feed("default"),
+                "parts": [("Connection", "The end of the token, and a failure with how long the films stay."), ("What to bring in", "A switch that pauses the feed, and the highest certificate."), ("Days", "Three choices, each with its effect."),
+                          ("Where to watch", "The link to a showtime search."), ("Next 30 days", "The films under the chosen certificate, with their count.")]},
+    "variants": [
+        {"title": "Connected", "html": feed("default"), "code": FEED_CODE},
+        {"title": "Not connected", "html": feed("no-key"), "caption": "The settings wait for a token."},
+        {"title": "Last refresh failed", "html": feed("failed"), "caption": "The reason to act, and how long there is."},
+        {"title": "Paused", "html": feed("paused")},
+    ],
+    "sizes": {"na": "One size: seven columns of settings beside five of films."},
+    "states": {"na": "Buttons, switches and radios have their own states. Editors get them disabled."},
+    "responsive": ["One column, with the films after the settings.", "Two columns from LG, and the films stay in view while the settings scroll."],
+    "theming": "Sections stand on the canvas with hairlines between them. The chosen days and certificate use the surface colour.",
+    "themes": feed("default"),
+    "a11y": a11y("Sections with headings, and native radios and switches.", "Each switch is named by its line and described by its hint. The count is a live region.", [TEXT, ON_SURFACE], keys=BUTTON_KEYS, focus=RING,
+                 touch="Switches, certificates and days are at least 44px tall."),
+    "content": ["Say what a choice does: “It can crowd out local events.”", "Say “theatres”, not “cinemas”, to Canadian staff."],
+    "dos": [
+        (feed("default", "feed-films"), "Show the films a choice would give.", feed("empty", "feed-films"), "An empty list without a reason or a way on."),
+    ],
+    "code": FEED_CODE,
+    "classes": [(".feed-layout", "The two columns."), (".feed-settings", "The sections."), (".feed-toggle", "A line, its hint and its switch."), (".feed-rating", "Certificates on one track."), (".feed-days", "Choices as cards."), (".feed-films", "The preview.")],
+    "sources": [FEED + s for s in ("default", "no-key", "failed", "paused", "empty")],
+}
+
+COMPONENTS = [source_list, source_attention, activity_chart, source_wizard, film_feed]
