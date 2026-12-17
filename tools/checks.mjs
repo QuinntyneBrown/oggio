@@ -154,6 +154,7 @@ const unchecked = [
   'docs/',
   'infra/',
   'tools/videos/',
+  'tools/brand-pictures.mjs',
   '.agents/',
   '.claude/',
   '.codex/',
