@@ -412,8 +412,8 @@ stepper = {
     "native": "Native <code>&lt;ol&gt;</code>",
     "overview": "<p>Shows progress through ordered steps; it is not clickable. Onboarding lists seven groups vertically in the side column from 992px, "
                 "and uses a progress bar with “1/7” below that.</p>",
-    "anatomy": {"figure": vsteps(), "callouts": [(8, 18), (8, 50), (60, 50)],
-                "parts": [("Done step", "Accent-filled marker with a check."), ("Current marker", "Tinted, ringed in <code>--color-brand-sun</code>."), ("Label", "Semibold on the current step.")]},
+    "anatomy": {"figure": vsteps(), "callouts": [(34, 35), (34, 55), (66, 55)],
+                "parts": [("Done step", "Ink marker with a check."), ("Current marker", "Violet, with its number."), ("Label", "Semibold on the current step.")]},
     "variants": [
         {"title": "Vertical (onboarding)", "html": vsteps(), "caption": "Used on every setup page."},
         {"title": "Horizontal", "html": HSTEPS, "caption": "Core set. Below 768px only the current label shows."},
@@ -430,7 +430,7 @@ stepper = {
     "a11y": {"role": "An ordered list; <code>aria-current=\"step\"</code> on the current item.", "keys": [],
              "focus": "Nothing to focus.", "labelling": "Name the list. Add visually hidden “(done)” to complete steps; the check is decorative or CSS content.",
              "contrast": [("Upcoming label", "--color-fg-muted", "--color-bg-subtle", 4.5), ("Current label", "--color-fg-default", "--color-bg-subtle", 4.5),
-                          ("Done marker", "--color-fg-on-accent", "--color-accent", 3)],
+                          ("Current number", "--color-fg-on-brand-accent", "--color-brand-accent", 4.5), ("Done marker", "--color-fg-on-accent", "--color-accent", 3)],
              "motion": "None.", "touch": "Not a target."},
     "content": ["Name steps by topic: “About you”, “Where you live”.", "Keep to seven or fewer."],
     "dos": [
@@ -451,7 +451,7 @@ HINT = '<p class="onboard__live" role="status">3 interests picked for Luca</p>'
 
 
 def bar(buttons):
-    return f'<footer class="onboard__footer"><div class="onboard__bar">{buttons}{HINT}</div></footer>'
+    return f'<footer class="onboard__footer"><div class="onboard__bar">{HINT}{buttons}</div></footer>'
 
 
 CONTINUE = '<button class="btn btn--primary btn--lg" type="button">Continue</button>'
@@ -464,16 +464,16 @@ def fit(html):
 
 footer = {
     "slug": "footer", "name": "Footer", "group": "Navigation",
-    "lead": "The sticky action bar under each setup question, and a plain page footer.",
+    "lead": "The action bar under each setup question, and a plain page footer.",
     "native": "Native <code>&lt;footer&gt;</code>",
-    "overview": "<p>Onboarding keeps its one next step and a privacy promise in <code>.onboard__footer</code>, stuck to the bottom. "
+    "overview": "<p>Onboarding keeps its one next step and a live count in <code>.onboard__footer</code>. Only the answers above it scroll. "
                 "<code>.footer</code> is the core-set page footer; no mock uses it.</p>",
-    "anatomy": {"figure": fit(bar(CONTINUE + SKIPQ)), "callouts": [(96, 10), (90, 45), (10, 45)],
-                "parts": [("Bar", "Canvas colour with a hairline above; content capped to the question width."),
-                          ("Actions", "Primary first in the markup."), ("Hint", "Lock icon and the privacy line.")]},
+    "anatomy": {"figure": fit(bar(SKIPQ + CONTINUE)), "callouts": [(96, 10), (90, 45), (10, 45)],
+                "parts": [("Bar", "Canvas colour with a hairline above; content lines up with the question."),
+                          ("Actions", "Skip, then the primary action."), ("Live count", "What has been picked or saved.")]},
     "variants": [
         {"title": "Onboarding, one action", "html": fit(bar(CONTINUE)), "code": bar(CONTINUE)},
-        {"title": "Onboarding, optional question", "html": fit(bar(CONTINUE + SKIPQ))},
+        {"title": "Onboarding, optional question", "html": fit(bar(SKIPQ + CONTINUE))},
         {"title": "Onboarding, saving", "html": fit(bar('<button class="btn btn--primary btn--lg" type="button" aria-busy="true" disabled>Saving…</button>'))},
         {"title": "Simple page footer", "html": block('<footer class="footer"><span>Oggio · one good thing to do today</span><a href="#">How sure are we?</a></footer>')},
         {"title": "Multi-column", "html": block('<footer class="footer"><div class="stack stack--sm"><b>Oggio</b><a href="#">Today</a><a href="#">Ahead</a></div>'
@@ -484,25 +484,25 @@ footer = {
                "rows": [("Primary", '<button class="btn btn--primary" type="button" {s}>Continue</button>'),
                         ("Skip", '<button class="btn btn--ghost" type="button" {s}>Skip this question</button>')],
                "extra": '<p>Page footer links have default, hover and focus states:</p><div class="footer"><a href="#">Default</a><a href="#" data-state="hover">Hover</a><a href="#" data-state="focus">Focus</a></div>'},
-    "responsive": ["Below 768px actions stack full width, primary on top, hint last.",
-                   "From 768px the row reverses: primary on the right with a minimum of <code>--layout-action-min</code>, hint on the left.",
-                   "From 992px padding grows.", "<code>.footer</code> wraps its groups and spreads them apart."],
+    "responsive": ["Below 768px the count, the primary action and Skip stack in that order, each full width.",
+                   "From 768px they share a row: the count on the left, then Skip and the primary action on the right, each at least <code>--layout-action-min</code> wide.",
+                   "The sides follow the page margin at every width.", "<code>.footer</code> wraps its groups and spreads them apart."],
     "theming": THEME,
     "a11y": {"role": "<code>&lt;footer&gt;</code>. A submit button outside the form uses the <code>form</code> attribute.",
-             "keys": [("<kbd>Tab</kbd>", "Primary first, then skip."), ("<kbd>Enter</kbd>, <kbd>Space</kbd>", "Activates.")],
-             "focus": FOCUS_TEXT + " From 768px the reversed row makes focus run right to left. The sticky bar must not cover a focused field (WCAG 2.4.11).",
-             "labelling": "Button text is the name; the hint icon is hidden.",
-             "contrast": [("Hint", "--color-fg-muted", "--color-bg-canvas", 4.5), ("Primary label", "--color-fg-on-accent", "--color-accent", 4.5)],
+             "keys": [("<kbd>Tab</kbd>", "Skip first, then the primary action."), ("<kbd>Enter</kbd>, <kbd>Space</kbd>", "Activates.")],
+             "focus": FOCUS_TEXT + " The bar never covers a focused field, because the answers scroll above it (WCAG 2.4.11).",
+             "labelling": "Button text is the name.",
+             "contrast": [("Live count", "--color-fg-muted", "--color-bg-canvas", 4.5), ("Primary label", "--color-fg-on-accent", "--color-accent", 4.5)],
              "motion": "Buttons only.", "touch": "Buttons are 48px tall."},
     "content": ["“Continue” advances. Only optional groups offer “Skip this question”.", "During a group save, show “Saving…” in the button and announce it once. The final “Finish” action shows “Finishing…”. Disable Back, Skip and the group’s fields until the request returns.", "The live note shows only when it has something to say, as a short count: “3 interests picked for Luca”, “3 plans saved”. It never promises “No sign-in”: an account is optional."],
     "dos": [
         (fit(bar(CONTINUE)), "One primary action per group.",
-         fit(bar(CONTINUE + '<button class="btn btn--primary btn--lg" type="button">Skip this question</button>')), "Two primaries compete."),
-        (fit(bar(CONTINUE + SKIPQ)), "Offer Skip as a ghost button.",
+         fit(bar('<button class="btn btn--primary btn--lg" type="button">Skip this question</button>' + CONTINUE)), "Two primaries compete."),
+        (fit(bar(SKIPQ + CONTINUE)), "Offer Skip as a ghost button.",
          fit('<footer class="onboard__footer"><div class="onboard__bar">' + CONTINUE + '</div></footer>'), "Do not leave the count out when there is one."),
     ],
-    "code": '<footer class="onboard__footer">\n  <div class="onboard__bar">\n    <button class="btn btn--primary btn--lg" type="submit" form="step">Continue</button>\n    <p class="onboard__live" role="status">3 interests picked for Luca</p>\n  </div>\n</footer>',
-    "classes": [(".onboard__footer / .onboard__bar", "Sticky action bar."), (".onboard__live", "Live count beside the actions."), (".footer", "Page footer.")],
+    "code": '<footer class="onboard__footer">\n  <div class="onboard__bar">\n    <p class="onboard__live" role="status">3 interests picked for Luca</p>\n    <button class="btn btn--primary btn--lg" type="submit" form="step">Continue</button>\n  </div>\n</footer>',
+    "classes": [(".onboard__footer / .onboard__bar", "Action bar."), (".onboard__live", "Live count beside the actions."), (".footer", "Page footer.")],
     "sources": ["pages/setup-about/default", "pages/setup-faith/default", "pages/setup-location/submitting"],
 }
 

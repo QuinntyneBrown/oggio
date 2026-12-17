@@ -93,7 +93,7 @@ page("typography", "Typography", "Fredoka for the brand and headings, DM Sans fo
                                  ("--text-label", "Who goes"), ("--text-button", "Add plan"), ("--text-caption", "Contains information licensed under the Open Government Licence."),
                                  ("--text-overline", "SAT"), ("--text-code", "--color-accent")])),
      ("usage", "Usage", ul("Every heading uses the brand family, including small section labels such as “Coming up”. Page headings add <code>--letter-spacing-tight</code>. Other text uses the sans family.",
-                           "Keep paragraphs within <code>--layout-measure</code>.", "Questions grow from 30px to 40px at 768px and 46px at 1200px.",
+                           "Keep paragraphs within <code>--layout-measure</code>.", "Setup questions grow from 28px to 32px at 576px, 40px at 768px and 44px at 1200px.",
                            "The wordmark has its own sizes and <code>--letter-spacing-brand</code>.")),
      ("accessibility", "Accessibility", ul("Sizes are in rem, so browser text settings apply.", "Text reflows at 320px and survives WCAG 1.4.12 text spacing; truncation is used only on one-line row metadata.")))
 
@@ -139,10 +139,10 @@ page("layout", "Layout", "One readable column, three shells and four breakpoints
       + "<p>Reading text (paragraphs, reasons, help) stops at the measure. Working areas (option grids, forms, lists, calendars) take the columns they are given, so they grow with the pane rather than sitting in a fixed column.</p>"),
      ("question-shell", "Question shell",
       table(["Width", "Layout"], [
-          ["390 (XS)", "One column with a 20px gutter. Back is the arrow alone. The main button is full width in a sticky footer (L2-082 c1); a skip link sits above it."],
-          ["768 (MD)", "One column, balanced vertically: the question block is centred in the space above the footer, not pinned to the top. Footer buttons sit side by side, each at least <code>--layout-action-min</code> (220px, L2-083 c2)."],
-          ["1024 and 1440 (LG, XL)", "Split view. Left panel <code>--layout-onboard-aside</code> (38%, at most 520px) with the wordmark, “Setting up your household”, the step list, the save note and “{n} of 7” (L2-009 c2, L2-084 c1). "
-                                     "The right pane holds the question; its content block is sized to the pane (its margins taken off), not a fixed 416px, and options use the extra width as larger cards."]])),
+          ["390 (XS)", "One column with a 20px gutter, under one row with Back, the progress bar, the count and Privacy. Back and Privacy are icons alone and there is no wordmark. The main button is full width in the action bar (L2-082 c1), with any skip under it."],
+          ["768 (MD)", "One column, balanced vertically: the question block is centred in the space above the action bar, not pinned to the top. Back and Privacy show their words. Buttons sit side by side, each at least <code>--layout-action-min</code> (220px, L2-083 c2)."],
+          ["1024 and 1440 (LG, XL)", "Split view. Left panel <code>--layout-onboard-aside</code> (38%, at most 520px) with the wordmark and the appearance switch, “Setting up your household”, the step list, the save note and “{n} of 7” (L2-009 c2, L2-084 c1). "
+                                     "The right pane holds the question, still centred vertically. Its block starts at the margin and grows with the pane up to <code>--layout-question-max</code> (880px); options use the extra width as larger cards."]])),
      ("app-shell-grid", "App-tab shell",
       table(["Width", "Layout"], [
           ["390 (XS)", "Top wordmark, bottom tabs, one column with a 20px gutter."],

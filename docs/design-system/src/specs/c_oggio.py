@@ -181,26 +181,30 @@ app_shell = {
 # -------------------------------------------------------- onboarding shell ----
 def back(attrs=""):
     return (f'<a class="onboard__back" href="#" aria-label="Back to the previous question" {attrs}>{icon("arrow-left")}'
-            '<span class="onboard__back-label" aria-hidden="true">Back</span></a>')
+            '<span class="onboard__word" aria-hidden="true">Back</span></a>')
+
+
+def privacy(attrs=""):
+    return f'<button class="onboard__privacy" type="button" aria-label="Privacy" {attrs}>{icon("shield")}<span class="onboard__word">Privacy</span></button>'
 
 
 ONBOARD_COL = (
-    f'<div class="onboard__col"><header class="onboard__top"><div class="onboard__brand">{wordmark()}</div>{back()}'
+    f'<div class="onboard__col"><header class="onboard__top">{back()}'
     '<div class="onboard__progress" role="progressbar" aria-label="Question 2 of 7" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100" style="--value: 25%"><span></span></div>'
-    '<span class="onboard__count" aria-hidden="true">2/7</span></header>'
+    f'<span class="onboard__count" aria-hidden="true">2/7</span>{privacy()}</header>'
     '<div class="onboard__content"><p class="question">Tell us about your partner</p><p class="lead question-lead">Picks should be fun for both of you, not just the kids.</p>'
     '<div class="question-body"><div class="field field--narrow"><label class="field__label" for="pn-{n}">First name</label>'
     '<input class="input" id="pn-{n}" type="text" value="Luca"></div></div></div>'
     '<footer class="onboard__footer"><div class="onboard__bar">'
     '<p class="onboard__live" role="status" aria-live="polite" aria-atomic="true">3 interests picked for Luca</p>'
     + btn("btn--primary btn--lg", "Continue") + '</div></footer></div>')
-ASIDE = (f'<aside class="onboard__aside" aria-label="Setup steps">{wordmark("xl")}<div class="onboard__appearance">{appearance(compact=True)}</div><p class="onboard__aside-title">Setting up your household</p>'
+ASIDE = (f'<aside class="onboard__aside" aria-label="Setup steps"><div class="onboard__brand">{wordmark("xl")}{appearance(compact=True)}</div><p class="onboard__aside-title">Setting up your household</p>'
          f'<ol class="onboard__steps"><li data-done><span class="onboard__num">{icon("check")}</span>About you<span class="visually-hidden"> (done)</span></li>'
          '<li aria-current="step"><span class="onboard__num">2</span>Your partner</li><li><span class="onboard__num">3</span>Children</li>'
          '<li><span class="onboard__num">4</span>Faith</li><li><span class="onboard__num">5</span>Where you live</li>'
          '<li><span class="onboard__num">6</span>Getting about</li><li><span class="onboard__num">7</span>Weekly plans</li></ol>'
          '<div class="onboard__foot"><p class="onboard__note">Your answers save as you go. Close the tab and you\'ll come back to this question.</p><p class="onboard__of">2 <span>of 7</span></p></div></aside>')
-ONBOARD_PHONE = f'<div class="ds-contain" style="height: 32rem"><div class="onboard onboard--setup">{ONBOARD_COL}</div></div>'
+ONBOARD_PHONE = f'<div class="ds-contain" style="height: 32rem"><div class="onboard">{ONBOARD_COL}</div></div>'
 
 onboarding_shell = {
     "slug": "onboarding-shell",
@@ -211,37 +215,38 @@ onboarding_shell = {
     "overview": "<p>Use for the household setup groups only. Each screen asks the questions that belong together (a person’s name, age and interests; the cars and the travel limit), says why, and keeps the answers if the tab closes.</p>",
     "anatomy": {
         "figure": ONBOARD_PHONE,
-        "callouts": [(21, 19), (90, 19), (80, 37), (82, 63), (89, 85)],
+        "callouts": [(12, 8), (50, 5), (94, 8), (80, 34), (82, 60), (89, 88)],
         "parts": [("Back", "Link to the previous question; icon only below MD."),
                   ("Progress", "Bar and <code>2/7</code> below 992px; <code>2 of 7</code> at the foot of the rail from 992px."),
+                  ("Privacy", "What Oggio keeps, and deleting it all; icon only below MD."),
                   ("Group heading and reason", "<code>.question</code> is the page heading and receives focus on arrival."),
                   ("Answers", "The form in <code>.question-body</code>, with one or more form groups."),
                   ("Action bar", "One primary action, an optional Skip and a polite live count.")],
     },
     "variants": [
         {"title": "Single column", "html": ONBOARD_PHONE, "caption": "The column used below 992px.",
-         "code": '<div class="onboard onboard--setup">\n  <aside class="onboard__aside" aria-label="Setup steps">…</aside>\n  <div class="onboard__col">\n'
+         "code": '<div class="onboard">\n  <aside class="onboard__aside" aria-label="Setup steps">…</aside>\n  <div class="onboard__col">\n'
                  '    <header class="onboard__top">…</header>\n    <main id="main" class="onboard__content">\n      <h1 class="question" tabindex="-1">Tell us about your partner</h1>\n'
                  '      <form id="step" class="question-body" novalidate>…</form>\n    </main>\n    <footer class="onboard__footer"><div class="onboard__bar">…</div></footer>\n  </div>\n</div>'},
-        {"title": "With the step rail", "html": frame(f'<div class="onboard onboard--setup">{ASIDE}{ONBOARD_COL}</div>', "34rem"),
+        {"title": "With the step rail", "html": frame(f'<div class="onboard">{ASIDE}{ONBOARD_COL}</div>', "36rem"),
          "caption": "From 992px the seven sections are listed beside the question."},
     ],
     "sizes": {"na": "One layout; widths come from the viewport."},
-    "states": {"note": "Only the shell's own control, Back, has states here. The fields and Continue have their own pages.",
-               "columns": [DEF, HOVER, FOCUS], "rows": [("Back", back("{s}"))]},
-    "responsive": ["Below 768px, give Back a 44px target. Stack the count, primary action and optional skip between 20px margins.",
-                   "From 768px, show the Back label. Keep the count on the left and place Skip before Continue on the right.",
-                   "From 992px, list the steps in the left panel. Keep reading text within 36rem and use up to 880px for tasks. Show both panes from 1200px."],
+    "states": {"note": "Only the shell's own controls, Back and Privacy, have states here. The fields and Continue have their own pages.",
+               "columns": [DEF, HOVER, FOCUS], "rows": [("Back and Privacy", back("{s}") + privacy("{s}"))]},
+    "responsive": ["Below 768px, one row holds Back, the progress bar, the count and Privacy, with Back and Privacy as 44px icons. There is no wordmark, so the question starts at the top. Stack the count, primary action and optional skip between 20px margins.",
+                   "From 768px, show the words Back and Privacy, and centre the question between the header and the actions when it is shorter than that space. Keep the count on the left and place Skip before Continue on the right.",
+                   "From 992px, list the steps in the left panel, with the wordmark and the appearance switch above them. Keep reading text within 36rem and give the answers up to <code>--layout-question-max</code> (880px)."],
     "theming": "Rail on <code>--color-bg-subtle</code>, bar on the canvas, progress and current step in <code>--color-brand-sun</code>.",
     "themes": ONBOARD_PHONE,
-    "tokens": ["--color-brand-sun", "--size-progress"],
+    "tokens": ["--color-brand-sun", "--size-progress", "--layout-question-max"],
     "a11y": a11y("A form in <code>main</code>. Progress is <code>role=\"progressbar\"</code>; the rail is a named <code>aside</code> with an ordered list.",
                  "Name the bar Question n of m, with a percentage of n ÷ (m + 1). Give Back the name <code>Back to the previous question</code>. Mark done steps with hidden (done) text and the current one with <code>aria-current=\"step\"</code>. Keep a polite status in the footer before its first update.",
                  [TEXT, MUTED, ("Muted text in rail", "--color-fg-muted", "--color-bg-subtle", 4.5), RING_PAGE],
                  keys=LINK_KEYS + [("<kbd>Enter</kbd> in a field", "Submits the step (Continue).")],
                  focus="The heading takes focus on arrival (<code>tabindex=\"-1\"</code>) and shows no outline.",
                  motion="The progress fill animates over <code>--duration-deliberate</code>; reduced motion removes it.",
-                 touch="Back is <code>--control-height-md</code> tall."),
+                 touch="Back and Privacy are <code>--control-height-md</code> tall and at least as wide."),
     "content": ["Head the group with a plain question: \"Tell us about your partner\".", "Follow with the reason: \"Picks should be fun for both of you, not just the kids.\"",
                 "Use the names already given."],
     "dos": [
@@ -255,8 +260,8 @@ onboarding_shell = {
     ],
     "code": '<main id="main" class="onboard__content">\n  <h1 class="question" tabindex="-1">Tell us about your partner</h1>\n  <p class="lead question-lead">Picks should be fun for both of you, not just the kids.</p>\n</main>',
     "classes": [(".onboard", "Full-height flex row."), (".onboard__aside", "Step rail from 992px."), (".onboard__col", "Question column."),
-                (".onboard__top / __back / __count / __progress", "Header."), (".onboard__foot / __of", "Rail foot: the save note and “n of m”."), (".onboard__live", "Live count beside the actions."), (".question / .question-lead / .question-body", "Content."),
-                (".onboard__footer / __bar", "Sticky actions.")],
+                (".onboard__top / __back / __progress / __count / __privacy", "Header row."), (".onboard__word", "The word beside an icon; not shown below MD, where the button's label names it."), (".onboard__brand", "Wordmark and appearance switch at the top of the rail."), (".onboard__foot / __of", "Rail foot: the save note and “n of m”."), (".onboard__live", "Live count beside the actions."), (".question / .question-lead / .question-body", "Content."),
+                (".onboard__footer / __bar", "Actions, always in view.")],
     "sources": ["pages/setup-about/default", "pages/setup-partner/default", "pages/setup-plans/default"],
 }
 
