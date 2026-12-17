@@ -1,7 +1,8 @@
 -- infra/setup.ps1 runs this as the Entra administrator after the migration. Operators of the og tool
 -- join one of these roles. None reaches households or policy changes. Only the image writer reaches the
--- Admin catalogue, and only through one view and two procedures (L2-351). Only the collection writer reaches
--- collections, and only through one view and two procedures that change drafts alone (L2-357).
+-- Admin catalogue to change it, and only through one view and two procedures (L2-351). Only the collection writer
+-- reaches collections, and only through views and procedures that change drafts alone (L2-357, L2-362). Only the
+-- collection publisher can make a draft what families see, through one more procedure (L2-362).
 IF DATABASE_PRINCIPAL_ID('oggio_transfer_reader') IS NULL
   CREATE ROLE oggio_transfer_reader
 IF DATABASE_PRINCIPAL_ID('oggio_transfer_writer') IS NULL
@@ -10,11 +11,15 @@ IF DATABASE_PRINCIPAL_ID('oggio_image_writer') IS NULL
   CREATE ROLE oggio_image_writer
 IF DATABASE_PRINCIPAL_ID('oggio_collection_writer') IS NULL
   CREATE ROLE oggio_collection_writer
+IF DATABASE_PRINCIPAL_ID('oggio_collection_publisher') IS NULL
+  CREATE ROLE oggio_collection_publisher
 ALTER ROLE oggio_transfer_reader ADD MEMBER oggio_transfer_writer
 -- Finding events reads the same feeds as an export.
 ALTER ROLE oggio_transfer_reader ADD MEMBER oggio_image_writer
 -- og checks every production target by reading the feeds' shape, as for an export.
 ALTER ROLE oggio_transfer_reader ADD MEMBER oggio_collection_writer
+-- A publisher can do everything a collection writer can.
+ALTER ROLE oggio_collection_writer ADD MEMBER oggio_collection_publisher
 GO
 IF OBJECT_ID('dbo.TransferFeeds') IS NOT NULL
   GRANT SELECT ON dbo.TransferFeeds TO oggio_transfer_reader
@@ -35,6 +40,15 @@ IF OBJECT_ID('dbo.AddCollectionHero') IS NOT NULL
   GRANT EXECUTE ON dbo.AddCollectionHero TO oggio_collection_writer
 IF OBJECT_ID('dbo.SaveCollectionHero') IS NOT NULL
   GRANT EXECUTE ON dbo.SaveCollectionHero TO oggio_collection_writer
+-- Counting a collection's events reads which have a described picture and the score families see.
+IF OBJECT_ID('dbo.ImageCatalogue') IS NOT NULL
+  GRANT SELECT ON dbo.ImageCatalogue TO oggio_collection_writer
+IF OBJECT_ID('dbo.CollectionScores') IS NOT NULL
+  GRANT SELECT ON dbo.CollectionScores TO oggio_collection_writer
+IF OBJECT_ID('dbo.SaveCollectionEdits') IS NOT NULL
+  GRANT EXECUTE ON dbo.SaveCollectionEdits TO oggio_collection_writer
+IF OBJECT_ID('dbo.PublishCollections') IS NOT NULL
+  GRANT EXECUTE ON dbo.PublishCollections TO oggio_collection_publisher
 -- An export reads one consistent view of the feeds. Azure SQL enables this by default.
 IF EXISTS (SELECT 1 FROM sys.databases WHERE database_id = DB_ID() AND snapshot_isolation_state = 0)
   ALTER DATABASE CURRENT SET ALLOW_SNAPSHOT_ISOLATION ON

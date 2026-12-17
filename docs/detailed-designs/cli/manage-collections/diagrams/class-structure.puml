@@ -1,0 +1,53 @@
+@startuml
+title Class structure — Manage collections from og
+package "Oggio.Application.Collections" {
+  class CollectionBook
+  class StoredCollection
+  class CollectionEditor <<static>> {
+    +Apply(item, details, open, others, actor, now): StoredCollection
+    +Publish(item, open, others, actor, now): StoredCollection
+    +Schedule(item, local, open, others, actor, now): StoredCollection
+    +Move(item, slug, slugs): StoredCollection
+    +Checked(details): CollectionWords
+  }
+  class CollectionSections <<static>>
+  class PublishCheck <<static>>
+  class CollectionEvents
+  class "CollectionEvents.Open" as Open {
+    +Of(choice): CollectionMatch
+    +Missing(choice): string[]
+  }
+  class CollectionFieldException
+  class StaleCollectionException
+}
+package "Oggio.Api" {
+  class AdminCollections
+}
+package "Oggio.Infrastructure.Collections" {
+  class CollectionHeroStore
+  class CollectionEditStore {
+    +Save(connection, production, book, expected, photo?): bool
+  }
+  class CollectionSources {
+    +Read(connection, production, now): EventSources
+  }
+}
+package "Oggio.Cli" {
+  class CollectionCommands {
+    +List() +Show() +Export() +Update() +HeroSet() +Images()
+  }
+  class CollectionUpdateFile
+  class EventImages
+}
+AdminCollections --> CollectionEditor
+CollectionCommands --> CollectionEditor
+CollectionEditor --> CollectionSections
+CollectionEditor --> PublishCheck
+CollectionCommands --> CollectionEvents
+CollectionCommands --> CollectionSources
+CollectionCommands --> CollectionHeroStore
+CollectionCommands --> CollectionEditStore
+CollectionCommands --> CollectionUpdateFile
+CollectionCommands --> EventImages : --events
+CollectionBook o-- StoredCollection
+@enduml

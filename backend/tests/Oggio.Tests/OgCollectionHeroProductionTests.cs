@@ -111,7 +111,7 @@ public sealed class OgCollectionHeroProductionTests : IDisposable
         foreach (var statement in new[]
         {
             "SELECT TOP 1 Data FROM dbo.AdminDocuments", "SELECT TOP 1 Id FROM dbo.AdminPhotos",
-            "SELECT TOP 1 Data FROM dbo.ImageCatalogue", "SELECT TOP 1 Id FROM dbo.Families", "DELETE FROM dbo.AdminPhotos",
+            "SELECT TOP 1 Id FROM dbo.Families", "DELETE FROM dbo.AdminPhotos", "UPDATE dbo.ImageCatalogue SET Data = '{}'",
             "EXEC dbo.SaveEventImages '{}', '11111111-1111-1111-1111-111111111111', '11111111-1111-1111-1111-111111111111'"
         })
         {

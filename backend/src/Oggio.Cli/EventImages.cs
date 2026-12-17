@@ -12,7 +12,7 @@ namespace Oggio.Cli;
 internal static class EventImages
 {
     public const int MaximumLimit = 500;
-    private const int FetchDefault = 50;
+    internal const int FetchDefault = 50;
     private const int Attempts = 3;
     private static readonly TimeZoneInfo Toronto = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
 
@@ -20,7 +20,7 @@ internal static class EventImages
     private sealed record Addition(string Event, NewPhoto Photo, EventImage Image, bool Cover);
 
     /// <summary>What happened to one event, for the lines on standard error and the summary.</summary>
-    private sealed record Outcome(string Event, string Result, string? Image = null, bool Cover = false, string? Reason = null,
+    internal sealed record Outcome(string Event, string Result, string? Image = null, bool Cover = false, string? Reason = null,
         string? Alt = null);
 
     public static bool ValidTemplate(string template) =>
@@ -115,60 +115,71 @@ internal static class EventImages
         using (target.Connection)
         {
             var outcomes = new List<Outcome>();
-            object Counts() => new
-            {
-                selected = outcomes.Count,
-                added = outcomes.Count(o => o.Result == "added"),
-                removed = outcomes.Count(o => o.Result == "removed"),
-                unchanged = outcomes.Count(o => o.Result == "unchanged"),
-                planned = outcomes.Count(o => o.Result.StartsWith("would", StringComparison.Ordinal)),
-                skipped = outcomes.Count(o => o.Result == "skipped"),
-                failed = outcomes.Count(o => o.Result == "failed"),
-                estimatedCostUsd = generating ? outcomes.Count(o => o.Result == "would generate") * NanoBanana.PricePerImage : (decimal?)null,
-                events = outcomes.Select(o => new { @event = o.Event, result = o.Result, image = o.Image, cover = o.Cover, alt = o.Alt, reason = o.Reason })
-            };
-            try
-            {
-                return Apply(verb, target, given, requests, single, missing, limit, cover, template, key, preview, outcomes,
-                    report, Counts, error, environment);
-            }
-            catch (GenerationRefusedException refused)
-            {
-                error.WriteLine(refused.Message);
-                return report.Finish("refused", ExitCodes.Refused, Counts(), "Nothing was changed.");
-            }
-            catch (CommitUnknownException)
-            {
-                error.WriteLine("The connection was lost while saving, so the outcome is unknown. Run the same command with --dry-run:");
-                error.WriteLine("pictures that were saved show as unchanged.");
-                return report.Finish("unknown", ExitCodes.Failed, Counts(), "The outcome is unknown.");
-            }
-            catch (OperationCanceledException)
-            {
-                error.WriteLine("Cancelled.");
-            }
-            catch (InvalidDataException failure)
-            {
-                error.WriteLine(failure.Message);
-            }
-            catch (System.Data.Common.DbException failure)
-            {
-                var known = TargetResolver.Failure(failure);
-                error.WriteLine(known.Message);
-                if (known.Exit == ExitCodes.Refused) return report.Finish("refused", known.Exit, Counts(), "Nothing was changed.");
-            }
-            // A stack trace could quote stored or input values.
-            catch (Exception)
-            {
-                error.WriteLine("og could not complete the command.");
-            }
-            return report.Finish("failed", ExitCodes.Failed, Counts(), "Nothing was changed.");
+            object Summary() => Counts(outcomes, generating);
+            return Guarded(report, Summary, error, () => Apply(verb, target, given, requests, single, missing, limit, cover,
+                template, key, preview, outcomes, report, Summary, error, environment));
         }
     }
 
-    private static int Apply(string verb, Target target, Dictionary<string, string> given, ImageRequest[] requests,
+    /// <summary>The counts of a run and each event's result, for the summary.</summary>
+    internal static object Counts(List<Outcome> outcomes, bool generating) => new
+    {
+        selected = outcomes.Count,
+        added = outcomes.Count(o => o.Result == "added"),
+        removed = outcomes.Count(o => o.Result == "removed"),
+        unchanged = outcomes.Count(o => o.Result == "unchanged"),
+        planned = outcomes.Count(o => o.Result.StartsWith("would", StringComparison.Ordinal)),
+        skipped = outcomes.Count(o => o.Result == "skipped"),
+        failed = outcomes.Count(o => o.Result == "failed"),
+        estimatedCostUsd = generating ? outcomes.Count(o => o.Result == "would generate") * NanoBanana.PricePerImage : (decimal?)null,
+        events = outcomes.Select(o => new { @event = o.Event, result = o.Result, image = o.Image, cover = o.Cover, alt = o.Alt, reason = o.Reason })
+    };
+
+    /// <summary>Runs the work on an open database and turns each failure into its message and exit code.</summary>
+    internal static int Guarded(TransferReport report, Func<object> counts, TextWriter error, Func<int> work)
+    {
+        try
+        {
+            return work();
+        }
+        catch (GenerationRefusedException refused)
+        {
+            error.WriteLine(refused.Message);
+            return report.Finish("refused", ExitCodes.Refused, counts(), "Nothing was changed.");
+        }
+        catch (CommitUnknownException)
+        {
+            error.WriteLine("The connection was lost while saving, so the outcome is unknown. Run the same command with --dry-run:");
+            error.WriteLine("pictures that were saved show as unchanged.");
+            return report.Finish("unknown", ExitCodes.Failed, counts(), "The outcome is unknown.");
+        }
+        catch (OperationCanceledException)
+        {
+            error.WriteLine("Cancelled.");
+        }
+        catch (InvalidDataException failure)
+        {
+            error.WriteLine(failure.Message);
+        }
+        catch (System.Data.Common.DbException failure)
+        {
+            var known = TargetResolver.Failure(failure);
+            error.WriteLine(known.Message);
+            if (known.Exit == ExitCodes.Refused) return report.Finish("refused", known.Exit, counts(), "Nothing was changed.");
+        }
+        // A stack trace could quote stored or input values.
+        catch (Exception)
+        {
+            error.WriteLine("og could not complete the command.");
+        }
+        return report.Finish("failed", ExitCodes.Failed, counts(), "Nothing was changed.");
+    }
+
+    /// <param name="closing">Lines another command adds to standard error once every event has its result (L2-361).</param>
+    internal static int Apply(string verb, Target target, Dictionary<string, string> given, ImageRequest[] requests,
         string? single, bool missing, int? limit, bool cover, string? template, string? key, bool preview,
-        List<Outcome> outcomes, TransferReport report, Func<object> counts, TextWriter error, CliEnvironment environment)
+        List<Outcome> outcomes, TransferReport report, Func<object> counts, TextWriter error, CliEnvironment environment,
+        Action? closing = null)
     {
         var now = environment.Clock.GetUtcNow();
         var events = ImageStore.Events(target.Connection, target.Production, now);
@@ -251,6 +262,7 @@ internal static class EventImages
             var sentence = Sentence(outcomes) + (cost == 0 ? "" :
                 FormattableString.Invariant($" Generating {cost} would cost about ${cost * NanoBanana.PricePerImage:0.00} at ${NanoBanana.PricePerImage} each.")) +
                 " Preview only. Nothing was changed.";
+            closing?.Invoke();
             return report.Finish(excluded ? "completedWithExclusions" : "completed", excluded ? ExitCodes.Excluded : ExitCodes.Success, counts(), sentence);
         }
 
@@ -284,6 +296,7 @@ internal static class EventImages
                     : new(addition.Event, "unchanged"));
             report.Progress("Check the alt text of new pictures in Oggio Admin › Events › Images.");
         }
+        closing?.Invoke();
         if (refusal != null)
         {
             error.WriteLine(refusal.Message);

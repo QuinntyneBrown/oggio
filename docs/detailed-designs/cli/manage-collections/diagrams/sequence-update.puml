@@ -1,0 +1,30 @@
+@startuml
+title Update and publish — Manage collections from og
+actor Operator
+participant "CollectionCommands" as cmd
+participant "CollectionUpdateFile" as file
+participant "CollectionHeroStore\n/ CollectionEditStore" as store
+participant "CollectionEvents" as events
+participant "CollectionEditor" as editor
+
+Operator -> cmd : og collections update --input collections.json --confirm [--publish] (L2-359)
+cmd -> file : Read (problems by JSON path, exit 2)
+cmd -> store : Read book and version
+cmd -> events : Read open events once
+loop each collection in the file
+  cmd -> cmd : stored version newer? exit 2, nothing saved
+  cmd -> editor : Apply(details) (editor's rules and history by "og")
+  opt --publish or --schedule
+    cmd -> editor : Publish / Schedule (publish check)
+  end
+end
+alt --dry-run
+  cmd --> Operator : would change / publish / schedule
+else save
+  cmd -> store : SaveCollectionEdits over the version read
+  alt Admin saved in between
+    cmd -> store : read again and repeat (up to 3 times)
+  end
+  cmd --> Operator : one line per collection, one summary
+end
+@enduml

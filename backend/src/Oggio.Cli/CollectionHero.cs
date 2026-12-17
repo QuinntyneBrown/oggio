@@ -6,8 +6,9 @@ namespace Oggio.Cli;
 
 /// <summary>
 /// og collections hero generate: makes a collection's hero with Nano Banana from its name, tagline and description,
-/// checks it with the hero rules of an upload and saves it to the collection's draft (L2-357). Families see it only
-/// once the team publishes the collection in Oggio Admin.
+/// checks it with the hero rules of an upload and saves it to the collection's draft (L2-357). og collections hero set
+/// does the same with a file from the operator's computer (L2-361). Families see either only once the team publishes
+/// the collection.
 /// </summary>
 internal static class CollectionHero
 {
@@ -18,9 +19,12 @@ internal static class CollectionHero
     private const int LongestTemplate = 1000;
     private const string Actor = "og";
     public const string Change = "generated the hero image with Nano Banana";
+    public const string ChangeFromFile = "set the hero image from a file";
 
-    public static int Run(Dictionary<string, string> given, TextWriter output, TextWriter error, CliEnvironment environment)
+    public static int Run(CommandDefinition command, Dictionary<string, string> given, TextWriter output, TextWriter error,
+        CliEnvironment environment)
     {
+        var fromFile = command.Name == "collections hero set";
         int Usage(string message)
         {
             error.WriteLine(message);
@@ -46,16 +50,25 @@ internal static class CollectionHero
         var template = given.GetValueOrDefault("--prompt-template");
         if (template != null && (template.Length > LongestTemplate || !template.Contains("{name}", StringComparison.Ordinal)))
             return Usage($"--prompt-template needs {{name}} and at most {LongestTemplate:N0} characters.");
+        string? file = null, words = null;
+        if (fromFile)
+        {
+            file = Path.GetFullPath(given["--file"]);
+            if (!File.Exists(file)) return Usage("--file names no file.");
+            words = given["--alt"].Trim();
+            if (words.Length is 0 or > 140) return Usage("--alt needs 1 to 140 characters.");
+        }
 
-        var report = new TransferReport("collections hero generate", production ? "production" : "local",
+        var report = new TransferReport(command.Name, production ? "production" : "local",
             given.ContainsKey("--json"), output, error, environment);
         if (production && !preview && !given.ContainsKey("--confirm"))
         {
-            error.WriteLine("A production change needs --confirm. Use --dry-run to see the prompt and the cost first.");
+            error.WriteLine(fromFile ? "A production change needs --confirm. Use --dry-run to check the file first."
+                : "A production change needs --confirm. Use --dry-run to see the prompt and the cost first.");
             return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
         }
-        var key = environment.Configuration(NanoBanana.KeyName);
-        if (!preview && string.IsNullOrWhiteSpace(key))
+        var key = fromFile ? null : environment.Configuration(NanoBanana.KeyName);
+        if (!fromFile && !preview && string.IsNullOrWhiteSpace(key))
         {
             error.WriteLine($"Generating needs a Nano Banana (Gemini) API key. Create one at aistudio.google.com and set {NanoBanana.KeyName}.");
             return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
@@ -76,7 +89,7 @@ internal static class CollectionHero
             var outcome = new Outcome(slug, "failed", Focus: focus);
             try
             {
-                return Generate(target, slug, focus, name, tagline, description, template, key, preview, report,
+                return Generate(target, slug, focus, name, tagline, description, template, key, file, words, preview, report,
                     value => outcome = value, () => outcome, error, environment);
             }
             catch (GenerationRefusedException refused)
@@ -124,9 +137,10 @@ internal static class CollectionHero
         };
     }
 
+    /// <param name="file">The picture to use instead of generating one, with <paramref name="words"/> as its alt text.</param>
     private static int Generate(Target target, string slug, string focus, string? name, string? tagline, string? description,
-        string? template, string? key, bool preview, TransferReport report, Action<Outcome> record, Func<Outcome> current,
-        TextWriter error, CliEnvironment environment)
+        string? template, string? key, string? file, string? words, bool preview, TransferReport report, Action<Outcome> record,
+        Func<Outcome> current, TextWriter error, CliEnvironment environment)
     {
         var copy = CollectionHeroStore.Read(target.Connection, target.Production);
         var item = copy?.Book.Collections.FirstOrDefault(c => c.Draft.Slug == slug) ??
@@ -138,25 +152,46 @@ internal static class CollectionHero
         }
         if (item.GoesLiveAt != null) return Scheduled(report, current, error);
         var draft = item.Draft;
-        var prompt = NanoBanana.HeroPrompt(name ?? draft.Name, tagline ?? draft.Tagline, description ?? draft.Intro, template);
-        record(current() with { Prompt = prompt });
-        report.Progress($"prompt: {prompt}");
+        var prompt = "";
+        byte[] bytes;
+        string alt;
+        if (file != null)
+        {
+            // An upload in Oggio Admin has the same limit. A larger file is never read.
+            bytes = new FileInfo(file).Length > PhotoEncoder.MaximumBytes
+                ? throw new ArgumentException("Choose a JPG or PNG up to 8 MB.") : File.ReadAllBytes(file);
+            alt = words!;
+        }
+        else
+        {
+            prompt = NanoBanana.HeroPrompt(name ?? draft.Name, tagline ?? draft.Tagline, description ?? draft.Intro, template);
+            record(current() with { Prompt = prompt });
+            report.Progress($"prompt: {prompt}");
 
+            if (preview)
+            {
+                record(current() with { Result = "would generate", EstimatedCostUsd = NanoBanana.HeroPricePerImage });
+                Line(report, current());
+                return report.Finish("completed", ExitCodes.Success, current().Counts(), FormattableString.Invariant(
+                    $"1 hero to generate. Generating it would cost about ${NanoBanana.HeroPricePerImage:0.00} at ${NanoBanana.HeroPricePerImage} each.") +
+                    " Preview only. Nothing was changed.");
+            }
+
+            using var http = environment.Http();
+            var generated = NanoBanana.ForHero(http, key!).Generate(prompt, environment.Cancel).GetAwaiter().GetResult();
+            bytes = generated.Bytes;
+            alt = generated.Alt ?? Fit($"Illustration for {draft.Name}");
+        }
+        var photo = HeroCrop.Encode(bytes);
         if (preview)
         {
-            record(current() with { Result = "would generate", EstimatedCostUsd = NanoBanana.HeroPricePerImage });
+            // A file is read, checked and encoded in a preview, as og events images set does.
+            record(current() with { Result = "would set", Alt = alt });
             Line(report, current());
-            return report.Finish("completed", ExitCodes.Success, current().Counts(), FormattableString.Invariant(
-                $"1 hero to generate. Generating it would cost about ${NanoBanana.HeroPricePerImage:0.00} at ${NanoBanana.HeroPricePerImage} each.") +
-                " Preview only. Nothing was changed.");
+            return report.Finish("completed", ExitCodes.Success, current().Counts(), "1 hero to set. Preview only. Nothing was changed.");
         }
-
-        using var http = environment.Http();
-        var generated = NanoBanana.ForHero(http, key!).Generate(prompt, environment.Cancel).GetAwaiter().GetResult();
-        var photo = HeroCrop.Encode(generated.Bytes);
         var id = Guid.NewGuid();
         var photoId = id.ToString("N");
-        var alt = generated.Alt ?? Fit($"Illustration for {draft.Name}");
         var hero = new HeroImage(photoId, alt, focus);
         environment.Fault?.Invoke("hero.prepared");
 
@@ -176,10 +211,10 @@ internal static class CollectionHero
             book.Collections[index] = stored with
             {
                 Draft = stored.Draft with { Hero = hero }, Version = stored.Version + 1,
-                History = [.. stored.History, new(Change, Actor, now)]
+                History = [.. stored.History, new(file == null ? Change : ChangeFromFile, Actor, now)]
             };
             book.Uploads[photoId] = now;
-            book.Generated[photoId] = new(NanoBanana.HeroModel, prompt, now);
+            if (file == null) book.Generated[photoId] = new(NanoBanana.HeroModel, prompt, now);
             if (CollectionHeroStore.Save(target.Connection, target.Production, book, copy.Version, new(id, photo), environment.Cancel))
             {
                 record(current() with { Result = "added", Image = photoId, Alt = alt });

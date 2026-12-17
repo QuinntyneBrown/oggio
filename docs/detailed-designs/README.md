@@ -2,7 +2,7 @@
 
 Oggio recommends up to two local outings for a household. The browser collects answers and weekly plans. A separate job reads public events from approved sources. The API combines the two inputs at request time. Anyone can also [search every stored event](explore/find-events/README.md) without a household.
 
-The 136 feature designs cover 38 high-level requirements, 358 detailed requirements and 792 mock states across 95 screens. The [Oggio score](recommendations/compute-the-oggio-score/README.md) describes the public event verdict. [Household ranking](recommendations/score-and-rank-candidates/README.md) determines how well an outing fits a particular family.
+The 136 feature designs cover 38 high-level requirements, 362 detailed requirements and 792 mock states across 95 screens. The [Oggio score](recommendations/compute-the-oggio-score/README.md) describes the public event verdict. [Household ranking](recommendations/score-and-rank-candidates/README.md) determines how well an outing fits a particular family.
 
 [High-level requirements](../specs/L1.md) · [Detailed requirements](../specs/L2.md) · [Mock gallery](../mocks/index.html) · [Requirements matrix](#requirements-matrix) · [Mock coverage](#mock-coverage)
 
@@ -407,6 +407,10 @@ The C4 views move from actors and external services to runtime containers and co
 | [L1-038](../specs/L1.md#l1-038-event-images-from-the-command-line) | [`L2-350`](../specs/L2.md#l2-350-provenance-removal-and-concurrent-changes) Provenance, removal and concurrent changes | Implemented | [Add pictures to events](cli/attach-event-images/README.md#requirements) |
 | [L1-038](../specs/L1.md#l1-038-event-images-from-the-command-line) | [`L2-351`](../specs/L2.md#l2-351-production-access-for-pictures) Production access for pictures | Implemented | [Add pictures to events](cli/attach-event-images/README.md#requirements) |
 | [L1-038](../specs/L1.md#l1-038-event-images-from-the-command-line) | [`L2-352`](../specs/L2.md#l2-352-collections-from-the-command-line) Collections from the command line | Planned | [Manage collections from og](cli/manage-collections/README.md#requirements) |
+| [L1-038](../specs/L1.md#l1-038-event-images-from-the-command-line) | [`L2-358`](../specs/L2.md#l2-358-read-and-export-collections) Read and export collections | Partial | [Manage collections from og](cli/manage-collections/README.md#requirements) |
+| [L1-038](../specs/L1.md#l1-038-event-images-from-the-command-line) | [`L2-359`](../specs/L2.md#l2-359-update-publish-and-schedule-collections) Update, publish and schedule collections | Partial | [Manage collections from og](cli/manage-collections/README.md#requirements) |
+| [L1-038](../specs/L1.md#l1-038-event-images-from-the-command-line) | [`L2-361`](../specs/L2.md#l2-361-pictures-for-a-collection) Pictures for a collection | Partial | [Manage collections from og](cli/manage-collections/README.md#requirements) |
+| [L1-038](../specs/L1.md#l1-038-event-images-from-the-command-line) | [`L2-362`](../specs/L2.md#l2-362-production-access-for-collection-commands) Production access for collection commands | Partial | [Manage collections from og](cli/manage-collections/README.md#requirements) |
 | [L1-038](../specs/L1.md#l1-038-event-images-from-the-command-line) | [`L2-357`](../specs/L2.md#l2-357-a-collections-hero-generated-with-nano-banana) A collection's hero generated with Nano Banana | Implemented | [Generate a collection's hero](cli/generate-collection-hero/README.md#requirements) |
 | [L1-025](../specs/L1.md#l1-025-oggio-admin) | [`L2-353`](../specs/L2.md#l2-353-the-state-of-the-sources-at-a-glance) The state of the sources at a glance | Implemented | [Admin Sources](../admin-sources.md#what-the-page-shows) |
 | [L1-025](../specs/L1.md#l1-025-oggio-admin) | [`L2-354`](../specs/L2.md#l2-354-the-list-of-sources) The list of sources | Implemented | [Admin Sources](../admin-sources.md#the-list) |

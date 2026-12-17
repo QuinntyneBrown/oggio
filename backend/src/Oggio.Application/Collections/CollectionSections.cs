@@ -1,13 +1,12 @@
-using Oggio.Application.Collections;
 using Oggio.Domain;
 
-namespace Oggio.Api;
+namespace Oggio.Application.Collections;
 
 /// <summary>
 /// Checks the sections of a page before a draft keeps them (L2-329). A problem names its section and field, such as
 /// <c>sections.2.title</c>. A draft may wait for its words, so only publishing needs each one.
 /// </summary>
-internal static class CollectionSections
+public static class CollectionSections
 {
     private const int Most = 12;
     private const int MostShown = 30;
