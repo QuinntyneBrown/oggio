@@ -1,8 +1,8 @@
 // Acceptance Test
 // Traces to: L2-090, L2-181
-// Description: Check the content security policy of the published app against the calendar providers the browser may call.
+// Description: Check that the published app's content security policy lets each site connect only to itself.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -19,15 +19,13 @@ function directives(policy) {
 }
 
 const policyCs = read('backend/src/Oggio.Api/BrowserPolicy.cs');
-const listed = (text) => [...text.matchAll(/https:\/\/[a-z0-9.-]+/g)].map((m) => m[0]).sort();
-const calendars = policyCs.match(/Calendars =\n\s+((?:"[^"]*"\s*\+?\s*)+);/)[1];
-const apiOrigins = listed(calendars);
-// The policy is built from string literals: the shared directives, then the family site's images and connections.
+// The policy is built from string literals: the shared directives, then each site's images.
 const literals = (text) => [...text.matchAll(/"([^"\n]*)"/g)].map((m) => m[1]);
 const body = policyCs.slice(policyCs.indexOf('headers.ContentSecurityPolicy ='), policyCs.indexOf('else if'));
 const shared = literals(body.slice(0, body.indexOf('(admin ?'))).join('');
-const familyOnly = body.match(/:\s*"(img-src [^;"]+; connect-src 'self' )"\s*\+\s*Calendars/)[1];
-const family = directives(shared + familyOnly + calendars.replace(/"\s*\+\s*"/g, ''));
+const [, adminImages, familyImages] = body.match(/\(admin \? "(img-src [^;"]+)"\s*:\s*"(img-src [^;"]+)"\);/);
+const family = directives(shared + familyImages);
+const admin = directives(shared + adminImages);
 
 test('the family site policy never allows inline or evaluated script, other frames or other bases', () => {
   assert.deepEqual(family['default-src'], ["'self'"]);
@@ -46,23 +44,13 @@ test('the family site policy never allows inline or evaluated script, other fram
   assert.ok(!family['script-src'].includes("'unsafe-inline'"));
 });
 
-test('the page may connect only to itself and the explicitly listed calendar providers', () => {
-  assert.equal(apiOrigins.length, 7);
-  assert.deepEqual(family['connect-src'].slice(0, 1), ["'self'"]);
-  assert.deepEqual(listed(family['connect-src'].join(' ')), apiOrigins);
+test('each site may connect only to itself', () => {
+  assert.deepEqual(family['connect-src'], ["'self'"]);
+  assert.deepEqual(admin['connect-src'], ["'self'"]);
   // Fonts are bundled. Images are the page's own or inline, or a signed-in member's Google photo (L2-181).
   assert.equal(family['font-src'], undefined);
   assert.deepEqual(family['img-src'], ["'self'", 'data:', 'https://*.googleusercontent.com']);
-});
-
-test('every allowed provider origin is one the browser code calls, and no call goes elsewhere', () => {
-  const dir = join(root, 'frontend/projects/forecast/src/lib/web-calendars');
-  // areas.ts holds links shown to people, not requests.
-  const sources = readdirSync(dir).filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts') && f !== 'areas.ts').map((f) => read(`frontend/projects/forecast/src/lib/web-calendars/${f}`)).join('\n');
-  const called = new Set([...sources.matchAll(/['`]https:\/\/([a-z0-9.-]+)/g)].map((m) => 'https://' + m[1]));
-  for (const origin of apiOrigins) assert.ok(called.has(origin), `${origin} is allowed but nothing calls it`);
-  const fetched = [...sources.matchAll(/(?:url|host)(?::|\s*=)\s*['`](https:\/\/[a-z0-9.-]+)/g)].map((m) => m[1]);
-  for (const origin of fetched) assert.ok(apiOrigins.includes(origin), `${origin} is called but not allowed`);
+  assert.deepEqual(admin['img-src'], ["'self'", 'data:', 'blob:']);
 });
 
 test('the shipped pages have no inline script or inline event handler', () => {
@@ -74,7 +62,7 @@ test('the shipped pages have no inline script or inline event handler', () => {
   }
 });
 
-test('the two calendar workers keep no network access in the published app', () => {
+test('the search worker has no network access in the published app', () => {
   assert.match(policyCs, /"default-src 'none'; script-src 'self'; connect-src 'none'"/);
   assert.match(policyCs, /StartsWith\("\/worker-"/);
 });

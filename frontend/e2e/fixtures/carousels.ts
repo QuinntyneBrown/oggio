@@ -40,7 +40,7 @@ export const carouselDay: CarouselDay = {
           start: '2026-07-11T16:00:00-04:00',
           imagePath: '/images/charlie-brown-christmas.jpg',
           score: 90,
-          provider: 'OttRec',
+          provider: '613cal',
         }),
         event('market', { price: null, mode: 'walk', imagePath: '/images/missing.jpg' }),
         event('later', { start: '2026-07-12T09:00:00-04:00', price: 35 }),

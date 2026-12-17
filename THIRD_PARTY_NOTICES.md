@@ -29,12 +29,12 @@ under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 See [TMDB data, images and logo](docs/licenses/tmdb.md) for attribution and commercial licensing.
 
-## Calendar and location data
+## Event and location data
 
-The [shared registry](backend/src/Oggio.Discovery/sources.json) and
-[browser directory](frontend/projects/forecast/src/lib/web-calendars/areas.ts)
-use public event facts and place data. The following credits apply to
-their respective sources.
+The [source registry](backend/src/Oggio.Discovery/sources.json) and
+[place catalog](backend/src/Oggio.Infrastructure/catalog.json) use public
+event facts and place data. The following credits apply to their respective
+sources.
 
 - Contains information licensed under the Open Government Licence – Toronto.
 - Contains information licensed under the Open Government Licence – City of Ottawa.
@@ -63,7 +63,7 @@ their respective sources.
   Approximate point from [Coca-Cola Coliseum](https://en.wikipedia.org/wiki/Coca-Cola_Coliseum).
 - Mississauga postal areas use [GeoNames](https://download.geonames.org/export/zip/readme.txt)
   coordinates rounded to two decimals under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- Public calendar subscriptions from [Ajax Public Library](https://ajaxlibrary.libnet.info/events),
+- Public event subscriptions from [Ajax Public Library](https://ajaxlibrary.libnet.info/events),
   [Cambridge Public Library](https://ideaexchange.libnet.info/events),
   [Middlesex County Library](https://middlesex.libnet.info/events),
   [Brampton Library](https://bramlib.libnet.info/events),
@@ -72,21 +72,9 @@ their respective sources.
   [Waterloo Public Library](https://calendar.wpl.ca/events) via Communico
   supply selected program facts. The libraries retain their respective
   rights. See each program link for conditions and registration.
-- For imported [Has Things files](https://toronto.hasthings.com/feeds),
-  Data: Has Things (hasthings.com), [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
-  These files stay on the visitor’s device. Oggio omits the weather data.
-- [613cal](https://613cal.ca/) provides Ottawa-area calendar facts.
+- [613cal](https://613cal.ca/) provides Ottawa-area event facts.
   [Togather](https://togather.foundation/), [Artsdata](https://www.artsdata.ca/)
   and [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) supply CC0 facts.
-- [OttRec](https://ottrec.ca/) drop-ins use compiled data © Patrick Gaskin.
-  [Source](https://github.com/ottrec/scraper). Facility information and
-  schedules © [City of Ottawa](https://ottawa.ca/en/recreation-and-parks/facilities/place-listing).
-  Address data © Patrick Gaskin.
-- Contains information licensed under the Open Government Licence – City
-  of Calgary and Open Government Licence – City of Edmonton.
-- Event openings and venue names adapted from [SIT Québec · Ministère du
-  Tourisme](https://www.donneesquebec.ca/recherche/dataset/sit-quebec-evenements)
-  under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 See [event sources and attribution](docs/sources.md) for the original datasets,
 license links and coverage. Check the publisher’s listing for current event

@@ -14,7 +14,7 @@ The check compares the union of referenced IDs to the Implemented set in the spe
 
 **Report command** — `node tools/trace.mjs` ([source](../../../../tools/trace.mjs), [fixtures](../../../../tools/trace.test.mjs)) implements the parser and prints per-suite file and distinct-requirement totals, offending paths, and uncovered implemented IDs. It only reports; the CI gate follows the coverage work. It adds no screen, so `docs/mocks` and `docs/design-system` are unchanged.
 
-**Unit-only convention** — A spec that checks a parser or helper with no implemented L2 behaviour of its own opens with `// Unit Test: <what it checks>` instead of an acceptance header. The report counts it separately and it never claims coverage. A spec that asserts user-visible or API behaviour must carry the three acceptance lines with specific IDs. The eight Canadian city, library and file calendar readers under `frontend/projects/forecast/src/lib/web-calendars` are unit-only.
+**Unit-only convention** — A spec that checks a parser or helper with no implemented L2 behaviour of its own opens with `// Unit Test: <what it checks>` instead of an acceptance header. The report counts it separately and it never claims coverage. A spec that asserts user-visible or API behaviour must carry the three acceptance lines with specific IDs. The component catalog check and the tests of developer tools under `tools/families` are unit-only.
 
 **Helper convention** — An xUnit file with no `[Fact]` or `[Theory]` is a fixture or helper (`Clock`, `FakeListings`, `FamilyHost`, `WebStub`). The report counts it apart and it claims no coverage. A comment inside a test body or a helper method never creates a trace; only the three opening lines do.
 

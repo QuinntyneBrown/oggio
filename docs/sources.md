@@ -2,11 +2,11 @@
 
 See [Admin Sources](admin-sources.md) for run history, retries and owner review of additional calendars.
 
-[Household picks](discovery.md#household-results) come from an operator-reviewed
-registry. Public search can also check specific calendars from the visitor's
-browser. Coverage varies by area, time of year and publisher. A mapped location
-is no guarantee that a calendar has events there. Check the linked organiser
-for changes, closures, prices, registration and admission rules.
+[Household picks](discovery.md#household-results) and the events on
+[Explore](discovery.md#area-results) come from an operator-reviewed registry.
+Coverage varies by area, time of year and publisher. A mapped location is no
+guarantee of events there. Check the linked organiser for changes, closures,
+prices, registration and admission rules.
 
 ## Canadian theatrical releases
 
@@ -174,9 +174,9 @@ Most of its branch entries lacked coordinates when checked.
 For personal use, run `./ingest --region "Greater Toronto"` (Windows
 `.\ingest.cmd --region "Greater Toronto"`). Development with SQLite also
 reads a small set of reviewed publisher pages. The local API needs a restart
-after a registry change. Hosted discovery, SQL Server, calendar exports and
-browser fetches exclude these sources. Keep these facts local and check
-publisher terms before any other use.
+after a registry change. Hosted discovery, SQL Server and calendar exports
+exclude these sources. Keep these facts local and check publisher terms
+before any other use.
 
 | Calendar | Selection |
 | --- | --- |
@@ -485,56 +485,13 @@ The same replay process as above accepts `OGGIO_VENUE_REPLAY` and
 `tourismhamilton.com-performance.html` for the concert. It checks nine
 highlights, their times, venues and absence of duplicates in the lineup.
 
-## Public calendars in the browser
+## Sites Oggio does not read
 
-[The area directory](../frontend/projects/forecast/src/lib/web-calendars/areas.ts)
-defines the places visitors can select. Opening the picker makes no publisher
-request. After **Check calendars**, these additional rules apply.
-
-| Selection | Source and restrictions |
-| --- | --- |
-| Toronto recreation and library | Read `toronto-v1.json` from the Oggio origin only. Same municipal terms as above. |
-| Seven Communico subscriptions | Read only the selected `calendars/{key}-v1.json` on the Oggio origin. **All calendars** adds the participating libraries for the selected region. Each file expires independently. |
-| Other public searches | Check Artsdata for named municipalities. Check province and country where supplied and require a province for ambiguous names such as Richmond and Melbourne. Preserve the venue's local time. Unmapped venues can appear as public leads. |
-| Greater Toronto, Togather | Choose music, arts, community, culture, education, sports or general. The broad scan checks each category before following any cursors. Only CC0 entries qualify. **All calendars** also includes the city file. A matching city session takes precedence for price and age limits. |
-| Ottawa & Gatineau | Also check 613cal and [OttRec](https://ottrec.ca/). [OttRec's simplified export](https://data.ottrec.ca/docs) supplies date ranges and daily timetables. Skip facility warnings, parse errors, unknown exceptions and sessions on or after a change to special hours. Require a current facility observation. Confirm reservations with the city. |
-| Calgary | [City of Calgary](https://data.calgary.ca/resource/n625-9k5x.json) event dates, including separately published sessions. Contains information licensed under the [Open Government Licence – City of Calgary](https://data.calgary.ca/stories/s/Open-Calgary-Terms-of-Use/u45n-7awa/). |
-| Edmonton | [City of Edmonton](https://data.edmonton.ca/resource/64u3-c7bh.json) event openings. A multi-day span only supplies the first day. Contains information licensed under the [Open Government Licence – City of Edmonton](https://data.edmonton.ca/stories/s/Open-Government-Licence-Edmonton/msh8-if28/). |
-| Selected Québec regions | Confirmed opening dates and venues adapted from [SIT Québec · Ministère du Tourisme](https://www.donneesquebec.ca/recherche/dataset/sit-quebec-evenements), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Filter the provincial download by municipality. |
-
-In Greater Toronto a single category starts with one Togather page.
-The broad search checks up to ten Togather pages within three minutes.
-Each **Check next Togather page** activation requests one additional page
-using the next token on the same publisher endpoint. A search is limited
-to 30 Togather pages, 20 minutes from the first check, 4 MiB per file and
-12 MiB of downloaded data overall. Requests to a given external publisher
-are spaced at least ten seconds apart. Repeated tokens cannot loop.
-Stopping early keeps the results marked as partial.
-
-[OttRec data attribution](https://data.ottrec.ca/) applies to Ottawa drop-ins.
-Compiled data © Patrick Gaskin. [github.com/ottrec/scraper](https://github.com/ottrec/scraper).
-Facility information and schedules © City of Ottawa. [City facility listings](https://ottawa.ca/en/recreation-and-parks/facilities/place-listing).
-Address data © Patrick Gaskin.
-
-Some sites appear only as links. These include [Mississauga's library pages](https://www.mississauga.ca/library/programs/)
-under the [city's terms](https://www.mississauga.ca/home/privacy-and-terms/)
-and [Mississauga Drop-In](https://mississaugadropin.com/) whose
-[policy](https://mississaugadropin.com/robots.txt) excludes API crawling.
-Library programme dates come from the Active Mississauga catalogue above.
-The Toronto Festivals & Events file is on a
-[disallowed download path](https://ckan0.cf.opendata.inter.prod-toronto.ca/robots.txt).
-The app has no automated access to Eventbrite, paywalls, private calendars or
-general search results. A visitor can open their own saved calendar or structured
-event page. Oggio never republishes those files.
-
-For user-saved [Has Things JSON](https://toronto.hasthings.com/feeds),
-Data: Has Things (hasthings.com), [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
-Only the visitor opens a download. The crawler and the automatic calendar
-checks never read this feed. The importer checks the Canadian city, time
-zone, licence, time of export and count. It uses scheduled showtimes, skips
-cancellations and sold-out listings, and treats an unknown time as a date
-only. It ignores weather and does not follow ticket links. Recheck details
-on the linked event page. This data stays on the device.
+- [Mississauga Drop-In](https://mississaugadropin.com/), whose
+  [policy](https://mississaugadropin.com/robots.txt) excludes API crawling.
+- The Toronto Festivals & Events file, which is on a
+  [disallowed download path](https://ckan0.cf.opendata.inter.prod-toronto.ca/robots.txt).
+- Eventbrite, paywalled pages, private calendars and general search results.
 
 ## Refresh rules
 
@@ -825,8 +782,7 @@ calendars verify the pipeline, while live reports measure publisher supply.
 
 1. Review publication terms, rate limits, attribution, robots and the data
    format. Enable a named HTTPS endpoint with no secrets. Record its scope
-   here. A browser source also needs CORS, user-facing disclosure and a
-   specific origin in the [connection policy](../backend/src/Oggio.Api/BrowserPolicy.cs).
+   here.
 2. For shared discovery, use a supported adapter or implement one with a
    bounded response. The registry accepts `ical`, `rss` (including Atom),
    `jsonld`, `toronto-drop-in`, `toronto-library`, `library-ical`, `613cal`, `shared-events`

@@ -14,8 +14,6 @@ export interface AreaEvent extends CalendarEvent {
   /** The first characters of the event's ID. Sent only with a score. */
   id?: string;
   score?: PublicScore;
-  minAge: number;
-  maxAge: number;
   checkedAt: string;
 }
 

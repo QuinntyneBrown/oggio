@@ -6,9 +6,8 @@ import { classify, contains, fold, type Topic, topics } from './topics';
 export interface SearchEvent extends CalendarEvent {
   id?: string;
   score?: PublicScore;
-  city?: string;
   /** Travel time from home. Missing when there is no home to measure from. */
-  minutes?: number | null;
+  minutes?: number;
   verifiedToday?: boolean;
   /** When an event found by area was last checked. */
   checkedAt?: string;
@@ -32,14 +31,7 @@ function indexEvent(event: SearchEvent, id: number) {
   const venue = fold(event.venue);
   const title = fold(event.title);
   const activity = fold([title, event.category, ...event.interests].join(' '));
-  // A public lead can describe a family event without an age range. A specific
-  // age search still requires explicit lower and upper bounds in the listing.
-  const family =
-    event.minAge !== undefined
-      ? event.minAge < 13
-      : event.minutes === null &&
-        !event.audience?.startsWith('Adults') &&
-        /\b(kids|children|family|families|preschool|tout petits|enfants|famille)\b/.test(title);
+  const family = event.minAge < 13;
   const kinds = classify(activity).filter((kind) => kind !== 'Family' || family);
   if (family && !kinds.includes('Family')) kinds.push('Family');
   const words = ' ' + fold([activity, ...kinds].join(' ')) + ' ';
@@ -77,7 +69,7 @@ type Indexed = ReturnType<typeof indexEvent>;
  */
 function expiry({ minutes, start, end }: SearchEvent, starts: number) {
   if (start.length === 10) return Infinity;
-  if (typeof minutes === 'number') return starts - minutes * 60000;
+  if (minutes !== undefined) return starts - minutes * 60000;
   if (end) return Date.parse(end);
   const zone = /(?:Z|[+-]\d\d:\d\d)$/.exec(start)?.[0] ?? 'Z';
   return Date.parse(addDays(start.slice(0, 10), 1) + 'T00:00:00' + zone);
@@ -107,7 +99,7 @@ function matches(item: Indexed, term: string) {
   const range = audiences.get(term);
   if (range) {
     const { minAge, maxAge } = item.event;
-    return minAge !== undefined && maxAge !== undefined && minAge <= range[1] && maxAge >= range[0];
+    return minAge <= range[1] && maxAge >= range[0];
   }
   if (term === 'libraries') return contains(item.location, term);
   return contains(item.words, term) || item.location.includes(' ' + term + ' ');
@@ -211,13 +203,7 @@ export class EventIndex {
       const { event, date, period, minute, kinds } = item;
       if (
         item.expires <= now ||
-        intent.ages.some(
-          (age) =>
-            event.minAge === undefined ||
-            event.maxAge === undefined ||
-            age < event.minAge ||
-            age > event.maxAge,
-        ) ||
+        intent.ages.some((age) => age < event.minAge || age > event.maxAge) ||
         (!item.timed &&
           (filters.period ||
             plan?.period ||
