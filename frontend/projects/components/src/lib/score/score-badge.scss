@@ -8,6 +8,9 @@
 b {
   font: 600 1rem/1 var(--brand);
 }
+:host(.small) b {
+  font-size: var(--font-size-sm);
+}
 .sr-only {
   position: absolute;
   width: 1px;

@@ -178,7 +178,7 @@ test('adds published events in selection order across search and retry, then reo
   await carousels.apply(2);
   await expect(carousels.picks.first()).toBeFocused();
   await expect(carousels.selectedTitles).toHaveText(['Family print workshop', 'Seashore safari']);
-  await carousels.act('Move up Seashore safari');
+  await carousels.act('Move up: Seashore safari');
   await expect(carousels.selectedTitles).toHaveText(['Seashore safari', 'Family print workshop']);
   await carousels.act('Remove Family print workshop');
   await carousels.openPicker();
@@ -263,3 +263,57 @@ for (const kind of ['Hand-picked', 'Automatic', 'Personal']) {
     await expect(carousels.name).toHaveValue('Our favourites');
   });
 }
+
+test('explains each kind, and names it again once it is saved', async ({
+  api,
+  shell,
+  carousels,
+}) => {
+  await shell.open('/carousels/new');
+  await expect(carousels.option('Automatic')).toHaveAccessibleName(
+    'Automatic A rule fills it from the catalogue every day.',
+  );
+  await expect(carousels.actions).toHaveText(['Save draft', 'Publish']);
+  await expect(carousels.main).toContainText(
+    'Add events yourself, or let AI find ones that fit the title.',
+  );
+
+  const picked = api.carousel('By the sea', ['seashore', 'print', 'farm']);
+  picked.status = 'draft';
+  api.carousel('Rainy days', []);
+  await shell.open('/carousels/' + picked.id);
+  await expect(carousels.subtitle).toHaveText(/^\s*Position 1 of 2 ·\s+Hand-picked\s*$/);
+  await expect(carousels.kind).toHaveText(
+    'Hand-picked You choose the events and their order. AI can suggest more.',
+  );
+  await expect(carousels.kinds).toHaveCount(0);
+  await expect(carousels.actions).toHaveText(['Delete', 'Save changes', 'Publish']);
+  await expect(carousels.saved).toHaveText('All changes saved');
+  await carousels.rename('By the water');
+  await expect(carousels.saved).toHaveText('Unsaved changes');
+});
+
+test('a live carousel can be paused, and its history reads as sentences', async ({
+  api,
+  shell,
+  carousels,
+}) => {
+  const saved = api.carousel('By the sea', ['seashore', 'print', 'farm']);
+  saved.status = 'live';
+  saved.history = [
+    'Published',
+    'Moved to position 2',
+    'Title, Show up to, 1 event added, 2 events removed',
+    'Event order',
+    'Draft created',
+  ].map((summary) => ({ summary, actor: 'Priya Shah', at: new Date().toISOString() }));
+  await shell.open('/carousels/' + saved.id);
+  await expect(carousels.actions).toHaveText(['Delete', 'Pause', 'Save changes']);
+  await expect(carousels.history).toContainText([
+    'Priya Shah published it · just now',
+    'Priya Shah moved it to position 2',
+    'Priya Shah changed the title and the number of events, added 1 event and removed 2 events',
+    'Priya Shah changed the event order',
+    'Priya Shah created it',
+  ]);
+});

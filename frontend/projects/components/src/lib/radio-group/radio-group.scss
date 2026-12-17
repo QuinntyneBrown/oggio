@@ -32,3 +32,36 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.boxes {
+  gap: var(--space-2);
+  .choice {
+    padding: var(--space-3);
+    border: var(--border-width-hairline) solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    font: var(--font-weight-semibold) var(--font-size-compact) / var(--line-height-normal)
+      var(--font-family-sans);
+  }
+  .choice input[type='radio'] {
+    width: var(--space-4);
+    height: var(--space-4);
+  }
+  .choice small {
+    font-weight: var(--font-weight-regular);
+  }
+  // A choice that can't change now still has to be read.
+  .choice input:disabled + * {
+    color: inherit;
+  }
+  .choice input:disabled:checked::before {
+    background: var(--color-fg-muted);
+  }
+  .choice:has(input:checked) {
+    box-shadow: 0 0 0 var(--border-width-thick) var(--color-brand-accent);
+    background: var(--color-bg-surface);
+  }
+}
+.boxes--row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}

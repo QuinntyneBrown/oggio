@@ -66,7 +66,7 @@ test('saves a carousel from collections in their chosen order', async ({
   await carousels.expectSavedUrl();
   await expect(shell.title).toHaveText('Summer days out');
   await expect(carousels.kinds).toHaveCount(0);
-  await expect(carousels.main).toContainText('From collections · All changes saved');
+  await expect(carousels.main).toContainText('All changes saved');
   const rows = api.collections.rows;
   expect(api.drafts[0].draft).toMatchObject({
     kind: 'collections',

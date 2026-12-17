@@ -31,7 +31,10 @@ public sealed record CollectionSection(string Kind)
 
 /// <summary>Everything the team writes about a collection. A draft and the live version have the same shape.</summary>
 public sealed record CollectionDraft(string Name, string Tagline, string Intro, string Slug, HeroImage? Hero,
-    EventChoice Events, CollectionSection[] Sections);
+    EventChoice Events, CollectionSection[] Sections)
+{
+    public CollectionEmails Emails { get; init; } = new(true, CollectionEmails.Added);
+}
 
 /// <summary>One line of a collection's history, such as "created it": what changed, who changed it and when (L2-341).</summary>
 public sealed record CollectionChange(string Summary, string Actor, DateTimeOffset At);
