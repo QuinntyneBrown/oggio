@@ -627,7 +627,7 @@ test('the page is one centred column on a phone and shares the screen from 992 p
   expect([button.x, button.width, button.height]).toEqual([20, 320, 48]);
   await expect(screen.aside).toHaveCount(0);
   // The column is centred in the space under the header.
-  const header = (await page.locator('.auth__header').boundingBox())!;
+  const header = (await screen.header.boundingBox())!;
   const first = (await screen.title.boundingBox())!;
   const last = (await screen.link('Sign in').boundingBox())!;
   expect(first.y - (header.y + header.height)).toBeGreaterThan(40);
@@ -661,7 +661,7 @@ test('on a short screen the content scrolls under the header', async ({ page }) 
   await page.setViewportSize({ width: 360, height: 420 });
   await screen.open('sign-in', '?state=no-account');
   await expect(screen.accept).toBeVisible();
-  const header = page.locator('.auth__header');
+  const { header } = screen;
   const top = (await header.boundingBox())!.y;
   await screen.google.scrollIntoViewIfNeeded();
   await expect(screen.google).toBeInViewport({ ratio: 0.99 });

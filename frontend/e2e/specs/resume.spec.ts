@@ -109,7 +109,7 @@ for (const [key, question] of [
     const heading = welcome.welcomeBack(key === 'about' ? undefined : 'Maya');
     const line = welcome.stoppedAt(question);
     await expect(heading).toBeVisible();
-    await expect(line).toHaveText('You stopped at "' + question + '"');
+    await expect(line).toHaveText('You stopped at “' + question + '”');
     await expect(welcome.startOver).toBeVisible();
     await expect(welcome.carryOn).toBeVisible();
     const top = (await line.boundingBox())!;

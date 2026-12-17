@@ -65,7 +65,7 @@ google_button = {
     "responsive": ["The button fills its column at every width, so it is a full-width thumb target on phones.",
                    "The label never wraps at 320px: “Use another Google account” fits in 280px.",
                    "From LG it keeps the 420px column of the auth page; it never stretches over the aside."],
-    "theming": "It sits on <code>--color-bg-surface</code> with a <code>--color-border-default</code> outline in both themes. The G keeps Google’s own colours in both.",
+    "theming": "It sits on <code>--color-bg-surface</code> with the <code>--color-border-control</code> outline of every white button. The G keeps Google’s own colours in both.",
     "a11y": {
         "role": "Native <code>&lt;button type=\"button\"&gt;</code>. No ARIA role.",
         "keys": BUTTON_KEYS,
@@ -106,7 +106,7 @@ AUTH_CODE = """<div class="auth">
   <div class="auth__col">
     <header class="auth__header">
       <a class="auth__home" href="/" aria-label="Back to oggio.app">…wordmark…</a>
-      <a class="btn btn--ghost btn--sm" href="/">…Back</a>
+      <a class="auth__back" href="/">…Back</a>
     </header>
     <main id="main" class="auth__scroll">
       <div class="auth__content">
@@ -136,8 +136,8 @@ auth_page = {
                 "The aside repeats the pick that <a href=\"welcome-screen.html\">Welcome</a> features, so the visitor sees what they are signing up for.</p>",
     "anatomy": {
         "figure": frame(UP, "34rem"),
-        "callouts": [(5, 7), (45, 7), (20, 30), (20, 63), (80, 85)],
-        "parts": [("Wordmark", "A link named “Back to oggio.app”."), ("Back", "A ghost button with an arrow, returning to the page the visitor came from."),
+        "callouts": [(10, 11), (44, 11), (45, 26), (51, 74), (80, 85)],
+        "parts": [("Wordmark", "A link named “Back to oggio.app”."), ("Back", "An arrow and a 14px word, quieter than a button, returning to the page the visitor came from."),
                   ("Heading and lead", "One <code>h1</code> and one line. They take focus on arrival."),
                   ("Google button and notes", "The button, an alert when something went wrong, the disclosure of what Google provides (sign-up only), the switch link and the terms line."),
                   ("Pick aside", "From LG only, hidden from assistive technology: the photo with the pick over its lower edge.")],
@@ -154,7 +154,8 @@ auth_page = {
               "html": frame(UP, "34rem")},
     "states": {"na": "The page has no controls of its own. Its states are the states of the Google button and the alert, and the no-account variant above."},
     "responsive": ["Below LG there is one column and no aside; the photo is not requested.",
-                   "The column is 420px wide and centred, with 20px side padding, and the heading grows from 32px to 44px at MD.",
+                   "The column is 420px wide and centred, with 20px side padding. At MD the wordmark grows from 28px to 32px, the heading from 34px to 44px (32px to 40px in the no-account state) and the lead from 15px to 17px.",
+                   "The header’s sides are 20px, then 40px from MD and 56px from LG. It is 72px tall, 80px from MD, as on <a href=\"welcome-screen.html\">Welcome</a> and Explore.",
                    "From LG the page splits; the pick sits over the lower edge of a 28px rounded photo.",
                    "The content scrolls under a fixed header when it is taller than the screen, at 320px and at 200% zoom."],
     "theming": "The page sits on <code>--color-bg-canvas</code>; the aside card uses <code>--color-bg-surface</code>. The alert uses the danger tokens.",
@@ -184,10 +185,10 @@ auth_page = {
          frame(IN_CANCEL.replace("The Google window closed before you finished. Try again when you’re ready.", "Error 400: invalid_request"), "34rem"),
          "A code means nothing to a family."),
         (frame(UP), "Keep Back and the other mode in view.",
-         frame(UP.replace('<a class="btn btn--ghost btn--sm"', '<a hidden class="btn btn--ghost btn--sm"')), "Sign-up must never feel like a gate."),
+         frame(UP.replace('<a class="auth__back"', '<a hidden class="auth__back" style="display: none"')), "Sign-up must never feel like a gate."),
     ],
     "code": AUTH_CODE,
-    "classes": [(".auth", "The split page, as tall as the screen."), (".auth__col / __header / __home", "The content side and its top bar."),
+    "classes": [(".auth", "The split page, as tall as the screen."), (".auth__col / __header / __home / __back", "The content side and its top bar."),
                 (".auth__scroll / __content", "The scrolling area and its 420px column."), (".auth__icon", "The tile above the no-account heading."),
                 (".auth__title / __lead", "Heading and lead."), (".auth__actions", "The stack of buttons."), (".auth__alert", "Spacing for an alert under the button."),
                 (".auth__note / __switch / __legal", "The privacy line, the mode link and the terms line."),

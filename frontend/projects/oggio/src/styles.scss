@@ -11,6 +11,11 @@
   }
 }
 
+// A focused control stops short of the screen's edge, so its whole ring shows.
+html:has(og-explore) {
+  scroll-padding-bottom: 1rem;
+}
+
 // Leave room for Save changes and, on phones, the persistent bottom tabs.
 html:has(og-household-edit) {
   scroll-padding-bottom: 8rem;

@@ -23,7 +23,7 @@ Deletion from Household sets a transient flag in memory before routing to Welcom
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
 | [`L2-003`](../../../specs/L2.md#l2-003-start-over) | `L1-001` | Given the resume state, when the visitor activates "Start over", then `DELETE /api/household` is sent, every `draft.*` key is removed from sessionStorage, a new household is created and the `about` group is shown empty. |
-| [`L2-004`](../../../specs/L2.md#l2-004-deleted-confirmation) | `L1-001` | Given a household was just deleted from Household, when Welcome renders, then it shows "Everything's deleted. Your household is gone from Oggio." above the first-visit content. |
+| [`L2-004`](../../../specs/L2.md#l2-004-deleted-confirmation) | `L1-001` | Given a household was just deleted from Household, when Welcome renders, then it shows a status toast reading "Everything’s deleted. Your household is gone from Oggio." over the first-visit landing screen (above the sticky footer below MD, and 40 px from the bottom from MD). |
 
 <details>
 <summary>L2-003: Start over · Partial in the spec baseline</summary>
@@ -38,7 +38,7 @@ Deletion from Household sets a transient flag in memory before routing to Welcom
 <details>
 <summary>L2-004: Deleted confirmation · Gap in the spec baseline</summary>
 
-1. Given a household was just deleted from Household, when Welcome renders, then it shows "Everything's deleted. Your household is gone from Oggio." above the first-visit content.
+1. Given a household was just deleted from Household, when Welcome renders, then it shows a status toast reading "Everything’s deleted. Your household is gone from Oggio." over the first-visit landing screen (above the sticky footer below MD, and 40 px from the bottom from MD).
 2. Given the deleted message is shown, when the visitor reloads the page, then the message is no longer shown.
 
 </details>

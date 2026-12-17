@@ -1,4 +1,4 @@
-<span class="line">
+<span class="line" [class.on-photo]="pill()">
   <button
     type="button"
     class="chip"
@@ -14,8 +14,10 @@
     <span class="word" aria-hidden="true">{{ verdict().word }}</span>
   }
 </span>
-@if (word() && score().reason) {
-  <p class="reviewed"><b>Reviewed by Oggio</b> {{ score().reason }}</p>
+@if (word() && !pill()) {
+  @if (score().reason; as reason) {
+    <og-score-reason [reason]="reason" />
+  }
 }
 @defer (when opened()) {
   <og-score-breakdown [score]="score()" [eventId]="eventId()" [(open)]="open" />

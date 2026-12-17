@@ -45,6 +45,14 @@ export function looks(page: Page, ...areas: string[]): Promise<Part[]> {
       parts.push({ what: name, look: '', place: [corner.x, 0, corner.width, area.scrollHeight] });
 
       const clear = (colour: string) => /(^transparent|, 0\)| \/ 0\))$/.test(colour);
+      /** The colour an element stands on. */
+      const ground = (element: Element) => {
+        for (let at = element.parentElement; at; at = at.parentElement) {
+          const { backgroundColor } = getComputedStyle(at);
+          if (!clear(backgroundColor)) return backgroundColor;
+        }
+        return '';
+      };
       /** How faint an element is, together with everything it sits in. */
       const strength = (element: Element) => {
         let shown = 1;
@@ -81,7 +89,9 @@ export function looks(page: Page, ...areas: string[]): Promise<Part[]> {
         const edge = parseFloat(style.borderTopWidth) > 0 && !clear(style.borderTopColor);
         const shadow = style.boxShadow !== 'none' && style.boxShadow;
         const filled = !clear(style.backgroundColor);
-        if ((edge || shadow || filled) && box.width && box.height)
+        // Without an edge or a shadow, a box in the colour it stands on cannot be seen.
+        const stands = filled && style.backgroundColor !== ground(element);
+        if ((edge || shadow || stands) && box.width && box.height)
           add(
             'box',
             [
@@ -121,8 +131,9 @@ export function looks(page: Page, ...areas: string[]): Promise<Part[]> {
         const box = new DOMRect(left, rows[0].top, right - left, rows.at(-1)!.bottom - rows[0].top);
         const style = getComputedStyle(parent);
         const line = style.textDecorationLine;
+        const words = node.data.replace(/\s+/g, ' ').trim();
         add(
-          node.data.replace(/\s+/g, ' ').trim(),
+          style.textTransform === 'uppercase' ? words.toUpperCase() : words,
           [
             [style.fontFamily.split(',')[0], style.fontSize, style.fontWeight, style.color].join(
               ' ',

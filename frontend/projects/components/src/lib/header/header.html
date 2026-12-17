@@ -1,4 +1,7 @@
 <header class="header">
-  <og-wordmark />
+  <!-- A page that links its wordmark passes the link in. -->
+  <ng-content select="[brand]"
+    ><og-brand-mark [wordmark]="true" [size]="place() === 'shell' ? 'lg' : 'page'"
+  /></ng-content>
   <ng-content />
 </header>
