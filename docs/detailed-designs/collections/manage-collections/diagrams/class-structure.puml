@@ -45,6 +45,7 @@ class CollectionSection {
   +Kind: "carousel"|"text"|"featured"|"signup"
   +Title: string
   +Source: string
+  +Query: string
   +Limit: int
   +Heading: string
   +Text: string

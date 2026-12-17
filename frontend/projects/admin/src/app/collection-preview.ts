@@ -1,4 +1,5 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { CollectionQueries } from './collection-queries';
 import { sectionTitle, type EditedSection } from './collection-words';
 import {
   photoSrc,
@@ -36,7 +37,10 @@ const mostThumbs = 5;
               @switch (block.kind) {
                 @case ('carousel') {
                   <p>
-                    <strong>{{ block.title }}</strong> · {{ block.events }}
+                    <strong>{{ block.title }}</strong>
+                    @if (block.events !== null) {
+                      · {{ block.events }}
+                    }
                   </p>
                   @if (block.events) {
                     <span class="thumbs">
@@ -44,7 +48,7 @@ const mostThumbs = 5;
                         <img [src]="photo" alt="" />
                       }
                     </span>
-                  } @else {
+                  } @else if (block.events === 0) {
                     <small>No events</small>
                   }
                 }
@@ -69,6 +73,7 @@ const mostThumbs = 5;
   `,
 })
 export class CollectionPreview {
+  private readonly queries = inject(CollectionQueries);
   readonly draft = input.required<CollectionWords & { sections: readonly EditedSection[] }>();
   readonly chosen = input.required<Pick<RuleMatch, 'count' | 'events'>>();
   readonly others = input.required<readonly CollectionChoice[]>();
@@ -87,17 +92,27 @@ export class CollectionPreview {
           kind: section.kind,
           title: sectionTitle(section),
           text: section.text,
-          events: Math.min(events, section.limit),
+          events: events === null ? null : Math.min(events, section.limit),
           photos: photos.slice(0, Math.min(mostThumbs, section.limit)),
         };
       }),
   );
 
-  private shown({ kind, event, source }: EditedSection): { events: number; photos: string[] } {
+  /** The events are null while nobody knows what a query finds. */
+  private shown({ kind, event, source, query }: EditedSection): {
+    events: number | null;
+    photos: string[];
+  } {
     const photos = (events: CollectionEvent[]) => events.map(({ photo }) => photo);
     if (kind === 'featured') return { events: 1, photos: photos([event!]) };
     const { count, events } = this.chosen();
     if (source === 'self') return { events: count, photos: photos(events) };
+    if (source === 'query') {
+      const answer = this.queries.of(query);
+      if (!answer || answer.problem || answer.failed)
+        return { events: query.trim() ? null : 0, photos: [] };
+      return { events: answer.count, photos: photos(answer.events) };
+    }
     return this.others().find(({ id }) => id === source) ?? { events: 0, photos: [] };
   }
 }

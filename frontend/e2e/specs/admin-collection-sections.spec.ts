@@ -2,7 +2,7 @@
 // Traces to: L2-329, L2-343
 // Description: Build a collection's page from ordered sections: open, edit, add, move and remove, by mouse or keyboard.
 import { expect, test } from '../fixtures/admin';
-import { sampleCollections, sampleSections } from '../fixtures/admin-collections';
+import { pickable, sampleCollections, sampleSections } from '../fixtures/admin-collections';
 import { appearances } from '../fixtures/reflow';
 
 test.beforeEach(({ api }) => {
@@ -51,6 +51,7 @@ test('edits a carousel and a text, and saves them in order (L2-329 criteria 4 an
   await expect(collection.sources).toHaveText([
     'This collection’s events',
     'Collection: Été en famille',
+    'Events matching a query',
   ]);
   await collection.fillField('Title', 'Gentle outings');
   await collection.show('Collection: Été en famille');
@@ -73,6 +74,106 @@ test('edits a carousel and a text, and saves them in order (L2-329 criteria 4 an
     { ...text, text: 'Pack water.' },
     ...rest,
   ]);
+});
+
+const swims = 'activity = "Swimming" ORDER BY date ASC';
+
+test('fills a carousel with the events of a query (L2-329 criteria 2, 4 and 11)', async ({
+  api,
+  collection,
+}) => {
+  api.collections.matches = { count: 7, events: pickable, noPicture: 0 };
+  await collection.openAt();
+  await collection.toggle('Everything in this collection');
+  await expect(collection.query).toBeHidden();
+  await collection.show('Events matching a query');
+  await expect(collection.opened).toHaveText(/Everything in this collection · from a query/);
+  await expect(collection.query).toHaveAccessibleDescription('Enter a query to see its events.');
+  await collection.fillField('Query', swims);
+  await expect(collection.query).toHaveAccessibleDescription('7 events match today');
+  await expect(collection.previewBlocks.nth(1)).toContainText('Everything in this collection · 7');
+  await expect(collection.thumbs('Everything in this collection')).toHaveCount(5);
+  await collection.fillField('Show up to', '2');
+  await expect(collection.previewBlocks.nth(1)).toContainText('Everything in this collection · 2');
+  await expect(collection.thumbs('Everything in this collection')).toHaveCount(2);
+  // The query did not change, so it was asked once.
+  expect(api.collections.rules).toEqual([swims]);
+
+  await collection.submit();
+  await expect(collection.bar).toBeHidden();
+  expect(api.collections.saved[0].sections[1]).toMatchObject({ source: 'query', query: swims });
+  await expect(collection.query).toHaveValue(swims);
+
+  api.collections.matches = { count: 1, events: pickable.slice(0, 1), noPicture: 0 };
+  await collection.fillField('Query', 'price = 0');
+  await expect(collection.query).toHaveAccessibleDescription('1 event matches today');
+  api.collections.matches = { count: 0, events: [], noPicture: 0 };
+  await collection.fillField('Query', 'price = 1');
+  await expect(collection.query).toHaveAccessibleDescription('No events match today');
+  await expect(collection.previewBlocks.nth(1)).toContainText('No events');
+
+  // Choosing another source and coming back finds the query as it was.
+  await collection.show('This collection’s events');
+  await expect(collection.query).toBeHidden();
+  await collection.show('Events matching a query');
+  await expect(collection.query).toHaveValue('price = 1');
+});
+
+test('opens with what each query finds, and nothing to save (L2-329 criterion 11)', async ({
+  api,
+  collection,
+}) => {
+  api.collections.matches = { count: 4, events: pickable.slice(0, 4), noPicture: 0 };
+  api.collections.opensWithSections = sampleSections.map((section) =>
+    section.kind === 'carousel' ? { ...section, source: 'query', query: swims } : section,
+  );
+  await collection.openAt();
+  await expect(collection.thumbs('For little ones')).toHaveCount(4);
+  await expect(collection.thumbs('Everything in this collection')).toHaveCount(4);
+  await expect(collection.bar).toBeHidden();
+  expect(api.collections.rules).toEqual([swims]);
+});
+
+test('a query with an error says so, and stops a save and a publish (L2-329 criterion 4)', async ({
+  api,
+  collection,
+}) => {
+  await collection.openAt();
+  await collection.toggle('For little ones');
+  await collection.show('Events matching a query');
+  await collection.askToPublish();
+  await expect(collection.gaps).toHaveText(['Section 4: Enter a query']);
+  await collection.fix('Enter a query');
+  await expect(collection.query).toBeFocused();
+
+  await collection.fillField('Query', 'driveMinutes <= 30');
+  const household = 'driveMinutes needs a household, so a collection can’t use it. (column 1)';
+  await expect(collection.queryError).toHaveText(household);
+  await collection.toggle('Before you go');
+  await collection.submit();
+  await expect(collection.query).toBeFocused();
+  await expect(collection.queryError).toHaveText(household);
+  expect(api.collections.saved).toHaveLength(0);
+  expect(api.collections.rules).toEqual([]);
+
+  // The server has the last word.
+  const detail = 'Enter a price such as 10 or 12.50. (column 9)';
+  api.collections.refusals.push({ status: 400, json: { field: 'rule', detail } });
+  await collection.fillField('Query', 'price = 5');
+  await expect(collection.queryError).toHaveText(detail);
+});
+
+test('tries a query again when the server cannot be reached', async ({ api, collection }) => {
+  api.collections.refusals.push({ status: 503 });
+  await collection.openAt();
+  await collection.toggle('For little ones');
+  await collection.show('Events matching a query');
+  await collection.fillField('Query', swims);
+  await expect(collection.alert).toContainText('Couldn’t find its events. Try again.');
+  await collection.act('Try again');
+  await expect(collection.alert).toHaveCount(0);
+  await expect(collection.query).toHaveAccessibleDescription('3 events match today');
+  expect(api.collections.rules).toEqual([swims, swims]);
 });
 
 test('features an event found by its title (L2-329 criterion 7)', async ({ api, collection }) => {
@@ -205,6 +306,13 @@ for (const width of [320, 768, 1280]) {
         await collection.checkAccessibility();
         expect(await collection.smallTargets()).toEqual([]);
       }
+      await collection.toggle('For little ones');
+      await collection.show('Events matching a query');
+      await collection.fillField('Query', 'driveMinutes <= 30');
+      await expect(collection.queryError).toBeVisible();
+      await collection.fit(width);
+      await collection.checkAccessibility();
+      expect(await collection.smallTargets()).toEqual([]);
       await collection.toggle('Toddler soft play');
       await collection.fillField('Event', 'story');
       await expect(collection.sections).toContainText('Bilingual story time');

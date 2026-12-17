@@ -1,6 +1,6 @@
 # Manage collections
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The collections document and the hero’s crops are built, because the public page reads them. In Oggio Admin, the list, creating a collection, the Page and Events tabs, the Details group, the hero, the history and the navigation change are built behind `Collections:Enabled`. [Hand-picked events](../choose-collection-events/README.md) are built too. Page sections and the page preview are built, apart from carousels of a query.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The collections document and the hero’s crops are built, because the public page reads them. In Oggio Admin, the list, creating a collection, the Page and Events tabs, the Details group, the hero, the history and the navigation change are built behind `Collections:Enabled`. [Hand-picked events](../choose-collection-events/README.md) are built too. So are page sections and the page preview.
 
 ## Overview
 
@@ -31,7 +31,7 @@ The admin shell gains Collections after Carousels, at `/collections`. Collection
 
 | Kind | Fields |
 |---|---|
-| `carousel` | `Title` (1 to 40 characters), `Source` (`self`, a collection ID or a query) and `Limit` (1 to 30, 12 by default) |
+| `carousel` | `Title` (1 to 40 characters), `Source` (`self`, a collection ID or `query`), `Query` (while the source is `query`) and `Limit` (1 to 30, 12 by default) |
 | `text` | `Heading` (1 to 60 characters) and `Text` (1 to 1,200, plain text) |
 | `featured` | `EventId` and `Why` (1 to 280 characters) |
 | `signup` | `Heading` (1 to 60 characters) and `Text` (1 to 200) |
@@ -72,7 +72,7 @@ An upload is stored before anyone saves a draft with it, so some are never used.
 
 **Page sections** is `CollectionSections`, with `CollectionSectionFields` for the one that is open: the sections in order, each with its kind, a summary, a button that opens it in place and says whether it is open, "Move up", "Move down" and "Remove" (L2-329 criteria 1 and 2). One section is open at a time. "Add section" offers the four kinds, adds the new one last and opens it. A collection holds 1 to 12 sections and at most one signup, so the signup kind is unavailable while one exists (L2-329 criterion 3).
 
-A carousel's "Shows" lists "This collection’s events", each other published or scheduled collection and "Events matching a query". A query passes the same checks as a rule. A featured event is chosen from `POST api/admin/collections/events/search`, which searches published, upcoming events with a picture. `EventFinder` is that search, shared with the Events tab. The editor shows "This event has ended. Choose another." for a featured event that no longer qualifies (L2-329 criterion 7).
+A carousel's "Shows" lists "This collection’s events", each other published or scheduled collection and "Events matching a query". A query is written in the language of [a rule](../choose-collection-events/README.md), passes the same checks and names its problem as `sections.{n}.query`. `CollectionQueries` asks `POST api/admin/collections/events/match` what each one finds, once while the editor is open: at once for a saved query, and after a pause of 400 ms for a typed one. A query that reached no answer offers "Try again". A carousel that shows something else keeps its query only until the save. A featured event is chosen from `POST api/admin/collections/events/search`, which searches published, upcoming events with a picture. `EventFinder` is that search, shared with the Events tab. The editor shows "This event has ended. Choose another." for a featured event that no longer qualifies (L2-329 criterion 7).
 
 After a move, focus stays on the same button of the moved row. After a removal, focus moves to the next row, or to "Add section" when none is left. Each move announces the new position politely (L2-343 criterion 4).
 
@@ -80,7 +80,7 @@ After a move, focus stays on the same button of the moved row. After a removal, 
 
 From LG, `CollectionPreview` sits beside the form on every tab and stays in view while the form scrolls. Below LG it follows the form, before the history. It shows `oggio.ca/c/{slug}`, the hero with the name and tagline, and each section in miniature (L2-329 criterion 11).
 
-It is drawn in the browser from the draft's signals alone, so an edit appears at once (L2-342 criterion 5) and nothing is sent. The editor already holds the collection's own events and its featured events. For a carousel of another collection, each `CollectionChoice` in `Others` carries how many events families would see and the pictures of the first five. These are the published version's events, or the draft's for a scheduled collection. Carousels of a query will need an answer from the server, and come with [rules](../choose-collection-events/README.md).
+It is drawn in the browser from the draft's signals, so an edit appears at once (L2-342 criterion 5). The editor already holds the collection's own events and its featured events. For a carousel of another collection, each `CollectionChoice` in `Others` carries how many events families would see and the pictures of the first five. These are the published version's events, or the draft's for a scheduled collection. Only a carousel of a query needs an answer from the server, which `CollectionQueries` holds.
 
 ### Versions, history and checks
 
@@ -221,14 +221,14 @@ Mocks: [sections](../../../mocks/pages/admin-collection/default.html), [editing 
 1. Given the Page tab, when "Page sections" renders, then it says "In order, under the hero. Carousels can show this collection, another one, or a query." Each section shows its kind ("Carousel", "Text", "Featured event" or "Email signup"), a summary, a button that opens it, "Move up", "Move down" and "Remove". The first section starts open, and one is open at a time.
 2. Given the summary, when it renders, then a carousel reads "{title} · from this collection", "· from {collection}" or "· from a query". A featured event reads its title. A text or signup section reads its heading.
 3. Given "Add section", when it is activated, then it offers the four kinds. The new section is added last and opens. A collection has 1 to 12 sections and at most one "Email signup". While it has one, that kind is off and reads "This page already has one". At 12 sections, "A page can have 12 sections." takes the place of "Add section". The only section cannot be removed.
-4. Given a carousel section, when it is open, then it holds Title (1 to 40 characters), "Shows" ("This collection’s events", "Collection: {name}" for each other published or scheduled collection, or "Events matching a query") and "Show up to" ("1–30 events", 12 by default). A query follows L2-328 criteria 2 to 5. A collection that is unpublished later stays chosen, as "A collection that isn’t published", until another is chosen.
+4. Given a carousel section, when it is open, then it holds Title (1 to 40 characters), "Shows" ("This collection’s events", "Collection: {name}" for each other published or scheduled collection, or "Events matching a query") and "Show up to" ("1–30 events", 12 by default). A "Query" field shows under "Shows" for the last choice. It follows L2-328 criteria 2 to 5, and reads "{7} events match today", "No events match today" or "Enter a query to see its events." under it. Publishing needs a query. A collection that is unpublished later stays chosen, as "A collection that isn’t published", until another is chosen.
 5. Given a carousel section, when the page is built, then it shows the first "Show up to" events of its source, in the source's order.
 6. Given a text section, when it is open, then it holds Heading (1 to 60 characters) and Text (1 to 1,200, plain text, a blank line starts a paragraph).
 7. Given a featured event, when it is open, then it holds Event (a published, upcoming event with a picture, found by its title as in L2-328 criterion 6) and "Why we picked it" (1 to 280 characters). Given the event ends or is unpublished, then the section reads "This event has ended. Choose another." in the editor.
 8. Given an email signup section, when it is open, then it holds Heading (1 to 60 characters) and Text (1 to 200). While email updates are off, it reads "Email updates are off — turn them on in Email updates".
 9. Given a section with nothing to show, when the page is built, then it is left out: an empty carousel, a featured event that has ended, a carousel of a collection that is not published, or a signup while email updates are off.
 10. Given a new collection, when it is created, then it has two sections: a carousel "Everything in this collection" of its own events, up to 30, and an email signup "Get updates" with "We’ll email you when new events are added." A draft can be saved while a section still lacks its words or its event. Publishing needs them all (L2-330 criterion 4).
-11. Given LG and wider, when the editor renders, then "Page preview" sits beside the form. It stays in view while the form scrolls, on every tab. Below LG it follows the form, before History. It shows the address `oggio.ca/c/{slug}`, the hero with the name and tagline, and each section in miniature, and it follows every edit before it is saved. A carousel reads "{title} · {n}" over the pictures of its first five events, or "No events". A featured event that has ended, and a signup while email updates are off, are left out, as on the page. A scheduled collection shows the events it will open with.
+11. Given LG and wider, when the editor renders, then "Page preview" sits beside the form. It stays in view while the form scrolls, on every tab. Below LG it follows the form, before History. It shows the address `oggio.ca/c/{slug}`, the hero with the name and tagline, and each section in miniature, and it follows every edit before it is saved. A carousel reads "{title} · {n}" over the pictures of its first five events, or "No events". A carousel whose query has an error, or no answer yet, shows its title alone. A featured event that has ended, and a signup while email updates are off, are left out, as on the page. A scheduled collection shows the events it will open with.
 
 </details>
 

@@ -119,6 +119,9 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
             .Select(s => Guid.TryParse(s.Source, out var id) ? Live(book, id) : null).OfType<StoredCollection>().DistinctBy(x => x.Id).ToArray();
         var open = await events.Read(sources.Events, token);
         var rows = new Dictionary<string, CollectionEntry[]> { ["self"] = (await open.Of(live.Events, token)).Events };
+        var queries = new Dictionary<string, CollectionEntry[]>();
+        foreach (var query in live.Sections.Where(s => s is { Kind: "carousel", Source: "query" }).Select(s => s.Query).Distinct())
+            queries[query] = (await open.Of(query, token)).Events;
         foreach (var other in others) rows[other.Id.ToString()] = (await open.Of(other.Live!.Events, token)).Events;
 
         CollectionBlock? Block(CollectionSection section)
@@ -130,7 +133,7 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
                 case "featured":
                     return open.Showing([section.EventId]) is [var chosen] ? new("featured") { Event = Card(chosen), Why = section.Why } : null;
                 case "carousel":
-                    return rows.GetValueOrDefault(section.Source) is { Length: > 0 } row
+                    return (section.Source == "query" ? queries[section.Query] : rows.GetValueOrDefault(section.Source)) is { Length: > 0 } row
                         ? new("carousel") { Title = section.Title, Events = [.. row.Take(section.Limit).Select(Card)] } : null;
                 // A signup waits for email updates (L2-335).
                 default:

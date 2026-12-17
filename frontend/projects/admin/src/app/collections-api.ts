@@ -45,7 +45,7 @@ export interface CollectionEvent {
   activity: string;
   photo: string;
 }
-/** What a rule chooses now (L2-328 criteria 7 and 8). */
+/** What a rule, or the query of a carousel, chooses now (L2-328 criteria 7 and 8). */
 export interface RuleMatch {
   count: number;
   /** The first hundred, enough to start a hand-picked list from. */
@@ -57,8 +57,10 @@ export interface RuleMatch {
 export interface CollectionSection {
   kind: 'carousel' | 'text' | 'featured' | 'signup';
   title: string;
-  /** A carousel's events: `self` or another collection's ID. */
+  /** A carousel's events: `self`, another collection's ID or `query`. */
   source: string;
+  /** The events of a `query`, in the language of a rule. */
+  query: string;
   limit: number;
   heading: string;
   text: string;
@@ -160,7 +162,7 @@ export class CollectionsApi {
       this.http.post<CollectionEvent[]>(root + '/events/search', { q, except }, { headers }),
     );
   }
-  /** The events a rule chooses, before it is saved. */
+  /** The events a rule or a query chooses, before it is saved. */
   match(rule: string) {
     return firstValueFrom(this.http.post<RuleMatch>(root + '/events/match', { rule }, { headers }));
   }
