@@ -6,6 +6,7 @@ import type {
   PickedEvent,
   SuggestedCarousel,
 } from '../../projects/admin/src/app/carousels-api';
+import type { DetailsPage } from '../../projects/admin/src/app/details-model';
 import type {
   Admin,
   AdminEvent,
@@ -15,6 +16,9 @@ import type {
   ScorePage,
   Session,
 } from '../../projects/admin/src/app/models';
+
+type StoredDetails = Pick<DetailsPage, 'version' | 'changedBy' | 'changedAt' | 'details'>;
+const nothingAdded: StoredDetails = { version: '', changedBy: null, changedAt: null, details: {} };
 
 export const photos = resolve('../docs/mocks/assets/admin');
 
@@ -136,6 +140,12 @@ export class AdminServer {
   /** What the next re-scores answer, oldest first. With none left the score does not change. */
   readonly rescores: { outcome: 'unchanged' | 'scored' | 'held'; page: ScorePage }[] = [];
   readonly requests: string[] = [];
+  /** Optional details by event (L2-303). An event with none has nothing added yet. */
+  readonly details = new Map<string, StoredDetails>();
+  /** What each save of details sent, oldest first. */
+  readonly detailSaves: Record<string, unknown>[] = [];
+  /** Field problems the next save of details is refused with. */
+  detailProblems: Record<string, string[]> | null = null;
   /** Uploaded event files. `rows` and `note` answer the next check. */
   readonly imports = {
     received: 0,
@@ -596,6 +606,39 @@ export class AdminServer {
       const next = this.rescores.shift() ?? { outcome: 'unchanged' as const, page: score };
       this.scores.set(id, next.page);
       return json(next);
+    }
+    if (resource === 'events' && action === 'details' && !imageId) {
+      const event = this.data.events.find((item) => item.id === id);
+      if (!event) return route.fulfill({ status: 404 });
+      const page = (stored: StoredDetails) => ({
+        title: event.title,
+        when: `${event.day} ${event.date} · ${event.time}`,
+        venue: event.venue,
+        address: '/e/' + event.id,
+        ...stored,
+      });
+      const stored = this.details.get(id) ?? nothingAdded;
+      if (method === 'GET') return json(page(stored));
+      if (method !== 'PUT') return this.unexpected(route);
+      const body: { version: string; details: Record<string, unknown> } = request.postDataJSON();
+      if (this.detailProblems) {
+        const errors = this.detailProblems;
+        this.detailProblems = null;
+        return route.fulfill({ status: 400, json: { title: 'Validation failed', errors } });
+      }
+      if (body.version !== stored.version) return route.fulfill({ status: 409 });
+      this.detailSaves.push(body.details);
+      const next: StoredDetails = {
+        version: stored.version + '.',
+        changedBy: this.session.me.name,
+        changedAt: new Date().toISOString(),
+        // An empty value removes its key.
+        details: Object.fromEntries(
+          Object.entries(body.details).filter(([, value]) => value !== null),
+        ),
+      };
+      this.details.set(id, next);
+      return json(page(next));
     }
     if (method === 'PUT' && resource === 'home') {
       this.data.defaultId = request.postDataJSON().eventId;

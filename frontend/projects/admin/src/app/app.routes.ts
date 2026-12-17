@@ -82,6 +82,12 @@ export const routes: Routes = [
         loadComponent: () => import('./score').then((m) => m.Score),
       },
       {
+        path: 'events/:id/details',
+        title: 'Event details · Oggio Admin',
+        canDeactivate: [keepChanges],
+        loadComponent: () => import('./details').then((m) => m.Details),
+      },
+      {
         path: 'carousels',
         title: 'Carousels · Oggio Admin',
         loadComponent: () => import('./carousels').then((m) => m.Carousels),

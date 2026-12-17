@@ -1,0 +1,160 @@
+<a class="text-action" routerLink="/events"><og-icon name="arrow-left" /> Events</a>
+@if (page(); as info) {
+  <div class="page-heading">
+    <div>
+      <h1 ogPageHeading>{{ info.title }}</h1>
+      <p>{{ info.when }} · {{ info.venue }}</p>
+    </div>
+    @if (info.address; as address) {
+      <a
+        class="text-action"
+        [href]="'https://oggio.ca' + address"
+        target="_blank"
+        rel="noopener noreferrer"
+        >View event page <og-icon name="arrow-up-right" /><span class="sr-only">
+          (opens in a new tab)</span
+        ></a
+      >
+    }
+  </div>
+  <og-event-tabs [event]="id()" />
+  <div class="editor">
+    <form novalidate [attr.aria-busy]="saving() || null" (submit)="$event.preventDefault(); save()">
+      @if (problems().length; as count) {
+        <div class="errors" role="alert">
+          <strong>Check {{ count }} {{ count === 1 ? 'thing' : 'things' }}.</strong>
+          <ul>
+            @for (problem of problems(); track problem.key) {
+              <li>
+                <a
+                  [href]="'#' + box(problem.key)?.controlId"
+                  (click)="$event.preventDefault(); show(problem.key)"
+                  >{{ problem.short }}</a
+                >
+              </li>
+            }
+          </ul>
+        </div>
+      }
+      @switch (failure()) {
+        @case ('stale') {
+          <og-alert tone="danger">
+            <strong>Someone else changed these details.</strong> Reload to see theirs. Nothing typed
+            here is kept.
+            <og-button actions variant="link" (activated)="reload()">Reload</og-button>
+          </og-alert>
+        }
+        @case ('forbidden') {
+          <og-alert tone="danger">
+            <strong>You don’t have permission to change these details.</strong> What you typed is
+            still here.
+          </og-alert>
+        }
+        @case ('failed') {
+          <og-alert tone="danger">
+            <strong>Couldn’t save the details. Please try again.</strong> What you typed is still
+            here.
+          </og-alert>
+        }
+      }
+      <og-details-field key="summary" [field]="fields.summary" [error]="errors().summary ?? ''" />
+      <og-details-field key="about" [field]="fields.about" [error]="errors().about ?? ''" />
+      <og-details-field
+        key="goodToKnow"
+        [field]="fields.goodToKnow"
+        [error]="errors().goodToKnow ?? ''"
+      />
+      <div class="pair">
+        <og-details-field key="ages" [field]="fields.ages" [error]="errors().ages ?? ''" />
+        <og-details-field
+          key="priceNote"
+          [field]="fields.priceNote"
+          [error]="errors().priceNote ?? ''"
+        />
+      </div>
+      <div class="pair">
+        <og-details-field key="address" [field]="fields.address" [error]="errors().address ?? ''" />
+        <og-details-field
+          key="organiser"
+          [field]="fields.organiser"
+          [error]="errors().organiser ?? ''"
+        />
+      </div>
+      <fieldset>
+        <legend>Getting there</legend>
+        <og-details-field key="car" [field]="fields.car" [error]="errors().car ?? ''" />
+        <og-details-field key="transit" [field]="fields.transit" [error]="errors().transit ?? ''" />
+        <og-details-field key="bike" [field]="fields.bike" [error]="errors().bike ?? ''" />
+        <og-details-field key="walk" [field]="fields.walk" [error]="errors().walk ?? ''" />
+      </fieldset>
+      <og-form-field
+        label="Status"
+        help="Sold out and Cancelled show a banner at the top of the event page and replace its main button."
+      >
+        <og-select [options]="statuses" [formField]="fields.status" />
+      </og-form-field>
+      <div class="actions">
+        <p class="changed small muted">
+          @if (dirty()) {
+            <span class="issue">Unsaved changes</span> ·
+          }
+          {{ changed() }}
+        </p>
+        <og-button #send [submit]="true" [loading]="saving()">Save</og-button>
+      </div>
+    </form>
+    <aside aria-labelledby="details-note">
+      <div class="stack">
+        <h2 id="details-note">On the event page</h2>
+        <p class="muted">
+          Every field is optional. Families see only what you fill in: an empty field leaves no
+          heading and no gap. Changes reach the event page within a minute.
+        </p>
+        <p class="muted">
+          Keep to plain text. Web addresses are refused, because the page already links to the
+          organiser.
+        </p>
+      </div>
+    </aside>
+  </div>
+  <og-dialog
+    heading="Leave without saving?"
+    size="sm"
+    [confirmation]="true"
+    [open]="!!confirmLeave()"
+    (openChange)="decide(false)"
+  >
+    <p>
+      Your changes to the details of {{ info.title }} are not saved yet. If you leave, they are
+      lost.
+    </p>
+    <og-button actions data-autofocus variant="ghost" (activated)="decide(false)"
+      >Keep editing</og-button
+    >
+    <og-button actions variant="danger" (activated)="decide(true)">Leave without saving</og-button>
+  </og-dialog>
+} @else if (missing()) {
+  <div class="empty">
+    <h1 ogPageHeading>Event unavailable</h1>
+    <h2>This event is no longer available</h2>
+    <p>Choose another event to add its details.</p>
+    <a class="text-action" routerLink="/events">Return to Events</a>
+  </div>
+} @else if (source.error() && !source.isLoading()) {
+  <div class="empty">
+    <h1 ogPageHeading>Couldn’t load the details</h1>
+    <p>Check your connection and try again.</p>
+    <og-button (activated)="retry()">Try again</og-button>
+  </div>
+} @else {
+  <h1 ogPageHeading class="sr-only">Event details</h1>
+  <p class="sr-only" role="status">Loading…</p>
+  <div class="editor" aria-hidden="true">
+    <div class="stack">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <og-skeleton shape="row" />
+      }
+    </div>
+  </div>
+}
+<og-feedback (focusLost)="focusLost()" />

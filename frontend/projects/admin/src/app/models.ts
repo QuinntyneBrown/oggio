@@ -118,6 +118,7 @@ export function eventRow(event: AdminEvent, liveId: string, score: ListedScore =
     actions: [
       { label: 'Manage images', icon: 'images' },
       { label: 'Score and override', icon: 'pencil' },
+      { label: 'Details', icon: 'pencil' },
       {
         label: live ? 'Already on the home page' : 'Put on the home page',
         icon: 'home',

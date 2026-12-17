@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
-/** The two views of one event. */
+/** The views of one event. */
 @Component({
   selector: 'og-event-tabs',
   imports: [RouterLink, RouterLinkActive],
@@ -44,5 +44,6 @@ export class EventTabs {
   protected readonly views = [
     { path: 'images', label: 'Images' },
     { path: 'score', label: 'Score' },
+    { path: 'details', label: 'Details' },
   ];
 }
