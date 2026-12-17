@@ -152,6 +152,8 @@ export class SearchResults {
 
   private entry(id: number, position: number): Entry {
     const item = this.events()[id];
+    const dated = item.start.length === 10;
+    const doubt = item.check && !dated ? ' · check ' + item.check : '';
     const end = item.end
       ? ' – ' +
         clock(item.end) +
@@ -164,7 +166,7 @@ export class SearchResults {
       position,
       day: dateLabel(item.start, this.today()),
       checked: item.checkedAt ? dateLabel(item.checkedAt, this.today(), 'MMM d') : '',
-      when: item.start.length === 10 ? 'Date only · check start time' : clock(item.start) + end,
+      when: dated ? 'Date only · check start time' : clock(item.start) + end + doubt,
       price: cost(item.price),
     };
   }

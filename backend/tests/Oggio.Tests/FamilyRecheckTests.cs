@@ -30,7 +30,6 @@ public class FamilyRecheckTests
         public void Add(Source source, params Listing[] rows) => feeds.Add(source.Url.AbsoluteUri,
             new(source.Url.AbsoluteUri, Now, "private-etag", null, rows));
         public Task<FeedSnapshot?> Find(string url, CancellationToken token) => Task.FromResult(feeds.GetValueOrDefault(url));
-        public Task<DateTimeOffset?[]> Revisions(string[] urls, CancellationToken token) => throw new NotSupportedException();
         public Task Put(FeedSnapshot snapshot, CancellationToken token) => throw new NotSupportedException();
     }
 

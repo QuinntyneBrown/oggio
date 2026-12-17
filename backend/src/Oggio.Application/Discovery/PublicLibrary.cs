@@ -1,11 +1,8 @@
 namespace Oggio.Application.Discovery;
 
-// Only these public subscriptions may supply a library card or a published calendar file.
-// The event path is the same /event/<numeric UID> used by the publisher's calendar.
+// Only these public subscriptions may supply a library event.
 public sealed record PublicLibrary(string City, string Host, string Provider)
 {
-    public string Key => City.ToLowerInvariant();
-
     public static IReadOnlyList<PublicLibrary> Approved { get; } =
     [
         new("Brampton", "bramlib.libnet.info", "Brampton Library"),
@@ -16,10 +13,6 @@ public sealed record PublicLibrary(string City, string Host, string Provider)
         new("Middlesex", "middlesex.libnet.info", "Middlesex County Library"),
         new("Waterloo", "calendar.wpl.ca", "Waterloo Public Library")
     ];
-
-    public static bool IsEventLink(Uri url) =>
-        url.Query.Length == 0 && url.Fragment.Length == 0 && url.AbsolutePath.StartsWith("/event/", StringComparison.Ordinal)
-        && url.AbsolutePath[7..] is { Length: > 0 and <= 12 } id && id.All(char.IsAsciiDigit);
 
     public static PublicLibrary? For(Source source) =>
         source is { Format: "library-ical", Zone: "America/Toronto",

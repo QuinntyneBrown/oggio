@@ -15,6 +15,8 @@ export interface AreaEvent extends CalendarEvent {
   id?: string;
   score?: PublicScore;
   checkedAt: string;
+  /** Why the time may be wrong: sources disagree, or a holiday may close the venue. */
+  check?: 'start time' | 'opening hours';
 }
 
 /** Every upcoming event in an area, soonest first. */
@@ -50,7 +52,7 @@ function ages(min: number, max: number) {
 // Sessions of one activity arrive together, so a large area stays small to download. An event
 // that cannot be shown is left out, and the rest still are.
 function sessions(entry: Record<string, unknown>) {
-  const { times, checkedAt, ...given } = entry ?? {};
+  const { times, checkedAt, check, ...given } = entry ?? {};
   // What the source did not say is missing from the answer.
   const shared = {
     price: null,
@@ -59,6 +61,7 @@ function sessions(entry: Record<string, unknown>) {
     provider: null,
     ...given,
     checkedAt,
+    ...((check === 'start time' || check === 'opening hours') && { check }),
   } as Omit<AreaEvent, 'start' | 'end'>;
   if (!Array.isArray(times) || !instant(checkedAt) || !validFacts(shared)) return [];
   shared.audience ??= ages(shared.minAge, shared.maxAge);

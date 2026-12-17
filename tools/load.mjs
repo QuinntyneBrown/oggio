@@ -1,15 +1,15 @@
-// Send a steady rate of public calendar requests to a running Oggio site.
-// node tools/load.mjs https://example.org/toronto-v1.json [requests per second] [seconds]
+// Send a steady rate of requests for one area's events to a running Oggio site.
+// node tools/load.mjs "https://example.org/api/events?area=greater-toronto" [requests per second] [seconds]
 const [address, rate = '50', length = '300'] = process.argv.slice(2);
 const [perSecond, seconds] = [Number(rate), Number(length)];
 if (!address || !(perSecond > 0) || !(seconds > 0)) {
-  console.error('Use node tools/load.mjs <calendar URL> [requests per second] [seconds]');
+  console.error('Use node tools/load.mjs <address of an area> [requests per second] [seconds]');
   process.exit(2);
 }
 const url = new URL(address);
 // Household responses are private and never cached. Do not aim load at them.
-if (!/^\/(toronto-v1|calendars\/[a-z]+-v1)\.json$/.test(url.pathname)) {
-  console.error('Choose a public calendar file.');
+if (url.pathname !== '/api/events' || !/^\?area=[a-z-]+$/.test(url.search)) {
+  console.error('Choose the events in one area, such as /api/events?area=greater-toronto.');
   process.exit(2);
 }
 const times = [];

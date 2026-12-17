@@ -18,6 +18,8 @@ Today and Ahead recommend, so they drop an event that nobody has checked for 48 
 
 Sessions of one activity share their title, venue, link, price, ages, category, interests, source credit and check time. Each session adds its start and end, and its score when it has one. A full event ID is 32 random bytes and does not compress, so a scored session carries the first 16 characters. `GET /api/scores/{id}` accepts them.
 
+**Times that may be wrong.** A pick leaves out a library session on a day when a holiday probably closes the branch, and says "Check start time" when two sources disagree. Explore shows both events, and `check` in the answer says what the visitor should confirm: `opening hours` or `start time`. The card puts those words after the time.
+
 | Address | Answer |
 |---|---|
 | `GET /api/events/areas` | The areas that have upcoming events, each with its key, name and count |
@@ -49,7 +51,8 @@ Both are public facts and need no cookie. They are the only `/api` answers that 
 
 1. The second view, the areas and the two addresses, with service tests ([#516](https://github.com/QuinntyneBrown/oggio/issues/516)).
 2. `EventSearch` shared by Ahead and Explore, and the new page ([#519](https://github.com/QuinntyneBrown/oggio/issues/519)).
-3. The outside connections and the code behind them go ([#520](https://github.com/QuinntyneBrown/oggio/issues/520), [#521](https://github.com/QuinntyneBrown/oggio/issues/521)).
+3. The outside connections and the code behind them go ([#520](https://github.com/QuinntyneBrown/oggio/issues/520)).
+4. The release check and the load test use these addresses, and a time that may be wrong says so ([#521](https://github.com/QuinntyneBrown/oggio/issues/521)).
 
 ## Requirements
 
@@ -59,6 +62,7 @@ Both are public facts and need no cookie. They are the only `/api` answers that 
 | [`L2-282`](../../../specs/L2.md#l2-282-everything-in-the-database) | `L1-032` | The results shall hold every stored event in the area from an approved source until it ends, however far ahead it is and whenever it was last checked. |
 | [`L2-283`](../../../specs/L2.md#l2-283-search-an-areas-events) | `L1-032` | Search, filters and order shall work on the device over every loaded event. Each card shall say when the event was last checked. |
 | [`L2-284`](../../../specs/L2.md#l2-284-speed-and-caching-of-event-searches) | `L1-032` | An area with 25,000 events shall download in at most 1 MB compressed, and both addresses shall be public and cacheable for 60 seconds. |
+| [`L2-062`](../../../specs/L2.md#l2-062-honest-times) | `L1-013` | A time that is missing, unlisted or possibly wrong shall say so. |
 | [`L2-076`](../../../specs/L2.md#l2-076-route-guard) | `L1-017` | `/explore` shall work without a household. |
 
 ## Diagrams
