@@ -120,6 +120,11 @@ test('the row menu has rounded corners, bold actions and its own picture for the
     .locator('[role=menuitem] > og-icon:first-child svg')
     .evaluateAll((all) => all.map((svg) => svg.innerHTML));
   expect(new Set(pictures).size).toBe(4);
+  // An arrow ends each action that opens something. The last one here is switched off.
+  const item = await events.box(events.manage);
+  const arrow = await events.box(events.manage.locator('og-icon svg').last());
+  expect(item.x + item.width - arrow.x - arrow.width).toBe(12);
+  await expect(events.feature.locator('og-icon')).toHaveCount(1);
 });
 
 for (const width of [390, 1280]) {

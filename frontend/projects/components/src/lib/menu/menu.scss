@@ -51,8 +51,11 @@
   display: block;
   font: var(--text-caption);
 }
+// The words fill the row, so a shortcut or arrow ends it.
+.menu__item > span {
+  flex: 1;
+}
 .menu__go {
-  margin-left: auto;
   color: var(--color-fg-subtle);
 }
 .menu__item--danger {

@@ -133,6 +133,11 @@ ul + og-button {
   }
   .wide {
     display: block;
+    color: var(--muted);
+  }
+  .wide strong,
+  .score {
+    color: var(--ink);
   }
   .summary {
     display: none;

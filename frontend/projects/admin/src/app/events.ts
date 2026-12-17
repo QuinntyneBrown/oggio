@@ -48,14 +48,16 @@ export class Events {
   protected readonly pending = signal<ReturnType<typeof eventRow> | null>(null);
   protected readonly filters = computed(() => {
     const rows = this.list.rows();
-    const tabs = [
-      { label: 'All', count: rows.length },
-      { label: 'Needs images', count: rows.filter((row) => row.issue).length },
-      { label: 'Score review', count: rows.filter((row) => row.score.proposed !== null).length },
-      { label: 'Drafts', count: rows.filter((row) => !row.event.published).length },
-    ];
     // Until the list is here, a count of 0 would be a guess.
-    return this.list.source.hasValue() ? tabs : tabs.map(({ label }) => ({ label }));
+    const known = this.list.source.hasValue();
+    const count = (has: (row: ReturnType<typeof eventRow>) => unknown) =>
+      known ? rows.filter(has).length : undefined;
+    return [
+      { label: 'All', count: count(() => true) },
+      { label: 'Needs images', count: count((row) => row.issue) },
+      { label: 'Score review', count: count((row) => row.score.proposed !== null) },
+      { label: 'Drafts', count: count((row) => !row.event.published) },
+    ];
   });
   protected readonly results = computed(() => {
     const rows = this.list.matches();
