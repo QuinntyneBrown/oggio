@@ -49,9 +49,28 @@ LONG = {**STORY,
         "price_note": "The organiser lists a fee for materials on some weeks and none on others. Their page has this week’s.",
         "dates": ["Wed 7 October · 10:30 AM", "Wed 14 October · 10:30 AM", "Wed 21 October · 10:30 AM", "Wed 28 October · 10:30 AM",
                   "Wed 4 November · 10:30 AM", "Wed 11 November · 10:30 AM"]}
-NEARBY = [("toddler", "Wed 17 June", "Rockcliffe Park", "Pyjama storytime", "Free", "2–6"),
-          ("music", "Sun 14 June", "Vanier", "Sunday songs and stories", "Free", "0–5"),
-          ("museum", "Sat 20 June", "New Edinburgh", "Puppet tales in the park", "$6", "3–9")]
+# You may also like (L2-320): image, reason, title, day, place, price, ages. Best first, as the server sends them.
+SIMILAR = [
+    ("toddler", "Also at Rockcliffe Park branch", "Pyjama storytime", "Wed 17 Jun", "Ottawa", "Free", "2–6"),
+    ("crafts", "Also at Rockcliffe Park branch", "Make a paper bear", "Sat 20 Jun", "Ottawa", "Free", "4–10"),
+    ("music", "More books & stories in Ottawa", "Sunday songs and stories", "Sun 14 Jun", "Ottawa", "Free", "0–5"),
+    ("museum", "More books & stories in Ottawa", "Puppet tales in the park", "Sat 20 Jun", "Ottawa", "$6", "3–9"),
+    ("", "More books & stories", "Bedtime tales at the lighthouse", "Fri 19 Jun", "Aylmer", "Free", "3–8"),
+    ("outdoors", "More books & stories", "Story walk around the pond", "Sun 14 Jun", "Chelsea", "Free", "4+"),
+    ("swim", "Also by Ottawa Public Library", "Float and read", "Thu 18 Jun", "Nepean", "$4", "3–7"),
+    ("food", "Also by Ottawa Public Library", "Cook a story", "Tue 16 Jun", "Kanata", "$5", "6–11"),
+    ("toddler", "Nearby in Ottawa", "Soft play Saturday", "Sat 13 Jun", "Ottawa", "$7", "1–5"),
+    ("museum", "Nearby in Ottawa", "Dinosaur dig", "Sun 14 Jun", "Ottawa", "$9", "4–12"),
+    ("music", "Same weekend", "Drums for beginners", "Sun 14 Jun", "Gatineau", "Free", "5–12"),
+    ("outdoors", "Families love it", "Butterfly count", "Sat 20 Jun", "Orléans", "Free", "5+"),
+    ("crafts", "Families love it", "Paint your own mug", "Sun 21 Jun", "Kanata", "$12", "4+"),
+    ("basketball", "You might like it", "Try basketball", "Mon 22 Jun", "Nepean", "Free", "6–10"),
+    ("", "You might like it", "Family yoga on the lawn", "Tue 23 Jun", "Gatineau", "Check price", ""),
+]
+SIMILAR_LONG = [
+    ("museum", "Also at St-Laurent branch, Ottawa Public Library, in the community room beside the arena",
+     "Saturday drop-in: build, paint and tell stories with the Ottawa Children’s Festival team and friends", "Wed 30 Sept", "Salaberry-de-Valleyfield", "$12.50", "4–12"),
+    *SIMILAR[1:8]]
 INVITE = ("One good thing to do today, picked for your family.",
           "Tell us who’s coming and what you’ve got on. Each morning we pick from what’s on nearby.", "Get your picks — free")
 SHARE_HELP = "Anyone with the link can see this page. They don’t need an account."
@@ -62,6 +81,7 @@ STATUS = {
     "past": ("past", "clock", "This one has finished.", "It runs again Sat 20 June · 11:00 AM.", "No longer running"),
 }
 R_EVENT = ("L2-293 L2-294 L2-295 L2-296 L2-298 L2-299 L2-300 L2-301 L2-302 L2-304 "
+           "L2-318 L2-319 L2-320 L2-321 L2-322 L2-324 L2-344 "
            "L2-078 L2-079 L2-080 L2-081 L2-082 L2-083 L2-085 L2-086 L2-089 L2-109")
 
 
@@ -210,12 +230,31 @@ def register(g):
             </section>'''
         return out
 
-    def nearby():
+    def similar(events, member=False, state=""):
+        """You may also like (L2-320, L2-321)."""
+        head = '<h2 class="carousel__title" id="also-like">You may also like</h2>'
+        if state == "error":
+            return (f'<section class="carousel carousel--similar" aria-labelledby="also-like"><div class="carousel__head"><div>{head}</div></div>'
+                    f'<div class="carousel__failed" role="alert"><p>We couldn’t load suggestions just now.</p>'
+                    f'<button class="btn btn--sm" type="button" data-mock-href="{P("event", "also-like-loading")}">{icon("refresh")}Try again</button></div></section>')
+        if state == "loading":
+            blank = ('<li><span class="skeleton skeleton--card"></span><span class="skeleton skeleton--text" style="width: 33%;"></span>'
+                     '<span class="skeleton skeleton--text" style="width: 83%;"></span><span class="skeleton skeleton--text" style="width: 50%;"></span></li>') * 5
+            return (f'<section class="carousel carousel--similar" aria-labelledby="also-like" aria-busy="true"><div class="carousel__head"><div>{head}</div></div>'
+                    f'<ul class="carousel__track" aria-hidden="true">{blank}</ul></section>')
         cards = "".join(
-            f'<li><a class="event-mini" href="{P("event")}"><img src="../../assets/carousels/{k}.jpg" alt="" loading="lazy">'
-            f'<span class="event-mini__when">{day} · {area}</span><span class="event-mini__title">{title}</span>'
-            f'<span class="event-mini__meta">{price} · ages {ages}</span></a></li>' for k, day, area, title, price, ages in NEARBY)
-        return f'<section class="event-more" aria-labelledby="more"><h2 id="more">More like this nearby</h2><ul class="event-more__grid">{cards}</ul></section>'
+            f'<li><a class="similar-card" href="{P("event")}"><span class="similar-card__art">'
+            + (f'<img src="../../assets/carousels/{k}.jpg" alt="" loading="lazy">' if k else g["art"]("", ""))
+            + f'</span><span class="similar-card__reason">{esc(why)}</span><span class="similar-card__title">{esc(title)}</span>'
+            f'<span class="similar-card__meta">{day} · {esc(place)}</span><span class="similar-card__meta">{price}{f" · ages {ages}" if ages else ""}</span></a>'
+            + (f'<button class="similar-card__hide" type="button" aria-label="Not interested: {esc(title)}" title="Not interested" data-mock-href="{D("not-interested")}">'
+               f'{icon("more-horizontal")}</button>' if member else "") + "</li>"
+            for k, why, title, day, place, price, ages in events)
+        nav = (f'<div class="carousel__tools"><span class="carousel__nav"><button class="carousel__btn" type="button" data-carousel-scroll="back" aria-label="Scroll back" disabled>{icon("chevron-left")}</button>'
+               f'<button class="carousel__btn" type="button" data-carousel-scroll="forward" aria-label="Scroll on">{icon("chevron-right")}</button></span></div>' if len(events) > 4 else "")
+        picked = ", picked for your family" if member else ""
+        return (f'<section class="carousel carousel--similar" aria-labelledby="also-like"><div class="carousel__head"><div>{head}'
+                f'<p class="carousel__note">{len(events)} events like this one{picked}</p></div>{nav}</div><ul class="carousel__track">{cards}</ul></section>')
 
     def foot(e):
         source = ""
@@ -225,8 +264,10 @@ def register(g):
 
     BACK = f'<a class="back-link" href="{P("today")}">{icon("arrow-left")}Back</a>'
 
-    def page(e=STORY, *, member=False, state="", shared=False, more=True, fits=True):
+    def page(e=STORY, *, member=False, state="", shared=False, also=SIMILAR, also_state="", fits=True):
         sheet = D("event-share", "member" if member else "default")
+        hide = (f'<div><button class="btn btn--ghost btn--sm" type="button" data-mock-href="{D("not-interested")}">{icon("eye-off")}Not interested'
+                f'<span class="visually-hidden">: {esc(e["title"])}</span></button></div>')
         banner = ""
         if shared:
             banner += '<p class="event-shared"><span class="avatar avatar--sm" aria-hidden="true">M</span>Maya shared this with you</p>'
@@ -255,20 +296,22 @@ def register(g):
             {facts(e)}
             {trust(e)}
             {actions(e, state, sheet)}
+            {hide if member else ""}
           </div>
         </div>
         {split}
-        {nearby() if more else ""}
+        {similar(also, member, also_state) if also else ""}
         {foot(e)}
       </div>
       {fixed}''', member)
 
-    states = ["default", "bare", "one-photo", "edge", "loading", "error", "phone", "shared", "member", "sold-out", "cancelled", "past", "not-found"]
+    states = ["default", "bare", "one-photo", "edge", "loading", "error", "phone", "shared", "member", "sold-out", "cancelled", "past", "not-found",
+              "also-like-few", "also-like-long", "also-like-loading", "also-like-error", "also-like-none"]
     screen("event", "page", "Event", states, route="/e/:slug", opens_from="today", reqs=R_EVENT,
            na={"empty": "An event always has a title, a time, a venue and a price. With nothing else to show, the page is the `bare` state."})
     add("event", "default", "A visitor with no household: photos, the facts, the score, every detail and the invitation to get picks.", page())
     add("event", "bare", "Nothing added, no photo, no score and no listing: the title, When, Where, Price, Share, Calendar and Directions. Nothing looks missing.",
-        page(BARE, more=False),
+        page(BARE, also=None),
         note("With no listing there is no main action, so there is no bottom bar on a phone and Share stays in the row (L2-295).", "top: 5rem; right: 1rem;"))
     add("event", "one-photo", "One photo, so no thumbnails. The event has a price, so the main action reads “Book on the organiser’s site”.", page(PAID))
     add("event", "edge", "A long title, venue and address wrap. Six other dates is the most the page lists.", page(LONG))
@@ -310,6 +353,15 @@ def register(g):
           <a class="btn btn--primary" href="{P("explore")}">See what’s on near you</a>
         </div>
       </div>'''), note("A household sees its own shell and “Back to today” in place of the button (L2-298).", "top: 5rem; right: 1rem;"))
+
+    # ---- You may also like (L2-320, L2-321). The loaded row is on every other state of the page. ----------------------
+    add("event", "also-like-few", "Three events like this one, the fewest the row shows. Every card fits, so there are no scroll buttons.", page(also=SIMILAR[:3]))
+    add("event", "also-like-long", "A long venue, title and place are cut off inside the card. The next card stays level.", page(LONG, also=SIMILAR_LONG))
+    add("event", "also-like-loading", "The event is ready and its suggestions are not: the heading and five placeholder cards. The section is marked busy.",
+        page(also_state="loading"))
+    add("event", "also-like-error", "The suggestions failed to load: the message and Try again. Nothing else on the page changes.", page(also_state="error"))
+    add("event", "also-like-none", "Fewer than three events are like this one, so the whole section is left out, heading included.", page(also=None),
+        note("The page ends with its details and the footer (L2-321).", "top: 5rem; right: 1rem;"))
 
     # ---- Share sheet (L2-297) ----------------------------------------------------------------------------------------
     def share_sheet(state="default", member=False):

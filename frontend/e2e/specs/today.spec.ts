@@ -79,7 +79,7 @@ test.describe(() => {
     await openToday(page, 'success');
     await today.nav.brand.focus();
     const dismiss = today.dismiss;
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 24; i++) {
       await page.keyboard.press('Tab');
       const focused = page.locator(':focus-visible');
       await expect(focused).toHaveCSS('outline-width', '2px');

@@ -10,8 +10,10 @@ from mockparts import part
 DEF = ("Default", "")
 HOVER = ("Hover", 'data-state="hover"')
 FOCUS = ("Focus", 'data-state="focus"')
+DISABLED = ("Disabled", "disabled")
 RING = "A 2px <code>--color-focus-ring</code> outline with a 2px offset."
 TAB = ("<kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>", "Moves focus in DOM order.")
+LINK_KEYS = [TAB, ("<kbd>Enter</kbd>", "Follows the link.")]
 TEXT = ("Text on page", "--color-fg-default", "--color-bg-canvas", 4.5)
 MUTED = ("Muted text on page", "--color-fg-muted", "--color-bg-canvas", 4.5)
 ON_SURFACE = ("Text on surface", "--color-fg-default", "--color-bg-surface", 4.5)
@@ -451,4 +453,116 @@ share_sheet = {
     "drift": "none.",
 }
 
-COMPONENTS = [photo_gallery, fact_list, status_banner, action_bar, event_panel, share_sheet]
+# ---- You may also like (L2-318 to L2-324) -------------------------------------------------------------------------------
+ROW = part(PAGE, "carousel--similar")
+ROW_MEMBER = part("pages/event/member", "carousel--similar")
+ROW_FEW = part("pages/event/also-like-few", "carousel--similar")
+ROW_LOADING = part("pages/event/also-like-loading", "carousel--similar")
+ROW_FAILED = part("pages/event/also-like-error", "carousel--similar")
+ONE = '<div style="position: relative; width: var(--carousel-card-similar-sm)">{}</div>'
+CARD = part(PAGE, "similar-card")
+CARD_ART = part(PAGE, "similar-card", 4)
+CARD_LONG = part("pages/event/also-like-long", "similar-card")
+HIDE = part("pages/event/member", "similar-card__hide")
+ROW_CODE = """<section class="carousel carousel--similar" aria-labelledby="also-like">
+  <div class="carousel__head">
+    <div><h2 class="carousel__title" id="also-like">You may also like</h2>
+      <p class="carousel__note">15 events like this one</p></div>
+    <div class="carousel__tools"><span class="carousel__nav">
+      <button class="carousel__btn" type="button" aria-label="Scroll back" disabled>…</button>
+      <button class="carousel__btn" type="button" aria-label="Scroll on">…</button>
+    </span></div>
+  </div>
+  <ul class="carousel__track"><li><a class="similar-card" href="/e/…">…</a></li></ul>
+</section>"""
+CARD_CODE = """<a class="similar-card" href="/e/pyjama-storytime-…">
+  <span class="similar-card__art"><img src="…" alt=""></span>
+  <span class="similar-card__reason">Also at Rockcliffe Park branch</span>
+  <span class="similar-card__title">Pyjama storytime</span>
+  <span class="similar-card__meta">Wed 17 Jun · Ottawa</span>
+  <span class="similar-card__meta">Free · ages 2–6</span>
+</a>
+<button class="similar-card__hide" type="button" aria-label="Not interested: Pyjama storytime">…</button>"""
+
+similar_events = {
+    "slug": "similar-events",
+    "name": "Similar events",
+    "group": "Oggio",
+    "lead": "You may also like: a row of up to fifteen events like the one on the page, best match first.",
+    "native": "<code>&lt;section&gt;</code> with a heading and a <code>&lt;ul&gt;</code> that scrolls",
+    "overview": '<p>Use once, at the end of an event page. The server picks the events and their order; the row only shows them. It is an '
+                '<a href="event-carousel.html">event carousel</a> with larger <a href="similar-card.html">similar event cards</a>, and it '
+                "runs to both edges of the page at every width so the next card always peeks in. With fewer than three events, leave the whole section out.</p>",
+    "anatomy": {"figure": ROW.replace('class="carousel carousel--similar"', 'class="carousel carousel--similar" style="--carousel-bleed: var(--space-1)"'),
+                "callouts": [(34, 8), (34, 15), (80, 4), (2, 45)],
+                "parts": [("Title", "Always “You may also like”."), ("Count", "How many events, and “picked for your family” for a household."),
+                          ("Scroll buttons", "From 768px. Off at either end, and left out when every card fits."),
+                          ("Cards", 'One <a href="similar-card.html">similar event card</a> each.')]},
+    "variants": [{"html": ROW, "caption": "A visitor’s row.", "code": ROW_CODE},
+                 {"title": "A household", "html": ROW_MEMBER, "caption": "The count says who it is for, and each card can be hidden."},
+                 {"title": "Every card fits", "html": ROW_FEW, "caption": "Three is the fewest. No scroll buttons."},
+                 {"title": "Loading", "html": ROW_LOADING, "caption": "The heading and five placeholders. The rest of the page does not wait."},
+                 {"title": "Couldn’t load", "html": ROW_FAILED, "caption": "One sentence and Try again, in place of the cards."}],
+    "sizes": {"na": "One size. Cards are 240px, and 260px from 576px, with 16px between them."},
+    "states": {"note": "Forced with <code>data-state</code>.", "columns": [DEF, HOVER, FOCUS, DISABLED],
+               "rows": [("Scroll button", part(PAGE, "carousel__btn", 1).replace("<button ", "<button {s} ", 1))]},
+    "responsive": ["Below 768px there are no scroll buttons. The next card shows at the edge and the row is swiped.",
+                   "From 768px the buttons move the row by 80% of its width.", "Only the row scrolls sideways; the page never does."],
+    "theming": "The cards sit on the canvas. The message that replaces them sits on <code>--color-bg-subtle</code>.",
+    "themes": ROW_FEW,
+    "tokens": ["--carousel-card-similar", "--carousel-card-similar-sm", "--carousel-ratio"],
+    "a11y": a11y("A <code>section</code> labelled by its title, holding a list. It has <code>aria-busy</code> while it loads, and the placeholders are hidden.",
+                 "Scroll buttons are named “Scroll back” and “Scroll on”. The failure is an <code>alert</code>.", [TEXT, MUTED, RING_PAGE],
+                 keys=LINK_KEYS + [("<kbd>Enter</kbd>, <kbd>Space</kbd> on a scroll button", "Moves the row by 80% of its width.")],
+                 focus=RING + " A card that takes focus scrolls fully into view.",
+                 motion="Scroll buttons scroll smoothly, or jump when reduced motion is asked for. Nothing moves by itself.",
+                 touch="Scroll buttons are 44 by 44px."),
+    "content": ["“15 events like this one”, with the real number.", "A household’s row adds “, picked for your family”. A visitor’s never does.",
+                "“We couldn’t load suggestions just now.” says what failed and nothing about why."],
+    "dos": [(ROW_FEW, "Show the row from three events.", block(ONE.format(CARD)), "One card is not a row. Leave the section out.")],
+    "code": ROW_CODE,
+    "classes": [(".carousel--similar", 'The row, on top of the <a href="event-carousel.html">event carousel</a> classes.'),
+                (".carousel__failed", "The message and Try again."), (".skeleton--card", "A placeholder photo.")],
+    "sources": [PAGE, "pages/event/member", "pages/event/also-like-few", "pages/event/also-like-loading", "pages/event/also-like-error"],
+    "drift": "the design keeps both scroll buttons on at the ends; ours turn off, as on Today.",
+}
+
+similar_card = {
+    "slug": "similar-card",
+    "name": "Similar event card",
+    "group": "Oggio",
+    "lead": "One event like the one on the page, with a few words on why it is there.",
+    "native": "<code>&lt;a&gt;</code>",
+    "overview": '<p>Use only in <a href="similar-events.html">Similar events</a>. On Today use the <a href="event-card.html">event card</a>, which leads with '
+                "the time and the trip instead of a reason. The whole card opens the event’s page.</p>",
+    "anatomy": {"figure": block(ONE.format(CARD + HIDE)), "callouts": [(26, 30), (26, 62), (26, 69), (26, 83), (71, 15)],
+                "parts": [("Photo", "4:3. Oggio’s own art when there is none."), ("Reason", "One line in the accent colour."),
+                          ("Title", "Two lines at most, and always the height of two."), ("Facts", "Day and place, then price and ages."),
+                          ("Not interested", "A household only. Over the photo, outside the link.")]},
+    "variants": [{"html": block(ONE.format(CARD)), "caption": "With a photo.", "code": CARD_CODE},
+                 {"title": "No photo", "html": block(ONE.format(CARD_ART)), "caption": "Oggio’s art, as on every card."},
+                 {"title": "A household", "html": block(ONE.format(CARD + HIDE)), "caption": "“Not interested” sits beside the link, never inside it."},
+                 {"title": "Long text", "html": block(ONE.format(CARD_LONG)), "caption": "The reason and facts keep to a line and the title to two."}],
+    "sizes": {"na": "The row sets the width: 240px, and 260px from 576px."},
+    "states": {"note": "Forced with <code>data-state</code>. The title is underlined on hover.", "columns": [DEF, HOVER, FOCUS],
+               "rows": [("Card", ONE.format(CARD.replace("<a ", "<a {s} ", 1))), ("Not interested", HIDE.replace("<button ", "<button {s} ", 1).replace('class="', 'style="position: static" class="', 1))]},
+    "responsive": ["The card fills its place in the row. Nothing is dropped on a small screen."],
+    "theming": "No surface of its own. “Not interested” uses the surface colour over the photo in both themes.",
+    "themes": block(ONE.format(CARD + HIDE)),
+    "tokens": ["--carousel-ratio", "--color-fg-accent"],
+    "a11y": a11y("One link. The photo is decorative.", "The name is the title, then the reason, day, place, price and ages. “Not interested: {title}” names the button.",
+                 [TEXT, MUTED, ("Reason on page", "--color-fg-accent", "--color-bg-canvas", 4.5), RING_PAGE], keys=LINK_KEYS, focus=RING,
+                 touch="The card is far larger than 44px. “Not interested” is a 44px target around a 36px circle."),
+    "content": ["A reason is three to six words: “Also at Rockcliffe Park branch”, “More books & stories in Ottawa”, “Families love it”.",
+                "It never says anything about the household.", "Leave out ages when Oggio does not hold them."],
+    "dos": [(block(ONE.format(CARD)), "Say why the event is here in a few words.",
+             block(ONE.format(CARD.replace("Also at Rockcliffe Park branch", "Because Ada likes stories"))), "Never name a child. Anyone may be reading.")],
+    "code": CARD_CODE,
+    "classes": [(".similar-card", "The card, one link."), (".similar-card__art", "The photo."), (".similar-card__reason", "Why it is here."),
+                (".similar-card__title", "The title."), (".similar-card__meta", "A line of facts."), (".similar-card__hide", "“Not interested”.")],
+    "sources": [PAGE, "pages/event/member", "pages/event/also-like-long"],
+    "drift": "the design leaves out events without a photo; few of Oggio’s have one, so the card draws Oggio’s art.",
+}
+
+
+COMPONENTS = [photo_gallery, fact_list, status_banner, action_bar, event_panel, share_sheet, similar_events, similar_card]

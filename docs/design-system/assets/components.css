@@ -1193,6 +1193,34 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .back-link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--target-comfortable); margin-bottom: var(--space-2); font: var(--text-label); font-weight: var(--font-weight-semibold); text-decoration: none; }
 .back-link .icon { width: var(--icon-size-sm); height: var(--icon-size-sm); }
 
+/* == component: similar-events ============================================= */
+/* "You may also like" on an event page (L2-320, L2-321): an event carousel with larger cards that runs to the page's edges at every width. */
+.carousel--similar { --carousel-bleed: var(--layout-margin); }
+.carousel--similar .carousel__title { font: var(--text-h3); white-space: normal; }
+.carousel--similar .carousel__note { font: var(--text-body-sm); }
+.carousel--similar .carousel__track { gap: var(--space-4); margin-top: var(--space-3); }
+.carousel--similar .carousel__track > li { width: var(--carousel-card-similar); }
+@media (min-width: 36rem) { .carousel--similar .carousel__track > li { width: var(--carousel-card-similar-sm); } }
+.carousel--similar .skeleton--card { border-radius: var(--radius-xl); }
+.carousel__failed { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); padding: var(--space-4) var(--space-5); border-radius: var(--radius-xl); background: var(--color-bg-subtle); font: var(--text-body-sm); color: var(--color-fg-muted); }
+
+/* == component: similar-card =============================================== */
+/* One event like the one on the page (L2-320): its photo, why it is here, then what a family needs to choose. The whole card is one link. */
+.similar-card { display: flex; flex-direction: column; min-width: 0; border-radius: var(--radius-xl); color: var(--color-fg-default); text-decoration: none; }
+.similar-card:hover { color: var(--color-fg-default); }
+.similar-card__art { display: block; overflow: hidden; aspect-ratio: var(--carousel-ratio); border-radius: var(--radius-xl); background: var(--color-bg-subtle); }
+.similar-card__art img, .similar-card__art .art { width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
+.similar-card__reason, .similar-card__meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.similar-card__reason { margin-top: var(--space-3); font: var(--text-caption); font-weight: var(--font-weight-semibold); color: var(--color-fg-accent); }
+.similar-card__title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-height: calc(2em * var(--line-height-snug)); margin-top: var(--space-0-5); font: var(--text-h4); line-height: var(--line-height-snug); }
+.similar-card:hover .similar-card__title, .similar-card[data-state="hover"] .similar-card__title { text-decoration: underline; text-underline-offset: 0.15em; }
+.similar-card__meta { font: var(--text-body-sm); color: var(--color-fg-muted); }
+.similar-card__title + .similar-card__meta { margin-top: var(--space-1); }
+/* "Not interested" sits over the photo but outside the link, so each is its own stop (L2-322). */
+.similar-card__hide { position: absolute; top: var(--space-1-5); right: var(--space-1-5); display: grid; place-items: center; width: var(--target-comfortable); height: var(--target-comfortable); padding: 0; border: 0; border-radius: var(--radius-full); background: none; color: var(--color-fg-default); cursor: pointer; }
+.similar-card__hide .icon { box-sizing: content-box; width: var(--icon-size-md); height: var(--icon-size-md); padding: var(--space-2); border-radius: var(--radius-full); background: var(--color-bg-surface); box-shadow: var(--shadow-1); }
+.similar-card__hide:hover .icon, .similar-card__hide[data-state="hover"] .icon { background: var(--color-bg-subtle-hover); }
+
 /* == component: google-button ============================================== */
 .btn--google { --btn-bg: var(--color-bg-surface); --btn-border: var(--color-border-default); gap: var(--space-3); width: 100%; }
 .btn--google .google-g { width: var(--icon-size-md); height: var(--icon-size-md); flex: none; }
@@ -1954,7 +1982,7 @@ img[data-focus="bottom"] { object-position: 50% 100%; }
 .event-detail__main { display: grid; gap: var(--space-10); min-width: 0; }
 .event-detail__side { display: grid; gap: var(--space-4); min-width: 0; }
 .event-section { display: grid; gap: var(--space-3); min-width: 0; overflow-wrap: anywhere; }
-.event-section h2, .event-more h2 { font: var(--text-h3); }
+.event-section h2 { font: var(--text-h3); }
 .event-section > p { color: var(--color-fg-muted); line-height: var(--line-height-relaxed); }
 .event-section__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); }
 .event-section__link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--target-min); font: var(--text-label); font-weight: var(--font-weight-semibold); }
@@ -1970,27 +1998,19 @@ img[data-focus="bottom"] { object-position: 50% 100%; }
 .event-dates { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .event-dates a { display: inline-flex; align-items: center; min-height: var(--target-comfortable); padding: 0 var(--space-4); border: var(--border-width-hairline) solid var(--color-border-control); border-radius: var(--radius-full); background: var(--color-bg-surface); color: var(--color-fg-default); font: var(--text-label); text-decoration: none; }
 .event-dates a:hover { background: var(--color-bg-subtle); }
-.event-more { display: grid; gap: var(--space-5); margin-top: var(--space-6); padding-top: var(--space-8); border-top: var(--border-width-hairline) solid var(--color-border-default); }
-.event-more__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6) var(--layout-gutter); margin: 0; padding: 0; list-style: none; }
-.event-mini { display: grid; gap: var(--space-1); color: inherit; text-decoration: none; }
-.event-mini img { width: 100%; aspect-ratio: var(--art-ratio); margin-bottom: var(--space-2); border-radius: var(--radius-xl); object-fit: cover; }
-.event-mini__when { font: var(--text-caption); font-weight: var(--font-weight-semibold); color: var(--color-fg-accent); }
-.event-mini__title { font: var(--text-h4); }
-.event-mini:hover .event-mini__title { text-decoration: underline; text-underline-offset: 0.15em; }
-.event-mini__meta { font: var(--text-body-sm); color: var(--color-fg-muted); }
+/* You may also like sits under a rule, above the footer (L2-320). */
+.event-page > .carousel--similar { margin-top: var(--space-6); padding-top: var(--space-8); border-top: var(--border-width-hairline) solid var(--color-border-default); }
 .event-foot { display: grid; gap: var(--space-1); margin-top: var(--space-6); padding-top: var(--space-6); border-top: var(--border-width-hairline) solid var(--color-border-default); font: var(--text-caption); color: var(--color-fg-muted); }
 .event-foot p { max-width: none; }
 .event-foot__address { font-family: var(--font-family-mono); overflow-wrap: anywhere; }
 .event-missing { padding-block: var(--space-16); }
 .event-missing .mark { --mark-size: var(--size-mark-lg); }
 @media (max-width: 47.99rem) { .app:has(.bottom-nav) .event-page--bar { padding-bottom: var(--space-16); } }
-@media (min-width: 36rem) { .event-more__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 48rem) {
   .event-title { font-size: var(--font-size-4xl); }
   .event-actions__main { display: block; }
   .event-actions__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .event-actions__share, .event-actions--solo .event-actions__share { display: inline-flex; grid-column: auto; }
-  .event-more__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (min-width: 62rem) {
   .event-hero, .event-detail { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-10); }

@@ -45,9 +45,9 @@ public sealed class EventDetailsCache(TimeProvider clock) : IDisposable
     public object? Version => current?.Details;
 
     public async Task<EventDetails?> For(string eventId, IEventDetailStore store, CancellationToken token) =>
-        (await Read(store, token)).GetValueOrDefault(eventId);
+        (await All(store, token)).GetValueOrDefault(eventId);
 
-    private async Task<IReadOnlyDictionary<string, EventDetails>> Read(IEventDetailStore store, CancellationToken token)
+    public async Task<IReadOnlyDictionary<string, EventDetails>> All(IEventDetailStore store, CancellationToken token)
     {
         if (current is { } ready && clock.GetUtcNow() - ready.ConfirmedAt < CheckEvery) return ready.Details;
         await gate.WaitAsync(token);
