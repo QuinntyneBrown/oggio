@@ -7,8 +7,8 @@ skinparam ArrowColor #344054
 skinparam roundcorner 12
 skinparam maxMessageSize 240
 box "Backend — Oggio API" #D1FADF
-  participant "CollectionMatcher" as m
-  participant "AdminCollections" as st
+  participant "CollectionUpdates" as m
+  participant "CollectionPages" as st
   participant "CollectionEvents" as ev
 end box
 box "Backend — Oggio Infrastructure" #FFF4E5
@@ -20,7 +20,7 @@ loop every 5 minutes
     m -> ev : Live(collection)
     ev --> m : The ordered events (L2-328 criterion 5)
     m -> db : Read its CollectionMembers
-    m -> db : Add a row at the current time for each event without one
+    m -> db : Add a row at the time they were read, for each event without one
   end
   m -> db : Delete rows whose events have ended
 end

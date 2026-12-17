@@ -12,7 +12,7 @@ Container_Boundary(api, "Oggio API") {
   Component(rule, "CollectionRule", "C# in Oggio.Domain", "Parses and compiles a rule over public facts")
   Component(events, "CollectionEvents", "C#", "Works out the events of a rule or a list")
   Component(catalogue, "EventPages and IEventPhotos", "C#", "Every area's events, and their described pictures")
-  Component(matcher, "CollectionMatcher", "Hosted service", "Notes when events join, every 5 minutes")
+  Component(matcher, "CollectionUpdates", "C#", "Notes when events join, every 5 minutes")
 }
 ComponentDb(db, "Oggio database", "SQL")
 Rel(tab, query, "Checks once typing pauses")

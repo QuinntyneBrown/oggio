@@ -10,9 +10,15 @@ public sealed class CollectionTokens(UnsubscribeTokens tokens, TimeProvider cloc
     public static readonly TimeSpan Life = TimeSpan.FromDays(7);
     // Keeps this link from ever reading as one that stops emails.
     private const string Prefix = "collection-confirm";
+    private const string StopPrefix = "collection";
+    private static readonly TimeSpan StopLife = TimeSpan.FromDays(90);
 
     public string Confirm(Guid subscription, DateTimeOffset sentAt) =>
         tokens.Sign(FormattableString.Invariant($"{Prefix}.{subscription:N}.{sentAt.Add(Life).ToUnixTimeSeconds()}"));
+
+    /// <summary>A link that stops one subscription (L2-338 criterion 2).</summary>
+    public string Unsubscribe(Guid subscription) =>
+        tokens.Sign(FormattableString.Invariant($"{StopPrefix}.{subscription:N}.{clock.GetUtcNow().Add(StopLife).ToUnixTimeSeconds()}"));
 
     /// <summary>The subscription a confirmation link names, or null when it has ended or was not signed here.</summary>
     public Guid? ReadConfirm(string? link) =>

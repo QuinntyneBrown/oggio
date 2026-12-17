@@ -60,10 +60,11 @@ class CollectionMatch {
 class CollectionMemberRow {
   +CollectionId: Guid
   +EventId: string
-  +JoinedAt: DateTimeOffset
+  +JoinedTicks: long
+  +EndsTicks: long
 }
-class CollectionMatcher {
-  +Run(): Task
+class CollectionUpdates {
+  +Record(token): Task
 }
 class CollectionPages {
   +Find(slug, sources): CollectionAnswer
@@ -76,8 +77,8 @@ CollectionRule ..> CollectionCandidate : tests
 CollectionPages --> CollectionEvents : the events it shows
 Open ..> CollectionMatch : returns
 CollectionMatch "1" o-- "*" CollectionEntry
-CollectionMatcher --> CollectionEvents
-CollectionMatcher --> CollectionMemberRow : adds
+CollectionUpdates --> CollectionEvents
+CollectionUpdates --> CollectionMemberRow : adds
 note bottom of CollectionMatch : A rule keeps at most 200 events, a hand-picked list at most 100
 note bottom of CollectionMemberRow : Kept until the event ends
 @enduml
