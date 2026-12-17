@@ -38,7 +38,7 @@ else looks right
     else new
       s -> db : Subscription, and a CollectionSends row of kind confirm
     else waiting, last email 24 hours ago or more
-      s -> db : ConfirmEmailSentAt now, and a new confirm row
+      s -> db : ConfirmSentTicks now, and a new confirm row
     else waiting under 24 hours, or confirmed
       s -> s : Nothing
     end

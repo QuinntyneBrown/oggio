@@ -84,6 +84,17 @@ public class OperationsChecksTests
             Assert.Empty(Grants("oggio-job", table));
     }
 
+    // L2-340: the discovery job has no reason to see a subscriber's address.
+    [Fact]
+    public void OnlyTheApiCanKeepCollectionSubscribers()
+    {
+        foreach (var table in new[] { "CollectionSubscriptions", "CollectionSends" })
+        {
+            Assert.Equal(["DELETE", "INSERT", "SELECT", "UPDATE"], Grants("oggio-api", table).Order());
+            Assert.Empty(Grants("oggio-job", table));
+        }
+    }
+
     // A table without a grant passes every local test and fails only in production.
     [Fact]
     public void EveryTableTheApplicationKeepsHasAGrant()

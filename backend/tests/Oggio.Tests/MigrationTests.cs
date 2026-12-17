@@ -97,6 +97,25 @@ public class MigrationTests
     }
 
     [Fact]
+    public void CollectionSubscriptionsAddTwoTablesToSqlServerAndChangeNoOther()
+    {
+        using var services = Services("Server=localhost;Database=OggioScript;Integrated Security=True");
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FamilyDb>();
+        var script = db.GetService<IMigrator>().GenerateScript("EventEmbeddings", "CollectionSubscriptions",
+            MigrationsSqlGenerationOptions.Idempotent);
+        foreach (var table in new[] { "CollectionSubscriptions", "CollectionSends" })
+            Assert.Contains($"CREATE TABLE [{table}]", script);
+        // L2-340.3: nothing about an email outlives the address it went to.
+        Assert.Contains("FOREIGN KEY ([SubscriptionId]) REFERENCES [CollectionSubscriptions] ([Id]) ON DELETE CASCADE", script);
+        Assert.Contains("[Email] nvarchar(254) NOT NULL", script);
+        Assert.Contains("[Date] date NOT NULL", script);
+        Assert.DoesNotContain(" TEXT", script);
+        Assert.DoesNotContain("ALTER TABLE", script);
+        Assert.DoesNotContain("DROP TABLE", script);
+    }
+
+    [Fact]
     public void EveryModelChangeHasAMigration()
     {
         using var services = Services(null);

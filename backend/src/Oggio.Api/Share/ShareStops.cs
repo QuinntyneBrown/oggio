@@ -17,7 +17,8 @@ public sealed class ShareStops(FamilyDb db, TimeProvider clock, UnsubscribeToken
     private const string Prefix = "share";
     private static readonly TimeSpan Life = TimeSpan.FromDays(90);
 
-    private string Hash(string email) => tokens.Digest("share-stop\n" + email.Trim().ToLowerInvariant());
+    /// <summary>The hash that a stop keeps in place of an address.</summary>
+    internal string Hash(string email) => tokens.Digest("share-stop\n" + email.Trim().ToLowerInvariant());
 
     /// <summary>Which of these addresses this account may not write to.</summary>
     public async Task<HashSet<string>> Stopped(Guid account, IReadOnlyCollection<string> emails, CancellationToken token)
