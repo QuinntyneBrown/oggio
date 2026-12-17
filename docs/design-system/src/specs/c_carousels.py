@@ -56,8 +56,8 @@ GRID_LOADING = part("pages/today-carousel/loading", "event-grid")
 SKELETON = re.search(r"<li>(.*?)</li>", GRID_LOADING, re.S).group(1)
 SHARED = re.search(r"<li>(<a class=\"event-card\".*?)</li>", part(ALL, "event-grid"), re.S).group(1)  # with Share beside the link
 LINKED = FREE.replace('<a class="event-card"', '<a class="event-card" {s}', 1)
-CARD_CODE = """<a class="event-card" href="https://…" target="_blank" rel="noopener noreferrer"
-   aria-label="Storytelling picnic, 12:00 PM, 4-minute drive, Free, Rideau Hall grounds, Oggio score 92, Family favourite (opens in a new tab)">
+CARD_CODE = """<a class="event-card" href="/e/…"
+   aria-label="Storytelling picnic, 12:00 PM, 4-minute drive, Free, Rideau Hall grounds, Oggio score 92, Family favourite">
   <span class="event-card__art">
     <img src="…" alt="" loading="lazy">
     <span class="event-card__free">Free</span>
@@ -72,8 +72,8 @@ event_card = {
     "slug": "event-card",
     "name": "Event card",
     "group": "Oggio",
-    "lead": "One event to browse: a photo, when and how far, the title and the venue, all one link to the listing.",
-    "native": "<code>&lt;a&gt;</code> that opens the listing in a new tab",
+    "lead": "One event to browse: a photo, when and how far, the title and the venue, linked to the event page.",
+    "native": "<code>&lt;a&gt;</code> to the event page and an optional sibling listing link",
     "overview": '<p>Use for every event in an <a href="event-carousel.html">event carousel</a> and in its See all grid. It carries the '
                 'facts a family needs to choose and nothing else: no reason and no confidence. Share sits over the photo, beside the link and never inside it. A considered recommendation belongs in a '
                 '<a href="pick-card.html">pick card</a>. In Oggio Admin the same card previews a carousel and is not a link.</p>',
@@ -110,7 +110,7 @@ event_card = {
     "theming": "The card has no surface: it sits on the page. The Free label and the score sit on <code>--color-bg-surface</code> over the photo in both themes.",
     "themes": f'<div class="cluster" style="align-items: flex-start">{one(FREE)}{one(PAID)}</div>',
     "tokens": ["--carousel-ratio", "--art-ratio", "--carousel-card", "--carousel-card-sm", "--carousel-card-wide", "--carousel-card-wide-sm"],
-    "a11y": a11y("A link. The whole card is one target, so a screen reader hears one item per event.",
+    "a11y": a11y("The event page and listing have separate, named targets.",
                  "The <code>aria-label</code> gives “{title}, {start}, {n}-minute drive, {price}, {venue}”, the score in words, then "
                  "“(opens in a new tab)”. A walking household hears “walk”. The photo is decorative: <code>alt=\"\"</code>. Text cut by an "
                  "ellipsis is whole in the label.",
@@ -120,7 +120,7 @@ event_card = {
                  touch="The card is far larger than 44 by 44px. Share is 44 by 44px. Cards in a carousel are 12px apart."),
     "content": ["Line: <code>1:30 PM · 12 min</code>, <code>4:00 PM · 9 min · $6</code>, <code>10:30 AM · 18 min · Check price</code>.",
                 "An event on another day leads with the short weekday: <code>Sat 9:00 AM · 17 min · $35</code>. The accessible name says “Saturday”.",
-                "Keep the card itself a single link and put Share beside it. Save event belongs on a Today pick (L2-247).",
+                "Put the organiser link and Share beside the event link. Save event belongs on a Today pick (L2-247).",
                 "Travel is the household's own: driving minutes, or walking minutes for a household on foot.",
                 "Use the listing's title as it is. Do not shorten it by hand; the card cuts it at two lines.",
                 "Nothing on the card says whether the event was hand-picked, automatic or suggested by AI."],

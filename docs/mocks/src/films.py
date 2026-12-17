@@ -13,14 +13,14 @@ def register(screen, add, page, P, why, share):
            route="/today/films/:id", opens_from="today", reqs="L2-278 L2-279 L2-285")
     add("today", "films", "A film opens on a day with no local picks.",
         page('<h1 class="page-title">Today in theatres</h1>', f'''<section class="film-list">
-        <h2>Out today, wherever you watch</h2><a class="film-row" href="{P("film")}">{card} ›</a>{credit}</section>'''))
+        <h2>Out today, wherever you watch</h2><a class="film-row" href="{P("film")}">{card} ›</a><a href="{P("event")}">Event details</a>{credit}</section>'''))
     back = f'<a class="back-link" href="{P("today", "films")}">← Today</a>'
     search = '''<label>Near (optional)<input class="input" type="text" value="Ottawa"></label>
         <p>Only the place typed here goes into your search.</p>
         <a href="https://www.google.com/search?q=The+Lighthouse+Fox+showtimes+Ottawa" class="btn btn--primary"
         target="_blank" rel="noreferrer">Find showtimes ↗</a>'''
     for state in ("default", "no-search"):
-        add("film", state, "The family chooses the cinema.", page(back, f'''<article class="film-detail">
+        add("film", state, "The family chooses the cinema.", page(back, f'''<article class="film-detail"><a href="{P("event")}">Event details</a>
         <div class="film-row">{poster}<div>In theatres · 13 June 2026
         <h1 class="page-title">The Lighthouse Fox</h1>PG · 1h 34m · Animation, Adventure</div></div>
         <p>A young fox keeps a lighthouse burning through one stormy night while the keeper is away.</p>

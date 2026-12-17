@@ -886,7 +886,8 @@ def rephrase_btn(state="idle"):
 
 def listing(title, primary=True):
     cls = "btn btn--primary btn--lg" if primary else "btn btn--sm"
-    return (f'<a class="{cls}" href="{OPL}" target="_blank" rel="noopener noreferrer">See the listing{icon("arrow-up-right")}'
+    return (f'<a class="btn btn--link btn--sm" href="{P("event")}">Event details<span class="visually-hidden"> for {title}</span></a>'
+            f'<a class="{cls}" href="{OPL}" target="_blank" rel="noopener noreferrer">See the listing{icon("arrow-up-right")}'
             f'<span class="visually-hidden"> for {title} (opens in a new tab)</span></a>')
 
 
@@ -921,6 +922,7 @@ def pick_card(p, n, *, state="idle", rephrase="idle", why_text=None, why_extra="
     check = (f'<span class="verified verified--sample">{icon("info")}Sample only</span>' if sample else
              f'<span class="verified">{icon("badge-check")}{p["check"]}</span>')
     link = ('<p class="text-caption">Samples have no listing page.</p>' if sample else
+            f'<a class="btn btn--link btn--sm" href="{P("event")}">Event details<span class="visually-hidden"> for {p["title"]}</span></a>'
             f'<a class="btn btn--link btn--sm" href="{OPL}" target="_blank" rel="noopener noreferrer">See the listing{icon("arrow-up-right")}'
             f'<span class="visually-hidden"> for {p["title"]} (opens in a new tab)</span></a>')
     reph = "" if rephrase == "hidden" or sample else rephrase_btn(rephrase)
@@ -1090,14 +1092,15 @@ def event_card(key):
     line = f"{start} · {minutes} min" + ("" if free else f" · {price}")
     heard = "Oggio score: New" if value is None else f"Oggio score {value}, {S.TIERS[tier][0]}"
     spoken = start.replace("Sat ", "Saturday ", 1).replace("Sun ", "Sunday ", 1)
-    name = esc(f"{title}, {spoken}, {minutes}-minute drive, {price}, {venue}, {heard} (opens in a new tab)")
+    name = esc(f"{title}, {spoken}, {minutes}-minute drive, {price}, {venue}, {heard}")
     send = (f'<span class="event-card__tools"><a class="event-card__share" href="{P("share")}" aria-label="Share {esc(title)}">{icon("share")}</a></span>')
-    return (f'<a class="event-card" href="{OPL}" target="_blank" rel="noopener noreferrer" aria-label="{name}">'
+    return (f'<a class="event-card" href="{P("event")}" aria-label="{name}">'
             f'<span class="event-card__art"><img src="../../assets/carousels/{photo}.jpg" alt="" loading="lazy">'
             + ('<span class="event-card__free">Free</span>' if free else "")
             + f'<span class="event-card__score">{S.badge(value, tier, small=True)}</span></span>'
             f'<span class="event-card__meta">{line}</span>'
-            f'<span class="event-card__title">{title}</span><span class="event-card__where">{venue}</span></a>{send}')
+            f'<span class="event-card__title">{title}</span><span class="event-card__where">{venue}</span></a>{send}'
+            f'<a href="{OPL}" target="_blank" rel="noopener noreferrer">Original listing<span class="visually-hidden"> for {esc(title)} (opens in a new tab)</span></a>')
 
 
 def carousel(slug, *, preview=False):
@@ -1856,6 +1859,8 @@ def main() -> None:
     import account
     account.register(globals())
     share.register(globals())
+    import event_pages
+    event_pages.register(globals())
     for sub in FOLDER.values():
         folder = ROOT / sub
         if folder.exists():

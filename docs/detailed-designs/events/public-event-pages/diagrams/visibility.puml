@@ -1,0 +1,15 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+start
+if (Known occurrence within retention?) then (yes)
+  if (Finished?) then (yes)
+    :200 Finished;
+  else (no)
+    :200 Upcoming or editorial status;
+  endif
+else (no)
+  :404 and noindex;
+endif
+stop
+@enduml

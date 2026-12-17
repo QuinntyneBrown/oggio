@@ -2435,6 +2435,89 @@
         "warning": "A message someone receives. It has no outcome of its own.",
         "danger": "A message someone receives. It has no outcome of its own."
       }
+    },
+    {
+      "id": "event",
+      "kind": "page",
+      "title": "Event page",
+      "states": [
+        "default",
+        "visitor",
+        "member",
+        "shared",
+        "sold-out",
+        "cancelled",
+        "finished",
+        "not-found",
+        "loading",
+        "one-photo",
+        "no-photo",
+        "bare",
+        "fully-populated",
+        "long-title",
+        "phone-action-bar",
+        "error"
+      ],
+      "route": "/e/:slug",
+      "requirements": [
+        "L2-293",
+        "L2-294",
+        "L2-295",
+        "L2-296",
+        "L2-297",
+        "L2-298",
+        "L2-299",
+        "L2-300",
+        "L2-301",
+        "L2-302"
+      ],
+      "not_applicable": {
+        "empty": "An unknown address opens the not-found page."
+      }
+    },
+    {
+      "id": "event-share",
+      "kind": "dialog",
+      "title": "Share this event",
+      "states": [
+        "default",
+        "copied",
+        "clipboard-blocked",
+        "no-native-share"
+      ],
+      "opens_from": "event",
+      "requirements": [
+        "L2-297",
+        "L2-302"
+      ],
+      "not_applicable": {
+        "invalid": "The link is read-only.",
+        "busy": "The native share menu belongs to the device."
+      }
+    },
+    {
+      "id": "admin-event-details",
+      "kind": "page",
+      "title": "Event details",
+      "states": [
+        "default",
+        "empty",
+        "invalid",
+        "saving",
+        "saved",
+        "failed",
+        "stale",
+        "unsaved-changes",
+        "loading",
+        "error"
+      ],
+      "route": "/events/:id/details",
+      "opens_from": "admin-events",
+      "requirements": [
+        "L2-303",
+        "L2-304"
+      ],
+      "not_applicable": {}
     }
   ]
 }

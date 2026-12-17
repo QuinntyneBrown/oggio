@@ -75,7 +75,7 @@ The [discovery checks](test-plans/discovery.md) use simulated models. Search qua
 | [Share with your family](mocks/pages/share/default.html) | Add an email for anyone at home, if you like. It is saved for next time. Tick who should get this one. | `L2-286` | 100% |
 | [Share with other people](mocks/pages/share/adding.html) | Add a grandparent or friend. Save them for next time or use the address once. | `L2-287` | 100% |
 | [Send it](mocks/pages/share/sent.html) | Add a note and press **Share with 2 people**. Read who it went to. If it fails, your choices are still there. | `L2-288`, `L2-292` | 100% |
-| [Get the email](mocks/notifications/share-email/default.html) | See who sent it, their note, and when and where the event is. Open its listing, or oggio.ca. An event [without a listing](mocks/notifications/share-email/no-link.html) links only to oggio.ca. | `L2-289` | 100% |
+| [Get the email](mocks/notifications/share-email/default.html) | See who sent it, their note, and when and where the event is. Open its Oggio page, even for an event [without a listing](mocks/notifications/share-email/no-link.html). | `L2-289` | 100% |
 | [Stop the emails](mocks/pages/unsubscribe/share.html) | Stop emails from one family or from everyone on Oggio, without an account. | `L2-290` | 100% |
 | [Trust it with addresses](detailed-designs/share/share-an-event/README.md#stopping) | Contacts stay private to the account, come with **Download my data** and go when the account is deleted. Limits stop floods of email. | `L2-291` | 0% |
 
@@ -489,4 +489,4 @@ The [form layout](design-system/components/form-layout.html), [slider](design-sy
 
 A visitor opens a [shared event](mocks/pages/event/shared.html), checks local times, switches photos and gets directions. They can add the outing to a calendar or [send the link](mocks/dialogs/event-share/default.html). A [member](mocks/pages/event/member.html) also sees travel from home and can return to Today. Finished events stay available for one month. See L2-293 through L2-302.
 
-Staff open [Event details](mocks/pages/admin-event-details/default.html) from Events, enter optional facts and save. Clear a field to remove it from the page. See L2-303 and L2-304.
+Staff open [Event details](mocks/pages/admin-event-details/default.html) from the Events action menu, enter optional facts and save. Clear a field to remove it from the page. See L2-303 and L2-304.

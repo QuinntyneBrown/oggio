@@ -56,3 +56,7 @@ body:has(.adm-pending, .adm-details, .adm ~ .toast-region, .adm-entry ~ .toast-r
 
 /* Freeze entrance animations when capturing a static import overlay. */
 [data-chrome="off"] body:has(.imp) :is(.dialog__panel, .toast, .backdrop) { animation: none; }
+
+@media(max-width:767px) {
+  html:not([data-chrome="off"]) body .ep-grid .ep-actions {bottom:4rem}
+}

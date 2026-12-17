@@ -93,12 +93,17 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Email preview](components/email-preview.html) | Oggio | — | — | notifications/morning-email/default, notifications/sunday-email/default |
 | [Event card](components/event-card.html) | Oggio | Event card | Default, Hover, Focus | pages/today/default, pages/today/edge, pages/today-carousel/default |
 | [Event carousel](components/event-carousel.html) | Oggio | Scroll button, Event card | Default, Hover, Focus, Disabled | pages/today/default, pages/today/no-saved, pages/today/no-weekend |
+| [Event share sheet](components/event-share-sheet.html) | Oggio | Event share sheet | Default | dialogs/event-share/default |
+| [Fact list](components/fact-list.html) | Oggio | Fact list | Default | pages/event/default |
+| [Link preview card](components/link-preview.html) | Oggio | Link preview card | Default | dialogs/event-share/default |
 | [Next card](components/next-card.html) | Oggio | Link | Default, Hover, Focus | pages/today/empty |
 | [Oggio score](components/oggio-score.html) | Oggio | — | — | pages/score-concept/default, pages/admin-events/default, pages/admin-events/review |
 | [Onboarding shell](components/onboarding-shell.html) | Oggio | Back | Default, Hover, Focus | pages/setup-about/default, pages/setup-partner/default, pages/setup-plans/default |
 | [Option card](components/option-card.html) | Oggio | Option | Default, Hover, Focus, Selected, Disabled | pages/setup-about/default, pages/setup-children/default, pages/setup-children/limit |
 | [Outing list](components/outing-list.html) | Oggio | Card | Default, Hover, Focus | pages/ahead/outings, pages/ahead/outings-scrolled, pages/explore/results |
 | [Person fields](components/person-fields.html) | Oggio | — | — | pages/setup-partner/default, pages/setup-children/default, pages/household-edit/partner |
+| [Phone action bar](components/phone-action-bar.html) | Oggio | Phone action bar | Default | pages/event/phone-action-bar |
+| [Photo gallery](components/photo-gallery.html) | Oggio | Photo gallery | Default | pages/event/default |
 | [Pick card](components/pick-card.html) | Oggio | — | — | pages/today/default, pages/today/sample, pages/today/edge |
 | [Pick summary](components/pick-summary.html) | Oggio | — | — | pages/today/default, pages/welcome/default |
 | [Pick swiper](components/pick-swiper.html) | Oggio | — | — | pages/today/default, pages/today/second, pages/today/one |
@@ -111,6 +116,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Row link](components/row-link.html) | Oggio | Row | Default, Hover, Focus | pages/household/default, pages/household/edge |
 | [Score breakdown](components/score-breakdown.html) | Oggio | — | — | pages/score-concept/default, pages/score-concept/overridden, pages/score-concept/new |
 | [Settings section](components/settings-section.html) | Oggio | — | — | pages/account/default, pages/account/loading |
+| [Status banner](components/status-banner.html) | Oggio | Status banner | Default | pages/event/sold-out |
 | [Status pill](components/status-pill.html) | Oggio | — | — | pages/setup-location/located, pages/welcome/deleted |
 | [Week at a glance](components/week-glance.html) | Oggio | — | — | pages/plans/default, pages/plans/limit |
 | [Welcome screen](components/welcome-screen.html) | Oggio | — | — | pages/welcome/default, pages/welcome/resume, pages/welcome/deleted |

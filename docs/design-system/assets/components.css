@@ -1752,3 +1752,36 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
   .share-grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
   .share-side { display: block; }
 }
+
+/* Public event pages (L2-294–302) */
+.ep {max-width:80rem;margin:auto;padding:1.25rem var(--layout-margin) 10rem;overflow-wrap:anywhere}
+.ep h1,.ep h2,.ep-sheet h1 {font-family:var(--font-family-brand);line-height:1.12;margin:.7em 0 .4em}
+.ep h1 {font-size:clamp(2rem,4vw,3rem)}
+.ep p {margin:1rem 0;line-height:1.6}
+.ep-row,.ep-actions {display:flex;gap:.6rem;align-items:center;margin-block:1rem}
+.ep-row>:first-child {margin-right:auto;min-width:0}
+.ep-row input {flex:1}
+.ep-grid {display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:2rem;margin:2rem 0}
+.ep-grid>:only-child {grid-column:1/-1;max-width:45rem}
+.ep-gallery img,.ep-preview img {width:100%;display:block;aspect-ratio:var(--art-event-cover);object-fit:cover;border-radius:1.5rem}
+.ep-gallery button {width:min(28%,var(--size-event-thumb));padding:0;border:0;margin:.75rem .5rem 0 0;border-radius:.75rem}
+.ep-gallery button img {border-radius:inherit}
+.ep-gallery [aria-pressed=true] {outline:3px solid var(--color-focus-ring);outline-offset:2px}
+.ep-facts {display:grid;grid-template-columns:auto 1fr;gap:1rem;margin:1.5rem 0}
+.ep-facts dt {font-weight:700}
+.ep-facts dd {margin:0}
+.ep-banner,.ep-invite,.ep-preview,.ep-sheet {display:block;padding:1.4rem;border-radius:1.5rem;background:var(--color-bg-surface);border:1px solid var(--color-border-default)}
+.ep-banner {background:var(--color-accent-subtle);color:var(--color-fg-default);font-weight:700}
+.ep-invite {background:var(--palette-ink);color:white}
+.ep-sheet {max-width:30rem;margin:2rem auto}
+.ep-preview img {max-height:12rem;margin-bottom:1rem}
+.ep-editor {max-width:46rem}
+.ep-editor fieldset {border:0;padding:0;min-width:0}
+.ep-editor label {display:grid;gap:.4rem;margin:1rem 0}
+.ep input,.ep textarea,.ep select {padding:.75rem;border:1px solid var(--color-border-strong);border-radius:.75rem;color:inherit;background:var(--color-bg-surface);font:inherit;min-width:0}
+@media(max-width:991px){.ep-grid {grid-template-columns:minmax(0,1fr);gap:1rem}}
+@media(max-width:767px){.ep-grid .ep-actions {position:fixed;bottom:0;left:0;right:0;margin:0;padding:.75rem;background:var(--color-bg-surface);z-index:3}.ep-actions .btn,.ep-row .btn {white-space:normal;height:auto;min-height:44px;padding:.5rem;text-align:center}}
+
+.ep-invite h2, .ep-invite p {color:inherit}
+.ep .btn:not(.btn--accent) {background:var(--color-bg-surface);color:var(--color-fg-default);border:1px solid var(--color-border-strong)}
+.ep-sheet .ep-actions {flex-wrap:wrap}

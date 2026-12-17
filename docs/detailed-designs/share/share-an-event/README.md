@@ -4,7 +4,7 @@
 
 ## Overview
 
-A signed-in family can email an event to people in the household and to anyone else it adds. Each person gets a separate email with the event, a link to its listing when it has one, and a link to oggio.ca. This feature covers the Share button, the Share page, saved contacts, the send queue, the email and the links that stop it.
+A signed-in family can email an event to people in the household and to anyone else it adds. Each person gets a separate email with the event, a link to its Oggio page, and a link to oggio.ca. This feature covers the Share button, the Share page, saved contacts, the send queue, the email and the links that stop it.
 
 **contact** — a person an account has saved an email for, either a household member or someone else
 **member** — the household slot a family contact belongs to: `partner`, or a child's slot
@@ -48,7 +48,7 @@ When a row finishes, the same update clears its name, address and note. The rest
 
 ### The email
 
-`ShareEmail` encodes every value and returns an HTML and a text part. `SmtpMailSender` gains a sender name so that the email reads "{first name} via Oggio". The picture is used only when its address is one of Oggio's own `/images/` files. `See the event` appears only for an `https` listing.
+`ShareEmail` encodes every value and returns an HTML and a text part. `SmtpMailSender` gains a sender name so that the email reads "{first name} via Oggio". The picture is used only when its address is one of Oggio's own `/images/` files. Every event, including a film, has a [public page](../../events/public-event-pages/README.md). The email links there with a protected sender token.
 
 ### Stopping
 

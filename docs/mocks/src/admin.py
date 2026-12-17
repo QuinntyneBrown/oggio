@@ -285,6 +285,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         put = modal("set-home", "from-events" if event == DINO else event.key) if not event.blocked and not is_live else ""
         actions = button(i("images") + "Manage images", images_link(event), "adm-option")
         actions += button(i("gauge") + "Score and override", score_link(event), "adm-option")
+        actions += button(i("images") + "Edit details", path("event-details"), "adm-option")
         actions += button(i("home") + ("Already on the home page" if is_live else "Put on the home page"), put, "adm-option")
         if event.blocked:
             actions += f'<p>{event.blocked}.</p>'
