@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-135, L2-136, L2-137, L2-139, L2-244
+// Traces to: L2-085, L2-135, L2-136, L2-137, L2-139, L2-244
 // Description: Browse the rows under today's picks: states, layout, cards, scrolling and keyboard.
 import type { Page } from '@playwright/test';
 import type { CarouselDay } from '@oggio/api';
@@ -251,6 +251,17 @@ for (const appearance of appearances) {
     expect(await rows.accessibilityIssues()).toEqual([]);
   });
 }
+
+// Acceptance Test. Traces to: L2-085 criterion 1
+test('keeps the blank rows inside a narrow screen with enlarged text', async ({ page, rows }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await serve(page);
+  await page.route('**/api/today/carousels', () => undefined);
+  await rows.open();
+  await expect(rows.placeholders).toBeVisible();
+  await page.addStyleTag({ content: ':root { font-size: 200% }' });
+  await rows.expectNoSidewaysScroll();
+});
 
 for (const state of ['loading', 'failed']) {
   test(`says nothing about rows while Today is ${state}`, async ({ page, rows }) => {

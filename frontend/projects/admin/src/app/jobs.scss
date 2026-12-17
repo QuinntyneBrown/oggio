@@ -21,11 +21,6 @@
   min-width: 0;
   max-width: 100%;
 }
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-}
 .card,
 dialog {
   background: var(--paper);
@@ -37,17 +32,6 @@ dialog {
 }
 .card {
   gap: 0.65rem;
-}
-aside.card {
-  background: var(--soft);
-}
-aside .line {
-  border-top: var(--admin-line);
-  padding-block: 0.5rem;
-}
-aside a:first-child {
-  flex: 1;
-  text-decoration: none;
 }
 .source b[data-status='Healthy'] {
   background: var(--color-success-bg);
@@ -118,26 +102,6 @@ dialog {
 dialog::backdrop {
   background: var(--color-bg-backdrop);
 }
-.bars {
-  display: flex;
-  gap: 1%;
-  height: 10rem;
-  align-items: end;
-  border-bottom: var(--admin-line);
-}
-.bars span {
-  flex: 1;
-  background: var(--ink);
-  overflow: hidden;
-  border-radius: 0.4rem 0.4rem 0 0;
-}
-.bars i {
-  display: block;
-  background: var(--color-brand-accent);
-}
-.legend {
-  color: var(--admin-accent);
-}
 label {
   display: grid;
   gap: 0.4rem;
@@ -166,20 +130,7 @@ code {
 [role='alert'] {
   color: var(--color-danger-fg);
 }
-@media (min-width: 70rem) {
-  .grid {
-    grid-template-columns: 2fr 1fr;
-  }
-}
 @media (max-width: 40rem) {
-  header.line > .line {
-    justify-content: start;
-  }
-  // The button's host has no box of its own, so give it one to reorder.
-  header.line > .line og-button:first-child {
-    display: block;
-    order: 3;
-  }
   .source a {
     flex-basis: 75%;
   }
@@ -191,5 +142,108 @@ code {
   }
   .card {
     padding: 1rem;
+  }
+}
+
+.page-heading {
+  margin-bottom: 0.5rem;
+}
+.page-heading > .title,
+.page-heading > .actions {
+  flex: 0 1 auto;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.actions og-icon,
+.text-action og-icon {
+  --icon-size: 1rem;
+}
+.state {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted);
+}
+.state strong {
+  color: var(--ink);
+}
+.headline {
+  font: 600 1.5rem/1.375 var(--brand);
+  color: var(--ink);
+}
+.headline .dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.5rem;
+  background: var(--color-brand-accent);
+}
+.headline .failed {
+  background: var(--color-danger-fg);
+}
+.headline .good {
+  background: var(--color-success-fg);
+}
+.when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1rem;
+  font: var(--caption);
+}
+.when .text-action {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.films {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: var(--color-bg-surface);
+  box-shadow: 0 0 0 1px var(--line);
+  text-decoration: none;
+}
+.films .symbol {
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  flex: none;
+  border-radius: 0.75rem;
+  --icon-size: 1rem;
+}
+.films > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.films small {
+  margin: 0;
+}
+.films > og-icon {
+  --icon-size: 1rem;
+}
+@media (min-width: 48rem) {
+  .headline {
+    font-size: 1.75rem;
+  }
+}
+@media (min-width: 62rem) {
+  .overview {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  og-source-trend {
+    grid-column: span 8;
+  }
+  og-source-attention {
+    grid-column: span 4;
   }
 }

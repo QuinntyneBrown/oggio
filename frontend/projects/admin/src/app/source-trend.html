@@ -1,0 +1,102 @@
+<section aria-label="Reading over time">
+  <header>
+    <div>
+      <h2>Last {{ range() }} days</h2>
+      <p class="total">{{ headline() }}</p>
+      @if (change() !== null) {
+        <p [class.worse]="worse()">
+          {{ change()! >= 0 ? 'Up' : 'Down' }} {{ size(change()!) }}% a day on the
+          {{ range() }} days before
+          @if (measure() === 'read') {
+            · today is still running
+          }
+        </p>
+      }
+    </div>
+    <div class="controls">
+      <select aria-label="Measure" #choice (change)="measure.set($any(choice.value))">
+        @for (m of measures; track m[0]) {
+          <option [value]="m[0]" [selected]="m[0] === measure()">{{ m[1] }}</option>
+        }
+      </select>
+      <div class="range">
+        @for (n of ranges; track n) {
+          <button type="button" [attr.aria-pressed]="n === range()" (click)="range.set(n)">
+            {{ n }}<span aria-hidden="true">d</span><span class="sr-only"> days</span>
+          </button>
+        }
+      </div>
+      @if (measure() === 'read') {
+        <label
+          ><input #by type="checkbox" [checked]="split()" (change)="split.set(by.checked)" />By
+          type</label
+        >
+      }
+    </div>
+  </header>
+  <div
+    class="bars"
+    role="img"
+    [attr.aria-label]="headline() + ' over the last ' + range() + ' days'"
+  >
+    @for (d of days(); track d.label) {
+      <span class="bar" [class.today]="$last">
+        @if (d.value !== null) {
+          <span class="fill" [style.height.%]="height(d.value)">
+            @if (stacked() && d.parts.length) {
+              @for (part of d.parts; track part.kind) {
+                <i [attr.data-kind]="index(part.kind)" [style.flex-grow]="part.count"></i>
+              }
+            } @else {
+              <i [class]="measure() === 'failed' ? 'failed' : 'plain'"></i>
+            }
+          </span>
+        }
+        <span class="tip">{{ d.label }}: {{ show(d.value) }}</span>
+      </span>
+    }
+  </div>
+  <p class="ends">
+    <span>{{ days()[0].label }}</span><span>Today</span>
+  </p>
+  @if (stacked() && legend().length) {
+    <ul>
+      @for (kind of legend(); track kind) {
+        <li><i [attr.data-kind]="index(kind)"></i>{{ kind }}</li>
+      }
+    </ul>
+  }
+  <details>
+    <summary>Every day’s numbers</summary>
+    <div class="numbers" tabindex="0" role="group" aria-label="Every day’s numbers">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Day (UTC)</th>
+            @if (stacked()) {
+              @for (kind of legend(); track kind) {
+                <th scope="col">{{ kind }}</th>
+              }
+            }
+            <th scope="col">
+              {{ stacked() ? 'All' : measure() === 'time' ? 'Average' : 'Total' }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of days(); track d.label) {
+            <tr>
+              <th scope="row">{{ d.label }}</th>
+              @if (stacked()) {
+                @for (kind of legend(); track kind) {
+                  <td>{{ part(d, kind).toLocaleString('en-CA') }}</td>
+                }
+              }
+              <td>{{ show(d.value) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>

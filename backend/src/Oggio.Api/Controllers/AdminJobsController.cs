@@ -55,9 +55,16 @@ public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, R
                 upcoming = report?.AsOf == null ? null : (int?)report.Upcoming
             };
         }).ToArray();
+        // What each source format supplied on each of the last 14 days, for the chart (L2-353).
+        var formats = entries.ToLookup(e => e.Id, e => e.Source.Format);
+        var read = runs.Where(r => r.Job == "Discovery" && r.QueuedAt.UtcDateTime.Date > now.UtcDateTime.Date.AddDays(-14))
+            .SelectMany(r => r.Results.Where(x => x.Checked != null).Select(x =>
+                (day: r.QueuedAt.UtcDateTime.ToString("yyyy-MM-dd"), format: formats[x.Source].FirstOrDefault(), x.Checked)))
+            .GroupBy(x => (x.day, x.format))
+            .Select(g => new { g.Key.day, g.Key.format, count = g.Sum(x => x.Checked) });
         return Ok(new
         {
-            environment = environment.EnvironmentName, now, sources, filmStatus = await films.Status(token),
+            environment = environment.EnvironmentName, now, sources, read, filmStatus = await films.Status(token),
             unavailable = All.Value.Sources.ExceptBy(registry.Sources.Select(s => s.Url), s => s.Url)
                 .Select(s => new { id = RefreshEstimate.Id(s), host = s.Url.IdnHost, s.Region, s.Format }),
             schedule = config["Jobs:Schedule"], scoring = config["Jobs:Scoring"],

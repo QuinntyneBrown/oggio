@@ -4,6 +4,27 @@ Open **Sources** at `/jobs` on the Admin host. Editors can inspect the latest st
 
 The [offline dashboard](mocks/pages/admin-sources/default.html) and [offline wizard](mocks/pages/admin-add-source/default.html) use invented sources. The [gallery](mocks/index.html) includes loading, empty, failed, running and awaiting-approval states. Its actions simulate navigation only.
 
+## What the page shows
+
+The top of the page answers one question: is Oggio reading its sources? It follows [L2-353](specs/L2.md#l2-353-the-state-of-the-sources-at-a-glance).
+
+| Part | Built by | What it holds |
+|---|---|---|
+| Summary | `Jobs` (`jobs.ts`) | How many sources are failing and how many need a check, then the healthy, waiting and paused ones and the live events. A run in progress has a link. |
+| Chart | `SourceTrend` (`source-trend.ts`) | Events read, failed reads or run time for 7 or 14 days in UTC, with the change against as many days before. **Every day’s numbers** opens the same figures as a table. |
+| Needs attention | `SourceAttention` (`source-attention.ts`) | Up to five sources: failures with the most runs in a row first, then degraded, stale, empty and never read ones, then those awaiting approval. |
+
+A source **to check** still runs but is degraded, stale, empty or has never been read. `GET /api/admin/jobs` adds `read`: what each source format supplied on each of the last 14 days. `kindOf` (`source-kinds.ts`) groups the formats into the four names in the legend:
+
+| Kind | Formats |
+|---|---|
+| iCal feed | `ical`, `library-ical` |
+| RSS feed | `rss`, `local-news`, `local-roundup` |
+| Open data | `613cal`, `artsdata`, `shared-events`, `toronto-drop-in`, `toronto-library` |
+| Web page | `jsonld` and every other `local-` format |
+
+Events from a source that has since left the registry count as **Removed source**. A day with no measurement has no bar, and the table reads "Not measured". Film refreshes are not in the chart.
+
 ## Reading the numbers
 
 - **Sources** has one row per configured source. It distinguishes the last attempt, the publication or check time of the latest usable data and the estimated next due time. The worker decides whether a request is due using the current snapshot and mapping. Freshness still expires after 48 hours.

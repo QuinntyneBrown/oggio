@@ -3,6 +3,7 @@ export type IconName =
   | 'search'
   | 'images'
   | 'gauge'
+  | 'play'
   | 'user-check'
   | 'grid'
   | 'image-off'
