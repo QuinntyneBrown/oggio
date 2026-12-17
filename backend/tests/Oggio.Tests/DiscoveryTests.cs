@@ -51,7 +51,7 @@ public class DiscoveryTests
     {
         var catalog = Infrastructure.LocalData.Load();
         Assert.Equal(["Animals", "Nature walks", "Painting", "Dancing", "Live music", "Swimming", "Dinosaurs",
-            "Lego", "Football", "Cooking", "Cycling", "Theatre", "Science", "Books", "Markets"], catalog.Interests);
+            "Lego", "Football", "Cooking", "Cycling", "Theatre", "Science", "Books", "Markets", "Films"], catalog.Interests);
         Assert.Contains("storytime", catalog.Keywords!["Books"]);
         Assert.Contains("story time", catalog.Keywords["Books"]);
         Assert.Contains("swim", catalog.Keywords["Swimming"]);

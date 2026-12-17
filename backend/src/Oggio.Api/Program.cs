@@ -63,6 +63,7 @@ builder.Services.AddHostedService<JobReconciliation>();
 if (!builder.Environment.IsEnvironment("Testing"))
 {
     builder.Services.AddHostedService<ExpireTodayPlans>();
+    builder.Services.AddHostedService<FilmRefresh>();
     builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Email.MorningEmailJob>());
     builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Push.PushJob>());
     builder.Services.AddHostedService(services => services.GetRequiredService<Oggio.Api.Email.ExportJob>());

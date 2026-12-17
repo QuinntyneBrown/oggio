@@ -51,7 +51,7 @@ public sealed class FilmFeed(FamilyDb db, TimeProvider clock, TmdbReader reader,
     public async Task<bool> Refresh(string? replacement, bool scheduled, CancellationToken token)
     {
         var account = await Load<Connection>(Access, token);
-        if (account == null && replacement == null) return false;
+        if (account == null && replacement == null) return scheduled;
         var old = await Load<FilmCatalogue>(FeedStore.FilmKey, token);
         if (scheduled && (old?.Settings.Enabled != true || Now - account!.Attempt < TimeSpan.FromHours(1)
             || old.CheckedAt > Now.AddDays(-1))) return true;

@@ -7,6 +7,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Oggio.Api;
 using Oggio.Application;
 using Oggio.Domain;
 using Oggio.Infrastructure;
@@ -66,5 +67,13 @@ public class FilmFeedTests
         Assert.Single(await Today());
         host.Clock.Advance(TimeSpan.FromHours(48));
         Assert.Empty(await Today());
+        tmdb.Fail = false;
+        await using var run = host.Services.CreateAsyncScope();
+        var scheduled = run.ServiceProvider.GetRequiredService<FilmFeed>();
+        Assert.True(await scheduled.Refresh(null, true, default));
+        Assert.Single(await Today());
+        var requests = tmdb.Lists;
+        Assert.True(await scheduled.Refresh(null, true, default));
+        Assert.Equal(requests, tmdb.Lists);
     }
 }

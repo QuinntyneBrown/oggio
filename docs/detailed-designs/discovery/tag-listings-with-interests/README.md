@@ -16,12 +16,12 @@ The target catalog covers all 15 choices. Books includes both spellings of story
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-060`](../../../specs/L2.md#l2-060-interest-tagging) | `L1-012` | Given each of the 15 interests, when the catalog is loaded, then each has a keyword list, including at least: Books = storytime and story time, Swimming = swim, splash and Leisure Swim, Live music = concert, Dancing = dance. |
+| [`L2-060`](../../../specs/L2.md#l2-060-interest-tagging) | `L1-012` | Given each of the 16 interests, when the catalog is loaded, then each has a keyword list, including at least: Books = storytime and story time, Swimming = swim, splash and Leisure Swim, Live music = concert, Dancing = dance. |
 
 <details>
 <summary>L2-060: Interest tagging · Partial in the spec baseline</summary>
 
-1. Given each of the 15 interests, when the catalog is loaded, then each has a keyword list, including at least: Books = storytime and story time, Swimming = swim, splash and Leisure Swim, Live music = concert, Dancing = dance.
+1. Given each of the 16 interests, when the catalog is loaded, then each has a keyword list, including at least: Books = storytime and story time, Swimming = swim, splash and Leisure Swim, Live music = concert, Dancing = dance.
 2. Given a title containing a keyword (case ignored), when checked, then the listing is tagged with that interest.
 3. Given a Toronto "Leisure Skate" listing, when tagged, then it receives no interest unless the catalog maps one.
 
