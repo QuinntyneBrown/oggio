@@ -107,6 +107,14 @@ export class EventPickerPage extends AdminPage {
   readonly chips = this.dialog.locator('.chips').getByRole('button', { name: /^Remove / });
   readonly saved = this.dialog.getByRole('region', { name: 'Saved searches' });
   readonly prompt = this.dialog.getByRole('textbox', { name: 'Ask on this device' });
+  /** How often the catalogue has been asked for since this was called. */
+  countSearches() {
+    let count = 0;
+    this.page.on('request', (request) => {
+      if (new URL(request.url()).pathname.endsWith('/carousels/events')) count++;
+    });
+    return () => count;
+  }
   /** One fact of the first result. */
   cell(text: string) {
     return this.results

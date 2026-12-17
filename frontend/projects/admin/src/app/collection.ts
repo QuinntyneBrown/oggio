@@ -144,6 +144,7 @@ export class Collection {
   private readonly api = inject(CollectionsApi);
   private readonly queries = inject(CollectionQueries);
   private readonly session = inject(AdminApi).session;
+  protected readonly testing = signal(false);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   private readonly router = inject(Router);
@@ -357,6 +358,24 @@ export class Collection {
   }
   protected setEmails(emails: CollectionEmails) {
     this.values.update((values) => values && { ...values, emails });
+  }
+  protected async sendTest() {
+    const id = this.detail()?.row.id;
+    if (!id || this.testing()) return;
+    this.testing.set(true);
+    try {
+      await this.api.testEmail(id);
+      this.messages().show('Test email sent to ' + this.session()?.me?.email);
+    } catch (error) {
+      const reason = error instanceof HttpErrorResponse ? error.error?.detail : null;
+      this.messages().error(
+        reason ?? 'Couldn’t send the test. Try again.',
+        'Try again',
+        () => void this.sendTest(),
+      );
+    } finally {
+      this.testing.set(false);
+    }
   }
   protected fixed(fields: string[]) {
     this.refused.update((all) => without(all, ...fields));

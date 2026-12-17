@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-189, L2-190, L2-214, L2-289
+// Traces to: L2-189, L2-190, L2-214, L2-289, L2-336
 // Description: Every email is, to the character, the page that the browser checks open beside its mock. No mail app gets another look.
 using Oggio.Api.Email;
 using Oggio.Api.Share;
@@ -16,6 +16,7 @@ public sealed class EmailLookTests
     private const string Site = "https://oggio.ca", Maya = "maya.rossi@gmail.com", Stop = Site + "/unsubscribe?t=x";
     private const string Words = "Ada would love this. Want to meet us there?";
     private static readonly DateOnly Today = new(2026, 6, 13);
+    private static readonly TimeSpan Summertime = TimeSpan.FromHours(-4);
 
     private static Pick Storytime(string confidence) => new("Animal tales storytime", "11:00 AM – 11:45 AM",
         "Rockcliffe Park branch, Ottawa Public Library", 6, "6 min drive", "Free", "https://www.biblioottawalibrary.ca/",
@@ -34,6 +35,17 @@ public sealed class EmailLookTests
     private static readonly SharedEvent Event = new("event", "3f9a1c2b4d5e6f70", "Animal tales storytime",
         "Sat 13 June · 11:00 AM – 11:45 AM", "Rockcliffe Park branch, Ottawa Public Library", "Cost", "Free", "/images/crafts.jpg",
         Site + "/e/animal-tales-storytime-rockcliffe-park-branch-3f9a1c2b4d5e6f70?from=signed");
+
+    private static readonly CollectionMailing Summer = new("Summer by the Water", "Beaches, splash pads and paddling around Ottawa",
+        "summer-by-the-water", "", "", "weekly", "/images/summer.jpg", "Children with buckets running along the water’s edge at sunset, a pier behind them", 18, 3,
+        [
+            new("Beach day at Petrie Island", "Petrie Island Beach", new(2026, 6, 14, 10, 0, 0, Summertime), 0, "beach", "/images/outdoors.jpg"),
+            new("Sandcastle contest", "Britannia Beach", new(2026, 6, 20, 10, 30, 0, Summertime), 0, "castle", "/images/outdoors.jpg"),
+            new("Family kayak tour", "Dow’s Lake Pavilion", new(2026, 6, 21, 9, 30, 0, Summertime), 25, "kayak", "/images/outdoors.jpg"),
+        ]);
+
+    private static Mail Update(CollectionMailing mailing) => CollectionUpdateEmail.Build("alex@example.com", mailing, Site, Stop, Stop,
+        "Mailing address from the deployment’s settings");
 
     private static Mail Build(string name) => name switch
     {
@@ -54,6 +66,14 @@ public sealed class EmailLookTests
             Kind = "film", Title = "The Lighthouse Fox", When = "In theatres from Sat 13 June", Where = "Theatres near you",
             FactLabel = "Film", Fact = "PG · 1h 34m", Image = null, Link = null,
         }, Words),
+        "collection-email/default" => Update(Summer with
+        {
+            Headline = "Three new ways to cool off",
+            Intro = "Petrie Island opens for the season, and there’s a sandcastle contest at Britannia. Here’s what’s new by the water.",
+        }),
+        "collection-email/generated" => Update(Summer),
+        "collection-email/confirm" => CollectionConfirmEmail.Build("alex@example.com", Summer.Name, Summer.Every, Summer.Hero!, Summer.HeroAlt, Site,
+            Site + "/c/summer-by-the-water/confirm?t=gK7Yw2…", "Mailing address from the deployment’s settings"),
         _ => throw new ArgumentOutOfRangeException(nameof(name), name, null),
     };
 
@@ -66,6 +86,9 @@ public sealed class EmailLookTests
     [InlineData("share-email/default")]
     [InlineData("share-email/plain")]
     [InlineData("share-email/no-link")]
+    [InlineData("collection-email/default")]
+    [InlineData("collection-email/generated")]
+    [InlineData("collection-email/confirm")]
     public void EachEmailIsThePageTheBrowserChecksOpen(string name)
     {
         var html = Build(name).Html;

@@ -1,12 +1,12 @@
 // Acceptance Test
-// Traces to: L2-189, L2-190, L2-214, L2-289
+// Traces to: L2-189, L2-190, L2-214, L2-289, L2-336
 // Description: Each email the server builds looks like its mock at every width and in both themes, and keeps its look in a mail app that leaves out style sheets or pictures.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/pages';
-import { fonts, shipped } from '../fixtures/visual';
+import { fonts, mocks, shipped } from '../fixtures/visual';
 import { accessibilityIssues } from '../pages/screen';
 
 // EmailLookTests.cs holds these files to what the server sends.
@@ -21,13 +21,18 @@ const emails = [
   'share-email/default',
   'share-email/plain',
   'share-email/no-link',
+  'collection-email/default',
+  'collection-email/generated',
+  'collection-email/confirm',
 ];
-/** The share email keeps its light design everywhere. Its reader may never have seen Oggio. */
-const alwaysLight = (name: string) => name.startsWith('share-email');
+/** These keep their light design everywhere. Their readers may never have seen Oggio. */
+const alwaysLight = (name: string) => /^(share|collection)-email/.test(name);
 
 async function pictures(page: Page) {
-  const photo = resolve('../docs/mocks/assets/carousels/crafts.jpg');
-  await page.route(/crafts\.jpg$/, (route) => route.fulfill({ path: photo }));
+  for (const photo of ['carousels/crafts.jpg', 'carousels/outdoors.jpg', 'collections/summer.jpg'])
+    await page.route(new RegExp(`/${photo.split('/')[1]}$`), (route) =>
+      route.fulfill({ path: resolve('../docs/mocks/assets', photo) }),
+    );
   await page.route('https://oggio.ca/mail/*', (route) => {
     const file = route.request().url().split('/').at(-1)!;
     return route.fulfill({ path: resolve('projects/oggio/public/mail', file) });
@@ -40,7 +45,9 @@ async function openEmail(page: Page, html: string) {
 }
 
 async function openMock(page: Page, name: string, theme: 'light' | 'dark') {
-  const url = pathToFileURL(resolve(shipped, 'notifications', name + '.html'));
+  // The older emails are held to the mocks they were built from.
+  const root = name.startsWith('collection-email') ? mocks : shipped;
+  const url = pathToFileURL(resolve(root, 'notifications', name + '.html'));
   url.search = `?chrome=0&theme=${theme}`;
   await page.goto(url.toString());
   await page.addStyleTag({ content: fonts });
@@ -204,7 +211,9 @@ for (const name of emails) {
     expect(await seen(page)).toEqual(whole);
     // Without pictures, the wordmark's name stands in the same place.
     await expect(wordmark(page)).toHaveCount(1);
-    expect((await wordmark(page).boundingBox())!.height).toBe(31);
+    expect((await wordmark(page).boundingBox())!.height).toBe(
+      name.startsWith('collection-email') ? 27 : 31,
+    );
   });
 
   test(`${name} is easy to read, press and hear`, async ({ page }) => {
@@ -223,8 +232,9 @@ for (const name of emails) {
 
     const small = (await seen(page)).filter(({ size, foot }) => size && !foot && size < 16);
     const allowed = alwaysLight(name)
-      ? // Facts, the note and the last words. The address under the button is small print.
-        ({ what, size }: Part) => size! >= (what.startsWith('https://oggio.ca/e/') ? 12 : 14)
+      ? // Facts, the note and the last words. An address, a date and the way to the page are small print.
+        ({ what, size }: Part) =>
+          size! >= (/^(https:|View in browser$|[A-Z]{3} \d+ [A-Z]{3} · )/.test(what) ? 12 : 14)
       : ({ what, size }: Part) => size === 14 && /^(Likely|Early look|\d+ June)$/.test(what);
     expect(small.filter((part) => !allowed(part))).toEqual([]);
 

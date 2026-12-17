@@ -134,6 +134,8 @@ export class CollectionServer {
   /** What a collection's emails open with, and whether the server can send any. */
   opensWithEmails: CollectionEmails = { on: true, every: 'weekly', headline: '', intro: '' };
   emailsReady = true;
+  /** The collections a test email was asked for. */
+  readonly tests: string[] = [];
   /** The counts and the next times. The events are the saved ones. */
   emailFacts: Omit<EmailSummary, 'new' | 'events' | 'subscribers'> = {
     thisWeek: 46,
@@ -257,6 +259,10 @@ export class CollectionServer {
           !search.except.includes(event.id),
       );
       return route.fulfill({ json: found });
+    }
+    if (action === 'email' && request.method() === 'POST') {
+      this.tests.push(key!);
+      return route.fulfill(this.refusals.shift() ?? { status: 202 });
     }
     if (action === 'email') {
       const row = this.rows.find((item) => item.id === key)!;

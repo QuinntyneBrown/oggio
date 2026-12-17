@@ -92,6 +92,13 @@ public sealed class DeliveryLimits(TimeProvider clock)
     // L2-207: listing and ending devices.
     private readonly Window lists = new(clock, 60), endings = new(clock, 10), endingAddresses = new(clock, 30);
 
+    // L2-341 criterion 6: an address may be anyone's, so one caller cannot type many.
+    private readonly Window signups = new(clock, 10);
+    // L2-337 criterion 7: a test email of a collection goes to the admin who asks for it.
+    private readonly Hourly tests = new(clock, 5);
+    /// <summary>Null when this admin may have another test email, otherwise how long to wait.</summary>
+    internal TimeSpan? TestEmail(string admin) => tests.TrySpend(admin);
+
     public static void Use(WebApplication app) =>
         app.Use(async (context, next) =>
         {
@@ -100,8 +107,11 @@ public sealed class DeliveryLimits(TimeProvider clock)
             var account = Accounts.AccountSession.Current(context)?.Account.ToString();
             (SlidingWindow? Window, string? Key) spent =
                 request.Path.StartsWithSegments("/unsubscribe") && HttpMethods.IsPost(request.Method) ||
-                request.Path.StartsWithSegments("/api/unsubscribe")
+                request.Path.StartsWithSegments("/api/unsubscribe") ||
+                request.Path.StartsWithSegments("/api/collections") && Email.CollectionSignups.IsConfirm(request.Path)
                     ? (limits.links, CreationLimiter.Address(context))
+                : request.Path.StartsWithSegments("/api/collections") && HttpMethods.IsPost(request.Method)
+                    ? (limits.signups, CreationLimiter.Address(context))
                 : request.Path.StartsWithSegments("/api/account/preferences") && HttpMethods.IsPatch(request.Method)
                     ? (limits.choices, account)
                 : request.Path.StartsWithSegments("/api/account/push-subscription") ? (limits.subscriptions, account)

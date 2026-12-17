@@ -111,7 +111,11 @@ export class EventPicker {
   ];
   protected readonly eligible = (item: PickedEvent) =>
     this.home() ? this.byId().get(item.id)?.reason === '' : item.facts?.reason === null;
-  protected readonly all = computed(() => (this.results.hasValue() ? this.results.value() : []));
+  /** What the filters list. The last answer stays while the next one loads. */
+  protected readonly all = linkedSignal<PickedEvent[] | undefined, PickedEvent[]>({
+    source: () => (this.results.hasValue() ? this.results.value() : undefined),
+    computation: (found, last) => found ?? last?.value ?? [],
+  });
   /** The day filters count from: the server's, or Toronto's by this clock. */
   private readonly today = effect(() =>
     this.search.today.set(
@@ -193,11 +197,16 @@ export class EventPicker {
         untracked(this.chosen).map((item) => item.id),
       ),
   });
-  protected readonly results = resource({
-    params: () =>
+  /** Filters run on this device. Only other words or another postal code ask the server again. */
+  private readonly request = computed(
+    () =>
       this.open()
         ? { q: this.search.quick().trim(), from: this.search.applied().origin }
         : undefined,
+    { equal: (a, b) => a?.q === b?.q && a?.from === b?.from && !a === !b },
+  );
+  protected readonly results = resource({
+    params: () => this.request(),
     loader: ({ params }) => this.api.events(params.q, params.from),
   });
   protected readonly filtered = computed(() =>

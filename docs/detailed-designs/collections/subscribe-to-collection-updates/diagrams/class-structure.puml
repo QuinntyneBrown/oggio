@@ -15,17 +15,19 @@ class CollectionSubscriptionRow {
   +CollectionId: Guid
   +Email: string
   +AddressHash: string
-  +SignedUpAt: DateTimeOffset
-  +ConfirmEmailSentAt: DateTimeOffset
-  +ConfirmedAt: DateTimeOffset?
+  +SignedUpTicks: long
+  +ConfirmSentTicks: long
+  +ConfirmedTicks: long?
   +SourcePage: string
-  +LastSentAt: DateTimeOffset?
+  +LastSentTicks: long?
 }
 class CollectionSignups {
-  +SignUp(slug, email): Task
+  +SignUp(slug, email): SignupAnswer
   +Details(slug, token): ConfirmState
   +Confirm(slug, token): ConfirmState
-  +Sweep(now): Task<int>
+  ~Sweep(): Task
+  ~Count(since): Dictionary
+  ~DeleteList(collection): Task
 }
 class ConfirmState <<record>> {
   +State: string
@@ -46,20 +48,24 @@ class ShareStops {
   +Stopped(account, emails): HashSet<string>
 }
 class CollectionConfirmEmail <<static>> {
-  +Build(collection, link, postal): Mail
+  +Build(to, name, every, hero, link, postal): Mail
 }
-class CollectionsController {
+class CollectionSignupsController {
   +SignUp(slug, body): IActionResult
   +Details(slug, t): ConfirmState
   +Confirm(slug, t): ConfirmState
 }
-CollectionsController --> CollectionSignups
+CollectionSignupsController --> CollectionSignups
 CollectionSignups --> CollectionSubscriptionRow : stores
 CollectionSignups ..> ShareStops : checks stop-all
 CollectionSignups ..> CollectionTokens
 CollectionSignups ..> ConfirmState : returns
 CollectionTokens ..> UnsubscribeTokens : signs with
-CollectionConfirmEmail ..> CollectionTokens : link
+class CollectionUpdateJob {
+  +Run(): Task
+}
+CollectionUpdateJob ..> CollectionSignups : link, sweep
+CollectionUpdateJob ..> CollectionConfirmEmail : builds
 note bottom of CollectionSubscriptionRow : Unique on CollectionId and Email. No account, name, IP or browser details
 note right of ConfirmState : waiting, confirmed or expired
 @enduml

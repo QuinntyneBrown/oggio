@@ -3,7 +3,7 @@
 // Description: Compile the editor's query once and order a fixed catalogue with explicit unknowns.
 import { describe, it, expect } from 'vitest';
 import { compile } from './event-query';
-import { EventSearch } from './event-search';
+import { datePresets, EventSearch } from './event-search';
 import type { PickedEvent } from './carousels-api';
 
 const card: PickedEvent = {
@@ -152,6 +152,36 @@ describe('event query', () => {
       'date <= "2026-06-14" AND driveMinutes <= 60 ORDER BY price DESC',
     );
     expect(search.applied().run([card], () => true)).toEqual([card]);
+  });
+  it('counts the weekend and the days ahead from today', () => {
+    const days = (today: string, label: string) => {
+      const { from, to } = datePresets(today).find((preset) => preset.label === label)!;
+      return [from, to];
+    };
+    // Wednesday, Saturday, Sunday, and across the end of a year.
+    expect(days('2026-06-10', 'This weekend')).toEqual(['2026-06-13', '2026-06-14']);
+    expect(days('2026-06-13', 'This weekend')).toEqual(['2026-06-13', '2026-06-14']);
+    expect(days('2026-06-14', 'This weekend')).toEqual(['2026-06-14', '2026-06-14']);
+    expect(days('2026-12-30', 'Next 7 days')).toEqual(['2026-12-30', '2027-01-05']);
+  });
+  it('keeps a filter in its place, and a hand-written condition as it is', () => {
+    const search = new EventSearch();
+    search.apply('price = 0 OR score >= 80');
+    search.setLimit('driveMinutes', '<=', 30);
+    expect(search.current()).toBe(
+      '(price = 0 OR score >= 80) AND driveMinutes <= 30 ORDER BY startTime ASC',
+    );
+    search.apply('category = "Art" AND category IN (null) AND score >= 60');
+    search.toggleValue('category', 'Music');
+    search.toggleValue('category', 'art');
+    expect(search.current()).toBe(
+      'category IN ("Music") AND category IN (null) AND score >= 60 ORDER BY startTime ASC',
+    );
+    expect(search.chips().map((chip) => chip.label)).toEqual([
+      'Music',
+      'category IN (null)',
+      'Score 60+',
+    ]);
   });
   it('orders 5,000 events in under 200 ms', () => {
     const query = compile(example);

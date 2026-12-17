@@ -1,6 +1,6 @@
 # Subscribe to collection updates
 
-**Status:** Planned in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The specification, mocks and design system pages exist. No code exists yet.
+**Status:** Partial, tracked in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The server stores signups, sends the confirmation email and confirms an address ([tests](../../../../backend/tests/Oggio.Tests/CollectionSignupTests.cs)), behind `Collections:Emails`, which production leaves off. The signup box and the confirm page are not built.
 
 ## Overview
 
@@ -27,7 +27,7 @@ Before anything is sent, the box checks the address as typed. It shall be one `@
 
 ### Storing a signup
 
-`CollectionSignups.SignUp` resolves the slug through the collections document's `Slugs`. A slug that names no published collection with a signup section, or a moment when `CollectionMail.Ready` is false, answers 404. The server checks the address again with the rule of `DirectoryEntry.ValidEmail`, and an address it refuses answers 400. It then trims the address and writes it in lower case.
+`CollectionSignups.SignUp` resolves the slug through the collections document's `Slugs`. A slug that names no published collection with a signup section, or a moment when `CollectionMail.Ready` is false, answers 404. The server trims the address, writes it in lower case and checks it again with the rule shares use, `ShareContacts.CanMail`. An address it refuses answers 400.
 
 Each case answers 202 with no body, so the answer never says whether the address is new, waiting, confirmed or stopped (L2-335 criterion 4):
 
@@ -36,14 +36,14 @@ Each case answers 202 with no body, so the answer never says whether the address
 | Has stopped all Oggio emails | Nothing is stored or sent. `ShareStops.Stopped` finds its keyed hash under the empty account (L2-335 criterion 5). |
 | Is new to this collection | A subscription is stored and a confirmation email is queued |
 | Waits for confirmation, last email under 24 hours ago | Nothing is sent again (L2-335 criterion 5) |
-| Waits for confirmation, last email 24 hours ago or more | `ConfirmEmailSentAt` moves to now and a new confirmation email is queued |
+| Waits for confirmation, last email 24 hours ago or more | `ConfirmSentTicks` moves to now and a new confirmation email is queued |
 | Is confirmed | Nothing changes |
 
 Queuing the email rather than sending it in the request keeps every answer equally fast, so its timing reveals nothing either. The confirmation is a `CollectionSends` row of the kind `confirm`, which the send job of [Send collection updates](../send-collection-updates/README.md) delivers within seconds. A confirmation takes a slot from the 20 a minute that exports and shares use.
 
 ### The subscription
 
-`CollectionSubscriptions` holds one row per address and collection, unique on `CollectionId` and `Email`:
+`CollectionSubscriptions` holds one row per address and collection, unique on `CollectionId` and `Email`. Times are UTC ticks, so both databases can compare them:
 
 | Column | Holds |
 |---|---|
@@ -51,17 +51,17 @@ Queuing the email rather than sending it in the request keeps every answer equal
 | `CollectionId` | The collection |
 | `Email` | The address, trimmed and in lower case |
 | `AddressHash` | The keyed hash that "Stop all Oggio emails" uses, so a stop finds the address's subscriptions without the address |
-| `SignedUpAt` | When it signed up |
-| `ConfirmEmailSentAt` | When the last confirmation email was queued |
-| `ConfirmedAt` | When it was confirmed, or nothing |
+| `SignedUpTicks` | When it signed up |
+| `ConfirmSentTicks` | When the last confirmation email was queued |
+| `ConfirmedTicks` | When it was confirmed, or nothing |
 | `SourcePage` | The page it came from, `https://oggio.ca/c/{slug}` |
-| `LastSentAt` | When its last update went, or nothing |
+| `LastSentTicks` | When its last update went, or nothing |
 
 Nothing else is kept: no name, account, household, IP address or browser details (L2-340 criterion 1). The row has no account column, so it is neither part of an account's export nor removed with an account. It belongs to the address, and every email can end it (L2-340 criterion 4).
 
-`ConfirmedAt` and `SourcePage` are the express consent. They are kept while the subscription lasts (L2-340 criterion 2). When a subscription ends by unsubscribing, a bounce, a complaint or the collection's deletion, its row is deleted at once with the address. Only "Stop all Oggio emails" keeps anything, the keyed hash of L2-290 criterion 7 (L2-340 criterion 3).
+`ConfirmedTicks` and `SourcePage` are the express consent. They are kept while the subscription lasts (L2-340 criterion 2). When a subscription ends by unsubscribing, a bounce, a complaint or the collection's deletion, its row is deleted at once with the address. Only "Stop all Oggio emails" keeps anything, the keyed hash of L2-290 criterion 7 (L2-340 criterion 3).
 
-`CollectionSignups.Sweep` deletes each unconfirmed subscription whose `ConfirmEmailSentAt` is 7 days old. The send job runs it every hour (L2-335 criterion 13).
+`CollectionSignups.Sweep` deletes each unconfirmed subscription whose `ConfirmSentTicks` is 7 days old. The send job, `CollectionUpdateJob`, runs it every hour (L2-335 criterion 13). The same sweep deletes any address that signed up while its collection was being deleted.
 
 ### The confirmation email
 
@@ -89,7 +89,7 @@ The family route `c/:slug/confirm` loads `CollectionConfirm`, which needs no sig
 | Already confirmed | "You’re in", as after "Confirm" |
 | Expired, tampered with, for a signup that no longer exists, or for another collection | "This link has expired" with "Sign up again on the {name} page." and a link to it (L2-335 criterion 12) |
 
-"Confirm" posts to `POST /api/collections/{slug}/confirm?t={token}` and reads "Confirming…" meanwhile. `CollectionSignups.Confirm` sets `ConfirmedAt` if it is empty, so confirming again changes nothing. The page then reads "You’re in" and "We’ll email you {every Thursday} with what’s new in {name}." with "See the collection" (L2-335 criterion 11). A failure reads "Couldn’t confirm. Try again." above the same question.
+"Confirm" posts to `POST /api/collections/{slug}/confirm?t={token}` and reads "Confirming…" meanwhile. `CollectionSignups.Confirm` sets `ConfirmedTicks` if it is empty, so confirming again changes nothing. The page then reads "You’re in" and "We’ll email you {every Thursday} with what’s new in {name}." with "See the collection" (L2-335 criterion 11). A failure reads "Couldn’t confirm. Try again." above the same question.
 
 A token is accepted only when its subscription's collection is the one the slug names now or named before, so a token moved to another address reads as expired. For an expired link, the name and link come from the slug in the address alone. When that slug names no published collection, the line "Sign up again…" is left out. The page reveals nothing more.
 
@@ -106,7 +106,7 @@ A subscriber's address is never logged, measured, reported or sent to a language
 | Endpoint | Purpose |
 |---|---|
 | `POST /api/collections/{slug}/signups` | Stores a signup and queues the confirmation email |
-| `GET /api/collections/{slug}/confirm?t=` | What the confirm page shows; changes nothing |
+| `GET /api/collections/{slug}/confirm?t=` | What the confirm page shows, as `{ state, name, slug, cadence }`; changes nothing |
 | `POST /api/collections/{slug}/confirm?t=` | Confirms the subscription |
 
 | Outcome | Result |
@@ -117,7 +117,7 @@ A subscriber's address is never logged, measured, reported or sent to a language
 | More than 10 signups, or 20 confirms and unsubscribes, a minute from one client IP | 429 |
 | A confirm token that is expired, tampered with or for another collection | 200 with the expired state |
 
-**Proposed design elements** — `og-signup-box`, `CollectionClient.signUp`, `CollectionConfirm`, `CollectionSignups`, `CollectionSubscriptions`, `CollectionConfirmEmail`, `CollectionTokens` and the `signups` window of `DeliveryLimits`.
+**Proposed design elements** — `og-signup-box`, `CollectionClient.signUp` and `CollectionConfirm`.
 
 | Mock | States |
 |---|---|
@@ -128,7 +128,7 @@ A subscriber's address is never logged, measured, reported or sent to a language
 
 **Design system** — [Signup box](../../../design-system/components/signup-box.html) · [Collection email](../../../design-system/components/collection-email.html) · [Text field](../../../design-system/components/text-field.html) · [Button](../../../design-system/components/button.html)
 
-**Implementation references** — [ShareStops.cs](../../../../backend/src/Oggio.Api/Share/ShareStops.cs) · [EmailPreferences.cs](../../../../backend/src/Oggio.Api/Accounts/EmailPreferences.cs) · [AdminDirectory.cs](../../../../backend/src/Oggio.Api/Admin/AdminDirectory.cs) · [CreationLimiter.cs](../../../../backend/src/Oggio.Api/CreationLimiter.cs) · [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [PRIVACY.md](../../../../PRIVACY.md) · [Keep sensitive data out of logs](../../security/keep-sensitive-data-out-of-logs/README.md)
+**Implementation references** — [CollectionSignups.cs](../../../../backend/src/Oggio.Api/Email/CollectionSignups.cs) · [CollectionTokens.cs](../../../../backend/src/Oggio.Api/Email/CollectionTokens.cs) · [CollectionConfirmEmail.cs](../../../../backend/src/Oggio.Api/Email/CollectionConfirmEmail.cs) · [CollectionUpdateJob.cs](../../../../backend/src/Oggio.Api/Email/CollectionUpdateJob.cs) · [CollectionRows.cs](../../../../backend/src/Oggio.Infrastructure/CollectionRows.cs) · [ShareStops.cs](../../../../backend/src/Oggio.Api/Share/ShareStops.cs) · [EmailPreferences.cs](../../../../backend/src/Oggio.Api/Accounts/EmailPreferences.cs) · [AdminDirectory.cs](../../../../backend/src/Oggio.Api/Admin/AdminDirectory.cs) · [CreationLimiter.cs](../../../../backend/src/Oggio.Api/CreationLimiter.cs) · [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [PRIVACY.md](../../../../PRIVACY.md) · [Keep sensitive data out of logs](../../security/keep-sensitive-data-out-of-logs/README.md)
 
 ## Requirements
 
@@ -138,7 +138,7 @@ A subscriber's address is never logged, measured, reported or sent to a language
 | [`L2-340`](../../../specs/L2.md#l2-340-subscriber-privacy-and-consent) | `L1-037`, `L1-015` | Oggio shall keep only what it needs to send what a subscriber asked for, record their consent and delete the address when the subscription ends. |
 
 <details>
-<summary>L2-335: Sign up and confirm · Planned</summary>
+<summary>L2-335: Sign up and confirm · Partial</summary>
 
 Mocks: [the signup box](../../../mocks/pages/collection/default.html), [signing up](../../../mocks/pages/collection/signup-sending.html), [check your inbox](../../../mocks/pages/collection/signup-sent.html), [a mistyped email](../../../mocks/pages/collection/signup-invalid.html), [failed](../../../mocks/pages/collection/signup-error.html), [the confirmation email](../../../mocks/notifications/collection-email/confirm.html), [confirm](../../../mocks/pages/collection-confirm/default.html), [confirmed](../../../mocks/pages/collection-confirm/done.html), [expired](../../../mocks/pages/collection-confirm/expired.html), [loading](../../../mocks/pages/collection-confirm/loading.html), [could not confirm](../../../mocks/pages/collection-confirm/error.html). The [Confirm email](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=sjAC4mcanNDHWorToYhmMn) is the design of the message.
 
@@ -162,7 +162,7 @@ Building this changes [L1-028](../../../specs/L1.md#l1-028-optional-family-accou
 </details>
 
 <details>
-<summary>L2-340: Subscriber privacy and consent · Planned</summary>
+<summary>L2-340: Subscriber privacy and consent · Partial</summary>
 
 Mocks: [the small print](../../../mocks/pages/collection/default.html), [counts only](../../../mocks/pages/admin-collection/email.html).
 

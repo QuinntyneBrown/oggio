@@ -11,7 +11,7 @@ namespace Oggio.Api.Email;
 /// </summary>
 internal static class Frame
 {
-    private const string InkColour = "#002b80", SoftColour = "#46557e", LineColour = "#e0daf3", Rule = ";border-top:1px solid " + LineColour;
+    private const string InkColour = "#002b80", SoftColour = "#46557e", AccentColour = "#6519c9", LineColour = "#e0daf3", Rule = ";border-top:1px solid " + LineColour;
     private const string Sans = "font-family:'DM Sans','Helvetica Neue',Helvetica,Arial,sans-serif;";
     private const string Brand = "font-family:'Fredoka',ui-rounded,'Helvetica Neue',Arial,sans-serif;font-weight:600;";
     private const string Table = "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"";
@@ -42,8 +42,10 @@ internal static class Frame
     /// <param name="foot">The small print under the card, made with <see cref="Small"/>.</param>
     /// <param name="dark">False keeps the light design on a dark device.</param>
     /// <param name="below">The room under the last row.</param>
+    /// <param name="logo">How wide the wordmark is.</param>
+    /// <param name="top">Stands before the rows in place of the wordmark's own row: made with <see cref="Top"/>.</param>
     public static Mail Build(string to, string subject, string preheader, string site, string rows, string foot, string text,
-        bool dark = true, int below = 32)
+        bool dark = true, int below = 32, string? top = null, int logo = 72)
     {
         (subject, preheader) = (OneLine(subject), OneLine(preheader));
         var schemes = dark ? "light dark" : "light only";
@@ -62,9 +64,9 @@ internal static class Frame
             {Table} class="page" bgcolor="#efebfc" style="background:#efebfc"><tr><td class="around" align="center" style="padding:24px 12px">
             <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
             {Table} class="card" bgcolor="#ffffff" style="max-width:600px;background:#ffffff;border-radius:16px">
-            <tr><td class="in" align="left" style="padding:31px 24px {below}px;word-break:break-word">
+            {top}<tr><td class="in" align="left" style="padding:{(top == null ? 31 : 24)}px 24px {below}px;word-break:break-word">
             {Table}>
-            {Row("0 0 23px", Wordmark(site, dark))}{rows}</table>
+            {(top == null ? Row(logo < 72 ? "0 0 25px" : "0 0 23px", Wordmark(site, dark, logo)) : "")}{rows}</table>
             </td></tr></table>
             {Table} class="foot" style="max-width:600px"><tr><td align="center" style="padding:20px 8px 0;word-break:break-word">
             {foot}</td></tr></table>
@@ -88,6 +90,34 @@ internal static class Frame
 
     public static string E(string value) => Html.Encode(value);
 
+    /// <summary>The top of an email about one page: a smaller wordmark, the page itself, and its picture from edge to edge.</summary>
+    /// <param name="image">The address of a picture twice as wide as it is high, when there is one.</param>
+    public static string Top(string site, string page, string? image, string alt)
+    {
+        var bar = $"{Table}><tr><td align=\"left\" valign=\"middle\">{Wordmark(site, dark: false, width: 63)}</td><td align=\"right\" valign=\"middle\">" +
+            Soft(Link("View in browser", page), 12, 1.5, more: ";font-weight:600") + "</td></tr></table>";
+        return $"<tr><td class=\"in\" style=\"padding:26px 24px {(image == null ? 0 : 22)}px\">{bar}</td></tr>\n" + (image == null ? "" :
+            $"<tr><td><a href=\"{E(page)}\" style=\"display:block\"><img src=\"{E(image)}\" alt=\"{E(alt)}\" width=\"600\" " +
+            "style=\"display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border:0\"></a></td></tr>\n");
+    }
+
+    /// <summary>A picture inside the card. A mail app that knows no aspect-ratio shows all of it.</summary>
+    /// <param name="shape">Its width over its height, as CSS writes it.</param>
+    public static string Photo(string address, string alt, string shape = "16/9") => $"<img src=\"{E(address)}\" alt=\"{E(alt)}\" width=\"552\" " +
+        "style=\"display:block;width:100%;height:auto;aspect-ratio:" + shape + ";object-fit:cover;border:0;border-radius:12px\">";
+
+    /// <summary>Words in the accent colour: a name, a date or a way on.</summary>
+    /// <param name="more">Further CSS, after a semicolon.</param>
+    public static string Accent(string html, int size, double height = 1.5, int above = 0, string more = "") =>
+        Text("accent", AccentColour, html, size, height, above, ";font-weight:600" + more);
+
+    /// <summary>A way on that stands by itself, smaller than a button.</summary>
+    /// <param name="about">What the link is for, when several say the same.</param>
+    public static string More(string words, string link, double height, int room, string? about = null) =>
+        // The line around it would add room of its own.
+        $"<div style=\"padding-top:8px;font-size:0;line-height:0\"><a class=\"accent\" href=\"{E(link)}\"" + (about == null ? "" : $" aria-label=\"{E(words)}: {E(about)}\"") +
+        $" style=\"display:inline-block;padding:{room}px 0;{Sans}font-size:15px;font-weight:600;line-height:{height};color:{AccentColour};text-decoration:underline\">{E(words)}</a></div>";
+
     /// <summary>One row of the card.</summary>
     /// <param name="space">The room around the content, as CSS writes padding.</param>
     /// <param name="line">Draws a line above the row.</param>
@@ -98,13 +128,16 @@ internal static class Frame
         $"font-size:26px;line-height:1.25;color:{InkColour}\">{E(words)}</h1>";
 
     /// <param name="label">A word about the event, such as how sure Oggio is.</param>
-    public static string Event(string title, string? label = null) =>
-        $"<h2 class=\"ink\" style=\"margin:0;{Brand}font-size:22px;line-height:1.375;color:{InkColour}\">" +
+    public static string Event(string title, string? label = null, int size = 22, int above = 0) =>
+        $"<h2 class=\"ink\" style=\"margin:{(above == 0 ? "0" : above + "px 0 0")};{Brand}font-size:{size}px;line-height:1.375;color:{InkColour}\">" +
         $"{E(title)}{(label == null ? "" : " " + Label(label))}</h2>";
 
     public static string Label(string words) =>
         "<span class=\"label soft\" style=\"display:inline-block;padding:2px 10px;border-radius:13px;background:#efebfc;" +
         $"{Sans}font-size:14px;font-weight:500;line-height:1.5;color:{SoftColour};vertical-align:middle;white-space:nowrap\">{E(words)}</span>";
+
+    /// <summary>A name that stands out in quieter words.</summary>
+    public static string Strong(string words) => $"<b class=\"ink\" style=\"font-weight:600;color:{InkColour}\">{E(words)}</b>";
 
     public static string Ink(string html, int size = 16, double height = 1.65, int above = 0) => Text("ink", InkColour, html, size, height, above);
 
@@ -129,10 +162,11 @@ internal static class Frame
 
     /// <param name="main">The one thing to do. Any other button has an outline.</param>
     /// <param name="about">What the button is for, when several say the same.</param>
-    public static string Button(string words, string link, bool main = true, string? about = null)
+    /// <param name="round">How round its ends are. Words that can wrap need more, to stay a pill.</param>
+    public static string Button(string words, string link, bool main = true, string? about = null, int round = 26)
     {
         var cell = main
-            ? "class=\"main\" bgcolor=\"#7e2ee9\" style=\"border-radius:26px;background:#7e2ee9"
+            ? $"class=\"main\" bgcolor=\"#7e2ee9\" style=\"border-radius:{round}px;background:#7e2ee9"
             : "class=\"quiet\" style=\"border-radius:24px;border:1px solid " + LineColour;
         var (name, colour, room) = main ? ("on", "#ffffff", 16) : ("ink", InkColour, 13);
         return $"{Table}><tr><td {cell};mso-padding-alt:{room}px 24px\" align=\"center\"><a class=\"{name}\" href=\"{E(link)}\"" +
@@ -158,11 +192,12 @@ internal static class Frame
         FormattableString.Invariant($"<p class=\"{name}\" style=\"margin:{above}px 0 0;{Sans}font-size:{size}px;line-height:{height};color:{colour}{more}\">{html}</p>");
 
     // The pictures have one address for everyone, and show their name where a mail app holds pictures back.
-    private static string Wordmark(string site, bool dark)
+    private static string Wordmark(string site, bool dark, int width = 72)
     {
+        var height = (int)Math.Round(width * 31 / 72.0);
         string Picture(string name, string look, string colour) => $"<img class=\"{name}\" src=\"{E(site)}/mail/{(name == "day" ? "logo" : "logo-dark")}.png\" " +
-            $"width=\"72\" height=\"31\" alt=\"Oggio\" style=\"{look};border:0;{Brand}font-size:24px;line-height:31px;color:{colour}\">";
-        return $"<a href=\"{E(site)}\" style=\"display:block;width:72px;text-decoration:none\">{Picture("day", "display:block", InkColour)}" +
+            $"width=\"{width}\" height=\"{height}\" alt=\"Oggio\" style=\"{look};border:0;{Brand}font-size:{width / 3}px;line-height:{height}px;color:{colour}\">";
+        return $"<a href=\"{E(site)}\" style=\"display:block;width:{width}px;text-decoration:none\">{Picture("day", "display:block", InkColour)}" +
             (dark ? $"<!--[if !mso]><!-->{Picture("night", "display:none;max-height:0", "#f8f6ff")}<!--<![endif]-->" : "") + "</a>";
     }
 

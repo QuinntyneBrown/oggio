@@ -2237,7 +2237,8 @@ img[data-focus="bottom"] { object-position: 50% 100%; }
 .email .email__list--events .email__event { margin-top: var(--space-1); font-size: var(--font-size-xl); }
 .email__where { margin-top: var(--space-1); font: var(--text-body-compact); color: var(--color-fg-muted); }
 .email__more { margin-top: var(--space-2); padding-block: var(--space-1); font-size: var(--font-size-compact); }
-.email__list--events + .btn { margin-top: var(--space-2); }
+/* A long name can wrap, and the button keeps its room above and below. */
+.email__list--events + .btn { margin-top: var(--space-2); padding-block: calc(var(--space-4) - var(--border-width-hairline)); line-height: 1.25; }
 
 /* == layout: event page (L2-293 to L2-302) ================================= */
 .event-signin { display: none; }

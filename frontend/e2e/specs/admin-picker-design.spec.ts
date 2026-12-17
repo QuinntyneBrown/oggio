@@ -106,6 +106,25 @@ test('each filter writes the query and can be removed by name', async ({
   await expect(picker.results).toHaveCount(4);
 });
 
+test('a filter narrows the list at once and does not ask the server again', async ({
+  shell,
+  carousels,
+  picker,
+}) => {
+  await shell.view({ width: 1440, height: 1000 }, light);
+  await shell.open('/carousels/new');
+  await carousels.openPicker();
+  await expect(picker.results).toHaveCount(4);
+  const asked = picker.countSearches();
+  await picker.act('Eligible');
+  await picker.slide('Longest drive in minutes', 30);
+  await picker.act('Free');
+  await expect(picker.results).toHaveCount(1);
+  expect(asked()).toBe(0);
+  await carousels.find('workshop');
+  await expect.poll(asked).toBeGreaterThan(0);
+});
+
 test('a list counts what each choice would leave', async ({ shell, carousels, picker }) => {
   await shell.view({ width: 1440, height: 1000 }, light);
   await shell.open('/carousels/new');

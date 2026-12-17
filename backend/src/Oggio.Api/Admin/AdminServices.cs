@@ -38,6 +38,9 @@ internal static class AdminServices
         services.AddScoped<Oggio.Application.Collections.CollectionSources>();
         services.AddScoped<AdminCarousels>();
         services.AddScoped<Email.CollectionMail>();
+        services.AddScoped<Email.CollectionSignups>();
+        services.AddScoped<Email.CollectionTokens>();
+        services.AddSingleton<Email.CollectionUpdateJob>();
         services.AddScoped<AdminCollections>();
         services.AddSingleton<CollectionSchedule>();
         services.AddSingleton<Invitations>();
