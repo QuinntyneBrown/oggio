@@ -2,13 +2,13 @@
 
 ## Overview
 
-An editor or owner confirms the [reviewed plan](../preview-event-import/README.md) for a real event file. A **run** is the stored attempt identified by `runId`. A **commit** makes one ready row and its result durable together. A **revision** is a saved version of an event. A draft revision remains private to staff.
+An editor or owner confirms the [reviewed plan](../preview-event-import/README.md) for a real event file. A **run** is the stored attempt identified by `runId`. A **commit** makes one row and its result durable together. A **revision** is a saved version of an event. A draft revision remains private to staff.
 
 An upload can stop before the catalogue changes. Once confirmation starts, Cancel preserves every committed row. The [result](../correct-rejected-events/README.md) distinguishes those rows from work still outstanding.
 
 ## Description
 
-**Confirm the reviewed plan.** The proposed `ImportPreview` shows the full ready count, update count and destination beside the action. In the Brighton file, “Import 9 events as drafts” includes one update even on the Errors tab. A sample has no action. Zero ready rows or an active request disables confirmation.
+**Confirm the reviewed plan.** The proposed `ImportPreview` shows the full row count, update count and destination beside the action. In the Brighton file, “Import 12 events as drafts” includes one update even on the With notes tab. A sample has no action. A file with no rows or an active request disables confirmation.
 
 `ImportsApi` sends `POST /{runId}/confirm` under `/api/admin/jobs/imports` with `planVersion`, `destination`, `ready` and `updates`. It sends no client-selected rows. `AdminImportsController` checks the [Admin session and write protections](../upload-event-file/README.md) and dispatches to `ConfirmImportHandler`. The handler resolves an existing confirmation before trying to start work.
 
@@ -27,19 +27,19 @@ A conditional state change stores the confirming actor and reviewed plan in [Fam
 
 | Target | Draft destination | Live destination |
 |---|---|---|
-| New event | Create a private draft. | Create a live event only after source, verification, rights and freshness checks. |
+| New event | Create a private draft. | Create a live event. A row without what families need stays a draft. |
 | Existing draft | Save a private revision. | Never promote an existing draft. Flag an incompatible destination during preview and block that change. |
 | Live event | Stage a separate private revision. Keep the current public version. | Replace the authorised version only while the publication checks still pass. |
 
 **Catalogue integration.** [AdminCatalogue](../../../../backend/src/Oggio.Api/Admin/AdminCatalogue.cs) reads listings and stores image edits. The proposed `ImportWriter` stores versioned Admin events separately in `FamilyDb`. The design extends `AdminCatalogue.List` to include draft revisions for staff review. The [API grants](../../../../infra/permissions.sql) allow only reads of `Feeds`. The design adds grants for the import tables and leaves publisher snapshots untouched.
 
-The proposed extension to [FeedStore.ReadInventory](../../../../backend/src/Oggio.Infrastructure/Discovery/FeedStore.cs) incorporates eligible live revisions by source before merging. An update replaces its matched occurrence in that view. Drafts never enter it. [Listing](../../../../backend/src/Oggio.Domain/Listing.cs) needs coordinates and verification evidence beyond the uploaded fields. A live plan stays blocked when these facts or rights cannot be established. **Production mapping from the approved source to verified listing facts** — `<TO SUPPLY>`.
+The proposed extension to [FeedStore.ReadInventory](../../../../backend/src/Oggio.Infrastructure/Discovery/FeedStore.cs) incorporates eligible live revisions by source before merging. An update replaces its matched occurrence in that view. Drafts never enter it. [Listing](../../../../backend/src/Oggio.Domain/Listing.cs) needs coordinates and verification evidence beyond the uploaded fields. A row without these facts is imported as a draft. The source, `https://www.oggio.ca`, is approved by the owner.
 
 A live write advances a shared catalogue revision in the same transaction. [PublicCalendarIndex.Invalidate](../../../../backend/src/Oggio.Infrastructure/Discovery/PublicCalendarIndex.cs) clears the local fast path after commit. Other replicas compare the shared revision before serving cached listings. A change forces a reload of affected sources. [Undo](../undo-event-import/README.md) uses the same path.
 
-**Progress and recovery.** `GET /{runId}` returns phase, committed count, ready total and terminal counts. `ImportEvents` polls that resource using the [progress panel](../../../design-system/components/import-progress.html) and shows a labelled row progress bar. A lost confirmation response triggers a status read for the same ID. If confirmation never took effect, the same reviewed request can be repeated. The page never creates a second run to resolve uncertainty.
+**Progress and recovery.** `GET /{runId}` returns phase, committed count, row total and terminal counts. `ImportEvents` polls that resource using the [progress panel](../../../design-system/components/import-progress.html) and shows a labelled row progress bar. A lost confirmation response triggers a status read for the same ID. If confirmation never took effect, the same reviewed request can be repeated. The page never creates a second run to resolve uncertainty.
 
-`POST /{runId}/cancel` sets a stop flag under the run lock. The worker checks it before the next transaction. Completion wins if the last row already committed. Otherwise the worker marks the run Cancelled and counts remaining ready rows as unprocessed. At four of nine, rows 1, 2, 4 and 6 have committed. Rows 7, 9, 10, 11 and 12 remain for [Retry](../revisit-event-imports/README.md).
+`POST /{runId}/cancel` sets a stop flag under the run lock. The worker checks it before the next transaction. Completion wins if the last row already committed. Otherwise the worker marks the run Cancelled and counts remaining rows as unprocessed. At four of twelve, rows 1 to 4 have committed. Rows 5 to 12 remain for [Retry](../revisit-event-imports/README.md).
 
 **Walkthrough** — [Four of nine](../../../mocks/pages/admin-import/submitting.html) · [Stopped](../../../mocks/pages/admin-import/stopped.html) · [Partial result](../../../mocks/notifications/admin-import-feedback/warning.html) · [Failure before first write](../../../mocks/pages/admin-import/import-failed.html) · [Draft result](../../../mocks/pages/admin-import/success.html) · [Live result](../../../mocks/pages/admin-import/live-success.html)
 
@@ -47,7 +47,7 @@ A live write advances a shared catalogue revision in the same transaction. [Publ
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-271`](../../../specs/L2.md#l2-271-confirm-and-track-an-import) | `L1-030` | Given a reviewed file, when the user confirms, then import all ready rows across all pages exactly once with the displayed destination and update count, regardless of filters. Disable confirmation with zero ready rows or while busy. Never promote an existing draft or change a live listing through a draft import.<br><br>Given an active import, when progress changes, then show committed versus ready rows and Cancel. On cancellation stop at a safe boundary, retain committed changes and show an accurate partial result with unprocessed rows separately identified.<br><br>Given a timeout or repeated confirmation, when resolving the same attempt, then recover its durable status and count each committed row once. Do not resubmit an uncertain write as a new attempt. |
+| [`L2-271`](../../../specs/L2.md#l2-271-confirm-and-track-an-import) | `L1-030` | Given a reviewed file, when the user confirms, then import every row across all pages exactly once with the displayed destination and update count, regardless of filters. Disable confirmation when there are no rows or while busy. Never promote an existing draft or change a live listing through a draft import.<br><br>Given an active import, when progress changes, then show committed versus total rows and Cancel. On cancellation stop at a safe boundary, retain committed changes and show an accurate partial result with unprocessed rows separately identified.<br><br>Given a timeout or repeated confirmation, when resolving the same attempt, then recover its durable status and count each committed row once. Do not resubmit an uncertain write as a new attempt. |
 
 ## Diagrams
 

@@ -1,15 +1,15 @@
 @startuml
 !include <C4/C4_Container>
 LAYOUT_WITH_LEGEND()
-title Containers — Correct rejected events
+title Containers — Review import notes
 
-Person(staff, "Editor or owner", "Repairs rejected event records")
+Person(staff, "Editor or owner", "Completes event records")
 System_Boundary(oggio, "Oggio") {
   Container(web, "Oggio Admin", "Angular", "Run summary, issues and corrections")
   Container(api, "Oggio API", "ASP.NET Core", "Reconciles counts and exports authorised reports")
   ContainerDb(db, "FamilyDb", "Azure SQL or SQLite", "Run totals, issues and retained input")
 }
-Rel(staff, web, "Reviews a result and corrects errors", "HTTPS")
+Rel(staff, web, "Reviews a result and its notes", "HTTPS")
 Rel(web, api, "Requests a result or report", "HTTPS")
 Rel(api, db, "Reads one run in original order", "EF Core")
 @enduml

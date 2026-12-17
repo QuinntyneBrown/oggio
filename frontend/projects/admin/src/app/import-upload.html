@@ -1,0 +1,81 @@
+@if (!online()) {
+  <p class="notice" role="status">You’re offline. Reconnect to upload a file.</p>
+}
+<p role="status" [class]="phase() === 'cancelled' ? 'notice' : 'sr-only'">{{ announcement() }}</p>
+@if (phase() === 'choose' && error()) {
+  <p #problem class="problem" role="alert" id="import-problem" tabindex="-1">
+    {{ error() }} <a href="#import-file" (click)="pick($event)">Choose files again</a>
+  </p>
+}
+@if (phase() === 'choose' || phase() === 'cancelled') {
+  <div
+    class="drop"
+    [class.over]="over()"
+    (dragenter)="enter($event)"
+    (dragover)="$event.preventDefault()"
+    (dragleave)="leave()"
+    (drop)="drop($event)"
+  >
+    <span class="symbol"><og-icon name="upload" /></span>
+    <h2 #heading tabindex="-1">Drop event files here</h2>
+    <p class="small muted">JSON works best. Every file is accepted.</p>
+    <label class="picker"
+      >Choose files
+      <input
+        #picker
+        id="import-file"
+        class="sr-only"
+        type="file"
+        multiple
+        [disabled]="!online()"
+        [attr.aria-invalid]="error() ? true : null"
+        [attr.aria-describedby]="error() ? 'import-problem' : null"
+        (change)="choose(picker.files); picker.value = ''"
+      />
+    </label>
+  </div>
+} @else {
+  <section class="panel">
+    @switch (phase()) {
+      @case ('transfer') {
+        <h2 #heading tabindex="-1" id="import-phase">Uploading {{ file()!.name }}</h2>
+        <progress
+          [max]="file()!.size || 1"
+          [value]="sent()"
+          aria-labelledby="import-phase"
+        ></progress>
+        <p class="small muted">{{ percent() }}% · {{ size(sent()) }} of {{ size(file()!.size) }}</p>
+        <og-button variant="secondary" (activated)="cancel()">Cancel</og-button>
+      }
+      @case ('checking') {
+        <h2 #heading tabindex="-1" id="import-phase">Checking every row…</h2>
+        <progress aria-labelledby="import-phase"></progress>
+        <p class="small muted">{{ file()!.name }} · {{ size(file()!.size) }}</p>
+        <og-button variant="secondary" (activated)="cancel()">Cancel</og-button>
+      }
+      @case ('ready') {
+        <h2 #heading tabindex="-1">
+          {{ results().length === 1 ? 'File accepted' : results().length + ' files accepted' }}
+        </h2>
+        <ul>
+          @for (result of results(); track $index) {
+            <li>
+              <strong>{{ result.name }}</strong>
+              {{ result.rows === null ? result.note : count(result.rows) + ' found' }}
+            </li>
+          }
+        </ul>
+        <p class="small muted">Nothing has been imported. The row preview isn’t available yet.</p>
+        <og-button variant="secondary" (activated)="startOver()">Choose more files</og-button>
+      }
+      @case ('lost') {
+        <h2 #heading tabindex="-1">The connection dropped</h2>
+        <p role="alert">{{ file()!.name }} wasn’t fully uploaded. Nothing was imported.</p>
+        <div class="actions">
+          <og-button [disabled]="!online()" (activated)="send()">Retry</og-button>
+          <og-button variant="secondary" (activated)="cancel()">Cancel</og-button>
+        </div>
+      }
+    }
+  </section>
+}

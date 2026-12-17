@@ -15,14 +15,13 @@ title Class structure — Preview an event import
 class PreviewPlanner {
   +build(run: ImportRun, entries: JsonElement[]): ImportPlan
 }
-class RowValidator {
-  +validate(entry: JsonElement): RowIssue[]
+class RowReader {
+  +read(entry: JsonElement): RowNote[]
 }
 class ImportPlan {
   +Guid version
-  +string sourceId
   +string destination
-  +int ready
+  +int rows
   +int updates
   +page(filter: PreviewQuery): PlannedRow[]
 }
@@ -33,14 +32,13 @@ class PlannedRow {
   +Guid targetVersion
   +int matchingRow
 }
-class RowIssue {
+class RowNote {
   +string field
-  +string reason
-  +string correction
+  +string note
 }
-PreviewPlanner ..> RowValidator : validates first
+PreviewPlanner ..> RowReader : reads first
 PreviewPlanner ..> ImportPlan : builds
-ImportPlan "1" *-- "1..5000" PlannedRow
-PlannedRow "1" *-- "0..*" RowIssue
-RowValidator ..> RowIssue : returns
+ImportPlan "1" *-- "0..*" PlannedRow
+PlannedRow "1" *-- "0..*" RowNote
+RowReader ..> RowNote : returns
 @enduml

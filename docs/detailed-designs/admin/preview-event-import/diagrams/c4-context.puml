@@ -4,6 +4,6 @@ LAYOUT_WITH_LEGEND()
 title System context — Preview an event import
 
 Person(staff, "Editor or owner", "Reviews all original rows")
-System(oggio, "Oggio", "Classifies entries against one authorised source")
+System(oggio, "Oggio", "Plans every entry and rejects none")
 Rel(staff, oggio, "Inspects proposed event changes")
 @enduml

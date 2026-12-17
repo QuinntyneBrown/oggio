@@ -312,7 +312,7 @@ EMPTY = {
     ],
     "sources": ["pages/today/empty", "pages/plans/empty", "pages/ahead/empty", "pages/today/error", "pages/plans/error",
                 "pages/household/error", "pages/unavailable/default",
-                "pages/admin-import/empty", "pages/admin-import/preview-empty", "pages/admin-import/none-ready", "pages/admin-import/no-results"],
+                "pages/admin-import/empty", "pages/admin-import/preview-empty", "pages/admin-import/no-results"],
 }
 
 # -------------------------------------------------------------- navigation ----
@@ -720,7 +720,7 @@ IMPORTS = {
     "slug": "imports",
     "name": "Importing events",
     "lead": "Bring a file of events into Oggio Admin: choose, check, preview, import, and undo if it was wrong.",
-    "overview": "<p>Import events sits under Sources. Nothing is written until the admin has seen every row's result, and a finished import "
+    "overview": "<p>Import events sits under Sources. Every file and row is accepted. Nothing is written until the admin has seen the preview, and a finished import "
                 "can be undone for as long as its events are unchanged.</p>",
     "when": table(["Step", "Use"], [
         ["Choose a file and where events go", f"{link('file-upload', 'File upload')} and {link('import-checks', 'Import checks')}"],
@@ -734,7 +734,7 @@ IMPORTS = {
                  + "<h3>Preview</h3>" + ex(imported("preview", "imp-panel"))
                  + "<h3>Outcome</h3>" + ex(imported("success", "imp-panel")),
     "states": "<h3>Upload failed</h3>" + ex(imported("upload-failed", "imp-panel"))
-              + "<h3>Nothing ready to import</h3><p>Import is disabled and the reason sits beside it.</p>" + ex(imported("none-ready", "imp-panel"))
+              + "<h3>Nothing to read</h3><p>The file is accepted and kept. This is not an error.</p>" + ex(imported("unread", "imp-panel"))
               + "<h3>Cancelled part way</h3><p>What was written is counted, and the rest can be retried.</p>" + ex(imported("stopped", "imp-panel"))
               + "<h3>No history</h3>" + ex(imported("empty", "imp-list"))
               + "<h3>File format</h3><p>The body of the Format dialog: each field with its type and rule, then an example.</p>"
@@ -745,20 +745,20 @@ IMPORTS = {
         "Below 992px Admin swaps its side rail for bottom tabs on this page.",
     ],
     "accessibility": "<ul><li>Progress is a native <code>progress</code> with a polite percentage.</li>"
-                     "<li>A refused file or a failed step is <code>role=\"alert\"</code> and says what happened to the data.</li>"
+                     "<li>A failed step is <code>role=\"alert\"</code> and says what happened to the data.</li>"
                      "<li>Undo is confirmed in a dialog whose safe button, Keep it, takes focus.</li>"
                      "<li>Success toasts pause on hover or focus; errors stay until dismissed.</li></ul>",
     "content": [
         "Say the state of the data at every step: “nothing imported yet”, “Nothing was imported”, “4 events saved as drafts”.",
         "Name the file in panels, dialogs and row actions.",
-        "Primary buttons carry the number and the result: “Import 9 events as drafts”.",
+        "Primary buttons carry the number and the result: “Import 12 events as drafts”.",
     ],
     "dos": [
-        (block(btn("Import 9 events as drafts", "btn--primary")), "Say how many and where they go.",
+        (block(btn("Import 12 events as drafts", "btn--primary")), "Say how many and where they go.",
          block(btn("Submit", "btn--primary")), "Hide what the button will write."),
     ],
     "sources": [f"pages/admin-import/{s}" for s in ("default", "uploading", "checking", "preview", "errors", "submitting", "success",
-                                                   "stopped", "upload-failed", "import-failed", "none-ready", "empty")]
+                                                   "stopped", "upload-failed", "import-failed", "unread", "empty")]
                + ["dialogs/admin-import-format/default", "dialogs/admin-import-undo/default", "notifications/admin-import-feedback/success"],
 }
 

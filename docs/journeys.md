@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**16 December 2026 · 250 of 275 requirements implemented (91%).** The [L2 register](specs/L2.md) lists **0 gaps** and **13 partial requirements**. The 12 planned requirements cover [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**16 December 2026 · 252 of 275 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **16 partial requirements**. The 12 planned requirements cover [admin imports](#admin-event-imports). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -20,7 +20,7 @@
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 3/4 | 1 | 0 | 0 |
 | [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 5/5 | 0 | 0 | 0 |
 | [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 12/12 | 0 | 0 | 0 |
-| [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 0/12 | 0 | 0 | 0 |
+| [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 2/12 | 3 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -429,7 +429,9 @@ Operators use [`og`](detailed-designs/cli/README.md) to copy events from local S
 
 ## Admin event imports
 
-**0 of 12 implemented (0%).** These [planned requirements](specs/L2.md#l2-265-enter-through-sources) describe the browser workflow in Sources. The offline mocks use sample data.
+**2 of 12 implemented (17%).** These [planned requirements](specs/L2.md#l2-265-enter-through-sources) describe the browser workflow in Sources. The offline mocks use sample data.
+
+Admins can now open **Import events** from Sources, read the file format, download the template and choose a destination. Editors can choose drafts only. They can choose or drop files of any kind, watch them upload, cancel, retry after a dropped connection and see how many events each holds. Nothing is rejected. No events are written. The row preview, confirmation, history and sample file are not built yet.
 
 The design system documents the [file upload](design-system/components/file-upload.html), [import progress](design-system/components/import-progress.html), [import stats](design-system/components/import-stats.html), [import table](design-system/components/import-table.html), [import checks](design-system/components/import-checks.html) and the [importing pattern](design-system/patterns/imports.html), including its file format help.
 It also documents the Admin [logo](design-system/components/admin-logo.html), [account menu](design-system/components/account-menu.html), [status flag](design-system/components/status-flag.html) and [back link](design-system/components/back-link-admin.html).
@@ -442,7 +444,7 @@ The [form layout](design-system/components/form-layout.html), [slider](design-sy
 
 | Journey | Expected result | Requirements | Implemented |
 |---|---|---|---:|
-| [Upload a file](mocks/pages/admin-import/default.html) | Choose a destination, download the template, select or drop a file and monitor or cancel the upload. | `L2-265–L2-268`, `L2-276` | 0% |
-| [Review rows](mocks/pages/admin-import/preview.html) | Inspect validation errors, duplicates and updates before confirming. | `L2-269–L2-271` | 0% |
-| [Correct rejected events](mocks/pages/admin-import/success.html) | Reconcile the totals, download just the rejected rows and upload corrections. | `L2-272` | 0% |
-| [Find an earlier upload](mocks/pages/admin-import/selected.html) | Search and page through history, retry a failed upload or undo a specific import. | `L2-273–L2-275` | 0% |
+| [Upload a file](mocks/pages/admin-import/default.html) | Choose a destination, download the template, select or drop a file and monitor or cancel the upload. | `L2-265–L2-268`, `L2-276` | 40% |
+| [Review rows](mocks/pages/admin-import/preview.html) | Inspect notes, possible duplicates and updates before confirming. | `L2-269–L2-271` | 0% |
+| [Review notes](mocks/pages/admin-import/success.html) | Reconcile the totals and download the rows that need attention. | `L2-272` | 0% |
+| [Find an earlier upload](mocks/pages/admin-import/selected.html) | Search and page through history, retry an interrupted upload or undo a specific import. | `L2-273–L2-275` | 0% |

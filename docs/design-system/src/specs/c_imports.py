@@ -44,19 +44,17 @@ def element(state, tag):
 
 # ----------------------------------------------------------- file upload ----
 DROP, DRAGGING = of("default", "imp-drop"), of("dragging", "imp-drop")
-INVALID, TOO_LARGE = of("invalid", "imp-drop"), of("too-large", "imp-drop")
-PICKER = ('<label class="btn btn--primary imp-picker" {s}>Choose a file'
-          '<input class="sr-only" type="file" accept=".json,application/json"></label>')
-UNAVAILABLE = ('<label class="btn btn--primary imp-picker">Choose a file'
-               '<input class="sr-only" type="file" accept=".json,application/json" disabled></label>')
+ACCEPTED, UNREAD = of("accepted", "imp-panel"), of("unread", "imp-panel")
+PICKER = ('<label class="btn btn--primary imp-picker" {s}>Choose files'
+          '<input class="sr-only" type="file" multiple></label>')
+UNAVAILABLE = ('<label class="btn btn--primary imp-picker">Choose files'
+               '<input class="sr-only" type="file" multiple disabled></label>')
 UPLOAD_CODE = """<div class="imp-drop imp-box">            <!-- add .imp-over while a file is dragged over -->
   <span class="imp-symbol"><svg class="icon icon--lg" aria-hidden="true">…</svg></span>
-  <h2>Drop a JSON file here</h2>
-  <p class="text-muted">Up to 10 MB and 5,000 events per file</p>
-  <p id="file-error" class="imp-danger">Choose a .json file. …</p>   <!-- only when rejected -->
-  <label class="btn btn--primary imp-picker">Choose a file
-    <input id="file" class="sr-only" type="file" accept=".json,application/json"
-           aria-invalid="true" aria-describedby="file-error">
+  <h2>Drop event files here</h2>
+  <p class="text-muted">JSON works best. Every file is accepted.</p>
+  <label class="btn btn--primary imp-picker">Choose files
+    <input id="file" class="sr-only" type="file" multiple>
   </label>
 </div>"""
 
@@ -65,21 +63,21 @@ file_upload = {
     "name": "File upload",
     "group": "Oggio Admin",
     "admin": True,
-    "lead": "Choose one JSON file of events, by button or by dropping it on the zone.",
+    "lead": "Choose event files, by button or by dropping them on the zone. Every file is accepted.",
     "native": '<code>&lt;input type="file"&gt;</code> inside its <code>&lt;label&gt;</code>',
     "overview": '<p>Use to start an <a href="../patterns/imports.html">event import</a>. The file input is the control; the drop zone is an '
                 "enhancement for pointer users and adds nothing a keyboard user needs.</p>",
     "anatomy": {
         "figure": adm(DROP),
         "parts": [("Zone", "A dashed border on the surface."), ("Symbol", "Decorative upload icon."), ("Heading", "Says what to drop."),
-                  ("Limits", "Size and row count, before the choice is made."), ("Choose a file", "A label styled as the primary button."),
+                  ("Promise", "Every file is accepted."), ("Choose files", "A label styled as the primary button."),
                   ("Sample", "A link button that loads a sample file.")],
     },
     "variants": [
         {"html": adm(DROP), "caption": "Ready for a file.", "code": UPLOAD_CODE},
         {"title": "Dragging", "html": adm(DRAGGING), "caption": "A file is over the zone: accent border and accent surface."},
-        {"title": "Wrong type", "html": adm(INVALID), "caption": "The reason sits between the limits and the button, with what to do next."},
-        {"title": "Too large", "html": adm(TOO_LARGE), "caption": "The same slot names the file's size and the limit."},
+        {"title": "Accepted", "html": adm(ACCEPTED), "caption": "Each file is listed with the events found in it."},
+        {"title": "Nothing to read", "html": adm(UNREAD), "caption": "The file is kept and accepted. This is not an error."},
         {"title": "Unavailable", "html": adm(UNAVAILABLE), "caption": "A disabled input turns the whole label grey."},
         {"title": "Photos", "html": adm(part("dialogs/admin-upload/default", "adm-drop")),
          "caption": "Event images use one large button in a dialog; several files may be chosen."},
@@ -88,30 +86,29 @@ file_upload = {
     ],
     "sizes": {"na": "One size. The zone fills its column and is taller from 576px."},
     "states": {"note": "Forced with <code>data-state</code> on the label. Focus on the hidden input outlines the label.",
-               "columns": [DEF, HOVER, FOCUS], "rows": [("Choose a file", adm(PICKER))]},
+               "columns": [DEF, HOVER, FOCUS], "rows": [("Choose files", adm(PICKER))]},
     "responsive": ["Below 576px the zone is as tall as its contents.", "From 576px it has a fixed minimum height, so a message does not move the choices below.",
                    "The button and the sample link wrap onto two lines in a narrow column.", "Touch devices keep the button; dragging is never required."],
     "theming": "The zone uses <code>--color-bg-surface</code> with <code>--color-border-default</code>; dragging swaps both for the accent in either theme.",
     "themes": adm(DROP),
     "a11y": a11y("A native file input, named by its label. The drop zone has no role.",
-                 "The name is “Choose a file”. A rejected file sets <code>aria-invalid</code> and <code>aria-describedby</code> on the input, "
-                 "and a <code>role=\"alert\"</code> line above the columns names the file.",
-                 [ON_SURFACE, MUTED_SURFACE, BAD, ("Focus ring on surface", "--color-focus-ring", "--color-bg-surface", 3)],
-                 keys=BUTTON_KEYS, focus=RING + " After a rejected file, focus moves to the alert.",
+                 "The name is “Choose files”. Nothing is refused, so the input is never marked invalid.",
+                 [ON_SURFACE, MUTED_SURFACE, ("Focus ring on surface", "--color-focus-ring", "--color-bg-surface", 3)],
+                 keys=BUTTON_KEYS, focus=RING,
                  touch="The button is 48px tall."),
-    "content": ["Heading: “Drop a JSON file here”.", "State both limits up front: “Up to 10 MB and 5,000 events per file”.",
-                "An error says what is wrong and what to do: “14.1 MB exceeds the 10 MB limit. Split the file.”"],
+    "content": ["Heading: “Drop event files here”.", "Say that every file is accepted before the choice is made.",
+                "A file with nothing to read says so plainly: “It’s kept, but no events could be read from it.”"],
     "dos": [
-        (adm(INVALID), "Say what the file should be and how to get one.",
-         adm(INVALID.replace("Choose a .json file. Export the spreadsheet as JSON first.", "Invalid file.")), "“Invalid file” leaves the person stuck."),
+        (adm(UNREAD), "Say what happened to the file.",
+         adm(UNREAD.replace("It’s kept, but no events could be read from it.", "Invalid file.")), "“Invalid file” reads as a refusal."),
         (adm(DROP), "Keep a button inside the zone.",
          adm(re.sub(r'<div class="imp-line">.*?</div>', "", DROP, flags=re.S)), "Drop only: a keyboard user cannot choose a file."),
     ],
     "code": UPLOAD_CODE,
     "tokens": ["--admin-drop", "--color-success-solid", "--color-brand-accent"],
     "classes": [(".adm-drop.adm-picker", "The photo drop button."), (".adm-queue", "Files and their progress."), (".imp-drop", "The zone."), (".imp-over", "A file is over the zone."), (".imp-symbol", "The icon tile."),
-                (".imp-picker", "The label that wraps the file input."), (".imp-danger", "The reason a file was refused.")],
-    "sources": [PAGE + s for s in ("default", "dragging", "invalid", "too-large", "invalid-json", "wrong-shape", "too-many", "empty-file")]
+                (".imp-picker", "The label that wraps the file input.")],
+    "sources": [PAGE + s for s in ("default", "dragging", "accepted", "multiple", "unread")]
                + ["dialogs/admin-upload/default", "dialogs/admin-upload/mixed"],
 }
 
@@ -182,9 +179,9 @@ import_progress = {
 STATS = of("success", "imp-stats")
 STOPPED = of("stopped", "imp-stats")
 STATS_CODE = """<dl class="imp-stats">
-  <div><dt>Added</dt><dd>9</dd><dd>8 new · 1 updated</dd></div>
-  <div><dt>Skipped</dt><dd>1</dd><dd>Duplicates</dd></div>
-  <div><dt>Rejected</dt><dd>2</dd><dd>Invalid rows</dd></div>
+  <div><dt>Added</dt><dd>12</dd><dd>11 new · 1 updated</dd></div>
+  <div><dt>Updated</dt><dd>1</dd><dd>Existing events</dd></div>
+  <div><dt>Needing attention</dt><dd>2</dd><dd>Drafts with notes</dd></div>
 </dl>"""
 
 import_stats = {
@@ -192,14 +189,14 @@ import_stats = {
     "name": "Import stats",
     "group": "Oggio Admin",
     "admin": True,
-    "lead": "Added, Skipped and Rejected: the three counts that account for every row of a finished import.",
+    "lead": "Added, Updated and Needing attention: the counts of a finished import.",
     "native": "<code>&lt;dl&gt;</code>",
-    "overview": "<p>Use at the top of a finished or cancelled import. The three counts, plus any unprocessed rows named under them, "
-                "add up to the file's rows.</p>",
+    "overview": "<p>Use at the top of a finished or cancelled import. Added, plus any unprocessed rows named under the tiles, "
+                "accounts for every row of the file.</p>",
     "anatomy": {"figure": adm(STATS),
-                "parts": [("Label", "Added, Skipped or Rejected."), ("Count", "Large, tabular figures."), ("Note", "What the count is made of.")]},
+                "parts": [("Label", "Added, Updated or Needing attention."), ("Count", "Large, tabular figures."), ("Note", "What the count is made of.")]},
     "variants": [
-        {"html": adm(STATS), "caption": "Finished: Added on the success tint, Rejected on the danger tint.", "code": STATS_CODE},
+        {"html": adm(STATS), "caption": "Finished: Added on the success tint, Needing attention on the danger tint.", "code": STATS_CODE},
         {"title": "Cancelled", "html": adm(STOPPED), "caption": "The same three counts for what ran before Cancel."},
     ],
     "sizes": {"na": "One size. Three equal columns."},
@@ -210,14 +207,14 @@ import_stats = {
     "a11y": a11y("A description list: each label is a term and its figures are descriptions.",
                  "Labels are words, so colour is never the only difference.",
                  [("Added on success tint", "--color-success-fg", "--color-success-bg", 4.5),
-                  ("Rejected on danger tint", "--color-danger-fg", "--color-danger-bg", 4.5),
-                  ("Skipped on subtle", "--color-fg-default", "--color-bg-subtle", 4.5)]),
-    "content": ["Always the same three, in the same order, including zeros.", "Notes are short: “8 new · 1 updated”, “Duplicates”, “Invalid rows”."],
+                  ("Needing attention on danger tint", "--color-danger-fg", "--color-danger-bg", 4.5),
+                  ("Updated on subtle", "--color-fg-default", "--color-bg-subtle", 4.5)]),
+    "content": ["Always the same three, in the same order, including zeros.", "Notes are short: “11 new · 1 updated”, “Existing events”, “Drafts with notes”."],
     "dos": [
         (adm(STATS), "Show all three counts.",
-         adm(re.sub(r"<div><dt>Skipped</dt>.*?</div>", "", STATS, flags=re.S)), "A missing count leaves a row unaccounted for."),
+         adm(re.sub(r"<div><dt>Updated</dt>.*?</div>", "", STATS, flags=re.S)), "A missing count leaves the person guessing what changed."),
         (adm(STATS), "Explain what a count is made of.",
-         adm(re.sub(r"<dd>(8 new · 1 updated|Duplicates|Invalid rows)</dd>", "", STATS)), "Bare numbers do not say why rows were skipped."),
+         adm(re.sub(r"<dd>(11 new · 1 updated|Existing events|Drafts with notes)</dd>", "", STATS)), "Bare numbers do not say what they count."),
     ],
     "code": STATS_CODE,
     "classes": [(".imp-stats", "The three tiles. The first takes the success tint and the last the danger tint.")],
@@ -253,7 +250,7 @@ import_table = {
                           ("Counts", "Right-aligned tabular figures."), ("Actions", "Undo or Retry, where the upload allows it."), ("Pager", "Range, Previous and Next.")]},
     "variants": [
         {"title": "Upload history", "html": adm(HISTORY), "caption": "Newest first.", "code": TABLE_CODE},
-        {"title": "Row validation", "html": adm(f'<div class="imp-box">{ROWS}</div>'), "caption": "Each rejected row says what to change."},
+        {"title": "Row validation", "html": adm(f'<div class="imp-box">{ROWS}</div>'), "caption": "Each row with a note says what is missing."},
     ],
     "sizes": {"na": "One density."},
     "states": {"na": "Rows are not clickable. Links, buttons, selects and inputs inside keep their own states."},
@@ -268,10 +265,10 @@ import_table = {
                  "Below 992px the cells become grids, which some screen readers no longer announce as a table; the visible labels keep each value named.",
                  [ON_SURFACE, MUTED_SURFACE, BAD, ("Completed flag", "--color-success-fg", "--color-success-bg", 4.5)],
                  keys=BUTTON_KEYS, focus=RING, touch="Row buttons are at least 44px tall."),
-    "content": ["Statuses: Completed, With errors, Failed, Cancelled, Undone. Rows: New, Updates existing, Duplicate, Rejected.",
-                "A reason is an instruction: “Use a number for price.”", "Dates within the day read “Today, 07:30”."],
+    "content": ["Statuses: Completed, With notes, Failed, Cancelled, Undone. Rows: New, Update, Possible duplicate, Needs detail.",
+                "A note names what is missing: “Price isn’t a number.”", "Dates within the day read “Today, 07:30”."],
     "dos": [
-        (adm(f'<div class="imp-box">{ROWS}</div>'), "Give every rejected row the fix.",
+        (adm(f'<div class="imp-box">{ROWS}</div>'), "Say what each noted row is missing.",
          adm('<div class="imp-box">' + re.sub(r'(data-label="Notes">).*?</td>', r"\1Error</td>", ROWS) + "</div>"), "“Error” cannot be acted on."),
         (adm(HISTORY), "Name the file in each row's action.",
          adm(re.sub(r' aria-label="(Undo|Retry) [^"]*"', "", HISTORY)), "Six buttons all called “Undo” cannot be told apart."),
@@ -281,7 +278,7 @@ import_table = {
                 (".imp-search", "Heading and filters above a table."), (".imp-pager", "Range and Previous / Next."),
                 (".imp-list", "The history section.")],
     "sources": [PAGE + s for s in ("default", "long", "filtered", "no-results", "preview", "errors", "duplicates")],
-    "drift": "the pale “With errors” and “Duplicate” flags carry no tone class. That is the flag's neutral style, and it is documented as such.",
+    "drift": "the pale “With notes” and “Possible duplicate” flags carry no tone class. That is the flag's neutral style, and it is documented as such.",
 }
 
 # --------------------------------------------------------- import checks ----
@@ -294,19 +291,19 @@ CHECKS_CODE = """<fieldset>
   <label class="imp-box"><input type="radio" name="destination">
     <span><b>Go live straight away</b><small>For files from trusted organisers.</small></span></label>
 </fieldset>
-<aside class="imp-checks"><h2>What we check</h2><ul>…</ul><p>Nothing is imported until you’ve seen the preview.</p></aside>"""
+<aside class="imp-checks"><h2>What happens</h2><ul>…</ul><p>Nothing is imported until you’ve seen the preview.</p></aside>"""
 
 import_checks = {
     "slug": "import-checks",
     "name": "Import checks",
     "group": "Oggio Admin",
     "admin": True,
-    "lead": "What the person decides before choosing a file, and what Oggio will check in it.",
+    "lead": "What the person decides before choosing files, and what happens to them.",
     "native": "<code>&lt;fieldset&gt;</code> of radios and an <code>&lt;aside&gt;</code>",
-    "overview": "<p>Both sit beside the file picker. The destination choice says whether events arrive as drafts or go live; the checks list "
-                "tells the person what would get a row refused before they upload.</p>",
+    "overview": "<p>Both sit beside the file picker. The destination choice says whether events arrive as drafts or go live; the list beside it "
+                "says that every file is accepted and how events are counted.</p>",
     "anatomy": {"figure": adm(CHECKS),
-                "parts": [("Heading", "“What we check”."), ("Check", "A tick, a short name and its rule."), ("Promise", "Nothing is imported before the preview.")]},
+                "parts": [("Heading", "“What happens”."), ("Point", "A tick, a short name and one line."), ("Promise", "Nothing is imported before the preview.")]},
     "variants": [
         {"title": "Destination", "html": adm(CHOICES), "caption": "Drafts is preselected. The chosen card has a ring.", "code": CHECKS_CODE},
         {"title": "Checks", "html": adm(CHECKS), "caption": "On a subtle surface, so it reads as help."},
@@ -324,7 +321,7 @@ import_checks = {
                  keys=[("<kbd>Tab</kbd>", "Moves into the group."), ("Arrow keys", "Change the choice.")],
                  focus="The browser's focus ring on the radio.", touch="The whole card is the target."),
     "content": ["Each choice says its consequence: “Check them in Events before families see them.”",
-                "A check is a name and a rule: “10 MB at most” / “and up to 5,000 events”."],
+                "A point is a name and a line: “Every file is accepted” / “Any name or size, one file or many”."],
     "dos": [
         (adm(CHOICES), "Preselect drafts, the safe choice.",
          adm(CHOICES.replace(" checked", "")), "No default makes a risky choice as easy as the safe one."),

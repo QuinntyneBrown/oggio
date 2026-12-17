@@ -1,7 +1,7 @@
 @startuml
 !include <C4/C4_Component>
 LAYOUT_WITH_LEGEND()
-title Components — Correct rejected events
+title Components — Review import notes
 
 Container(web, "Oggio Admin", "Angular", "Run summary, issues and corrections")
 Container_Boundary(api, "Oggio API") {
@@ -16,6 +16,6 @@ Rel(ctrl, result, "Opens result")
 Rel(ctrl, report, "Requests attachment")
 Rel(ctrl, upload, "Starts corrected file")
 Rel(result, db, "Reads dispositions")
-Rel(report, db, "Selects retained rejections")
+Rel(report, db, "Selects retained notes")
 Rel(upload, db, "Creates a new run")
 @enduml

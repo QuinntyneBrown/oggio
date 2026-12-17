@@ -1,5 +1,5 @@
 @startuml
-title UML sequence behaviour — Apply one ready row
+title UML sequence behaviour — Apply one row
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam roundcorner 12
@@ -34,7 +34,7 @@ box "Backend — Oggio Infrastructure" #FFF4E5
 end box
 
 worker -> db : Claim confirmed run and generation
-db --> worker : Pending ready rows across all pages
+db --> worker : Pending rows across all pages
 loop While eligible work remains
   worker -> writer : Apply next original row (L2-271)
   writer -> db : Lock run and target, check generation and authority

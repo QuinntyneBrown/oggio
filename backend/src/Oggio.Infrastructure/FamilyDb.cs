@@ -23,6 +23,8 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
     public DbSet<AuthAttemptRow> AuthAttempts => Set<AuthAttemptRow>();
     public DbSet<PendingIdentityRow> PendingIdentities => Set<PendingIdentityRow>();
     public DbSet<HouseholdKeyRow> HouseholdKeys => Set<HouseholdKeyRow>();
+    public DbSet<ImportRun> ImportRuns => Set<ImportRun>();
+    public DbSet<ImportPart> ImportParts => Set<ImportPart>();
     protected override void OnModelCreating(ModelBuilder model)
     {
         var account = model.Entity<AccountRow>();
@@ -96,6 +98,19 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
         var row = model.Entity<FamilyRow>();
         row.Property(x => x.Id).HasMaxLength(64);
         row.Property(x => x.Version).IsConcurrencyToken();
+        var run = model.Entity<ImportRun>();
+        run.Property(x => x.Id).HasMaxLength(32);
+        run.Property(x => x.Actor).HasMaxLength(32);
+        run.Property(x => x.FileName).HasMaxLength(255);
+        run.Property(x => x.Destination).HasMaxLength(8);
+        run.Property(x => x.Status).HasMaxLength(16);
+        run.Property(x => x.Error).HasMaxLength(500);
+        run.Property(x => x.Version).IsConcurrencyToken();
+        run.HasIndex(x => new { x.Actor, x.RequestId }).IsUnique();
+        var part = model.Entity<ImportPart>();
+        part.HasKey(x => new { x.RunId, x.Start });
+        part.Property(x => x.RunId).HasMaxLength(32);
+        part.HasOne<ImportRun>().WithMany().HasForeignKey(x => x.RunId).OnDelete(DeleteBehavior.Cascade);
         var document = model.Entity<AdminDocument>();
         document.Property(x => x.Id).HasMaxLength(64);
         document.Property(x => x.Version).IsConcurrencyToken();

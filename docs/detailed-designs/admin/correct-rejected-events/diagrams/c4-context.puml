@@ -1,9 +1,9 @@
 @startuml
 !include <C4/C4_Context>
 LAYOUT_WITH_LEGEND()
-title System context — Correct rejected events
+title System context — Review import notes
 
-Person(staff, "Editor or owner", "Repairs rejected event records")
-System(oggio, "Oggio", "Explains row outcomes and returns editable rejected events")
-Rel(staff, oggio, "Reviews a result and corrects errors")
+Person(staff, "Editor or owner", "Completes event records")
+System(oggio, "Oggio", "Explains row outcomes and returns rows with notes")
+Rel(staff, oggio, "Reviews a result and its notes")
 @enduml

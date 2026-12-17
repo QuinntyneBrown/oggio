@@ -6,7 +6,7 @@ title Containers — Confirm an event import
 Person(staff, "Editor or owner", "Confirms a real preview")
 System_Boundary(oggio, "Oggio") {
   Container(web, "Oggio Admin", "Angular", "Confirmation and row progress")
-  Container(api, "Oggio API", "ASP.NET Core", "Rechecks the plan and commits ready rows")
+  Container(api, "Oggio API", "ASP.NET Core", "Rechecks the plan and commits every row")
   ContainerDb(db, "FamilyDb", "Azure SQL or SQLite", "Event revisions, changes and run status")
 }
 Rel(staff, web, "Confirms or stops an import", "HTTPS")
