@@ -37,10 +37,10 @@
             <og-icon name="alert-circle" />{{ error }}
           </p>
         }
+        @if (warning()) {
+          <og-alert tone="warning">{{ warning() }}</og-alert>
+        }
       </div>
-      @if (warning()) {
-        <og-alert tone="warning">{{ warning() }}</og-alert>
-      }
     }
     @case ('partner') {
       <og-person-fields

@@ -57,6 +57,14 @@ export function householdAnswers(state: Household) {
   ];
 }
 
+/** The answers beside an edit, in the order setup asks for them (L2-229). */
+export function otherAnswers(state: Household, open: Section): AnswerLink[] {
+  const rows = householdAnswers(state).flatMap((group) => group.rows);
+  return (['about', 'partner', 'children', 'faith', 'location', 'driving'] as const)
+    .filter((key) => key !== open)
+    .flatMap((key) => rows.filter((row) => row.label === sections[key]));
+}
+
 /** One line for the Personalisation row: what the family likes, how far it goes and what it hid (L2-305). */
 export function tasteSummary(view: Personalisation) {
   const named = (chosen: (id: Activity) => boolean) =>

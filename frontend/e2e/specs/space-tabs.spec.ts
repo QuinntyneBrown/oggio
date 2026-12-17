@@ -134,7 +134,7 @@ for (const [width, height] of sizes) {
     const edit = household.edit;
     await household.row('Children Leo, 8 · Ada, 5').press('Enter');
     await expect(edit.title).toHaveAccessibleName(
-      width < 768 ? 'Children' : 'Your householdChildren',
+      width < 768 ? 'Children' : 'Your household – Children',
     );
     await expect(household.nav.tab('Household')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('.onboard__aside')).toHaveCount(0);

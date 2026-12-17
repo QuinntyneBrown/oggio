@@ -49,3 +49,22 @@
     font-size: var(--font-size-title-sm);
   }
 }
+.row-link--compact {
+  width: calc(100% + 2 * var(--space-2));
+  margin-inline: calc(-1 * var(--space-2));
+  padding: calc(var(--space-3) + var(--space-0-5)) var(--space-2);
+  .row-link__label {
+    font: var(--text-body-sm);
+  }
+  // The accessible name keeps all of a value that is cut off.
+  .row-link__value {
+    overflow: hidden;
+    font-size: var(--font-size-md);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+// The panel is tinted, so the row brightens instead of darkening.
+.row-link--compact:hover {
+  background: color-mix(in srgb, var(--color-bg-surface) 70%, transparent);
+}

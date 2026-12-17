@@ -1,4 +1,9 @@
-<ul class="list" [class.list--columns]="columns()" [attr.aria-label]="label()">
+<ul
+  class="list"
+  [class.list--columns]="columns()"
+  [class.list--inner]="inner()"
+  [attr.aria-label]="label()"
+>
   @for (item of items(); track $index) {
     <li>
       @if (item.href) {

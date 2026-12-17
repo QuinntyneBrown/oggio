@@ -14,4 +14,6 @@ export class RowLink {
   readonly value = input('');
   readonly href = input.required<string>();
   readonly columns = input(false, { transform: booleanAttribute });
+  /** In a side panel: the small type at every width, and a value that stays on one line. */
+  readonly compact = input(false, { transform: booleanAttribute });
 }

@@ -119,7 +119,9 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 | Setup: fifteen interests | Sixteen, with Films | Films came later (L2-277) |
 | Setup: interests 40 pixels tall and "Remove Leo" 20 | 44 pixels to press. "Remove Leo" is drawn at the design's size inside that | L2-089 criterion 1 |
 | Setup: a message under a field in words alone | An icon before them | Every form in Oggio shows a message this way |
-| Setup: the saved place filled in | An empty field that says "Saved location" | Oggio keeps a rounded point and no name (L2-021) |
+| Setup, and Edit an answer: the saved place filled in | An empty field that says "Saved location" | Oggio keeps a rounded point and no name (L2-021) |
+| Setup, and Edit an answer: the whole form fades while it is saved | Each control has the look it has whenever it is off | The words and the notes stay easy to read |
+| Edit an answer: no logo on phones | The logo above the back link | Every page with the tabs has it there |
 | Unavailable: the kite picture in orange, sage and cream | The same scene in Oggio's illustration colours | The design's picture predates the current palette, and a drawing follows the dark theme |
 | Unavailable: the app's tabs, with Today selected | Only the logo above the message | The tabs need the household that could not load |
 | Unavailable: "Your answers are safe in this browser." | Left out | Answers are kept by Oggio, not in the browser (L2-077) |
@@ -132,7 +134,8 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 | Film | The wide picture above the title | A backdrop image in the film catalogue |
 | Film | The star rating beside the genres | The TMDB score in the film catalogue |
 | Collection | "Get updates" and the signup box | Email updates for collections (L2-335 to L2-340) |
-| Setup | A blank question while the household opens. The app shows the logo alone | The number of questions, which comes with the household |
+| Setup, and Edit an answer | Blank cards while the household opens. The app shows the logo alone | A first frame for every page that waits for the household |
+| Alerts everywhere | A soft pink or violet box. The app’s has an edge, a thick bar and amber for warnings | One change to the shared alert |
 
 ## Log
 
@@ -165,6 +168,7 @@ Newest last. Each area has its own table, so changes made side by side do not me
 | 17 December 2026 | Setup: the answers, also in Change an answer | The frame was right, but the controls in it were not. Faith was a row of loose chips and is now nine equal tiles. The age was three separate boxes and is one. A chosen interest has its check before the word, not after it. A child’s fields sat in a second card under the first; they are now inside the child’s own card, and from 1200 pixels the list marks the open child in ink, not violet. Where you live stacked its field and button until 992 pixels and then gave the field most of the row. From 768 pixels they are now equal halves of one row, and the answer takes the button’s place. The field was locked while the device was looking; now typing a city ends the wait. "Two or more" cars has a car seen from the front in place of two small ones, and the travel limit has a mark at each of its words. The mocks shared some of these faults and changed first. A new test compares 17 states with their mocks, part by part, at six widths in both themes. |
 | 17 December 2026 | Collection update email | There was no email. It now has the design’s card: a small wordmark with "View in browser" at the right, the hero from edge to edge, the name in violet over the headline, each event with its picture, date, title, place and "See the event", the violet "See all" button, and the way to Oggio. It matches its mock to the pixel at 320, 390, 600 and 1280 px, and stays light. The mock changed once: a long name wraps on a phone, and its button now keeps its room above and below. |
 | 17 December 2026 | Collection confirmation email | There was no email. Someone who signs up for a collection’s updates is now asked to confirm, in the design’s card: the small wordmark, "One tap and you’re in", the question with the collection’s name in bold, the hero at two to one, the violet "Confirm my email" over its link, and how to ignore it under a line. It matches its mock to the pixel at 320, 390, 600 and 1280 px, and stays light. The server behind it stores and confirms an address. The signup box and the confirm page come next. |
+| 17 December 2026 | Edit an answer | Phones had no Cancel. On wider screens it stood after "Save changes" and ran past the content. Cancel now comes first at every width, and the two buttons end where the content does. The form and "Your other answers" have the design’s eight and four columns. The list was in an order of its own and wrapped long summaries; it now follows setup, with one line each. Headings are 32, 36 and 44 pixels, and a screen reader hears "Your household – Children", where it heard "Your householdChildren". Choosing a smaller household now says whose answers the save removes, as setup does, and "Edit Ada’s name" sits beside "Remove Ada". The design had neither, nor a loading, saving, failed or refused state, so all of them were drawn there first. A browser test compares every state with its mock at six widths. |
 
 ### Every screen
 

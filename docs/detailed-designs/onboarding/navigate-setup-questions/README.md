@@ -22,7 +22,7 @@ The [four live walks](../../../../frontend/e2e/live/setup-navigation.spec.ts) ch
 
 | Mock | States |
 |---|---|
-| Setup · About you | [default](../../../mocks/pages/setup-about/default.html) · [empty](../../../mocks/pages/setup-about/empty.html) · [invalid](../../../mocks/pages/setup-about/invalid.html) · [solo](../../../mocks/pages/setup-about/solo.html) · [with-partner](../../../mocks/pages/setup-about/with-partner.html) · [with-kids](../../../mocks/pages/setup-about/with-kids.html) · [loading](../../../mocks/pages/setup-about/loading.html) · [error](../../../mocks/pages/setup-about/error.html) · [submitting](../../../mocks/pages/setup-about/submitting.html) |
+| Setup · About you | [default](../../../mocks/pages/setup-about/default.html) · [empty](../../../mocks/pages/setup-about/empty.html) · [invalid](../../../mocks/pages/setup-about/invalid.html) · [solo](../../../mocks/pages/setup-about/solo.html) · [with-partner](../../../mocks/pages/setup-about/with-partner.html) · [with-kids](../../../mocks/pages/setup-about/with-kids.html) · [removes](../../../mocks/pages/setup-about/removes.html) · [loading](../../../mocks/pages/setup-about/loading.html) · [error](../../../mocks/pages/setup-about/error.html) · [submitting](../../../mocks/pages/setup-about/submitting.html) |
 | Setup · Children | [default](../../../mocks/pages/setup-children/default.html) · [empty](../../../mocks/pages/setup-children/empty.html) · [limit](../../../mocks/pages/setup-children/limit.html) · [invalid](../../../mocks/pages/setup-children/invalid.html) · [loading](../../../mocks/pages/setup-children/loading.html) · [error](../../../mocks/pages/setup-children/error.html) · [submitting](../../../mocks/pages/setup-children/submitting.html) |
 | Setup · Partner | [default](../../../mocks/pages/setup-partner/default.html) |
 
@@ -70,6 +70,7 @@ The aside and the count name the groups as "About you", "Your partner", "Childre
 3. Given two saved children, when the visitor removes one card in `children` and activates "Continue", then only that child is deleted and the other keeps its answers and its place in the order.
 4. Given saved children, when `home` changes to "Just me" or "Me and a partner", then every child answer is deleted on the server.
 5. Given a location request is pending, when the visitor leaves the `location` group, then a late reply is ignored and not saved.
+6. Given a partner or children have saved answers, when "Who’s at home?" is changed so that they leave, then the notice of L2-229 criterion 8 shows under the choices, starting "Continuing removes" instead of "Saving removes".
 
 </details>
 

@@ -18,6 +18,7 @@ class "Edit" as he <<Angular>> {
   #group: EditGroup
   #others: Signal<AnswerLink[]>
   #saving: WritableSignal<boolean>
+  #summary: Signal<Failure | undefined>
   #disabled: Signal<boolean>
   #save(event: Event): Promise<void>
   #cancel(): void

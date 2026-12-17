@@ -81,13 +81,13 @@
                 <og-icon name="alert-circle" />{{ homeError() }}
               </p>
             }
+            @if (removal(); as removed) {
+              <og-alert tone="warning">
+                Continuing removes the saved answers for {{ removed.who }}. We’ll keep their weekly
+                plans under Everyone.
+              </og-alert>
+            }
           </div>
-        }
-        @if (removal(); as removed) {
-          <og-alert tone="warning">
-            Continuing removes the saved answers for {{ removed.who }}. We’ll keep their weekly
-            plans under Everyone.
-          </og-alert>
         }
       </div>
       <og-footer

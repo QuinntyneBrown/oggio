@@ -510,7 +510,7 @@ def toggle_chip(label: str, pressed: bool, disabled: bool = False) -> str:
 
 
 def field(fid: str, label: str, value: str = "", *, typ: str = "text", help_text: str = "", error: str = "",
-          placeholder: str = "", extra: str = "", attrs: str = "", readonly: bool = False) -> str:
+          placeholder: str = "", extra: str = "", attrs: str = "", readonly: bool = False, disabled: bool = False) -> str:
     described = [x for x, on in ((f"{fid}-error", error), (f"{fid}-help", help_text)) if on]
     db = f' aria-describedby="{" ".join(described)}"' if described else ""
     inv = ' aria-invalid="true"' if error else ""
@@ -519,7 +519,7 @@ def field(fid: str, label: str, value: str = "", *, typ: str = "text", help_text
     help_html = f'<span class="field__help" id="{fid}-help">{help_text}</span>' if help_text else ""
     err_html = f'<span class="field__error" id="{fid}-error" role="alert">{icon("alert-circle")}{error}</span>' if error else ""
     return (f'<div class="field{extra}"><label class="field__label" for="{fid}">{label}</label>'
-            f'<input class="input" id="{fid}" name="{fid}" type="{typ}"{val}{ph}{db}{inv}{" readonly" if readonly else ""}{attrs}>{err_html}{help_html}</div>')
+            f'<input class="input" id="{fid}" name="{fid}" type="{typ}"{val}{ph}{db}{inv}{" readonly" if readonly else ""}{" disabled" if disabled else ""}{attrs}>{err_html}{help_html}</div>')
 
 
 def save_failed(msg: str = "Couldn’t save. Please try again.", *, note="Your answer is still here.", focus=False) -> str:
@@ -746,7 +746,7 @@ LOC_T, LOC_L = "Where do you live?", "We only need a rough area to find what’s
 
 def loc_body(value="Ottawa", *, error="", geo="idle", disabled=False, placeholder="e.g. Ottawa or K1M"):
     f = field("place", "City or postal code", value, error=error, placeholder=placeholder, attrs=' autocomplete="postal-code"',
-              readonly=disabled)
+              disabled=disabled)
     if geo == "located":
         g = f'<p class="status-pill" tabindex="-1">{icon("check-circle")}Found you near Ottawa</p>'
     elif geo == "locating":
