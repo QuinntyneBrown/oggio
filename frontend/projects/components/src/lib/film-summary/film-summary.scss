@@ -1,0 +1,30 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font: var(--text-body-compact);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+img {
+  flex: none;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+img.large {
+  width: 25%;
+  height: auto;
+  aspect-ratio: 2/3;
+}
+strong {
+  display: block;
+  color: var(--color-fg-default);
+  font: var(--text-h3);
+}
+.opening {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-fg-accent);
+}
+.where {
+  display: block;
+}

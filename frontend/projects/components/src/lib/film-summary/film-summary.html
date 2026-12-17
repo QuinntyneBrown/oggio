@@ -1,0 +1,14 @@
+<img [src]="film().poster" alt="" width="48" height="72" [class.large]="detail()" />
+<div>
+  <span class="opening">In theatres · {{ date() }}</span>
+  @if (detail()) {
+    <ng-content />
+  } @else {
+    <strong>{{ film().title }}</strong>
+  }
+  <span>{{ film().certificate }} · {{ duration() }}</span>
+  @if (detail() && film().genres) {
+    · {{ film().genres }}
+  }
+  <span class="where">Playing at theatres near you</span>
+</div>

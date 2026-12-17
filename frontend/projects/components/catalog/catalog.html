@@ -145,9 +145,20 @@
           <h2>Family plans</h2>
           <og-pick-card [pick]="pick" /><og-pick-summary [pick]="pick" />
           <og-next-card title="Storytime" reason="It’s close by." href="#main" />
-          <og-day-list [days]="days" /><og-day-panel [day]="days[0]" /><og-coming-up
-            [days]="days"
-          />
+          <og-film-summary
+            [film]="{
+              id: 1,
+              title: 'Lighthouse Fox',
+              certificate: 'PG',
+              release: '2026-06-13',
+              poster: '/images/charlie-brown-christmas.jpg',
+              genres: 'Adventure',
+              overview: '',
+              runtime: 94,
+            }"
+          /><og-film-credits /> <og-day-list [days]="days" /><og-day-panel
+            [day]="days[0]"
+          /><og-coming-up [days]="days" />
           <og-confidence-meter level="early" />
           <og-plan-row day="Tuesday" title="Swimming" start="16:00" end="17:00" />
           <og-today-plan-row title="Storytime" start="11:00" end="11:45" venue="Library" />
