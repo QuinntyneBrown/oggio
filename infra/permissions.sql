@@ -67,6 +67,16 @@ IF OBJECT_ID('dbo.PendingIdentities') IS NOT NULL
   GRANT SELECT, INSERT, DELETE ON dbo.PendingIdentities TO [oggio-api]
 IF OBJECT_ID('dbo.HouseholdKeys') IS NOT NULL
   GRANT SELECT, INSERT, DELETE ON dbo.HouseholdKeys TO [oggio-api]
+IF OBJECT_ID('dbo.ImportRuns') IS NOT NULL
+  GRANT SELECT, INSERT, UPDATE ON dbo.ImportRuns TO [oggio-api]
+IF OBJECT_ID('dbo.ImportParts') IS NOT NULL
+  GRANT SELECT, INSERT, DELETE ON dbo.ImportParts TO [oggio-api]
+IF OBJECT_ID('dbo.ShareContacts') IS NOT NULL
+  GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.ShareContacts TO [oggio-api]
+IF OBJECT_ID('dbo.Shares') IS NOT NULL
+  GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.Shares TO [oggio-api]
+IF OBJECT_ID('dbo.ShareStops') IS NOT NULL
+  GRANT SELECT, INSERT, DELETE ON dbo.ShareStops TO [oggio-api]
 GO
 -- Limit the worker's cleanup authority to expired discovery history.
 CREATE OR ALTER PROCEDURE dbo.CleanDiscoveryHistory AS

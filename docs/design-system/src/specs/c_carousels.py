@@ -49,11 +49,12 @@ FREE = part(ALL, "event-card", 0)                       # free, with a score
 PAID = next(c for c in (part(ALL, "event-card", i) for i in range(34)) if "event-card__free" not in c)
 WIDE = part("pages/today/default", "event-card", 0)     # first card of the wide carousel that leads Today
 WEEKEND_ROW = part("pages/today/default", "carousel", 13)  # "Coming up this weekend": the wide row that closes Today
-WEEKEND_CARD = re.search(r"<li>(<a class=\"event-card\".*?</a>)</li>", WEEKEND_ROW, re.S).group(1)
+WEEKEND_CARD = re.search(r"<li>(<a class=\"event-card\".*?</a>)<span class=\"event-card__tools\">", WEEKEND_ROW, re.S).group(1)
 STATIC_CARD = part("pages/admin-carousel/default", "event-card", 0)  # the admin preview: not a link
 GRID = '<ul class="event-grid">' + "".join(f"<li>{part(ALL, 'event-card', i)}</li>" for i in range(5)) + "</ul>"
 GRID_LOADING = part("pages/today-carousel/loading", "event-grid")
 SKELETON = re.search(r"<li>(.*?)</li>", GRID_LOADING, re.S).group(1)
+SHARED = re.search(r"<li>(<a class=\"event-card\".*?)</li>", part(ALL, "event-grid"), re.S).group(1)  # with Share beside the link
 LINKED = FREE.replace('<a class="event-card"', '<a class="event-card" {s}', 1)
 CARD_CODE = """<a class="event-card" href="https://…" target="_blank" rel="noopener noreferrer"
    aria-label="Storytelling picnic, 12:00 PM, 4-minute drive, Free, Rideau Hall grounds, Oggio score 92, Family favourite (opens in a new tab)">
@@ -74,7 +75,7 @@ event_card = {
     "lead": "One event to browse: a photo, when and how far, the title and the venue, all one link to the listing.",
     "native": "<code>&lt;a&gt;</code> that opens the listing in a new tab",
     "overview": '<p>Use for every event in an <a href="event-carousel.html">event carousel</a> and in its See all grid. It carries the '
-                'facts a family needs to choose and nothing else: no reason, no confidence, no button. A considered recommendation belongs in a '
+                'facts a family needs to choose and nothing else: no reason and no confidence. Share sits over the photo, beside the link and never inside it. A considered recommendation belongs in a '
                 '<a href="pick-card.html">pick card</a>. In Oggio Admin the same card previews a carousel and is not a link.</p>',
     "anatomy": {
         "figure": one(FREE),
@@ -92,6 +93,8 @@ event_card = {
          "caption": "An event that does not start today leads with its weekday: “Sun 12:30 PM · 15 min · $13”. Only “Coming up this weekend” holds such events."},
         {"title": "Preview", "html": one(STATIC_CARD),
          "caption": "In the Oggio Admin preview the card is a <code>&lt;span&gt;</code>: it shows the day as well as the time and opens nothing."},
+        {"title": "With Share", "html": f'<ul class="event-grid" style="display: block; width: var(--carousel-card-sm)"><li>{SHARED}</li></ul>',
+         "caption": "Where a family can share (L2-285). The list item holds the card and the button, each its own stop for the keyboard."},
         {"title": "In a grid", "html": GRID, "caption": "See all: the same card in 2, 3, 4 or 5 columns."},
         {"title": "Loading", "html": one(SKELETON), "caption": "A placeholder with the photo's ratio, so nothing moves when the card arrives."},
     ],
@@ -114,10 +117,10 @@ event_card = {
                  [TEXT, MUTED, ("Free label and score on their pill", "--color-fg-default", "--color-bg-surface", 4.5), RING_PAGE],
                  keys=LINK_KEYS, focus=RING + " In a carousel, a card that takes focus scrolls fully into view.",
                  motion="The photo scales by 3% on hover over <code>--duration-base</code>. Reduced motion removes the transition.",
-                 touch="The card is far larger than 44 by 44px. Cards in a carousel are 12px apart."),
+                 touch="The card is far larger than 44 by 44px. Share is 44 by 44px. Cards in a carousel are 12px apart."),
     "content": ["Line: <code>1:30 PM · 12 min</code>, <code>4:00 PM · 9 min · $6</code>, <code>10:30 AM · 18 min · Check price</code>.",
                 "An event on another day leads with the short weekday: <code>Sat 9:00 AM · 17 min · $35</code>. The accessible name says “Saturday”.",
-                "Keep the carousel card a single link. Save event belongs on a Today pick (L2-247).",
+                "Keep the card itself a single link and put Share beside it. Save event belongs on a Today pick (L2-247).",
                 "Travel is the household's own: driving minutes, or walking minutes for a household on foot.",
                 "Use the listing's title as it is. Do not shorten it by hand; the card cuts it at two lines.",
                 "Nothing on the card says whether the event was hand-picked, automatic or suggested by AI."],
@@ -133,6 +136,7 @@ event_card = {
                 (".event-card__art", "The photo frame, with a fixed ratio."), (".event-card__free", "Free label."),
                 (".event-card__score", "Holds the small score badge."), (".event-card__meta", "When, travel and price."),
                 (".event-card__title", "Title, two lines."), (".event-card__where", "Venue, one line."),
+                (".event-card__tools / __share", "Holds Share over the photo. A sibling of the card, inside the list item."),
                 (".event-grid", "The See all grid of cards."), (".back-link", "The way back above a See all page."),
                 (".skeleton--card", "Placeholder for the photo.")],
     "sources": ["pages/today/default", "pages/today/edge", "pages/today-carousel/default", "pages/today-carousel/loading",

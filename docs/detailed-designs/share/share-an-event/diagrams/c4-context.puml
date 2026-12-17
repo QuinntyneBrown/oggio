@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Share an event
+Person(family, "Signed-in family member", "Chooses an event and who to tell")
+Person(friend, "Family member or friend", "Needs no account")
+System(og, "Oggio", "Keeps contacts, builds and sends one email per person")
+System_Ext(mail, "Mail provider", "Delivers the email; tracking off")
+System_Ext(site, "Organiser's listing", "The event's own page")
+Rel(family, og, "Shares an event with a note", "HTTPS")
+Rel(og, mail, "Hands over each email", "SMTP with TLS")
+Rel(mail, friend, "Delivers the email")
+Rel(friend, site, "See the event", "HTTPS")
+Rel(friend, og, "Visits oggio.ca or stops the emails", "HTTPS")
+@enduml

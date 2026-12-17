@@ -69,7 +69,7 @@ Do this in order, because each step depends on the one before:
 
 For an existing installation, apply the [API grants](../infra/permissions.sql) again with `./infra/setup.ps1 -PermissionsOnly` after the [push subscription migration](../backend/src/Oggio.Infrastructure/Migrations/20261216102932_PushSubscriptions.cs). The API identity needs SELECT, INSERT, UPDATE and DELETE on `dbo.PushSubscriptions` for session cleanup and subscription storage. This migration enables storage only. [Browser registration and delivery](test-plans/push-notifications/README.md) are opt-in. Configure `Push__PublicKey` and `Push__PrivateKey` from the secret store as the unpadded base64url P-256 point (65 bytes, uncompressed) and scalar (32 bytes). Set `Push__Subject` to a monitored operator mailto address. Leave push unconfigured until that address and key custody are verified. Invalid or unrelated keys keep push unavailable.
 
-Verify that `https://oggio.ca/api/auth/state` answers `"configured":true`, that `/sign-in` leaves for Google and returns signed in, and that `https://admin.oggio.ca/api/auth/state` returns 404. Later runs of `setup.ps1` keep these settings.
+Verify that `https://oggio.ca/api/auth/state` answers `"configured":true`, that `/sign-in` leaves for Google and returns signed in, and that `https://admin.oggio.ca/api/auth/state` returns 404. Later runs of `setup.ps1` keep every `Admin__`, `Accounts__`, `Email__`, `Export__`, `Push__` and `Share__` setting.
 
 The API image sets `Accounts__CityDatabase=/app/cities`. The [Docker build](../Dockerfile)
 checks the SHA-256 of a pinned [DB-IP City Lite](https://db-ip.com/db/download/ip-to-city-lite)
@@ -120,6 +120,12 @@ The morning email and the Sunday look-ahead stay off, and their section of My Ac
 
 The data export (L2-211 to L2-215) also needs `Export__Enabled` set to `true`. It needs `Email__UnsubscribeKey`: each stored file is also sealed with a key derived from it, so the database alone cannot open one. Changing that secret strands files that are still waiting. The relay must be allowed to send from `account@oggio.ca`, sign it for SPF, DKIM and DMARC, and add no tracking. Before leaving it on, ask for one export and download it from the email.
 
+### Sharing and admin imports
+
+The [share migration](../backend/src/Oggio.Infrastructure/Migrations/20261217035206_Shares.cs) adds `dbo.ShareContacts`, `dbo.Shares` and `dbo.ShareStops`. Nothing reads them yet. Apply the grants once it is released, before any release that does. Account deletion and the data export will use these tables, and both would fail without the grants.
+
+The same run grants `dbo.ImportRuns` and `dbo.ImportParts`, which an earlier migration added without any. Until then, uploading an event file in Oggio Admin fails in production.
+
 ### What CI proves
 
 CI runs both builds against an isolated API. It sets the host name itself and replaces Google with a local responder, so a green run says nothing about the live domain.
@@ -140,14 +146,14 @@ A pull request targeting `main` checks its proposed merge. The trace job records
 1. For each new commit on `main`, [CI](../.github/workflows/ci.yml) looks up the [latest matching PR run](../tools/pr-checks.mjs). When CI succeeded in this repository and both parents and the entire tree match, the release reuses trace, backend, frontend and browser test results. If a merge arrives while those checks are still running, `pr_checks` waits up to a minute for the matching record and up to ten minutes total for success. The audit, release build and image smoke test proceed in parallel. The job logs the PR run ID and checks the record again before reusing the result. Direct pushes, squash or rebase merges, changed trees, stale bases, missing records, timeouts, failed checks and lookup errors take the full verification path.
 2. Every release audits dependencies, rebuilds the clients and the production image from the merged commit, and smoke tests that image. Only the main workflow exports and publishes it. The lookup reads GitHub metadata and downloads no PR files.
 3. [Deploy](../.github/workflows/deploy.yml) takes verified commits after the live one, oldest first. It waits for a commit whose checks are unfinished and skips a failed one.
-4. It applies any new migrations, creates a revision without traffic, and checks `/health`, the Toronto calendar and a public event score. It then moves traffic, updates the discovery job and checks again.
+4. It applies any new migrations, creates a revision without traffic, and checks `/health`, the Toronto calendar, a public event score and `/api/events/areas`. The area list loads the same public calendar index used by Today without creating a household. An empty array is valid. It then moves traffic, updates the discovery job and checks again.
 5. If a check fails, it restores both workloads to the previous image. The commit's `release` status shows the reason. The schema is not rolled back.
 
 ### When Today or Admin events returns HTTP 500
 
 The public calendar can still work when the API cannot read `dbo.EventScores`. The release checks an unknown occurrence through `/api/scores/` followed by 64 zeroes. This reads the table without a household or a write. Expect HTTP 200 with a null number, zero sources and an empty list of factors.
 
-If Azure Monitor reports a denied SQL permission, check the table against [the grants](../infra/permissions.sql). Migrations create tables before the identities have access. After a migration adds a table, run `./infra/setup.ps1 -PermissionsOnly` as the SQL server’s Entra administrator. Confirm the temporary firewall rule is gone, check the score response and reload Today with a completed household. Retry the release if it rolled back.
+If Azure Monitor reports a denied SQL permission, check the table against [the grants](../infra/permissions.sql). Migrations create tables before the identities have access. After a migration adds a table, pull `main`, because the script reads the grants from your checkout. Then run `./infra/setup.ps1 -PermissionsOnly` as the SQL server’s Entra administrator. It ends with “Every table has its grants.” or names the tables that were left out. Confirm the temporary firewall rule is gone, check the score response and reload Today with a completed household. Retry the release if it rolled back.
 
 ### Operator event transfers
 

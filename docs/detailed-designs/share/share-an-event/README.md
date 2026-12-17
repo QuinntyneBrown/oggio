@@ -1,0 +1,131 @@
+# Share an event
+
+**Status:** Planned in [#532](https://github.com/QuinntyneBrown/oggio/issues/532).
+
+## Overview
+
+A signed-in family can email an event to people in the household and to anyone else it adds. Each person gets a separate email with the event, a link to its listing when it has one, and a link to oggio.ca. This feature covers the Share button, the Share page, saved contacts, the send queue, the email and the links that stop it.
+
+**contact** — a person an account has saved an email for, either a household member or someone else
+**member** — the household slot a family contact belongs to: `partner`, or a child's slot
+**one-time person** — someone added without saving; the address goes only with that share
+**stop** — a person's choice to get no more share emails, from one account or from every account
+**address hash** — an HMAC-SHA-256 of the trimmed, lower-case email under the unsubscribe key
+
+Signing in and returning to the page belong to [Sign in with Google](../../account/sign-in-with-google/README.md). The emails a family sends itself belong to [Schedule the morning email](../../account/schedule-the-morning-email/README.md).
+
+## Description
+
+### The page
+
+`SharePage` opens at `/share/event/:id` or `/share/film/:id`. One read returns the event, the household's people, the saved contacts and who has stopped these emails. Names and ages of family members come from the household each time, so a changed name never goes stale. Both addresses join the list of places sign-in may return to, and neither needs a household.
+
+The preview beside the form is a small Angular copy of the email's layout. It follows the note as it is typed and is left out below LG.
+
+### Contacts
+
+`ShareContacts` holds one row per saved address and belongs to the account, so Explore can share without a household. A family row stores the member slot and no name. Any other row stores the name.
+
+Saving the household moves or deletes family rows in the same transaction, with the same `PreviousIndices` mapping that keeps weekly plans on the right child. "Delete everything" on Household deletes family rows and keeps other people. Deleting the account deletes every contact and queued share through `AccountDeletion`, which the offline restore also uses.
+
+### Sending
+
+The request names an event, contact IDs, any one-time people and the note. It cannot carry a title, time, price, picture or link, and an unexpected field is refused. `ShareEvents` finds the event in the stored listings by its full or 16-character ID, or the film by its number.
+
+`ShareQueue` writes one `Shares` row per person in one serializable transaction, after it counts the account's rows from the last 24 hours. The `Idempotency-Key` is unique for the account and the person's position, so a repeated request answers as the first one did and adds nothing.
+
+`ShareJob` follows `ExportJob`: it claims a row with a conditional update before any work. It then checks the stops, the event and the account again, builds the email and hands it over. Share emails take slots from the 20 that exports use, so the 80 slots the morning email uses first stay free. A clear temporary refusal is retried for up to 30 minutes. An unconfirmed delivery is never sent again.
+
+When a row finishes, the same update clears its name, address and note. The rest of the row is deleted after 30 days.
+
+### The email
+
+`ShareEmail` encodes every value and returns an HTML and a text part. `SmtpMailSender` gains a sender name so that the email reads "{first name} via Oggio". The picture is used only when its address is one of Oggio's own `/images/` files. `See the event` appears only for an `https` listing.
+
+### Stopping
+
+Each email carries two signed links. The token holds the address hash, the account (for one sender), the kind and an expiry 90 days away. It has to stand alone because the address is erased once the email has gone. `GET` shows the question and changes nothing. `POST` writes a `ShareStops` row.
+
+A stop for every sender has no account and outlives them all. **Changing `Email__UnsubscribeKey` would forget every stop**, because the hashes would no longer match. The operator guide must say that the key is kept for good.
+
+### Availability
+
+Sharing is on when `Share:Enabled`, email delivery and `Email:PostalAddress` are all set. `GET /api/share` answers 204 when it is on and 404 when it is not, and the web app asks once per visit. Every other share address also answers 404 when it is off.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/share` | Says whether sharing is available. No account needed. |
+| `GET /api/share/{kind}/{id}` | The event, the family, the saved people and who has stopped these emails. |
+| `PUT /api/share/family/{member}` | Saves an address, or removes it when empty. |
+| `POST`, `PUT` and `DELETE /api/share/people` | Adds, changes or removes another person. |
+| `POST /api/share` | Queues the emails. Needs an `Idempotency-Key`. |
+| `GET` and `POST /api/unsubscribe` | Reads or applies a stop link. No account needed. |
+
+| Outcome | Result |
+|---|---|
+| Accepted | 202, then "Shared with {names}" |
+| Invalid email, name or note | 400 ProblemDetails beside the field |
+| Not signed in | 401, then sign-in and back to this event |
+| Another account's contact, or sharing is off | 404 |
+| Someone has stopped these emails | 409, and the row reads "Doesn’t want these emails" |
+| The event has ended or left the listings | 410 |
+| More than 50 emails in 24 hours | 429 with `Retry-After` |
+
+### Order of work
+
+The tables and their grants are released before any code reads them, because account deletion and export use them as soon as contacts exist. Contacts come next, then sending, then the page. The button reaches Today and Film first, then the carousels and Ahead. Explore follows [#519](https://github.com/QuinntyneBrown/oggio/issues/519), when every event in an area file gets a short ID. That file must stay under 1 MB (L2-284).
+
+**Mocks** — [Share](../../../mocks/pages/share/default.html) · [No emails yet](../../../mocks/pages/share/empty.html) · [Adding someone](../../../mocks/pages/share/adding.html) · [Sending](../../../mocks/pages/share/sending.html) · [Sent](../../../mocks/pages/share/sent.html) · [Failed](../../../mocks/pages/share/error.html) · [The email](../../../mocks/notifications/share-email/default.html) · [Without a listing](../../../mocks/notifications/share-email/no-link.html) · [Stop one sender](../../../mocks/pages/unsubscribe/share.html) · [Stop all](../../../mocks/pages/unsubscribe/share-all.html)
+
+**Design system** — [Settings section](../../../design-system/components/settings-section.html) · [Checkbox](../../../design-system/components/checkbox.html) · [Form field](../../../design-system/components/form-field.html) · [Textarea](../../../design-system/components/textarea.html) · [Event card](../../../design-system/components/event-card.html) · [Email preview](../../../design-system/components/email-preview.html)
+
+## Requirements
+
+| L2 ID | Refines (L1) | Requirement |
+|---|---|---|
+| [`L2-285`](../../../specs/L2.md#l2-285-share-button) | `L1-033` | Every event surface shall offer "Share" beside the event's own link, keep the event through sign-in and hide the button when sharing is unavailable. |
+| [`L2-286`](../../../specs/L2.md#l2-286-choose-family-members) | `L1-033` | The Share page shall list the rest of the household, save an optional email for each person and start with nobody chosen. |
+| [`L2-287`](../../../specs/L2.md#l2-287-other-people) | `L1-033` | A family shall be able to add, change and remove other people, or add someone for one share only. |
+| [`L2-288`](../../../specs/L2.md#l2-288-send-a-share) | `L1-033` | A share shall be sent once however often it is retried, and shall say who gets it, or why it was not sent. |
+| [`L2-289`](../../../specs/L2.md#l2-289-the-share-email) | `L1-033` | Each person shall get their own HTML and text email, built from Oggio's record of the event, with the listing's link when there is one and always oggio.ca. |
+| [`L2-290`](../../../specs/L2.md#l2-290-stop-share-emails) | `L1-033` | Anyone who gets a share email shall be able to stop one sender or all of Oggio without an account. |
+| [`L2-291`](../../../specs/L2.md#l2-291-sharing-privacy-and-limits) | `L1-033` | Contacts shall be private to the account, limited in number, erased with it, and never logged or sent to a language model. |
+| [`L2-292`](../../../specs/L2.md#l2-292-share-layout-and-accessibility) | `L1-033` | The page shall work from XS to XL, by keyboard and screen reader, in both themes. |
+
+## Diagrams
+
+### System context
+
+The family chooses who to tell. Oggio hands one email per person to the mail provider.
+
+![System context](diagrams/c4-context.png)
+
+### Containers
+
+The API queues each email in the database and a background job in the same container sends it.
+
+![Containers](diagrams/c4-container.png)
+
+### Components
+
+Only the server reads the event's facts. The page never supplies them.
+
+![Components](diagrams/c4-component.png)
+
+### Class structure
+
+Three tables hold contacts, queued emails and stops.
+
+![Class structure](diagrams/class-structure.png)
+
+### Behaviour — Send a share
+
+The answer comes back once the emails are queued. The personal parts of each row go as soon as it finishes.
+
+![Behaviour — Send a share](diagrams/sequence-send-a-share.png)
+
+### Behaviour — Stop share emails
+
+The link needs no account, and opening it changes nothing.
+
+![Behaviour — Stop share emails](diagrams/sequence-stop-share-emails.png)

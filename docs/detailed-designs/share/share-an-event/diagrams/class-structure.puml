@@ -1,0 +1,95 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Share an event
+class ShareController {
+  +Available(): IActionResult
+  +Read(kind, id): SharePageView
+  +SaveFamily(member, email): IActionResult
+  +SavePerson(id?, name, email): IActionResult
+  +RemovePerson(id): IActionResult
+  +Send(request, key): IActionResult
+}
+class ShareRequest {
+  +Kind: "event"|"film"
+  +Id: string
+  +Contacts: Guid[]
+  +People: OneTimePerson[]
+  +Note: string?
+}
+class ShareEvents {
+  +Find(kind, id): SharedEvent?
+}
+class SharedEvent {
+  +Title: string
+  +When: string
+  +Where: string
+  +Cost: string
+  +Listing: Uri?
+  +Image: string?
+  +Ends: DateTimeOffset
+}
+class ShareQueue {
+  +Add(account, request, key): ShareOutcome
+}
+class ShareContactRow {
+  +Id: Guid
+  +AccountId: Guid
+  +Member: string?
+  +Name: string?
+  +Email: string
+}
+class ShareRow {
+  +Id: Guid
+  +AccountId: Guid
+  +Key: string
+  +Position: int
+  +EventKind: string
+  +EventId: string
+  +Name: string?
+  +Email: string?
+  +Note: string?
+  +State: string
+  +Attempts: int
+  +CreatedAt: DateTimeOffset
+  +EndedAt: DateTimeOffset?
+}
+class ShareStopRow {
+  +AddressHash: string
+  +AccountId: Guid
+  +StoppedAt: DateTimeOffset
+}
+class ShareStops {
+  +Has(email, account): bool
+  +Link(email, account?): Uri
+  +Verify(token): ShareStop?
+  +Save(stop): Task
+}
+class ShareJob {
+  +Run(now): Task
+}
+class ShareEmail {
+  +Build(share, event, links): Mail
+}
+ShareController ..> ShareRequest
+ShareController --> ShareEvents
+ShareController --> ShareContactRow
+ShareController --> ShareQueue
+ShareEvents ..> SharedEvent
+ShareQueue --> ShareRow : one per person
+ShareQueue --> ShareStops
+ShareJob --> ShareRow : claims and clears
+ShareJob --> ShareEvents
+ShareJob --> ShareEmail
+ShareJob --> ShareStops
+ShareStops --> ShareStopRow
+note bottom of ShareStopRow : An empty AccountId stops every sender
+@enduml

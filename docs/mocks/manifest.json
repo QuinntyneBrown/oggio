@@ -617,7 +617,8 @@
       "opens_from": "today",
       "requirements": [
         "L2-278",
-        "L2-279"
+        "L2-279",
+        "L2-285"
       ],
       "not_applicable": {}
     },
@@ -2301,12 +2302,17 @@
         "default",
         "sunday",
         "done",
-        "error"
+        "error",
+        "share",
+        "share-all",
+        "share-done",
+        "share-all-done"
       ],
       "route": "/unsubscribe",
       "opens_from": "morning-email",
       "requirements": [
         "L2-192",
+        "L2-290",
         "L2-193",
         "L2-194",
         "L2-078",
@@ -2359,6 +2365,75 @@
       "not_applicable": {
         "loading": "The page has nothing to load: the link is checked when the button is activated.",
         "empty": "No collection."
+      }
+    },
+    {
+      "id": "share",
+      "kind": "page",
+      "title": "Share",
+      "states": [
+        "default",
+        "film",
+        "loading",
+        "empty",
+        "solo",
+        "family-email",
+        "family-invalid",
+        "adding",
+        "invalid",
+        "editing",
+        "once",
+        "stopped",
+        "note-link",
+        "sending",
+        "sent",
+        "sent-film",
+        "error",
+        "limit",
+        "ended",
+        "unlisted",
+        "edge"
+      ],
+      "route": "/share/event/:id",
+      "opens_from": "today",
+      "requirements": [
+        "L2-285",
+        "L2-286",
+        "L2-287",
+        "L2-288",
+        "L2-290",
+        "L2-291",
+        "L2-292",
+        "L2-078",
+        "L2-080",
+        "L2-085",
+        "L2-086",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "share-email",
+      "kind": "notification",
+      "title": "Share email",
+      "states": [
+        "default",
+        "no-link",
+        "plain"
+      ],
+      "opens_from": "share",
+      "requirements": [
+        "L2-289",
+        "L2-290",
+        "L2-291"
+      ],
+      "not_applicable": {
+        "info": "A message someone receives. It has no outcome of its own.",
+        "success": "A message someone receives. It has no outcome of its own.",
+        "warning": "A message someone receives. It has no outcome of its own.",
+        "danger": "A message someone receives. It has no outcome of its own."
       }
     }
   ]

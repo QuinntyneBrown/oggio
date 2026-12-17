@@ -151,7 +151,7 @@ email_preview = {
     "classes": [(".email / __meta / __body / __title / __lead", "Card, header lines, body, heading, muted line."), (".email__pick / __pick-title / __facts", "A pick panel."),
                 (".email__days / __day / __pickline", "The week list."), (".email__actions / __foot", "Buttons and footer.")],
     "sources": ["notifications/morning-email/default", "notifications/sunday-email/default"],
-    "drift": "none. Derived from Today and Ahead copy; not in the Magic Patterns design.",
+    "drift": "none. Derived from Today and Ahead copy; not in the Magic Patterns design. The share email (notifications/share-email/default) is drawn there and uses the same frame with its own body.",
 }
 
 # ----------------------------------------------------------------- push ----

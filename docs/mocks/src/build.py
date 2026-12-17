@@ -15,6 +15,7 @@ import json
 from pathlib import Path
 
 import score as S
+import share
 
 ROOT = Path(__file__).resolve().parent.parent
 FOLDER = {"page": "pages", "dialog": "dialogs", "notification": "notifications"}
@@ -107,6 +108,8 @@ ICONS = {
     "minus": '<path d="M5 12h14"/>',
     "calendar-plus": '<path d="M8 2v4M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18M16 19h6M19 16v6"/>',
     "calendar-clock": '<path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4M8 2v4M3 10h5"/><circle cx="16" cy="16" r="6"/><path d="M16 14v2l1 1"/>',
+    "share": '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+    "send": '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
     "mail": '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
 }
 
@@ -931,7 +934,7 @@ def pick_card(p, n, *, state="idle", rephrase="idle", why_text=None, why_extra="
             <p class="pick-card__facts"><span>{p.get("ages", "All ages")}</span>{check}</p>
             <div class="pick-card__foot">
               {add_plan(p, state, clash)}
-              <div class="pick-card__links">{link}{"" if sample else save_event(p, save)}{reph}</div>
+              <div class="pick-card__links">{link}{"" if sample else share.button(globals(), p["title"], small=True) + save_event(p, save)}{reph}</div>
             </div>
           </div>
         </article>'''
@@ -1088,12 +1091,13 @@ def event_card(key):
     heard = "Oggio score: New" if value is None else f"Oggio score {value}, {S.TIERS[tier][0]}"
     spoken = start.replace("Sat ", "Saturday ", 1).replace("Sun ", "Sunday ", 1)
     name = esc(f"{title}, {spoken}, {minutes}-minute drive, {price}, {venue}, {heard} (opens in a new tab)")
+    send = (f'<span class="event-card__tools"><a class="event-card__share" href="{P("share")}" aria-label="Share {esc(title)}">{icon("share")}</a></span>')
     return (f'<a class="event-card" href="{OPL}" target="_blank" rel="noopener noreferrer" aria-label="{name}">'
             f'<span class="event-card__art"><img src="../../assets/carousels/{photo}.jpg" alt="" loading="lazy">'
             + ('<span class="event-card__free">Free</span>' if free else "")
             + f'<span class="event-card__score">{S.badge(value, tier, small=True)}</span></span>'
             f'<span class="event-card__meta">{line}</span>'
-            f'<span class="event-card__title">{title}</span><span class="event-card__where">{venue}</span></a>')
+            f'<span class="event-card__title">{title}</span><span class="event-card__where">{venue}</span></a>{send}')
 
 
 def carousel(slug, *, preview=False):
@@ -1421,7 +1425,7 @@ def outing_card(o, n, total):
             <p class="meta"><span>{icon("clock")}{when}</span></p>
             <p class="meta"><span>{icon("map-pin")}{where}</span></p>
             <p class="text-caption">{ages}</p>
-            <div class="event__foot"><p class="verified">{icon("badge-check")}Verified today</p>{listing(title, primary=False)}</div>
+            <div class="event__foot"><p class="verified">{icon("badge-check")}Verified today</p><span class="cluster">{share.button(globals(), title, small=True)}{listing(title, primary=False)}</span></div>
             {LICENCE}
           </article></li>'''
 
@@ -1838,7 +1842,7 @@ add("plan-toast", "stacked", "Two quick changes: newest at the bottom; each clos
 def main() -> None:
     import re
     import films
-    films.register(screen, add, today_page, P, why)
+    films.register(screen, add, today_page, P, why, lambda title: share.button(globals(), title, film=True))
     import admin
     admin.register(screen, add, ICONS, icon, wordmark, appearance, dialog, toast_region, toast)
     import score
@@ -1851,6 +1855,7 @@ def main() -> None:
     explore.register(globals())
     import account
     account.register(globals())
+    share.register(globals())
     for sub in FOLDER.values():
         folder = ROOT / sub
         if folder.exists():

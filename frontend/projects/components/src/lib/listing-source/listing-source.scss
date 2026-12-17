@@ -35,8 +35,9 @@
     color: var(--color-fg-link);
     text-decoration: underline;
     text-underline-offset: 0.15em;
+    // The link sits flush with the column, so hover thickens the underline instead of filling a pill.
     &:hover {
-      background: var(--color-accent-subtle);
+      text-decoration-thickness: 2px;
     }
     .icon {
       width: var(--icon-size-sm);

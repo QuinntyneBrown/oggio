@@ -1,0 +1,49 @@
+@startuml
+title UML sequence behaviour — Send a share
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Family member" as u
+box "Frontend" #E0F2FE
+  participant "SharePage" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "ShareController" as c
+  participant "ShareEvents" as e
+  participant "ShareQueue" as q
+  participant "ShareJob" as j
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+participant "Mail provider" as m
+u -> p : Pick people, add a note, press Share (L2-288)
+p -> c : POST /api/share with event ID, contact IDs, note and Idempotency-Key
+c -> e : Find the event by ID (L2-289)
+e -> db : Read stored listing or film
+alt ended or no longer listed
+  c --> p : 410
+  p --> u : This event is over, or no longer listed
+else found
+  c -> q : Add one email per person
+  q -> db : Check the key, stops and 24-hour count, then insert rows (L2-291)
+  break over a limit or someone has stopped
+    c --> p : 429 or 409
+  end
+  c --> p : 202
+  p --> u : Shared with the chosen names
+end
+loop every few seconds, for each waiting row
+  j -> db : Reserve a slot and claim the row
+  j -> db : Read the event, account and stops again (L2-290)
+  j -> m : Email to this person only
+  alt accepted or refused for good
+    j -> db : Finish and clear name, address and note (L2-291)
+  else temporary refusal
+    j -> db : Wait, then retry for up to 30 minutes
+  end
+end
+@enduml
