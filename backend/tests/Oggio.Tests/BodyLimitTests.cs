@@ -1,6 +1,6 @@
 // Acceptance Test
-// Traces to: L2-093, L2-116, L2-230
-// Description: Refuse API bodies over 16 KiB, declared or streamed, before anything is saved, while the Admin photo upload keeps its own larger limit.
+// Traces to: L2-093, L2-116, L2-230, L2-327
+// Description: Refuse API bodies over 16 KiB, declared or streamed, before anything is saved, while the two Admin photo uploads keep their own larger limit.
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -98,6 +98,26 @@ public class BodyLimitTests
                 bitmap.SetPixel(x, y, new SKColor((byte)random.Next(256), (byte)random.Next(256), (byte)random.Next(256)));
         using var encoded = bitmap.Encode(SKEncodedImageFormat.Jpeg, 80);
         return encoded.ToArray();
+    }
+
+    [Fact]
+    public async Task ACollectionsHeroMayExceedTheLimitButNothingBesideItMay()
+    {
+        await using var site = new AdminApiTests.Site();
+        using var browser = site.Browser();
+        await site.SignIn(browser, "owner@example.org");
+        const string heroes = "/api/admin/collections/heroes";
+        var photo = AdminApiTests.Picture(3200, 2400, SKEncodedImageFormat.Jpeg);
+        Assert.True(photo.Length > Limit, $"the test photo is {photo.Length} bytes");
+        MultipartFormDataContent Form() => AdminApiTests.Form(photo);
+
+        Assert.Equal(HttpStatusCode.OK, (await browser.PostAsync(heroes, Form())).StatusCode);
+        var json = new ByteArrayContent(photo);
+        json.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await browser.PostAsync(heroes, json)).StatusCode);
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await browser.PutAsync(heroes, Form())).StatusCode);
+        foreach (var path in new[] { "/api/admin/collections", heroes + "/more", $"/api/admin/collections/{Guid.NewGuid()}" })
+            Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await browser.PostAsync(path, Form())).StatusCode);
     }
 
     [Fact]

@@ -482,12 +482,14 @@ def register_admin(k):
         focus = "".join(f'<button type="button" aria-pressed="{"true" if c["focus"] == x.lower() else "false"}">{x}</button>'
                         for x in ("Top", "Middle", "Bottom"))
         alt_empty = not c["alt"] or uploaded
+        # There is nothing to crop or describe before an image is chosen.
+        words = "" if key == "canada" and not uploaded else f'''<div class="adm-focus" role="group" aria-labelledby="focus-label"><span class="section-label" id="focus-label">Keep in view</span>{focus}</div>
+  {field("alt", "Alt text", "" if alt_empty else c["alt"], limit=140,
+         hint="Required before publishing" if alt_empty else "Read aloud by screen readers", error="Enter alt text." if bad else "")}'''
         heroes = f'''<section class="adm-group" aria-labelledby="hero-title">
   <div class="adm-pair"><h2 id="hero-title">Hero image</h2>{replace}</div>
   {art}
-  <div class="adm-focus" role="group" aria-labelledby="focus-label"><span class="section-label" id="focus-label">Keep in view</span>{focus}</div>
-  {field("alt", "Alt text", "" if alt_empty else c["alt"], limit=140,
-         hint="Required before publishing" if alt_empty else "Read aloud by screen readers", error="Enter alt text." if bad else "")}
+  {words}
 </section>'''
         opened = state == "sections"
         items = "".join(section_item(c, n, sec, opened=opened and n == 2, emails_on=bool(c["emails"]))
@@ -691,12 +693,8 @@ def register_admin(k):
         intro = '<p class="text-muted">Shown wide at the top of the page and in link previews. At least 2400 × 1000 px; keep faces away from the edges.</p>'
         if bad:
             intro = k.alert("This image is 1600 × 900. Choose one at least 2400 × 1000.") + intro
-        drop = (f'<span class="empty__icon">{icon("upload")}</span><b>Upload an image</b><small>JPEG or PNG · landscape · at least 2400 × 1000 px · up to 8 MB</small>')
-        upload = button(drop, "" if busy else modal("collection-hero", "uploaded"), "adm-drop adm-picker", "" if busy else " autofocus")
-        if busy:
-            upload += ('<ul class="adm-queue"><li><img src="../../assets/carousels/outdoors.jpg" alt=""><div><div class="adm-pair"><b>canoe-at-dawn.jpg</b>'
-                       '<small>6.1 MB</small></div><progress aria-label="canoe-at-dawn.jpg" value="64" max="100">64%</progress></div>'
-                       f'{i("loader")}</li></ul><p class="sr-only" role="status">Uploading…</p>')
+        upload = (f'<button type="button" class="adm-upload" disabled>{i("loader")}Uploading…</button><p class="sr-only" role="status">Uploading…</p>' if busy else
+                  button(i("upload") + "Upload an image", modal("collection-hero", "uploaded"), "adm-upload", " autofocus"))
         tiles = []
         if uploaded:
             tiles.append(("../../assets/carousels/outdoors.jpg", "canoe-at-dawn.jpg, just uploaded", True))
@@ -707,7 +705,7 @@ def register_admin(k):
         grid = "".join(f'<li><button type="button" class="adm-photo" aria-pressed="{"true" if on else "false"}"'
                        f'{" disabled" if busy else ""}><img src="{src}" alt="{escape(label)}">'
                        f'{"<span>" + flag(i("check"), "adm-tick") + "</span>" if on else ""}</button></li>' for src, label, on in tiles)
-        library = f'<h3 class="section-label adm-listlabel" id="library-title">Library</h3><ul class="adm-library" aria-labelledby="library-title">{grid}</ul>'
+        library = f'<ul class="adm-library" aria-label="Library">{grid}</ul>'
         controls = button("Cancel", "" if busy else path("collection"), "btn btn--ghost")
         controls += button("Use this image", "" if busy or bad else path("collection"),
                            "btn btn--primary", ' aria-busy="true"' if busy else "")

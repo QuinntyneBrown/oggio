@@ -20,12 +20,20 @@ export interface CollectionRow {
   editedBy: string;
 }
 
-/** The editor's Details group (L2-326). */
+/** The picture at the top of the page, its words and the edge every crop keeps (L2-327). */
+export interface HeroImage {
+  photoId: string;
+  alt: string;
+  focus: 'top' | 'middle' | 'bottom';
+}
+export type HeroChoice = Pick<HeroImage, 'photoId' | 'alt'>;
+/** What the editor changes so far (L2-326, L2-327). */
 export interface CollectionWords {
   name: string;
   tagline: string;
   intro: string;
   slug: string;
+  hero: HeroImage | null;
 }
 export interface CollectionDetail {
   row: CollectionRow;
@@ -39,6 +47,8 @@ export type CollectionSave = CollectionWords & { version: number };
 
 const root = '/api/admin/collections';
 const headers = { 'X-Oggio-Admin': '1' };
+/** Where Oggio Admin loads a photo from. Its host serves no public crops. */
+export const photoSrc = (photoId: string) => '/api/admin/photos/' + encodeURIComponent(photoId);
 
 @Service()
 export class CollectionsApi {
@@ -53,6 +63,14 @@ export class CollectionsApi {
     return firstValueFrom(
       this.http.put<CollectionDetail>(root + '/' + encodeURIComponent(id), details, { headers }),
     );
+  }
+  heroes() {
+    return firstValueFrom(this.http.get<HeroChoice[]>(root + '/heroes'));
+  }
+  uploadHero(file: File) {
+    const data = new FormData();
+    data.append('file', file);
+    return firstValueFrom(this.http.post<HeroChoice>(root + '/heroes', data, { headers }));
   }
   create(name: string) {
     return firstValueFrom(this.http.post<CollectionRow>(root, { name }, { headers }));

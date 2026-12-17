@@ -29,7 +29,7 @@ The first described photo becomes the cover when the event has none. A change to
 | Only photo, event not live | The event will have no picture. |
 | Live cover, no other photo with alt text | Delete is disabled, with the reason. |
 
-`AdminCatalogue.Delete` moves the photo to a `DeletedImage` entry. The entry holds the position, the cover state, the admin who deleted it and a deadline one minute later. `Restore` requires the same admin and an earlier time than the deadline. It puts the photo back in its position and returns its cover state. The next save after the deadline removes the stored bytes.
+`AdminCatalogue.Delete` moves the photo to a `DeletedImage` entry. The entry holds the position, the cover state, the admin who deleted it and a deadline one minute later. `Restore` requires the same admin and an earlier time than the deadline. It puts the photo back in its position and returns its cover state. The next save after the deadline removes the stored bytes. A photo that a [collection](../../collections/manage-collections/README.md) uses as its hero stays until a save after the collection lets it go.
 
 The Undo message has its own 60-second limit, which continues while the pointer or keyboard focus is on it. The server decides the outcome. A 404 from `restore` shows "This image can no longer be restored." without suggesting another attempt.
 
