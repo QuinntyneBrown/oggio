@@ -1,12 +1,10 @@
-using Oggio.Application.Collections;
-
-namespace Oggio.Api;
+namespace Oggio.Application.Collections;
 
 /// <summary>
 /// What a draft still needs before families can see it (L2-330 criterion 4). The editor lists every problem at once, so
 /// the first is enough here.
 /// </summary>
-internal static class PublishCheck
+public static class PublishCheck
 {
     /// <summary><paramref name="filled"/> says whether a carousel has any events.</summary>
     public static void Ensure(CollectionDraft draft, Func<string, bool> showing, Func<CollectionSection, bool> filled)

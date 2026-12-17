@@ -84,6 +84,25 @@ public sealed class CollectionEvents(EventPages events, Catalog catalog, TimePro
             return new([.. found[true].Take(MostMatched).Select(x => showing[x.Id])], found[false].Count());
         }
 
+        /// <summary>
+        /// The events a collection leaves out only for lack of a described picture, soonest first (L2-361): those of a
+        /// hand-picked list that are still open, or those its rule matches today.
+        /// </summary>
+        public async Task<string[]> Missing(EventChoice choice, CancellationToken token)
+        {
+            IEnumerable<string> ids = choice.EventIds;
+            if (choice.Mode == "rule")
+            {
+                if (string.IsNullOrWhiteSpace(choice.Rule)) return [];
+                var rule = CollectionRule.Parse(choice.Rule);
+                candidates ??= await Candidates(token);
+                ids = rule.Choose(candidates, Day(now)).Select(x => x.Id);
+            }
+            var starts = open.ToDictionary(x => x.Id, x => x.Item.Start);
+            return [.. ids.Distinct().Where(id => starts.ContainsKey(id) && !Shows(id))
+                .OrderBy(id => starts[id]).ThenBy(id => id, StringComparer.Ordinal)];
+        }
+
         /// <summary>The events of a carousel's query, worked out as a rule's are (L2-329 criterion 4).</summary>
         public Task<CollectionMatch> Of(string query, CancellationToken token) => Of(new EventChoice("rule", []) { Rule = query }, token);
 
