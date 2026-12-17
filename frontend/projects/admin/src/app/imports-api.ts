@@ -48,6 +48,11 @@ export class ImportsApi {
     const url = `${importsRoot}/${id}/check`;
     return firstValueFrom(this.http.post<ImportRun>(url, {}, { headers }).pipe(takeUntil(stop)));
   }
+  applyDetails(id: string) {
+    return firstValueFrom(
+      this.http.post<{ added: number }>(importsRoot + '/' + id + '/details', {}, { headers }),
+    );
+  }
   cancel(id: string) {
     return firstValueFrom(
       this.http.post<ImportRun>(`${importsRoot}/${id}/cancel`, {}, { headers }),

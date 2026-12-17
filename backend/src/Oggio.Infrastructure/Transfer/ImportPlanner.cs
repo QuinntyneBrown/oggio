@@ -124,6 +124,7 @@ public static class ImportPlanner
                 if (facts == winner) counts.Unchanged++;
                 else counts.Older++;
             }
+            foreach (var copy in tied) input.AcceptDetails(copy.Copy);
             if (change == null) continue;
             if (existing == null) { added++; counts.Added++; }
             else { updated++; counts.Updated++; }

@@ -18,6 +18,28 @@ namespace Oggio.Tests;
 
 public class AdminImportUploadTests
 {
+    // L2-303, L2-304
+    [Fact]
+    public async Task OnlyConfirmedLiveDetailsPopulateAnExistingEvent()
+    {
+        await using var site = new Site();
+        using var owner = site.Browser();
+        await site.SignIn(owner, AdminApiTests.Owner);
+        var events = await owner.GetFromJsonAsync<Oggio.Api.EventList>("/api/admin/events");
+        var id = events!.Events.Single(x => x.Title == "Swimming").Id;
+        var path = $"/api/admin/events/{id}/details";
+        var file = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new[] { new { eventId = id, details = new { summary = "Bring towels" } } });
+        var draft = await Upload(owner, file);
+        Assert.Equal(HttpStatusCode.Forbidden, (await owner.PostAsync($"{Root}/{draft.Id}/details", null)).StatusCode);
+        var live = await Upload(owner, file, destination: "live");
+        var original = await owner.GetStringAsync(path);
+        Assert.DoesNotContain("Bring towels", original);
+        (await owner.PostAsync($"{Root}/{live.Id}/details", null)).EnsureSuccessStatusCode();
+        Assert.Contains("Bring towels", await owner.GetStringAsync(path));
+        using var stale = await owner.PutAsync(path, new StringContent(original, Encoding.UTF8, "application/json"));
+        Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+    }
+
     private const string Root = "/api/admin/jobs/imports";
     private const int Part = 16 * 1024;
 

@@ -52,7 +52,7 @@ public sealed class EventPagesController(IListings listings, FamilyDb db, Catalo
         var item = known.Item;
         var id = Verification.EventId(item);
         var rows = await db.EventDetails.AsNoTracking().Where(x => x.EventId == id).ToListAsync(token);
-        var details = EventPage.Fields(rows);
+        var details = EventFields.Fields(rows);
         await catalogue.Load(token);
         var edit = catalogue.Edited(id);
         var photos = edit?.Images.Where(i => i.Alt.Length > 0).OrderByDescending(i => i.Id == edit.CoverId)

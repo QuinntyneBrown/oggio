@@ -35,7 +35,7 @@ public sealed class AdminEventsController(AdminCatalogue catalogue, AdminDirecto
     {
         await Event(eventId, token);
         var rows = await db.EventDetails.Where(x => x.EventId == eventId).ToListAsync(token);
-        return new(EventPage.Fields(rows), rows.FirstOrDefault()?.Version ?? Guid.Empty);
+        return new(EventFields.Fields(rows), rows.FirstOrDefault()?.Version ?? Guid.Empty);
     }
 
     [HttpPut("events/{eventId}/details")]

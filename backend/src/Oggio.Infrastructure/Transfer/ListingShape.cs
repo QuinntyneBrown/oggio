@@ -17,6 +17,7 @@ internal static partial class ListingShape
 
     public static readonly Dictionary<string, Field> Listing = new(StringComparer.Ordinal)
     {
+        ["Details"] = Nested(EventFields.Keys.ToDictionary(key => key, _ => new Field(Kind.Text))),
         ["Title"] = Needed(Kind.Text), ["Start"] = Needed(Kind.Time), ["End"] = Needed(Kind.Time), ["Venue"] = Needed(Kind.Text),
         ["Latitude"] = Needed(Kind.Number), ["Longitude"] = Needed(Kind.Number), ["Url"] = Needed(Kind.Text),
         ["Price"] = new(Kind.Decimal, Required: true, Nullable: true), ["MinAge"] = Needed(Kind.Whole), ["MaxAge"] = Needed(Kind.Whole),

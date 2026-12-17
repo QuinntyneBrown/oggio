@@ -14,6 +14,7 @@ internal static class ExportEvents
             using var writer = new TransferWriter(file.Stream);
             using (var transaction = TransferReader.Snapshot(target.Connection, target.Production))
             {
+                writer.ReadDetails(transaction, target.Production);
                 var directory = TransferReader.Directory(target.Connection, transaction, target.Production);
                 // Once a new address has its own snapshot, the former one is history. Exporting it would
                 // bring back events the publisher has since dropped.

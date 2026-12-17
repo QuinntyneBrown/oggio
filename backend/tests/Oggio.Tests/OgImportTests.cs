@@ -12,6 +12,30 @@ namespace Oggio.Tests;
 public sealed class OgImportTests : IDisposable
 {
     private readonly TransferSite site = new();
+    // L2-304
+    [Fact]
+    public async Task DetailsRoundTripWithoutHistoryOrOverwritingStaffEdits()
+    {
+        await Destination();
+        var id = Verification.EventId(Walk());
+        await using var db = site.Db();
+        db.EventDetails.Add(new() { EventId = id, Key = "about", Value = "\"Bring boots\"", History = "private editor" });
+        await db.SaveChangesAsync();
+        var path = site.File("details.json");
+        Assert.Equal(0, site.Og("events", "export", "--local", "--output", path).Exit);
+        Assert.DoesNotContain("private editor", File.ReadAllText(path));
+        using var empty = new TransferSite();
+        await empty.Seed(TransferSite.Approved(One));
+        Assert.Equal(0, empty.Og("events", "import", "--local", "--input", path).Exit);
+        await using var target = empty.Db();
+        var row = await target.EventDetails.SingleAsync();
+        Assert.Equal("\"Bring boots\"", row.Value);
+        row.Value = "\"Warm coat\"";
+        await target.SaveChangesAsync();
+        Assert.Equal(0, empty.Og("events", "import", "--local", "--input", path).Exit);
+        await target.Entry(row).ReloadAsync();
+        Assert.Equal("\"Warm coat\"", row.Value);
+    }
     public void Dispose() => site.Dispose();
     private static DateTimeOffset Now => TransferSite.Now;
     private static readonly DateTimeOffset Ten = Now.AddHours(-2), Eleven = Now.AddHours(-1);

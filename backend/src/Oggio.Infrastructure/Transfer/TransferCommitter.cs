@@ -37,6 +37,21 @@ public static class TransferCommitter
             fault?.Invoke("import.write");
         }
 
+        foreach (var (id, fields) in input.Details())
+        {
+            cancel.ThrowIfCancellationRequested();
+            foreach (var (key, value) in fields)
+            {
+                using var insert = Command(connection, transaction, production
+                    ? "EXEC dbo.AddEventDetail @id, @key, @value"
+                    : """
+                      INSERT INTO EventDetails (EventId, [Key], Value, Version, History)
+                      SELECT @id, @key, @value, COALESCE((SELECT Version FROM EventDetails WHERE EventId=@id LIMIT 1), @version), ''
+                      ON CONFLICT (EventId, [Key]) DO NOTHING
+                      """, ("@id", id), ("@key", key), ("@value", System.Text.Json.JsonSerializer.Serialize(value)), ("@version", NewRevision()));
+                insert.ExecuteNonQuery();
+            }
+        }
         cancel.ThrowIfCancellationRequested();
         try
         {

@@ -19,5 +19,6 @@ public sealed record FeedHeader(int Index, string Source, string? Format, DateTi
 public interface ITransferSink
 {
     void Listing(int feed, int index, Listing item);
+    void Details(int feed, int index, Dictionary<string, string> fields) { }
     void Feed(FeedHeader header);
 }

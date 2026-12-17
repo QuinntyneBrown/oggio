@@ -9,10 +9,14 @@ interface Details {
 }
 
 @Component({
+  host: { '(window:beforeunload)': 'warn($event)' },
   imports: [FormsModule, RouterLink],
   template: ` <main>
     <a routerLink="/events">← Events</a>
     <h1>Event details</h1>
+    <p style="overflow-wrap:anywhere">
+      Event ID <code>{{ eventId }}</code>
+    </p>
     <p>Leave a field blank to remove it from the public page.</p>
     @if (data(); as form) {
       <form (ngSubmit)="save(form)" (input)="dirty = true" (change)="dirty = true">
@@ -80,10 +84,8 @@ interface Details {
 })
 export class EventDetails {
   private readonly http = inject(HttpClient);
-  private readonly url =
-    '/api/admin/events/' +
-    encodeURIComponent(inject(ActivatedRoute).snapshot.params['id']) +
-    '/details';
+  readonly eventId = inject(ActivatedRoute).snapshot.paramMap.get('id')!;
+  private readonly url = '/api/admin/events/' + encodeURIComponent(this.eventId) + '/details';
   readonly rows: [string, string, number][] = [
     ['summary', 'Summary', 400],
     ['about', 'About', 5000],
@@ -108,6 +110,9 @@ export class EventDetails {
       },
       error: () => this.message.set('Could not load details. Reload to try again.'),
     });
+  }
+  warn(event: BeforeUnloadEvent) {
+    if (this.dirty) event.preventDefault();
   }
   leave() {
     return !this.dirty || confirm('Discard unsaved changes?');

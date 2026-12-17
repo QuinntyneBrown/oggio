@@ -26,7 +26,7 @@ public sealed class StagedFile : ITransferSink, IDisposable
             { DataSource = System.IO.Path.Combine(folder.FullName, "staged.db"), Pooling = false }.ToString());
         connection.Open();
         Run("PRAGMA journal_mode = OFF; PRAGMA synchronous = OFF; PRAGMA cache_size = -16000; PRAGMA temp_store = FILE;" +
-            "CREATE TABLE listing (feed INTEGER, position INTEGER, data TEXT, PRIMARY KEY (feed, position));" +
+            "CREATE TABLE listing (feed INTEGER, position INTEGER, data TEXT, details TEXT, accepted TEXT, PRIMARY KEY (feed, position));" +
             "CREATE TABLE feed (feed INTEGER PRIMARY KEY, source TEXT, checked TEXT, generated TEXT);" +
             "CREATE INDEX feed_source ON feed (source);" +
             "CREATE TABLE planned (source TEXT PRIMARY KEY, data TEXT);");
@@ -36,7 +36,22 @@ public sealed class StagedFile : ITransferSink, IDisposable
     void ITransferSink.Listing(int feed, int index, Listing item)
     {
         Count++;
-        Run("INSERT INTO listing VALUES ($a, $b, $c)", feed, index, JsonSerializer.Serialize(item));
+        Run("INSERT INTO listing(feed, position, data) VALUES ($a, $b, $c)", feed, index, JsonSerializer.Serialize(item));
+    }
+
+    void ITransferSink.Details(int feed, int index, Dictionary<string, string> fields) =>
+        Run("UPDATE listing SET details = $a WHERE feed = $b AND position = $c", JsonSerializer.Serialize(fields), feed, index);
+
+    public void AcceptDetails(StagedListing listing) =>
+        Run("UPDATE listing SET accepted = $a WHERE feed = $b AND position = $c AND details IS NOT NULL",
+            Verification.EventId(listing.Item), listing.Feed, listing.Index);
+
+    public IEnumerable<(string Id, Dictionary<string, string> Fields)> Details()
+    {
+        using var command = Command("SELECT accepted, details FROM listing WHERE accepted IS NOT NULL ORDER BY accepted, feed, position");
+        using var reader = command.ExecuteReader();
+        while (reader.Read())
+            yield return (reader.GetString(0), JsonSerializer.Deserialize<Dictionary<string, string>>(reader.GetString(1))!);
     }
 
     void ITransferSink.Feed(FeedHeader header) => Run("INSERT INTO feed VALUES ($a, $b, $c, $d)", header.Index,
