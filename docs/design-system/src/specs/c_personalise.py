@@ -82,7 +82,7 @@ level_picker = {
     "states": {"note": "Forced with <code>data-state</code> on the Love option.", "columns": [DEF, HOVER, FOCUS],
                "rows": [("Level", levels("Films", "like", "{s}"))]},
     "responsive": ["The grid is one column below 36rem, two from 36rem and three from 75rem.", "The levels stay one row of three equal parts."],
-    "theming": "Chosen fill is <code>--color-fg-default</code> on <code>--color-fg-inverse</code>; Love uses <code>--color-accent</code>. Both flip in dark theme.",
+    "theming": "Like fills with <code>--color-fg-default</code>, Love with <code>--color-brand-accent</code> and Never with <code>--color-fg-muted</code>. All flip in dark theme.",
     "a11y": a11y("One <code>radiogroup</code> per activity; each option is a <code>radio</code> with <code>aria-checked</code>.",
                  "The group's name is \"{activity}: how much\" through <code>aria-label</code>, so a screen reader hears "
                  "\"Films: how much, Like, radio button, checked\".",

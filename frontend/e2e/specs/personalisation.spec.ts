@@ -676,3 +676,44 @@ test('L2-311 to L2-316 hiding a preview card updates the open settings and Undo 
   await expect(page.getByText('Nothing hidden. Tap ⋯ on any event')).toBeVisible();
   await expect(preview.getByRole('link', { name: 'Dino dig' })).toBeVisible();
 });
+
+for (const [width, columns, beside] of [
+  [390, 1, false],
+  [768, 2, false],
+  [1024, 2, true],
+  [1440, 3, true],
+] as const)
+  test(`L2-316 the page follows the design at ${width} px`, async ({ page, api }) => {
+    void api;
+    await page.setViewportSize({ width, height: 900 });
+    await serve(page, { ...fresh, level: { films: 'like', nature: 'love', sport: 'never' } });
+    await page.goto('/personalisation');
+    const tab = page.getByRole('navigation', { name: 'Primary' }).getByRole('link', {
+      name: 'Household',
+    });
+    await expect(tab).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByText('Saved', { exact: true }).first()).toBeVisible();
+
+    const cards = page.getByRole('listitem').filter({ has: page.getByRole('radiogroup') });
+    const tops = await cards.evaluateAll((all) => all.map((e) => e.getBoundingClientRect().top));
+    expect(tops.filter((top) => top === tops[0])).toHaveLength(columns);
+
+    const form = (await page.getByRole('region', { name: 'What you’re into' }).boundingBox())!;
+    const preview = (await page
+      .getByRole('complementary', { name: 'What you’ll see' })
+      .boundingBox())!;
+    if (beside) {
+      expect(preview.x).toBeGreaterThan(form.x + form.width);
+      expect(Math.abs(preview.y - form.y)).toBeLessThan(2);
+    } else expect(preview.y).toBeGreaterThan(form.y + form.height);
+
+    // Love is violet and the rest are not, as the design draws them.
+    const fill = (name: string, level: string) =>
+      page
+        .getByRole('radiogroup', { name: name + ': how much' })
+        .getByRole('radio', { name: level })
+        .evaluate((e) => getComputedStyle(e, '::before').backgroundColor);
+    expect(await fill('Nature', 'Love')).toBe('rgb(126, 46, 233)');
+    expect(await fill('Films', 'Like')).toBe('rgb(0, 43, 128)');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });

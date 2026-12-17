@@ -1,9 +1,9 @@
 import { Component, computed, inject } from '@angular/core';
 import { ACCOUNTS, homePick, PersonalisationClient } from '@oggio/api';
-import { Button, Destination, NotInterestedButton, Skeleton } from '@oggio/components';
+import { Button, Destination, Icon, NotInterestedButton, Skeleton } from '@oggio/components';
 
 @Component({
-  imports: [Button, Destination, NotInterestedButton, Skeleton],
+  imports: [Button, Destination, Icon, NotInterestedButton, Skeleton],
   selector: 'og-personalisation-preview',
   styleUrl: './preview.scss',
   templateUrl: './preview.html',

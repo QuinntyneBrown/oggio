@@ -1,0 +1,60 @@
+@if (view().mode === 'mix') {
+  <ul class="activities mix">
+    @for (a of view().activities; track a.id) {
+      @let level = levelOf(a.id);
+      <li class="activity" [class.love]="level === 'love'" [class.never]="level === 'never'">
+        <p class="activity-name">{{ a.label }}</p>
+        <p class="activity-hint">{{ hints[a.id] }}</p>
+        <div
+          class="levels"
+          role="radiogroup"
+          [attr.aria-label]="a.label + ': how much'"
+          (keydown)="arrows($event)"
+        >
+          @for (l of levels; track l.id; let i = $index) {
+            <button
+              type="button"
+              role="radio"
+              [class]="'level ' + l.id"
+              [attr.aria-checked]="level === l.id"
+              [attr.tabindex]="level === l.id || (level === 'neutral' && i === 0) ? 0 : -1"
+              (click)="leveled.emit({ activity: a.id, level: l.id })"
+            >
+              {{ l.label }}
+            </button>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+} @else {
+  <ul class="activities only">
+    @for (a of view().activities; track a.id) {
+      @let on = view().only.includes(a.id);
+      <li>
+        <button
+          type="button"
+          class="pick"
+          [class.on]="on"
+          [attr.aria-pressed]="on"
+          (click)="toggled.emit(a.id)"
+        >
+          <span class="box" aria-hidden="true">
+            @if (on) {
+              <og-icon name="check" />
+            }
+          </span>
+          <span>
+            <span class="activity-name">{{ a.label }}</span>
+            <span class="activity-hint">{{ hints[a.id] }}</span>
+          </span>
+        </button>
+      </li>
+    }
+  </ul>
+  @if (view().only.length === 0) {
+    <p class="warning" role="alert">
+      Choose at least one activity, or only the featured pick will show.
+    </p>
+  }
+}
