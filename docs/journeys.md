@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**17 December 2026 · 297 of 343 requirements implemented (87%).** The [L2 register](specs/L2.md) lists **0 gaps** and **20 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports) and [collections](#collections). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**17 December 2026 · 298 of 343 requirements implemented (87%).** The [L2 register](specs/L2.md) lists **0 gaps** and **19 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports) and [collections](#collections). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -23,7 +23,7 @@
 | [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 2/12 | 3 | 0 | 0 |
 | [Canadian films](#canadian-films) | `L2-277–L2-280`, `L2-317` | 5/5 | 0 | 0 | 0 |
 | [Find events](#find-events) | `L2-281–L2-284` | 4/4 | 0 | 0 | 0 |
-| [Share an event](#share-an-event) | `L2-285–L2-292` | 7/8 | 1 | 0 | 0 |
+| [Share an event](#share-an-event) | `L2-285–L2-292` | 8/8 | 0 | 0 | 0 |
 | [Event pages](#event-pages) | `L2-293–L2-304` | 9/12 | 3 | 0 | 0 |
 | [Personalisation](#personalisation) | `L2-305–L2-316` | 12/12 | 0 | 0 | 0 |
 | [You may also like](#you-may-also-like) | `L2-318–L2-324`, `L2-344` | 8/8 | 0 | 0 | 0 |
@@ -73,7 +73,7 @@ The [discovery checks](test-plans/discovery.md) use simulated models. Search qua
 
 ## Share an event
 
-**7 of 8 implemented (88%).** A signed-in family can email an event to people at home and to anyone else it adds. Each person gets their own email and needs no account. [Detailed design](detailed-designs/share/share-an-event/README.md) · [#532](https://github.com/QuinntyneBrown/oggio/issues/532)
+**8 of 8 implemented (100%).** A signed-in family can email an event to people at home and to anyone else it adds. Each person gets their own email and needs no account. [Detailed design](detailed-designs/share/share-an-event/README.md) · [#532](https://github.com/QuinntyneBrown/oggio/issues/532)
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
@@ -83,7 +83,7 @@ The [discovery checks](test-plans/discovery.md) use simulated models. Search qua
 | [Send it](mocks/pages/share/sent.html) | Add a note and press **Share with 2 people**. Read who it went to. If it fails, your choices are still there. | `L2-288`, `L2-292` | 100% |
 | [Get the email](mocks/notifications/share-email/default.html) | See who sent it, their note, and when and where the event is. Open [its page on Oggio](#event-pages), or oggio.ca. A [film](mocks/notifications/share-email/no-link.html) links only to oggio.ca. | `L2-289` | 100% |
 | [Stop the emails](mocks/pages/unsubscribe/share.html) | Stop emails from one family or from everyone on Oggio, without an account. | `L2-290` | 100% |
-| [Trust it with addresses](detailed-designs/share/share-an-event/README.md#stopping) | Contacts stay private to the account, come with **Download my data** and go when the account is deleted. Limits stop floods of email. | `L2-291` | 0% |
+| [Trust it with addresses](detailed-designs/share/share-an-event/README.md#stopping) | Contacts stay private to the account, come with **Download my data** and go when the account is deleted. Limits stop floods of email. | `L2-291` | 100% |
 
 Sharing stays hidden until the owner chooses a mail provider and sets Oggio’s mailing address.
 
