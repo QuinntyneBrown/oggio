@@ -338,14 +338,13 @@ SHEET = lift("dialogs/admin-collection-hero/default", "dialog__panel")
 SHEET_UP = lift("dialogs/admin-collection-hero/uploaded", "dialog__panel")
 SHEET_BAD = lift("dialogs/admin-collection-hero/invalid", "dialog__panel")
 HERO_CODE = """<section class="adm-group" aria-labelledby="hero-title">
-  <div class="adm-pair"><h2 id="hero-title">Hero image</h2><button type="button" class="btn btn--sm">…Replace<span class="sr-only"> the hero image</span></button></div>
+  <div class="adm-pair"><h2 id="hero-title">Hero image</h2><button type="button" class="adm-text">…Replace<span class="sr-only"> the hero image</span></button></div>
   <div class="adm-herobox"><img src="…" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></div>
-  <div class="field"><span class="section-label" id="focus-label">Keep in view</span>
-    <div class="seg" role="group" aria-labelledby="focus-label">
-      <button class="seg__item" type="button" aria-pressed="false">Top</button>
-      <button class="seg__item" type="button" aria-pressed="false">Middle</button>
-      <button class="seg__item" type="button" aria-pressed="true">Bottom</button>
-    </div></div>
+  <div class="adm-focus" role="group" aria-labelledby="focus-label"><span class="section-label" id="focus-label">Keep in view</span>
+    <button type="button" aria-pressed="false">Top</button>
+    <button type="button" aria-pressed="false">Middle</button>
+    <button type="button" aria-pressed="true">Bottom</button>
+  </div>
   <div class="field"><label class="section-label" for="alt">Alt text</label><input class="input" id="alt" type="text" maxlength="140" aria-describedby="alt-hint" value="…">
     <small id="alt-hint" class="text-caption">Read aloud by screen readers</small></div>
 </section>"""
@@ -373,7 +372,7 @@ hero_picker = {
         {"title": "Can’t be used", "html": adm(narrow(SHEET_BAD, "36rem")), "caption": "Too small: the sheet gives the image’s size and the size it needs, and keeps the current hero."},
     ],
     "sizes": {"na": "The frame fills the column at 21:9."},
-    "states": {"na": "The toggle buttons, field and dialog are the standard <a href=\"segmented-control.html\">segmented control</a>, "
+    "states": {"na": "The pressed toggle is a filled pill in <code>--color-bg-inverse</code>. The field and dialog are the standard "
                      "<a href=\"text-field.html\">text field</a> and <a href=\"dialog.html\">dialog</a> with their own states."},
     "responsive": ["The frame keeps 21:9 at every width; the page itself crops 4:3, 16:9 and 21:8.",
                    "The library shows two columns, three from 576px.",
@@ -382,7 +381,7 @@ hero_picker = {
     "a11y": a11y("A titled group. Keep in view is a <code>group</code> of three toggle buttons named by its label, with exactly one pressed.",
                  "The frame’s image carries the alt text the admin wrote, so what they hear is what families will hear. Replace is named "
                  "“Replace the hero image”. In the sheet each image is a toggle button named by its description, and the current one is pressed.",
-                 [ON_SURFACE, MUTED, ("Selected toggle", "--color-fg-default", "--color-bg-surface", 4.5), RING_PAGE],
+                 [ON_SURFACE, MUTED, ("Pressed toggle", "--color-fg-inverse", "--color-bg-inverse", 4.5), RING_PAGE],
                  keys=BUTTON_KEYS + [("<kbd>Esc</kbd> in the sheet", "Closes it, keeps the current hero and returns focus to Replace.")],
                  focus=RING + " When the sheet closes, focus returns to Replace.",
                  motion="As the standard <a href=\"dialog.html\">dialog</a>.",
@@ -399,7 +398,7 @@ hero_picker = {
          "Top keeps the sky; on a 4:3 phone crop the children are cut off."),
     ],
     "code": HERO_CODE,
-    "classes": [(".adm-herobox", "The 21:9 frame."), (".adm-herobox--empty", "No hero yet."), (".adm-library", "The image library in the sheet."),
+    "classes": [(".adm-herobox", "The 21:9 frame."), (".adm-herobox--empty", "No hero yet."), (".adm-focus", "Keep in view and its three toggles."), (".adm-library", "The image library in the sheet."),
                 (".dialog .adm-drop", "The upload target in the sheet."), ('img[data-focus="top|middle|bottom"]', "The edge every crop keeps.")],
     "sources": ["pages/admin-collection/default", "pages/admin-collection/new", "dialogs/admin-collection-hero/default",
                 "dialogs/admin-collection-hero/uploaded", "dialogs/admin-collection-hero/busy", "dialogs/admin-collection-hero/invalid"],
@@ -419,7 +418,7 @@ SECTION_CODE = """<ol class="adm-sections">
     <div class="adm-section__head">
       <span class="adm-section__icon"><svg class="icon" aria-hidden="true">…</svg></span>
       <button class="adm-section__open" type="button" aria-expanded="false">
-        <span class="adm-section__kind">Featured event</span><span class="adm-section__summary">Paddle a canoe: first try</span><svg …chevron…></svg></button>
+        <span class="adm-section__words"><span class="adm-section__kind">Featured event</span><span class="adm-section__summary">Paddle a canoe: first try</span></span><svg …chevron…></svg></button>
       <span class="adm-tools">
         <button type="button" class="btn btn--ghost btn--icon btn--sm" aria-label="Move up: Paddle a canoe: first try" disabled>…</button>
         <button type="button" class="btn btn--ghost btn--icon btn--sm" aria-label="Move down: Paddle a canoe: first try">…</button>
@@ -462,7 +461,7 @@ section_list = {
     "sizes": {"na": "One size. Rows fill the column."},
     "states": {"note": "Forced with <code>data-state</code> on the open button. The tools are the standard ghost icon <a href=\"button.html\">button</a>.",
                "columns": [DEF, HOVER, FOCUS], "rows": [("Section", sections(SECTION_STATE))]},
-    "responsive": ["The summary is cut with an ellipsis on one line; the open section’s title field shows it whole.",
+    "responsive": ["The kind sits over the summary. The summary is cut with an ellipsis on one line; the open section’s title field shows it whole.",
                    "When the row is too narrow, the tools wrap under the summary at the right.",
                    "The kinds sit in as many columns of at least 192px as fit, one on a phone."],
     "theming": "Rows are <code>--color-bg-surface</code> cards; the open one takes the admin ring. The emails-off note uses the warning text colour in both themes.",
