@@ -124,7 +124,10 @@ test.describe(() => {
     for (const width of [320, 768, 992, 1280]) {
       await page.setViewportSize({ width, height: 780 });
       await expect(dismiss).toBeInViewport({ ratio: 1 });
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      // The row of suggestions takes a moment to fit a new width.
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBe(width);
     }
     await dismiss.click();
     await expect(today.alternative).toBeVisible();
