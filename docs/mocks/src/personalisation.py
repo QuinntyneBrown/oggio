@@ -150,8 +150,10 @@ def register(g):
     # ---- Not interested sheet (L2-311) ----------------------------------------------------------------------------------
     screen("not-interested", "dialog", "Not interested", ["default", "reason", "busy", "invalid"], opens_from="today",
            reqs="L2-311 L2-312 L2-081 L2-087 L2-088 L2-089")
+    # Effect lines use the app's wording (ReasonsFor in backend/src/Oggio.Domain/Personalisation.cs) and L2-311's limits:
+    # 27 − 5 = 22 min, and a dollar below $12 stays at the household's $10 because a limit never rises (criteria 5 and 6).
     choices = [("once", "Just not this one", "Hides this only"), ("activity", "Not into animals", "Stops suggesting animals"),
-               ("far", "Too far (27 min)", "Keeps suggestions under 20 min"), ("price", "Too expensive ($12)", "Keeps suggestions under $10"),
+               ("far", "Too far (27 min)", "Keeps trips to 22 min or less"), ("price", "Too expensive ($12)", "Keeps suggestions at $10 or less"),
                ("age", "Not right for our ages (2–8)", "Hides this and learns from it"), ("organiser", "Not Riverdale Farm", "Mutes everything from Riverdale Farm")]
 
     def sheet(chosen="once", busy=False, error=""):
