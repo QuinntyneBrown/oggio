@@ -94,6 +94,8 @@ const stages = {
   async trace(log) {
     await node(['tools/trace.mjs', '--check'], root, log);
     await node(['tools/tracker.mjs', '--check'], root, log);
+    // The design index must list every requirement, feature design and mock state.
+    await node(['tools/designs-check.mjs'], root, log);
   },
   async families(log) {
     for (const file of ['ingest', 'deploy', 'load']) await node(['--check', `tools/${file}.mjs`], root, log);
