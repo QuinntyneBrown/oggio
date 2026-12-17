@@ -1,6 +1,6 @@
 # Share an event
 
-**Status:** In progress in [#532](https://github.com/QuinntyneBrown/oggio/issues/532). Saved contacts are built: [ShareController](../../../../backend/src/Oggio.Api/Controllers/ShareController.cs), [ShareContacts](../../../../backend/src/Oggio.Api/Share/ShareContacts.cs). Sending and the page are planned.
+**Status:** In progress in [#532](https://github.com/QuinntyneBrown/oggio/issues/532). Saved contacts are built: [ShareController](../../../../backend/src/Oggio.Api/Controllers/ShareController.cs), [ShareContacts](../../../../backend/src/Oggio.Api/Share/ShareContacts.cs). So is sending: [ShareQueue](../../../../backend/src/Oggio.Api/Share/ShareQueue.cs), [ShareJob](../../../../backend/src/Oggio.Api/Share/ShareJob.cs), [ShareEmail](../../../../backend/src/Oggio.Api/Share/ShareEmail.cs), [ShareStops](../../../../backend/src/Oggio.Api/Share/ShareStops.cs). The Share page is planned.
 
 ## Overview
 
@@ -30,11 +30,13 @@ Saving the household moves or deletes family rows in the same transaction, with 
 
 ### Sending
 
-The request names an event, contact IDs, any one-time people and the note. It cannot carry a title, time, price, picture or link, and an unexpected field is refused. `ShareEvents` finds the event in the stored listings by its full or 16-character ID, or the film by its number.
+The request names an event, contact IDs, any one-time people and the note. It cannot carry a title, time, price, picture or link, and an unexpected field is refused. `ShareEvents` finds the event in the stored listings by its full or 16-character ID, or the film by its number. `ShareEvents.LinkTo` is the only place that decides where **See the event** goes.
+
+Names and notes pass `ShareText`, which refuses anything a mail app could turn into a link. It reads wide letters and invisible characters as a browser does.
 
 `ShareQueue` writes one `Shares` row per person in one serializable transaction, after it counts the account's rows from the last 24 hours. The `Idempotency-Key` is unique for the account and the person's position, so a repeated request answers as the first one did and adds nothing.
 
-`ShareJob` follows `ExportJob`: it claims a row with a conditional update before any work. It then checks the stops, the event and the account again, builds the email and hands it over. Share emails take slots from the 20 that exports use, so the 80 slots the morning email uses first stay free. A clear temporary refusal is retried for up to 30 minutes. An unconfirmed delivery is never sent again.
+`ShareJob` follows `ExportJob`: it claims a row with a conditional update before any work. Every five seconds it looks for waiting rows. For each one it checks the event, the account and then the stops again, builds the email and hands it over. Share emails take slots from the 20 that exports use, so the 80 slots the morning email uses first stay free. A clear temporary refusal is retried for up to 30 minutes. An unconfirmed delivery is never sent again. A row whose worker stopped halfway is ended as failed after five minutes. While sharing is off, the job only tidies up once an hour.
 
 When a row finishes, the same update clears its name, address and note. The rest of the row is deleted after 30 days.
 
@@ -44,9 +46,9 @@ When a row finishes, the same update clears its name, address and note. The rest
 
 ### Stopping
 
-Each email carries two signed links. The token holds the address hash, the account (for one sender), the kind and an expiry 90 days away. It has to stand alone because the address is erased once the email has gone. `GET` shows the question and changes nothing. `POST` writes a `ShareStops` row.
+Each email carries two signed links. The token holds the address hash, the account (for one sender), the kind and an expiry 90 days away. It has to stand alone because the address is erased once the email has gone. `GET` shows the question and changes nothing. `POST` writes a `ShareStops` row. A link from a sender whose account is gone has nothing left to stop.
 
-A stop for every sender has no account and outlives them all. **Changing `Email__UnsubscribeKey` would forget every stop**, because the hashes would no longer match. The operator guide must say that the key is kept for good.
+A stop for every sender has no account and outlives them all. **Changing `Email__UnsubscribeKey` would forget every stop**, because the hashes would no longer match. The [operator guide](../../../deployment.md#sharing-and-admin-imports) says to keep the key for good.
 
 ### Availability
 
@@ -60,7 +62,8 @@ Sharing is on when `Share:Enabled`, email delivery and `Email:PostalAddress` are
 | `PUT /api/share/family/{member}` | Saves an address, or removes it when empty. |
 | `POST`, `PUT` and `DELETE /api/share/people` | Adds, changes or removes another person. |
 | `POST /api/share` | Queues the emails. Needs an `Idempotency-Key`. |
-| `GET` and `POST /api/unsubscribe` | Reads or applies a stop link. No account needed. |
+| `GET /api/unsubscribe` | Says what a stop link is about. No account needed. |
+| `POST /unsubscribe` | Applies it. A mail app's one-click button calls the same address. |
 
 | Outcome | Result |
 |---|---|

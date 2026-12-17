@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-183, L2-184, L2-186, L2-187, L2-189, L2-190, L2-192
+// Traces to: L2-183, L2-184, L2-186, L2-187, L2-189, L2-190, L2-192, L2-289, L2-290
 // Description: An email handed to an SMTP relay arrives with both parts and its own one-click unsubscribe link, and that link stops a queued email of that kind alone.
 using System.Net;
 using System.Net.Http.Json;
@@ -7,6 +7,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Oggio.Api.Email;
 using static Oggio.Tests.MorningEmailTests;
@@ -137,6 +138,49 @@ public class MailDeliveryTests
         await family.Start(time);
         if (weekly) await family.Change(new { weeklyLookAhead = true });
         return family;
+    }
+
+    /// <summary>A share names its sender beside Oggio's address, whatever letters or quotes the name holds.</summary>
+    [Theory]
+    [InlineData("Maya")]
+    [InlineData("Zoë")]
+    [InlineData("O’Neil")]
+    public async Task AShareArrivesFromItsSenderAtOggiosAddress(string name)
+    {
+        using var inbox = new Inbox();
+        await using var share = await new ShareSite().Start(name);
+        var id = await share.Listed(ShareSite.Storytime("Zoë’s tales"));
+        using (var answer = await share.Share(id, people: [ShareSite.Once("Rosa", "rosa@example.test")], note: ".\nSee you — là-bas"))
+            Assert.Equal(HttpStatusCode.Accepted, answer.StatusCode);
+        await share.Work();
+        var built = Assert.Single(share.Mail.Sent);
+        var relay = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Email:Smtp:Host"] = "127.0.0.1", ["Email:Smtp:Port"] = inbox.Port.ToString(), ["Email:Smtp:From"] = "picks@oggio.example.test",
+        }).Build();
+        await new SmtpMailSender(relay).Send(built, default);
+
+        // A Google account's name can hold quotes, which a household's can't.
+        await new SmtpMailSender(relay).Send(built with { FromName = "\"Jo\" <x@y.example> via Oggio" }, default);
+
+        Assert.Equal(2, inbox.Delivered.Count);
+        var delivered = inbox.Delivered[0];
+        Assert.Equal(("hello@oggio.ca", "rosa@example.test"), (delivered.From, delivered.To));
+        var letter = Letter.Read(delivered.Message);
+        static string Words(string header) => Regex.Replace(Regex.Replace(header, @"\?=\s+=\?", "?==?"), @"=\?utf-8\?([BQ])\?(.*?)\?=",
+            x => x.Groups[1].Value is "B" or "b" ? Encoding.UTF8.GetString(Convert.FromBase64String(x.Groups[2].Value))
+                : Uri.UnescapeDataString(x.Groups[2].Value.Replace('_', ' ').Replace('=', '%')), RegexOptions.IgnoreCase);
+        var from = Words(letter.Headers["From"]);
+        Assert.EndsWith(" <hello@oggio.ca>", from);
+        Assert.Equal($"{name} via Oggio", from[..^" <hello@oggio.ca>".Length].Trim('"').Replace("\\\"", "\""));
+        var quoted = Letter.Read(inbox.Delivered[1].Message).Headers["From"];
+        Assert.Equal("\"'Jo' <x@y.example> via Oggio\" <hello@oggio.ca>", quoted);
+        Assert.Equal(("hello@oggio.ca", "rosa@example.test"), (inbox.Delivered[1].From, inbox.Delivered[1].To));
+        Assert.Equal($"{name} shared: Zoë’s tales", Words(letter.Headers["Subject"]));
+        Assert.Equal(built.Headers["List-Unsubscribe"], letter.Headers["List-Unsubscribe"]);
+        Assert.Equal("List-Unsubscribe=One-Click", letter.Headers["List-Unsubscribe-Post"]);
+        Assert.Equal(built.Text.ReplaceLineEndings("\n").Trim(), letter.Text.ReplaceLineEndings("\n").Trim());
+        Assert.Equal(built.Html, letter.Html.Trim());
     }
 
     private static async Task<(bool Morning, bool Sunday)> Choices(HttpClient browser)

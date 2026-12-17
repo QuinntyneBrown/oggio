@@ -7,30 +7,31 @@ using Oggio.Infrastructure;
 
 namespace Oggio.Api.Share;
 
-public sealed record FamilyContact(string Member, string Name, int? Age, Guid? Id, string? Email);
-public sealed record OtherContact(Guid Id, string Name, string Email);
+public sealed record FamilyContact(string Member, string Name, int? Age, Guid? Id, string? Email, bool Stopped = false);
+public sealed record OtherContact(Guid Id, string Name, string Email, bool Stopped = false);
 public sealed record Contacts(IReadOnlyList<FamilyContact> Family, IReadOnlyList<OtherContact> People);
 
 /// <summary>
 /// L2-286, L2-287: the addresses an account saved. Family members are read from the household each time, so
 /// only their address is kept here. Every query names the account, which comes from the session alone.
 /// </summary>
-public sealed partial class ShareContacts(FamilyDb db)
+public sealed partial class ShareContacts(FamilyDb db, ShareStops stops)
 {
     public const int Limit = 50;
-    private const int NameLength = 60;
 
     public async Task<Contacts> Read(Guid account, CancellationToken token)
     {
         var (_, _, members) = await Home(account, token);
         var rows = await db.ShareContacts.AsNoTracking().Where(x => x.AccountId == account).ToListAsync(token);
+        var stopped = await stops.Stopped(account, [.. rows.Select(x => x.Email)], token);
         return new(
             [.. members.Select(x =>
             {
                 var saved = rows.Find(row => row.Member == x.Slot);
-                return new FamilyContact(x.Slot, x.Name, x.Age, saved?.Id, saved?.Email);
+                return new FamilyContact(x.Slot, x.Name, x.Age, saved?.Id, saved?.Email,
+                    saved != null && stopped.Contains(saved.Email));
             })],
-            [.. rows.Where(x => x.Member == null).Select(x => new OtherContact(x.Id, x.Name!, x.Email))
+            [.. rows.Where(x => x.Member == null).Select(x => new OtherContact(x.Id, x.Name!, x.Email, stopped.Contains(x.Email)))
                 .OrderBy(x => x.Name, StringComparer.InvariantCultureIgnoreCase).ThenBy(x => x.Id)]);
     }
 
@@ -60,7 +61,7 @@ public sealed partial class ShareContacts(FamilyDb db)
             if (current != 1) throw new DbUpdateConcurrencyException();
             await db.SaveChangesAsync(ct);
             return new FamilyContact(member, person.Name, person.Age, address.Length == 0 ? null : row!.Id,
-                address.Length == 0 ? null : address);
+                address.Length == 0 ? null : address, await Stopped(account, address, ct));
         }, token);
 
     /// <summary>Adds someone outside the household, or changes the one named.</summary>
@@ -81,16 +82,30 @@ public sealed partial class ShareContacts(FamilyDb db)
             }
             else (row.Name, row.Email) = (called, address);
             await db.SaveChangesAsync(ct);
-            return new OtherContact(row.Id, called, address);
+            return new OtherContact(row.Id, called, address, await Stopped(account, address, ct));
         }, token);
 
     public async Task<bool> RemovePerson(Guid account, Guid id, CancellationToken token) =>
         await db.ShareContacts.Where(x => x.Id == id && x.AccountId == account && x.Member == null).ExecuteDeleteAsync(token) == 1;
 
+    private async Task<bool> Stopped(Guid account, string email, CancellationToken token) =>
+        email.Length > 0 && (await stops.Stopped(account, [email], token)).Count > 0;
+
+    /// <summary>L2-289: the first name strangers see, from the household or else the account. Null when the account is gone.</summary>
+    public async Task<string?> Sender(Guid account, CancellationToken token)
+    {
+        var mine = await db.Accounts.AsNoTracking().Where(x => x.Id == account).Select(x => new { x.HouseholdId, x.Name })
+            .SingleOrDefaultAsync(token);
+        if (mine == null) return null;
+        var data = await db.Families.AsNoTracking().Where(x => x.Id == mine.HouseholdId).Select(x => x.Data).SingleOrDefaultAsync(token);
+        var home = data == null ? null : JsonSerializer.Deserialize<Household>(data);
+        return ShareText.Sender(home?.Answer("name") ?? mine.Name.Split(' ')[0]);
+    }
+
     private async Task Check(Guid account, HouseholdMember[] members, Guid? self, string email, string? name, CancellationToken token)
     {
         var errors = new Dictionary<string, string[]>();
-        if (name != null && NameProblem(name) is { } problem) errors["name"] = [problem];
+        if (name != null && ShareText.NameProblem(name) is { } problem) errors["name"] = [problem];
         if (!CanMail(email)) errors["email"] = ["Check the email address"];
         else
         {
@@ -104,12 +119,6 @@ public sealed partial class ShareContacts(FamilyDb db)
         }
         if (errors.Count > 0) throw new InvalidAnswers(errors);
     }
-
-    /// <summary>A name is greeted in the email, so it can't carry an address for someone to visit.</summary>
-    internal static string? NameProblem(string name) =>
-        name.Length == 0 ? "Add a name so you know who it is."
-        : name.Length > NameLength ? $"Use {NameLength} characters or fewer."
-        : NotAName().IsMatch(name) ? "Enter just a name." : null;
 
     /// <summary>One plain address every mail server takes: no display name, quotes, spaces or second recipient.</summary>
     internal static bool CanMail(string email) => DirectoryEntry.ValidEmail(email) && Address().IsMatch(email);
@@ -136,9 +145,6 @@ public sealed partial class ShareContacts(FamilyDb db)
             await transaction.CommitAsync(ct);
             return result;
         }, token);
-
-    [GeneratedRegex(@"[\p{C}<>@/\\:]|\.\p{L}{2,}")]
-    private static partial Regex NotAName();
 
     [GeneratedRegex(@"\A[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]\z")]
     private static partial Regex Address();

@@ -6,6 +6,9 @@ public sealed record Mail(string To, string Subject, string Preheader, string Ht
 {
     /// <summary>Another sender than the configured one, such as the account address (L2-214).</summary>
     public string? From { get; init; }
+
+    /// <summary>The name beside the sender's address, when it is not just Oggio (L2-289).</summary>
+    public string FromName { get; init; } = "Oggio";
 }
 
 /// <summary>

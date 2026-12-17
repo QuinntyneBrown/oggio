@@ -23,6 +23,11 @@ internal static class AccountServices
         services.AddSingleton<UnsubscribeTokens>();
         services.AddScoped<Share.ShareContacts>();
         services.AddScoped<Share.ShareSettings>();
+        services.AddScoped<Share.ShareStops>();
+        services.AddScoped<Share.ShareEvents>();
+        services.AddScoped<Share.ShareQueue>();
+        services.AddSingleton<Share.ShareEventIndex>();
+        services.AddSingleton<Share.ShareJob>();
         services.AddSingleton<Email.MorningEmailJob>();
         services.AddScoped<Email.MailAllowance>();
         services.AddSingleton<Email.IMailSender, Email.SmtpMailSender>();
