@@ -19,7 +19,9 @@ main {
 }
 h1 {
   margin-top: var(--space-2);
-  font: var(--text-h1);
+  font: var(--text-page-title);
+  font-size: var(--font-size-landing-title);
+  letter-spacing: normal;
   overflow-wrap: anywhere;
   @media (min-width: 48rem) {
     font-size: var(--font-size-4xl);

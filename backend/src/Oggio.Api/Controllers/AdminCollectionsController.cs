@@ -1,5 +1,7 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Oggio.Api.Email;
 
 namespace Oggio.Api.Controllers;
 
@@ -14,6 +16,29 @@ public sealed class AdminCollectionsController(AdminCollections collections) : C
 
     [HttpGet("{id:guid}/email")]
     public Task<CollectionEmailSummary> Email(Guid id, CancellationToken token) => collections.Email(id, token);
+
+    /// <summary>Sends the next email to the signed-in admin only. It changes nothing else (L2-337 criterion 7).</summary>
+    [HttpPost("{id:guid}/email/test")]
+    public async Task<ActionResult> Test(Guid id, [FromServices] AdminDirectory directory, [FromServices] DeliveryLimits limits,
+        [FromServices] MailAllowance allowance, [FromServices] IMailSender sender, CancellationToken token)
+    {
+        try
+        {
+            var mail = await collections.TestEmail(id, token);
+            if (limits.TestEmail(directory.Me.Id) is { } wait)
+            {
+                Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+                return Problem(statusCode: 429, detail: "You can send 5 tests an hour. Try again later.");
+            }
+            if (!await allowance.TryTakeForExport(token)) return Busy();
+            await sender.Send(mail, token);
+            return Accepted();
+        }
+        catch (CannotTestException reason) { return Problem(statusCode: 409, detail: reason.Message); }
+        catch (TransientMailException) { return Busy(); }
+    }
+
+    private ObjectResult Busy() => Problem(statusCode: 503, detail: "Email is busy. Try again in a minute.");
 
     [HttpGet("{id:guid}/page")]
     public async Task<FileContentResult> Preview(Guid id, CancellationToken token) =>

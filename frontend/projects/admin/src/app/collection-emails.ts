@@ -78,7 +78,20 @@ const number = new Intl.NumberFormat('en-CA');
         (valueChange)="every($event)"
       />
       <section class="next" aria-labelledby="next-title">
-        <h2 id="next-title">Next email</h2>
+        <div class="head">
+          <h2 id="next-title">Next email</h2>
+          <og-button
+            variant="secondary"
+            size="sm"
+            [disabled]="!ready() || !facts()?.new || unsaved()"
+            [loading]="testing()"
+            (activated)="test.emit()"
+            ><og-icon name="send" />{{ testing() ? 'Sending…' : 'Send me a test' }}</og-button
+          >
+        </div>
+        @if (ready() && unsaved()) {
+          <p class="note">Save your changes to send a test of them.</p>
+        }
         @if (facts(); as now) {
           @if (now.new) {
             <p class="subject">
@@ -154,6 +167,10 @@ export class CollectionEmailsTab {
   readonly tagline = input.required<string>();
   /** False until the server can send. */
   readonly ready = input.required<boolean>();
+  /** A test is of what is saved, so it waits while changes are not. */
+  readonly unsaved = input.required<boolean>();
+  readonly testing = input.required<boolean>();
+  readonly test = output();
   readonly problems = input.required<Problems>();
   readonly emails = model.required<CollectionEmails>();
   /** The fields that changed, so that what was wrong with them goes. */

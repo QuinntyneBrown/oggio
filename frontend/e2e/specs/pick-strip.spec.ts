@@ -31,7 +31,7 @@ test('the strip snaps on phones and fits two equal cards from 576px', async ({ p
     await expect(page.getByRole('banner').getByText('Saturday 11 July')).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toHaveCSS(
       'font-size',
-      width < 768 ? '34px' : '44px',
+      width < 768 ? '32px' : width < 1200 ? '42px' : '52px',
     );
     // The actions start at the card's text, also on a new line (L2-237).
     const starts = await first.locator('.links').evaluate((links) => {

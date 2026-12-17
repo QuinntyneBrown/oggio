@@ -32,8 +32,6 @@ header {
 }
 h1 {
   min-width: 0;
-  line-height: var(--line-height-snug);
-  letter-spacing: var(--letter-spacing-normal);
 }
 .back,
 .crumb {
@@ -91,7 +89,6 @@ h2 {
   margin-bottom: var(--space-2);
   font: var(--font-weight-semibold) var(--font-size-lg) / var(--line-height-normal)
     var(--font-family-brand);
-  letter-spacing: var(--letter-spacing-normal);
 }
 .note {
   display: flex;

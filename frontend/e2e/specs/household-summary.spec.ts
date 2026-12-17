@@ -98,7 +98,7 @@ base.describe('My Account', () => {
       await expect(tag).toHaveCSS('border-radius', /^(9999|999)px$/);
       await expect(tag).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
       for (const [width, size, gap] of [
-        [390, '32px', 32],
+        [390, '30px', 32],
         [768, '42px', 40],
         [1280, '52px', 40],
       ] as const) {

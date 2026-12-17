@@ -1,6 +1,6 @@
 # Send collection updates
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The Email updates tab is built, with its choices, its counts and the next email. The test email, the schedule, the send job, the email and stopping are not, so `Collections:Emails` stays unset, the tab says that emails can’t go out yet and every count is 0.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The Email updates tab, the email and the test email are built. The schedule, the send job and stopping are not, so `Collections:Emails` stays unset, the tab says that emails can’t go out yet and every count is 0.
 
 ## Overview
 
@@ -64,7 +64,9 @@ At 20 a minute, 1,200 emails take one hour. A list of that size goes out within 
 
 ### The test email
 
-`POST api/admin/collections/{id}/email/test` builds the next email from the saved draft and sends it at once to the signed-in admin's own address. Its subject is "[Test] {n} new in {name}", and its events are the ones the tab shows. It changes no subscriber's `LastSentAt`. `DeliveryLimits` gains an hourly window of 5 for each admin (L2-337 criterion 7).
+`POST api/admin/collections/{id}/email/test` builds the next email from the saved draft and sends it at once to the signed-in admin's own address. Its subject is "[Test] {n} new in {name}", and its events are the ones the tab shows. It changes no subscriber's `LastSentAt`. `DeliveryLimits` gains an hourly window of 5 for each admin (L2-337 criterion 7). It takes a slot with `MailAllowance.TryTakeForExport`, as every collection email does.
+
+A test is of what is saved, so the button waits while the page has unsaved changes and says so. It belongs to no subscription. Its two links to stop open the page that says a link has ended, and it has no `List-Unsubscribe` header. The hero of a collection that is not published has no public address, so a test leaves it out, and its links to the collection work once it is published.
 
 ### The email
 
@@ -77,7 +79,7 @@ At 20 a minute, 1,200 emails take one hour. A list of that size goes out within 
 - **End** "See all {n} in {name}", "Want one good thing picked for your family every day?" and "Try Oggio, free".
 - **Footer** "You’re getting this because you signed up for {name} updates ({every Thursday}).", "Unsubscribe from {name}", "Stop all Oggio emails" and Oggio's postal address from `Email__PostalAddress`.
 
-The [Update email](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=o4QwVfshEUxMUB8H9jcpkx) is the design, drawn with `Frame` on [the card every email shares](../../account/schedule-the-morning-email/README.md#the-card). Buttons are at least 44 px tall and contrast is at least 4.5:1. It declares `color-scheme: light only` and stays light in a mail app's dark mode, as `ShareEmail` does. Every link uses `https` on oggio.ca. Every picture comes from Oggio's own `/images/` with alt text, apart from the wordmark that all emails share. No link is tracked or rewritten, and no pixel or remote font is used (L2-336 criteria 7 and 8). Text the team wrote is encoded as text in both parts (L2-336 criterion 9).
+The [Update email](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=o4QwVfshEUxMUB8H9jcpkx) is the design, drawn with `Frame` and its `Top`, `Photo`, `Accent` and `More` on [the card every email shares](../../account/schedule-the-morning-email/README.md#the-card). Buttons are at least 44 px tall and contrast is at least 4.5:1. It declares `color-scheme: light only` and stays light in a mail app's dark mode, as `ShareEmail` does. Every link uses `https` on oggio.ca. Every picture comes from oggio.ca with alt text: the hero from `/images/collections/`, and an event's from the address its collection page uses. No link is tracked or rewritten, and no pixel or remote font is used (L2-336 criteria 7 and 8). Text the team wrote is encoded as text in both parts (L2-336 criterion 9).
 
 ### Stopping
 
@@ -103,7 +105,8 @@ When the mail provider reports a permanent bounce or a spam complaint for an add
 |---|---|
 | A test sent | 202, then "Test email sent to {the admin’s email}" |
 | More than 5 tests in an hour from one admin | 429 |
-| Email cannot go out | The tab's notice; a test answers 409 |
+| Email cannot go out, or nothing is new | The tab's notice; a test answers 409 with the reason |
+| No slot is free, or the mail provider refuses for now | 503, then "Email is busy. Try again in a minute." |
 | A collection token that is expired or tampered with | 404, then "This link has expired" |
 
 **Proposed design elements** — `EmailSettings`, `EmailSummary`, `CollectionMail`, `CollectionUpdateJob`, `CollectionMailings`, `CollectionSends`, `CollectionUpdateEmail`, `CollectionTokens.Unsubscribe`, `CollectionSignups.EndAll` and the collection kind in `EmailController`.

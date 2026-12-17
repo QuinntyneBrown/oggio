@@ -1276,7 +1276,7 @@ add("today", "empty", "Nothing qualifies: the real number checked, an honest qui
     "", f'''<div>
       <section class="quiet-day" style="margin-top: var(--space-10);">
         {mark("mark--muted")}
-        <h1 class="page-title">Nothing worth going out for today.</h1>
+        <h1 class="page-title page-title--today">Nothing worth going out for today.</h1>
         <p>We checked 14 listings within a 25-minute drive. None suited Leo and Ada around Ada’s Ballet. A slow day at home is a fine plan, {YOU}.</p>
         <div style="display:flex;align-items:center;gap:var(--space-2)">
         <a class="next-card" style="flex:1;min-width:0" href="{P("ahead")}">
@@ -1296,7 +1296,7 @@ add("today", "personalised", "Personalisation left out every listing that would 
     "", f'''<div>
       <section class="quiet-day" style="margin-top: var(--space-10);">
         {mark("mark--muted")}
-        <h1 class="page-title">Nothing fits your personalisation today.</h1>
+        <h1 class="page-title page-title--today">Nothing fits your personalisation today.</h1>
         <p>We checked 14 listings within a 25-minute drive. Your personalisation leaves them all out. A slow day at home is a fine plan, {YOU}.</p>
         <a class="btn btn--link" href="{P("personalisation")}">Change personalisation</a>
       </section>
@@ -1311,7 +1311,7 @@ add("today", "loading", "Placeholder blocks shaped like the pick strip while tod
       {status("Checking this morning's listings…")}
       </section>'''))
 add("today", "error", "The request failed: the message and Try again, which retries without a reload.", today_page(
-    '<h1 class="page-title">Today</h1>',
+    '<h1 class="page-title page-title--today">Today</h1>',
     page_error("We couldn’t check today’s plans.", "Your household is safe. Usually this is a connection blip.",
                f'<button class="btn btn--primary" type="button" data-mock-href="{P("today", "loading")}">{icon("refresh")}Try again</button>'
                f'<a class="btn" href="{P("ahead")}">See the week ahead</a>')))

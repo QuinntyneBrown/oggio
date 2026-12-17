@@ -149,6 +149,12 @@ export class CollectionsApi {
       this.http.get<EmailSummary>(root + '/' + encodeURIComponent(id) + '/email'),
     );
   }
+  /** Sends the next email of the saved draft to the signed-in admin only. */
+  testEmail(id: string) {
+    return firstValueFrom(
+      this.http.post<void>(root + '/' + encodeURIComponent(id) + '/email/test', null, { headers }),
+    );
+  }
   /** The saved draft as families would see it. */
   preview(id: string) {
     return firstValueFrom(
