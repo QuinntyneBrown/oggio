@@ -462,6 +462,12 @@
       "bg": "--color-bg-subtle",
       "min": 3,
       "note": "Not for most and New score marks on the score card"
+    },
+    {
+      "fg": "--color-success-fg",
+      "bg": "--color-bg-subtle",
+      "min": 3,
+      "note": "ticks on the import checks"
     }
   ]
 }

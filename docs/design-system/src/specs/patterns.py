@@ -1,5 +1,6 @@
 """Pattern pages: how Oggio's components combine to do a job."""
 from kit import icon, art, confidence, wordmark
+from mockparts import part
 
 CHECK = icon("check", "icon chip__check")
 X = icon("x")
@@ -257,7 +258,8 @@ FEEDBACK = {
     "sources": ["pages/today/loading", "pages/plans/loading", "pages/household/loading", "dialogs/remove-plan/busy",
                 "dialogs/remove-plan/failed", "notifications/plan-toast/with-action", "notifications/today-toast/warning",
                 "pages/admin-sign-in/default", "pages/admin-sign-in/denied",
-                "dialogs/admin-upload/uploading", "dialogs/admin-upload/mixed"],
+                "dialogs/admin-upload/uploading", "dialogs/admin-upload/mixed",
+                "pages/admin-import/uploading", "pages/admin-import/checking", "pages/admin-import/submitting", "dialogs/admin-import-undo/busy"],
 }
 
 # ------------------------------------------------------------ empty states ----
@@ -309,7 +311,8 @@ EMPTY = {
          block(page_error("Something went wrong.", "Request failed with status 500.", "")), "Show a status code with no way forward."),
     ],
     "sources": ["pages/today/empty", "pages/plans/empty", "pages/ahead/empty", "pages/today/error", "pages/plans/error",
-                "pages/household/error", "pages/unavailable/default"],
+                "pages/household/error", "pages/unavailable/default",
+                "pages/admin-import/empty", "pages/admin-import/preview-empty", "pages/admin-import/none-ready", "pages/admin-import/no-results"],
 }
 
 # -------------------------------------------------------------- navigation ----
@@ -450,7 +453,8 @@ DIALOGS = {
                 "dialogs/delete-household/default", "dialogs/how-sure/default",
                 "pages/admin-event-images/selected", "dialogs/admin-delete-image/cover", "notifications/admin-image-notice/deleted",
                 "dialogs/admin-set-home/default", "dialogs/admin-set-home/failed",
-                "dialogs/admin-override-score/invalid", "dialogs/admin-revert-score/default"],
+                "dialogs/admin-override-score/invalid", "dialogs/admin-revert-score/default",
+                "dialogs/admin-import-format/default", "dialogs/admin-import-undo/default", "dialogs/admin-import-undo/confirm", "dialogs/admin-import-undo/conflict"],
 }
 
 # ------------------------------------------------------------------ tables ----
@@ -523,7 +527,8 @@ TABLES = {
                + day("Tuesday", "Tue 16", "Lego builders", "likely") + "</ol>"), "Skip days, which reads as missing data."),
     ],
     "sources": ["pages/plans/default", "pages/plans/loading", "pages/plans/limit", "pages/ahead/default", "pages/ahead/month",
-                "pages/household/default", "pages/admin-events/default", "pages/admin-events/review", "pages/admin-admins/default"],
+                "pages/household/default", "pages/admin-events/default", "pages/admin-events/review", "pages/admin-admins/default",
+                "pages/admin-import/default", "pages/admin-import/errors"],
 }
 
 # ----------------------------------------------------------- notifications ----
@@ -571,7 +576,8 @@ NOTIFICATIONS = {
     ],
     "sources": ["notifications/today-toast/success", "notifications/today-toast/info", "notifications/today-toast/warning",
                 "notifications/plan-toast/success", "notifications/plan-toast/with-action", "notifications/plan-toast/stacked",
-                "notifications/admin-score-notice/success", "notifications/admin-score-notice/danger"],
+                "notifications/admin-score-notice/success", "notifications/admin-score-notice/danger",
+                "notifications/admin-import-feedback/success", "notifications/admin-import-feedback/stacked", "notifications/admin-import-feedback/persistent"],
 }
 
 # ----------------------------------------------------------------- content ----
@@ -696,4 +702,56 @@ BROWSING = {
                 "pages/today-carousel/default", "pages/today-carousel/loading", "pages/today-carousel/error", "pages/today-carousel/empty"],
 }
 
-PATTERNS = [FORMS, FEEDBACK, EMPTY, NAVIGATION, DIALOGS, TABLES, NOTIFICATIONS, BROWSING, CONTENT]
+# ------------------------------------------------------------- importing ----
+def imported(state, cls):
+    """A part of an Admin import mock, inside the admin scope its styles need."""
+    markup = part(f"pages/admin-import/{state}", cls).replace('href="#file"', 'href="#"')
+    return ('<link rel="stylesheet" href="../assets/admin.css"><div class="adm ds-force" style="display: block; width: 100%">'
+            f'<div class="imp">{markup}</div></div>')
+
+
+IMPORTS = {
+    "slug": "imports",
+    "name": "Importing events",
+    "lead": "Bring a file of events into Oggio Admin: choose, check, preview, import, and undo if it was wrong.",
+    "overview": "<p>Import events sits under Sources. Nothing is written until the admin has seen every row's result, and a finished import "
+                "can be undone for as long as its events are unchanged.</p>",
+    "when": table(["Step", "Use"], [
+        ["Choose a file and where events go", f"{link('file-upload', 'File upload')} and {link('import-checks', 'Import checks')}"],
+        ["Upload, check, import", f"{link('import-progress', 'Import progress')}"],
+        ["Review rows before writing", f"{link('import-table', 'Import table')} in the preview panel"],
+        ["Report the outcome", f"{link('import-stats', 'Import stats')}, then a {link('toast', 'toast')}"],
+        ["Find an earlier upload", f"Upload history, an {link('import-table', 'Import table')}"],
+        ["Read the file format, or undo", f"{link('dialog', 'Dialog')}"],
+    ]),
+    "structure": "<h3>Choose</h3>" + ex(imported("default", "imp-grid"))
+                 + "<h3>Preview</h3>" + ex(imported("preview", "imp-panel"))
+                 + "<h3>Outcome</h3>" + ex(imported("success", "imp-panel")),
+    "states": "<h3>Upload failed</h3>" + ex(imported("upload-failed", "imp-panel"))
+              + "<h3>Nothing ready to import</h3><p>Import is disabled and the reason sits beside it.</p>" + ex(imported("none-ready", "imp-panel"))
+              + "<h3>Cancelled part way</h3><p>What was written is counted, and the rest can be retried.</p>" + ex(imported("stopped", "imp-panel"))
+              + "<h3>No history</h3>" + ex(imported("empty", "imp-list")),
+    "responsive": [
+        "From 992px the picker sits beside the checks list; below it they stack.",
+        "Tables become stacked cards below 992px, with every value still labelled.",
+        "Below 992px Admin swaps its side rail for bottom tabs on this page.",
+    ],
+    "accessibility": "<ul><li>Progress is a native <code>progress</code> with a polite percentage.</li>"
+                     "<li>A refused file or a failed step is <code>role=\"alert\"</code> and says what happened to the data.</li>"
+                     "<li>Undo is confirmed in a dialog whose safe button, Keep it, takes focus.</li>"
+                     "<li>Success toasts pause on hover or focus; errors stay until dismissed.</li></ul>",
+    "content": [
+        "Say the state of the data at every step: “nothing imported yet”, “Nothing was imported”, “4 events saved as drafts”.",
+        "Name the file in panels, dialogs and row actions.",
+        "Primary buttons carry the number and the result: “Import 9 events as drafts”.",
+    ],
+    "dos": [
+        (block(btn("Import 9 events as drafts", "btn--primary")), "Say how many and where they go.",
+         block(btn("Submit", "btn--primary")), "Hide what the button will write."),
+    ],
+    "sources": [f"pages/admin-import/{s}" for s in ("default", "uploading", "checking", "preview", "errors", "submitting", "success",
+                                                   "stopped", "upload-failed", "import-failed", "none-ready", "empty")]
+               + ["dialogs/admin-import-format/default", "dialogs/admin-import-undo/default", "notifications/admin-import-feedback/success"],
+}
+
+PATTERNS = [FORMS, FEEDBACK, EMPTY, NAVIGATION, DIALOGS, TABLES, NOTIFICATIONS, BROWSING, IMPORTS, CONTENT]

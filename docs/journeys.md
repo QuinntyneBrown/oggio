@@ -431,6 +431,8 @@ Operators use [`og`](detailed-designs/cli/README.md) to copy events from local S
 
 **0 of 12 implemented (0%).** These [planned requirements](specs/L2.md#l2-265-enter-through-sources) describe the browser workflow in Sources. The offline mocks use sample data.
 
+The design system documents the [file upload](design-system/components/file-upload.html), [import progress](design-system/components/import-progress.html), [import stats](design-system/components/import-stats.html), [import table](design-system/components/import-table.html), [import checks](design-system/components/import-checks.html) and the [importing pattern](design-system/patterns/imports.html).
+
 | Journey | Expected result | Requirements | Implemented |
 |---|---|---|---:|
 | [Upload a file](mocks/pages/admin-import/default.html) | Choose a destination, download the template, select or drop a file and monitor or cancel the upload. | `L2-265–L2-268`, `L2-276` | 0% |
