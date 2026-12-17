@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { SharingClient } from '@oggio/api';
-import { EventScore, Icon, ListingSource, ShareLink } from '@oggio/components';
+import { EventScore, Icon, ListingSource, NotInterestedButton, ShareLink } from '@oggio/components';
 import { dateLabel } from '../search/date-label';
 import type { SearchEvent } from '../search/event-index';
 
@@ -49,7 +49,7 @@ function cost(price: number | null) {
  * the scrollbar covers the whole list.
  */
 @Component({
-  imports: [EventScore, Icon, ListingSource, ShareLink],
+  imports: [EventScore, Icon, ListingSource, NotInterestedButton, ShareLink],
   selector: 'og-search-results',
   styleUrl: './search-results.scss',
   templateUrl: './search-results.html',

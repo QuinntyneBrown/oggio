@@ -161,7 +161,8 @@ test('an Ahead search is still there after sharing from it', async ({ page, shar
   await expect(page.getByText(/90 (outings|matches|results)/).first()).toBeVisible();
   const link = page.getByRole('link', { name: 'Share Craft club 61', exact: true });
   await expect(async () => {
-    await page.mouse.wheel(0, 900);
+    // Keep scroll steps smaller than the viewport so the card cannot be skipped.
+    await page.mouse.wheel(0, 500);
     await expect(link).toBeInViewport({ ratio: 1, timeout: 200 });
   }).toPass({ intervals: [50] });
   await page.waitForTimeout(300);

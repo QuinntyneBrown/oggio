@@ -1,9 +1,11 @@
 // Acceptance Test
-// Traces to: L2-305, L2-306, L2-307, L2-309, L2-311, L2-312, L2-313, L2-314, L2-316
+// Traces to: L2-305, L2-306, L2-307, L2-309, L2-311, L2-312, L2-313, L2-314, L2-315, L2-316
 // Description: Choose what Oggio suggests, save as you go, and hide an event from a carousel with a reason and Undo.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Request } from '@playwright/test';
 import type { NotInterestedReasons, Personalisation } from '@oggio/api';
+import { measureTargets } from '../fixtures/targets';
+import { signedIn } from '../fixtures/account';
 import { freeToday } from '../fixtures/carousels';
 import { day } from '../fixtures/day';
 import { expect, test } from '../fixtures/app';
@@ -42,6 +44,9 @@ const fresh: Personalisation = {
 /** The personalisation API in memory. Returns every saved body. */
 async function serve(page: Page, start: Personalisation = fresh) {
   let view = structuredClone(start);
+  await page.route('**/api/personalisation/preview', (route) =>
+    route.fulfill({ json: { count: 0, suggestions: [], excluded: [] } }),
+  );
   const saves: Record<string, unknown>[] = [];
   await page.route('**/api/personalisation', async (route) => {
     const req = route.request();
@@ -369,4 +374,288 @@ test('a film can be hidden from its own page', async ({ page, api }) => {
   await expect(
     page.getByRole('heading', { name: 'This film is no longer on Today.' }),
   ).toBeFocused();
+});
+
+test('L2-305 My Account opens personalisation for a completed household', async ({
+  account,
+  page,
+}) => {
+  await signedIn(page);
+  await serve(page);
+  await account.open();
+  await page.getByRole('link', { name: 'Personalisation' }).click({ timeout: 3000 });
+  await expect(page).toHaveURL('/personalisation');
+  await page.getByRole('link', { name: 'Household', exact: true }).first().click();
+  await expect(page).toHaveURL('/household');
+});
+
+for (const width of [320, 1280]) {
+  test('L2-316 live preview at ' + width, async ({ page, api }) => {
+    void api;
+    await page.setViewportSize({ width, height: 850 });
+    await page.emulateMedia({ colorScheme: width === 320 ? 'dark' : 'light' });
+    const saves = await serve(page);
+    await page.route('**/api/personalisation/preview', (route) =>
+      route.fulfill({
+        json: saves.length
+          ? { count: 0, suggestions: [], excluded: [{ reason: 'Over your price', count: 2 }] }
+          : {
+              count: 1,
+              suggestions: [{ title: 'River walks', detail: '9:00 AM · Ottawa' }],
+              excluded: [],
+            },
+      }),
+    );
+    await page.goto('/personalisation');
+    const preview = page.getByRole('complementary', { name: 'What you’ll see' });
+    await expect(preview).toContainText('River walks');
+    await expect(preview).toContainText('Featured pick · always shows');
+    expect((await measureTargets(page)).filter((t) => t.height < 44 || t.width < 44)).toEqual([]);
+    await page.getByRole('button', { name: 'Free only' }).click();
+    await preview.getByText('2 left out').click();
+    await expect(preview).toContainText('Over your price');
+    await expect(preview).not.toContainText('River walks');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+}
+
+test('L2-311 film tiles and every Ahead suggestion have independent hide controls', async ({
+  page,
+  api,
+}) => {
+  void api;
+  await signedIn(page);
+  await page.route('**/api/today', (route) =>
+    route.fulfill({
+      json: {
+        ...day,
+        films: [
+          {
+            id: 42,
+            title: 'Lighthouse Fox',
+            release: day.date,
+            certificate: 'G',
+            runtime: 92,
+            poster: '/images/flavia.svg',
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto('/today');
+  const hide = (title: string) => page.getByRole('button', { name: 'Not interested: ' + title });
+  await expect(hide('Lighthouse Fox')).toBeVisible();
+  await page.route('**/api/forecast?days=*', (route) =>
+    route.fulfill({
+      json: [
+        {
+          ...day,
+          optionCount: 2,
+          picks: [day.picks[0], { ...day.picks[0], id: 'fox', title: 'Fox hunt' }],
+        },
+      ],
+    }),
+  );
+  await page.goto('/ahead');
+  await expect(hide('Splash morning')).toBeVisible();
+  await page.getByRole('tab', { name: 'Next 30 days' }).click();
+  await expect(hide('Fox hunt')).toBeVisible();
+  await expect(hide('Splash morning')).toBeVisible();
+});
+
+test('L2-309 an empty Ahead and a missing carousel link to Personalisation', async ({
+  page,
+  api,
+}) => {
+  void api;
+  await page.route('**/api/forecast?days=7', (route) =>
+    route.fulfill({ json: [{ ...day, picks: [], optionCount: 0 }] }),
+  );
+  await page.route('**/api/today/carousels/gone', (route) =>
+    route.fulfill({ status: 404, json: {} }),
+  );
+  for (const path of ['/ahead', '/today/carousels/gone']) {
+    await page.goto(path);
+    await expect(page.getByRole('link', { name: 'Change personalisation' })).toHaveAttribute(
+      'href',
+      '/personalisation',
+    );
+  }
+});
+
+test('L2-307 the saved travel limit follows the family back to Household', async ({
+  page,
+  api,
+}) => {
+  void api;
+  await serve(page, { ...fresh, priceMax: 11 });
+  await page.goto('/personalisation');
+  const slider = page.getByRole('slider');
+  await slider.press('ArrowRight');
+  await expect(page.getByRole('status')).toHaveText('Saved');
+  await expect(page.getByRole('button', { name: 'Up to $11' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.getByRole('main').getByRole('link', { name: 'Household' }).click();
+  await expect(page.getByText(/One car · up to 30 min/)).toBeVisible();
+});
+
+test('L2-307 an exact Too far limit returns to the next five-minute step on a key press', async ({
+  page,
+  api,
+}) => {
+  void api;
+  const saves = await serve(page, { ...fresh, travel: 22 });
+  await page.goto('/personalisation');
+  const slider = page.getByRole('slider');
+  await expect(slider).toHaveValue('22');
+  await slider.press('ArrowRight');
+  await expect(page.getByRole('status')).toHaveText('Saved');
+  expect(saves.at(-1)).toMatchObject({ travel: 25 });
+});
+
+test('L2-309 and L2-311 a shared event has a private row, hide and Undo for a member', async ({
+  page,
+  api,
+}) => {
+  void api;
+  await signedIn(page);
+  const card = (n: number) => ({
+    id: String(n).padStart(16, '0').padEnd(64, '0'),
+    title: 'Swim ' + n,
+    venue: 'Pool',
+    when: 'Sat 11 Jul · 2:00 PM',
+    price: 'Free',
+  });
+  let hidden = false;
+  await page.route('**/api/personalisation/events/0000000000000001', (r) =>
+    r.fulfill({
+      json: {
+        event: card(1),
+        hidden,
+        related: hidden ? [] : [card(2), card(3), card(4)],
+      },
+    }),
+  );
+  await page.route('**/api/personalisation/reasons/' + card(1).id, (r) =>
+    r.fulfill({
+      json: {
+        title: card(1).title,
+        venue: 'Pool',
+        start: null,
+        imagePath: null,
+        choices: [{ id: 'once', label: 'Just not this one', effect: 'Hides this only' }],
+      },
+    }),
+  );
+  await page.route('**/api/personalisation/not-interested', (r) => {
+    expect(r.request().postDataJSON().eventId).toBe(card(1).id);
+    hidden = true;
+    return r.fulfill({
+      json: { message: 'Hidden. We won’t suggest it again.', personalisation: fresh },
+    });
+  });
+  await page.route('**/api/personalisation/undo', (r) => {
+    hidden = false;
+    return r.fulfill({ json: fresh });
+  });
+  await page.goto('/e/swim-pool-0000000000000001');
+  await expect(page.getByRole('heading', { name: 'More like this nearby' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Not interested: Swim 2' })).toBeVisible();
+  await page.getByRole('button', { name: 'Not interested: Swim 1' }).click();
+  await page.getByRole('button', { name: 'Hide it' }).click();
+  await expect(page.getByRole('button', { name: 'Bring back' })).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('button', { name: 'Not interested: Swim 1' })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+test.describe('visitors', () => {
+  test.use({ complete: false });
+  test('L2-315 a visitor opening a shared address never requests personal suggestions', async ({
+    page,
+    api,
+  }) => {
+    void api;
+    const privateCalls: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/api/personalisation')) privateCalls.push(request.url());
+    });
+    await page.goto('/e/swim-pool-0000000000000001');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Not interested/ })).toHaveCount(0);
+    expect(privateCalls).toEqual([]);
+  });
+});
+
+test('L2-311 to L2-316 hiding a preview card updates the open settings and Undo restores them', async ({
+  page,
+  api,
+}) => {
+  void api;
+  await signedIn(page);
+  await serve(page);
+  const id = 'abcdef0123456789'.repeat(4);
+  let hidden = false;
+  await page.route('**/api/personalisation/preview', (r) =>
+    r.fulfill({
+      json: hidden
+        ? { count: 0, suggestions: [], excluded: [{ reason: 'Hidden', count: 1 }] }
+        : { count: 1, suggestions: [{ id, title: 'Dino dig', detail: 'Museum' }], excluded: [] },
+    }),
+  );
+  await page.route('**/api/personalisation/reasons/' + id, (r) =>
+    r.fulfill({
+      json: {
+        title: 'Dino dig',
+        venue: 'Museum',
+        start: null,
+        imagePath: null,
+        choices: [{ id: 'once', label: 'Just not this one', effect: 'Hides this only' }],
+      },
+    }),
+  );
+  await page.route('**/api/personalisation/not-interested', (r) => {
+    hidden = true;
+    return r.fulfill({
+      json: {
+        message: 'Hidden. We won’t suggest it again.',
+        personalisation: {
+          ...fresh,
+          canUndo: true,
+          hidden: [
+            {
+              id,
+              title: 'Dino dig',
+              detail: 'Just not this one',
+              reason: 'once',
+              at: '2026-12-16T12:00:00Z',
+            },
+          ],
+        },
+      },
+    });
+  });
+  await page.route('**/api/personalisation/undo', (r) => {
+    hidden = false;
+    return r.fulfill({ json: fresh });
+  });
+  await page.goto('/personalisation');
+  const preview = page.getByRole('complementary', { name: 'What you’ll see' });
+  await expect(preview.getByRole('link', { name: 'Dino dig' })).toHaveAttribute(
+    'href',
+    '/e/' + id.slice(0, 16),
+  );
+  await preview.getByRole('button', { name: 'Not interested: Dino dig' }).click();
+  await page.getByRole('button', { name: 'Hide it' }).click();
+  await expect(page.getByRole('button', { name: /Bring back.*Dino dig/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Personalisation restored' }),
+  ).toBeVisible();
+  await expect(page.getByText('Nothing hidden. Tap ⋯ on any event')).toBeVisible();
+  await expect(preview.getByRole('link', { name: 'Dino dig' })).toBeVisible();
 });

@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-035, L2-037, L2-042, L2-048, L2-086, L2-087
+// Traces to: L2-035, L2-037, L2-042, L2-048, L2-086, L2-087, L2-311
 // Description: Read a quiet day, follow tomorrow by keyboard and distinguish failed checks.
 import type { Route } from '@playwright/test';
 import { expect, test } from '../fixtures/pages';
@@ -35,6 +35,11 @@ for (const layout of ['phone', 'desktop']) {
       await page.keyboard.press('Tab');
       await expect(preview).toBeFocused();
       await expect(preview).toHaveCSS('outline-width', '2px');
+      await page.keyboard.press('Tab');
+      await expect(
+        main.getByRole('button', { name: 'Not interested: Sunday songs and stories' }),
+      ).toBeFocused();
+      await page.keyboard.press('Shift+Tab');
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(ahead.path);
       await expect(page).toHaveTitle('Ahead · Oggio');

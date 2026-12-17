@@ -44,9 +44,12 @@
       <section class="films">
         <h2>Out today, wherever you watch</h2>
         @for (film of result.films; track film.id) {
-          <a [ogDestination]="'/today/films/' + film.id">
-            <og-film-summary [film]="film" /><og-icon name="chevron-right" />
-          </a>
+          <div class="film">
+            <a [ogDestination]="'/today/films/' + film.id">
+              <og-film-summary [film]="film" /><og-icon name="chevron-right" />
+            </a>
+            <og-not-interested [eventId]="'film-' + film.id" [title]="film.title" />
+          </div>
         }
         @if (result.films?.[0]?.ratingSource) {
           <p>Selected by Oggio · Ratings from Alberta. Check local listings before you go.</p>
@@ -70,18 +73,21 @@
           "
           [message]="summary()"
         >
-          @if (personalised()) {
-            <a class="change" ogDestination="/personalisation">Change personalisation</a>
-          }
           @if (tomorrowPick(); as tomorrow) {
-            <og-next-card
-              href="/ahead"
-              kicker="Tomorrow looks good"
-              [imagePath]="tomorrow.imagePath"
-              [title]="tomorrow.title"
-              [reason]="tomorrow.reason"
-            />
+            <div class="tomorrow">
+              <og-next-card
+                href="/ahead"
+                kicker="Tomorrow looks good"
+                [imagePath]="tomorrow.imagePath"
+                [title]="tomorrow.title"
+                [reason]="tomorrow.reason"
+              />
+              @if (tomorrow.id) {
+                <og-not-interested [eventId]="tomorrow.id" [title]="tomorrow.title" />
+              }
+            </div>
           }
+          <a class="change" ogDestination="/personalisation">Change personalisation</a>
         </og-empty-state>
       </div>
     }

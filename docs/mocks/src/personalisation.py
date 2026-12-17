@@ -82,6 +82,12 @@ def register(g):
         hidden_attr = "" if saved == "Failed" else ' aria-hidden="true"'
         failed = " personalise__status--failed" if saved == "Failed" else ""
         into = mix(levels) if mode == "mix" else only(chosen)
+        examples = [("Animal tales storytime", "11:00 AM · Rockcliffe Park branch"), ("Farm feeding time", "2:00 PM · Riverdale Farm")]
+        if mode == "only":
+            examples = [("Lighthouse Fox", "In cinemas · G")] if chosen else []
+        rows = "".join(f'<li><p class="hidden-row__title">{title}</p><p class="text-caption">{detail}</p></li>' for title, detail in examples)
+        preview = f'<ul class="stack">{rows}</ul>' if rows else '<p>Nothing fits all of these at once. Loosen a limit or add an activity.</p>'
+        reason = "Outside your chosen activities" if mode == "only" else "Over your price"
         form = body or f'''<div class="personalise__form">
             <section aria-labelledby="into"><h2 class="section-title" id="into">What you’re into</h2>
               {radios("How to use your activities", [("mix", "A mix, led by what you love", "Loves come first, the rest fills in. Never means never."),
@@ -106,9 +112,10 @@ def register(g):
               <button class="link-danger" type="button" data-mock-href="{P("personalisation", "reset")}">Start personalisation again</button>
             </section>
           </div>
-          <aside class="personalise__preview" aria-labelledby="preview-title"><h2 class="section-title" id="preview-title">Suggested today</h2>
-            <ul class="stack"><li><p class="hidden-row__title">Animal tales storytime</p><p class="text-caption">11:00 AM · Rockcliffe Park branch</p></li>
-              <li><p class="hidden-row__title">Farm feeding time</p><p class="text-caption">2:00 PM · Riverdale Farm</p></li></ul></aside>'''
+          <aside class="personalise__preview" aria-labelledby="preview-title"><h2 class="section-title" id="preview-title">What you’ll see</h2>
+            <p class="text-caption">Featured pick · always shows</p><p class="hidden-row__title">Charlie Brown Christmas</p>
+            <h3>{len(examples)} {"suggestion" if len(examples)==1 else "suggestions"} for you</h3>{preview}
+            <details open><summary>3 left out</summary><ul><li>{reason} · 2</li><li>Too far · 1</li></ul></details></aside>'''
         return app("household", f'''      <div class="page page--wide personalise">
         <a class="back-link" href="{P("household")}">{icon("arrow-left")}Household</a>
         <div class="personalise__top"><div><h1 class="page-title" tabindex="-1">Personalisation</h1>
@@ -122,7 +129,7 @@ def register(g):
            ["default", "films-only", "nothing-chosen", "empty", "loading", "error", "saving", "failed", "reset"],
            route="/personalisation", opens_from="household", reqs=REQS)
     add("personalisation", "default", "A mix: Nature and Animals loved, five liked, the rest neutral. Two hidden events and one muted organiser.", page(),
-        note("The preview beside the form shows only from XL (L2-316).", "bottom: 6rem; right: 1rem;"))
+        note("The live preview follows the form on small screens (L2-316).", "bottom: 6rem; right: 1rem;"))
     add("personalisation", "films-only", "Only the activities I choose, with Films picked: all they will see is films.", page(mode="only"))
     add("personalisation", "nothing-chosen", "Only, with nothing picked: a warning says only the featured pick will show.", page(mode="only", chosen=()))
     add("personalisation", "empty", "A first visit, or after Start again: every activity neutral and nothing hidden.", page(levels={}, empty=True))

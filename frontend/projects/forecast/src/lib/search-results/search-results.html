@@ -21,6 +21,9 @@
           <div class="date-cost">
             <time [attr.datetime]="item.start">{{ block.day }}</time>
             <span [class.free]="item.price === 0">{{ block.price }}</span>
+            @if (travel() && item.id) {
+              <og-not-interested [eventId]="item.id" [title]="item.title" />
+            }
           </div>
           <h3>{{ item.title }}</h3>
           <og-event-score [score]="item.score ?? unscored" [eventId]="item.id" />

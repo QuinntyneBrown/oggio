@@ -1448,7 +1448,8 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .personalise__row-head { display: flex; justify-content: space-between; gap: var(--space-3); margin: 0 0 var(--space-2); font: var(--text-label); font-weight: var(--font-weight-semibold); }
 .personalise__muted { margin: var(--space-4) 0 var(--space-2); font: var(--text-label); font-weight: var(--font-weight-semibold); }
 .personalise__warning { margin-top: var(--space-3); }
-.personalise__preview { display: none; }
+.personalise__preview { padding: var(--space-5); border-radius: var(--radius-lg); background: var(--color-bg-subtle); overflow-wrap: anywhere; }
+.personalise__preview summary { padding-block: var(--space-3); cursor: pointer; }
 .personalise__preview ul { margin: var(--space-4) 0 0; padding: 0; list-style: none; }
 @media (min-width: 75rem) { .personalise__grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .personalise__preview { display: block; position: sticky; top: var(--space-6); align-self: start; padding: var(--space-5); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-lg); background: var(--color-bg-surface); } }
 

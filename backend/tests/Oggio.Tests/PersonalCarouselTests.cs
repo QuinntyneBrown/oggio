@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-140, L2-141, L2-142, L2-244, L2-245
+// Traces to: L2-140, L2-141, L2-142, L2-244, L2-245, L2-309, L2-311, L2-312
 // Description: Today offers events like a saved one, and evenings for two after a recorded sitter date.
 using System.Net;
 using System.Net.Http.Json;
@@ -92,6 +92,47 @@ public class PersonalCarouselTests
 
     private static string[] Titles(JsonElement row) =>
         [.. row.GetProperty("events").EnumerateArray().Select(e => e.GetProperty("title").GetString()!)];
+
+    [Fact]
+    public async Task AllThreeCarouselKindsAndAheadApplyTheSameHouseholdFilter()
+    {
+        await using var site = Site();
+        using var browser = site.Browser();
+        await site.SignIn(browser, "owner@example.org");
+        using var home = await Household(site, "family");
+        await Automatic(browser, "thisAfternoon", "This afternoon");
+        await Publish(browser, "personInterest", "Because {name} loves {interest}", "");
+        await Publish(browser, new
+        {
+            kind = "editorial", size = "standard", title = "Pool picks", note = "",
+            eventIds = Listings.Take(8).Select(Verification.EventId), version = 0
+        });
+
+        var rows = await Rows(home);
+        Assert.Equal(3, rows.Length);
+        var first = rows[0].GetProperty("events")[0];
+        var title = first.GetProperty("title").GetString();
+        const string personal = "/api/personalisation";
+        await Read(home.PostAsJsonAsync(personal + "/not-interested", new { eventId = first.GetProperty("id").GetString() }));
+        var filtered = await Rows(home);
+        Assert.Equal(3, filtered.Length);
+        foreach (var row in filtered)
+        {
+            Assert.DoesNotContain(title, Titles(row));
+            var page = await home.GetFromJsonAsync<JsonElement>(Family + "/" + row.GetProperty("slug").GetString());
+            Assert.DoesNotContain(title, Titles(page));
+        }
+        await Read(home.PostAsync(personal + "/undo", null));
+        Assert.Contains(title, Titles((await Rows(home))[0]));
+        Assert.Contains("Swim ", await home.GetStringAsync("/api/forecast?days=7"));
+        Assert.Contains("Swim ", await home.GetStringAsync("/api/discovery?days=7"));
+        await Read(home.PutAsJsonAsync(personal, new { mode = "only", only = new[] { "films" } }));
+        Assert.Empty(await Rows(home));
+        Assert.DoesNotContain("Swim ", await home.GetStringAsync("/api/forecast?days=7"));
+        Assert.DoesNotContain("Swim ", await home.GetStringAsync("/api/discovery?days=7"));
+        foreach (var row in rows)
+            Assert.Equal(HttpStatusCode.NotFound, (await home.GetAsync(Family + "/" + row.GetProperty("slug").GetString())).StatusCode);
+    }
 
     [Fact]
     public async Task RulesAndSignalsFillRowsThatStayPrivateRepeatableAndUnlogged()

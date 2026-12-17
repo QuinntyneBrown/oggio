@@ -21,7 +21,7 @@ public sealed class GetTodayHandler(IHouseholds homes, IListings listings, ITrav
             // A connected feed owns publication even when paused, empty or stale.
             var catalogue = await listings.Films(token);
             var films = catalogue?.For(family, today.Date, now) ?? ReviewedFilms.For(family, today.Date);
-            films = [.. films.Where(f => !family.Personal.HidesFilm(f.Id))];
+            films = [.. films.Where(f => family.Personal.FilmExclusion(f.Id) == null)];
             today = today with { Films = films, FilmSearch = catalogue?.Settings.Search ?? (films.Length > 0) };
         }
         if (today.Picks.Length != 0 || today.CheckedCount == 0) return today;

@@ -21,7 +21,7 @@ public sealed record TodaySelection(DateOnly Date, string Zone, string Mode, int
         Date == DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, TimeZoneInfo.FindSystemTimeZoneById(Zone)).DateTime);
 }
 
-public sealed record PersonalisationUndo(Personalisation Before, string? Travel);
+public sealed record PersonalisationUndo(Personalisation Before, string? Travel, TodaySelection? Today = null);
 
 public record Household(Dictionary<string, string[]> Answers, Place? Home = null)
 {

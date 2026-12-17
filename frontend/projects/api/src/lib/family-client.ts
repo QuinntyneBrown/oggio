@@ -10,6 +10,19 @@ export class FamilyClient implements Family {
   private generation = 0;
   private loading?: Promise<Household | undefined>;
   readonly state = this.current.asReadonly();
+  /** Keep Household and its editor in sync after a personalisation save, hide or Undo. */
+  updateTravel(minutes: number) {
+    this.current.update(
+      (family) =>
+        family && {
+          ...family,
+          travelLimit: minutes,
+          steps: family.steps.map((step) =>
+            step.key === 'travel' ? { ...step, values: [String(minutes)] } : step,
+          ),
+        },
+    );
+  }
   get restoring() {
     return !!this.loading;
   }

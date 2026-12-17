@@ -1,6 +1,8 @@
+import { rxResource } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { FamilyClient } from './family-client';
+import { firstValueFrom, Subject } from 'rxjs';
 
 export type Activity =
   | 'films'
@@ -45,6 +47,28 @@ export interface Personalisation extends PersonalisationChoices {
   activities: { id: Activity; label: string }[];
 }
 
+interface EventCard {
+  id: string;
+  title: string;
+  when: string;
+  venue: string;
+  price: string | null;
+  image: string | null;
+  url: string | null;
+}
+
+interface PersonalEvent {
+  event: EventCard;
+  hidden: boolean;
+  related: EventCard[];
+}
+
+interface Preview {
+  count: number;
+  suggestions: { id: string | null; title: string; detail: string; image: string | null }[];
+  excluded: { reason: string; count: number }[];
+}
+
 export interface ReasonChoice {
   id: NotInterestedReason;
   label: string;
@@ -81,6 +105,38 @@ export class PersonalisationClient {
   private readonly http = inject(HttpClient);
   /** Goes up whenever a change could alter what is suggested, so open lists can ask again. */
   readonly revision = signal(0);
+  private readonly family = inject(FamilyClient);
+
+  // Share updates with a settings page that is already open, without retaining household data.
+  private readonly edits = new Subject<Personalisation>();
+  readonly updates = this.edits.asObservable();
+
+  private changed(view: Personalisation) {
+    if (view?.travel) this.family.updateTravel(view.travel);
+    this.edits.next(view);
+    this.revision.update((n) => n + 1);
+    return view;
+  }
+
+  event(id: () => string | undefined) {
+    return rxResource({
+      params: () => {
+        const key = id();
+        return key ? { key, revision: this.revision() } : undefined;
+      },
+      stream: ({ params }) =>
+        this.http.get<PersonalEvent>(
+          '/api/personalisation/events/' + encodeURIComponent(params.key),
+        ),
+    });
+  }
+
+  preview() {
+    return rxResource({
+      params: () => this.revision(),
+      stream: () => this.http.get<Preview>('/api/personalisation/preview'),
+    });
+  }
 
   read() {
     return firstValueFrom(this.http.get<Personalisation>('/api/personalisation'));
@@ -90,8 +146,7 @@ export class PersonalisationClient {
     const saved = await firstValueFrom(
       this.http.put<Personalisation>('/api/personalisation', choices),
     );
-    this.revision.update((n) => n + 1);
-    return saved;
+    return this.changed(saved);
   }
 
   reasons(eventId: string) {
@@ -109,7 +164,7 @@ export class PersonalisationClient {
         { eventId, reason },
       ),
     );
-    this.revision.update((n) => n + 1);
+    this.changed(answer.personalisation);
     return answer;
   }
 
@@ -117,8 +172,7 @@ export class PersonalisationClient {
     const view = await firstValueFrom(
       this.http.post<Personalisation>('/api/personalisation/undo', null),
     );
-    this.revision.update((n) => n + 1);
-    return view;
+    return this.changed(view);
   }
 
   async bringBack(eventId: string) {
@@ -127,13 +181,11 @@ export class PersonalisationClient {
         '/api/personalisation/hidden/' + encodeURIComponent(eventId),
       ),
     );
-    this.revision.update((n) => n + 1);
-    return view;
+    return this.changed(view);
   }
 
   async startAgain() {
     const view = await firstValueFrom(this.http.delete<Personalisation>('/api/personalisation'));
-    this.revision.update((n) => n + 1);
-    return view;
+    return this.changed(view);
   }
 }

@@ -1,7 +1,8 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { afterNextRender, Component, computed, inject, Injector, signal } from '@angular/core';
 import {
   ACTIVITY_HINTS,
-  OutingsClient,
+  travelStep,
   PersonalisationClient,
   type Activity,
   type Level,
@@ -11,20 +12,21 @@ import {
 } from '@oggio/api';
 import { Button, Destination, Dialog, Icon, PageHeading, Skeleton } from '@oggio/components';
 
+import { Preview } from './preview';
+
 type Status = 'idle' | 'saving' | 'saved' | 'failed';
 
 /** What a household asks Oggio to suggest (L2-305 to L2-316). Changes save as they are made. */
 @Component({
   selector: 'og-personalisation',
   host: { class: 'og-ui' },
-  imports: [Button, Destination, Dialog, Icon, PageHeading, Skeleton],
+  imports: [Button, Destination, Dialog, Icon, PageHeading, Preview, Skeleton],
   templateUrl: './personalisation.html',
   styleUrl: './personalisation.scss',
 })
 export class PersonalisationPage {
   private readonly api = inject(PersonalisationClient);
   private readonly injector = inject(Injector);
-  protected readonly today = inject(OutingsClient).today().resource;
   protected readonly view = signal<Personalisation | undefined>(undefined);
   protected readonly loadFailed = signal(false);
   protected readonly status = signal<Status>('idle');
@@ -49,13 +51,20 @@ export class PersonalisationPage {
       note: 'Pick films, and all you’ll see is films.',
     },
   ] as const;
-  protected readonly prices = [
+  private readonly tiers = [
     { value: 0, label: 'Free only' },
     { value: 5, label: 'Up to $5' },
     { value: 10, label: 'Up to $10' },
     { value: 20, label: 'Up to $20' },
     { value: null, label: 'Any' },
   ];
+  protected readonly prices = computed(() => {
+    const price = this.view()?.priceMax;
+    if (price == null || this.tiers.some((tier) => tier.value === price)) return this.tiers;
+    return [...this.tiers, { value: price, label: 'Up to $' + price }].sort(
+      (a, b) => (a.value ?? Infinity) - (b.value ?? Infinity),
+    );
+  });
   protected readonly times: TimeOfDay[] = ['morning', 'afternoon', 'evening'];
   protected readonly settings = [
     { value: 'any', label: 'Either' },
@@ -71,21 +80,26 @@ export class PersonalisationPage {
     const v = this.view();
     return !!v && v.hidden.length === 0 && v.mutedOrganisers.length === 0;
   });
-  protected readonly picks = computed(() =>
-    this.today.hasValue() ? this.today.value().picks : undefined,
-  );
   private pending?: PersonalisationChoices;
   private saving = false;
 
   constructor() {
+    this.api.updates.pipe(takeUntilDestroyed()).subscribe((saved) => {
+      if (!this.saving) this.view.set(saved);
+    });
     this.load();
   }
 
   protected load() {
     this.loadFailed.set(false);
+    const revision = this.api.revision();
     this.api.read().then(
-      (view) => this.view.set(view),
-      () => this.loadFailed.set(true),
+      (view) => {
+        if (revision === this.api.revision()) this.view.set(view);
+      },
+      () => {
+        if (revision === this.api.revision()) this.loadFailed.set(true);
+      },
     );
   }
 
@@ -117,7 +131,7 @@ export class PersonalisationPage {
 
   protected setTravel(event: Event) {
     const minutes = Number((event.target as HTMLInputElement).value);
-    this.change(() => ({ travel: minutes }));
+    this.change((v) => ({ travel: travelStep(v.travel, minutes) }));
   }
 
   protected unmute(organiser: string) {

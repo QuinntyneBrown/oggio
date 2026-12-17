@@ -1,3 +1,4 @@
+import { travelStep } from '@oggio/api';
 import { Component, computed, input, model } from '@angular/core';
 import { Icon, InlineMessage } from '@oggio/components';
 
@@ -12,6 +13,7 @@ export class DrivingFields {
   readonly cars = model.required<number>();
   readonly minutes = model.required<number>();
   readonly errors = input.required<Record<string, string[]>>();
+  protected readonly travelStep = travelStep;
   protected readonly options = [
     { title: 'None', hint: 'Walk, bike or bus' },
     { title: 'One', hint: 'One driver at a time' },
