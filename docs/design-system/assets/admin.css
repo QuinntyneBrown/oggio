@@ -1074,6 +1074,7 @@
   .imp-history td:last-child { grid-area: 3 / 3; justify-self: end; }
   .imp-history td:nth-child(n+5):nth-child(-n+7) { grid-row: 4; font-weight: var(--font-weight-semibold); }
   .imp-history td:nth-child(n+5):nth-child(-n+7)::before { display: block; font: var(--text-caption); }
+  .imp-history.imp-found td:nth-child(5):last-child { grid-area: 3 / 3; }
   .imp-table td:empty { display: none; }
   .imp-table td > :is(.btn,.adm-flag) { justify-self: start; }
 }

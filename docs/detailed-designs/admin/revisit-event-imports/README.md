@@ -8,7 +8,9 @@ A lost response to confirmation leaves the outcome uncertain. In that case the p
 
 ## Description
 
-**Search and select.** The proposed `ImportHistory` owns `HistoryQuery` separately from the active preview and selected result. `ImportsApi` sends `GET /api/admin/jobs/imports?q=…&status=…&page=…`. `AdminImportsController` verifies access. `HistoryReader` filters and counts the stored attempts.
+**Built so far.** `ImportHistory` (`import-history.ts`) sits below the upload on `/jobs/import`, and `AdminImportsController.History` answers it. They do all three steps of **Search and select** except opening a result. The uploads listed are Accepted, Unfinished or Cancelled, with the events found in each ([mock](../../../mocks/pages/admin-import/not-imported.html)). The sections below describe what follows once files can be imported.
+
+**Search and select.** `ImportHistory` owns `HistoryQuery` separately from the active preview and selected result. `ImportsApi` sends `GET /api/admin/jobs/imports?q=…&status=…&page=…`. `AdminImportsController` verifies access. It filters and counts the stored attempts. Uploader names come from the admin directory, so a search by name first finds the matching admins.
 
 1. Match the query as a literal case-insensitive substring of either filename or uploader. Intersect with the status selection. “Tom” with Completed excludes Tom’s failed Hove Library transfer.
 2. Sort by upload time descending and then unique run ID descending. Count and read the same filtered set. Return six records per page, the displayed range and total.

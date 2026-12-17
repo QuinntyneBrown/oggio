@@ -7,7 +7,7 @@ using Oggio.Infrastructure;
 
 namespace Oggio.Api.Controllers;
 
-// L2-265 to L2-268: Sources, Import events. Editors may import drafts only. Nothing here writes an event.
+// L2-265 to L2-268, L2-274: Sources, Import events. Editors may import drafts only. Nothing here writes an event.
 [ApiController, Authorize, AdminWrites, Route("api/admin/jobs/imports")]
 public sealed class AdminImportsController(AdminDirectory directory, FamilyDb db, TimeProvider clock) : ControllerBase
 {
@@ -24,6 +24,45 @@ public sealed class AdminImportsController(AdminDirectory directory, FamilyDb db
     [HttpGet("template")]
     public IActionResult Template() =>
         File(Encoding.UTF8.GetBytes(ImportFormat.Example), "application/json", ImportFormat.TemplateName);
+
+    private const int PageSize = 6;
+
+    /// <summary>L2-274: every admin's uploads, newest first. The words match a file name or an uploader.</summary>
+    [HttpGet]
+    public async Task<IActionResult> History(string? q, string? status, int page = 1, CancellationToken token = default)
+    {
+        var people = directory.List().ToDictionary(person => person.Id, person => person.Name);
+        var found = db.ImportRuns.AsNoTracking();
+        if (!string.IsNullOrEmpty(status))
+        {
+            var stored = status switch
+            {
+                "accepted" => "Checked", "cancelled" => "Cancelled", "unfinished" => "Uploading", _ => null
+            };
+            if (stored == null) return BadRequest();
+            found = found.Where(x => x.Status == stored);
+        }
+        if (q?.Trim().ToLowerInvariant() is { Length: > 0 } words)
+        {
+            var uploaders = people.Where(x => x.Value.Contains(words, StringComparison.OrdinalIgnoreCase))
+                .Select(x => x.Key).ToArray();
+            found = found.Where(x => x.FileName.ToLower().Contains(words) || uploaders.Contains(x.Actor));
+        }
+        var total = await found.CountAsync(token);
+        var number = Math.Clamp(page, 1, Math.Max(1, (total + PageSize - 1) / PageSize));
+        var runs = await found.OrderByDescending(x => x.CreatedTicks).ThenByDescending(x => x.Id)
+            .Skip((number - 1) * PageSize).Take(PageSize).ToListAsync(token);
+        return Ok(new
+        {
+            total,
+            number,
+            items = runs.Select(x => new
+            {
+                x.Id, x.FileName, x.Length, By = people.GetValueOrDefault(x.Actor),
+                At = new DateTimeOffset(x.CreatedTicks, TimeSpan.Zero), x.Status, x.Rows
+            })
+        });
+    }
 
     public record Reservation(Guid RequestId, string FileName, int Length, string Destination);
 
