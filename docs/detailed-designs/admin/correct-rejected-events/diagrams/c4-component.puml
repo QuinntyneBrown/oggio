@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Correct rejected events
+
+Container(web, "Oggio Admin", "Angular", "Run summary, issues and corrections")
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AdminImportsController", "ASP.NET Core MVC", "Checks access and dispatches requests")
+  Component(result, "ResultReader", "C#", "Reconciles row outcomes")
+  Component(report, "ReportWriter", "C#", "Builds editable JSON and safe CSV")
+  Component(upload, "UploadHandler", "C#", "Stages a fresh correction file")
+}
+ContainerDb(db, "FamilyDb", "Azure SQL or SQLite", "Run totals, issues and retained input")
+Rel(web, ctrl, "Requests a result or report", "HTTPS")
+Rel(ctrl, result, "Opens result")
+Rel(ctrl, report, "Requests attachment")
+Rel(ctrl, upload, "Starts corrected file")
+Rel(result, db, "Reads dispositions")
+Rel(report, db, "Selects retained rejections")
+Rel(upload, db, "Creates a new run")
+@enduml

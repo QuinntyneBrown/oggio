@@ -1,0 +1,50 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide empty members
+title Class structure — Upload an event file
+
+class ImportEvents {
+  +File selected
+  +int selectionToken
+  +choose(files: FileList): void
+  +cancel(): void
+}
+class ImportsApi {
+  +reserve(request: FileRequest): RunStatus
+  +sendPart(id: Guid, offset: int, part: Blob): int
+  +check(id: Guid): RunStatus
+}
+class UploadHandler {
+  +accept(run: ImportRun, offset: int, bytes: byte[]): int
+  +check(run: ImportRun): ImportPlan
+  +cancel(run: ImportRun): void
+}
+class ImportRun {
+  +Guid runId
+  +Guid requestId
+  +string sourceId
+  +string destination
+  +string phase
+  +int length
+  +int acceptedBytes
+  +append(part: FilePart): int
+  +cancel(): void
+}
+class FilePart {
+  +int offset
+  +byte[] data
+}
+ImportEvents ..> ImportsApi : calls
+ImportsApi ..> UploadHandler : via AdminImportsController
+UploadHandler --> ImportRun : transitions
+ImportRun "1" *-- "0..640" FilePart : stages
+@enduml

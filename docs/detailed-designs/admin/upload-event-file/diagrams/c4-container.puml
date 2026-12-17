@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Upload an event file
+
+Person(staff, "Editor or owner", "Prepares a JSON event file")
+System_Boundary(oggio, "Oggio") {
+  Container(web, "Oggio Admin", "Angular", "File picker, guide and progress")
+  Container(api, "Oggio API", "ASP.NET Core", "Checks access and accepts file parts")
+  ContainerDb(db, "FamilyDb", "Azure SQL or SQLite", "Private attempts and file parts")
+}
+Rel(staff, web, "Chooses a file and destination", "HTTPS")
+Rel(web, api, "Requests options and uploads bytes", "HTTPS")
+Rel(api, db, "Stages one authorised file", "EF Core")
+@enduml

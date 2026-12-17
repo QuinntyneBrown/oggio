@@ -1,0 +1,9 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Upload an event file
+
+Person(staff, "Editor or owner", "Prepares a JSON event file")
+System(oggio, "Oggio", "Checks a file before offering an event preview")
+Rel(staff, oggio, "Chooses a file and destination")
+@enduml

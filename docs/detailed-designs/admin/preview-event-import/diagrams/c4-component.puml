@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Preview an event import
+
+Container(web, "Oggio Admin", "Angular", "Preview, tabs and search")
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AdminImportsController", "ASP.NET Core MVC", "Checks access and dispatches requests")
+  Component(planner, "PreviewPlanner", "C#", "Classifies each row in order")
+  Component(validator, "RowValidator", "C#", "Collects field corrections")
+  Component(plan, "ImportPlan", "C#", "Keeps totals and original row numbers")
+}
+ContainerDb(db, "FamilyDb", "Azure SQL or SQLite", "Source records and versioned plans")
+Rel(web, ctrl, "Checks rows and pages results", "HTTPS")
+Rel(ctrl, planner, "Requests a plan")
+Rel(planner, validator, "Validates entry")
+Rel(planner, plan, "Builds dispositions")
+Rel(planner, db, "Reads targets and saves plan")
+Rel(ctrl, plan, "Requests filtered page")
+@enduml

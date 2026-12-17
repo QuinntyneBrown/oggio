@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Revisit event imports
+
+Container(web, "Oggio Admin", "Angular", "Search, paging and earlier results")
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AdminImportsController", "ASP.NET Core MVC", "Checks access and dispatches requests")
+  Component(read, "HistoryReader", "C#", "Filters and pages authorised attempts")
+  Component(retry, "RetryHandler", "C#", "Selects remaining input for a new preview")
+  Component(retention, "ImportRetention", "C#", "Checks and removes expired detail")
+}
+ContainerDb(db, "FamilyDb", "Azure SQL or SQLite", "Audit entries and time-limited run detail")
+Rel(web, ctrl, "Queries history or requests retry", "HTTPS")
+Rel(ctrl, read, "Queries history")
+Rel(ctrl, retry, "Requests retry")
+Rel(read, db, "Reads six entries")
+Rel(retry, db, "Links a child run")
+Rel(read, retention, "Checks available actions")
+Rel(retry, retention, "Checks file access")
+Rel(retention, db, "Deletes seven-day detail")
+@enduml

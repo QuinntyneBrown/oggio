@@ -1,0 +1,65 @@
+@startuml
+title UML sequence behaviour — Confirm once and recover status
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 210
+hide footbox
+actor "Editor or owner" as staff
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "ImportPreview" as page
+  participant "ImportsApi" as client
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminImportsController" as api
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "ConfirmImportHandler" as handler
+  participant "PreviewPlanner" as plan
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "FamilyDb" as db
+end box
+
+staff -> page : Confirm all ready rows (L2-271)
+page -> page : Disable confirmation while busy
+page -> client : Run, version, destination and counts
+client -> api : POST /{runId}/confirm
+api -> handler : Check current authority
+handler -> db : Lock run and read durable state
+db --> handler : Run and reviewed plan
+alt Already confirmed
+  handler --> api : Existing progress or result (L2-271)
+else Pending preview
+  handler -> plan : Recheck source identities and versions
+  plan --> handler : Current plan
+  alt Changed
+    handler --> api : Conflict, fresh preview required
+  else Matches
+    handler -> db : Atomically start Importing once
+    db --> handler : Confirmed
+    handler --> api : Accepted
+  end
+end
+alt Response lost
+  client -> api : GET /{runId} (L2-271)
+  api -> db : Read authorised durable status
+  db --> api : Current phase and counts
+  api --> client : Same attempt
+else Response received
+  api --> client : Progress, result or conflict
+end
+client --> page : Resolve current run
+page --> staff : Progress, result or renewed review
+@enduml

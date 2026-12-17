@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide empty members
+title Class structure — Correct rejected events
+
+class ResultReader {
+  +read(id: Guid): ImportResult
+}
+class ImportResult {
+  +Guid runId
+  +int added
+  +int updated
+  +int skipped
+  +int rejected
+  +int unprocessed
+  +total(): int
+}
+class RejectedRow {
+  +int originalRow
+  +JsonElement original
+  +string title
+}
+class RowIssue {
+  +string field
+  +string reason
+}
+class ReportWriter {
+  +json(rows: RejectedRow[]): Stream
+  +csv(rows: RejectedRow[]): Stream
+  -safeCell(value: string): string
+}
+ResultReader ..> ImportResult : assembles
+ImportResult "1" o-- "0..*" RejectedRow
+RejectedRow "1" *-- "1..*" RowIssue
+ReportWriter ..> RejectedRow : one JSON entry each
+ReportWriter ..> RowIssue : one CSV line each
+@enduml

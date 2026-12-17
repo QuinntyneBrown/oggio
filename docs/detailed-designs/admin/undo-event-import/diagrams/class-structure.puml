@@ -1,0 +1,48 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide empty members
+title Class structure — Undo an event import
+
+class UndoImport {
+  +Guid runId
+  +bool busy
+  +confirm(): void
+  +dismiss(): void
+}
+class UndoImportHandler {
+  +undo(id: Guid, actor: string): UndoReceipt
+}
+class ImportChange {
+  +Guid runId
+  +string sourceId
+  +string targetId
+  +Guid writtenVersion
+  +string operation
+}
+class EventSnapshot {
+  +Guid priorVersion
+  +string publicationState
+  +Guid draftRevision
+  +Guid liveRevision
+}
+class UndoReceipt {
+  +Guid runId
+  +string actor
+  +DateTimeOffset reversedAt
+  +int removed
+  +int restored
+}
+UndoImport ..> UndoImportHandler : via AdminImportsController
+UndoImportHandler --> ImportChange : verifies all
+ImportChange "1" *-- "0..1" EventSnapshot : prior state
+UndoImportHandler ..> UndoReceipt : creates or returns
+@enduml

@@ -1,0 +1,64 @@
+@startuml
+title UML sequence behaviour — Validate entries and match identities
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 210
+hide footbox
+actor "Editor or owner" as staff
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "ImportPreview" as page
+  participant "ImportsApi" as client
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminImportsController" as api
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "PreviewPlanner" as plan
+  participant "RowValidator" as check
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "FamilyDb" as db
+end box
+
+staff -> page : Supply file for review
+page -> client : Check after final byte acknowledgement
+client -> api : POST /{runId}/check
+api -> plan : Plan parsed entries for authorised source
+plan -> db : Read targets and versions in one view
+db --> plan : Source records
+loop Original row order
+  plan -> check : Validate all recognised fields (L2-269)
+  check --> plan : Issues or typed values
+  alt Invalid entry
+    plan -> plan : Reject with all corrections, reserve no key
+  else Conflicting or ambiguous targets
+    plan -> plan : Reject identity conflict (L2-270)
+  else Repeated ID or title and UTC minute
+    plan -> plan : Skip and cite first valid row (L2-270)
+  else Same-source replay or minute match without ID match
+    plan -> plan : Skip and cite catalogue target (L2-270)
+  else Changed same-source ID
+    plan -> plan : Plan update with target version (L2-270)
+  else No match
+    plan -> plan : Plan creation
+  end
+end
+plan -> db : Save ordered rows and plan version
+db --> plan : Stored
+plan --> api : Counts and plan reference
+api --> client : Preview ready
+client --> page : Whole-file summary
+page --> staff : Destination and update count (L2-269)
+@enduml

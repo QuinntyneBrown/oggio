@@ -1,0 +1,9 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Preview an event import
+
+Person(staff, "Editor or owner", "Reviews all original rows")
+System(oggio, "Oggio", "Classifies entries against one authorised source")
+Rel(staff, oggio, "Inspects proposed event changes")
+@enduml

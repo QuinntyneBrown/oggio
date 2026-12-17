@@ -1,0 +1,52 @@
+@startuml
+title UML sequence behaviour — Review the reversal
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 210
+hide footbox
+actor "Owner" as staff
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "UndoImport" as page
+  participant "ImportsApi" as client
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminImportsController" as api
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "ResultReader" as reader
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "FamilyDb" as db
+end box
+
+staff -> page : Undo from result or history (L2-275)
+page -> client : Load triggering run
+client -> api : GET /{runId}
+api -> reader : Check owner and retained changes
+reader -> db : Read run totals
+db --> reader : Filename, added and updated
+reader --> api : Removal and restoration counts
+api --> client : Eligible summary
+client --> page : Bound run and counts
+page --> staff : Trap focus on Keep it (L2-275)
+alt Keep, Escape or close
+  staff -> page : Dismiss
+  page --> staff : Return focus without a write (L2-276)
+else Confirm
+  staff -> page : Undo import
+  page -> page : Disable resubmission
+  page --> staff : Announce busy status
+end
+@enduml

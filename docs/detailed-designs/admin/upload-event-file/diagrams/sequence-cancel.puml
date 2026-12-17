@@ -1,0 +1,51 @@
+@startuml
+title UML sequence behaviour — Cancel or lose a transfer
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+skinparam package {
+  BorderColor #667085
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+skinparam maxMessageSize 210
+hide footbox
+actor "Editor or owner" as staff
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "ImportEvents" as page
+  participant "ImportsApi" as client
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminImportsController" as api
+end box
+box "Backend — Oggio Application and Domain" #ECFDF3
+  participant "UploadHandler" as handler
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "FamilyDb" as db
+end box
+
+alt Cancel during upload or checking
+  staff -> page : Cancel (L2-268)
+  page -> page : Invalidate selection and allow replacement
+  page -> client : Abort transfer and resolve reservation
+  client -> api : POST /{runId}/cancel
+  api -> handler : Authorise cancellation
+  handler -> db : Mark Cancelled and discard staged data
+  db --> handler : Zero changes
+  handler --> api : Cancelled
+  api --> client : Receipt
+  client --> page : Ignore stale selection replies
+  page --> staff : Nothing imported (L2-268)
+else Network failure
+  client --> page : Transfer interrupted
+  page -> page : Keep selected File in memory
+  page --> staff : Persistent failure, Retry after reconnect (L2-268)
+end
+@enduml

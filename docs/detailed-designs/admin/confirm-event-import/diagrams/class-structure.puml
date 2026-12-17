@@ -1,0 +1,45 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide empty members
+title Class structure — Confirm an event import
+
+class ConfirmImportHandler {
+  +confirm(id: Guid, version: Guid, choice: Destination): RunStatus
+  +cancel(id: Guid): RunStatus
+}
+class ImportWorker {
+  +resume(runId: Guid, generation: long): void
+}
+class ImportWriter {
+  +apply(run: ImportRun, row: PlannedRow): ImportChange
+}
+class ImportRun {
+  +Guid runId
+  +Guid planVersion
+  +long generation
+  +bool stopRequested
+  +int ready
+  +int committed
+}
+class ImportChange {
+  +Guid runId
+  +int originalRow
+  +string targetId
+  +Guid writtenVersion
+  +string operation
+}
+ConfirmImportHandler --> ImportRun : transitions
+ImportWorker --> ImportRun : claims
+ImportWorker ..> ImportWriter : dispatches
+ImportRun "1" *-- "0..*" ImportChange : records
+ImportWriter ..> ImportChange : commits
+@enduml

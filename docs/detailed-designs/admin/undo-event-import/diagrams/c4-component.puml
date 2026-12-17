@@ -1,0 +1,19 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Undo an event import
+
+Container(web, "Oggio Admin", "Angular", "Undo dialog and receipt")
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AdminImportsController", "ASP.NET Core MVC", "Checks access and dispatches requests")
+  Component(undo, "UndoImportHandler", "C#", "Verifies ownership, retention and versions")
+  Component(change, "ImportChange", "C#", "Identifies the version and prior state")
+  Component(index, "PublicCalendarIndex", "C#", "Invalidates affected listings")
+}
+ContainerDb(db, "FamilyDb", "Azure SQL or SQLite", "Run snapshots, revisions and receipts")
+Rel(web, ctrl, "Requests undo by run ID", "HTTPS")
+Rel(ctrl, undo, "Dispatches reversal")
+Rel(undo, change, "Checks each target")
+Rel(undo, db, "Applies changes and receipt")
+Rel(undo, index, "Invalidates after commit")
+@enduml

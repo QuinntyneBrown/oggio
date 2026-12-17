@@ -1,0 +1,15 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Preview an event import
+
+Person(staff, "Editor or owner", "Reviews all original rows")
+System_Boundary(oggio, "Oggio") {
+  Container(web, "Oggio Admin", "Angular", "Preview, tabs and search")
+  Container(api, "Oggio API", "ASP.NET Core", "Validates fields and resolves identities")
+  ContainerDb(db, "FamilyDb", "Azure SQL or SQLite", "Source records and versioned plans")
+}
+Rel(staff, web, "Inspects proposed event changes", "HTTPS")
+Rel(web, api, "Checks rows and pages results", "HTTPS")
+Rel(api, db, "Reads targets and stores the plan", "EF Core")
+@enduml
