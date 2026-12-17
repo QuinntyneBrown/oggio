@@ -22,22 +22,36 @@ import {
   Icon,
   Link,
   PageHeading,
+  Tabs,
   Textarea,
   TextField,
 } from '@oggio/components';
 import { Action, AdminApi } from './admin-api';
 import { described, detailProblems, editedWhen, slugTyped } from './collection-words';
-import { CollectionsApi, type CollectionWords } from './collections-api';
+import { CollectionEventsTab } from './collection-events-tab';
+import { CollectionHero } from './collection-hero';
+import {
+  CollectionsApi,
+  type CollectionEvent,
+  type CollectionWords,
+  type HeroImage,
+} from './collections-api';
 import { CopyLink } from './copy-link';
 import { Feedback } from './feedback';
 import { LoadState } from './load-state';
 
-/** The editor of one collection: its details, its draft and its history (L2-326, L2-330, L2-341). */
+interface Picked {
+  events: readonly CollectionEvent[];
+}
+
+/** The editor of one collection: its page, its events, its draft and its history (L2-326 to L2-328, L2-330, L2-341). */
 @Component({
   selector: 'og-collection',
   imports: [
     Alert,
     Button,
+    CollectionEventsTab,
+    CollectionHero,
     CopyLink,
     Dialog,
     Feedback,
@@ -47,6 +61,7 @@ import { LoadState } from './load-state';
     LoadState,
     PageHeading,
     RouterLink,
+    Tabs,
     Textarea,
     TextField,
   ],
@@ -80,10 +95,19 @@ export class Collection {
     return ((error?.cause ?? error) as HttpErrorResponse | undefined)?.status === 404;
   });
   protected readonly slugTyped = slugTyped;
-  protected readonly values = linkedSignal<CollectionWords | undefined>(() => this.detail()?.draft);
+  private readonly saved = computed<(CollectionWords & Picked) | undefined>(() => {
+    const detail = this.detail();
+    return detail && { ...detail.draft, events: detail.events };
+  });
+  protected readonly values = linkedSignal(() => this.saved());
   protected readonly dirty = computed(
-    () => JSON.stringify(this.values()) !== JSON.stringify(this.detail()?.draft),
+    () => JSON.stringify(this.values()) !== JSON.stringify(this.saved()),
   );
+  protected readonly tab = signal(0);
+  protected readonly tabs = computed(() => [
+    { label: 'Page' },
+    { label: 'Events · ' + (this.values()?.events.length ?? 0) },
+  ]);
   protected readonly problems = linkedSignal<unknown, ReturnType<typeof detailProblems>>({
     source: this.detail,
     computation: () => ({}),
@@ -101,9 +125,22 @@ export class Collection {
     });
   }
 
-  protected type(field: keyof CollectionWords, words: string) {
+  protected type(field: Exclude<keyof CollectionWords, 'hero'>, words: string) {
     this.values.update((values) => values && { ...values, [field]: words });
     this.problems.update((all) => ({ ...all, [field]: undefined }));
+  }
+  protected setEvents(events: readonly CollectionEvent[]) {
+    this.values.update((values) => values && { ...values, events });
+    this.problems.update((all) => ({ ...all, events: undefined }));
+  }
+  protected setHero(hero: HeroImage | null) {
+    this.values.update((values) => values && { ...values, hero });
+    this.problems.update((all) => ({
+      ...all,
+      hero: undefined,
+      alt: undefined,
+      focus: undefined,
+    }));
   }
   protected save() {
     const typed = this.values();
@@ -119,6 +156,8 @@ export class Collection {
           tagline: typed.tagline.trim(),
           intro: typed.intro.trim(),
           slug: typed.slug,
+          hero: typed.hero && { ...typed.hero, alt: typed.hero.alt.trim() },
+          eventIds: typed.events.map((event) => event.id),
         });
         // Anything typed while the save travelled stays, as a new change.
         const now = this.values();
@@ -142,7 +181,9 @@ export class Collection {
       this.messages().error('Couldn’t save. Try again.', 'Try again', () => void this.save());
     }
   }
+  /** Opens the tab that holds the problem, then goes to its field. An alert about events takes focus itself. */
   private focusProblem() {
+    this.tab.set(this.problems().events ? 1 : 0);
     afterNextRender(() => this.host.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), {
       injector: this.injector,
     });
@@ -152,7 +193,7 @@ export class Collection {
     this.host.querySelector('h1')?.focus();
   }
   protected discard() {
-    this.values.set(this.detail()?.draft);
+    this.values.set(this.saved());
     this.problems.set({});
     this.focusHeading();
   }

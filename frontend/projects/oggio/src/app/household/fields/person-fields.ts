@@ -42,7 +42,8 @@ export class PersonFields {
   protected readonly ageError = computed(() => {
     const message = this.errors()[this.prefix() + '.age']?.[0];
     if (message) return message;
-    if (!this.ageBlurred() || validAge(this.person().age, this.partner())) return '';
+    const age = this.person().age;
+    if (!this.ageBlurred() || !age || validAge(age, this.partner())) return '';
     return 'Enter an age from ' + this.min() + ' to ' + this.max() + '.';
   });
   protected typeAge(value: string) {
@@ -50,6 +51,13 @@ export class PersonFields {
     this.spoken.set('');
     this.person.update((person) => ({ ...person, age: value }));
     this.edited.emit(this.prefix() + '.age');
+  }
+  /**
+   * Keeps an age being typed in focus while "−" or "+" is pressed, as a native number field does.
+   * Losing focus can show an error, which would move the button away from the pointer.
+   */
+  protected hold(press: Event, field: HTMLInputElement) {
+    if (document.activeElement === field) press.preventDefault();
   }
   protected step(direction: number) {
     const current = this.person().age;

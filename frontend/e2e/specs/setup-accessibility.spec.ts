@@ -23,9 +23,14 @@ async function tabThrough(setup: SetupPage, ...order: Locator[]) {
   }
 }
 
+/** Back and then Privacy come before the answers (L2-231). */
 async function begin(setup: SetupPage) {
   await setup.current.press('Shift+Tab');
+  await expect(setup.privacy.privacy).toBeFocused();
+  await setup.key('Shift+Tab');
   await expect(setup.previous).toBeFocused();
+  await setup.tab();
+  await expect(setup.privacy.privacy).toBeFocused();
   await takeHeard(setup);
 }
 
@@ -85,7 +90,8 @@ test('read one age and one count per change, including the last chip removed', a
   await expect(setup.hint).toBeHidden();
   await tabThrough(setup, setup.years, setup.older);
   await expect(setup.years).toHaveAccessibleName('How old is Luca?');
-  await expectHeard(setup, ['alert: Enter an age from 18 to 120.']);
+  // Passing an empty age on the way to "+" is not an error yet.
+  await expectHeard(setup, []);
   await setup.key('Enter');
   await expectHeard(setup, ['live: 18']);
   await setup.key('Space');

@@ -60,8 +60,9 @@ export class SetupPage extends Screen {
   get currentSection() {
     return this.aside.locator('[aria-current="step"]');
   }
+  /** "2/7" beside the progress bar, below LG. */
   get fraction() {
-    return this.page.locator('.onboard__fraction');
+    return this.top.locator('.onboard__count');
   }
   scrollOffset() {
     return this.content.evaluate(
@@ -77,7 +78,25 @@ export class SetupPage extends Screen {
   }
   /** The count at the foot of the large setup panel. */
   get count() {
-    return this.aside.locator('.onboard__count');
+    return this.aside.locator('.onboard__of');
+  }
+  get note() {
+    return this.aside.getByText('Your answers save as you go.');
+  }
+  get appearance() {
+    return this.aside.getByRole('radiogroup', { name: 'Appearance' });
+  }
+  /** The fill of each numbered circle beside the steps, with a tick in place of its number. */
+  stepMarks() {
+    return this.sectionList.evaluateAll((steps) =>
+      steps.map((step) => {
+        const mark = step.firstElementChild!;
+        return {
+          tick: !!mark.querySelector('svg'),
+          fill: getComputedStyle(mark).backgroundColor,
+        };
+      }),
+    );
   }
   /** The choices of a one-answer question, grouped into the rows they are drawn in. */
   choiceRows() {
@@ -101,7 +120,11 @@ export class SetupPage extends Screen {
     return this.content.locator('.question-body');
   }
   get lead() {
-    return this.content.locator('.lead');
+    return this.content.locator('.question-lead');
+  }
+  /** The part of the page that scrolls, between the header row and the actions. */
+  get pane() {
+    return this.page.locator('.onboard__panes');
   }
   get workArea() {
     return this.content.locator('.children, .travel, .question-body > div:not(.wizard)');
@@ -135,7 +158,7 @@ export class SetupPage extends Screen {
   tab() {
     return this.page.keyboard.press('Tab');
   }
-  key(name: 'ArrowRight' | 'ArrowDown' | 'Space' | 'Enter') {
+  key(name: 'ArrowRight' | 'ArrowDown' | 'Space' | 'Enter' | 'Shift+Tab') {
     return this.page.keyboard.press(name);
   }
   get answer() {
@@ -354,6 +377,9 @@ export class SetupPage extends Screen {
   get progress() {
     return this.page.getByRole('progressbar');
   }
+  get progressFill() {
+    return this.progress.locator('span');
+  }
   /** The sections of setup listed beside or above the question. */
   get sections() {
     return this.page.getByRole('listitem');
@@ -390,8 +416,11 @@ export class SetupPage extends Screen {
   get primary() {
     return this.footer.locator('.busy-label button');
   }
+  /** Privacy is left out: it changes no answer, so it stays available during a save. */
   get enabledControls() {
-    return this.page.locator('.onboard__col :is(button, input, select, textarea):enabled');
+    return this.page.locator(
+      '.onboard__col :is(button, input, select, textarea):enabled:not(og-privacy *)',
+    );
   }
   async repeatSubmit() {
     await this.key('Enter');

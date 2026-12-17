@@ -2300,6 +2300,28 @@
       }
     },
     {
+      "id": "privacy",
+      "kind": "dialog",
+      "title": "Your family’s privacy",
+      "states": [
+        "default",
+        "busy",
+        "failed"
+      ],
+      "opens_from": "setup-partner",
+      "requirements": [
+        "L2-226",
+        "L2-071",
+        "L2-081",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "invalid": "Two buttons and no inputs."
+      }
+    },
+    {
       "id": "household-edit",
       "kind": "page",
       "title": "Household · Edit an answer",

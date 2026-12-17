@@ -1,0 +1,37 @@
+@startuml
+title UML sequence behaviour — Embed events after discovery
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+participant "Schedule\n10, 12, 16, 21 UTC" as cron
+box "Backend — Discovery job" #ECFDF3
+  participant "DiscoveryWorker" as worker
+  participant "EventEmbedder" as embedder
+  participant "EventVectorStore" as store
+end box
+database "Azure SQL" as db
+participant "Azure OpenAI\ntext-embedding-3-small" as aoai
+cron -> worker : Scheduled run
+worker -> worker : Refresh sources, store events
+worker -> embedder : L2-318 Run
+embedder -> store : Stamps: event ID, model, text hash
+store -> db : SELECT
+embedder -> embedder : Text of each event not ended,\nstarting within 30 days. SHA-256
+embedder -> embedder : Skip unchanged. Reuse the vector\nof another session with the same text
+loop Each batch of up to 100
+embedder -> aoai : L2-323 Event text only, managed identity
+alt Embedded
+aoai --> embedder : 1,536 floats each
+embedder -> store : Save vectors, model and hashes
+store -> db : MERGE EventEmbeddings
+else Failed
+embedder -> embedder : L2-318 Count it. Tried on the next run
+end
+end
+embedder -> store : Remove events no longer stored
+store -> db : DELETE
+embedder --> worker : Counts, never text
+@enduml

@@ -729,6 +729,9 @@
 .adm-collhead .adm-headtools { align-items: center; }
 .adm-collhead .adm-actions .adm-menu { width: min(16rem, 85vw); }
 .adm-tabs { margin-top: var(--space-6); }
+.adm-tabs .tab { font: var(--text-button); }
+.adm-tabs .tab[aria-selected="true"] { color: var(--color-fg-default); }
+.adm-tabs .tab[aria-selected="true"]::after { background: var(--color-brand-accent); }
 .adm-editor > .adm-tabpanel, .adm-tabpanel :is(.adm-form, .adm-group, .adm-nextmail, .field) > * { min-width: 0; }
 .adm-group { display: grid; gap: var(--space-4); min-width: 0; }
 .adm-editor--collection .adm-form { gap: var(--space-10); }
@@ -740,7 +743,20 @@
 .adm-slug .addon { font: var(--text-code); }
 .adm-listhead { font: var(--text-body-sm); color: var(--color-fg-muted); }
 .adm-listhead b { color: var(--color-fg-default); }
-.adm-found { margin-top: var(--space-2); border-top: 0; }
+/* The events that belong, each a card. The buttons drop under the words only when a small phone has no room beside them. */
+.adm ol.adm-members { display: grid; gap: var(--space-1-5); list-style: none; margin: var(--space-3) 0 0; padding: 0; }
+.adm-members > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-width: 0; padding: var(--space-2); border-radius: var(--radius-lg); background: var(--color-bg-surface); box-shadow: inset 0 0 0 1px var(--color-border-default); }
+.adm-members .adm-summary { flex: 1 1 6rem; min-width: 0; }
+.adm-members .adm-thumb { width: 3.5rem; height: 2.75rem; border-radius: var(--radius-sm); }
+.adm-members .adm-tools { grid-column: auto; padding: 0; flex-wrap: nowrap; gap: 0; margin-left: auto; }
+/* A search among the form's other fields keeps a field's corners. */
+.adm .adm-addevent .search .input { border-radius: var(--radius-md); }
+.adm ul.adm-found { overflow: hidden; list-style: none; margin: var(--space-1-5) 0 0; padding: 0; border-radius: var(--radius-md); background: var(--color-bg-surface); box-shadow: inset 0 0 0 1px var(--color-border-default); }
+.adm-found button { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--target-comfortable); padding: var(--space-2) var(--space-3); border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.adm-found button:hover { background: var(--color-bg-subtle); }
+.adm-found .adm-thumb { width: 3rem; height: 2.25rem; border-radius: var(--radius-sm); }
+.adm-found .adm-summary { flex: 1; min-width: 0; }
+.adm-found .icon { flex: none; color: var(--color-fg-muted); }
 .adm-pending p:has(.icon) { display: flex; align-items: center; gap: var(--space-2); }
 .adm-pending p .icon { flex: none; color: var(--color-warning-fg); }
 /* Three buttons of different lengths: each keeps its label and the row wraps on a small phone */
@@ -758,10 +774,14 @@
 .adm-focus button:hover, .adm-focus button[data-state="hover"] { background: var(--color-bg-subtle); }
 .adm-focus button[aria-pressed="true"] { border-color: transparent; background: var(--color-bg-inverse); color: var(--color-fg-inverse); }
 .adm-herobox--empty { display: grid; place-content: center; justify-items: center; gap: var(--space-2); border: var(--admin-drop); color: var(--color-fg-muted); font: var(--text-body-sm); }
-.adm-library { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-2); }
+.dialog .adm-library { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin: var(--space-4) 0 0; padding: 0; }
 .adm-library .adm-photo img { aspect-ratio: 16 / 9; }
-.dialog .adm-drop { margin-top: var(--space-4); }
-@media (min-width: 36rem) { .adm-library { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.adm-library .adm-photo { border-radius: var(--radius-md); }
+.adm-library .adm-photo[aria-pressed="true"] { outline: var(--border-width-thick) solid var(--color-brand-accent); outline-offset: 2px; box-shadow: none; }
+.adm-library .adm-tick { display: grid; place-items: center; width: var(--space-6); height: var(--space-6); padding: 0; border-radius: var(--radius-full); }
+.adm-upload { display: flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; min-height: var(--space-16); margin-top: var(--space-4); border: var(--admin-drop); border-radius: var(--radius-lg); background: none; color: inherit; font: var(--text-label); font-weight: var(--font-weight-semibold); cursor: pointer; }
+.adm-upload:hover:not(:disabled), .adm-upload[data-state="hover"] { background: var(--color-bg-subtle); }
+.adm-upload:disabled { cursor: default; color: var(--color-fg-muted); }
 
 /* == component: section-list == the page's sections in order, each opening in place, and the four kinds to add (L2-329) */
 .adm .adm-sections { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }

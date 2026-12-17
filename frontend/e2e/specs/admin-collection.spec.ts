@@ -1,6 +1,6 @@
 // Acceptance Test
-// Traces to: L2-326, L2-330, L2-341, L2-343
-// Description: Change a collection's name, tagline, introduction and link, save the draft, and never lose what was typed.
+// Traces to: L2-326, L2-327, L2-330, L2-341, L2-343
+// Description: Change a collection's name, tagline, introduction, link and hero, save the draft, and never lose what was typed.
 import { expect, test } from '../fixtures/admin';
 import { sampleCollections } from '../fixtures/admin-collections';
 import { appearances } from '../fixtures/reflow';
@@ -71,6 +71,12 @@ test('saves the draft and opens on what was saved (L2-330 criteria 1 and 2)', as
       tagline: 'Beaches and boats',
       intro: 'Ottawa is a river city.\n\nNew dates every week.',
       slug: 'summer-by-the-water',
+      hero: {
+        photoId: 's1',
+        alt: 'Children with buckets at the water’s edge',
+        focus: 'bottom',
+      },
+      eventIds: ['e0', 'e1', 'e2'],
     },
   ]);
   // The next save carries the version the last one made.
@@ -193,6 +199,98 @@ test('goes back to the saved version, and asks before leaving it (L2-330 criteri
   await collection.goBackToList();
   await collection.answer('Discard changes');
   await expect(collection.title).toHaveText('Collections');
+});
+
+test('shows the hero as the page crops it, and changes what stays in view (L2-327 criteria 1 and 7)', async ({
+  api,
+  collection,
+}) => {
+  await collection.openAt();
+  await expect(collection.picture).toHaveAccessibleName(
+    'Children with buckets at the water’s edge',
+  );
+  await expect(collection.picture).toHaveCSS('object-position', '50% 100%');
+  await expect(collection.focusOn('Bottom')).toHaveAttribute('aria-pressed', 'true');
+  await expect(collection.alt).toHaveAccessibleDescription('Read aloud by screen readers');
+  await collection.keep('Top');
+  await expect(collection.picture).toHaveCSS('object-position', '50% 0%');
+  await expect(collection.focusOn('Bottom')).toHaveAttribute('aria-pressed', 'false');
+  await collection.write('alt', '');
+  await expect(collection.alt).toHaveAccessibleDescription('Required before publishing');
+  await collection.submit();
+  await expect(collection.bar).toBeHidden();
+  expect(api.collections.saved[0].hero).toEqual({ photoId: 's1', alt: '', focus: 'top' });
+});
+
+test('takes a hero and its words from the library (L2-327 criteria 2 and 5)', async ({
+  collection,
+}) => {
+  await collection.openAt();
+  await collection.replaceHero();
+  await expect(collection.sheet).toContainText(
+    'Shown wide at the top of the page and in link previews. At least 2400 × 1000 px; keep faces away from the edges.',
+  );
+  await expect(collection.images).toHaveCount(3);
+  await expect(collection.chosen).toHaveAccessibleName('Children with buckets at the water’s edge');
+  await collection.checkAccessibility();
+  await collection.pick('Toddlers stacking blocks');
+  await expect(collection.chosen).toHaveAccessibleName('Toddlers stacking blocks');
+  await collection.cancelSheet();
+  await expect(collection.sheet).toBeHidden();
+  await expect(collection.bar).toBeHidden();
+
+  // It opens on the hero in use again, and Use this image changes nothing until another is picked.
+  await collection.replaceHero();
+  await expect(collection.chosen).toHaveAccessibleName('Children with buckets at the water’s edge');
+  await collection.pick('Toddlers stacking blocks');
+  await collection.useImage();
+  await expect(collection.sheet).toBeHidden();
+  await expect(collection.alt).toHaveValue('Toddlers stacking blocks');
+  await expect(collection.focusOn('Middle')).toHaveAttribute('aria-pressed', 'true');
+  await expect(collection.bar).toBeVisible();
+});
+
+test('uploads a hero with no words yet, and says why a file was refused (L2-327 criteria 3 to 5)', async ({
+  api,
+  collection,
+}) => {
+  await collection.openAt();
+  await collection.replaceHero();
+  await collection.upload('notes.txt', 'text/plain');
+  await expect(collection.refusal).toHaveText('Choose a JPEG or PNG.');
+  await collection.upload('huge.jpg', 'image/jpeg', 8 * 1024 * 1024 + 1);
+  await expect(collection.refusal).toHaveText('This image is over 8 MB.');
+  const small = 'This image is 1600 × 900. Choose one at least 2400 × 1000.';
+  api.collections.refusals.push({ status: 400, json: { detail: small } });
+  await collection.upload('small.jpg', 'image/jpeg');
+  await expect(collection.refusal).toHaveText(small);
+  await expect(collection.chosen).toHaveAccessibleName('Children with buckets at the water’s edge');
+  await collection.checkAccessibility();
+
+  const release = await api.hold('collections/heroes');
+  await collection.upload('canoe-at-dawn.jpg', 'image/jpeg');
+  await expect(collection.uploading).toBeDisabled();
+  await expect(collection.use).toBeDisabled();
+  release();
+  await expect(collection.chosen).toHaveAccessibleName('canoe-at-dawn.jpg, just uploaded');
+  await expect(collection.refusal).toBeHidden();
+  await collection.useImage();
+  await expect(collection.alt).toHaveValue('');
+  await expect(collection.alt).toHaveAccessibleDescription('Required before publishing');
+});
+
+test('starts with no hero, and nothing to crop or describe (L2-327 criterion 1)', async ({
+  collection,
+}) => {
+  await collection.openAt('00000000-0000-4000-8000-000000000003');
+  await expect(collection.hero).toContainText('No hero image yet');
+  await expect(collection.alt).toBeHidden();
+  await collection.replaceHero();
+  await expect(collection.chosen).toHaveCount(0);
+  await expect(collection.use).toBeDisabled();
+  await collection.pick('Toddlers stacking blocks');
+  await collection.useImage();
+  await expect(collection.picture).toBeVisible();
 });
 
 for (const width of [320, 768, 1280]) {

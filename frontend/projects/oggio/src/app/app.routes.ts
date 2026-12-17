@@ -10,9 +10,10 @@ import {
   SharingClient,
 } from '@oggio/api';
 import { Today } from '@oggio/today';
-import { NOT_INTERESTED } from '@oggio/components';
+import { NOT_INTERESTED, SETUP_ACTION } from '@oggio/components';
 import { NotInterested } from './not-interested/not-interested-host';
 import type { AccountPage } from './account/account';
+import { Privacy } from './privacy/privacy';
 import { Welcome } from './welcome/welcome';
 import { backendForToday, startToday } from './today-head-start';
 
@@ -119,6 +120,8 @@ const anyone: CanActivateFn = async () => {
 
 /** L2-311: "Not interested" shows only on a household's own suggestions. */
 const hideable = [{ provide: NOT_INTERESTED, useExisting: NotInterested }];
+/** L2-226: Privacy ends the header row of every setup group. */
+const setup = [{ provide: SETUP_ACTION, useValue: Privacy }];
 /** L2-285: a share address opens for a signed-in browser while sharing is on. It needs no household. */
 const canShare: CanActivateFn = async (_, { url }) => {
   const router = inject(Router);
@@ -251,6 +254,7 @@ export const routes: Routes = [
     path: 'setup/commitments',
     title: 'Regular plans · Oggio',
     data: { step: 'commitments' },
+    providers: setup,
     canActivate: [resume],
     loadComponent: () => import('@oggio/commitments').then((m) => m.Plans),
   },
@@ -263,6 +267,7 @@ export const routes: Routes = [
   {
     path: 'setup/driving',
     data: { step: 'driving' },
+    providers: setup,
     title: 'Getting about · Oggio',
     canActivate: [resume],
     loadComponent: () => import('./setup-group/setup-group').then((m) => m.SetupGroup),
@@ -270,6 +275,7 @@ export const routes: Routes = [
   {
     path: 'setup/partner',
     data: { step: 'partner' },
+    providers: setup,
     title: 'Your partner · Oggio',
     canActivate: [resume],
     loadComponent: () => import('./setup-group/setup-group').then((m) => m.SetupGroup),
@@ -277,12 +283,14 @@ export const routes: Routes = [
   {
     path: 'setup/children',
     data: { step: 'children' },
+    providers: setup,
     title: 'Children · Oggio',
     canActivate: [resume],
     loadComponent: () => import('./setup-group/setup-group').then((m) => m.SetupGroup),
   },
   {
     path: 'setup/:key',
+    providers: setup,
     title: 'Household setup · Oggio',
     canActivate: [resume],
     loadComponent: () => import('@oggio/onboarding').then((m) => m.Wizard),

@@ -297,7 +297,7 @@ public class AdminApiTests
         return (await response.Content.ReadFromJsonAsync<AdminEvent>())!;
     }
 
-    private static byte[] Picture(int width, int height, SKEncodedImageFormat format = SKEncodedImageFormat.Png)
+    internal static byte[] Picture(int width, int height, SKEncodedImageFormat format = SKEncodedImageFormat.Png)
     {
         using var bitmap = new SKBitmap(width, height);
         bitmap.Erase(SKColors.CornflowerBlue);
@@ -305,7 +305,7 @@ public class AdminApiTests
         return encoded.ToArray();
     }
 
-    private static MultipartFormDataContent Form(byte[] contents) =>
+    internal static MultipartFormDataContent Form(byte[] contents) =>
         new() { { new ByteArrayContent(contents), "file", "test.jpg" } };
 
     public sealed class Site : WebApplicationFactory<Program>

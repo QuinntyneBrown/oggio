@@ -23,15 +23,16 @@ The app's `--paper` is the card colour. The pink sun in the landscape illustrati
 
 Both apps bundle the variable fonts Fredoka and DM Sans with `font-display: swap`. Every heading, the wordmark and the date numerals use Fredoka at 500 or 600. A heading styled as a small label, such as "Coming up", also uses Fredoka. Other text uses DM Sans at 400, 500 or 600.
 
-The setup shell sets each question in the `--text-question` token. `tokens.css` changes that token at two breakpoints:
+The setup shell sets each question in the `--text-question` token. `tokens.css` changes that token at three breakpoints:
 
 | Width | Question heading |
 |---|---|
-| Below 48rem (768 px) | 30 px |
+| Below 36rem (576 px) | 28 px |
+| 36rem to 48rem (576 to 767 px) | 32 px |
 | 48rem to 75rem (768 to 1199 px) | 40 px |
-| From 75rem (1200 px) | 46 px |
+| From 75rem (1200 px) | 44 px |
 
-First-time setup and an edit from Household use the same shell, so both show the same size. The heading has no fixed height. A long question, such as one that repeats a long name, wraps and moves the answers down.
+An edit from Household has its own page and title. The heading has no fixed height. A long question, such as one that repeats a long name, wraps and moves the answers down.
 
 Every button style uses the `--text-button` token, which is DM Sans 600 at 15 px. A size changes the height and side padding. It never changes the label:
 
@@ -115,7 +116,7 @@ Two kinds of line share the pale border colour in the light theme and part ways 
 1. Given the light theme, when the stylesheet is inspected, then the [palette tokens](../../../design-system/tokens/tokens.css) resolve to the current navy-and-violet values, and the app's own colour names refer to them: cream `#F8F6FF`, paper `#EFE9FB`, card `#FFFFFF`, line `#E1DBEF`, ink `#002B80`, ink-soft `#4A5478`, ink-faint `#9AA0BB`, sun `#7E2EE9`, sun-deep `#6620C9`, sun-wash `#EFE3FF`, leaf `#1F7A4D`, leaf-wash `#DCF7E4`, danger `#B3261E`, danger-wash `#F9DEDB`.
 2. Given headings, the wordmark and brand numerals, when rendered, then they use Fredoka 500/600. Body text uses DM Sans 400/500/600 with `font-display: swap`.
 3. Given a primary, accent, secondary, ghost or danger button, when rendered, then it is pill-shaped, at least 48 px tall (44 px for small and icon-only variants) and uses 15 px semibold text at every size.
-4. Given question headings, when rendered, then they are 30 px below MD, 40 px from MD and 46 px from XL. A long question wraps in full without covering its answers. Sizes match during setup and when changing an answer from Household.
+4. Given the question headings of setup, when rendered, then they are 28 px at XS, 32 px at SM, 40 px from MD and 44 px from XL. A long question wraps in full without covering its answers.
 
 </details>
 

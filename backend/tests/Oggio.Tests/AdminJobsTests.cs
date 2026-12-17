@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-054, L2-055, L2-058, L2-113
+// Traces to: L2-054, L2-055, L2-058, L2-113, L2-318
 // Description: Scheduled and manual checks retain queryable history, restrict preview destinations and require owner approval for registry changes.
 using System.Net;
 using System.Net.Http.Json;
@@ -54,6 +54,8 @@ public class AdminJobsTests
             s.AddSingleton<IJobLauncher>(launcher);
             s.AddSingleton<IFetcher>(publisher);
             s.AddScoped<IListings, FeedStore>();
+            s.AddSingleton<Oggio.Application.Recommendations.IEmbeddings>(new VectorRecommendationsTests.TopicEmbeddings());
+            s.AddScoped<Oggio.Application.Recommendations.EventEmbedder>();
         }));
         using var browser = site.Browser();
         Assert.Equal(HttpStatusCode.Unauthorized, (await browser.GetAsync(Root)).StatusCode);
@@ -66,8 +68,11 @@ public class AdminJobsTests
             "https://broken.example/swim", 0, 0, 120, [], null);
         await store.Put(new(sources[3].Url.AbsoluteUri, now.AddDays(-1), null, null, [prior]), default);
         var worker = services.GetRequiredService<DiscoveryWorker>();
-        await worker.Execute([sources[2]], false, null, "CLI", default);
+        var first = await worker.Execute([sources[2]], false, null, "CLI", default);
+        // L2-318 criterion 1: each run embeds what changed, and only that.
+        Assert.Equal(new(1, 0, 0, 0, 0), first!.Embeddings);
         var run = (await worker.Execute(sources, true, null, "Scheduled", default))!;
+        Assert.Equal(new(0, 0, 1, 0, 0), run.Embeddings);
         Assert.Equal("Partial", run.Status);
         Assert.Equal(1, run.UniqueChecked);
         Assert.Equal(1, run.Upcoming);

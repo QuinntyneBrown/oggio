@@ -3,7 +3,9 @@
     ><og-icon name="trash" />Delete everything</og-button
   >
 } @else {
-  <og-button variant="ghost" (activated)="show()"><og-icon name="shield" />Privacy</og-button>
+  <button type="button" class="onboard__privacy" aria-label="Privacy" (click)="show()">
+    <og-icon name="shield" /><span class="onboard__word">Privacy</span>
+  </button>
 }
 <og-dialog
   [heading]="household() ? 'Delete your household?' : 'Your family’s privacy'"

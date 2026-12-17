@@ -7,7 +7,7 @@ Container_Boundary(adminapp, "Oggio Admin") {
   Component(list, "CollectionsPage", "Angular component", "Rows, filters, search and Copy link")
   Component(create, "NewCollectionDialog", "Angular component", "Name and address")
   Component(editor, "CollectionEditor", "Angular component", "Tabs, Details and the dirty state")
-  Component(hero, "HeroPicker and HeroSheet", "Angular components", "Hero, focus, alt text, library and upload")
+  Component(hero, "CollectionHero and HeroSheet", "Angular components", "Hero, focus, alt text, library and upload")
   Component(sections, "SectionList", "Angular component", "Ordered sections of four kinds")
   Component(preview, "PagePreview", "Angular component", "The page in miniature")
   Component(client, "CollectionsApi", "Angular service", "Typed calls")
@@ -19,7 +19,7 @@ Container_Boundary(api, "Oggio API") {
   Component(slugs, "CollectionSlugs", "C#", "Slug from a name, and uniqueness")
   Component(store, "AdminCollections", "C#", "The collections document and its history")
   Component(upload, "HeroUpload", "C#", "Checks and re-encodes an upload")
-  Component(images, "HeroImages", "C#", "Fixed crops under /images/collections")
+  Component(images, "HeroCrop", "C#", "Fixed crops under /images/collections")
   Component(events, "CollectionEvents", "C#", "Fills sections from the catalogue")
 }
 ComponentDb(db, "Oggio database", "SQL")

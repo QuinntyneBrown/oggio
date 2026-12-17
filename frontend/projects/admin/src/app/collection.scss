@@ -1,6 +1,9 @@
 :host {
   --icon-size: 1rem;
 }
+.text-action {
+  color: var(--muted);
+}
 .name {
   display: flex;
   flex-wrap: wrap;
@@ -21,10 +24,18 @@ h1 {
 }
 .layout {
   display: grid;
+  margin-top: 1.5rem;
   gap: 2.5rem;
   align-items: start;
 }
 .layout > * {
+  min-width: 0;
+}
+.form {
+  display: grid;
+  gap: 2.5rem;
+}
+.form > * {
   min-width: 0;
 }
 .details {

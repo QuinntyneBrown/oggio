@@ -88,10 +88,23 @@ import {
   NOT_INTERESTED,
   NotInterestedButton,
   NotInterestedSheet,
+  SETUP_ACTION,
 } from '../src/public-api';
 document.title = 'Oggio component catalog';
 /** The catalog's one Not interested sheet, opened by either button. */
 const catalogSheet = signal(false);
+
+/** Stands in for the app's Privacy at the end of setup's header row. */
+@Component({
+  selector: 'og-catalog-privacy',
+  imports: [Icon],
+  template: `
+    <button type="button" class="onboard__privacy" aria-label="Privacy">
+      <og-icon name="shield" /><span class="onboard__word">Privacy</span>
+    </button>
+  `,
+})
+class CatalogPrivacy {}
 
 @Component({
   selector: 'og-root',
@@ -180,6 +193,7 @@ const catalogSheet = signal(false);
   ],
   providers: [
     { provide: NOT_INTERESTED, useFactory: () => ({ open: () => catalogSheet.set(true) }) },
+    { provide: SETUP_ACTION, useValue: CatalogPrivacy },
   ],
   templateUrl: './catalog.html',
   styleUrl: './catalog.scss',

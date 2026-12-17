@@ -31,12 +31,19 @@ class "Onboarding" as on {
 }
 class "OnboardingShell" as sl {
   +current: InputSignal<number>
+  +lead: InputSignal<string>
   +summary: InputSignal<Problem or undefined>
   +backDisabled: InputSignal<boolean>
   +total: InputSignal<number>
+}
+class "Privacy" as pv {
+  +household: InputSignal<boolean>
+  #show(): void
+  #erase(): Promise<void>
 }
 wz ..> gv : Check
 wz ..> fc : Save group
 fc ..> on : PUT /api/steps/key
 wz ..> sl : Show summary and lock Back
+sl ..> pv : SETUP_ACTION
 @enduml

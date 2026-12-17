@@ -13,7 +13,7 @@ title Class structure — Adapt layouts across viewports
 class "OnboardingShell" as nsl {
   +question: InputSignal<string>
   +current: InputSignal<number>
-  +backLabel: InputSignal<string>
+  +lead: InputSignal<string>
   +previous: OutputEmitterRef<void>
 }
 class "Footer" as nft {

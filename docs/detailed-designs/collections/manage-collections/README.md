@@ -1,6 +1,6 @@
 # Manage collections
 
-**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The collections document and the hero’s crops are built, because the public page reads them. In Oggio Admin, the list, creating a collection, the Details group, the history and the navigation change are built behind `Collections:Enabled`. The hero is next.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The collections document and the hero’s crops are built, because the public page reads them. In Oggio Admin, the list, creating a collection, the Page and Events tabs, the Details group, the hero, the history and the navigation change are built behind `Collections:Enabled`. [Hand-picked events](../choose-collection-events/README.md) are built too. Page sections and the preview are next.
 
 ## Overview
 
@@ -23,7 +23,7 @@ The admin shell gains Collections after Carousels, at `/collections`. Collection
 
 ### Storage
 
-`AdminCollections` follows `AdminCarousels`. It keeps every collection in one `AdminDocument` row with the ID `collections`. The row's `Version` guards each read-modify-write across API replicas. The document holds a `CollectionBook`: the `StoredCollection` records and `Slugs`, a map from every slug in use or ever published to its collection.
+`AdminCollections` follows `AdminCarousels`. It keeps every collection in one `AdminDocument` row with the ID `collections`. The row's `Version` guards each read-modify-write across API replicas. The document holds a `CollectionBook`: the `StoredCollection` records, `Slugs`, a map from every slug in use or ever published to its collection, and `Uploads`, the time each hero was uploaded here.
 
 `StoredCollection` holds the `Id`, the `Draft`, the `Live` version or none, `GoesLiveAt`, `PublishedAt`, an integer `Version`, `UnpublishedSlug` and the `History`. The last line of the history says who edited it and when. `UnpublishedSlug` is the draft's address while no publish has used it: the public page answers it with 404, because a browser would remember a redirect from it and loop once it is published. Another draft address replaces it and lets it go. `CollectionDraft` holds `Name`, `Tagline`, `Intro`, `Slug`, `Hero`, `Events`, `Sections` and `Emails`. `Events` is designed in [Choose collection events](../choose-collection-events/README.md) and `Emails` in [Send collection updates](../send-collection-updates/README.md).
 
@@ -58,17 +58,21 @@ The filters and the search run in the browser. The search compares names in lowe
 
 **Details** holds Name, Tagline, Introduction and Link, with the limits of L2-326 criterion 2. The Link field keeps only `a-z`, `0-9` and `-` as it is typed. On a published collection its hint says that the old link keeps working. Publishing a new slug keeps the old one in `Slugs` against the same collection, which the page answers with 301 (L2-333 criterion 3). A slug stays in `Slugs` after its collection is deleted, so no other collection gets it (L2-326 criterion 6).
 
-**Hero image** shows the hero at 21:9 with "Replace", "Keep in view" and "Alt text" (L2-327 criterion 1). `HeroImage` holds `PhotoId`, `Alt` and `Focus` (`top`, `middle` or `bottom`). The frame sets `object-position` from the focus, as every crop does (L2-327 criterion 7). The admin host serves no `/images/` path, so admin screens load the picture from the existing `GET api/admin/photos/{id}`.
+**Hero image** shows the hero at 21:9 with "Replace", "Keep in view" and "Alt text" (L2-327 criterion 1). `HeroImage` holds `PhotoId`, `Alt` and `Focus` (`top`, `middle` or `bottom`). The frame sets `object-position` from the focus, as every crop does (L2-327 criterion 7). The admin host serves no `/images/` path, so admin screens load the picture from the existing `GET api/admin/photos/{id}`. That path serves a photo only while an event holds it, a collection uses it as its hero, or it is among `Uploads`.
 
-"Replace" opens `HeroSheet`. Its library comes from `GET api/admin/collections/heroes`: the other collections' heroes and the 24 newest event covers with alt text. Only covers stored in Oggio as an `AdminPhoto` appear, because a hero is always served from Oggio's own path. Choosing one copies its alt text into "Alt text", where it can be changed (L2-327 criterion 5).
+"Replace" opens `HeroSheet`. Its library comes from `GET api/admin/collections/heroes`: the collections' heroes, the latest edit first, and the 24 newest event covers with alt text, each photo once. The sheet puts the draft's own hero first and chooses it. Only covers stored in Oggio as an `AdminPhoto` appear, because a hero is always served from Oggio's own path. Choosing one copies its alt text into "Alt text", where it can be changed, and starts from the middle (L2-327 criterion 5). The save checks a new choice again: the photo must still exist and be an upload, another collection's hero or a described cover. Anything else answers 400 with "That image is no longer here. Choose another."
 
-An upload goes to `POST api/admin/collections/heroes`. `HeroUpload` accepts one landscape JPEG or PNG of at least 2400 × 1000 px, up to 8 MiB and 24 megapixels. It decodes the file, re-encodes it and drops its metadata, as `PhotoUpload.Read` does for event photos, and stores an `AdminPhoto`. A refusal names the broken rule and the actual size, and the current hero stays (L2-327 criteria 3 and 4).
+An event's photo can be a hero after the event lets it go. `AdminCatalogue` removes a deleted photo once its undo time has passed, and now keeps one that a draft or live hero uses. It looks again each time the catalogue is saved.
+
+An upload goes to `POST api/admin/collections/heroes`. `HeroUpload` accepts one landscape JPEG or PNG of at least 2400 × 1000 px, up to 8 MiB and 24 megapixels. It decodes the file, re-encodes it and drops its metadata, as `PhotoUpload.Read` does for event photos, and stores an `AdminPhoto`. A refusal names the broken rule and the actual size, and the current hero stays (L2-327 criteria 3 and 4). `BodyLimit` lets this one address, and the event photo upload, pass 16 KiB (L2-093).
+
+An upload is stored before anyone saves a draft with it, so some are never used. Each upload removes those older than a day that no draft or live hero uses.
 
 `CollectionsController` serves the crops of published heroes, rendered by `HeroCrop`, at `GET /images/collections/{photo}/{focus}/{size}.jpg`. The sizes are the widths 640, 1280 and 2400 at 21:9, `og` at 1200 × 630 and `email` at 1200 × 600 (L2-327 criterion 8). Every crop is a JPEG, so link previews and mail apps can read it. Each crop is rendered once, kept in memory while it is in use and answered with `Cache-Control: public, max-age=31536000, immutable`, because a photo never changes under its ID.
 
 **Page sections** is `SectionList`: the sections in order, each with its kind, a summary, a button that opens it in place and says whether it is open, "Move up", "Move down" and "Remove" (L2-329 criteria 1 and 2). One section is open at a time. "Add section" offers the four kinds, adds the new one last and opens it. A collection holds 1 to 12 sections and at most one signup, so the signup kind is unavailable while one exists (L2-329 criterion 3).
 
-A carousel's "Shows" lists "This collection’s events", each other published or scheduled collection and "Events matching a query". A query passes the same checks as a rule. A featured event is chosen from `GET api/admin/collections/events?q=`, which searches published, upcoming events with a picture. The editor shows "This event has ended. Choose another." for a featured event that no longer qualifies (L2-329 criterion 7).
+A carousel's "Shows" lists "This collection’s events", each other published or scheduled collection and "Events matching a query". A query passes the same checks as a rule. A featured event is chosen from `POST api/admin/collections/events/search`, which searches published, upcoming events with a picture. The editor shows "This event has ended. Choose another." for a featured event that no longer qualifies (L2-329 criterion 7).
 
 After a move, focus stays on the same button of the moved row. After a removal, focus moves to the next row, or to "Add section" when none is left. Each move announces the new position politely (L2-343 criterion 4).
 
@@ -78,7 +82,7 @@ From LG, `PagePreview` sits beside the form. It shows `oggio.ca/c/{slug}`, the h
 
 ### Versions, history and checks
 
-`PUT api/admin/collections/{id}` saves the draft with the `Version` the editor loaded. So far it takes `CollectionDetails` (the name, tagline, introduction, address and version), checks them in `AdminCollections` and leaves the rest of the draft as it is. A save that changes nothing adds nothing to the history. Once sections and rules are saved too, `CollectionValidator` repeats every browser rule and adds the server's own: the slug and its uniqueness, section kinds and limits, the rule and its fields, events that exist and are published with a picture, and collections that exist (L2-341 criterion 2).
+`PUT api/admin/collections/{id}` saves the draft with the `Version` the editor loaded. So far it takes `CollectionDetails` (the name, tagline, introduction, address, hero, picked events and version). The hero and the events must be sent, as `null` and an empty list when there are none, so a page opened before a release cannot remove them by leaving them out. The server checks them in `AdminCollections` and leaves the rest of the draft as it is. A save that changes nothing adds nothing to the history. Once sections and rules are saved too, `CollectionValidator` repeats every browser rule and adds the server's own: the slug and its uniqueness, section kinds and limits, the rule and its fields, events that exist and are published with a picture, and collections that exist (L2-341 criterion 2).
 
 A `Version` older than the stored one answers 409 with the name of the last actor and the time, and nothing changes. The editor then shows "{name} changed this collection {2 minutes} ago." with "Reload", and keeps the second admin's values on screen until that admin chooses (L2-341 criterion 5).
 
@@ -97,7 +101,7 @@ Each change appends a `CollectionChange` with the time, the admin's name or "Sch
 | `POST api/admin/collections/{id}/preview` | Fills the unsaved draft's sections for the preview |
 | `GET api/admin/collections/heroes` | The hero library |
 | `POST api/admin/collections/heroes` | Checks and stores an uploaded hero |
-| `GET api/admin/collections/events?q=` | Published, upcoming events with a picture |
+| `POST api/admin/collections/events/search` | Published, upcoming events with a picture |
 | `GET /images/collections/{photo}/{focus}/{size}.jpg` | A hero crop, on the public host |
 
 | Outcome | Result |
@@ -105,6 +109,7 @@ Each change appends a `CollectionChange` with the time, the admin's name or "Sch
 | Created or saved | 201 or 200 with the detail and the new `Version` |
 | A name that cannot be used | 400 with the reason, which the dialog shows under Name |
 | A field breaks a rule, or an unknown field | 400 ProblemDetails that names the field |
+| An upload that breaks a rule | 400 with the rule, which the sheet shows |
 | A slug that is taken | 409 on create, 400 with `field` set to `slug` on save |
 | Another admin saved first | 409 with `actor` and `at`, which the editor puts in words |
 | Not signed in | 401 |
@@ -125,7 +130,7 @@ The work ships in thin slices behind `Collections:Enabled`, which hides Collecti
 5. [Carousels from collections](../fill-carousels-from-collections/README.md).
 6. [Signup and confirmation](../subscribe-to-collection-updates/README.md), then [updates and stopping](../send-collection-updates/README.md), with the change to PRIVACY.md.
 
-**Proposed design elements** — `AdminCollections`, `CollectionBook`, `StoredCollection`, `CollectionDraft`, `CollectionSection`, `HeroImage`, `CollectionChange`, `CollectionSlugs`, `CollectionValidator`, `HeroUpload`, `HeroCrop`, `AdminCollectionsController`, `CollectionsPage`, `NewCollectionDialog`, `CollectionEditor`, `HeroSheet`, `SectionList`, `PagePreview`, `MoreTab`.
+**Proposed design elements** — `AdminCollections`, `CollectionBook`, `StoredCollection`, `CollectionDraft`, `CollectionSection`, `HeroImage`, `CollectionChange`, `CollectionSlugs`, `CollectionValidator`, `HeroUpload`, `HeroCrop`, `AdminCollectionsController`, `CollectionsPage`, `NewCollectionDialog`, `CollectionEditor`, `CollectionHero`, `HeroSheet`, `SectionList`, `PagePreview`, `MoreTab`.
 
 | Mock | States |
 |---|---|
@@ -188,15 +193,15 @@ Mocks: [details](../../../mocks/pages/admin-collection/default.html), [a new col
 </details>
 
 <details>
-<summary>L2-327: Hero image · Planned</summary>
+<summary>L2-327: Hero image · Partial</summary>
 
 Mocks: [the hero](../../../mocks/pages/admin-collection/default.html), [Hero image](../../../mocks/dialogs/admin-collection-hero/default.html), [uploaded](../../../mocks/dialogs/admin-collection-hero/uploaded.html), [uploading](../../../mocks/dialogs/admin-collection-hero/busy.html), [too small](../../../mocks/dialogs/admin-collection-hero/invalid.html), [no alt text](../../../mocks/pages/admin-collection/invalid.html).
 
 **Acceptance Criteria:**
-1. Given the Page tab, when "Hero image" renders, then it shows the hero at 21:9 with "Replace", "Keep in view" ("Top", "Middle" or "Bottom", one pressed) and "Alt text". The hint reads "Read aloud by screen readers", or "Required before publishing" while it is empty.
+1. Given the Page tab, when "Hero image" renders, then it shows the hero at 21:9 with "Replace", "Keep in view" ("Top", "Middle" or "Bottom", one pressed) and "Alt text". The hint reads "Read aloud by screen readers", or "Required before publishing" while it is empty. Given no hero yet, then it shows "No hero image yet" with "Choose" in place of "Replace", and neither "Keep in view" nor "Alt text".
 2. Given "Replace", when it is activated, then a "Hero image" sheet opens with "Shown wide at the top of the page and in link previews. At least 2400 × 1000 px; keep faces away from the edges.", "Upload an image" and a library. The library holds the other collections' heroes and the 24 newest described event covers, with the current hero chosen. "Use this image" and "Cancel" close it.
 3. Given an upload, when a file is chosen, then it must be one landscape JPEG or PNG at least 2400 × 1000 px, up to 8 MiB and 24 megapixels. The server decodes it, re-encodes it and removes its metadata, as it does event photos (L2-116 criterion 2). "Uploading…" shows while it travels.
-4. Given a file that fails, when the server answers, then the sheet says which rule it broke: "This image is 1600 × 900. Choose one at least 2400 × 1000.", "Choose a JPEG or PNG." or "This image is over 8 MB." The current hero is kept.
+4. Given a file that fails, when the server answers, then the sheet says which rule it broke: "This image is 1600 × 900. Choose one at least 2400 × 1000.", "Choose an image that is wider than it is tall.", "Choose a JPEG or PNG." or "This image is over 8 MB." The current hero is kept.
 5. Given an image from the library, when it is used, then its alt text is copied into "Alt text" and can be changed. An upload starts with empty alt text.
 6. Given alt text, when the collection is published, then it is required: 1 to 140 characters after trimming. It is the `alt` of the hero on the page and in emails, and the `og:image:alt` of link previews (L2-334).
 7. Given "Keep in view", when the hero is cropped, then that edge or the middle stays in view on every crop: the page at every width, the list, the preview, link previews and emails.

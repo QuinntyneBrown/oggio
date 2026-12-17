@@ -394,9 +394,9 @@ def register_admin(k):
                         f'<span><b>{label}</b>{f"<small>{hint}</small>" if hint else ""}</span></label>' for label, hint, off in options)
         return f'<fieldset class="adm-roles{extra}"><legend>{legend}</legend>{items}</fieldset>'
 
-    def tools(label, first, last):
+    def tools(label, first, last, gone="trash"):
         out = ""
-        for symbol, what, off in (("arrow-up", "Move up", first), ("arrow-down", "Move down", last), ("trash", "Remove", False)):
+        for symbol, what, off in (("arrow-up", "Move up", first), ("arrow-down", "Move down", last), (gone, "Remove", False)):
             out += (f'<button type="button" class="btn btn--ghost btn--icon btn--sm" aria-label="{what}: {escape(label)}" title="{what}"'
                     f'{" disabled" if off else ""}>{i(symbol)}</button>')
         return f'<span class="adm-tools">{out}</span>'
@@ -482,12 +482,14 @@ def register_admin(k):
         focus = "".join(f'<button type="button" aria-pressed="{"true" if c["focus"] == x.lower() else "false"}">{x}</button>'
                         for x in ("Top", "Middle", "Bottom"))
         alt_empty = not c["alt"] or uploaded
+        # There is nothing to crop or describe before an image is chosen.
+        words = "" if key == "canada" and not uploaded else f'''<div class="adm-focus" role="group" aria-labelledby="focus-label"><span class="section-label" id="focus-label">Keep in view</span>{focus}</div>
+  {field("alt", "Alt text", "" if alt_empty else c["alt"], limit=140,
+         hint="Required before publishing" if alt_empty else "Read aloud by screen readers", error="Enter alt text." if bad else "")}'''
         heroes = f'''<section class="adm-group" aria-labelledby="hero-title">
   <div class="adm-pair"><h2 id="hero-title">Hero image</h2>{replace}</div>
   {art}
-  <div class="adm-focus" role="group" aria-labelledby="focus-label"><span class="section-label" id="focus-label">Keep in view</span>{focus}</div>
-  {field("alt", "Alt text", "" if alt_empty else c["alt"], limit=140,
-         hint="Required before publishing" if alt_empty else "Read aloud by screen readers", error="Enter alt text." if bad else "")}
+  {words}
 </section>'''
         opened = state == "sections"
         items = "".join(section_item(c, n, sec, opened=opened and n == 2, emails_on=bool(c["emails"]))
@@ -517,7 +519,7 @@ def register_admin(k):
 
     def event_row(key, n=0, total=0):
         title, venue, day, date, *_ = EVENTS[key]
-        move = tools(title, n == 1, n == total) if n else ""
+        move = tools(title, n == 1, n == total, gone="x") if n else ""
         return (f'<li><span class="adm-thumb">{photo(key)}</span><span class="adm-summary"><span><b class="adm-crop">{escape(title)}</b></span>'
                 f'<small class="adm-crop">{day} {date} · {escape(venue)} · {escape(EVENTS[key][8])}</small></span>{move}</li>')
 
@@ -535,31 +537,31 @@ def register_admin(k):
                                    "age, minAge, maxAge, score, verified, city, venue, organiser, title and text.")
             if broken:
                 return out + '<p class="adm-nomatch" role="status">Fix the rule to see its events.</p>'
-            out += f'<p class="adm-listhead"><b>{c["count"]} events match today</b> · the list changes as listings do</p>'
+            out += f'<div><p class="adm-listhead"><b>{c["count"]} events</b> match today · the list changes as listings do</p>'
+            body = ""
             if c.get("missing"):
-                out += (f'<p class="adm-banner adm-banner--warn">{i("image-off")}<span><a href="{path("events", "needs")}">'
+                body += (f'<p class="adm-banner adm-banner--warn">{i("image-off")}<span><a href="{path("events", "needs")}">'
                         f'{c["missing"]} more match but have no picture, so they’re left out.</a></span></p>')
             keys = c["events"][:20]
-            out += f'<ol class="adm-picks">{"".join(event_row(x) for x in keys)}</ol>'
+            body += f'<ol class="adm-members">{"".join(event_row(x) for x in keys)}</ol>'
             if c["count"] > 20:
-                out += f'<p class="text-caption">and {c["count"] - 20} more</p>'
-            return out
+                body += f'<p class="text-caption">and {c["count"] - 20} more</p>'
+            return f'{out}{body}</div>'
         searching = state == "hand-picked"
         found = ""
         if searching:
-            found = "".join(f'''<li><span class="adm-thumb">{photo(x)}</span><span class="adm-summary"><span><b class="adm-crop">{escape(EVENTS[x][0])}</b></span>
-  <small class="adm-crop">{EVENTS[x][2]} {EVENTS[x][3]} · {escape(EVENTS[x][1])}</small></span>
-  <button type="button" class="btn btn--sm">{i("plus")}Add<span class="sr-only"> {escape(EVENTS[x][0])}</span></button></li>''' for x in FOUND)
-            found = f'<ul class="adm-picks adm-found" aria-label="Events matching story">{found}</ul>'
-        search = (f'<div class="field"><label class="section-label" for="add-event">Add an event</label>'
+            found = "".join(f'''<li><button type="button"><span class="adm-thumb">{photo(x)}</span><span class="adm-summary"><b class="adm-crop"><span class="sr-only">Add </span>{escape(EVENTS[x][0])}</b>
+  <small class="adm-crop">{EVENTS[x][2]} {EVENTS[x][3]} · {escape(EVENTS[x][1])}</small></span>{i("plus")}</button></li>''' for x in FOUND)
+            found = f'<ul class="adm-found" aria-label="Events matching story">{found}</ul>'
+        search = (f'<div class="field adm-addevent"><label class="sr-only" for="add-event">Add an event</label>'
                   f'<div class="search">{i("search")}<input class="input" id="add-event" type="search" value="{"story" if searching else ""}"'
-                  f' placeholder="Search by title"></div>{found}</div>')
+                  f' placeholder="Add an event"></div>{found}</div>')
         out = how + search
         keys = c["events"]
         if not keys:
             return out + '<p class="adm-nomatch">No events yet. Add some above.</p>'
-        out += f'<p class="adm-listhead"><b>{len(keys)} events in this order</b></p>'
-        return out + f'<ol class="adm-picks">{"".join(event_row(x, n, len(keys)) for n, x in enumerate(keys, 1))}</ol>'
+        out += f'<div><p class="adm-listhead"><b>{len(keys)} events</b> in this order</p>'
+        return out + f'<ol class="adm-members">{"".join(event_row(x, n, len(keys)) for n, x in enumerate(keys, 1))}</ol></div>'
 
     def email_tab(c, state):
         off = state == "emails-off"
@@ -691,12 +693,8 @@ def register_admin(k):
         intro = '<p class="text-muted">Shown wide at the top of the page and in link previews. At least 2400 × 1000 px; keep faces away from the edges.</p>'
         if bad:
             intro = k.alert("This image is 1600 × 900. Choose one at least 2400 × 1000.") + intro
-        drop = (f'<span class="empty__icon">{icon("upload")}</span><b>Upload an image</b><small>JPEG or PNG · landscape · at least 2400 × 1000 px · up to 8 MB</small>')
-        upload = button(drop, "" if busy else modal("collection-hero", "uploaded"), "adm-drop adm-picker", "" if busy else " autofocus")
-        if busy:
-            upload += ('<ul class="adm-queue"><li><img src="../../assets/carousels/outdoors.jpg" alt=""><div><div class="adm-pair"><b>canoe-at-dawn.jpg</b>'
-                       '<small>6.1 MB</small></div><progress aria-label="canoe-at-dawn.jpg" value="64" max="100">64%</progress></div>'
-                       f'{i("loader")}</li></ul><p class="sr-only" role="status">Uploading…</p>')
+        upload = (f'<button type="button" class="adm-upload" disabled>{i("loader")}Uploading…</button><p class="sr-only" role="status">Uploading…</p>' if busy else
+                  button(i("upload") + "Upload an image", modal("collection-hero", "uploaded"), "adm-upload", " autofocus"))
         tiles = []
         if uploaded:
             tiles.append(("../../assets/carousels/outdoors.jpg", "canoe-at-dawn.jpg, just uploaded", True))
@@ -707,7 +705,7 @@ def register_admin(k):
         grid = "".join(f'<li><button type="button" class="adm-photo" aria-pressed="{"true" if on else "false"}"'
                        f'{" disabled" if busy else ""}><img src="{src}" alt="{escape(label)}">'
                        f'{"<span>" + flag(i("check"), "adm-tick") + "</span>" if on else ""}</button></li>' for src, label, on in tiles)
-        library = f'<h3 class="section-label adm-listlabel" id="library-title">Library</h3><ul class="adm-library" aria-labelledby="library-title">{grid}</ul>'
+        library = f'<ul class="adm-library" aria-label="Library">{grid}</ul>'
         controls = button("Cancel", "" if busy else path("collection"), "btn btn--ghost")
         controls += button("Use this image", "" if busy or bad else path("collection"),
                            "btn btn--primary", ' aria-busy="true"' if busy else "")

@@ -15,10 +15,76 @@ export class AdminCollectionPage extends AdminPage {
   readonly stale = this.main.getByRole('status').filter({ hasText: 'changed this collection' });
   readonly leaving = this.page.getByRole('alertdialog', { name: 'Discard your changes?' });
 
+  readonly hero = this.page.getByRole('region', { name: 'Hero image' });
+  readonly picture = this.hero.getByRole('img');
+  readonly alt = this.hero.getByRole('textbox', { name: 'Alt text' });
+  readonly sheet = this.page.getByRole('dialog', { name: 'Hero image' });
+  readonly images = this.sheet.getByRole('list', { name: 'Library' }).getByRole('button');
+  readonly chosen = this.images.and(this.page.locator('[aria-pressed="true"]'));
+  readonly use = this.sheet.getByRole('button', { name: 'Use this image' });
+  readonly refusal = this.sheet.getByRole('alert');
+  readonly uploading = this.sheet.getByRole('button', { name: 'Uploading…' });
+
+  readonly tabs = this.main.getByRole('tab');
+  readonly events = this.main.getByRole('list', { name: 'Events in this collection' });
+  readonly rows = this.events.getByRole('listitem');
+  readonly titles = this.rows.locator('strong');
+  readonly search = this.main.getByRole('searchbox', { name: 'Add an event' });
+  readonly offers = this.main.getByRole('list', { name: 'Events to add' }).getByRole('button');
+
+  readonly announced = this.main.locator('og-announcement [role="status"]');
+
+  showTab(name: RegExp) {
+    return this.tabs.filter({ hasText: name }).click();
+  }
+  find(words: string) {
+    return this.search.fill(words);
+  }
+  add(title: string) {
+    return this.offer(title).click();
+  }
+  offer(title: string) {
+    return this.offers.filter({ hasText: title });
+  }
+  control(name: string) {
+    return this.events.getByRole('button', { name, exact: true });
+  }
+  /** Presses Enter on a button, as a keyboard user does. */
+  enter(name: string) {
+    return this.control(name).press('Enter');
+  }
+  pressControl(name: string) {
+    return this.control(name).click();
+  }
+  replaceHero() {
+    return this.hero.getByRole('button', { name: /hero image$/ }).click();
+  }
+  pick(alt: string) {
+    return this.images.filter({ has: this.page.getByRole('img', { name: alt }) }).click();
+  }
+  useImage() {
+    return this.use.click();
+  }
+  cancelSheet() {
+    return this.sheet.getByRole('button', { name: 'Cancel' }).click();
+  }
+  upload(name: string, mimeType: string, size = 1000) {
+    return this.sheet
+      .locator('input[type="file"]')
+      .setInputFiles({ name, mimeType, buffer: Buffer.alloc(size) });
+  }
+  keep(edge: string) {
+    return this.focusOn(edge).click();
+  }
+  focusOn(edge: string) {
+    return this.hero
+      .getByRole('group', { name: 'Keep in view' })
+      .getByRole('button', { name: edge });
+  }
   openAt(id = '00000000-0000-4000-8000-000000000001') {
     return this.open('/collections/' + id);
   }
-  write(field: 'name' | 'tagline' | 'intro' | 'slug', words: string) {
+  write(field: 'name' | 'tagline' | 'intro' | 'slug' | 'alt', words: string) {
     return this[field].fill(words);
   }
   submit() {

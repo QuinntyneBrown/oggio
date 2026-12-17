@@ -34,7 +34,7 @@
   --palette-ink-subtle: #5a6488; /* metadata (5.4:1 on cream) */
   --palette-ink-edge: #7880a3;   /* control edges (3.6:1 on cream) */
   --palette-ink-faint: #9aa0bb;  /* decorative only */
-  --palette-sun: #7e2ee9;        /* brand dot, progress, current step */
+  --palette-sun: #7e2ee9;        /* brand dot; in light also progress and the current step */
   --palette-sun-deep: #6620c9;   /* deep violet (7.5:1 on cream) */
   --palette-sun-text: #6a20cf;   /* accent text and focus ring (7.2:1 cream, 6.3:1 sun-wash) */
   --palette-sun-wash: #efe3ff;
@@ -98,15 +98,16 @@
   --font-size-xl: 1.25rem;    /* 20px  sheet titles */
   --font-size-2xl: 1.5rem;    /* 24px  pick titles */
   --font-size-3xl: 2rem;      /* 32px  page titles on phones */
-  --font-size-4xl: 2.5rem;    /* 40px  questions on tablets, welcome */
-  --font-size-5xl: 2.875rem;  /* 46px  questions on desktop */
+  --font-size-4xl: 2.5rem;    /* 40px  setup questions from MD, welcome */
+  --font-size-5xl: 2.875rem;  /* 46px  film titles on desktop */
   --font-size-6xl: 3.25rem;   /* 52px  welcome title, LG */
   --font-size-7xl: 4rem;      /* 64px  welcome title, XL */
   --font-size-landing-event: 1.375rem;   /* 22px featured event title on phones */
   --font-size-landing-event-md: 1.75rem; /* 28px featured event title from MD */
-  --font-size-landing-title-md: 2.75rem; /* 44px resume welcome title from MD */
+  --font-size-landing-title: 1.875rem; /* 30px resume welcome title on phones */
+  --font-size-landing-title-md: 2.75rem; /* 44px resume welcome title from MD, setup questions from XL */
   --font-size-page-md: 2.625rem; /* 42px page titles from MD: Ahead, Plans, Household, Personalisation */
-  --font-size-question-sm: 1.875rem; /* 30px questions on phones */
+  --font-size-question-sm: 1.75rem; /* 28px setup questions on phones, 32px from SM */
   --font-size-auth-title: 2.125rem; /* 34px sign-in heading on phones (L2-166) */
   --font-size-wordmark: 1.625rem;
   --font-size-wordmark-lg: 1.875rem;
@@ -163,7 +164,7 @@
   --color-fg-on-accent: var(--palette-cream);
   --color-fg-accent: var(--palette-sun-text);        /* "More…", slider, accent text */
 
-  --color-brand-sun: var(--palette-sun);             /* decorative: the dot, progress, current step */
+  --color-brand-sun: var(--palette-sun);             /* decorative: the dot in the logo */
   --color-brand-ring: var(--palette-ink);            /* the ring of the mark */
   --color-fg-on-brand: var(--palette-white);         /* text on violet (6.1:1) */
   --color-brand-accent: var(--palette-sun);          /* violet accent CTA button (Find events) */
@@ -248,6 +249,7 @@
   --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  --space-9: 2.25rem;
   --space-10: 2.5rem;
   --space-12: 3rem;
   --space-14: 3.5rem;
@@ -268,7 +270,7 @@
   --layout-container-max: 85rem;
   --layout-content-max: 44rem;      /* app pages: one readable column */
   --layout-content-wide: 72rem;     /* Today and Ahead with a side column */
-  --layout-question-max: 42rem;     /* onboarding question column */
+  --layout-question-max: 55rem;     /* 880px setup's question and answers */
   --layout-measure: 36rem;
   --layout-sidebar-width: 14rem;
   --layout-onboard-aside: 38%;
@@ -388,6 +390,12 @@
   color-scheme: light;
 }
 
+@media (min-width: 36rem) {
+  :root {
+    --text-question: var(--font-weight-semibold) var(--font-size-3xl) / 1.1 var(--font-family-brand);
+  }
+}
+
 @media (min-width: 48rem) {
   :root {
     --layout-columns: 8;
@@ -407,7 +415,7 @@
 
 @media (min-width: 75rem) {
   :root {
-    --text-question: var(--font-weight-semibold) var(--font-size-5xl) / 1.1 var(--font-family-brand);
+    --text-question: var(--font-weight-semibold) var(--font-size-landing-title-md) / 1.1 var(--font-family-brand);
   }
 }
 

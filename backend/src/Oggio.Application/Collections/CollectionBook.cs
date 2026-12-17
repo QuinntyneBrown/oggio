@@ -1,6 +1,9 @@
+using System.Text.Json.Serialization;
+
 namespace Oggio.Application.Collections;
 
 /// <summary>The hero's photo, its words and the edge every crop keeps in view (L2-327).</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record HeroImage(string PhotoId, string Alt, string Focus);
 
 /// <summary>How a collection's events are chosen (L2-328). Only a hand-picked list has any so far.</summary>
@@ -47,6 +50,12 @@ public sealed class CollectionBook
     public List<StoredCollection> Collections { get; init; } = [];
     /// <summary>Every slug in use or ever published. One whose collection was deleted has no owner.</summary>
     public Dictionary<string, Guid?> Slugs { get; init; } = [];
+    /// <summary>The heroes uploaded here and when. One that no collection uses is removed after a day.</summary>
+    public Dictionary<string, DateTimeOffset> Uploads { get; init; } = [];
+
+    /// <summary>Whether a photo is the hero of any collection, as families see it or in its draft.</summary>
+    public bool Uses(string photoId) =>
+        Collections.Any(item => item.Draft.Hero?.PhotoId == photoId || item.Live?.Hero?.PhotoId == photoId);
 }
 
 public interface ICollectionStore

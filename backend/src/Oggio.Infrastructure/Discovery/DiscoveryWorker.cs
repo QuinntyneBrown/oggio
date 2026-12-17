@@ -27,6 +27,24 @@ public record DiscoveryEntry(string Id, Source Source, SourceRevision? Revision)
 // The browser supplies neither the job template nor publisher configuration.
 public sealed class DiscoveryWorker(IServiceScopeFactory scopes, TimeProvider clock, IFetcher fetcher)
 {
+    // L2-318: after the events are stored, embed those whose text changed. A host without Azure OpenAI skips this,
+    // and a failure never fails discovery: its events are tried again on the next run.
+    private static async Task<Oggio.Application.Recommendations.EmbedReport?> Embed(IServiceProvider services, CancellationToken token)
+    {
+        if (services.GetService<Oggio.Application.Recommendations.EventEmbedder>() is not { } embedder) return null;
+        try
+        {
+            var report = await embedder.Run(token);
+            Console.WriteLine("Embeddings {0}", JsonSerializer.Serialize(report));
+            return report;
+        }
+        catch (Exception error) when (!token.IsCancellationRequested)
+        {
+            Console.Error.WriteLine("Could not embed events: {0}", error.GetType().Name);
+            return null;
+        }
+    }
+
     public async Task<JobRun?> Execute(Source[] sources, bool includeManaged, string? request,
         string trigger, CancellationToken token)
     {
@@ -133,11 +151,13 @@ public sealed class DiscoveryWorker(IServiceScopeFactory scopes, TimeProvider cl
             services.GetRequiredService<PublicEventIndex>().Invalidate();
             var inventory = await services.GetRequiredService<IListings>().Read(token);
             db.Add(new AdminDocument { Id = "events-" + run.Id, Data = JsonSerializer.Serialize(ids) });
+            var embeddings = await Embed(services, token);
             return await history.Change(run.Id, r => r with
             {
                 Status = completed ? r.Outcome : "Timed out", EndedAt = now,
                 Upcoming = inventory.Count(l => l.Start >= now),
-                UniqueChecked = ids.Values.SelectMany(x => x).Distinct().Count()
+                UniqueChecked = ids.Values.SelectMany(x => x).Distinct().Count(),
+                Embeddings = embeddings
             }, token);
         }
         catch (Exception error)

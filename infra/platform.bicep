@@ -159,6 +159,58 @@ resource jobReadsVault 'Microsoft.Authorization/roleAssignments@2022-04-01' = if
   }
 }
 
+// L2-318: vectors of public event text for "You may also like". Keys are off: the API and the jobs sign in with
+// their own identities. Only event text is ever sent (L2-323).
+resource openai 'Microsoft.CognitiveServices/accounts@2024-10-01' = {
+  name: 'oai-${suffix}'
+  location: location
+  tags: tags
+  kind: 'OpenAI'
+  sku: { name: 'S0' }
+  properties: {
+    customSubDomainName: 'oai-${suffix}'
+    disableLocalAuth: true
+    publicNetworkAccess: 'Enabled'
+  }
+}
+
+// Capacity is thousands of tokens a minute. A run embeds at most a few thousand short texts.
+resource embeddingModel 'Microsoft.CognitiveServices/accounts/deployments@2024-10-01' = {
+  parent: openai
+  name: 'text-embedding-3-small'
+  sku: { name: 'Standard', capacity: 120 }
+  properties: {
+    model: { format: 'OpenAI', name: 'text-embedding-3-small', version: '1' }
+  }
+}
+
+var openAiUser = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '5e0bd9bd-7b93-4f28-af87-19fc36ad61bd')
+// The API embeds an event that has no vector yet, such as one more than 30 days away.
+resource apiEmbeds 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(openai.id, apiIdentity.id, openAiUser)
+  scope: openai
+  properties: {
+    roleDefinitionId: openAiUser
+    principalId: apiIdentity.properties.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+resource jobEmbeds 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(openai.id, jobIdentity.id, openAiUser)
+  scope: openai
+  properties: {
+    roleDefinitionId: openAiUser
+    principalId: jobIdentity.properties.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+var embeddings = [
+  { name: 'Embeddings__Endpoint', value: openai.properties.endpoint }
+  { name: 'Embeddings__Deployment', value: embeddingModel.name }
+]
+
 resource environment 'Microsoft.App/managedEnvironments@2025-01-01' = {
   name: 'cae-${suffix}'
   location: location
@@ -221,7 +273,8 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = if (deployCode) {
             { name: 'Jobs__Identity', value: apiIdentity.properties.clientId }
             { name: 'Jobs__Schedule', value: discoveryCron }
             { name: 'Jobs__Scoring', value: empty(scoringConfig) ? '' : scoringCron }
-          ], adminConfig.?env ?? [], scoringConfig.?env ?? [])
+            { name: 'Embeddings__ClientId', value: apiIdentity.properties.clientId }
+          ], embeddings, adminConfig.?env ?? [], scoringConfig.?env ?? [])
           probes: [
             { type: 'Startup', httpGet: { path: '/health', port: 8080 }, periodSeconds: 2, failureThreshold: 10 }
             { type: 'Liveness', httpGet: { path: '/health', port: 8080 }, periodSeconds: 30 }
@@ -231,7 +284,7 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = if (deployCode) {
       ]
     }
   }
-  dependsOn: [database, firewall, readVault]
+  dependsOn: [database, firewall, readVault, apiEmbeds]
 }
 
 resource discovery 'Microsoft.App/jobs@2025-01-01' = if (deployCode) {
@@ -263,15 +316,16 @@ resource discovery 'Microsoft.App/jobs@2025-01-01' = if (deployCode) {
           command: ['dotnet']
           args: ['/job/Oggio.Discovery.dll']
           resources: sizing
-          env: [
+          env: concat([
             { name: 'OGGIO_COMMIT', value: commit }
             { name: 'ConnectionStrings__Sql', value: '${connection}${jobIdentity.properties.clientId}' }
-          ]
+            { name: 'Embeddings__ClientId', value: jobIdentity.properties.clientId }
+          ], embeddings)
         }
       ]
     }
   }
-  dependsOn: [database, firewall]
+  dependsOn: [database, firewall, jobEmbeds]
 }
 
 // Re-score every upcoming event once a night, apart from the web application (L2-124). 08:00 UTC is before dawn in Toronto.
@@ -312,12 +366,13 @@ resource score 'Microsoft.App/jobs@2025-01-01' = if (deployCode && !empty(scorin
           env: concat([
             { name: 'OGGIO_COMMIT', value: commit }
             { name: 'ConnectionStrings__Sql', value: '${connection}${jobIdentity.properties.clientId}' }
-          ], scoringConfig.?env ?? [])
+            { name: 'Embeddings__ClientId', value: jobIdentity.properties.clientId }
+          ], embeddings, scoringConfig.?env ?? [])
         }
       ]
     }
   }
-  dependsOn: [database, firewall, jobReadsVault]
+  dependsOn: [database, firewall, jobReadsVault, jobEmbeds]
 }
 
 resource startDiscovery 'Microsoft.Authorization/roleDefinitions@2022-04-01' = {

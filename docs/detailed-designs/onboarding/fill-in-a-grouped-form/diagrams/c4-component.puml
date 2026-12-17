@@ -9,6 +9,7 @@ Container_Boundary(cF, "Oggio web app") {
   Component(gv, "HouseholdFields", "Angular", "field rules")
   Component(fc, "FamilyClient", "Angular", "saves one group")
   Component(sl, "OnboardingShell", "Angular", "shell, progress, Back")
+  Component(pv, "Privacy", "Angular", "what Oggio keeps,\ndelete everything")
 }
 Container_Boundary(cA, "Oggio API") {
   Component(hc, "HouseholdController", "ASP.NET Core MVC", "step actions")
@@ -26,6 +27,7 @@ Rel(pl, sl, "Show Finish failure")
 Rel(wz, gv, "Check on blur and Continue")
 Rel(wz, fc, "Save group")
 Rel(wz, sl, "Show rejection summary")
+Rel(sl, pv, "End the header row with")
 Rel(fc, hc, "PUT /api/steps/key")
 Rel(hc, sh, "Dispatch EditGroup")
 Rel(sh, on, "Validate and save the group")

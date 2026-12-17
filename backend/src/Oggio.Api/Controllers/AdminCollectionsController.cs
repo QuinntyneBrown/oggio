@@ -12,6 +12,18 @@ public sealed class AdminCollectionsController(AdminCollections collections) : C
     [HttpGet("{id:guid}")]
     public Task<CollectionDetail> Read(Guid id, CancellationToken token) => collections.Read(id, token);
 
+    [HttpGet("heroes")]
+    public Task<HeroChoice[]> Heroes(CancellationToken token) => collections.Heroes(token);
+
+    [HttpPost("heroes")]
+    [RequestSizeLimit(PhotoUpload.MaximumBytes + 64 * 1024)]
+    public async Task<HeroChoice> Upload(IFormFile? file, CancellationToken token) =>
+        await collections.Upload(await HeroUpload.Read(file, token), token);
+
+    // A list of a hundred is too long for an address, so the search is posted.
+    [HttpPost("events/search")]
+    public Task<CollectionEvent[]> Search(CollectionEventSearch search, CancellationToken token) => collections.Search(search, token);
+
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<CollectionDetail>> Save(Guid id, CollectionDetails details, CancellationToken token)
     {

@@ -1,50 +1,47 @@
-<div class="onboard" [class.onboard--embedded]="embedded()" [class.onboard--wide]="wide()">
-  @if (!embedded()) {
-    <aside class="onboard__aside" aria-label="Setup steps">
-      <og-brand-mark [wordmark]="true" size="lg" />
-      <div class="onboard__appearance"><og-appearance-switch [compact]="true" /></div>
-      <p class="onboard__aside-title">{{ heading() }}</p>
-      <og-stepper [steps]="steps()" [current]="current()" [vertical]="true" /><ng-content
-        select="[aside]"
-      />
+<div class="onboard">
+  <aside class="onboard__aside" aria-label="Setup steps">
+    <div class="onboard__brand">
+      <og-brand-mark [wordmark]="true" size="xl" />
+      <og-appearance-switch [compact]="true" />
+    </div>
+    <p class="onboard__aside-title">{{ heading() }}</p>
+    <og-stepper [steps]="steps()" [current]="current()" [vertical]="true" />
+    <div class="onboard__foot">
       <p class="onboard__note">
         Your answers save as you go. Close the tab and you'll come back to this question.
       </p>
-      <p class="onboard__count">{{ current() + 1 }} of {{ steps().length }}</p>
-    </aside>
-  }
+      <p class="onboard__of">
+        {{ current() + 1 }} <span>of {{ steps().length }}</span>
+      </p>
+    </div>
+  </aside>
   <div class="onboard__col">
-    <nav class="onboard__top" [attr.aria-label]="embedded() ? 'Edit' : 'Setup'">
+    <nav class="onboard__top" aria-label="Setup">
       @if (back()) {
         <button
           type="button"
           class="onboard__back"
-          [attr.aria-label]="backLabel()"
+          aria-label="Back to the previous question"
           [disabled]="backDisabled()"
           (click)="previous.emit()"
         >
-          <og-icon name="arrow-left" /><span class="onboard__back-label" aria-hidden="true"
-            >Back</span
-          >
+          <og-icon name="arrow-left" /><span class="onboard__word" aria-hidden="true">Back</span>
         </button>
       }
-      @if (embedded()) {
-        <span class="onboard__section" aria-current="page">{{ steps()[current()] }}</span>
-      } @else {
-        <div
-          class="onboard__progress"
-          role="progressbar"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          [attr.aria-label]="'Question ' + (current() + 1) + ' of ' + steps().length"
-          [attr.aria-valuenow]="progress()"
-          [style.--value]="progress() + '%'"
-        >
-          <span></span>
-        </div>
-        <span class="onboard__fraction" aria-hidden="true"
-          >{{ current() + 1 }}/{{ steps().length }}</span
-        >
+      <div
+        class="onboard__progress"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-label]="'Question ' + (current() + 1) + ' of ' + steps().length"
+        [attr.aria-valuenow]="progress()"
+        [style.--value]="progress() + '%'"
+      >
+        <span></span>
+      </div>
+      <span class="onboard__count" aria-hidden="true">{{ current() + 1 }}/{{ steps().length }}</span>
+      @if (action) {
+        <ng-container [ngComponentOutlet]="action" />
       }
     </nav>
     <div class="onboard__panes" #panes>
@@ -62,7 +59,6 @@
         }
         <div class="question-body"><ng-content /></div>
       </main>
-      <ng-content select="[side]" />
     </div>
     <ng-content select="og-footer" />
   </div>

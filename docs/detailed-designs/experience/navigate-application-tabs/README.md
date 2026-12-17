@@ -28,11 +28,13 @@ Angular router links use `aria-current="page"` on the active destination. One sh
 | [`L2-075`](../../../specs/L2.md#l2-075-tabs) | `L1-017` | Given setup is complete, when any app screen renders, then navigation offers "Today", "Ahead", "Plans" and "Household" in that order, at `/today`, `/ahead`, `/plans` and `/household`, with `aria-current="page"` on the active one. |
 
 <details>
-<summary>L2-075: Tabs · Partial in the spec baseline</summary>
+<summary>L2-075: Tabs · Implemented</summary>
 
 1. Given setup is complete, when any app screen renders, then navigation offers "Today", "Ahead", "Plans" and "Household" in that order, at `/today`, `/ahead`, `/plans` and `/household`, with `aria-current="page"` on the active one.
 2. Given setup is incomplete, when any page renders, then the tabs are not shown.
 3. Given `/forecast` or `/commitments` is opened, when routed, then it redirects to `/ahead` or `/plans`.
+4. Given a signed-in visitor (L2-174), when any app screen renders, then the four tabs are unchanged and a fifth, avatar-only destination, My Account, is reached from the avatar (L2-173), not from a tab. The tabs are the header's pills from MD and the bottom bar below MD (L2-238). A household with no account sees no avatar.
+5. Given the first page is still opening, when the household has not answered yet, then the wordmark shows alone, with no tabs, no avatar and no Privacy. A page that places the wordmark itself shows it once.
 
 </details>
 

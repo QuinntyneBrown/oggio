@@ -433,12 +433,10 @@ def onboard(key: str, back: str, title: str, lead: str, body: str, *, primary: s
     state = ' aria-busy="true" disabled' if busy else (" disabled" if disabled else "")
     back_link = 'role="link" aria-disabled="true"' if busy else f'href="{back}"'
     pct = f"{max(6, (step + 1) * 100 / (total + 1)):g}"
-    wide = " onboard--wide" if key in ("children", "driving", "commitments") else ""
     live_html = f'<p class="onboard__live" role="status" aria-live="polite" aria-atomic="true">{live}</p>'
-    return f'''<div class="onboard onboard--setup{wide}">
+    return f'''<div class="onboard">
   <aside class="onboard__aside" aria-label="Setup steps">
-    {wordmark("xl")}
-    <div class="onboard__appearance">{appearance(compact=True)}</div>
+    <div class="onboard__brand">{wordmark("xl")}{appearance(compact=True)}</div>
     <p class="onboard__aside-title">Setting up your household</p>
     <ol class="onboard__steps">{"".join(items)}</ol>
     <div class="onboard__foot">
@@ -448,10 +446,10 @@ def onboard(key: str, back: str, title: str, lead: str, body: str, *, primary: s
   </aside>
   <div class="onboard__col">
     <header class="onboard__top">
-      <div class="onboard__brand">{wordmark()}</div>
-      <a class="onboard__back" {back_link} aria-label="Back to the previous question">{icon("arrow-left")}<span class="onboard__back-label" aria-hidden="true">Back</span></a>
+      <a class="onboard__back" {back_link} aria-label="Back to the previous question">{icon("arrow-left")}<span class="onboard__word" aria-hidden="true">Back</span></a>
       <div class="onboard__progress" role="progressbar" aria-label="Question {step + 1} of {total}" aria-valuenow="{pct}" aria-valuemin="0" aria-valuemax="100" style="--value: {pct}%"><span></span></div>
       <span class="onboard__count" aria-hidden="true">{step + 1}/{total}</span>
+      <button class="onboard__privacy" type="button" aria-label="Privacy" data-mock-href="{D("privacy")}">{icon("shield")}<span class="onboard__word">Privacy</span></button>
     </header>
     <main id="main" class="onboard__content">
       {top}

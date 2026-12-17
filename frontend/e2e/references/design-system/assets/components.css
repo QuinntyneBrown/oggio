@@ -363,7 +363,7 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 /* == component: top-navigation (L2-238, L2-239) ============================= */
 .app__top { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--color-bg-canvas); border-bottom: 0; }
 @media (min-width: 48rem) { .app__top { border-bottom: var(--border-width-hairline) solid var(--color-border-default); } }
-.app__top-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); max-width: calc(var(--layout-content-wide) + 2 * var(--layout-margin)); margin-inline: auto; padding: var(--space-5) var(--layout-margin) 0; }
+.app__top-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); max-width: calc(var(--layout-content-wide) + 2 * var(--layout-margin)); margin-inline: auto; padding: var(--space-5) var(--layout-margin) var(--space-3); }
 @media (min-width: 48rem) { .app__top-inner { padding-bottom: var(--space-5); column-gap: var(--space-4); } }
 .app__date { font: var(--text-body-sm); font-size: var(--font-size-compact); color: var(--color-fg-muted); white-space: nowrap; }
 .top-nav { display: none; flex: 1; justify-content: center; }

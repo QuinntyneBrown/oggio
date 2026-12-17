@@ -357,9 +357,10 @@ NAVIGATION = {
                    '<a class="seg__item" href="#">Next 30 days</a></nav>' + btn(f"{INFO}How sure?", "btn--ghost btn--sm") + "</div>")
               + "<h3>Setup</h3>"
               + ex('<div class="onboard__top"><a class="onboard__back" href="#" aria-label="Back to the previous question">'
-                   + icon("arrow-left") + '<span class="onboard__back-label" aria-hidden="true">Back</span></a>'
+                   + icon("arrow-left") + '<span class="onboard__word" aria-hidden="true">Back</span></a>'
                    '<div class="onboard__progress" role="progressbar" aria-label="Question 1 of 7" aria-valuenow="12.5" aria-valuemin="0" '
-                   'aria-valuemax="100" style="--value: 12.5%"><span></span></div><span class="onboard__count" aria-hidden="true">1/7</span></div>'),
+                   'aria-valuemax="100" style="--value: 12.5%"><span></span></div><span class="onboard__count" aria-hidden="true">1/7</span>'
+                   '<button class="onboard__privacy" type="button" aria-label="Privacy">' + icon("shield") + '<span class="onboard__word">Privacy</span></button></div>'),
     "responsive": [
         "Below 48rem: top bar with the wordmark, content, fixed bottom tabs with room left under the content.",
         "From 48rem: the rail replaces both; it widens from 75rem.",

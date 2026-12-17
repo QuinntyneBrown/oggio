@@ -237,6 +237,8 @@ DETAILS = lift(ED, "adm-group", 0)
 BAR_UNSAVED = lift("pages/admin-collection/unsaved", "adm-pending")
 BAR_DRAFT = lift("pages/admin-collection/new", "adm-pending")
 STALE = lift("pages/admin-collection/stale", "adm-alert")
+MEMBERS = lift("pages/admin-collection/hand-picked", "adm-members")
+ADD_EVENT = lift("pages/admin-collection/hand-picked", "adm-addevent")
 RULE_ERROR = lift("pages/admin-collection/rule-error", "field", 0)
 
 
@@ -288,6 +290,8 @@ collection_editor = {
         {"title": "Draft", "html": bar(BAR_DRAFT), "caption": "A draft with nothing unsaved keeps the bar, with Publish only."},
         {"title": "Changed by someone else", "html": adm(f'<div class="adm-form">{STALE}</div>'),
          "caption": "Saving over another admin’s newer version is refused; the alert says who and when, keeps the edits and offers Reload."},
+        {"title": "Hand-picked events", "html": adm(f'<div style="max-width: 40rem">{ADD_EVENT}{MEMBERS}</div>'),
+         "caption": "On Events, a search adds an event with one press. Each event is a card with Move up, Move down and Remove; the list keeps their order."},
         {"title": "Rule with a mistake", "html": adm(f'<div style="max-width: 40rem">{RULE_ERROR}</div>'),
          "caption": "On Events, a rule that cannot be read says where it went wrong and keeps the text."},
     ],
@@ -324,7 +328,8 @@ collection_editor = {
     "code": EDITOR_CODE,
     "classes": [(".adm-collhead", "The heading, its flag and its actions."), (".adm-tabs", "The tablist."), (".adm-tabpanel", "The panel."),
                 (".adm-form / .adm-group", "The form and a titled group."), (".adm-slug", "The link field with its fixed start."),
-                (".adm-code", "Monospace text for rules and queries."), (".adm-listhead / .adm-found", "The line over a list of events, and search results."),
+                (".adm-code", "Monospace text for rules and queries."), (".adm-listhead / .adm-members", "The line over a list of events, and the list."),
+                (".adm-addevent / .adm-found", "The search for an event to add, and its results."),
                 (".adm-pending / --wrap", "The bar; with --wrap, three buttons keep their labels and wrap on a small phone.")],
     "sources": ["pages/admin-collection/default", "pages/admin-collection/unsaved", "pages/admin-collection/new", "pages/admin-collection/stale",
                 "pages/admin-collection/rule-error", "pages/admin-collection/events", "pages/admin-collection/hand-picked", "pages/admin-collection/menu"],
@@ -375,7 +380,7 @@ hero_picker = {
     "states": {"na": "The pressed toggle is a filled pill in <code>--color-bg-inverse</code>. The field and dialog are the standard "
                      "<a href=\"text-field.html\">text field</a> and <a href=\"dialog.html\">dialog</a> with their own states."},
     "responsive": ["The frame keeps 21:9 at every width; the page itself crops 4:3, 16:9 and 21:8.",
-                   "The library shows two columns, three from 576px.",
+                   "The library shows two columns at every width.",
                    "Below 768px the sheet rises from the bottom; from 768px it is a centred dialog."],
     "theming": "The frame’s empty state uses <code>--color-bg-subtle</code> with the admin dashed border; the picture itself does not change with the theme.",
     "a11y": a11y("A titled group. Keep in view is a <code>group</code> of three toggle buttons named by its label, with exactly one pressed.",
@@ -387,7 +392,7 @@ hero_picker = {
                  motion="As the standard <a href=\"dialog.html\">dialog</a>.",
                  touch="Toggle buttons and library images are at least 44px tall."),
     "content": ["Alt text describes what is in the picture, not why it was chosen: “Children with buckets running along the water’s edge at sunset, a pier behind them”.",
-                "The sheet asks for “at least 2400 × 1000 px” and says the reason a file was refused.",
+                "The sheet asks for “At least 2400 × 1000 px” and says the reason a file was refused.",
                 "Keep faces away from the edges, as the sheet says, so every crop keeps them whole."],
     "dos": [
         (adm(f'<div style="max-width: 40rem">{HERO_GROUP}</div>'), "Write alt text that says what is in the picture.",
@@ -399,7 +404,7 @@ hero_picker = {
     ],
     "code": HERO_CODE,
     "classes": [(".adm-herobox", "The 21:9 frame."), (".adm-herobox--empty", "No hero yet."), (".adm-focus", "Keep in view and its three toggles."), (".adm-library", "The image library in the sheet."),
-                (".dialog .adm-drop", "The upload target in the sheet."), ('img[data-focus="top|middle|bottom"]', "The edge every crop keeps.")],
+                (".adm-upload", "The upload button in the sheet."), ('img[data-focus="top|middle|bottom"]', "The edge every crop keeps.")],
     "sources": ["pages/admin-collection/default", "pages/admin-collection/new", "dialogs/admin-collection-hero/default",
                 "dialogs/admin-collection-hero/uploaded", "dialogs/admin-collection-hero/busy", "dialogs/admin-collection-hero/invalid"],
     "drift": "the design’s middle option was “center”; the mock says “Middle” to match Top and Bottom.",

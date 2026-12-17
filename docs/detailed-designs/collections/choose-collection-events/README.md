@@ -1,6 +1,6 @@
 # Choose collection events
 
-**Status:** Planned in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). The specification, mocks and design system pages exist. No code exists yet.
+**Status:** In progress in [#555](https://github.com/QuinntyneBrown/oggio/issues/555). Hand-picked lists are built, behind `Collections:Enabled`. Rules, the choice between the two ways and the record of when an event joined are not.
 
 ## Overview
 
@@ -18,7 +18,7 @@ The rule language is the one of the [event picker](../../admin/choose-events/REA
 
 ### The Events tab
 
-`EventsTab` shows the radio group "How events are chosen" with "By a rule" and "Hand-picked" (L2-328 criterion 1). `EventChoice` records the choice: `Mode` (`rule` or `picked`), `Rule`, `LastRule` and `EventIds`. Switching to hand-picked fills `EventIds` with the rule's events, at most 100, in the rule's order. Switching back restores `LastRule`, or an empty rule.
+`CollectionEventsTab` shows the radio group "How events are chosen" with "By a rule" and "Hand-picked" (L2-328 criterion 1). `EventChoice` records the choice: `Mode` (`rule` or `picked`), `Rule`, `LastRule` and `EventIds`. Switching to hand-picked fills `EventIds` with the rule's events, at most 100, in the rule's order. Switching back restores `LastRule`, or an empty rule.
 
 ### Rules in the browser
 
@@ -45,7 +45,11 @@ The tab posts the unsaved `EventChoice` to `POST api/admin/collections/events/ma
 
 ### Hand-picked lists
 
-"Add an event" searches `GET api/admin/collections/events?q=&except=`. It returns up to 6 published, upcoming events with a picture whose title contains the search, leaving out the IDs in `except` (L2-328 criterion 6). Each listed event has "Move up", "Move down" and "Remove {title}", with the focus rules of L2-343 criterion 4. A 101st event is refused in the browser with "A collection can hold 100 hand-picked events.", and `CollectionValidator` refuses it again. A list with nothing left reads "No events yet. Add some above."
+`CollectionEventsTab` holds the list. "Add an event" posts the words and the IDs already in the list to `POST api/admin/collections/events/search`, because a hundred IDs are too long for an address. `CollectionPages.Search` returns up to 6 published, upcoming events with a picture whose title contains the words, whatever their case and accents, soonest first (L2-328 criterion 6). A chosen event joins at the end and the search keeps focus. Each listed event has "Move up", "Move down" and "Remove {title}", with the focus rules of L2-343 criterion 4. A 101st event is refused in the browser with "A collection can hold 100 hand-picked events.", and the server refuses it again on save. Past 20 events the list offers "Show all {n}". A list with nothing left reads "No events yet. Add some above."
+
+`CollectionDetail` carries the draft's events that families could see now, with what each row shows. An event that ended or lost its picture is not among them, yet stays in the stored draft, so a picture put back brings its event back. `AdminCollections.Picked` compares the saved list with the stored one by the events that still qualify. When they agree, nothing changed and the stored list stays. When they differ, the saved list replaces it, and the events that had dropped out are gone from it. An event that is new to the list must qualify.
+
+A refused save opens the tab that holds the problem, then moves focus to it.
 
 ### When an event joined
 
@@ -54,7 +58,7 @@ The update emails need to know which events are new since a subscriber's last em
 | Endpoint | Purpose |
 |---|---|
 | `POST api/admin/collections/events/match` | Works out an unsaved choice: count, first 20, the rest and `NoPicture` |
-| `GET api/admin/collections/events?q=&except=` | Up to 6 published, upcoming events with a picture, by title |
+| `POST api/admin/collections/events/search` | Up to 6 published, upcoming events with a picture, by title |
 
 | Outcome | Result |
 |---|---|
@@ -62,7 +66,7 @@ The update emails need to know which events are new since a subscriber's last em
 | A rule with a problem | 400 with the message and its position |
 | A 101st hand-picked event, or an event that does not qualify | 400 ProblemDetails on save |
 
-**Proposed design elements** — `EventChoice`, `EventsTab`, `CollectionRule`, `RuleProblem`, `CollectionCandidate`, `CollectionEvents`, `CollectionMatch`, `CollectionMembers`, `CollectionMatcher`, and the `collection` scope of `compile`.
+**Proposed design elements** — `EventChoice`, `CollectionEventsTab`, `CollectionRule`, `RuleProblem`, `CollectionCandidate`, `CollectionEvents`, `CollectionMatch`, `CollectionMembers`, `CollectionMatcher`, and the `collection` scope of `compile`.
 
 | Mock | States |
 |---|---|
@@ -79,7 +83,7 @@ The update emails need to know which events are new since a subscriber's last em
 | [`L2-328`](../../../specs/L2.md#l2-328-which-events-belong) | `L1-037` | A collection's events shall be chosen by a rule over public event facts or by hand, worked out on the server and limited to published, upcoming events with a described picture. |
 
 <details>
-<summary>L2-328: Which events belong · Planned</summary>
+<summary>L2-328: Which events belong · Partial</summary>
 
 Mocks: [by a rule](../../../mocks/pages/admin-collection/events.html), [rule error](../../../mocks/pages/admin-collection/rule-error.html), [hand-picked](../../../mocks/pages/admin-collection/hand-picked.html), [no events yet](../../../mocks/pages/admin-collection/empty.html).
 
@@ -90,7 +94,7 @@ Mocks: [by a rule](../../../mocks/pages/admin-collection/events.html), [rule err
 4. Given a rule with an error, when it is typed, then the error shows under it as an alert, the list reads "Fix the rule to see its events." and Publish is refused (L2-330 criterion 4).
 5. Given a rule, when it is evaluated, then the server applies it to stored events that are published, have not ended and have a described picture, in every area Oggio covers. A rule can name a `city`. Without ORDER BY, events are ordered by date, then start time, then ID. A collection holds at most the first 200 matches.
 6. Given "Hand-picked", when it renders, then "Add an event" searches published, upcoming events with a picture by title and offers up to 6 that are not in the list. Each listed event has "Move up", "Move down" and "Remove {title}". A collection holds at most 100. A 101st is refused with "A collection can hold 100 hand-picked events."
-7. Given either way, when the list renders, then it reads "{n} events match today · the list changes as listings do" or "{n} events in this order". It shows the first 20 with their photo, title and "{day} {date} · {venue} · {activity}", then "and {n} more".
+7. Given either way, when the list renders, then it reads "{n} events match today · the list changes as listings do" or "{n} events in this order". It shows the first 20 with their photo, title and "{day} {date} · {venue} · {activity}", then "and {n} more". A hand-picked list adds "Show all {n}", so any event in it can be moved or removed.
 8. Given events that match but have no described picture, when the list renders, then "{n} more match but have no picture, so they’re left out." links to Events filtered to "Needs images" (L2-115). They appear nowhere a collection is shown.
 9. Given an event that ends, is unpublished or loses its picture, when the collection is next read, then it drops out by itself, from a hand-picked list too. A hand-picked list with nothing left reads "No events yet. Add some above."
 

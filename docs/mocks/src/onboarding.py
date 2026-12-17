@@ -17,6 +17,7 @@ def register(g):
     YOU, INTERESTS, LUCA, LEO, ADA, R_SETUP = g["YOU"], g["INTERESTS"], g["LUCA"], g["LEO"], g["ADA"], g["R_SETUP"]
     ONLY_PARTNER, ONLY_KIDS, SOLO, NO_COLLECTION = g["ONLY_PARTNER"], g["ONLY_KIDS"], g["SOLO"], g["NO_COLLECTION"]
     faith_body, loc_body, page_error = g["faith_body"], g["loc_body"], g["page_error"]
+    D, dialog, failed, DEL_DESC, R_DIALOG = g["D"], g["dialog"], g["failed"], g["DEL_DESC"], g["R_DIALOG"]
 
     # ---- shared pieces ------------------------------------------------------------------------------------------
     def age_stepper(fid, label, value, *, lo, hi, disabled=False, error=""):
@@ -211,6 +212,27 @@ def register(g):
                      "two": ("Two or more cars at 40 minutes: the filled card and the larger reach.",
                              onboard("driving", P("setup-location"), DRIVE_T, DRIVE_L, driving_body(2, 40), next_href=P("setup-plans")), ""),
                  })
+
+    # ---- Privacy, at the end of setup's header row (L2-226, L2-071) ---------------------------------------------------------
+    screen("privacy", "dialog", "Your family’s privacy", ["default", "busy", "failed"], opens_from="setup-partner",
+           reqs="L2-226 L2-071 " + R_DIALOG, na={"invalid": "Two buttons and no inputs."})
+    under = onboard("partner", P("setup-about"), PARTNER_T, PARTNER_L, partner_body(), next_href=P("setup-children"), live="3 interests picked for Luca")
+    close = P("setup-partner")
+    privacy_body = ("<p>Anyone using this browser can see your answers. A cookie connects you to them. We keep only a rough location.</p>"
+                    f"<p>{DEL_DESC}</p>")
+    cancel = f'<button class="btn" type="button" data-mock-href="{close}">Cancel</button>'
+    add("privacy", "default", "What Oggio keeps, and deleting it all before setup is finished. Closing it returns to the question, with focus on Privacy.", dialog(
+        "Your family’s privacy", privacy_body,
+        cancel + f'<button class="btn btn--danger" type="button" data-mock-href="{D("privacy", "busy")}">Delete everything</button>',
+        under=under, close_href=close))
+    add("privacy", "busy", "Deleting…: both buttons disabled; Escape and outside clicks do nothing.", dialog(
+        "Your family’s privacy", privacy_body,
+        f'<button class="btn" type="button" disabled>Cancel</button><button class="btn btn--danger" type="button" disabled data-mock-href="{P("welcome", "deleted")}">Deleting…</button>',
+        under=under, close_href=close, busy=True))
+    add("privacy", "failed", "Deleting failed: every answer is still there.", dialog(
+        "Your family’s privacy", privacy_body,
+        cancel + '<button class="btn btn--danger" type="button" autofocus>Delete everything</button>',
+        under=under, close_href=close, top=failed("Couldn’t delete. Please try again.", "Nothing was erased.")))
 
     # ---- An answer edited from Household (L2-064, L2-065, L2-229) ---------------------------------------------------------
     ROWS = [("about", "You", "We’ll use your name and who’s at home to shape every pick.", "about"),
