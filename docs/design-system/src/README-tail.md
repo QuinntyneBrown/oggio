@@ -39,6 +39,11 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**16 December 2026: Event images.** No token, style or existing page changed.
+
+- Two components added: [Image gallery](components/image-gallery.html) and [Image details](components/image-details.html). [File upload](components/file-upload.html) gained the photo drop button and queue.
+- `assets/admin.css` names their sections. Only comments were added.
+
 **16 December 2026: Sources.** No token, style or existing page changed.
 
 - Three components added: [Source card](components/source-card.html), [Activity chart](components/activity-chart.html) and [Source wizard](components/source-wizard.html).

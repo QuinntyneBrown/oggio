@@ -195,7 +195,7 @@
   .adm-row { grid-template-columns: minmax(0, 1fr) calc(var(--space-24) + var(--space-8)) calc(var(--space-24) + var(--space-12)) var(--layout-col-age) var(--target-comfortable); gap: var(--space-6); }
 }
 
-/* Image gallery and details */
+/* == component: image-gallery == an event's photos, their flags and Add more */
 .adm-gallery { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: var(--space-8); gap: var(--space-8); align-items: start; }
 .adm-back + .adm-heading h1 { margin-top: var(--space-2); font-size: var(--font-size-landing-event-md); }
 .adm-gallery section > .adm-pair small { text-align: end; }
@@ -213,6 +213,7 @@
 .adm-more { aspect-ratio: 4/3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2);
   color: var(--color-fg-muted); border: var(--admin-drop); }
 .adm-more:hover, .adm-picker:hover { border-color: var(--color-brand-accent); }
+/* == component: image-details == crops, alt text and actions for one photo */
 .adm-note { display: none; }
 .adm-details { position: fixed; inset: auto 0 0; max-height: 92dvh; overflow: auto; padding: var(--space-5);
   background: var(--color-bg-surface); border-radius: var(--radius-xl) var(--radius-xl) 0 0;
@@ -235,6 +236,7 @@
   min-height: var(--control-height-md); background: var(--color-bg-subtle); color: var(--color-fg-muted); border-radius: var(--radius-full); }
 .adm-remove, .adm-remove:hover { color: var(--color-danger-fg); }
 .adm-remove:hover { background: var(--color-danger-bg); }
+/* == layout: image upload == the drop button and queue, documented on File upload */
 .adm-drop { border-radius: var(--radius-xl); margin-top: var(--space-8); border: var(--admin-drop); }
 .adm-picker { padding: var(--space-10) var(--space-6); margin-top: 0; display: flex; flex-direction: column; gap: var(--space-2);
   align-items: center; justify-content: center; font-size: var(--font-size-compact); }
