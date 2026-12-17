@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Oggio.Application;
 using Oggio.Application.Discovery;
 using Oggio.Application.Recommendations;
