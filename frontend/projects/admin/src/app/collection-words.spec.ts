@@ -1,8 +1,17 @@
 // Acceptance Test
-// Traces to: L2-325, L2-326
-// Description: The address shown while a name is typed is the one the server makes, and edits read in plain words.
+// Traces to: L2-325, L2-326, L2-329
+// Description: The address shown while a name is typed is the one the server makes, and edits read in plain words. Each page section reads by its title and source.
 import { describe, expect, it } from 'vitest';
-import { detailProblems, editedWhen, nameProblem, slugFrom, slugTyped } from './collection-words';
+import {
+  detailProblems,
+  editedWhen,
+  nameProblem,
+  newSection,
+  sectionTitle,
+  slugFrom,
+  slugTyped,
+  sourceName,
+} from './collection-words';
 
 describe('slugFrom', () => {
   it.each([
@@ -37,7 +46,7 @@ describe('slugTyped', () => {
 });
 
 describe('detailProblems', () => {
-  const details = { name: 'Summer', slug: 'summer' };
+  const details = { name: 'Summer', slug: 'summer', sections: [newSection('text')] };
   it.each([
     [{}, {}],
     [{ name: ' ' }, { name: 'Enter a name.' }],
@@ -48,6 +57,29 @@ describe('detailProblems', () => {
   ])('answers %j with %j', (change, problems) =>
     expect(detailProblems({ ...details, ...change })).toEqual(problems),
   );
+  it('names the section whose carousel shows too few or too many events', () => {
+    const of = (limit: number) => ({ ...newSection('carousel'), limit });
+    expect(detailProblems({ ...details, sections: [of(1), of(0), of(30), of(31)] })).toEqual({
+      'sections.1.limit': 'Show 1 to 30 events.',
+      'sections.3.limit': 'Show 1 to 30 events.',
+    });
+  });
+});
+
+describe('a page section', () => {
+  it('is called by its title, or by what it still needs', () => {
+    expect(sectionTitle(newSection('carousel'))).toBe('New carousel');
+    expect(sectionTitle({ ...newSection('carousel'), title: ' ' })).toBe('Untitled carousel');
+    expect(sectionTitle(newSection('text'))).toBe('Untitled text');
+    expect(sectionTitle(newSection('signup'))).toBe('Get updates');
+    expect(sectionTitle(newSection('featured'))).toBe('Choose an event');
+    expect(sectionTitle({ ...newSection('featured'), eventId: 'e1' })).toBe('This event has ended');
+  });
+  it('says where its events come from', () => {
+    expect(sourceName('self', [])).toBe('this collection');
+    expect(sourceName('c1', [{ id: 'c1', name: 'Rainy Days' }])).toBe('Rainy Days');
+    expect(sourceName('c2', [])).toBe('a collection that isn’t published');
+  });
 });
 
 describe('editedWhen', () => {

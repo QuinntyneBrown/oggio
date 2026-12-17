@@ -27,7 +27,7 @@ The editor and its saves are designed in [Manage collections](../manage-collecti
 
 `PublishCheck` runs in the browser before anything is sent, and again on the server. It needs a name, a tagline, a hero with alt text, a rule without a problem and at least one section that shows something. A failure publishes nothing. Each field shows its error, a summary "Fix {n} things before publishing" links to the first, and focus moves to the summary (L2-330 criterion 4).
 
-`POST api/admin/collections/{id}/publish` carries the current draft, the loaded `Version` and the time, if any, so one request saves and publishes. `AdminCollections.Publish` repeats `CollectionValidator` and `PublishCheck`, then writes the collections document once.
+`POST api/admin/collections/{id}/publish` carries the current draft, the loaded `Version` and the time, if any, so one request saves and publishes. `AdminCollections.Publish` repeats the checks of a save and `PublishCheck`, then writes the collections document once.
 
 - **Now** copies the draft into `Live`, sets `PublishedAt` and records the slug in `Slugs`. The page is live within 1 minute, the longest time a public answer may be cached. The editor shows "Published · oggio.ca/c/{slug}" with "View page" (L2-330 criterion 5).
 - **At a date and time** sets `GoesLiveAt`. A time less than 5 minutes ahead answers "Choose a time at least 5 minutes from now.", and one more than 365 days ahead answers "Choose a time within a year." Nothing changes then. Otherwise the status reads "Goes live {Mon 15 Jun}, {07:00}" and "Scheduled for {Mon 15 Jun}, {07:00}" is announced (L2-330 criterion 6).

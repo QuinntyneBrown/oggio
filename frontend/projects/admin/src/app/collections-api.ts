@@ -45,17 +45,43 @@ export interface CollectionEvent {
   activity: string;
   photo: string;
 }
+/** One block of the page under the hero. Each kind uses its own members (L2-329). */
+export interface CollectionSection {
+  kind: 'carousel' | 'text' | 'featured' | 'signup';
+  title: string;
+  /** A carousel's events: `self` or another collection's ID. */
+  source: string;
+  limit: number;
+  heading: string;
+  text: string;
+  eventId: string;
+  why: string;
+}
+/** A collection a carousel can show. */
+export interface CollectionChoice {
+  id: string;
+  name: string;
+}
 export interface CollectionDetail {
   row: CollectionRow;
   draft: CollectionWords;
   /** The draft's events that families could see now, in order. */
   events: CollectionEvent[];
+  sections: CollectionSection[];
+  /** The featured events that families could see now. */
+  featured: CollectionEvent[];
+  /** The other published and scheduled collections. */
+  others: CollectionChoice[];
   /** Goes up with each save. A save must carry the one it was made from. */
   version: number;
   /** Newest first. The summary follows the name: "created it". */
   history: { summary: string; actor: string; at: string }[];
 }
-export type CollectionSave = CollectionWords & { version: number; eventIds: string[] };
+export type CollectionSave = CollectionWords & {
+  version: number;
+  eventIds: string[];
+  sections: CollectionSection[];
+};
 
 const root = '/api/admin/collections';
 const headers = { 'X-Oggio-Admin': '1' };

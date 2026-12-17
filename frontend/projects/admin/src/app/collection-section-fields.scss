@@ -1,0 +1,35 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1rem;
+  border-top: 1px solid var(--line);
+}
+.chosen {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+.chosen span {
+  flex: 1;
+  min-width: 0;
+}
+.chosen span > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+img {
+  flex: none;
+  width: 3.5rem;
+  height: 2.75rem;
+  object-fit: cover;
+  background: var(--color-bg-subtle);
+  border-radius: 0.5rem;
+}
+small {
+  color: var(--muted);
+  font: var(--secondary);
+}

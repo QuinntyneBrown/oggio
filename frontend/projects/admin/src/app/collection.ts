@@ -27,9 +27,17 @@ import {
   TextField,
 } from '@oggio/components';
 import { Action, AdminApi } from './admin-api';
-import { described, detailProblems, editedWhen, slugTyped } from './collection-words';
+import {
+  described,
+  detailProblems,
+  editedWhen,
+  slugTyped,
+  type EditedSection,
+  type Problems,
+} from './collection-words';
 import { CollectionEventsTab } from './collection-events-tab';
 import { CollectionHero } from './collection-hero';
+import { CollectionSections } from './collection-sections';
 import {
   CollectionsApi,
   type CollectionEvent,
@@ -42,9 +50,10 @@ import { LoadState } from './load-state';
 
 interface Picked {
   events: readonly CollectionEvent[];
+  sections: readonly EditedSection[];
 }
 
-/** The editor of one collection: its page, its events, its draft and its history (L2-326 to L2-328, L2-330, L2-341). */
+/** The editor of one collection: its page, its events, its draft and its history (L2-326 to L2-330, L2-341). */
 @Component({
   selector: 'og-collection',
   imports: [
@@ -52,6 +61,7 @@ interface Picked {
     Button,
     CollectionEventsTab,
     CollectionHero,
+    CollectionSections,
     CopyLink,
     Dialog,
     Feedback,
@@ -80,7 +90,7 @@ export class Collection {
     params: () => this.id(),
     loader: ({ params }) => this.api.get(params),
   });
-  private readonly detail = computed(() =>
+  protected readonly detail = computed(() =>
     this.source.hasValue() ? this.source.value() : undefined,
   );
   protected readonly item = computed(() => {
@@ -97,7 +107,16 @@ export class Collection {
   protected readonly slugTyped = slugTyped;
   private readonly saved = computed<(CollectionWords & Picked) | undefined>(() => {
     const detail = this.detail();
-    return detail && { ...detail.draft, events: detail.events };
+    return (
+      detail && {
+        ...detail.draft,
+        events: detail.events,
+        sections: detail.sections.map((section) => {
+          const event = detail.featured.find(({ id }) => id === section.eventId);
+          return event ? { ...section, event } : section;
+        }),
+      }
+    );
   });
   protected readonly values = linkedSignal(() => this.saved());
   protected readonly dirty = computed(
@@ -108,7 +127,7 @@ export class Collection {
     { label: 'Page' },
     { label: 'Events · ' + (this.values()?.events.length ?? 0) },
   ]);
-  protected readonly problems = linkedSignal<unknown, ReturnType<typeof detailProblems>>({
+  protected readonly problems = linkedSignal<unknown, Problems>({
     source: this.detail,
     computation: () => ({}),
   });
@@ -132,6 +151,12 @@ export class Collection {
   protected setEvents(events: readonly CollectionEvent[]) {
     this.values.update((values) => values && { ...values, events });
     this.problems.update((all) => ({ ...all, events: undefined }));
+  }
+  protected setSections(sections: readonly EditedSection[]) {
+    this.values.update((values) => values && { ...values, sections });
+    this.problems.update((all) =>
+      Object.fromEntries(Object.entries(all).filter(([field]) => !field.startsWith('sections'))),
+    );
   }
   protected setHero(hero: HeroImage | null) {
     this.values.update((values) => values && { ...values, hero });
@@ -158,6 +183,7 @@ export class Collection {
           slug: typed.slug,
           hero: typed.hero && { ...typed.hero, alt: typed.hero.alt.trim() },
           eventIds: typed.events.map((event) => event.id),
+          sections: typed.sections.map((section) => ({ ...section, event: undefined })),
         });
         // Anything typed while the save travelled stays, as a new change.
         const now = this.values();

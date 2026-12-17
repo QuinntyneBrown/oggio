@@ -2,7 +2,7 @@
 // Traces to: L2-326, L2-327, L2-330, L2-341, L2-343
 // Description: Change a collection's name, tagline, introduction, link and hero, save the draft, and never lose what was typed.
 import { expect, test } from '../fixtures/admin';
-import { sampleCollections } from '../fixtures/admin-collections';
+import { sampleCollections, sampleSections } from '../fixtures/admin-collections';
 import { appearances } from '../fixtures/reflow';
 
 test.beforeEach(({ api }) => {
@@ -77,6 +77,7 @@ test('saves the draft and opens on what was saved (L2-330 criteria 1 and 2)', as
         focus: 'bottom',
       },
       eventIds: ['e0', 'e1', 'e2'],
+      sections: sampleSections,
     },
   ]);
   // The next save carries the version the last one made.
