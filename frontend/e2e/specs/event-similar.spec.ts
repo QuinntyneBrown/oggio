@@ -251,6 +251,29 @@ test.describe('a household that finished setup', () => {
     page,
   }) => {
     await page.setViewportSize(wide);
+    // The answer can come before the browser draws the busy sheet. Focus must not depend on that frame.
+    await page.addInitScript(() => {
+      const send = window.fetch.bind(window);
+      window.fetch = async (input, init) => {
+        if (!String(input).endsWith('/not-interested')) return send(input, init);
+        const answer = new XMLHttpRequest();
+        answer.open('POST', String(input), false);
+        new Headers(init?.headers).forEach((value, name) => answer.setRequestHeader(name, value));
+        answer.send(init?.body as string);
+        return new Response(answer.responseText, { status: answer.status });
+      };
+      // The timers that follow also run before the next frame.
+      const later = window.setTimeout.bind(window);
+      const { port1, port2 } = new MessageChannel();
+      const due: (() => void)[] = [];
+      port1.onmessage = () => due.shift()?.();
+      window.setTimeout = ((run: () => void, wait?: number) => {
+        if (wait) return later(run, wait);
+        due.push(run);
+        port2.postMessage(0);
+        return 0;
+      }) as typeof setTimeout;
+    });
     let hidden: object[] = [];
     let hold = Promise.resolve();
     let calls = 0;
