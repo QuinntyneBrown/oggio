@@ -5,7 +5,7 @@ phone:setup-location.saved	A place without the raw text	Rounded coordinates and 
 component:row-link	Review one answer at a time	Each linked row announces its label and value together
 component:button	A deliberate choice	The quiet danger action opens a separate confirmation
 flow:render-private-data	How the browser returns	A protected cookie identifies the household to Oggio
-flow:fetch-public-data	How calendars reach Oggio	The scheduled job starts from public sources
+flow:fetch-public-data	How events reach Oggio	The scheduled job starts from public sources
 tablet:today.one	Opening the listing	A family chooses when to contact the publisher
 dark:household.edge	What stays the same	A smaller household gets the same privacy explanation
 flow:follow-the-listing	Observe the network	Only an explicit action opens the publisher’s page
