@@ -270,25 +270,7 @@
           </section>
         </div>
 
-        <aside class="preview" aria-labelledby="preview-title">
-          <h2 id="preview-title">Suggested today</h2>
-          @if (picks(); as list) {
-            @if (list.length) {
-              <ul>
-                @for (p of list; track p.url) {
-                  <li>
-                    <p class="hidden-name">{{ p.title }}</p>
-                    <p class="hidden-detail">{{ p.when }} · {{ p.venue }}</p>
-                  </li>
-                }
-              </ul>
-            } @else {
-              <p class="empty">Nothing fits your personalisation today.</p>
-            }
-          } @else {
-            <og-skeleton shape="rect" />
-          }
-        </aside>
+        <og-personalisation-preview />
       </div>
     } @else {
       <div class="loading" aria-busy="true" aria-label="Loading your personalisation">

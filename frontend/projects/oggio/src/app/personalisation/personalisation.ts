@@ -1,7 +1,6 @@
 import { afterNextRender, Component, computed, inject, Injector, signal } from '@angular/core';
 import {
   ACTIVITY_HINTS,
-  OutingsClient,
   PersonalisationClient,
   type Activity,
   type Level,
@@ -11,20 +10,21 @@ import {
 } from '@oggio/api';
 import { Button, Destination, Dialog, Icon, PageHeading, Skeleton } from '@oggio/components';
 
+import { Preview } from './preview';
+
 type Status = 'idle' | 'saving' | 'saved' | 'failed';
 
 /** What a household asks Oggio to suggest (L2-305 to L2-316). Changes save as they are made. */
 @Component({
   selector: 'og-personalisation',
   host: { class: 'og-ui' },
-  imports: [Button, Destination, Dialog, Icon, PageHeading, Skeleton],
+  imports: [Button, Destination, Dialog, Icon, PageHeading, Preview, Skeleton],
   templateUrl: './personalisation.html',
   styleUrl: './personalisation.scss',
 })
 export class PersonalisationPage {
   private readonly api = inject(PersonalisationClient);
   private readonly injector = inject(Injector);
-  protected readonly today = inject(OutingsClient).today().resource;
   protected readonly view = signal<Personalisation | undefined>(undefined);
   protected readonly loadFailed = signal(false);
   protected readonly status = signal<Status>('idle');
@@ -71,9 +71,6 @@ export class PersonalisationPage {
     const v = this.view();
     return !!v && v.hidden.length === 0 && v.mutedOrganisers.length === 0;
   });
-  protected readonly picks = computed(() =>
-    this.today.hasValue() ? this.today.value().picks : undefined,
-  );
   private pending?: PersonalisationChoices;
   private saving = false;
 

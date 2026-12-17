@@ -332,17 +332,6 @@ input[type='range'] {
   outline: 2px solid var(--action);
   outline-offset: 2px;
 }
-.preview {
-  display: none;
-}
-.preview ul {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin: var(--space-4) 0 0;
-  padding: 0;
-  list-style: none;
-}
 .loading {
   display: grid;
   gap: var(--space-6);
@@ -375,18 +364,5 @@ input[type='range'] {
   }
   .activities.only {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .preview {
-    display: block;
-    position: sticky;
-    top: var(--space-6);
-    align-self: start;
-    padding: var(--space-5);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-lg);
-    background: var(--color-bg-surface);
-  }
-  .preview h2 {
-    font-size: var(--font-size-lg);
   }
 }

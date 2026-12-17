@@ -4,6 +4,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Request } from '@playwright/test';
 import type { NotInterestedReasons, Personalisation } from '@oggio/api';
+import { signedIn } from '../fixtures/account';
 import { freeToday } from '../fixtures/carousels';
 import { day } from '../fixtures/day';
 import { expect, test } from '../fixtures/app';
@@ -42,6 +43,9 @@ const fresh: Personalisation = {
 /** The personalisation API in memory. Returns every saved body. */
 async function serve(page: Page, start: Personalisation = fresh) {
   let view = structuredClone(start);
+  await page.route('**/api/personalisation/preview', (route) =>
+    route.fulfill({ json: { count: 0, suggestions: [], excluded: [] } }),
+  );
   const saves: Record<string, unknown>[] = [];
   await page.route('**/api/personalisation', async (route) => {
     const req = route.request();
@@ -368,3 +372,48 @@ test('a film can be hidden from its own page', async ({ page, api }) => {
     page.getByRole('heading', { name: 'This film is no longer on Today.' }),
   ).toBeFocused();
 });
+
+test('L2-305 My Account opens personalisation for a completed household', async ({
+  account,
+  page,
+}) => {
+  await signedIn(page);
+  await serve(page);
+  await account.open();
+  await page.getByRole('link', { name: 'Personalisation' }).click({ timeout: 3000 });
+  await expect(page).toHaveURL('/personalisation');
+  await page.getByRole('link', { name: 'Household', exact: true }).first().click();
+  await expect(page).toHaveURL('/household');
+});
+
+for (const width of [320, 1280]) {
+  test('L2-316 live preview at ' + width, async ({ page, api }) => {
+    void api;
+    await page.setViewportSize({ width, height: 850 });
+    await page.emulateMedia({ colorScheme: width === 320 ? 'dark' : 'light' });
+    const saves = await serve(page);
+    await page.route('**/api/personalisation/preview', (route) =>
+      route.fulfill({
+        json: saves.length
+          ? { count: 0, suggestions: [], excluded: [{ reason: 'Over your price', count: 2 }] }
+          : {
+              count: 1,
+              suggestions: [{ title: 'River walks', detail: '9:00 AM · Ottawa' }],
+              excluded: [],
+            },
+      }),
+    );
+    await page.goto('/personalisation');
+    const preview = page.getByRole('complementary', { name: 'What you’ll see' });
+    await expect(preview).toContainText('River walks');
+    await expect(preview).toContainText('Featured pick · always shows');
+    await page.getByRole('button', { name: 'Free only' }).click();
+    await preview.getByText('2 left out').click();
+    await expect(preview).toContainText('Over your price');
+    await expect(preview).not.toContainText('River walks');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+}

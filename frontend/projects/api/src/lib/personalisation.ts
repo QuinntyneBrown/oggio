@@ -1,3 +1,4 @@
+import { rxResource } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
@@ -45,6 +46,12 @@ export interface Personalisation extends PersonalisationChoices {
   activities: { id: Activity; label: string }[];
 }
 
+interface Preview {
+  count: number;
+  suggestions: { title: string; detail: string; image: string | null }[];
+  excluded: { reason: string; count: number }[];
+}
+
 export interface ReasonChoice {
   id: NotInterestedReason;
   label: string;
@@ -81,6 +88,13 @@ export class PersonalisationClient {
   private readonly http = inject(HttpClient);
   /** Goes up whenever a change could alter what is suggested, so open lists can ask again. */
   readonly revision = signal(0);
+
+  preview() {
+    return rxResource({
+      params: () => this.revision(),
+      stream: () => this.http.get<Preview>('/api/personalisation/preview'),
+    });
+  }
 
   read() {
     return firstValueFrom(this.http.get<Personalisation>('/api/personalisation'));
