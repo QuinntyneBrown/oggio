@@ -18,7 +18,7 @@ public sealed class OgCollectionsTests : IDisposable
 
     private static StoredCollection Winter() => new(WinterId,
         new("Winter weekends", "Warm ideas for cold days", "Indoor play, skating and markets for families in January.",
-            "winter-weekends", null, new("picked", []), []))
+            "winter-weekends", null, new("picked", []), [new("text") { Heading = "About", Text = "Ideas for the season." }]))
     {
         Version = 4,
         History = [new("created it", "Ada", TransferSite.Now.AddDays(-3))]
@@ -26,7 +26,7 @@ public sealed class OgCollectionsTests : IDisposable
 
     private static StoredCollection Spring() => new(SpringId,
         new("Spring outside", "First warm days", "Parks, farms and trails for the first warm weekends.",
-            "spring-outside", null, new("picked", []), []))
+            "spring-outside", null, new("picked", []), [new("text") { Heading = "About", Text = "Ideas for the season." }]))
     {
         Version = 1,
         History = [new("created it", "Ada", TransferSite.Now.AddDays(-1))]
