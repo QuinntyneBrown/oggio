@@ -5,7 +5,7 @@
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
 | [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 80/80 | 0 | 0 | 1 |
-| [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353` | 8/8 | 0 | 0 | 0 |
+| [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-354` | 8/8 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 31/31 | 0 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 17/17 | 0 | 0 | 0 |
@@ -136,6 +136,7 @@ Editors and owners manage events, photos and [carousel drafts](#in-oggio-admin).
 | Sources | What you can do | Requirement | Completion |
 |---|---|---|---:|
 | [See how the sources are doing](admin-sources.md#what-the-page-shows) | Open Sources to see what fails, what to check and how many events are live. Compare the last 7 or 14 days by type of source, then retry a failure or review a new source. | `L2-353` | 100% |
+| [Find and run sources](admin-sources.md#the-list) | Filter the list or query it, and save the query. See how each source is read and how often it fails, then run or retry one or several. | `L2-354` | 100% |
 
 The [Events](../frontend/e2e/specs/admin-events.spec.ts) and [Admins](../frontend/e2e/specs/admin-accounts.spec.ts) checks confirm that publication status and the last sign-in or invitation time stay visible from 320 px, including both sides of each layout change.
 
@@ -516,7 +517,7 @@ Admins can now open **Import events** from Sources, read the file format, downlo
 
 The design system documents the [file upload](design-system/components/file-upload.html), [import progress](design-system/components/import-progress.html), [import stats](design-system/components/import-stats.html), [import table](design-system/components/import-table.html), [import checks](design-system/components/import-checks.html) and the [importing pattern](design-system/patterns/imports.html), including its file format help.
 It also documents the Admin [logo](design-system/components/admin-logo.html), [account menu](design-system/components/account-menu.html), [status flag](design-system/components/status-flag.html) and [back link](design-system/components/back-link-admin.html).
-For Sources it documents the [source card](design-system/components/source-card.html), [activity chart](design-system/components/activity-chart.html) and [source wizard](design-system/components/source-wizard.html).
+For Sources it documents the [source list](design-system/components/source-list.html), [source attention](design-system/components/source-attention.html), [activity chart](design-system/components/activity-chart.html) and [source wizard](design-system/components/source-wizard.html).
 For event images it documents the [image gallery](design-system/components/image-gallery.html) and [image details](design-system/components/image-details.html).
 For the home page it documents the [home preview](design-system/components/home-preview.html), [event chooser](design-system/components/event-chooser.html) and [publish bar](design-system/components/publish-bar.html).
 For admins it documents the [member row](design-system/components/member-row.html) and [role choice](design-system/components/role-choice.html).

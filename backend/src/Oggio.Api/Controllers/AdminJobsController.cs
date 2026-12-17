@@ -33,6 +33,10 @@ public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, R
             var report = health.GetValueOrDefault(FeedStore.Id(s.Url.AbsoluteUri));
             var recent = latest[entry.Id];
             var good = recent.FirstOrDefault(x => x.item.Status == "Completed");
+            // How its reads went (L2-354): a skipped source was not read.
+            var reads = recent.Select(x => x.item).Where(x => x.Status != "Skipped").ToArray();
+            var last = reads.FirstOrDefault();
+            var month = reads.Where(x => x.StartedAt >= now.AddDays(-30)).ToArray();
             var nextDue = recent.FirstOrDefault().item?.NextDue;
             var skip = !s.Approved ? managed is { Approved: true } ? "Disabled" : "Terms pending" :
                 nextDue > now ? "Not due" : null;
@@ -49,6 +53,9 @@ public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, R
                 terms = s.Terms.Split('?')[0], status, skip, enabled = s.Approved,
                 approved = managed?.Approved ?? s.Approved, managed = managed != null,
                 lastAttempt = report?.Attempt, lastSuccess = report?.AsOf, nextDue,
+                result = last?.Status, last?.Added, last?.Updated, last?.Rejected,
+                seconds = last == null ? null : (int?)(last.EndedAt - last.StartedAt).TotalSeconds,
+                health = month.Length == 0 ? null : (int?)(100 * month.Count(x => x.Status != "Failed") / month.Length),
                 lastGoodRun = good.run, failures = report?.Failures ?? 0, reason = report?.Failure,
                 upcoming7d = report?.AsOf == null ? null : (int?)report.NextWeek,
                 upcoming30d = report?.AsOf == null ? null : (int?)report.NextMonth,
@@ -64,7 +71,9 @@ public sealed class AdminJobsController(AdminDirectory directory, FamilyDb db, R
             .Select(g => new { g.Key.day, g.Key.format, count = g.Sum(x => x.Checked) });
         return Ok(new
         {
-            environment = environment.EnvironmentName, now, sources, read, filmStatus = await films.Status(token),
+            environment = environment.EnvironmentName, now, sources, read,
+            trends = latest.ToDictionary(g => g.Key,
+                g => g.Where(x => x.item.Checked != null).Take(7).Reverse().Select(x => x.item.Checked)), filmStatus = await films.Status(token),
             unavailable = All.Value.Sources.ExceptBy(registry.Sources.Select(s => s.Url), s => s.Url)
                 .Select(s => new { id = RefreshEstimate.Id(s), host = s.Url.IdnHost, s.Region, s.Format }),
             schedule = config["Jobs:Schedule"], scoring = config["Jobs:Scoring"],

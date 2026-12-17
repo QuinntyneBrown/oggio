@@ -2,10 +2,24 @@ import { computed, signal } from '@angular/core';
 import { QueryError } from './event-query';
 import { compileJobs, datasets, examples, glossary, type Dataset, type Row } from './job-query';
 
+const condition = 'Sources | where ';
+/** The whole query for what an admin typed: a condition alone is about sources. */
+export function expand(text: string) {
+  if (!text.trim()) return 'Sources';
+  if (/^\s*(Sources|Runs|SourceRuns)\b/i.test(text)) return text;
+  if (/^\s*order by\b/i.test(text)) return 'Sources | ' + text;
+  return condition + text.replace(/(?<![|\s])\s+(?=order by \w+( asc| desc)?\s*$)/i, ' | ');
+}
+/** What the query box holds for it. */
+const brief = (query: string) =>
+  query === 'Sources' ? '' : query.startsWith(condition) ? query.slice(condition.length) : query;
+
 export class JobSearch {
-  readonly modes = ['Filters', 'Query', 'Ask'];
+  readonly modes = ['Filters', 'Ask'];
+  /** Which sources the pill over the list lets through. */
+  readonly tab = signal('All');
   readonly mode = signal('Filters');
-  readonly draft = signal('Sources');
+  readonly draft = signal('');
   readonly applied = signal('Sources');
   readonly plan = computed(() => compileJobs(this.applied()));
   readonly dataset = computed(() => this.plan().dataset);
@@ -34,18 +48,20 @@ export class JobSearch {
     this.mode.set(mode);
   }
   apply(text = this.draft()) {
+    const full = expand(text);
     this.draft.set(text);
     try {
-      const plan = compileJobs(text);
-      this.applied.set(text);
+      const plan = compileJobs(full);
+      this.applied.set(full);
+      this.draft.set(brief(full));
       if (!glossary(plan.dataset).has(this.field())) this.field.set('status');
       this.error.set(null);
       this.page.set(0);
       this.group.set(null);
       return true;
     } catch (error) {
-      this.error.set(error as QueryError);
-      this.mode.set('Query');
+      const { message, offset } = error as QueryError;
+      this.error.set(new QueryError(message, Math.max(0, offset - full.length + text.length)));
       return false;
     }
   }

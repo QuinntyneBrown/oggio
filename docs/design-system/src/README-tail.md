@@ -98,7 +98,7 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 **16 December 2026: Sources.** No token, style or existing page changed.
 
-- Three components added: [Source card](components/source-card.html), [Activity chart](components/activity-chart.html) and [Source wizard](components/source-wizard.html).
+- Four components added: [Source list](components/source-list.html), [Source attention](components/source-attention.html), [Activity chart](components/activity-chart.html) and [Source wizard](components/source-wizard.html).
 - `assets/admin.css` names their sections. Only comments were added.
 
 **16 December 2026: Admin shell pieces.** No token, style or existing page changed.

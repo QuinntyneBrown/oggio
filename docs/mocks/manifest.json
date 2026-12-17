@@ -685,7 +685,11 @@
         "failed",
         "running",
         "awaiting-approval",
-        "healthy"
+        "healthy",
+        "selected",
+        "saved-queries",
+        "no-match",
+        "query-error"
       ],
       "route": "/jobs",
       "requirements": [
@@ -700,9 +704,59 @@
         "L2-265",
         "L2-280",
         "L2-353",
+        "L2-354",
         "L2-119"
       ],
       "not_applicable": {}
+    },
+    {
+      "id": "admin-run-sources",
+      "kind": "dialog",
+      "title": "Admin · Run sources",
+      "states": [
+        "default",
+        "busy",
+        "one",
+        "skips"
+      ],
+      "opens_from": "admin-sources",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-354"
+      ],
+      "not_applicable": {
+        "invalid": "A question with no inputs."
+      }
+    },
+    {
+      "id": "admin-save-query",
+      "kind": "dialog",
+      "title": "Admin · Save a query",
+      "states": [
+        "default",
+        "invalid"
+      ],
+      "opens_from": "admin-sources",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-251",
+        "L2-354"
+      ],
+      "not_applicable": {
+        "busy": "Saving in this browser is immediate."
+      }
     },
     {
       "id": "admin-add-source",

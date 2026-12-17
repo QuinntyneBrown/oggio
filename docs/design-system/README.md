@@ -162,7 +162,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Score swing notice](components/score-swing.html) | Oggio Admin | — | — | pages/admin-event-score/review |
 | [Section list](components/section-list.html) | Oggio Admin | Section | Default, Hover, Focus | pages/admin-collection/default, pages/admin-collection/sections, pages/admin-collection/dinosaurs |
 | [Source attention](components/source-attention.html) | Oggio Admin | — | — | pages/admin-sources/default, pages/admin-sources/healthy, pages/admin-sources/failed |
-| [Source card](components/source-card.html) | Oggio Admin | — | — | pages/admin-sources/default, pages/admin-sources/failed, pages/admin-sources/awaiting-approval |
+| [Source list](components/source-list.html) | Oggio Admin | — | — | pages/admin-sources/default, pages/admin-sources/failed, pages/admin-sources/awaiting-approval |
 | [Source wizard](components/source-wizard.html) | Oggio Admin | — | — | pages/admin-add-source/default, pages/admin-add-source/preview, pages/admin-add-source/mapping |
 | [Status flag](components/status-flag.html) | Oggio Admin | — | — | pages/admin-import/default, pages/admin-admins/default, pages/admin-sign-in/denied |
 | [Suggestion card](components/suggestion-card.html) | Oggio Admin | — | — | pages/admin-carousels/suggested, pages/admin-carousels/suggesting, pages/admin-carousel/suggested |

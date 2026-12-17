@@ -48,32 +48,28 @@ export class JobsPage extends AdminPage {
   async retryFailed(source: string) {
     await this.button('Retry failed (1)').click();
     await expect(this.review).toContainText(source);
-    const confirm = this.review.getByRole('button', { name: 'Confirm run' });
+    const confirm = this.review.getByRole('button', { name: 'Run now' });
     await expect(confirm).toBeEnabled();
     await confirm.press('Enter');
   }
   async selectAcrossPages() {
-    await this.page.getByLabel('Select City Library 0 source0').press('Space');
+    await this.page.getByLabel('Select City Library 0', { exact: true }).press('Space');
     await this.page.getByRole('button', { name: 'Next', exact: true }).click();
-    await this.page.getByLabel('Select City Library 20 source20').check();
-    await this.openQuery();
-  }
-  async openQuery() {
-    await this.button('Query').click();
+    await this.page.getByLabel('Select City Library 20', { exact: true }).check();
   }
   async query(q: string) {
     await this.page.getByRole('textbox', { name: 'Query' }).fill(q);
     await this.button('Apply').press('Enter');
   }
   async reviewSelected() {
-    await this.button('Run selected (2)').click();
+    await this.button('Run selected').click();
   }
   async saveAndReopen() {
-    await this.page.getByRole('button', { name: 'Saved searches' }).click();
-    await this.page.getByLabel('Search name').fill('Failed sources');
-    await this.page.getByRole('button', { name: 'Save search', exact: true }).click();
+    await this.button('Save query').click();
+    await this.page.getByLabel('Name', { exact: true }).fill('Failed sources');
+    await this.review.getByRole('button', { name: 'Save', exact: true }).click();
     await this.page.reload();
-    await this.page.getByRole('button', { name: 'Saved searches' }).click();
+    await this.button('Saved queries').click();
     await this.page.getByRole('button', { name: 'Use Failed sources' }).click();
   }
   async readEvents() {
