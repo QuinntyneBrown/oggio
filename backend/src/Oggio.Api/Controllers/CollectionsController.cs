@@ -25,7 +25,8 @@ public sealed class CollectionsController(IMediator bus) : ControllerBase
 
     /// <summary>Every published collection for the Collections page (L2-384): public facts, no draft, no account.</summary>
     [HttpGet("/api/collections")]
-    public async Task<IActionResult> All([FromServices] Oggio.Infrastructure.FamilyDb db, CancellationToken token)
+    public async Task<IActionResult> All([FromServices] Oggio.Infrastructure.FamilyDb db, [FromServices] CollectionPages pages, [FromServices] ICollectionStore store,
+        [FromServices] Oggio.Api.Email.CollectionSignups signups, [FromServices] Oggio.Api.Email.CollectionMail mail, [FromServices] TimeProvider clock, CancellationToken token)
     {
         var listed = await bus.Send(new ListCollections(), token);
         // The one the team chose leads; the rest keep their order (L2-384 criterion 2).
@@ -36,12 +37,21 @@ public sealed class CollectionsController(IMediator bus) : ControllerBase
             ? (await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
                 db.Restaurants.Where(x => x.Status == Oggio.Domain.RestaurantRules.Published).Select(x => x.Id), token)).Select(x => x.ToString("N")).ToHashSet()
             : [];
+        // How many follow a collection is told only while its email updates are on and can go out, and it has any (L2-384 criterion 3).
+        var followers = new Dictionary<string, int>();
+        if (mail.Ready)
+        {
+            var counts = await signups.Count(clock.GetUtcNow(), token);
+            foreach (var live in await pages.Live(store, token))
+                if (live.Emails.On && counts.TryGetValue(live.Id, out var count) && count.All > 0) followers[live.Slug] = count.All;
+        }
         Shared(TimeSpan.FromMinutes(1));
         return Ok(new
         {
             collections = tiles.Select(tile => new
             {
-                tile.Slug, tile.Name, tile.Tagline, tile.Hero, tile.Events, Restaurants = tile.RestaurantIds.Count(shown.Contains), tile.UpdatedOn
+                tile.Slug, tile.Name, tile.Tagline, tile.Hero, tile.Events, Restaurants = tile.RestaurantIds.Count(shown.Contains), tile.UpdatedOn,
+                Following = followers.GetValueOrDefault(tile.Slug)
             })
         });
     }

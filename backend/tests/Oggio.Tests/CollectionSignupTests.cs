@@ -103,6 +103,22 @@ public sealed class CollectionSignupTests : IAsyncLifetime
         return outbox.Sent[before..];
     }
 
+    // L2-384 criterion 3: the Collections page says how many follow a collection once someone has confirmed.
+    [Fact]
+    public async Task TheCollectionsListCountsOnlyConfirmedFollowers()
+    {
+        async Task<int> Following() => (await visitor.GetFromJsonAsync<JsonElement>("/api/collections")).GetProperty("collections").EnumerateArray()
+            .Single(x => x.GetProperty("slug").GetString() == "swims").GetProperty("following").GetInt32();
+
+        Assert.Equal(HttpStatusCode.Accepted, (await SignUp()).StatusCode);
+        Assert.Equal(0, await Following());
+        db.ChangeTracker.Clear();
+        var row = await db.CollectionSubscriptions.SingleAsync();
+        row.ConfirmedTicks = site.Clock.GetUtcNow().UtcTicks;
+        await db.SaveChangesAsync();
+        Assert.Equal(1, await Following());
+    }
+
     private Task<CollectionSubscriptionRow[]> Stored() => db.CollectionSubscriptions.AsNoTracking().OrderBy(x => x.Email).ToArrayAsync();
 
     private static string LinkIn(Mail mail) =>

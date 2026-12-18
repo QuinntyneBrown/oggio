@@ -25,7 +25,7 @@ test.describe('a visitor', () => {
       route.fulfill({
         json: {
           collections: [
-            tile('summer', 'Summer by the Water', { restaurants: 3 }),
+            tile('summer', 'Summer by the Water', { restaurants: 3, following: 12 }),
             tile('rainy', 'Rainy Day Rescues', { events: 1, restaurants: 1 }),
           ],
         },
@@ -39,8 +39,9 @@ test.describe('a visitor', () => {
     const cards = page.getByRole('main').getByRole('listitem');
     await expect(cards).toHaveCount(2);
     await expect(cards.first()).toContainText('Summer by the Water');
-    await expect(cards.first()).toContainText('18 events · 3 places to eat');
+    await expect(cards.first()).toContainText('18 events · 3 places to eat · 12 following');
     await expect(cards.last()).toContainText('1 event · 1 place to eat');
+    await expect(cards.last()).not.toContainText('following');
     await expect(cards.last().getByRole('link')).toHaveAttribute('href', '/c/rainy');
   });
 

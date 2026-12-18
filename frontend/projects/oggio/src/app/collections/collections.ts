@@ -15,6 +15,8 @@ interface Tile {
   };
   events: number;
   restaurants: number;
+  /** How many follow its email updates; 0 when the page says nothing. */
+  following?: number;
   updatedOn: string;
 }
 
@@ -92,7 +94,9 @@ export class Collections {
 
   protected counts(tile: Tile) {
     const events = `${tile.events} ${tile.events === 1 ? 'event' : 'events'}`;
-    if (!tile.restaurants) return events;
-    return `${events} · ${tile.restaurants} ${tile.restaurants === 1 ? 'place' : 'places'} to eat`;
+    const eat = tile.restaurants
+      ? `${events} · ${tile.restaurants} ${tile.restaurants === 1 ? 'place' : 'places'} to eat`
+      : events;
+    return tile.following ? `${eat} · ${tile.following} following` : eat;
   }
 }
