@@ -34,6 +34,8 @@ public sealed record CollectionDraft(string Name, string Tagline, string Intro, 
     EventChoice Events, CollectionSection[] Sections)
 {
     public CollectionEmails Emails { get; init; } = new(true, CollectionEmails.Added);
+    /// <summary>The restaurants shown beside the events, by ID in order (L2-383). They stay until removed.</summary>
+    public string[] RestaurantIds { get; init; } = [];
 }
 
 /// <summary>One line of a collection's history, such as "created it": what changed, who changed it and when (L2-341).</summary>
