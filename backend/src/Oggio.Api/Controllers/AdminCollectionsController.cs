@@ -12,6 +12,23 @@ public sealed class AdminCollectionsController(AdminCollections collections) : C
     [HttpGet]
     public Task<CollectionList> List(CancellationToken token) => collections.List(token);
 
+    /// <summary>L2-384 criterion 8: which collection leads the Collections page. A null slug leaves the newest first.</summary>
+    [HttpGet("featured")]
+    public async Task<object> Featured([FromServices] Oggio.Infrastructure.FamilyDb db, CancellationToken token) =>
+        new { slug = await FeaturedCollection.Slug(db, token) };
+
+    public record FeaturedChoice(string? Slug);
+
+    [HttpPut("featured")]
+    public async Task<ActionResult> SetFeatured(FeaturedChoice choice, [FromServices] Oggio.Infrastructure.FamilyDb db, CancellationToken token)
+    {
+        var slug = string.IsNullOrWhiteSpace(choice.Slug) ? null : choice.Slug.Trim();
+        if (slug is not null && (await collections.List(token)).Rows.All(row => row.Slug != slug || row.Status != "published"))
+            return BadRequest(new { problems = new[] { "Choose a published collection." } });
+        await FeaturedCollection.Save(db, slug, token);
+        return Ok(new { slug });
+    }
+
     [HttpGet("{id:guid}")]
     public Task<CollectionDetail> Read(Guid id, CancellationToken token) => collections.Read(id, token);
 

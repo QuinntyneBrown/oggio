@@ -90,6 +90,20 @@ public sealed class AdminCollectionPublishTests : IAsyncLifetime
     private static string[] History(JsonElement detail) =>
         [.. detail.GetProperty("history").EnumerateArray().Select(x => x.GetProperty("summary").GetString()!)];
 
+    // L2-384 criterion 8: an editor chooses the featured collection, only a published one, and the public list follows.
+    [Fact]
+    public async Task AnEditorChoosesTheFeaturedCollectionAndOnlyAPublishedOneCanLead()
+    {
+        var refused = await admin.PutAsJsonAsync($"{Path}/featured", new { slug = "little-ones" });
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.True((await Publish(Body(1))).IsSuccessStatusCode);
+
+        Assert.True((await admin.PutAsJsonAsync($"{Path}/featured", new { slug = "little-ones" })).IsSuccessStatusCode);
+        Assert.Equal("little-ones", (await admin.GetFromJsonAsync<JsonElement>($"{Path}/featured")).GetProperty("slug").GetString());
+        Assert.True((await admin.PutAsJsonAsync($"{Path}/featured", new { slug = (string?)null })).IsSuccessStatusCode);
+        Assert.Equal(JsonValueKind.Null, (await admin.GetFromJsonAsync<JsonElement>($"{Path}/featured")).GetProperty("slug").ValueKind);
+    }
+
     // L2-330 criterion 5: live at once, for anyone.
     [Fact]
     public async Task PublishingSavesTheDraftAndOpensThePage()

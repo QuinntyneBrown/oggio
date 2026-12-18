@@ -27,7 +27,10 @@ public sealed class CollectionsController(IMediator bus) : ControllerBase
     [HttpGet("/api/collections")]
     public async Task<IActionResult> All([FromServices] Oggio.Infrastructure.FamilyDb db, CancellationToken token)
     {
-        var tiles = await bus.Send(new ListCollections(), token);
+        var listed = await bus.Send(new ListCollections(), token);
+        // The one the team chose leads; the rest keep their order (L2-384 criterion 2).
+        var featured = await Oggio.Api.FeaturedCollection.Slug(db, token);
+        var tiles = listed.OrderByDescending(tile => tile.Slug == featured && featured is not null).ToArray();
         // A restaurant counts only while families can see it.
         var shown = tiles.Any(tile => tile.RestaurantIds.Length > 0)
             ? (await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(

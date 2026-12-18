@@ -173,6 +173,24 @@ public sealed class CollectionPageTests : IAsyncLifetime
         Assert.False(summer.GetProperty("hero").TryGetProperty("illustration", out _));
     }
 
+    // L2-384 criterion 2: the collection the team chose leads, and with none chosen the newest does.
+    [Fact]
+    public async Task TheFeaturedCollectionLeadsTheList()
+    {
+        var book = Book(Draft("Summer by the Water", "summer", Canoe, Splash));
+        var rainy = Draft("Rainy days", "rainy-days", Museum);
+        book.Collections[1] = new(Rainy, rainy) { Live = rainy, PublishedAt = Now.AddHours(-1) };
+        await Save(book);
+        async Task<string[]> Names() => System.Net.Http.Json.HttpClientJsonExtensions.GetFromJsonAsync<JsonElement>(visitor, "/api/collections").Result.GetProperty("collections")
+            .EnumerateArray().Select(x => x.GetProperty("name").GetString()!).ToArray();
+
+        Assert.Equal(["Rainy days", "Summer by the Water"], await Names());
+        await using (var db = Database()) await Oggio.Api.FeaturedCollection.Save(db, "summer", default);
+        Assert.Equal(["Summer by the Water", "Rainy days"], await Names());
+        await using (var db = Database()) await Oggio.Api.FeaturedCollection.Save(db, null, default);
+        Assert.Equal(["Rainy days", "Summer by the Water"], await Names());
+    }
+
     // L2-384 criterion 7: nothing published is an empty list, not an error.
     [Fact]
     public async Task NoPublishedCollectionIsAnEmptyListAndATakenDownOneLeaves()
