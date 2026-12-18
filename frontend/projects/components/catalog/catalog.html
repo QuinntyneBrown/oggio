@@ -150,6 +150,21 @@
             <div>
               <og-chip [selected]="music()" (toggled)="music.set($event)">Music</og-chip>
             </div>
+            <og-tag-input [tags]="tags()" [suggestions]="tagsInUse" (changed)="tags.set($event)" />
+            <og-tag-input [tags]="tags()" [readOnly]="true" />
+            <og-tag-input [tags]="[]" error="Tags weren’t saved. Try again." />
+            <div>
+              <og-tag-list
+                [tags]="['Date Night', '18+', 'Rainy day', 'Hidden gem', 'Expensive']"
+                [marked]="['18+']"
+              />
+            </div>
+            <og-tag-filter
+              [available]="tagsInUse"
+              [choice]="tagChoice()"
+              [words]="true"
+              (changed)="tagChoice.set($event)"
+            />
           </og-form-layout>
           <h2>Navigation</h2>
           <og-sidebar-navigation label="Sidebar example" [items]="nav" /><og-bottom-navigation

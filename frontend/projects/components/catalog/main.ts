@@ -92,6 +92,11 @@ import {
   NotInterestedButton,
   NotInterestedSheet,
   SETUP_ACTION,
+  TagFilter,
+  TagInput,
+  TagList,
+  type TagChoice,
+  type TagCount,
 } from '../src/public-api';
 document.title = 'Oggio component catalog';
 /** The catalog's one Not interested sheet, opened by either button. */
@@ -112,6 +117,9 @@ class CatalogPrivacy {}
 @Component({
   selector: 'og-root',
   imports: [
+    TagFilter,
+    TagInput,
+    TagList,
     Accordion,
     AddButton,
     Alert,
@@ -224,6 +232,22 @@ class Catalog {
   readonly toast = signal(false);
   readonly sharing = signal(false);
   readonly music = signal(false);
+  readonly tags = signal<string[]>(['Date Night', 'Hidden gem']);
+  readonly tagsInUse: TagCount[] = [
+    { tag: 'Rainy day', total: 4 },
+    { tag: 'Date Night', total: 3 },
+    { tag: '18+', total: 2 },
+    { tag: 'Birthday-worthy', total: 1 },
+    { tag: 'Expensive', total: 1 },
+    { tag: 'Hidden gem', total: 1 },
+    { tag: 'New and exciting', total: 1 },
+    { tag: 'Toddler-friendly', total: 1 },
+  ];
+  readonly tagChoice = signal<TagChoice>({
+    must: ['Date Night', '18+'],
+    not: ['Expensive'],
+    match: 'all',
+  });
   readonly photos = [
     {
       src: '/images/charlie-brown-christmas.jpg',

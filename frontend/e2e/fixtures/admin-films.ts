@@ -29,6 +29,8 @@ interface Publisher {
   failed: boolean;
   suffix: string;
   settings: { enabled: boolean; window: string; search: boolean; ceiling: string };
+  /** Staff's tags by film number (L2-392). */
+  tags: Record<string, string[]>;
 }
 export const test = base.extend<{ films: Publisher; feed: FilmFeedPage }>({
   feed: async ({ page }, use) => use(new FilmFeedPage(page)),
@@ -39,6 +41,7 @@ export const test = base.extend<{ films: Publisher; feed: FilmFeedPage }>({
       failed: false,
       suffix: '',
       settings: { enabled: true, window: 'release-day', search: true, ceiling: '14A' },
+      tags: {},
     };
     await page.route('**/api/admin/films**', (route) => {
       const req = route.request();
@@ -55,6 +58,7 @@ export const test = base.extend<{ films: Publisher; feed: FilmFeedPage }>({
           checkedAt: suffix ? new Date(Date.now() - 7 * 3_600_000).toISOString() : null,
           settings,
           films: suffix ? catalogue : [],
+          tags: state.tags,
         },
       });
     });

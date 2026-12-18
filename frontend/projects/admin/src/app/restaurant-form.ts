@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Button, Link, PageHeading, TextField } from '@oggio/components';
+import { ItemTags } from './item-tags';
 import {
   RestaurantsApi,
   type RestaurantDetails,
@@ -53,7 +54,7 @@ const blank = (): RestaurantDetails => ({
 /** Oggio Admin › Add or edit a restaurant: save a draft, or publish when nothing is missing (L2-388). */
 @Component({
   selector: 'og-restaurant-form',
-  imports: [Button, Link, PageHeading, TextField],
+  imports: [Button, ItemTags, Link, PageHeading, TextField],
   styles: `
     form {
       display: grid;
@@ -185,6 +186,9 @@ const blank = (): RestaurantDetails => ({
             </div>
           }
         </fieldset>
+        @if (id) {
+          <og-item-tags kind="restaurant" [item]="id" />
+        }
         <fieldset class="photos">
           <legend>Photos</legend>
           @if (!id) {
