@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**17 December 2026 · 332 of 366 requirements implemented (91%).** The [L2 register](specs/L2.md) lists **0 gaps** and **27 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**17 December 2026 · 332 of 367 requirements implemented (90%).** The [L2 register](specs/L2.md) lists **0 gaps** and **27 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -8,7 +8,7 @@
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-356`, `L2-360`, `L2-363–L2-367` | 17/17 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 31/31 | 0 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
-| [Today carousels](#today-carousels) | `L2-135–L2-151` | 17/17 | 0 | 0 | 0 |
+| [Today carousels](#today-carousels) | `L2-135–L2-151`, `L2-368` | 17/18 | 0 | 0 | 0 |
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 17/17 | 0 | 0 | 0 |
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 11/13 | 2 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 10/15 | 5 | 0 | 0 |
@@ -239,15 +239,16 @@ The [requirements](specs/L2.md#l2-120-score-scale-verdicts-and-mark), [mocks](mo
 
 ## Today carousels
 
-**17 of 17 implemented (100%).** Admins can prepare, publish, order and remove carousels, and Today shows live hand-picked ones under the picks. Each row has its own [See all page](mocks/README.md#today-carousels). Automatic and personal rows fill themselves for each family. The [sitter and weekend rules](#saved-event-sitter-and-weekend-carousels) adjust who attends and which dates qualify.
+**17 of 18 implemented (94%).** Admins can prepare, publish, order and remove carousels, and Today shows live hand-picked ones under the picks. Each row has its own [See all page](mocks/README.md#today-carousels). Automatic and personal rows fill themselves for each family. The [sitter and weekend rules](#saved-event-sitter-and-weekend-carousels) adjust who attends and which dates qualify.
 
-The ten journeys total **39.5 estimated days** for code, tests and browser checks.
+The original ten journeys total **39.5 estimated days** for code, tests and browser checks.
 
 ### On Today
 
 | Journey | What you will be able to do | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
-| [Browse everything else on today](detailed-designs/today/browse-todays-carousels/README.md) | Scroll past the picks to “Everything else on today”. See how many more events are within your travel limit, in carousels such as “This afternoon” and “Free today”. The picks stay usable while the carousels load behind blank cards of the same size. A failure says the picks are fine and offers **Try again**. | `L2-135`, `L2-139`, `L2-140`, `L2-141`, `L2-151` | 100% | 8 |
+| [Browse live carousels](https://github.com/QuinntyneBrown/oggio/issues/665) | Browse every live row by default, including on a day without picks. Follow a collection title to its public page. Turn on visibility rules to restore household filtering. | `L2-368` | 0% | |
+| [Browse everything else on today](detailed-designs/today/browse-todays-carousels/README.md) | With rules on, scroll past the picks to “Everything else on today”. See how many more events are within your travel limit, in carousels such as “This afternoon” and “Free today”. The picks stay usable while the carousels load behind blank cards of the same size. A failure says the picks are fine and offers **Try again**. | `L2-135`, `L2-139`, `L2-140`, `L2-141`, `L2-151` | 100% | 8 |
 | [Scroll a carousel](detailed-designs/today/scroll-an-event-carousel/README.md) | Swipe a row of event cards, or use the back and forward buttons on a larger screen. Each card shows a photo, start time, travel time, price or **Free**, and the score when available. A card opens the original listing in a new tab. Nothing moves by itself. | `L2-136`, `L2-137` | 100% | 4 |
 | [See all of a carousel](detailed-designs/today/see-all-of-a-carousel/README.md) | Choose **All 34** or the last card to see every event of one carousel in a grid. Back restores the scroll position and focus to the count link. A carousel that has ended says “Nothing left here today.” | `L2-138` | 100% | 2 |
 | [Get carousels made for your family](detailed-designs/recommendations/fill-personal-carousels/README.md) | See carousels built from your own answers, such as “Because Leo loves swimming”, “For Leo and Ada together” or one for your faith. Oggio fills them when you open Today and stores none of them. The Oggio team never sees your names or which carousels you got. | `L2-142` | 100% | 3 |
@@ -265,7 +266,7 @@ The ten journeys total **39.5 estimated days** for code, tests and browser check
 
 ### What supports the carousel journeys
 
-- The [carousels API](detailed-designs/recommendations/fill-todays-carousels/README.md) excludes the picks and returns up to 15 rows of at least three qualifying events each. Show up to ten cards per row and up to 200 in the full grid, in a stable order (`L2-140`, `L2-141`).
+- With visibility rules on, the [carousels API](detailed-designs/recommendations/fill-todays-carousels/README.md) excludes the picks and returns up to 15 rows of at least three qualifying events each. Show up to ten cards per row and up to 200 in the full grid, in a stable order (`L2-140`, `L2-141`).
 - The design system documents the [event carousel](design-system/components/event-carousel.html), the [event card](design-system/components/event-card.html), the [browsing pattern](design-system/patterns/browsing.html) and five Oggio Admin components: [carousel row](design-system/components/carousel-row.html), [admin banner](design-system/components/admin-banner.html), [suggestion card](design-system/components/suggestion-card.html), [event pick list](design-system/components/event-pick-list.html) and [carousel preview](design-system/components/carousel-preview.html).
 - The [Today mock comparison](../frontend/e2e/fixtures/visual.ts) compares a day with no qualifying rows. The [carousel checks](test-plans/today-carousels.md) cover the section itself.
 - The Oggio score on each card depends on the [score journeys](#oggio-score). Cards work without a score. **Family favourites** needs a live score of at least 85.

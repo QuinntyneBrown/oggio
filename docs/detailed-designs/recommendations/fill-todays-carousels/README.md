@@ -2,15 +2,25 @@
 
 ## Overview
 
-The carousels API turns the team's carousel definitions into the carousels of one household for today. A definition names a kind and how the carousel is filled. The API applies each definition to the events that already passed every exclusion rule for the household.
+The carousels API turns the team's carousel definitions into the carousels of one household for today. A definition names a kind and how the carousel is filled. One deployment setting controls visibility across all four sources, including published collections.
 
 A carousel has exactly one kind. An editorial carousel, labelled "Hand-picked" in Oggio Admin, holds the events an admin chose. An automatic carousel applies one rule from a fixed list to the catalogue. A personal carousel applies one signal from a fixed list to the household's answers (L2-142).
 
-An event qualifies when it passes the exclusion rules of L2-044 for the household and today, and is not one of today's picks. A carousel qualifies when it is live, inside its dates and holds at least 3 qualifying events.
+With visibility rules on, an event qualifies when it passes the exclusion rules of L2-044 for the household and today, and is not one of today's picks. A carousel qualifies when it is live, inside its dates and holds at least 3 qualifying events.
 
 The result is deterministic. The same household, catalogue, definitions and clock produce the same response. No random choice and no model call takes part.
 
 ## Description
+
+### Visibility and links (L2-368)
+
+`TodayCarouselsController` uses one read for the list and the slug route. Both require a completed household. Read `Carousels:ApplyVisibilityRules` once per request. Missing means false. With rules off, `AdminCarousels.Live` checks publication alone. Rank the published catalogue across dates without eligibility checks. Preserve each source predicate and its order, including collection combination without duplicates. Expand personal templates only from the requesting household. Without an applicable signal use an empty row and a generic title. No change to recommendation or storage.
+
+The list returns ten cards per row with a full count and distinct total. The detail route returns the full ordered list. The unfiltered mode marker lets Today and the grid use neutral counts and calendar dates. Fetch rows even on a quiet day. Keep empty headings and omit their controls. For both modes `CollectionPages.Events` supplies the first published slug in selected order. A native heading link opens that public page. All still opens the grid. No slug means plain text. Never send private source IDs, draft slugs or household answers as metadata.
+
+The admin preview uses the same setting, publication checks and source limits. With rules off it explains that all published matches show. Automatic distances and personal examples continue to use a fictional family. [Design](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=hBCdjW6DT6gjc4aJn23Vs3) · [Today](../../../mocks/pages/today/live.html) · [Grid](../../../mocks/pages/today-carousel/live.html) · [Admin](../../../mocks/pages/admin-carousel/live.html).
+
+### Original filtered design
 
 `OutingsController` gains two actions. `GET api/today/carousels` sends `GetTodayCarousels(Id)`. `GET api/today/carousels/{slug}` sends `GetCarousel(Id, Slug)` and returns 404 for `null`. Both actions resolve the household through `HttpContext.Require()`, so a missing cookie or an unfinished setup follows L2-011 and L2-068. Both set `Cache-Control: private, no-store`.
 
@@ -62,6 +72,7 @@ The rate limiter partitions both endpoints by household at 120 requests a minute
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
+| [`L2-368`](../../../specs/L2.md#l2-368-visibility-and-collection-links-on-today) | `L1-027` | Show live sources by default and link collection headings in either mode. |
 | [`L2-140`](../../../specs/L2.md#l2-140-carousel-eligibility-and-the-carousels-api) | `L1-027` | The carousels API shall return only events that pass every exclusion rule, shall leave out today's picks, shall cap cards and carousels and shall give identical answers for identical inputs. |
 | [`L2-141`](../../../specs/L2.md#l2-141-how-each-kind-of-carousel-is-filled) | `L1-027` | Each carousel shall have one kind and shall be filled from the admin's list, one fixed rule or one fixed signal, in the order that kind defines. |
 | [`L2-151`](../../../specs/L2.md#l2-151-carousel-performance) | `L1-027` | The carousels endpoints and pages shall meet the stated response-time, paint, layout-shift and bundle budgets. |

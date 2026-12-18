@@ -510,7 +510,7 @@ carousel_preview = {
     "admin": True,
     "lead": "“As families see it”: the carousel being edited, at its chosen size, with real cards and a line that says what it covers.",
     "native": "<code>&lt;section&gt;</code> holding a static event carousel",
-    "overview": '<p>Use beside the carousel form. It shows the <a href="event-carousel.html">event carousel</a> with '
+    "overview": '<p>Use beside the carousel form. With visibility rules off, show all published matches and name the mode instead of showing household exclusions. It shows the <a href="event-carousel.html">event carousel</a> with '
                 '<a href="event-card.html">event cards</a> that open nothing. A personal carousel is previewed with a made-up family and says so. '
                 "The preview never shows a real household, a number of households or which family would match.</p>",
     "anatomy": {
