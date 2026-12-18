@@ -494,6 +494,46 @@ internal static class CollectionCommands
         return Stop("failed", ExitCodes.Failed);
     }
 
+    /// <summary>One hand-picked collection that lists events being removed.</summary>
+    internal sealed record Dropped(string Collection, string[] Events, string[] Featured, bool Scheduled);
+
+    /// <summary>
+    /// Finds the hand-picked collections that list any of the events and, unless previewing, saves their drafts without them
+    /// (L2-371). A scheduled collection is left alone, because its schedule publishes the draft it has: the event is gone from
+    /// the catalogue, so families do not see it. Sections that feature an event are named and left as they are.
+    /// </summary>
+    internal static Dropped[] DropEvents(Target target, string[] ids, bool preview, CliEnvironment environment)
+    {
+        for (var attempt = 0; attempt < Attempts; attempt++)
+        {
+            var copy = CollectionHeroStore.Read(target.Connection, target.Production);
+            if (copy == null) return [];
+            var book = copy.Book;
+            var found = new List<Dropped>();
+            var now = environment.Clock.GetUtcNow();
+            foreach (var stored in book.Collections.ToArray())
+            {
+                var draft = stored.Draft;
+                string[] listed = draft.Events.Mode == "rule" ? [] : [.. draft.Events.EventIds.Where(ids.Contains)];
+                string[] featured = [.. draft.Sections.Where(section => section.Kind == "featured" && section.EventId != null && ids.Contains(section.EventId))
+                    .Select(section => section.EventId!)];
+                if (listed.Length == 0 && featured.Length == 0) continue;
+                var scheduled = stored.GoesLiveAt != null;
+                found.Add(new(Link(stored), listed, featured, scheduled && listed.Length > 0));
+                if (listed.Length == 0 || scheduled) continue;
+                book.Collections[book.Collections.FindIndex(item => item.Id == stored.Id)] = stored with
+                {
+                    Version = stored.Version + 1,
+                    Draft = draft with { Events = draft.Events with { EventIds = [.. draft.Events.EventIds.Where(id => !ids.Contains(id))] } },
+                    History = [.. stored.History, new("changed the events", Actor, now)]
+                };
+            }
+            if (preview || !found.Any(drop => drop.Events.Length > 0 && !drop.Scheduled)) return [.. found];
+            if (CollectionEditStore.Save(target.Connection, target.Production, book, copy.Version, false, environment.Cancel)) return [.. found];
+        }
+        throw new InvalidDataException("The collections kept changing while og saved. Nothing was changed. Run the command again.");
+    }
+
     private sealed record Member(string Event, string Result);
 
     // events add and remove change which events a hand-picked collection lists, with the editor's own rules (L2-372).

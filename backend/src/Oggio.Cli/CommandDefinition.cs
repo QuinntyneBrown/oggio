@@ -33,6 +33,10 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
              "og events create --production --input event.json --image-file poster.jpg --alt \"Children at a winter market\" --confirm",
              "og events create --production --input event.json --generate-image --confirm"])
             { Optional = ["--image-file", "--alt", "--prompt-template"] },
+        new("events remove", "Remove events that og or an import added, and take them out of hand-picked collections.",
+            Write, ["--event"],
+            ["og events remove --production --event <id>,<id> --dry-run",
+             "og events remove --production --event <id> --confirm"]),
         new("events images set", "Add a picture from a file to one event.",
             [.. Write, "--cover"], ["--event", "--file", "--alt"],
             ["og events images set --production --event <id> --file poster.jpg --alt \"Children at a winter market\" --dry-run"]),

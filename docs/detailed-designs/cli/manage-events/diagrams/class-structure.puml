@@ -8,10 +8,15 @@ class EventCommands {
 }
 class CollectionCommands {
   +Membership(slug, ids, add, preview)
+  +DropEvents(ids, preview)
 }
 class ImportPlanner
 class TransferCommitter
 class StagedFile
+class EventRemoval {
+  +Find(ids)
+  +Apply(ids)
+}
 class EventImages {
   +Apply(requests)
 }
@@ -31,6 +36,7 @@ CliHost --> CollectionCommands
 EventCommands --> StagedFile
 EventCommands --> ImportPlanner
 EventCommands --> TransferCommitter
+EventCommands --> EventRemoval
 EventCommands --> EventImages
 EventCommands --> Verification
 EventCommands --> CollectionCommands : drops removed events

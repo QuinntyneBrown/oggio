@@ -38,7 +38,7 @@ og collections events remove --production --collection winter-weekends --event 3
 
 1. For each ID, `EffectiveFeed.Blocks` shows where the event comes from. Only imported blocks can be removed. An ID with no event, or an event that only a source publishes, exits 2 and nothing is changed, for any of the IDs.
 2. og looks for hand-picked collections that list the event and for featured sections that name it, and prints them. A featured section is left as it is: it is not shown while its event is gone.
-3. `--dry-run` stops here. Otherwise og first checks every role it needs (`CollectionEditStore.May`), so that a missing role changes nothing. It removes the event from the collection drafts in one save, then removes the imported listings through `TransferCommitter`.
+3. `--dry-run` stops here. Otherwise og first checks every role it needs (`CollectionEditStore.May`), so that a missing role changes nothing. It removes the event from the collection drafts in one save (`CollectionCommands.DropEvents`), then removes the imported listings in one transaction (`EventRemoval.Apply`: `dbo.ApplyEventImport` in production, a guarded `UPDATE` locally). A scheduled collection is left as it is: it is not shown while the event is gone.
 
 ### Membership
 
@@ -46,7 +46,7 @@ og collections events remove --production --collection winter-weekends --event 3
 
 ### Security
 
-- Production uses the operator's Entra sign-in. Create and remove need `oggio_transfer_writer`; a picture needs `oggio_image_writer`; collection changes need `oggio_collection_writer`. No new role, view or procedure is added.
+- Production uses the operator's Entra sign-in. Create needs `oggio_transfer_writer`, and a picture needs `oggio_image_writer` as well. Remove needs `oggio_transfer_writer` and `oggio_collection_writer`. Collection changes need `oggio_collection_writer`. No new role, view or procedure is added. See [Operator event transfers](../../../deployment.md#operator-event-transfers).
 - A production write without `--confirm` exits 3. A missing role exits 3 before anything changes.
 - Messages and summaries never quote the connection string or the Gemini key.
 

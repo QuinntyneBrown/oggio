@@ -18,7 +18,105 @@ internal static class EventCommands
     private static readonly TimeZoneInfo Toronto = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
 
     public static int Run(CommandDefinition command, Dictionary<string, string> given, TextWriter output, TextWriter error,
-        CliEnvironment environment) => Create(given, output, error, environment);
+        CliEnvironment environment) => command.Name == "events remove" ? Remove(given, output, error, environment)
+            : Create(given, output, error, environment);
+
+    private sealed record Removal(string Event, string? Title, string Result);
+
+    // og events remove drops events that were created or imported, and takes them out of hand-picked collections (L2-371).
+    private static int Remove(Dictionary<string, string> given, TextWriter output, TextWriter error, CliEnvironment environment)
+    {
+        int Usage(string message)
+        {
+            error.WriteLine(message);
+            error.WriteLine("Run og --help for commands and examples.");
+            return ExitCodes.Usage;
+        }
+
+        var production = given.ContainsKey("--production");
+        if (production == given.ContainsKey("--local")) return Usage("Choose exactly one of --local or --production.");
+        var preview = given.ContainsKey("--dry-run");
+        if (preview && given.ContainsKey("--confirm")) return Usage("Use --dry-run or --confirm, not both.");
+        string[] ids = [.. given["--event"].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Distinct(StringComparer.Ordinal)];
+        if (ids.Length == 0) return Usage("--event needs at least one event ID.");
+        if (ids.Length > 100) return Usage("Name at most 100 events.");
+        var report = new TransferReport("events remove", production ? "production" : "local", given.ContainsKey("--json"),
+            output, error, environment);
+        if (production && !preview && !given.ContainsKey("--confirm"))
+        {
+            error.WriteLine("A production change needs --confirm. Use --dry-run to see the changes first.");
+            return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
+        }
+        Target target;
+        try
+        {
+            target = TargetResolver.Open(production, !preview, environment, error, CollectionHeroStore.Probe(production));
+        }
+        catch (TargetException refused)
+        {
+            error.WriteLine(refused.Message);
+            return report.Finish(refused.Exit == ExitCodes.Refused ? "refused" : "failed", refused.Exit, new { }, "Nothing was changed.");
+        }
+        using (target.Connection)
+        {
+            var events = new List<Removal>();
+            var collections = new List<CollectionCommands.Dropped>();
+            object Counts() => new
+            {
+                selected = ids.Length,
+                removed = events.Count(item => item.Result == "removed"),
+                planned = events.Count(item => item.Result == "would remove"),
+                events = events.Select(item => new { @event = item.Event, title = item.Title, result = item.Result }),
+                collections = collections.Select(drop => new
+                {
+                    collection = drop.Collection, events = drop.Events, featured = drop.Featured, scheduled = drop.Scheduled
+                })
+            };
+            return CollectionCommands.Guarded(report, Counts, error, "events that were removed no longer exist.", () =>
+            {
+                var findings = EventRemoval.Find(target.Connection, target.Production, ids);
+                var problems = false;
+                foreach (var finding in findings.Where(finding => !finding.Removable))
+                {
+                    problems = true;
+                    error.WriteLine(!finding.Exists
+                        ? $"event {finding.Id}  No event has that ID. Copy it from Oggio Admin or an export."
+                        : $"event {finding.Id}  {finding.Title} is published by its source, which would add it back on its next refresh. " +
+                          "Only an event that og or an import added can be removed.");
+                }
+                if (problems) return report.Finish("invalid", ExitCodes.Usage, Counts(), "Nothing was changed.");
+
+                if (!preview && (!CollectionEditStore.May(target.Connection, target.Production, "dbo.ApplyEventImport") ||
+                    !CollectionEditStore.May(target.Connection, target.Production, "dbo.SaveCollectionEdits")))
+                {
+                    error.WriteLine("Removing events needs the roles oggio_transfer_writer and oggio_collection_writer.");
+                    return report.Finish("refused", ExitCodes.Refused, Counts(), "Nothing was changed.");
+                }
+                // Collections first, while the editor can still see the events: a collection never lists an event that is gone.
+                collections.AddRange(CollectionCommands.DropEvents(target, ids, preview, environment));
+                if (!preview)
+                {
+                    environment.Fault?.Invoke("remove.prepared");
+                    EventRemoval.Apply(target.Connection, target.Production, ids.ToHashSet(StringComparer.Ordinal), environment.Cancel, environment.Fault);
+                }
+                foreach (var finding in findings)
+                    events.Add(new(finding.Id, finding.Title, preview ? "would remove" : "removed"));
+                foreach (var item in events) report.Progress($"event {item.Event}  {item.Result}  {item.Title}");
+                foreach (var drop in collections)
+                {
+                    if (drop.Events.Length > 0)
+                        report.Progress($"collection {drop.Collection}  {(drop.Scheduled ? "is scheduled, so it is left as it is" : preview ? "would drop" : "dropped")}  {drop.Events.Length} {(drop.Events.Length == 1 ? "event" : "events")}");
+                    if (drop.Featured.Length > 0)
+                        report.Progress($"collection {drop.Collection}  features {drop.Featured.Length} of them in a section, which stays and is not shown while the event is gone");
+                }
+                if (collections.Any(drop => drop.Events.Length > 0 && !drop.Scheduled) && !preview)
+                    report.Progress("Families see the collection changes once each collection is published.");
+                return report.Finish("completed", ExitCodes.Success, Counts(),
+                    $"{ids.Length} {(ids.Length == 1 ? "event" : "events")} {(preview ? "to remove. Preview only. Nothing was changed." : "removed.")}");
+            });
+        }
+    }
 
     private static int Create(Dictionary<string, string> given, TextWriter output, TextWriter error, CliEnvironment environment)
     {
