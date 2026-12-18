@@ -81,6 +81,12 @@ export class RestaurantsApi {
       this.http.post<RestaurantRecord>(`${root}/${id}/photos`, data, { headers }),
     );
   }
+  /** A generated option joins the gallery, labelled Illustration to families (L2-377). */
+  addGenerated(id: string, imageId: string) {
+    return firstValueFrom(
+      this.http.post<RestaurantRecord>(`${root}/${id}/photos/generated`, { imageId }, { headers }),
+    );
+  }
   changePhoto(id: string, photo: string, change: { alt?: string; cover?: boolean }) {
     return firstValueFrom(
       this.http.put<RestaurantRecord>(`${root}/${id}/photos/${photo}`, change, { headers }),

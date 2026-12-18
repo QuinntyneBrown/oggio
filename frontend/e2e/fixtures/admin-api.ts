@@ -787,12 +787,13 @@ export class AdminServer {
         const held = this.restaurantPhotos.get(row.id) ?? [];
         const view = () => json({ ...row, photos: held });
         if (method === 'POST') {
+          const made = imageId === 'generated';
           held.push({
             id: 'p' + (held.length + 1),
             src: '/api/admin/photos/p' + (held.length + 1),
             alt: '',
             cover: held.length === 0,
-            generated: false,
+            generated: made,
           });
         } else if (method === 'PUT') {
           const sent = request.postDataJSON() as { alt?: string; cover?: boolean };

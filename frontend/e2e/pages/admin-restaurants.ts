@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { AdminPage } from './admin';
+import { AdminGenerate } from './admin-generate';
 
 /** Oggio Admin › Restaurants (L2-387). */
 export class AdminRestaurantsPage extends AdminPage {
@@ -31,6 +32,18 @@ export class AdminRestaurantsPage extends AdminPage {
   }
   describePhoto(n: number, words: string) {
     return this.field('Describe photo ' + n).fill(words);
+  }
+  readonly generatePhoto = this.page.getByRole('button', { name: 'Generate a photo' });
+  readonly generate = new AdminGenerate(this.page.locator('form'));
+  openGenerator() {
+    return this.generatePhoto.click();
+  }
+  async generateFrom(prompt: string) {
+    if (await this.generatePhoto.isVisible()) await this.generatePhoto.click();
+    await this.generate.prompt.fill(prompt);
+    await this.generate.start.click();
+    await this.generate.options.first().click();
+    await this.choose('Add to photos');
   }
   readonly photoNotes = this.page.locator('fieldset.photos li');
   address() {

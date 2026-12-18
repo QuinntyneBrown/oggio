@@ -2,6 +2,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Button, Link, PageHeading, TextField } from '@oggio/components';
+import { AdminApi } from './admin-api';
+import { GenerateImage } from './generate-image';
+import type { GeneratedOption } from './models';
 import { ItemTags } from './item-tags';
 import {
   RestaurantsApi,
@@ -54,7 +57,7 @@ const blank = (): RestaurantDetails => ({
 /** Oggio Admin › Add or edit a restaurant: save a draft, or publish when nothing is missing (L2-388). */
 @Component({
   selector: 'og-restaurant-form',
-  imports: [Button, ItemTags, Link, PageHeading, TextField],
+  imports: [Button, GenerateImage, ItemTags, Link, PageHeading, TextField],
   styles: `
     form {
       display: grid;
@@ -222,6 +225,21 @@ const blank = (): RestaurantDetails => ({
               >Add a photo
               <input type="file" accept="image/jpeg,image/png,image/webp" (change)="add($event)" />
             </label>
+            @if (canGenerate()) {
+              @if (generating()) {
+                <og-generate-image
+                  kind="event"
+                  [draft]="drafted()"
+                  useLabel="Add to photos"
+                  page="the restaurant’s"
+                  [use]="keep"
+                />
+              } @else {
+                <og-button variant="secondary" size="sm" (activated)="generating.set(true)"
+                  >Generate a photo</og-button
+                >
+              }
+            }
           }
         </fieldset>
         <section class="preview" aria-labelledby="preview-title">
@@ -305,6 +323,26 @@ export class RestaurantForm {
   /** Where families can open it once it is live (L2-388). */
   protected readonly liveAt = signal('');
   protected readonly photos = signal<RestaurantPhoto[]>([]);
+  private readonly admin = inject(AdminApi);
+  protected readonly canGenerate = computed(() => !!this.admin.session()?.imageGeneration);
+  protected readonly generating = signal(false);
+  /** The prompt starts from what the form already says, and the admin may rewrite it (L2-388 criterion 4). */
+  protected readonly drafted = computed(() =>
+    [
+      'Natural photograph of a family-friendly',
+      this.cuisine(),
+      'restaurant,',
+      this.name() || 'a restaurant',
+      this.area() ? 'in ' + this.area() + ',' : '',
+      'welcoming tables, soft daylight, documentary style',
+    ]
+      .filter(Boolean)
+      .join(' '),
+  );
+  protected readonly keep = async (option: GeneratedOption) => {
+    await this.photoWork((id) => this.api.addGenerated(id, option.id));
+    this.generating.set(false);
+  };
   /** Another restaurant with this name at this address; the admin may carry on (L2-388 criterion 3). */
   protected readonly twin = signal<RestaurantRow | null>(null);
   protected readonly problems = signal<string[]>([]);
