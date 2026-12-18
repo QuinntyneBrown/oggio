@@ -664,7 +664,8 @@
         "running",
         "failed",
         "paused",
-        "read-only"
+        "read-only",
+        "tags"
       ],
       "route": "/jobs/films",
       "opens_from": "admin-sources",
@@ -678,6 +679,8 @@
         "L2-109",
         "L2-277",
         "L2-280",
+        "L2-393",
+        "L2-394",
         "L2-119"
       ],
       "not_applicable": {}
@@ -913,6 +916,7 @@
         "error",
         "forbidden",
         "filters",
+        "tags",
         "no-results",
         "menu",
         "remove"
@@ -927,6 +931,7 @@
         "L2-089",
         "L2-109",
         "L2-387",
+        "L2-394",
         "L2-119"
       ],
       "not_applicable": {}
@@ -957,11 +962,52 @@
         "L2-089",
         "L2-109",
         "L2-388",
+        "L2-393",
         "L2-119"
       ],
       "not_applicable": {
         "empty": "The default state is the empty form."
       }
+    },
+    {
+      "id": "admin-tags",
+      "kind": "page",
+      "title": "Admin · Tags",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error",
+        "forbidden",
+        "any",
+        "leave-out",
+        "everything",
+        "no-results",
+        "query",
+        "query-invalid",
+        "editing",
+        "creating",
+        "tag-invalid",
+        "save-failed",
+        "saved",
+        "read-only"
+      ],
+      "route": "/tags",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-391",
+        "L2-393",
+        "L2-395",
+        "L2-396",
+        "L2-119"
+      ],
+      "not_applicable": {}
     },
     {
       "id": "admin-import",
@@ -1190,6 +1236,7 @@
         "activities",
         "activity-search",
         "filters",
+        "tags",
         "query",
         "invalid",
         "ask",
@@ -1218,6 +1265,7 @@
         "L2-117",
         "L2-120",
         "L2-128",
+        "L2-394",
         "L2-119"
       ],
       "not_applicable": {}
@@ -2039,6 +2087,7 @@
         "L2-114",
         "L2-303",
         "L2-304",
+        "L2-393",
         "L2-119"
       ],
       "not_applicable": {}

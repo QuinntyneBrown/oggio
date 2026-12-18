@@ -170,6 +170,9 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Source wizard](components/source-wizard.html) | Oggio Admin | — | — | pages/admin-add-source/default, pages/admin-add-source/preview, pages/admin-add-source/mapping |
 | [Status flag](components/status-flag.html) | Oggio Admin | — | — | pages/admin-import/default, pages/admin-admins/default, pages/admin-sign-in/denied |
 | [Suggestion card](components/suggestion-card.html) | Oggio Admin | — | — | pages/admin-carousels/suggested, pages/admin-carousels/suggesting, pages/admin-carousel/suggested |
+| [Tag](components/tag.html) | Oggio Admin | — | — | pages/admin-tags/default, pages/admin-tags/leave-out, pages/admin-events/tags |
+| [Tag field](components/tag-field.html) | Oggio Admin | — | — | pages/admin-event-details/default, pages/admin-tags/editing, pages/admin-tags/creating |
+| [Tag filter](components/tag-filter.html) | Oggio Admin | — | — | pages/admin-restaurants/tags, pages/admin-events/tags, pages/admin-events/filters |
 
 ## Patterns
 
@@ -185,10 +188,6 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Browsing more events](patterns/browsing.html) | Under today's picks, everything else that is on: carousels to scan sideways, and a page for all of one. |
 | [Importing events](patterns/imports.html) | Bring a file of events into Oggio Admin: choose, check, preview, import, and undo if it was wrong. |
 | [Content and tone](patterns/content.html) | Warm, plain and honest: short sentences, real reasons, no filler and no hype. |
-
-## Events search · 17 December 2026
-
-The [list pattern](patterns/tables.html#structure) combines picker controls and [activity chips](../mocks/pages/admin-events/activities.html). A removable chip wraps long text and keeps a 24 px target for the cross. Both themes use existing tokens.
 
 ## Shared picker review · 16 December 2026
 
@@ -230,6 +229,11 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | none | The two dark blocks differed: the system-preference block missed brand, solid-status and shadow overrides. | Identical blocks. |
 
 ## Changelog
+
+**18 December 2026: tags.** No token changed value and no page moved (L2-391 to L2-395).
+
+- Three components added for Oggio Admin: [Tag](components/tag.html), a staff label shown as a neutral chip; [Tag field](components/tag-field.html), a combobox that suggests tags in use; and [Tag filter](components/tag-filter.html), must-have and leave-out tags with “All of them” or “Any of them”.
+- `assets/admin.css` gained the `tag`, `tag-list`, `tag-field`, `tag-filter` and `tag-finder` sections. Admin navigation gained “Tags” after Collections.
 
 **17 December 2026: generated images.** No token changed value and no page moved (L2-363 to L2-367).
 
@@ -403,7 +407,3 @@ Run on 15 December 2026, after the Oggio score update:
 ## Canadian theatres · December 2026
 
 The [browsing pattern](patterns/browsing.html) adds a location-free film row and a [film detail](../mocks/pages/film/default.html). The [feed preview](../mocks/pages/admin-film-feed/default.html) shares the row. Films is the sixteenth interest. The Canadian design reuses existing colour, spacing and type tokens without changing their values.
-
-### Manual event editor
-
-[Add event](../mocks/pages/admin-add-event/filled.html) stacks cards in reading order with the preview last. At 64rem the preview stays beside the fields. Use existing buttons, labelled inputs, the image generation sheet and status messages. Pair each thumbnail with its alt text and a named cover choice. No new control or colour token is needed.

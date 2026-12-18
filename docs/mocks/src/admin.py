@@ -85,7 +85,7 @@ TEAM = [
     ("Josh Bennett", "josh@oggio.ca", "Invited", "Invited 1 Jun"),
 ]
 NAV = [("events", "Events", "images"), ("restaurants", "Restaurants", "utensils"), ("sources", "Sources", "refresh"), ("carousels", "Carousels", "rows"),
-       ("collections", "Collections", "layers"), ("home-page", "Home page", "home"), ("admins", "Admins", "users")]
+       ("collections", "Collections", "layers"), ("tags", "Tags", "tag"), ("home-page", "Home page", "home"), ("admins", "Admins", "users")]
 PHONE = ("events", "carousels", "collections", "home-page")  # the rest sit under More below 768 px (L2-325)
 
 
@@ -159,6 +159,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         "arrow-up": '<path d="m5 12 7-7 7 7M12 19V5"/>',
         "arrow-down": '<path d="m19 12-7 7-7-7M12 5v14"/>',
         "pause": '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+        "tag": '<path d="M12.6 2.6A2 2 0 0 0 11.200 2H4a2 2 0 0 0-2 2v7.200a2 2 0 0 0 .6 1.400l8.700 8.700a2.400 2.400 0 0 0 3.400 0l6.600-6.600a2.400 2.400 0 0 0 0-3.400z"/><circle cx="7.500" cy="7.500" r=".5" fill="currentColor"/>',
     })
 
     def group(sid, title, code, variants, *, route="", origin="", kind="page", na=None):
@@ -235,6 +236,8 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
     add_event.register(group, shell)
     import restaurants_admin
     restaurants_admin.register(group, shell, skeleton, icon, empty, retry)
+    import tags
+    tags.register(group, shell, skeleton, icon, empty, retry, lambda text: toast_region(toast("success", text)))
     import imports
     imports.register(group, shell, icon, dialog, toast_region, toast)
 
@@ -324,6 +327,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
     <span class="adm-summary">
       <span><b class="adm-crop" title="{name}">{name}</b>{flag(i("home")+"Home") if is_live else ""}</span>
       <small class="adm-crop" title="{escape(event.venue)}">{event.day} · {escape(event.venue)}{checked}</small>
+      {tag_list(EVENT_TAGS.get(event.key, []), 3, ("Date Night",) if state == "tags" else ())}
       <span class="adm-compact">{compact}<span class="adm-issue adm-count">{i("images")}{count}</span>{issue}<span>{status}</span></span>
     </span>
   </a>
@@ -336,6 +340,8 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
   </details>
 </li>'''
 
+    from tags import EVENT_TAGS, tag_filter, tag_list
+
     def events(state, live=LIVE):
         base = [] if state == "empty" else [CONCERT, *EVENTS] if state == "original" else EVENTS
         if state == "original":
@@ -345,7 +351,8 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         activities = {"Dinosaurs": "dino", "Films": "cinema", "Lego": "lego", "Painting": "printmaking", "Swimming": ""}
         selected = list(activities)[:3] if state in ("activities", "query") else []
         matches = [e for e in base if query in " ".join((e.title, e.venue, e.organiser))
-                   and (not selected or e.key in [activities[a] for a in selected])]
+                   and (not selected or e.key in [activities[a] for a in selected])
+                   and (state != "tags" or "Date Night" in EVENT_TAGS.get(e.key, []))]
         needs = [e for e in matches if e.issue]
         drafts = [e for e in matches if e.draft]
         review = [e for e in matches if S.SCORES[e.key]["swing"] and not S.SCORES[e.key]["override"]]
@@ -353,7 +360,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         head = summary("Events", "&nbsp;" if state in ("loading", "error") else f"{len(matches)} events · {len(needs)} need image work")
         head += button("Add event", path("add-event"), "btn btn--accent")
         def tool(label, target, symbol):
-            return button(i(symbol) + label, path("events", "default" if state == target else target), "pick-round")
+            return button(i(symbol) + label, path("events", "default" if state in (target, "tags") and target == "filters" or state == target else target), "pick-round")
         head += ('<div class="adm-event-tools">' + search("Search events, venues, organisers", path("events", "results"), query)
                  + tool("Filters", "filters", "sliders") + tool("Query", "query", "code") + tool("Ask", "ask", "sparkles")
                  + tool("Saved searches", "saved", "bookmark") + tool("Save search", "saved", "bookmark-plus")
@@ -378,11 +385,17 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
                 button(f"{a} {sum(e.key == key for e in base)}", path("events", "activities"), "pick-pill", f' aria-pressed="{str(a in selected).lower()}"')
                 for a, key in activities.items() if state != "activity-search" or a == "Dinosaurs") + '</div>'
         head += '</section>'
-        if state == "filters":
+        if state in ("filters", "tags"):
             def pills(label, options):
                 return f'<div class="pick-group"><p class="pick-name">{label}</p><div class="pick-pills">' + "".join(
                     button(choice, path("events", "results"), "pick-pill") for choice in options) + '</div></div>'
+            carried = {}
+            for e in base:
+                for t in EVENT_TAGS.get(e.key, []):
+                    carried[t] = carried.get(t, 0) + 1
+            in_use = sorted(carried.items(), key=lambda x: (-x[1], x[0]))
             head += ('<aside class="adm-event-panel" aria-label="Filters">'
+                     + tag_filter(in_use, "events", need=("Date Night",) if state == "tags" else ())
                      + pills("Dates", ["Any date", "Today", "Tomorrow", "This weekend", "Next 7 days", "Next 30 days"])
                      + pills("Time of day", ["Morning", "Afternoon", "Evening"])
                      + '<div class="pick-group"><p class="pick-name">Ages it suits</p><label>From age<select class="input"><option>From</option></select></label><label>To age<select class="input"><option>To</option></select></label></div>'
@@ -415,9 +428,9 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
                 body += button("Show more events", path("events"), "btn btn--block")
         return shell("events", head + body, opened=state == "account")
 
-    group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117 L2-120 L2-128",
+    group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117 L2-120 L2-128 L2-394",
           {st: events(st) for st in ("default", "loading", "empty", "error", "results", "no-results", "needs", "review", "drafts",
-                                     "activities", "activity-search", "filters", "query", "invalid", "ask", "saved",
+                                     "activities", "activity-search", "filters", "tags", "query", "invalid", "ask", "saved",
                                      "menu-dino", "menu-lanterns", "menu-lego", "menu-seashore", "account", "original", "paged")}, route="/events")
 
     def preview(event, phone):

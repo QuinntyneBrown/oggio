@@ -521,14 +521,15 @@ def register_admin(k):
         save = (button("Save", "", "btn btn--primary", ' aria-busy="true"') if busy else button("Save", target, "btn btn--primary"))
         form = (f'<form class="adm-form" novalidate{" aria-busy=true" if busy else ""}>{form}'
                 f'<div class="adm-formactions"><span class="text-caption">{last}</span>{save}</div></form>')
-        side = ('<aside class="adm-side"><section aria-labelledby="details-note"><h2 id="details-note">On the event page</h2>'
+        from tags import EVENT_TAGS, tag_field
+        side = ('<aside class="adm-side"><section aria-label="Tags">' + tag_field([] if empty else EVENT_TAGS["seashore"]) + '</section><section aria-labelledby="details-note"><h2 id="details-note">On the event page</h2>'
                 '<p class="text-muted">Every field is optional. Families see only what you fill in: an empty field leaves no heading and no gap. '
                 'Changes reach the event page within a minute.</p>'
                 '<p class="text-muted">Keep to plain text. Web addresses are refused, because the page already links to the organiser.</p></section></aside>')
         page = k.shell("events", head + f'<div class="adm-editor">{form}{side}</div>')
         return page + (k.toast_region(k.toast("success", "Details saved")) if state == "saved" else "")
 
-    k.group("event-details", "Event details", "L2-114 L2-303 L2-304",
+    k.group("event-details", "Event details", "L2-114 L2-303 L2-304 L2-393",
             {st: details(st) for st in ("default", "loading", "empty", "invalid", "saving", "saved", "error", "stale")}, route="/events/:id/details")
     back = path("event-details")
     leave = k.confirm("Leave without saving?", "<p>Your changes to the details of Seashore safari with the Sea Life Trust are not saved yet. If you leave, they are lost.</p>",
