@@ -80,7 +80,7 @@ public sealed class AdminCarouselsController(AdminCarousels carousels, AdminCata
             : from.Length <= 7 && Place.Find(from, catalog) is { } place ? place
             : throw new ArgumentException("Try a Canadian postal code in an area Oggio covers.");
         bool Matches(string value) => value.Contains(term, StringComparison.OrdinalIgnoreCase);
-        return [.. (await catalogue.Upcoming(token, checkSample: true, origin))
+        return [.. (await catalogue.Upcoming(token, checkSample: true, origin, includeUnderway: !visibility.Filter))
             .Where(e => Matches(e.Card.Title) || Matches(e.Card.Venue) || Matches(e.Organiser))
             .Select(e => e.Card)];
     }

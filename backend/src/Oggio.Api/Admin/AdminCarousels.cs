@@ -58,7 +58,7 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
     {
         var items = book.Carousels;
         var events = items.Any(item => item.Draft.EventIds.Length > 0)
-            ? (await catalogue.Upcoming(token, checkSample: visibility.Filter)).ToDictionary(e => e.Card.Id, e => e.Card) : [];
+            ? (await catalogue.Upcoming(token, checkSample: visibility.Filter, includeUnderway: !visibility.Filter)).ToDictionary(e => e.Card.Id, e => e.Card) : [];
         var ready = await Collections(items.Any(item => item.Draft.Kind == "collections"), token);
         var topUps = (await suggestions.Read(token)).TopUps;
         var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
@@ -83,7 +83,7 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
     }
 
     private async Task<Dictionary<string, PickedEvent>> Available(bool needed, CancellationToken token) =>
-        needed ? (await catalogue.Upcoming(token)).ToDictionary(e => e.Card.Id, e => e.Card) : [];
+        needed ? (await catalogue.Upcoming(token, includeUnderway: !visibility.Filter)).ToDictionary(e => e.Card.Id, e => e.Card) : [];
 
     internal async Task<CarouselDetail> Read(Guid id, CancellationToken token)
     {

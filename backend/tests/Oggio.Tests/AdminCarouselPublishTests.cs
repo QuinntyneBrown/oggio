@@ -80,6 +80,43 @@ public class AdminCarouselPublishTests
     }
 
     [Fact]
+    public async Task UnfilteredHandPickedRowsKeepPublishedItemsWithoutFeedListings()
+    {
+        await using var site = new AdminApiTests.Site();
+        using var admin = site.Browser();
+        await site.SignIn(admin, "owner@example.org");
+        using var home = await Household(site);
+        var draft = new { kind = "editorial", title = "Concerts", note = "", size = "standard",
+            eventIds = new[] { "charlie-brown-christmas" } };
+        var created = await Read(admin.PostAsJsonAsync(Admin, draft));
+        await Act(admin, created.GetProperty("id").GetString()!, "publish");
+        var page = await home.GetFromJsonAsync<JsonElement>(Family + "/concerts");
+        var card = Assert.Single(page.GetProperty("events").EnumerateArray());
+        Assert.Equal("Charlie Brown Christmas", card.GetProperty("title").GetString());
+        Assert.Equal(JsonValueKind.Null, card.GetProperty("minutes").ValueKind);
+    }
+
+    [Theory]
+    [InlineData("thisAfternoon", "concerts")]
+    [InlineData("thisWeekend", "this-weekend")]
+    public async Task UnfilteredAutomaticRowsMatchThePublishedConcertInPreviewAndOnToday(string rule, string slug)
+    {
+        await using var site = new AdminApiTests.Site();
+        site.Clock.Set(Now);
+        using var admin = site.Browser();
+        await site.SignIn(admin, "owner@example.org");
+        using var home = await Household(site);
+        var draft = new { kind = "automatic", rule, title = "Concerts", note = "", size = "standard" };
+        var created = await Read(admin.PostAsJsonAsync(Admin, draft));
+        await Act(admin, created.GetProperty("id").GetString()!, "publish");
+        var preview = await Read(admin.PostAsJsonAsync(Admin + "/preview", draft));
+        var page = await home.GetFromJsonAsync<JsonElement>(Family + "/" + slug);
+        foreach (var result in new[] { page, preview })
+            Assert.Contains(result.GetProperty("events").EnumerateArray(),
+                item => item.GetProperty("id").GetString() == "charlie-brown-christmas");
+    }
+
+    [Fact]
     public async Task UnfilteredRowsSurviveAQuietDayDatesAndLimits()
     {
         var listings = Enumerable.Range(0, 205).Select(i => Week[0] with

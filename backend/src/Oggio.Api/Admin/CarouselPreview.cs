@@ -57,7 +57,7 @@ public sealed record CarouselPreview(string Title, string Note, string Coverage,
         var today = Local(now);
         var origin = catalog.Places["Toronto"];
         var week = events.Where(e => !filter || e.Start >= now && Local(e.Start) < today.AddDays(7))
-            .Select(e => new Option(e, Local(e.Start), e.Listing == null ? null : travel.Minutes(origin, e.Listing, false)))
+            .Select(e => new CarouselOption(e, Local(e.Start), e.Listing == null ? null : travel.Minutes(origin, e.Listing, false)))
             .ToArray();
 
         if (draft.Kind == "personal")
@@ -74,18 +74,64 @@ public sealed record CarouselPreview(string Title, string Note, string Coverage,
 
         var matches = draft.Rule == "thisWeekend"
             ? ForSample(week, "thisWeekend", now, origin, catalog, filter)
-            : Automatic(week, draft.Rule, now);
+            : CarouselOption.Automatic(week, draft.Rule, now);
         if (!filter) return new(title, note, All, matches);
         var count = matches.Length == 1 ? "1 event" : $"{matches.Length} events";
         var distance = draft.Rule is "free" or "closeToHome" ? " Travel is from central Toronto." : "";
         return new(title, note, $"{count} in the next 7 days.{distance}", matches);
     }
 
-    private sealed record Option(CarouselEvent Event, DateTime LocalStart, int? Minutes);
+    // Only this fictional family is used. Its saved event is a jazz show, and its sitter came last Friday.
+    private static string Fill(string text) => text.Replace("{name}", "Leo").Replace("{interest}", "dinosaurs")
+        .Replace("{children}", "Leo and Ada").Replace("{ages}", "8 and 5").Replace("{faith}", "Christian")
+        .Replace("{saved}", "Family jazz hour").Replace("{when}", "last Friday");
 
-    private static PickedEvent[] Automatic(Option[] week, string? rule, DateTimeOffset now)
+    private static PickedEvent[] ForSample(CarouselOption[] week, string? signal, DateTimeOffset now, Place home, Catalog catalog, bool filter)
     {
-        var matches = week.Where(e => rule switch
+        var answers = new Dictionary<string, string[]>
+        {
+            ["travel"] = ["30"], ["name"] = ["Maya"], ["partner-name"] = ["Luca"],
+            ["partner-interests"] = ["Live music"]
+        };
+        answers["child1-name"] = ["Leo"];
+        answers["child1-age"] = ["8"];
+        answers["child1-interests"] = ["Dinosaurs"];
+        answers["child2-name"] = ["Ada"];
+        answers["child2-age"] = ["5"];
+        var family = new Household(answers, home);
+        var faith = catalog.Faiths["Christian"];
+        var tags = new FaithPreference(faith.Keywords);
+        var today = Local(now).Date;
+        var weekend = WeekendWindow.Dates(DateOnly.FromDateTime(today));
+        var available = week.Where(e => e.Event.Listing is { } listing && signal switch
+        {
+            "personInterest" => listing.Interests.Contains("Dinosaurs"),
+            "childrenTogether" or "goodFits" => true,
+            "faith" => tags.Adjustment(listing.Title, e.LocalStart, e.LocalStart) > 0,
+            "somethingYouSaved" => listing.Interests.Contains("Live music"),
+            "aNightOut" => e.LocalStart.Hour >= 17 && listing.MinAge >= 16,
+            "thisWeekend" => weekend.Contains(DateOnly.FromDateTime(e.LocalStart)),
+            _ => false
+        }).ToArray();
+        var cards = available.ToDictionary(e => e.Event.Listing!, e => e.Event.Card);
+        var candidates = available.Select(e => new Candidate(e.Event.Listing!, e.Minutes!.Value));
+        var ranked = Ranking.ForCarousel(family, now, candidates, null, faith, sitter: signal == "aNightOut", includeAll: !filter)
+            .Where(e => !filter || signal != "thisWeekend" || e.Confidence is "Likely" or "Verified")
+            .OrderByDescending(e => e.Score).ThenBy(e => e.Event.Start).ThenBy(e => cards[e.Event].Id, StringComparer.Ordinal)
+            .Select(e => cards[e.Event]);
+        if (!filter && signal == "thisWeekend")
+            ranked = ranked.Concat(week.Where(x => x.Event.Listing == null && weekend.Contains(DateOnly.FromDateTime(x.LocalStart)))
+                .Select(x => x.Event.Card));
+        return [.. ranked];
+    }
+}
+
+// Use the same catalogue fields for unfiltered automatic rows and their preview, including events without a feed listing.
+internal sealed record CarouselOption(CarouselEvent Event, DateTime LocalStart, int? Minutes)
+{
+    internal static PickedEvent[] Automatic(IEnumerable<CarouselOption> events, string? rule, DateTimeOffset now)
+    {
+        var matches = events.Where(e => rule switch
         {
             "thisMorning" => e.LocalStart.Hour < 12,
             "thisAfternoon" => e.LocalStart.Hour is >= 12 and < 17,
@@ -104,46 +150,5 @@ public sealed record CarouselPreview(string Title, string Note, string Coverage,
             _ => 0
         }).ThenBy(e => e.Event.Start).ThenBy(e => e.Event.Card.Id, StringComparer.Ordinal)
             .Select(e => e.Event.Card).ToArray();
-    }
-
-    // Only this fictional family is used. Its saved event is a jazz show, and its sitter came last Friday.
-    private static string Fill(string text) => text.Replace("{name}", "Leo").Replace("{interest}", "dinosaurs")
-        .Replace("{children}", "Leo and Ada").Replace("{ages}", "8 and 5").Replace("{faith}", "Christian")
-        .Replace("{saved}", "Family jazz hour").Replace("{when}", "last Friday");
-
-    private static PickedEvent[] ForSample(Option[] week, string? signal, DateTimeOffset now, Place home, Catalog catalog, bool filter)
-    {
-        var answers = new Dictionary<string, string[]>
-        {
-            ["travel"] = ["30"], ["name"] = ["Maya"], ["partner-name"] = ["Luca"],
-            ["partner-interests"] = ["Live music"]
-        };
-        answers["child1-name"] = ["Leo"];
-        answers["child1-age"] = ["8"];
-        answers["child1-interests"] = ["Dinosaurs"];
-        answers["child2-name"] = ["Ada"];
-        answers["child2-age"] = ["5"];
-        var family = new Household(answers, home);
-        var faith = catalog.Faiths["Christian"];
-        var tags = new FaithPreference(faith.Keywords);
-        var today = Local(now).Date;
-        var sunday = today.AddDays((7 - (int)today.DayOfWeek) % 7);
-        var available = week.Where(e => e.Event.Listing is { } listing && signal switch
-        {
-            "personInterest" => listing.Interests.Contains("Dinosaurs"),
-            "childrenTogether" or "goodFits" => true,
-            "faith" => tags.Adjustment(listing.Title, e.LocalStart, e.LocalStart) > 0,
-            "somethingYouSaved" => listing.Interests.Contains("Live music"),
-            "aNightOut" => e.LocalStart.Hour >= 17 && listing.MinAge >= 16,
-            "thisWeekend" => e.LocalStart.Date > today && e.LocalStart.Date <= sunday &&
-                e.LocalStart.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday,
-            _ => false
-        }).ToArray();
-        var cards = available.ToDictionary(e => e.Event.Listing!, e => e.Event.Card);
-        var candidates = available.Select(e => new Candidate(e.Event.Listing!, e.Minutes!.Value));
-        return Ranking.ForCarousel(family, now, candidates, null, faith, sitter: signal == "aNightOut", includeAll: !filter)
-            .Where(e => !filter || signal != "thisWeekend" || e.Confidence is "Likely" or "Verified")
-            .OrderByDescending(e => e.Score).ThenBy(e => e.Event.Start).ThenBy(e => cards[e.Event].Id, StringComparer.Ordinal)
-            .Select(e => cards[e.Event]).ToArray();
     }
 }

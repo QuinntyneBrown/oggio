@@ -4,7 +4,9 @@ export interface CarouselEvent {
   title: string;
   venue: string;
   start: string;
-  minutes: number;
+  /** A bundled event without a feed listing has a published cost but no travel estimate or event page. */
+  minutes: number | null;
+  cost?: string;
   mode: 'drive' | 'walk';
   price: number | null;
   imagePath: string | null;

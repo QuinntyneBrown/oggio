@@ -1,8 +1,9 @@
 // Acceptance Test
-// Traces to: L2-138
+// Traces to: L2-138, L2-368
 // Description: See every event of one carousel, and come back to the same place on Today.
 import type { Page } from '@playwright/test';
 import { carouselDay, freeToday } from '../fixtures/carousels';
+import { collection, collectionSlug } from '../fixtures/collection';
 import { day } from '../fixtures/day';
 import { expect, test as app } from '../fixtures/app';
 import { appearances, setView } from '../fixtures/reflow';
@@ -171,3 +172,53 @@ for (const appearance of appearances) {
     expect(await row.accessibilityIssues()).toEqual([]);
   });
 }
+
+for (const appearance of appearances) {
+  test(`All shows dates and keeps the collection link in ${appearance.name}`, async ({
+    page,
+    row,
+  }) => {
+    await setView(page, { width: 320, height: 720 }, appearance);
+    await serve(page);
+    const source = { ...freeToday, title: 'Summer outings', collectionSlug, unfiltered: true };
+    source.events = source.events.map((item) => ({ ...item, start: '2026-07-18T11:00:00-04:00' }));
+    await page.route('**/api/today/carousels/free-today', (route) =>
+      route.fulfill({ json: source }),
+    );
+    await page.route('**/api/collections/' + collectionSlug, (route) =>
+      route.fulfill({ json: collection }),
+    );
+    await row.visit('free-today');
+    await expect(row.events).toHaveCount(22);
+    await expect(row.main).toContainText('22 events');
+    await expect(row.main).not.toContainText('22 events today');
+    await expect(row.events.last()).toContainText('Jul 18');
+    await row.expectNoSidewaysScroll();
+    expect(await row.accessibilityIssues()).toEqual([]);
+    await row.title.getByRole('link').click();
+    await expect(page).toHaveURL('/c/' + collectionSlug);
+  });
+}
+
+test('a published concert without a feed listing has no broken event link or travel estimate', async ({
+  page,
+  row,
+}) => {
+  const concert = {
+    ...freeToday.events[0],
+    id: 'charlie-brown-christmas',
+    title: 'Charlie Brown Christmas',
+    minutes: null,
+    price: null,
+    cost: 'From $16.37',
+    url: '',
+  };
+  await page.route('**/api/today/carousels/concerts', (route) =>
+    route.fulfill({ json: { ...freeToday, unfiltered: true, count: 1, events: [concert] } }),
+  );
+  await row.visit('concerts');
+  await expect(row.main).toContainText('Charlie Brown Christmas');
+  await expect(row.main).toContainText('From $16.37');
+  await expect(row.main).not.toContainText('null min');
+  await expect(row.events).toHaveCount(0);
+});

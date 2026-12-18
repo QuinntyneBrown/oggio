@@ -9,8 +9,9 @@ using Oggio.Domain;
 
 namespace Oggio.Api.Controllers;
 
-public sealed record CarouselCard(string Id, string Title, string Venue, DateTimeOffset Start, int Minutes,
-    string Mode, decimal? Price, string? ImagePath, string Url, int? Score, string? Provider);
+public sealed record CarouselCard(string Id, string Title, string Venue, DateTimeOffset Start, int? Minutes,
+    string Mode, decimal? Price, string? ImagePath, string Url, int? Score, string? Provider,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Cost = null);
 public sealed record TodayCarousel(string Slug, string Title, string Note, string Size, int Count,
     CarouselCard[] Events,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CollectionSlug);
@@ -38,13 +39,13 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
     {
         var (rows, _, card) = await Qualifying(token);
         var shown = visibility.Filter ? rows.Take(Rows).ToArray() : rows;
-        // The line under the heading counts today's events only (L2-246).
+        // Only the filtered heading excludes weekend events from its count (L2-246).
         return new([.. shown.Select(x => new TodayCarousel(x.Slug, x.Title, x.Note, x.Size, x.Chosen.Length,
             [.. x.Chosen.Take(Shown).Select(card)], x.CollectionSlug))],
             shown.Where(x => !visibility.Filter || !x.Weekend).SelectMany(x => x.Chosen).Distinct().Count(), !visibility.Filter);
     }
 
-    // One row's own page. A missing, paused, out of date or thin row is the same answer (L2-140).
+    // The detail route uses the same visibility rules as the list (L2-368).
     [HttpGet("{slug}")]
     public async Task<ActionResult<CarouselPageView>> One(string slug, CancellationToken token)
     {
@@ -107,10 +108,18 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
             .Where(x => published.Contains(x.Id) && (!filter || !picked.Contains(x.Id))).DistinctBy(x => x.Id).ToArray();
         foreach (var x in evenings) eligible.TryAdd(x.Id, x);
 
+        // The published catalogue can also include a concert with no feed listing or event page.
+        var standalone = upcoming.Where(e => !filter && e.Listing == null).ToDictionary(e => e.Card.Id);
         var found = await scores.Read(eligible.Keys, token);
-
+        DateTime Local(DateTimeOffset instant) => TimeZoneInfo.ConvertTime(instant, zone).DateTime;
         CarouselCard Card(string key)
         {
+            if (standalone.TryGetValue(key, out var entry))
+            {
+                var card = entry.Card;
+                return new(key, card.Title, card.Venue, TimeZoneInfo.ConvertTime(entry.Start, zone), null, mode,
+                    null, card.Photo, "", card.Score, null, card.Cost);
+            }
             var (_, item, minutes, _, _) = eligible[key];
             return new(key, item.Title, item.Venue, TimeZoneInfo.ConvertTime(item.Start, zone), minutes, mode,
                 item.Price, item.ImagePath?.StartsWith("/images/", StringComparison.Ordinal) == true
@@ -125,12 +134,23 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
             .ThenBy(x => Verification.EventId(x.Event), StringComparer.Ordinal).ToArray();
         static string[] Ids(IEnumerable<RankedOuting> items) => [.. items.Select(x => Verification.EventId(x.Event))];
 
+        string[] Automatic(string rule)
+        {
+            if (filter) return Ids(CarouselRules.Automatic(rule, ranked, now, zone,
+                x => found.GetValueOrDefault(Verification.EventId(x.Event))?.Number));
+            var options = upcoming.Select(e => new CarouselOption(e, Local(e.Start),
+                e.Listing == null ? null : eligible[e.Card.Id].Minutes));
+            return [.. CarouselOption.Automatic(options, rule, now).Select(card => card.Id)];
+        }
+
         // This weekend's events, each judged for its own day. An early look is not ready to browse.
         var ahead = eligible.Values
             .Where(x => (!filter || !sourceIds.Contains(x.Id) && x.Confidence is "Likely" or "Verified") &&
                 weekend.Contains(DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(x.Event.Start, zone).DateTime)))
             .OrderByDescending(x => x.Score).ThenBy(x => x.Event.Start).ThenBy(x => x.Id, StringComparer.Ordinal)
-            .Select(x => x.Id).ToArray();
+            .Select(x => x.Id)
+            .Concat(standalone.Values.Where(x => weekend.Contains(DateOnly.FromDateTime(Local(x.Start))))
+                .Select(x => x.Card.Id)).ToArray();
         var first = live.FirstOrDefault(item => item.Draft.Rule == "thisWeekend");
         var saved = live.FirstOrDefault(item => item.Draft.Signal == "somethingYouSaved");
         var similar = saved == null ? null : await Similar(family, events, published, Ids(ranked), token);
@@ -159,11 +179,9 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
                     [.. evenings.Select(x => x.Id)])];
             IEnumerable<Row> filled = draft.Kind switch
             {
-                "editorial" => [Make(draft.Title, draft.Note, [.. draft.EventIds.Where(sourceIds.Contains)])],
+                "editorial" => [Make(draft.Title, draft.Note, [.. draft.EventIds.Where(id => sourceIds.Contains(id) || standalone.ContainsKey(id))])],
                 "collections" => [Make(draft.Title, draft.Note, gathered[item.Id].Ids) with { CollectionSlug = gathered[item.Id].Slug }],
-                "automatic" when draft.Rule != "thisWeekend" => [Make(draft.Title, draft.Note,
-                    Ids(CarouselRules.Automatic(draft.Rule!, ranked, clock.GetUtcNow(), zone,
-                        x => found.GetValueOrDefault(Verification.EventId(x.Event))?.Number, filter)))],
+                "automatic" when draft.Rule != "thisWeekend" => [Make(draft.Title, draft.Note, Automatic(draft.Rule!))],
                 // A position names the row in an address, never the person or their interest.
                 "personal" when draft.Signal is not ("somethingYouSaved" or "aNightOut") =>
                     PersonalCarousels.Expand(draft.Signal!, draft.Title, draft.Note, family, ranked, faith, filter)

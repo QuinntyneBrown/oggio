@@ -1,5 +1,5 @@
 @let item = event();
-<a class="card" [ogDestination]="page()">
+<ng-template #content>
   <!-- The name is read in the order L2-137 gives, which is not the order the card draws. -->
   <span class="sr-only">{{ name() }}</span>
   <span class="visual" aria-hidden="true">
@@ -21,24 +21,31 @@
     <span class="title">{{ item.title }}</span>
     <span class="where">{{ item.venue }}</span>
   </span>
-</a>
-@if (url(); as listing) {
-  <span class="tools">
-    <a
-      class="listing"
-      [href]="listing"
-      target="_blank"
-      rel="noopener noreferrer"
-      [attr.aria-label]="item.title + ' on the organiser’s site (opens in a new tab)'"
-    >
-      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
-        <path d="M7 7h10v10M7 17 17 7" />
-      </svg>
-    </a>
-  </span>
+</ng-template>
+@if (item.minutes === null) {
+  <div class="card"><ng-container [ngTemplateOutlet]="content" /></div>
+} @else {
+  <a class="card" [ogDestination]="page()"><ng-container [ngTemplateOutlet]="content" /></a>
+  @if (url(); as listing) {
+    <span class="tools">
+      <a
+        class="listing"
+        [href]="listing"
+        target="_blank"
+        rel="noopener noreferrer"
+        [attr.aria-label]="item.title + ' on the organiser’s site (opens in a new tab)'"
+      >
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M7 7h10v10M7 17 17 7" />
+        </svg>
+      </a>
+    </span>
+  }
+  <!-- It sits over the picture but outside the card's link, so each is its own stop (L2-285). -->
+  @if (share(); as address) {
+    <span class="share"
+      ><og-share-link [round]="true" [href]="address" [title]="item.title"
+    /></span>
+  }
+  <og-not-interested class="menu" [eventId]="item.id" [title]="item.title" />
 }
-<!-- It sits over the picture but outside the card's link, so each is its own stop (L2-285). -->
-@if (share(); as address) {
-  <span class="share"><og-share-link [round]="true" [href]="address" [title]="item.title" /></span>
-}
-<og-not-interested class="menu" [eventId]="item.id" [title]="item.title" />
