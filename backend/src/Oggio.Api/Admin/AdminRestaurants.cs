@@ -10,6 +10,8 @@ public sealed record RestaurantRowView(Guid Id, string Slug, string Name, string
 {
     /// <summary>The tags staff gave the restaurant (L2-392 criterion 5). Admin only.</summary>
     public string[] Tags { get; init; } = [];
+    /// <summary>How many photos it has; 0 means the list can offer it under Missing a photo (L2-387).</summary>
+    public int Photos { get; init; }
 }
 
 public sealed record RestaurantView(Guid Id, string Slug, string Status, string Name, string Cuisine, string Summary, string Description,
@@ -42,9 +44,12 @@ public sealed class AdminRestaurants(FamilyDb db, AdminDirectory directory, Time
     {
         var rows = await db.Restaurants.AsNoTracking().ToListAsync(token);
         var tags = await new ItemTagStore(db, clock).Of(TagRules.Restaurant, token);
+        var photos = (await db.RestaurantPhotos.AsNoTracking().GroupBy(x => x.RestaurantId).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(token))
+            .ToDictionary(x => x.Key, x => x.Count);
         return [.. rows.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase).Select(x => new RestaurantRowView(
             x.Id, x.Slug, x.Name, x.Cuisine, x.Area, x.PriceRange, x.Status, new DateTimeOffset(x.UpdatedTicks, TimeSpan.Zero))
         {
+            Photos = photos.GetValueOrDefault(x.Id),
             Tags = tags.GetValueOrDefault(ItemTagStore.Id(x.Id)) ?? []
         })];
     }

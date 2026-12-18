@@ -11,6 +11,10 @@ export class AdminRestaurantsPage extends AdminPage {
 
   readonly areaChoice = this.page.getByRole('combobox', { name: 'Area' });
   readonly cuisineChoice = this.page.getByRole('combobox', { name: 'Cuisine' });
+  readonly missingPhoto = this.page.getByRole('checkbox', { name: 'Missing a photo' });
+  tickMissingPhoto() {
+    return this.missingPhoto.check();
+  }
   address() {
     return this.page.url();
   }

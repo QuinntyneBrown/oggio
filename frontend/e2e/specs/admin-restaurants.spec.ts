@@ -32,6 +32,7 @@ test('lists restaurants with their status, and filters and finds them (L2-387)',
   await expect(restaurants.rows).toHaveCount(3);
   await expect(restaurants.rows.first()).toContainText('Pasta Corner');
   await expect(restaurants.rows.first()).toContainText('Italian · Centretown · $$ · Published');
+  await expect(restaurants.rows.first()).toContainText(' · Changed ');
   await restaurants.show('Drafts');
   await expect(restaurants.rows).toHaveText([/Bangkok Table/]);
   await restaurants.show('All');
@@ -164,4 +165,23 @@ test('filters by area and cuisine, keeps the choices in the address, and restore
   await restaurants.open('/restaurants?cuisine=Thai&status=draft');
   await expect(restaurants.rows).toHaveText([/Canal Cafe/]);
   await expect(restaurants.cuisineChoice).toHaveValue('Thai');
+});
+
+test('says which restaurants have no photo and filters to them, kept in the address (L2-387)', async ({
+  api,
+  restaurants,
+}) => {
+  api.restaurants = [
+    { ...row('1', 'Pasta Corner', 'published'), photos: 2 },
+    { ...row('2', 'Bangkok Table', 'draft'), photos: 0 },
+  ];
+  await restaurants.open('/restaurants');
+  await expect(restaurants.row('Bangkok Table')).toContainText('No photo');
+  await expect(restaurants.row('Pasta Corner')).not.toContainText('No photo');
+  await restaurants.tickMissingPhoto();
+  await expect(restaurants.rows).toHaveText([/Bangkok Table/]);
+  await expect.poll(() => restaurants.address()).toContain('photo=missing');
+  await restaurants.open('/restaurants?photo=missing');
+  await expect(restaurants.missingPhoto).toBeChecked();
+  await expect(restaurants.rows).toHaveText([/Bangkok Table/]);
 });
