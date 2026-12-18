@@ -151,6 +151,24 @@ test('draws each card as one link with its time, travel, price and score', async
   await expect(cards.nth(3)).not.toContainText('min · Free');
 });
 
+test('shows the cover photo the team chose for an event', async ({ page, rows }) => {
+  const photo = '/api/events/0123456789abcdef/photos/6f1c2b3a4d5e6f708192a3b4c5d6e7f8?w=640';
+  const [first, ...rest] = carouselDay.carousels;
+  const [lead, ...others] = first.events;
+  await serve(page, {
+    ...carouselDay,
+    carousels: [{ ...first, events: [{ ...lead, imagePath: photo }, ...others] }, ...rest],
+  });
+  await page.route('**/api/events/*/photos/*', (route) =>
+    route.fulfill({ path: 'projects/oggio/public/images/charlie-brown-christmas.jpg' }),
+  );
+  await rows.open();
+  const card = rows.cards('This afternoon').first();
+  await expect(card.locator('img')).toHaveAttribute('src', photo);
+  await expect(card.locator('img')).toHaveJSProperty('complete', true);
+  await expect(card.locator('og-landscape')).not.toBeAttached();
+});
+
 test('offers the whole carousel only when there is more to show', async ({ page, rows }) => {
   await serve(page);
   await rows.open();
