@@ -22,7 +22,7 @@ public sealed record RestaurantPage(string Slug, string Name, string Cuisine, st
 }
 
 /// <summary>L2-375, L2-376: published restaurants for anyone. A draft, an unpublished or a closed restaurant is absent.</summary>
-public sealed class PublicRestaurants(FamilyDb db, TimeProvider clock)
+public sealed class PublicRestaurants(FamilyDb db, TimeProvider clock, IConfiguration settings)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -56,6 +56,34 @@ public sealed class PublicRestaurants(FamilyDb db, TimeProvider clock)
     }
 
     public const int MostInFeeds = 6;
+    private const string FeedDocument = "restaurant-feed";
+
+    /// <summary>
+    /// L2-389 criterion 7: how many restaurants a feed shows. What an owner saved in Oggio Admin wins; until then the
+    /// <c>Restaurants:Feed:Count</c> setting says. Never below 0 or above 6; 0 is off.
+    /// </summary>
+    public async Task<int> FeedCount(CancellationToken token)
+    {
+        var saved = await db.AdminDocuments.AsNoTracking().SingleOrDefaultAsync(x => x.Id == FeedDocument, token);
+        var count = saved is null ? settings.GetValue<int?>("Restaurants:Feed:Count") ?? 0
+            : JsonSerializer.Deserialize<FeedSetting>(saved.Data, Json)?.Count ?? 0;
+        return Math.Clamp(count, 0, MostInFeeds);
+    }
+
+    public async Task SetFeedCount(int count, CancellationToken token)
+    {
+        var data = JsonSerializer.Serialize(new FeedSetting(count), Json);
+        var saved = await db.AdminDocuments.SingleOrDefaultAsync(x => x.Id == FeedDocument, token);
+        if (saved is null) db.AdminDocuments.Add(new() { Id = FeedDocument, Data = data, Version = Guid.NewGuid() });
+        else
+        {
+            saved.Data = data;
+            saved.Version = Guid.NewGuid();
+        }
+        await db.SaveChangesAsync(token);
+    }
+
+    private sealed record FeedSetting(int Count);
 
     /// <summary>
     /// L2-389: a few places to eat for a feed. Open ones come first, and the choice among them changes each day in Toronto

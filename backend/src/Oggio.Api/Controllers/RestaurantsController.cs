@@ -5,7 +5,7 @@ namespace Oggio.Api.Controllers;
 
 /// <summary>L2-375: published restaurants for anyone, with or without a household.</summary>
 [ApiController, Route("api/restaurants")]
-public sealed class RestaurantsController(PublicRestaurants restaurants, IConfiguration settings) : ControllerBase
+public sealed class RestaurantsController(PublicRestaurants restaurants) : ControllerBase
 {
     private IActionResult Html((string Html, string Tag) document, TimeSpan keep, int status = StatusCodes.Status200OK)
     {
@@ -50,7 +50,7 @@ public sealed class RestaurantsController(PublicRestaurants restaurants, IConfig
     [HttpGet("feed")]
     public async Task<object> Feed(string? area, CancellationToken token)
     {
-        var count = Math.Clamp(settings.GetValue<int?>("Restaurants:Feed:Count") ?? 0, 0, PublicRestaurants.MostInFeeds);
+        var count = await restaurants.FeedCount(token);
         Response.Headers.CacheControl = "public, max-age=300";
         return new { enabled = count > 0, restaurants = await restaurants.Feed(area, count, token) };
     }

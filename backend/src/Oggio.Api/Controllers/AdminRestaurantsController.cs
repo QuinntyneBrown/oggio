@@ -11,6 +11,22 @@ public sealed class AdminRestaurantsController(AdminRestaurants restaurants) : C
     [HttpGet]
     public async Task<object> List(CancellationToken token) => new { restaurants = await restaurants.List(token) };
 
+    /// <summary>L2-389 criterion 7: how many restaurants feeds show. 0 turns them off.</summary>
+    [HttpGet("feed")]
+    public async Task<object> Feed([FromServices] PublicRestaurants feed, CancellationToken token) =>
+        new { count = await feed.FeedCount(token), most = PublicRestaurants.MostInFeeds };
+
+    public record FeedChoice(int Count);
+
+    [HttpPut("feed")]
+    public async Task<ActionResult> SetFeed(FeedChoice choice, [FromServices] PublicRestaurants feed, CancellationToken token)
+    {
+        if (choice.Count is < 0 or > PublicRestaurants.MostInFeeds)
+            return BadRequest(new { problems = new[] { $"Choose a number from 0 to {PublicRestaurants.MostInFeeds}." } });
+        await feed.SetFeedCount(choice.Count, token);
+        return Ok(new { count = choice.Count, most = PublicRestaurants.MostInFeeds });
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<RestaurantView>> Read(Guid id, CancellationToken token) =>
         await restaurants.Read(id, token) is { } found ? found : NotFound();

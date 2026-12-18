@@ -39,6 +39,12 @@ const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as co
     .filters button {
       min-height: 2.75rem;
     }
+    .feed {
+      margin-block: var(--space-4);
+    }
+    .feed select {
+      min-height: 2.75rem;
+    }
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -62,6 +68,26 @@ const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as co
       </div>
       <og-link href="/restaurants/new" variant="primary">Add restaurant</og-link>
     </div>
+    @if (feed.hasValue()) {
+      <section class="feed" aria-labelledby="feed-title">
+        <h2 id="feed-title">Restaurants in feeds</h2>
+        <p class="muted">
+          Today and event pages show a few places to eat for the family’s area. Off until you choose
+          a number.
+        </p>
+        <label
+          >How many
+          <select (change)="setFeed(+$any($event.target).value)">
+            @for (n of counts(); track n) {
+              <option [value]="n" [selected]="n === feed.value().count">
+                {{ n === 0 ? 'Off' : n }}
+              </option>
+            }
+          </select>
+        </label>
+        <p role="status">{{ feedNotice() }}</p>
+      </section>
+    }
     <og-load-state
       label="restaurants"
       [loading]="source.isLoading()"
@@ -146,6 +172,11 @@ const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as co
 export class Restaurants {
   private readonly api = inject(RestaurantsApi);
   protected readonly label = LABEL;
+  protected readonly feed = resource({ loader: () => this.api.feed() });
+  protected readonly feedNotice = signal('');
+  protected readonly counts = computed(() =>
+    Array.from({ length: (this.feed.hasValue() ? this.feed.value().most : 0) + 1 }, (_, n) => n),
+  );
   protected readonly source = resource({ loader: () => this.api.list() });
   protected readonly rows = computed(() =>
     this.source.hasValue() ? this.source.value().restaurants : [],
@@ -178,6 +209,19 @@ export class Restaurants {
         (!this.status() || row.status === this.status()) && row.name.toLowerCase().includes(words),
     );
   });
+
+  protected async setFeed(count: number) {
+    this.feedNotice.set('');
+    try {
+      await this.api.setFeed(count);
+      this.feedNotice.set(
+        count ? `Feeds show up to ${count} restaurants.` : 'Restaurants are off in feeds.',
+      );
+    } catch {
+      this.feedNotice.set('Couldn’t save. Nothing was changed. Try again.');
+      this.feed.reload();
+    }
+  }
 
   protected async move(row: RestaurantRow, action: 'publish' | 'unpublish' | 'close') {
     this.failed.set('');

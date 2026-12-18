@@ -55,4 +55,10 @@ export class AdminRestaurantsPage extends AdminPage {
       this.hours(day, line, 'closes').fill(closes),
     ]);
   }
+  readonly feedNotice = this.page
+    .getByRole('status')
+    .filter({ hasText: /Feeds show|are off in feeds/ });
+  chooseFeed(count: string) {
+    return this.page.getByRole('combobox', { name: 'How many' }).selectOption(count);
+  }
 }
