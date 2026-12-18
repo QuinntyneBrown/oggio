@@ -346,9 +346,9 @@ internal static class RestaurantCommands
         var limit = int.MaxValue;
         if (given.ContainsKey("--limit") && (!int.TryParse(given["--limit"], out limit) || limit < 1)) return usage("--limit is a number of 1 or more.");
         var report = new TransferReport("restaurants images generate", production ? "production" : "local", given.ContainsKey("--json"), output, error, environment);
-        if (production && !preview)
+        if (production && !preview && !given.ContainsKey("--confirm"))
         {
-            error.WriteLine("Generated restaurant photos reach production in a later change. Use --dry-run to see the prompts and the cost, or run it with --local.");
+            error.WriteLine("A production change needs --confirm. Use --dry-run to see the prompts and the cost first.");
             return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
         }
         var key = environment.Configuration(NanoBanana.KeyName);
@@ -369,6 +369,11 @@ internal static class RestaurantCommands
             var added = 0;
             try
             {
+                if (!preview && production && !CollectionEditStore.May(target.Connection, production, "dbo.AddGeneratedRestaurantPhoto"))
+                {
+                    error.WriteLine("Your sign-in cannot change restaurants. Ask an owner to add you to oggio_restaurant_writer.");
+                    return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
+                }
                 var all = Read(target);
                 var chosen = (only is null ? all.Where(x => x.Photos == 0) : all.Where(x => x.Slug == only)).Take(limit).ToArray();
                 if (only is not null && chosen.Length == 0)
@@ -387,7 +392,11 @@ internal static class RestaurantCommands
                     var alt = made.Alt ?? $"Illustration for {item.Name}";
                     if (alt.Length > 300) alt = alt[..299].TrimEnd() + "…";
                     var photoId = Guid.NewGuid();
-                    AddGenerated(target, item, photoId, photo, alt, prompt, environment.Clock.GetUtcNow().UtcTicks);
+                    if (!AddGenerated(target, item, photoId, photo, alt, prompt, environment.Clock.GetUtcNow().UtcTicks))
+                    {
+                        error.WriteLine("The restaurant changed or went away while og ran. Run the command again.");
+                        return report.Finish("failed", ExitCodes.Failed, new { added }, added == 0 ? "Nothing was changed." : $"{added} generated before it stopped.");
+                    }
                     added++;
                 }
                 return report.Finish("completed", ExitCodes.Success, new { restaurants = chosen.Length, added },
@@ -403,13 +412,14 @@ internal static class RestaurantCommands
         }
     }
 
-    private static void AddGenerated(Target target, Stored found, Guid photoId, EncodedPhoto photo, string alt, string prompt, long ticks)
+    private static bool AddGenerated(Target target, Stored found, Guid photoId, EncodedPhoto photo, string alt, string prompt, long ticks)
     {
         using var transaction = target.Connection.BeginTransaction();
         using var command = target.Connection.CreateCommand();
         command.Transaction = transaction;
-        Add(command, "@RestaurantId", found.Id.ToString().ToUpperInvariant());
-        Add(command, "@PhotoId", photoId.ToString().ToUpperInvariant());
+        object Id(Guid id) => target.Production ? id : id.ToString().ToUpperInvariant();
+        Add(command, "@RestaurantId", Id(found.Id));
+        Add(command, "@PhotoId", Id(photoId));
         Add(command, "@Bytes", photo.Bytes);
         Add(command, "@ContentType", photo.ContentType);
         Add(command, "@Alt", alt);
@@ -417,6 +427,14 @@ internal static class RestaurantCommands
         Add(command, "@Prompt", prompt);
         Add(command, "@UpdatedTicks", ticks);
         Add(command, "@UpdatedBy", Actor);
+        if (target.Production)
+        {
+            command.CommandType = System.Data.CommandType.StoredProcedure;
+            command.CommandText = "dbo.AddGeneratedRestaurantPhoto";
+            var done = Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture) == 1;
+            if (done) transaction.Commit();
+            return done;
+        }
         command.CommandText =
             "INSERT INTO AdminPhotos (Id, Bytes, ContentType) VALUES (@PhotoId, @Bytes, @ContentType); " +
             "INSERT INTO RestaurantPhotos (Id, RestaurantId, Position, IsCover, Alt, Origin, Model, Prompt) " +
@@ -424,6 +442,7 @@ internal static class RestaurantCommands
             "UPDATE Restaurants SET UpdatedTicks = @UpdatedTicks, UpdatedBy = @UpdatedBy WHERE Id = @RestaurantId";
         command.ExecuteNonQuery();
         transaction.Commit();
+        return true;
     }
 
     private static bool ChangePhoto(Target target, Stored found, Guid photoId, EncodedPhoto? photo, string alt, bool cover, long ticks)
