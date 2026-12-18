@@ -1,0 +1,6 @@
+@startuml
+[Admin SPA] --> [ASP.NET API] : authenticated HTTPS
+[Family SPA] --> [ASP.NET API] : public page
+database SQL
+[ASP.NET API] --> SQL : EF Core
+@enduml

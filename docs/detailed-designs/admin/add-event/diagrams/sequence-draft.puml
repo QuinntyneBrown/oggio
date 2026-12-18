@@ -1,0 +1,8 @@
+@startuml
+Editor -> API : PUT fields
+API -> SQL : store private draft
+Editor -> API : upload or select image
+API -> SQL : attach validated photo
+API --> Editor : gallery
+Editor -> API : save alt text and cover
+@enduml

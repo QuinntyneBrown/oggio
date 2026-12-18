@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-368, L2-001, L2-113, L2-114, L2-115, L2-116, L2-117, L2-118, L2-119, L2-143, L2-144, L2-145, L2-146, L2-150, L2-248, L2-249, L2-251
+// Traces to: L2-369, L2-368, L2-001, L2-113, L2-114, L2-115, L2-116, L2-117, L2-118, L2-119, L2-143, L2-144, L2-145, L2-146, L2-150, L2-248, L2-249, L2-251
 // Description: Sign in, grant access, publish a photo and verify the public listing against SQLite.
 import { resolve } from 'node:path';
 import { expect, test } from '../fixtures/admin-pages';
@@ -269,4 +269,23 @@ test('keeps the previous pick after Discard and a failure, then returns to the c
   expect(await welcome.details()).toEqual(preview);
   await expect(welcome.photo).toHaveAttribute('src', /^\/images\/charlie-brown-christmas/);
   await expect.poll(() => welcome.photoWidth()).toBeGreaterThan(0);
+});
+
+test('stores a manual event draft and publishes its uploaded cover', async ({ signIn, editor }) => {
+  await signIn.visit();
+  await signIn.continueWithGoogle();
+  await editor.start();
+  await editor.enter('Title', 'Saturday swim club');
+  await editor.complete('Swimming');
+  await editor.upload(resolve('../docs/videos/assets/wide-ahead-default.png'));
+  await editor.enter('Alt text', 'Saturday schedule');
+  await editor.act('Save draft');
+  await expect(editor.savedMessage).toBeVisible();
+  await editor.reload();
+  await expect(editor.inputNamed('Alt text')).toHaveValue('Saturday schedule');
+  await editor.act('Publish');
+  await expect(editor.publicPage).toHaveAttribute(
+    'href',
+    /^https:\/\/oggio.ca\/e\/saturday-swim-club-/,
+  );
 });

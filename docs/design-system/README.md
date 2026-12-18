@@ -403,3 +403,7 @@ Run on 15 December 2026, after the Oggio score update:
 ## Canadian theatres · December 2026
 
 The [browsing pattern](patterns/browsing.html) adds a location-free film row and a [film detail](../mocks/pages/film/default.html). The [feed preview](../mocks/pages/admin-film-feed/default.html) shares the row. Films is the sixteenth interest. The Canadian design reuses existing colour, spacing and type tokens without changing their values.
+
+### Manual event editor
+
+[Add event](../mocks/pages/admin-add-event/filled.html) stacks cards in reading order with the preview last. At 64rem the preview stays beside the fields. Use existing buttons, labelled inputs, the image generation sheet and status messages. Pair each thumbnail with its alt text and a named cover choice. No new control or colour token is needed.

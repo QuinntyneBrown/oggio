@@ -1,0 +1,11 @@
+@startuml
+Editor -> API : publish UUID
+API -> SQL : read draft
+alt already live
+API --> Editor : original path
+else valid
+API -> SQL : commit occurrences, details, gallery and receipt
+API -> Index : invalidate
+API --> Editor : public path
+end
+@enduml

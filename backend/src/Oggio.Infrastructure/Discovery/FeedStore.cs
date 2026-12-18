@@ -156,6 +156,8 @@ public sealed class FeedStore(FamilyDb db, PublicEventIndex index) : IFeedStore,
         return json == null ? null : JsonSerializer.Deserialize<FilmCatalogue>(json);
     }
 
+    // Operator listings retain their own verification times. Imports never write this document.
+    public const string ManualEvents = "manual-published";
     public async Task<Listing[]> Read(CancellationToken token) => (await ReadInventory(token)).Listings;
     public Task<EventInventory> ReadInventory(CancellationToken token) => index.ReadInventory(
         CatalogueRevisions,
@@ -179,6 +181,10 @@ public sealed class FeedStore(FamilyDb db, PublicEventIndex index) : IFeedStore,
             foreach (var (key, formerId) in formers)
                 feeds.AddRange(Blocks(key, local.GetValueOrDefault(key), held.GetValueOrDefault(key),
                     held.GetValueOrDefault(formerId), index.Moved[key].Url));
+            if (keys.Contains(Verification.AdminSource) &&
+                db.AdminDocuments.AsNoTracking().SingleOrDefault(d => d.Id == ManualEvents) is { } manual)
+                foreach (var group in JsonSerializer.Deserialize<Listing[]>(manual.Data)!.GroupBy(item => item.VerifiedAt!.Value))
+                    feeds.Add(new(Verification.AdminSource, group.Key, null, null, [.. group]));
             return Task.FromResult(feeds.ToArray());
         }, token, cancellation => ManagedSources.Active(db, cancellation),
         async cancellation => (await db.TransferSources.AsNoTracking().Where(LocalPublication)
@@ -194,6 +200,9 @@ public sealed class FeedStore(FamilyDb db, PublicEventIndex index) : IFeedStore,
         var found = rows.ToDictionary(row => row.Id, row => (string?)$"{row.CheckedAt:O}/{row.Revision:N}");
         foreach (var (key, moved) in index.Moved)
             if (found.TryGetValue(Id(moved.Former), out var former)) found[key] = found.GetValueOrDefault(key) + former;
+        if (await db.AdminDocuments.AsNoTracking().Where(d => d.Id == ManualEvents)
+            .Select(d => (Guid?)d.Version).SingleOrDefaultAsync(token) is Guid revision)
+            found[Verification.AdminSource] = found.GetValueOrDefault(Verification.AdminSource) + "/" + revision.ToString("N");
         return found;
     }
 

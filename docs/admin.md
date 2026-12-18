@@ -34,6 +34,24 @@ a phone. Auto follows the device. Admin remembers this choice separately from
 the family site. The account panel also shows your email and **Sign out**.
 Press Escape to close it and return to the account button.
 
+## Adding an event
+
+Choose **Events → Add event**. Enter the details by hand or paste a link already
+in the catalogue to fill in matching fields. Check the venue’s local time and
+choose the nearest area. For weekly events, set the last date within a year.
+A matching title offers a link to the existing event. Each combination of
+title, venue and start time can be published only once.
+
+Upload one or more landscape JPGs or PNGs, or choose **Generate** when image
+generation is configured. Review the options and choose **Add to event**.
+You can mix both kinds of photo. Select a cover and describe every photo.
+Families see an **Illustration** label on generated pictures.
+
+**Save draft** keeps unfinished work private to staff. Return through **Add
+event → Resume a draft** or bookmark the saved draft. **Publish** creates
+a public page for each occurrence. **View on oggio.ca** opens the first one.
+Use **Add another** to start with a blank form.
+
 ## Finding events to review
 
 On **Events**, search by title, venue or organiser. **Search activities** narrows
