@@ -1,17 +1,21 @@
 import {
+  afterNextRender,
   Component,
   computed,
   effect,
   inject,
+  Injector,
   linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { formatDate, Location } from '@angular/common';
 import { tagParams, tagsAsked } from './tag-address';
 import { EventSearch } from './event-search';
 import { EventSearchTools } from './event-search-tools';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, NavigationStart, Router, RouterLink, Scroll } from '@angular/router';
+import { EventsReturn } from './events-return';
 import {
   Announcement,
   Button,
@@ -58,6 +62,9 @@ export class Events {
   private readonly router = inject(Router);
   private readonly feedback = viewChild.required(Feedback);
   private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
+  private readonly returns = inject(EventsReturn);
+  /** The place this list was left at, while it is being restored (L2-402). */
+  private restoring = this.returns.find(inject(Location).path());
   protected readonly run = this.params.get('run');
   protected readonly source = this.params.get('source');
   protected readonly list = new EventList(
@@ -122,6 +129,7 @@ export class Events {
           new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' }),
       ),
     );
+    this.remember(location);
     // Keep focus and scroll position while typing. A router navigation would scroll to the top.
     effect(() => {
       const view = this.router.createUrlTree(['/events'], {
@@ -134,6 +142,44 @@ export class Events {
         },
       });
       location.replaceState(this.router.serializeUrl(view), '', location.getState());
+    });
+  }
+
+  /**
+   * Remember the list as it is when one of its events opens, and put it back when the list opens
+   * at the same address again, by "< Events" or the browser's Back (L2-402).
+   */
+  private remember(location: Location) {
+    const injector = inject(Injector);
+    const settled = signal(false);
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      // The router scrolls to the top once the list has opened.
+      if (event instanceof Scroll) settled.set(true);
+      const opened =
+        event instanceof NavigationStart &&
+        /^\/events\/([^/?#]+)\/(?:images|score|details)\b/.exec(event.url);
+      if (opened)
+        this.returns.leave({
+          url: location.path(),
+          event: decodeURIComponent(opened[1]),
+          shown: this.limit(),
+          scroll: window.scrollY,
+        });
+    });
+    effect(() => {
+      const place = this.restoring;
+      if (!place || !settled() || !this.list.source.hasValue()) return;
+      afterNextRender(
+        () => {
+          this.restoring = null;
+          window.scrollTo({ top: place.scroll, behavior: 'instant' });
+          const row = document.querySelector(`[data-event="${CSS.escape(place.event)}"]`);
+          const box = row?.getBoundingClientRect();
+          if (box && (box.top < 0 || box.bottom > window.innerHeight))
+            row!.scrollIntoView({ block: 'center', behavior: 'instant' });
+        },
+        { injector },
+      );
     });
   }
 
@@ -181,7 +227,10 @@ export class Events {
   protected readonly found = computed(() =>
     this.narrowed() ? eventsFound(this.results().length) : '',
   );
-  protected readonly limit = linkedSignal({ source: this.results, computation: () => 30 });
+  protected readonly limit = linkedSignal({
+    source: this.results,
+    computation: () => Math.max(30, this.restoring?.shown ?? 0),
+  });
   protected readonly visible = computed(() => this.results().slice(0, this.limit()));
   protected more() {
     this.limit.update((count) => count + 30);
