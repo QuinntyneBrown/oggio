@@ -100,6 +100,10 @@ public sealed class AdminCollectionPublishTests : IAsyncLifetime
 
         Assert.True((await admin.PutAsJsonAsync($"{Path}/featured", new { slug = "little-ones" })).IsSuccessStatusCode);
         Assert.Equal("little-ones", (await admin.GetFromJsonAsync<JsonElement>($"{Path}/featured")).GetProperty("slug").GetString());
+        var ordered = await admin.PutAsJsonAsync($"{Path}/featured", new { slug = "little-ones", order = new[] { "little-ones" } });
+        Assert.True(ordered.IsSuccessStatusCode, await ordered.Content.ReadAsStringAsync());
+        Assert.Equal(["little-ones"], (await admin.GetFromJsonAsync<JsonElement>($"{Path}/featured")).GetProperty("order").EnumerateArray().Select(x => x.GetString()));
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync($"{Path}/featured", new { slug = "little-ones", order = new[] { "nowhere" } })).StatusCode);
         Assert.True((await admin.PutAsJsonAsync($"{Path}/featured", new { slug = (string?)null })).IsSuccessStatusCode);
         Assert.Equal(JsonValueKind.Null, (await admin.GetFromJsonAsync<JsonElement>($"{Path}/featured")).GetProperty("slug").ValueKind);
     }

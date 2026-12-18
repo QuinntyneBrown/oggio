@@ -107,7 +107,12 @@ interface Card {
             <li>
               <a [href]="'/r/' + card.slug">
                 @if (card.cover; as cover) {
-                  <img [src]="cover.src" [alt]="cover.alt" loading="lazy" />
+                  <span class="cover">
+                    <img [src]="cover.src" [alt]="cover.alt" loading="lazy" />
+                    @if (cover.illustration) {
+                      <span class="illustration">Illustration</span>
+                    }
+                  </span>
                 }
                 <span class="words">
                   <span class="status" [class.open]="card.openNow">{{

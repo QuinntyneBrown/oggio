@@ -297,3 +297,25 @@ test('chooses which published collection leads the Collections page, and goes ba
   await expect(collections.featuredNote).toHaveText('The newest collection leads the page.');
   expect(api.collections.featuredSent).toEqual([published[0].slug, null]);
 });
+
+test('puts the other published collections in order after the lead (L2-384 criterion 8)', async ({
+  api,
+  shell,
+  collections,
+}) => {
+  api.collections.rows = sampleCollections()
+    .slice(0, 3)
+    .map((row) => ({ ...row, status: 'published' as const }));
+  const [first, second, third] = api.collections.rows;
+  await shell.open('/collections');
+  await expect(collections.orderList).toHaveCount(3);
+  await collections.moveOther(second.name, 'up');
+  await expect
+    .poll(() => api.collections.orderSent.at(-1))
+    .toEqual([second.slug, first.slug, third.slug]);
+  await expect(collections.orderList.first()).toContainText(second.name);
+  await collections.moveOther(third.name, 'up');
+  await expect
+    .poll(() => api.collections.orderSent.at(-1))
+    .toEqual([second.slug, third.slug, first.slug]);
+});
