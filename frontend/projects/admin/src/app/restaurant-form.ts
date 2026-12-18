@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Button, Link, PageHeading, TextField } from '@oggio/components';
 import { RestaurantsApi, type RestaurantDetails } from './restaurants-api';
@@ -59,9 +59,6 @@ const blank = (): RestaurantDetails => ({
   template: `
     <og-link href="/restaurants">Restaurants</og-link>
     <h1 ogPageHeading>{{ id ? 'Edit restaurant' : 'Add restaurant' }}</h1>
-    @if (live()) {
-      <p role="status">{{ live() }}</p>
-    }
     @if (notice()) {
       <p role="status">{{ notice() }}</p>
     }
@@ -147,9 +144,6 @@ export class RestaurantForm {
   protected readonly website = signal('');
   protected readonly phone = signal('');
   protected readonly bookingLink = signal('');
-  protected readonly live = computed(() =>
-    this.status() === 'published' && this.id ? 'Published. Families can see it.' : '',
-  );
 
   constructor() {
     if (this.id) void this.load(this.id);

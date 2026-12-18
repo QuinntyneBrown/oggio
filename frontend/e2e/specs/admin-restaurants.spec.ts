@@ -10,6 +10,7 @@ const row = (id: string, name: string, status: string) => ({
   cuisine: 'Italian',
   area: 'Centretown',
   priceRange: 2,
+  address: '1 Main St',
   status,
   updatedAt: '2026-12-18T09:00:00Z',
 });
