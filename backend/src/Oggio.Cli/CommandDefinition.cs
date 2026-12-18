@@ -60,6 +60,13 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
              "og collections update --production --input collections.json --collection winter-weekends --publish --confirm",
              "og collections update --production --input collections.json --collection winter-weekends --schedule 2027-01-09T07:00 --confirm"])
             { Optional = ["--collection", "--schedule"] },
+        new("collections events add", "Add events to a hand-picked collection's draft.",
+            Write, ["--collection", "--event"],
+            ["og collections events add --production --collection winter-weekends --event <id>,<id> --dry-run",
+             "og collections events add --production --collection winter-weekends --event <id> --confirm"]),
+        new("collections events remove", "Remove events from a hand-picked collection's draft.",
+            Write, ["--collection", "--event"],
+            ["og collections events remove --production --collection winter-weekends --event <id> --confirm"]),
         new("collections hero set", "Set a collection's hero from a file.",
             Write, ["--collection", "--file", "--alt"],
             ["og collections hero set --production --collection winter-weekends --file hero.jpg --alt \"Children skating at dusk\" --dry-run"])
@@ -90,7 +97,7 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
         ["--dry-run"] = "Compare and report without writing. Cannot be used with --confirm.",
         ["--confirm"] = "Required for a production write.",
         ["--json"] = "Print one summary as JSON on standard output.",
-        ["--event"] = "The event's ID, as Oggio Admin and exports show it.",
+        ["--event"] = "The event's ID, as Oggio Admin and exports show it. Collection commands take several, separated by commas.",
         ["--file"] = "A landscape JPG or PNG on this computer.",
         ["--alt"] = "Alt text of 1 to 140 characters.",
         ["--cover"] = "Make the new picture the event's cover.",
@@ -148,6 +155,7 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
             text.AppendLine("Collection changes are drafts. Families see them once the collection is published in Oggio");
             text.AppendLine("Admin, or with update --collection <link> --publish or --schedule <time>. og collections images");
             text.AppendLine("gives the collection's events that have no picture one through og events images.");
+            text.AppendLine("collections events add and remove change a hand-picked collection's draft, never a rule or a scheduled collection.");
         }
         text.AppendLine();
         text.AppendLine("Exit codes:");
