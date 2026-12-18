@@ -157,6 +157,12 @@ export class AdminServer {
     familyDetails?: string[];
     photos?: number;
   }[] = [];
+  /** The pictures each restaurant holds, by id, and every change sent to them (L2-374). */
+  readonly restaurantPhotos = new Map<
+    string,
+    { id: string; src: string; alt: string; cover: boolean; generated: boolean }[]
+  >();
+  readonly photoChanges: { id: string; change: unknown }[] = [];
   /** The counts sent for restaurants in feeds (L2-389). */
   restaurantFeed: number[] = [];
   /** What the restaurant form last sent (L2-388). */
@@ -689,8 +695,36 @@ export class AdminServer {
       }
       const row = this.restaurants.find((item) => item.id === id);
       if (!row) return route.fulfill({ status: 404 });
+      if (action === 'photos') {
+        const held = this.restaurantPhotos.get(row.id) ?? [];
+        const view = () => json({ ...row, photos: held });
+        if (method === 'POST') {
+          held.push({
+            id: 'p' + (held.length + 1),
+            src: '/api/admin/photos/p' + (held.length + 1),
+            alt: '',
+            cover: held.length === 0,
+            generated: false,
+          });
+        } else if (method === 'PUT') {
+          const sent = request.postDataJSON() as { alt?: string; cover?: boolean };
+          this.photoChanges.push({ id: imageId, change: sent });
+          for (const photo of held) {
+            if (photo.id === imageId && sent.alt !== undefined) photo.alt = sent.alt;
+            if (sent.cover) photo.cover = photo.id === imageId;
+          }
+        } else if (method === 'DELETE') {
+          held.splice(
+            held.findIndex((photo) => photo.id === imageId),
+            1,
+          );
+        }
+        this.restaurantPhotos.set(row.id, held);
+        return view();
+      }
       if (method === 'GET')
         return json({
+          photos: this.restaurantPhotos.get(row.id) ?? [],
           summary: '',
           description: '',
           address: '',

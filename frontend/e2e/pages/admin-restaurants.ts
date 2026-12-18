@@ -20,6 +20,18 @@ export class AdminRestaurantsPage extends AdminPage {
   readonly alreadyListed = this.page.getByText(/is already listed/);
   readonly preview = this.page.getByRole('region', { name: 'Preview' });
   readonly openIt = this.page.getByRole('link', { name: 'Open it' });
+  readonly photoInput = this.page.getByLabel('Add a photo');
+  addPhoto(name: string) {
+    return this.photoInput.setInputFiles({
+      name,
+      mimeType: 'image/jpeg',
+      buffer: Buffer.from('x'),
+    });
+  }
+  describePhoto(n: number, words: string) {
+    return this.field('Describe photo ' + n).fill(words);
+  }
+  readonly photoNotes = this.page.getByRole('listitem').filter({ has: this.page.getByRole('img') });
   address() {
     return this.page.url();
   }
