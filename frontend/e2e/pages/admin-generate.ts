@@ -66,6 +66,7 @@ export class AdminGenerate {
   }
   async change(instruction: string) {
     await this.instruction.fill(instruction);
-    await this.instruction.press('Enter');
+    // Apply is enabled once the panel has the typed words, so the click never races them.
+    await this.apply.click();
   }
 }
