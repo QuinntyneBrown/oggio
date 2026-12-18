@@ -15,18 +15,22 @@ public sealed class AdminCollectionsController(AdminCollections collections) : C
     /// <summary>L2-384 criterion 8: which collection leads the Collections page. A null slug leaves the newest first.</summary>
     [HttpGet("featured")]
     public async Task<object> Featured([FromServices] Oggio.Infrastructure.FamilyDb db, CancellationToken token) =>
-        new { slug = await FeaturedCollection.Slug(db, token) };
+        new { slug = await FeaturedCollection.Slug(db, token), order = await FeaturedCollection.Order(db, token) };
 
-    public record FeaturedChoice(string? Slug);
+    public record FeaturedChoice(string? Slug, string[]? Order = null);
 
     [HttpPut("featured")]
     public async Task<ActionResult> SetFeatured(FeaturedChoice choice, [FromServices] Oggio.Infrastructure.FamilyDb db, CancellationToken token)
     {
         var slug = string.IsNullOrWhiteSpace(choice.Slug) ? null : choice.Slug.Trim();
-        if (slug is not null && (await collections.List(token)).Rows.All(row => row.Slug != slug || row.Status != "published"))
+        var published = (await collections.List(token)).Rows.Where(row => row.Status == "published").Select(row => row.Slug).ToHashSet();
+        if (slug is not null && !published.Contains(slug))
             return BadRequest(new { problems = new[] { "Choose a published collection." } });
-        await FeaturedCollection.Save(db, slug, token);
-        return Ok(new { slug });
+        var order = choice.Order?.Select(x => x.Trim()).Where(x => x.Length > 0).Distinct().ToArray();
+        if (order is not null && order.Any(x => !published.Contains(x)))
+            return BadRequest(new { problems = new[] { "Order only published collections." } });
+        await FeaturedCollection.Save(db, slug, token, order);
+        return Ok(new { slug, order = await FeaturedCollection.Order(db, token) });
     }
 
     [HttpGet("{id:guid}")]

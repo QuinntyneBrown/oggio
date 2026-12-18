@@ -7,6 +7,12 @@ export class AdminCollectionsPage extends AdminPage {
     name: 'Featured on the Collections page',
   });
   readonly featuredOptions = this.featuredChoice.getByRole('option');
+  readonly orderList = this.page
+    .getByRole('region', { name: 'Order of the others' })
+    .getByRole('listitem');
+  moveOther(name: string, way: 'up' | 'down') {
+    return this.page.getByRole('button', { name: 'Move ' + name + ' ' + way }).click();
+  }
   readonly featuredNote = this.page.getByRole('status').filter({ hasText: /leads the/ });
   readonly create = this.button('New collection');
   readonly rows = this.main.getByRole('listitem');
