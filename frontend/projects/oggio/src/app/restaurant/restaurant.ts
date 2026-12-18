@@ -1,10 +1,10 @@
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
-import { BrandMark, Link, Skeleton } from '@oggio/components';
+import { BrandMark, Button, Link, ShareSheet, Skeleton, Toast } from '@oggio/components';
 
 interface Period {
   weekday: number;
@@ -39,7 +39,7 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 /** A restaurant's public page: photos, hours, address, family details and how to book (L2-386). Anyone may open it. */
 @Component({
   selector: 'og-restaurant',
-  imports: [BrandMark, Link, Skeleton],
+  imports: [BrandMark, Button, Link, ShareSheet, Skeleton, Toast],
   host: { class: 'og-ui' },
   styleUrl: './restaurant.scss',
   template: `
@@ -92,6 +92,17 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
         @if (r.description || r.summary) {
           <p>{{ r.description || r.summary }}</p>
         }
+        <og-button variant="secondary" size="sm" (activated)="sharing.set(true)">Share</og-button>
+        <og-share-sheet
+          [(open)]="sharing"
+          heading="Share this restaurant"
+          [url]="'https://oggio.ca/r/' + r.slug"
+          [title]="r.name"
+          [line]="r.cuisine + ' · ' + r.area"
+          [text]="r.name + ' — ' + r.cuisine + ' in ' + r.area"
+          (copied)="copied.set(true)"
+        />
+        <og-toast [(open)]="copied" tone="success">Link copied</og-toast>
         <div class="columns">
           <section aria-labelledby="hours">
             <h2 id="hours">Opening hours</h2>
@@ -148,6 +159,8 @@ export class RestaurantRoute {
     { requireSync: true },
   );
   protected readonly days = DAYS;
+  protected readonly sharing = signal(false);
+  protected readonly copied = signal(false);
   /** The answer is public, so the request carries no cookie. */
   protected readonly source = httpResource<Page>(() => ({
     url: '/api/restaurants/' + encodeURIComponent(this.slug()),
