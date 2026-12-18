@@ -1,0 +1,267 @@
+<a class="text-action" routerLink="/events"><og-icon name="arrow-left" />Events</a>
+@if (published(); as address) {
+  <section class="success">
+    @if (cover; as photo) {
+      <figure><img [src]="photo.src" [alt]="photo.alt" /></figure>
+    }
+    <h1 ogPageHeading>{{ fields.title }} is live</h1>
+    <a [href]="'https://oggio.ca' + address" target="_blank" rel="noopener">View on oggio.ca</a>
+    <og-button (activated)="another()">Add another</og-button>
+  </section>
+} @else {
+  <div class="page-heading">
+    <h1 ogPageHeading>Add event</h1>
+  </div>
+  @if (action.error()) {
+    <p class="error" role="alert">{{ action.error() }}</p>
+  }
+  @if (notice()) {
+    <p role="status">{{ notice() }}</p>
+  }
+  @if (!action.error() && attempted && problems.length) {
+    <p class="error" role="alert">
+      <strong>Finish these to publish</strong> · {{ problems.join(' · ') }}
+    </p>
+  }
+  @if (choices(); as data) {
+    @if (!resume && data.drafts.length) {
+      <details>
+        <summary>Resume a draft ({{ data.drafts.length }})</summary>
+        @for (draft of data.drafts; track draft.id) {
+          <a [href]="'/events/new?draft=' + draft.id">{{ draft.title || 'Untitled event' }}</a>
+        }
+      </details>
+    }
+    <div class="layout">
+      <fieldset [disabled]="action.busy()" (input)="change()" (change)="change()">
+        <section>
+          <h2>Start from a listing</h2>
+          <p>Paste a link from the catalogue to reuse its details, or fill in the form below.</p>
+          <div class="lookup">
+            <label
+              >Listing link (optional)<input type="url" placeholder="https://" [(ngModel)]="url"
+            /></label>
+            <og-button
+              variant="secondary"
+              [disabled]="!url.trim() || action.busy()"
+              (activated)="lookup()"
+              >Fill in</og-button
+            >
+          </div>
+        </section>
+        <section>
+          <h2>The basics</h2>
+          <label>Title<input maxlength="80" [(ngModel)]="fields.title" /></label>
+          @if (duplicate; as match) {
+            <p>
+              Looks like {{ match.title }} is already listed.
+              <a [routerLink]="['/events', match.id, 'images']" target="_blank">Open it</a> or carry
+              on if this is different.
+            </p>
+          }
+          <div class="pair">
+            <label
+              >Activity<select [(ngModel)]="fields.activity">
+                <option value="">Choose an activity</option>
+                @for (item of data.activities; track item) {
+                  <option>{{ item }}</option>
+                }
+              </select></label
+            >
+            <label>Organiser<input maxlength="80" [(ngModel)]="fields.organiser" /></label>
+          </div>
+          <label>One-line summary<input maxlength="200" [(ngModel)]="fields.summary" /></label>
+          <label
+            >Description<textarea
+              rows="4"
+              maxlength="600"
+              [(ngModel)]="fields.description"
+            ></textarea>
+          </label>
+        </section>
+        <section>
+          <h2>Photos</h2>
+          <p>Use a landscape JPG or PNG, at least 1,600 pixels wide and up to 8 MB.</p>
+          <div class="actions">
+            <input
+              #files
+              hidden
+              type="file"
+              multiple
+              accept="image/jpeg,image/png"
+              aria-label="Photo files"
+              (change)="upload(files)"
+            />
+            <og-button variant="secondary" (activated)="files.click()"
+              ><og-icon name="upload" />Upload photos</og-button
+            >
+            @if (api.session()?.imageGeneration) {
+              <og-button variant="secondary" (activated)="generating.set(true)"
+                ><og-icon name="sparkles" />Generate</og-button
+              >
+            }
+          </div>
+          @for (photo of photos; track photo.id) {
+            <article>
+              <figure><img [src]="photo.src" [alt]="photo.alt" /></figure>
+              <div>
+                <p>
+                  {{ photo.origin === 'generated' ? 'Generated' : 'Uploaded' }} ·
+                  {{ photo.uploadedBy }}
+                </p>
+                <label>Alt text<input maxlength="140" [(ngModel)]="photo.alt" /></label>
+                <div class="spread">
+                  <label class="check"
+                    ><input
+                      type="radio"
+                      name="cover"
+                      [value]="photo.id"
+                      [(ngModel)]="coverId"
+                    />Cover</label
+                  >
+                  <og-button variant="link" (activated)="remove(photo)">Remove</og-button>
+                </div>
+              </div>
+            </article>
+          }
+        </section>
+        <section>
+          <h2>When</h2>
+          <label>Date<input type="date" [(ngModel)]="fields.date" /></label>
+          <div class="pair">
+            <label>Starts<input type="time" [(ngModel)]="fields.start" /></label>
+            <label>Ends<input type="time" [(ngModel)]="fields.end" /></label>
+          </div>
+          <label class="check"
+            ><input type="checkbox" [(ngModel)]="fields.weekly" />Repeats weekly</label
+          >
+          @if (fields.weekly) {
+            <label>Until<input type="date" [min]="fields.date" [(ngModel)]="fields.until" /></label>
+          }
+        </section>
+        <section>
+          <h2>Where</h2>
+          <label>Venue<input maxlength="240" [(ngModel)]="fields.venue" /></label>
+          <label
+            >Address and postal code<input maxlength="120" [(ngModel)]="fields.address"
+          /></label>
+          <div class="pair">
+            <label
+              >Area<select [(ngModel)]="fields.area">
+                <option value="">Choose an area</option>
+                @for (area of data.areas; track area) {
+                  <option>{{ area }}</option>
+                }
+              </select></label
+            >
+            <label
+              >Indoors or out<select [(ngModel)]="fields.setting">
+                <option>Indoors</option>
+                <option>Outdoors</option>
+                <option>Both</option>
+              </select></label
+            >
+          </div>
+        </section>
+        <section>
+          <h2>Who and how much</h2>
+          <div class="pair">
+            <label
+              >From age<input type="number" min="0" max="120" [(ngModel)]="fields.minAge"
+            /></label>
+            <label
+              >To age<input type="number" min="0" max="120" [(ngModel)]="fields.maxAge"
+            /></label>
+          </div>
+          <label class="check"><input type="checkbox" [(ngModel)]="free" />Free</label>
+          @if (!free) {
+            <label
+              >Price (CAD)<input type="number" min="0" step="0.01" [(ngModel)]="fields.price"
+            /></label>
+          }
+          <label
+            >Booking or info link<input
+              type="url"
+              placeholder="https://"
+              [(ngModel)]="fields.booking"
+          /></label>
+        </section>
+      </fieldset>
+      <aside aria-label="Family preview">
+        <h2>Preview</h2>
+        <figure>
+          @if (cover; as photo) {
+            <img [src]="photo.src" [alt]="photo.alt" />
+            @if (photo.origin === 'generated') {
+              <span class="chip">Illustration</span>
+            }
+          } @else {
+            <og-icon name="image-off" />
+          }
+        </figure>
+        <h3>{{ fields.title || 'Your event title' }}</h3>
+        @if (fields.date || fields.start || fields.end) {
+          <p>{{ fields.date }} {{ fields.start }} {{ fields.end ? '– ' + fields.end : '' }}</p>
+        }
+        @if (fields.venue || fields.area) {
+          <p>{{ fields.venue }} {{ fields.area }}</p>
+        }
+        @if (fields.summary) {
+          <p>{{ fields.summary }}</p>
+        }
+        <strong>{{
+          free || fields.price === 0
+            ? 'Free'
+            : fields.price !== null
+              ? '$' + fields.price.toFixed(2)
+              : ''
+        }}</strong>
+      </aside>
+    </div>
+    <footer class="save-bar">
+      <div class="spread">
+        <p>
+          {{
+            problems.length
+              ? problems.length + (problems.length === 1 ? ' thing' : ' things') + ' to finish'
+              : 'Ready to publish'
+          }}
+        </p>
+        <div class="actions">
+          <og-button
+            variant="ghost"
+            [disabled]="action.busy() || !choices()"
+            (activated)="save(false)"
+            >Save draft</og-button
+          >
+          <og-button
+            variant="accent"
+            [disabled]="action.busy() || !choices()"
+            (activated)="save(true)"
+            >Publish</og-button
+          >
+        </div>
+      </div>
+    </footer>
+  } @else if (action.error()) {
+    <og-button (activated)="load()">Try again</og-button>
+  } @else {
+    <p role="status">Loading event…</p>
+  }
+}
+@if (generating()) {
+  <og-dialog heading="Generate an image" [(open)]="generating" [busy]="false">
+    <og-generate-image
+      kind="event"
+      [draft]="
+        'Natural photograph of families at “' +
+        fields.title +
+        '”, at ' +
+        fields.venue +
+        ', children in the foreground, soft daylight, documentary style'
+      "
+      useLabel="Add to event"
+      [use]="useGenerated"
+    />
+  </og-dialog>
+}

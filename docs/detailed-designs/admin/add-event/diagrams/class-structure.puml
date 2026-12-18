@@ -1,0 +1,8 @@
+@startuml
+class Draft
+Draft *-- "many" EventImage
+Draft --> Listing : publish
+FeedSnapshot *-- Listing
+Catalogue *-- AdminEvent
+AdminEvent o-- EventImage
+@enduml

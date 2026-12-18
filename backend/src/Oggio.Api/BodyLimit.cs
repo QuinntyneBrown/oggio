@@ -17,7 +17,7 @@ internal static partial class BodyLimit
     private const int AccountBytes = 1024;
     private const int CollectionBytes = 64 * 1024;
 
-    [GeneratedRegex("^/api/admin/(events/[^/]+/images|collections/heroes)/?$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^/api/admin/((?:manual-)?events/[^/]+/images|collections/heroes)/?$", RegexOptions.IgnoreCase)]
     private static partial Regex PhotoRoute();
 
     [GeneratedRegex("^(PUT /api/admin/collections/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}|POST /api/admin/collections/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/publish)/?$", RegexOptions.IgnoreCase)]

@@ -226,6 +226,8 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
 
     import sources
     sources.register(group, shell, skeleton, icon, empty, retry, dialog, lambda text: toast_region(toast("success", text)))
+    import add_event
+    add_event.register(group, shell)
     import imports
     imports.register(group, shell, icon, dialog, toast_region, toast)
 
@@ -340,6 +342,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         review = [e for e in matches if S.SCORES[e.key]["swing"] and not S.SCORES[e.key]["override"]]
         shown = needs if state == "needs" else review if state == "review" else drafts if state in ("drafts", "menu-lanterns", "menu-lego") else matches
         head = summary("Events", "&nbsp;" if state in ("loading", "error") else f"{len(matches)} events · {len(needs)} need image work")
+        head += button("Add event", path("add-event"), "btn btn--accent")
         def tool(label, target, symbol):
             return button(i(symbol) + label, path("events", "default" if state == target else target), "pick-round")
         head += ('<div class="adm-event-tools">' + search("Search events, venues, organisers", path("events", "results"), query)

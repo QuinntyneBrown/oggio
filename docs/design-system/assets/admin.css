@@ -1599,3 +1599,19 @@ button.adm-back { padding: 0; border: 0; background: none; cursor: pointer; }
 .adm-event-tools ~ .pick-group { gap: var(--space-2); }
 .adm-event-tools ~ .pick-group .search { max-width: 100%; }
 .adm-event-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-bg-subtle); }
+
+/* Manual event editor, L2-369 */
+.manual-layout, .manual-layout > div, .manual-layout .card {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+  min-width: 0;
+}
+.manual-layout .card { padding: var(--space-4); }
+.manual-layout label { display: grid; gap: var(--space-1); min-width: 0; }
+.manual-layout input { width: 100%; min-width: 0; }
+.manual-layout img { max-width: 100%; }
+@media (min-width: 64rem) {
+  .manual-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .manual-layout aside { position: sticky; top: var(--space-4); }
+}

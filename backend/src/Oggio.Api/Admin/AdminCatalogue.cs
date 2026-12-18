@@ -1,4 +1,5 @@
 using Oggio.Infrastructure.Collections;
+using Oggio.Infrastructure.Discovery;
 using System.Globalization;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
@@ -38,6 +39,17 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
             ? current with { CoverId = edited.CoverId, Images = edited.Images }
             : current;
 
+    // Recommendations require recent verification. An editor's listing remains published until it ends.
+    private async Task<Listing[]> EditorialListings(CancellationToken token)
+    {
+        var fresh = await listings.Read(token);
+        var data = await db.AdminDocuments.AsNoTracking().Where(d => d.Id == FeedStore.ManualEvents)
+            .Select(d => d.Data).SingleOrDefaultAsync(token);
+        if (data == null) return fresh;
+        var manual = JsonSerializer.Deserialize<Listing[]>(data)!;
+        return [.. manual.Concat(fresh).DistinctBy(Verification.Key)];
+    }
+
     // The Home page can keep an expired pick. Only upcoming published events can be chosen for carousels.
     internal async Task<CarouselEvent[]> Upcoming(CancellationToken token, bool checkSample = false,
         Place? origin = null, bool includeUnderway = false)
@@ -53,7 +65,7 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
             events[item.Id] = new(card, listing, item.Organiser, start);
         }
         if (AdminEvent.OriginalStart >= now) Add(WithImages(AdminEvent.Original), AdminEvent.OriginalStart, null);
-        var snapshot = await listings.Read(token);
+        var snapshot = await EditorialListings(token);
         foreach (var listing in snapshot)
             if (listing.Start >= now || includeUnderway && listing.End > now) Add(WithImages(AdminEvent.From(listing)), listing.Start, listing);
         var found = await scores.Read(events.Keys, token);
@@ -73,7 +85,7 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
         {
             [AdminEvent.Original.Id] = state.Edits.GetValueOrDefault(AdminEvent.Original.Id) ?? AdminEvent.Original
         };
-        snapshot = await listings.Read(token);
+        snapshot = await EditorialListings(token);
         foreach (var item in snapshot.Where(item => item.End > now).OrderBy(item => item.Start))
         {
             var current = WithImages(AdminEvent.From(item));
@@ -145,6 +157,13 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
         {
             // A collection's hero keeps its photo. It is checked again after each later change.
             if (collections?.Uses(deleted.Image.Id) == true) continue;
+            // Weekly occurrences share the original bytes.
+            if (state.Edits.Values.Any(e => e.Images.Any(i => i.Id == deleted.Image.Id)) ||
+                state.Deleted.Any(d => d.Image.Id == deleted.Image.Id && d != deleted))
+            {
+                state.Deleted.Remove(deleted);
+                continue;
+            }
             if (Guid.TryParse(deleted.Image.Id, out var id))
                 db.AdminPhotos.Remove(new AdminPhoto { Id = id, Bytes = [], ContentType = "" });
             state.Deleted.Remove(deleted);

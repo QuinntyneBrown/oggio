@@ -1,0 +1,7 @@
+@startuml
+[ManualEventsController] --> [GeneratedImages]
+[ManualEventsController] --> [PhotoUpload]
+[ManualEventsController] --> [FamilyDb]
+[FeedStore] --> [FamilyDb]
+[EventPages] --> [FeedStore]
+@enduml

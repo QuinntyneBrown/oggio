@@ -1,0 +1,6 @@
+@startuml
+actor Editor
+Editor --> [Oggio] : creates event
+[Oggio] --> Family : published listing
+[Oggio] --> [Gemini] : optional illustration
+@enduml

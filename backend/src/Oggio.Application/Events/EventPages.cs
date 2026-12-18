@@ -193,5 +193,6 @@ public sealed class EventPages(Catalog catalog, EventDetailsCache detailsCache, 
         }
     }
 
+    public void Invalidate() => current = null;
     public void Dispose() => gate.Dispose();
 }

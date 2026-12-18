@@ -82,5 +82,6 @@ public sealed class EventDetailsCache(TimeProvider clock) : IDisposable
         }
     }
 
+    public void Invalidate() => current = null;
     public void Dispose() => gate.Dispose();
 }

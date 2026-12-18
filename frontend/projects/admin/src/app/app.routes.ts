@@ -97,6 +97,12 @@ export const routes: Routes = [
         loadComponent: () => import('./events').then((m) => m.Events),
       },
       {
+        path: 'events/new',
+        title: 'Add event · Oggio Admin',
+        canDeactivate: [keepChanges],
+        loadComponent: () => import('./add-event').then((m) => m.AddEvent),
+      },
+      {
         path: 'events/:id/images',
         title: 'Event images · Oggio Admin',
         loadComponent: () => import('./images').then((m) => m.Images),

@@ -1,3 +1,4 @@
+import { AddEventPage } from '../pages/admin-add-event';
 import { EventPickerPage } from '../pages/event-picker';
 import { test as base, expect } from './pages';
 import { AdminSignInPage } from '../pages/admin-sign-in';
@@ -16,6 +17,7 @@ import { AdminCollectionsPage } from '../pages/admin-collections';
 export const test = base.extend<{
   signIn: AdminSignInPage;
   shell: AdminShell;
+  editor: AddEventPage;
   events: AdminEventsPage;
   home: AdminHomePage;
   picker: EventPickerPage;
@@ -32,6 +34,7 @@ export const test = base.extend<{
 }>({
   signIn: async ({ page }, use) => use(new AdminSignInPage(page)),
   shell: async ({ page }, use) => use(new AdminShell(page)),
+  editor: async ({ page }, use) => use(new AddEventPage(page)),
   events: async ({ page }, use) => use(new AdminEventsPage(page)),
   picker: async ({ page }, use) => use(new EventPickerPage(page)),
   home: async ({ page }, use) => use(new AdminHomePage(page)),

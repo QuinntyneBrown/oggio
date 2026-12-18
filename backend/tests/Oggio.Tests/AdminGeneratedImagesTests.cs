@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-363, L2-364, L2-365, L2-366, L2-367
+// Traces to: L2-363, L2-364, L2-365, L2-366, L2-367, L2-369
 // Description: An admin generates two pictures, changes one, and adds it to an event or uses it as a hero.
 using System.Net;
 using System.Net.Http.Json;
@@ -82,6 +82,25 @@ public sealed class AdminGeneratedImagesTests : IAsyncLifetime
     }
 
     private static string Id(JsonElement option) => option.GetProperty("id").GetString()!;
+
+    [Fact]
+    public async Task SelectedGenerationBelongsToThePrivateManualDraft()
+    {
+        var id = Id((await Options())[0]);
+        var url = "/api/admin/manual-events/" + Guid.NewGuid();
+        var add = url + "/generated/" + id;
+        var response = (await admin.PostAsync(add, null)).EnsureSuccessStatusCode();
+        var image = (await response.Content.ReadFromJsonAsync<EventImage>())!;
+        Assert.Equal("generated", image.Origin);
+        Assert.Equal("Families at a pool", image.Prompt);
+        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync(image.Src)).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await admin.PostAsync(add, null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync("/api/admin/photos/" + id)).StatusCode);
+        var edit = new { fields = new { title = "New event" }, photos = new[] { new { id, alt = "Edited alt" } }, coverId = id };
+        (await admin.PutAsJsonAsync(url, edit)).EnsureSuccessStatusCode();
+        Assert.Contains("Edited alt", await admin.GetStringAsync(url));
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync("/api/admin/manual-events/" + Guid.NewGuid(), edit)).StatusCode);
+    }
 
     private async Task<string> Gallery()
     {
