@@ -17,6 +17,7 @@ import {
   licenceSources,
 } from '@oggio/components';
 import { TodayCarousels } from '../today-carousels/today-carousels';
+import { TodayEat } from '../today-eat/today-eat';
 import { TodayStatus } from '../today-status/today-status';
 import { TodayPick, type PickNotice } from '../today-pick/today-pick';
 import { REASONS } from '../reasons';
@@ -35,6 +36,7 @@ import { REASONS } from '../reasons';
     NextCard,
     NotInterestedButton,
     TodayCarousels,
+    TodayEat,
     TodayStatus,
     TodayPick,
     ListingSource,
