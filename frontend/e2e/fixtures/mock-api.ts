@@ -82,6 +82,9 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
       // An event has nothing similar unless the test says so.
       if (/^GET \/api\/events\/[0-9a-f]{16}\/recommendations$/.test(call))
         return route.fulfill({ json: suggestions([]) });
+      // A collection holds no restaurants unless the test says so (L2-383).
+      if (/^GET \/api\/collections\/[a-z0-9-]+\/restaurants$/.test(call))
+        return route.fulfill({ json: { restaurants: [] } });
       // Accounts are optional. The sign-in page asks only whether Google sign-in is switched on.
       if (call === 'GET /api/auth/state')
         return route.fulfill({ json: { configured: true, pendingEmail: null } });
