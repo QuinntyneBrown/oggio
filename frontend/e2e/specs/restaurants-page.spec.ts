@@ -1,0 +1,65 @@
+// Acceptance Test
+// Traces to: L2-385
+// Description: Anyone opens Places to eat: published restaurants with their status, a count, filters kept in the address, and its empty state.
+import { expect, test } from '../fixtures/app';
+
+const place = (slug: string, name: string, extra: object = {}) => ({
+  slug,
+  name,
+  cuisine: 'Italian',
+  summary: 'Somewhere to eat.',
+  area: 'Centretown',
+  priceRange: 2,
+  openNow: true,
+  ...extra,
+});
+
+test.describe('a visitor', () => {
+  test('sees places to eat with their status and a count (L2-385)', async ({ api, page }) => {
+    void api;
+    await page.route('**/api/restaurants?*', (route) =>
+      route.fulfill({
+        json: {
+          restaurants: [
+            place('pasta-corner', 'Pasta Corner'),
+            place('bangkok-table', 'Bangkok Table', {
+              cuisine: 'Thai',
+              openNow: false,
+              priceRange: 1,
+            }),
+          ],
+        },
+      }),
+    );
+    await page.goto('/restaurants');
+    await expect(page).toHaveTitle('Places to eat · Oggio');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Places to eat');
+    await expect(page.getByText('2 places match')).toBeVisible();
+    const cards = page.getByRole('main').getByRole('listitem');
+    await expect(cards.first()).toContainText('Open now');
+    await expect(cards.first()).toContainText('Italian · $$ · Centretown');
+    await expect(cards.last()).toContainText('Closed now');
+    await expect(cards.first().getByRole('link')).toHaveAttribute(
+      'href',
+      '/restaurants/pasta-corner',
+    );
+  });
+
+  test('keeps filters in the address and asks the list for them (L2-385)', async ({
+    api,
+    page,
+  }) => {
+    void api;
+    const asked: string[] = [];
+    await page.route('**/api/restaurants?*', (route) => {
+      asked.push(new URL(route.request().url()).search);
+      return route.fulfill({ json: { restaurants: [] } });
+    });
+    await page.goto('/restaurants?cuisine=Thai&openNow=true');
+    await expect(page.getByRole('heading', { name: 'Nothing matches all of those' })).toBeVisible();
+    expect(asked.at(-1)).toBe('?cuisine=Thai&openNow=true');
+    await page.getByRole('button', { name: 'Clear filters' }).click();
+    await expect(page).toHaveURL(/\/restaurants$/);
+    await expect(page.getByRole('heading', { name: 'No places to eat yet' })).toBeVisible();
+  });
+});

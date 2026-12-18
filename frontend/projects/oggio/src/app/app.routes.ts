@@ -157,6 +157,13 @@ export const routes: Routes = [
     loadComponent: () => import('./event/event').then((m) => m.EventPage),
   },
   {
+    // L2-385: published places to eat, for anyone.
+    path: 'restaurants',
+    title: 'Places to eat · Oggio',
+    canActivate: [anyone],
+    loadComponent: () => import('./restaurants/restaurants').then((m) => m.Restaurants),
+  },
+  {
     // L2-384: every published collection.
     path: 'collections',
     title: 'Collections · Oggio',
