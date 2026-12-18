@@ -27,7 +27,7 @@ export class Shell {
   private readonly api = inject(AdminApi);
   protected readonly session = this.api.session;
   protected readonly task = new Action();
-  /** A phone's bar has room for five tabs. With six destinations, those marked `more` move into a menu. */
+  /** A phone's bar has room for five tabs. With more destinations, those marked `more` move into a menu. */
   protected readonly links = computed<readonly AdminDestination[]>(() => {
     const collections = !!this.session()?.collections;
     return [
@@ -37,6 +37,7 @@ export class Shell {
       ...(collections
         ? [
             { path: '/collections', label: 'Collections', icon: 'layers' as const },
+            { path: '/tags', label: 'Tags', icon: 'search' as const, more: true },
             { path: '/restaurants', label: 'Restaurants', icon: 'map-pin' as const, more: true },
           ]
         : []),

@@ -79,7 +79,11 @@
       placeholder="Find a tag"
       [value]="find()"
       (input)="find.set($any($event.target).value)"
+      (keydown.enter)="$event.preventDefault(); take()"
     />
+  }
+  @if (caption() && listed().length) {
+    <p class="tagfilter__caption">{{ caption() }}</p>
   }
   <ul class="tagfilter__list" [attr.aria-label]="heading() + ' in use'">
     @for (one of listed(); track one.tag) {

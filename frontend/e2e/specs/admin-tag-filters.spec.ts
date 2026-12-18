@@ -191,7 +191,7 @@ for (const [name, size] of [
       tagFilter,
     }) => {
       await tagFilter.view(size, appearance);
-      await tagFilter.open('/restaurants?tags=Date Night,18+&notTags=Expensive&match=any');
+      await tagFilter.open('/restaurants?tags=Date Night,18%2B&notTags=Expensive&match=any');
       await expect(tagFilter.tags.chosen).toHaveCount(3);
       await tagFilter.fits();
     });

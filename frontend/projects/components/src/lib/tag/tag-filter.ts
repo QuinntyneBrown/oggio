@@ -50,6 +50,8 @@ export class TagFilter {
   readonly heading = input('Tags');
   /** Say "· AND" and "· OR" after the two ways to match, as the Tags page does. */
   readonly words = input(false);
+  /** Words before the tags to pick from, such as "Popular:". */
+  readonly caption = input('');
   /** How many tags show before "Show all". */
   readonly most = input(6);
   readonly changed = output<TagChoice>();
@@ -74,6 +76,13 @@ export class TagFilter {
   );
   protected readonly hidden = computed(() => this.count() - this.listed().length);
 
+  /** Enter in "Find a tag" takes the first tag it found. */
+  protected take() {
+    const first = this.listed()[0];
+    if (!first) return;
+    this.find.set('');
+    this.need(first.tag);
+  }
   protected need(tag: string) {
     const { must, not, match } = this.choice();
     this.changed.emit({ must: [...must, tag], not, match });

@@ -143,7 +143,7 @@ def register(group, shell, skeleton, icon, empty, retry, toast):
         if state == "loading":
             return shell("tags", head + skeleton())
         if state == "error":
-            return shell("tags", head + empty("Tags couldn’t load.", "Check your connection and try again.", button("Try again", here(), "btn"), "wifi-off"))
+            return shell("tags", head + empty("Couldn’t load tags.", "Check your connection and try again.", button("Try again", here(), "btn"), "wifi-off"))
         if state == "forbidden":
             return shell("tags", head + empty("You don’t have access to Tags", "Ask an owner to add you to Oggio Admin, then sign in again.",
                                               button("Back to Events", path("events"), "btn"), "lock"))
