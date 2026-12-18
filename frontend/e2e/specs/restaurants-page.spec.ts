@@ -64,7 +64,7 @@ test.describe('a visitor', () => {
     await page.getByRole('checkbox', { name: 'High chairs' }).check();
     await page.getByRole('checkbox', { name: 'Patio' }).check();
     await expect(page).toHaveURL(/family=highChairs,patio/);
-    expect(asked.at(-1)).toContain('family=highChairs%2Cpatio');
+    await expect.poll(() => asked.at(-1)).toContain('family=highChairs%2Cpatio');
     await page.getByRole('checkbox', { name: 'High chairs' }).uncheck();
     await expect(page).toHaveURL(/family=patio$/);
     await page.goto('/restaurants?family=playArea');
