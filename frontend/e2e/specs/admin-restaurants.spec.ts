@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-387
+// Traces to: L2-387, L2-388
 // Description: An editor finds restaurants, filters them, changes whether families see one, and removes one after being asked.
 import { expect, test } from '../fixtures/admin';
 
