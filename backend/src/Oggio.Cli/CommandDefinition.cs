@@ -10,6 +10,7 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
     public bool Images => Name.StartsWith("events images ", StringComparison.Ordinal);
     public bool Collections => Name.StartsWith("collections ", StringComparison.Ordinal);
     public bool Hero => Name.StartsWith("collections hero ", StringComparison.Ordinal);
+    public bool Restaurants => Name.StartsWith("restaurants ", StringComparison.Ordinal);
     public bool Create => Name == "events create";
     private static readonly string[] Write = ["--local", "--production", "--dry-run", "--confirm", "--json"];
 
@@ -55,6 +56,14 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
         new("events images remove", "Remove one picture from an event.",
             Write, ["--event", "--image"],
             ["og events images remove --production --event <id> --image <image id> --confirm"]),
+        new("restaurants list", "List restaurants with their status, cuisine, area, price range and photos.",
+            ["--local", "--production", "--json"], [],
+            ["og restaurants list --production",
+             "og restaurants list --local --area Centretown --cuisine Italian --status published"])
+            { Optional = ["--area", "--cuisine", "--status"] },
+        new("restaurants show", "Show one restaurant: its details, hours and photos.",
+            ["--local", "--production", "--json"], ["--restaurant"],
+            ["og restaurants show --production --restaurant pasta-corner"]),
         new("collections list", "List every collection with its status, its events and whether it has a hero.",
             ["--local", "--production", "--json"], [],
             ["og collections list --production"]),
@@ -127,7 +136,11 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
         ["--tagline"] = "The tagline the prompt uses, up to 100 characters.",
         ["--description"] = "The description the prompt uses, up to 600 characters. Its introduction by default.",
         ["--keep-in-view"] = "The edge every crop keeps: top, middle (the default) or bottom.",
-        ["--image"] = "The picture's ID from Oggio Admin or the last summary."
+        ["--image"] = "The picture's ID from Oggio Admin or the last summary.",
+        ["--area"] = "Only restaurants in this area, such as Centretown.",
+        ["--cuisine"] = "Only restaurants of this cuisine or type, such as Italian.",
+        ["--status"] = "Only restaurants that are draft, published or closed.",
+        ["--restaurant"] = "The restaurant's link, as Oggio Admin shows it: oggio.ca/restaurants/<link>. An old link works too."
     };
 
     public static string Help(string? name = null)
@@ -169,6 +182,10 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
             text.AppendLine("A hero is made from the collection's name, tagline and description, or taken from a file, and");
             text.AppendLine("saved to its draft. Families see it once the collection is published. A dry run never calls");
             text.AppendLine("Nano Banana and shows the prompt and what it would cost.");
+        }
+        if (commands.Any(c => c.Restaurants))
+        {
+            text.AppendLine("Restaurant commands only read. Change restaurants in Oggio Admin. Production needs the oggio_restaurant_reader role.");
         }
         if (commands.Any(c => c.Collections && !c.Hero))
         {
