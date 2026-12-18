@@ -154,11 +154,23 @@ export class CollectionsApi {
   private readonly http = inject(HttpClient);
   /** The collection that leads the public Collections page, by slug (L2-384). */
   featured() {
-    return firstValueFrom(this.http.get<{ slug: string | null }>(root + '/featured'));
+    return firstValueFrom(
+      this.http.get<{ slug: string | null; order: string[] }>(root + '/featured'),
+    );
   }
   setFeatured(slug: string | null) {
     return firstValueFrom(
       this.http.put<{ slug: string | null }>(root + '/featured', { slug }, { headers }),
+    );
+  }
+  /** The order of the others after the lead, as slugs (L2-384). */
+  setOrder(slug: string | null, order: string[]) {
+    return firstValueFrom(
+      this.http.put<{ slug: string | null; order: string[] }>(
+        root + '/featured',
+        { slug, order },
+        { headers },
+      ),
     );
   }
   list() {

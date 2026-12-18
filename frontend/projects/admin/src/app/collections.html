@@ -28,6 +28,28 @@
       </select>
     </label>
     <p role="status">{{ leadNote() }}</p>
+    @if (others().length > 1) {
+      <section class="order" aria-labelledby="order-title">
+        <h2 id="order-title">Order of the others</h2>
+        <ol>
+          @for (row of others(); track row.id; let first = $first; let last = $last) {
+            <li>
+              {{ row.name }}
+              <og-button
+                variant="ghost"
+                size="sm"
+                [disabled]="first"
+                (activated)="move(row.slug, -1)"
+                >Move {{ row.name }} up</og-button
+              >
+              <og-button variant="ghost" size="sm" [disabled]="last" (activated)="move(row.slug, 1)"
+                >Move {{ row.name }} down</og-button
+              >
+            </li>
+          }
+        </ol>
+      </section>
+    }
   }
   @if (rows().length) {
     <div class="tools">
