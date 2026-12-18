@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, resource, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Button, Link, PageHeading, TextField } from '@oggio/components';
+import { editedWhen } from './collection-words';
 import { LoadState } from './load-state';
 import { RestaurantsApi, type RestaurantRow } from './restaurants-api';
 
@@ -167,7 +168,8 @@ const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as co
                 <div class="muted">
                   {{ row.cuisine }} · {{ row.area
                   }}{{ row.priceRange ? ' · ' + '$'.repeat(row.priceRange) : '' }} ·
-                  {{ label[row.status] }}{{ row.photos === 0 ? ' · No photo' : '' }}
+                  {{ label[row.status] }}{{ row.photos === 0 ? ' · No photo' : '' }} · Changed
+                  {{ changed(row.updatedAt) }}
                 </div>
               </div>
               <div class="actions">
@@ -200,6 +202,7 @@ const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as co
 export class Restaurants {
   private readonly api = inject(RestaurantsApi);
   protected readonly label = LABEL;
+  protected readonly changed = (at: string) => editedWhen(at);
   protected readonly feed = resource({ loader: () => this.api.feed() });
   protected readonly feedNotice = signal('');
   protected readonly counts = computed(() =>
