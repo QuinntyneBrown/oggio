@@ -175,6 +175,18 @@ export class AdminEventsPage extends AdminPage {
     await this.actions(title).click();
     await this.feature.click();
   }
+  /** Bring a row into view, and say how far the window is scrolled (L2-402). */
+  async scrollTo(title: string) {
+    await this.row(title).scrollIntoViewIfNeeded();
+    return this.scrolled();
+  }
+  scrolled() {
+    return this.page.evaluate(() => window.scrollY);
+  }
+  /** The browser's own Back button. */
+  back() {
+    return this.page.goBack();
+  }
   viewLive() {
     return this.button('View').click();
   }
