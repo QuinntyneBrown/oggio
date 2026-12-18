@@ -88,7 +88,7 @@ Admin wraps it in `ItemTags`, which saves each change with `PUT` and puts the st
 
 ### The Tags page
 
-`/tags` reads `GET /api/admin/tags` and `GET /api/admin/tags/items`. The server applies the tags and the match, and the page narrows by kind and by text on the device. "Edit as query" turns the choice into `tag` conditions and runs the picker language over rows of all three kinds, where a restaurant's or a film's unknown facts are null. Each result links to the event's details, the restaurant's form or Film feed.
+`/tags` reads every tagged item once from `GET /api/admin/tags/items`. The page applies the tags, the match, the kinds and the text on the device, so a change to an item's tags shows in the results and the counts at once. The endpoint still takes `tag`, `match` and `without` for other callers. "Edit as query" turns the choice into `tag` conditions and runs the picker language over rows of all three kinds, where a restaurant's or a film's unknown facts are null. Each result links to the event's details, the restaurant's form or Film feed.
 
 **Mocks** — [Tags](../../../mocks/pages/admin-tags/default.html) · [Any of them](../../../mocks/pages/admin-tags/any.html) · [Leave out](../../../mocks/pages/admin-tags/leave-out.html) · [Nothing matches](../../../mocks/pages/admin-tags/no-results.html) · [Query](../../../mocks/pages/admin-tags/query.html) · [Query error](../../../mocks/pages/admin-tags/query-invalid.html) · [Edit tags](../../../mocks/pages/admin-tags/editing.html) · [Create a tag](../../../mocks/pages/admin-tags/creating.html) · [Tag too long](../../../mocks/pages/admin-tags/tag-invalid.html) · [Read-only](../../../mocks/pages/admin-tags/read-only.html) · [Event details](../../../mocks/pages/admin-event-details/default.html) · [Restaurant form](../../../mocks/pages/admin-add-restaurant/edit.html) · [Events filter](../../../mocks/pages/admin-events/tags.html) · [Restaurants filter](../../../mocks/pages/admin-restaurants/tags.html) · [Film feed](../../../mocks/pages/admin-film-feed/tags.html)
 
@@ -125,7 +125,7 @@ Every tag is checked before any is stored, and the first spelling of a tag is ke
 
 ### Behaviour — Find by tags
 
-The server chooses the items. The page narrows them by kind and text.
+The server lists every tagged item. The page chooses among them by tags, kind and text.
 
 ![Behaviour — Find by tags](diagrams/sequence-find-by-tags.png)
 

@@ -1,0 +1,142 @@
+<div class="page-heading">
+  <div>
+    <h1 ogPageHeading>Tags</h1>
+    <p>
+      @if (source.hasValue()) {
+        Admin only · {{ inUse().length }} {{ inUse().length === 1 ? 'tag' : 'tags' }} across events,
+        restaurants and films
+      }
+    </p>
+  </div>
+</div>
+<og-load-state
+  label="tags"
+  [loading]="source.isLoading()"
+  [error]="source.error()"
+  (retry)="source.reload()"
+>
+  @if (!items().length) {
+    <div class="empty">
+      <span class="symbol"><og-icon name="search" /></span>
+      <h2>Nothing is tagged yet.</h2>
+      <p>Add a tag to an event, a restaurant or a film to find it here.</p>
+    </div>
+  } @else {
+    <section class="finder" aria-label="Find by tag">
+      @if (query() === null) {
+        <og-tag-filter
+          heading="Tagged with"
+          caption="Popular:"
+          [words]="true"
+          [available]="inUse()"
+          [choice]="choice()"
+          (changed)="choice.set($event)"
+        />
+        <div class="foot">
+          <code class="expression">{{
+            expression() || 'No tags chosen. Showing everything tagged.'
+          }}</code>
+          <og-button variant="secondary" size="sm" (activated)="asQuery()"
+            ><og-icon name="code" />Edit as query</og-button
+          >
+        </div>
+      } @else {
+        <div class="query">
+          <div class="foot">
+            <span class="label">Query across events, restaurants and films</span>
+            <og-button variant="link" size="sm" (activated)="query.set(null)"
+              >Back to tags</og-button
+            >
+          </div>
+          <og-query-field
+            label="Tag query"
+            placeholder='tag = "Date Night" AND NOT tag = "Expensive"'
+            [words]="queryWords()"
+            [error]="queryError()"
+            [value]="query() ?? ''"
+            (valueChange)="query.set($event)"
+            (applied)="query.set($event)"
+          />
+          @if (!problem()) {
+            <p>
+              Same language as the event picker. A restaurant or a film has no date, so a test of a
+              date leaves it out.
+            </p>
+          }
+        </div>
+      }
+    </section>
+    <div class="tools">
+      <div class="kinds" role="group" aria-label="Kinds">
+        @for (one of counts(); track one.kind) {
+          <button type="button" [attr.aria-pressed]="one.on" (click)="toggle(one.kind)">
+            <og-icon [name]="one.icon" />{{ one.plural }} <span>{{ one.count }}</span>
+          </button>
+        }
+      </div>
+      <og-text-field
+        type="search"
+        icon="search"
+        label="Search titles and tags"
+        placeholder="Search titles and tags"
+        autocomplete="off"
+        [(value)]="words"
+      />
+    </div>
+    <p class="count" role="status">{{ said() }}</p>
+    @if (results().length) {
+      <ul class="results">
+        @for (item of results(); track item.key) {
+          <li #row>
+            <span class="thumbnail">
+              @if (item.picture) {
+                <img [src]="item.picture" alt="" loading="lazy" />
+              } @else {
+                <og-icon [name]="label(item.kind).icon" />
+              }
+            </span>
+            <div class="about">
+              <small class="kind">{{ label(item.kind).label }}</small>
+              <a [routerLink]="link(item)">{{ item.title }}</a>
+              <small class="line">{{ item.line }}</small>
+            </div>
+            @if (editing() === item.key) {
+              <div class="tagging">
+                <og-item-tags
+                  [kind]="item.kind"
+                  [item]="item.id"
+                  [known]="item.tags"
+                  (saved)="retag(item.key, $event)"
+                />
+                <og-button variant="secondary" size="sm" (activated)="done(row)">Done</og-button>
+              </div>
+            } @else {
+              <og-tag-list [tags]="item.tags" [marked]="choice().must" [most]="6" />
+              <button
+                type="button"
+                class="text-action retag"
+                [attr.aria-label]="'Edit tags of ' + item.title"
+                (click)="edit(item.key, row)"
+              >
+                <og-icon name="pencil" />Edit tags
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="empty">
+        <span class="symbol"><og-icon [name]="problem() ? 'code' : 'search'" /></span>
+        <h2>{{ nothing() }}</h2>
+        @if (problem()) {
+          <p>The problem and where it starts are under the query.</p>
+        } @else if (canMatchAny()) {
+          <p>No event, restaurant or film carries all of them.</p>
+          <og-button variant="primary" (activated)="matchAny()"
+            >Match any of them instead</og-button
+          >
+        }
+      </div>
+    }
+  }
+</og-load-state>

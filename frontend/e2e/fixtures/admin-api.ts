@@ -164,6 +164,42 @@ export class AdminServer {
   tagsSent: { item: string; tags: string[] }[] = [];
   /** The next save of tags fails. */
   tagsFail = false;
+  /** The films a tag can be put on, by number, for the Tags page (L2-395). */
+  filmTitles: Record<string, string> = { 4: 'Fox', 5: 'The Kite Makers' };
+  /** Reading the tagged items fails until this is false. */
+  tagItemsFail = false;
+  /** Hold the tagged items back, to show the loading state. */
+  tagItemsHeld: Promise<void> | null = null;
+  /** Every tagged item as the Tags page lists it: events, then restaurants, then films. */
+  taggedItems() {
+    const of = (kind: string, id: string) => this.tags[kind + '/' + id] ?? [];
+    return [
+      ...this.data.events.map((event) => ({
+        kind: 'event',
+        id: event.id,
+        title: event.title,
+        line: `${event.day} ${event.date} · ${event.venue}`,
+        picture: null,
+        tags: of('event', event.id),
+      })),
+      ...this.restaurants.map((row) => ({
+        kind: 'restaurant',
+        id: row.id,
+        title: row.name,
+        line: `${row.cuisine} · ${row.area}`,
+        picture: null,
+        tags: of('restaurant', row.id),
+      })),
+      ...Object.entries(this.filmTitles).map(([id, title]) => ({
+        kind: 'film',
+        id,
+        title,
+        line: 'G · 1h 28m',
+        picture: null,
+        tags: of('film', id),
+      })),
+    ].filter((item) => item.tags.length);
+  }
   /** Every tag in use, most used first and then by name, as the server lists them. */
   tagsInUse() {
     const counts = new Map<
@@ -683,6 +719,11 @@ export class AdminServer {
       return this.unexpected(route);
     if (resource === 'tags') {
       if (method === 'GET' && !id) return json({ tags: this.tagsInUse() });
+      if (method === 'GET' && id === 'items') {
+        await this.tagItemsHeld;
+        if (this.tagItemsFail) return route.fulfill({ status: 503 });
+        return json({ items: this.taggedItems() });
+      }
       const item = id + '/' + action;
       if (method === 'GET') return json({ tags: this.tags[item] ?? [] });
       if (method !== 'PUT') return this.unexpected(route);

@@ -24,10 +24,11 @@ export class TagFilterGroup {
   remove(tag: string) {
     return this.root.getByRole('button', { name: 'Remove ' + tag, exact: true }).click();
   }
-  way(name: 'All of them' | 'Any of them') {
-    return this.match.getByRole('radio', { name });
+  /** The Tags page says "All of them · AND" and "Any of them · OR". */
+  way(name: string) {
+    return this.match.getByRole('radio', { name, exact: true });
   }
-  choose(name: 'All of them' | 'Any of them') {
+  choose(name: string) {
     return this.way(name).click();
   }
   find(words: string) {
