@@ -213,6 +213,20 @@ public sealed class AdminTagManageTests : IAsyncLifetime
         Assert.Equal(["Kept"], await Of("event", swimming));
     }
 
+    // An installation whose grants for TagStyles are not applied yet keeps listing, renaming and deleting tags until
+    // the first colour or meaning is saved (docs/deployment.md).
+    [Fact]
+    public async Task Nothing_reads_the_styles_table_before_the_first_style_is_saved()
+    {
+        await Put("event", swimming, "Kept", "Gone");
+        using (var scope = site.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<FamilyDb>().Database.ExecuteSqlRawAsync("ALTER TABLE TagStyles RENAME TO TagStylesAway");
+        Assert.Equal("sand", (await Tag("Kept")).GetProperty("colour").GetString());
+        Assert.True((await admin.PostAsJsonAsync($"{Tags}/rename", new { from = "Kept", to = "Still kept" })).IsSuccessStatusCode);
+        Assert.True((await admin.PostAsJsonAsync($"{Tags}/delete", new { tag = "Gone" })).IsSuccessStatusCode);
+        Assert.Equal(["Still kept"], await Of("event", swimming));
+    }
+
     // L2-400 criterion 5: no colour or meaning reaches a public answer.
     [Fact]
     public async Task No_public_answer_holds_a_colour_or_a_meaning()

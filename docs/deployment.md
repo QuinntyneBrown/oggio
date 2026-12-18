@@ -106,6 +106,8 @@ A sign-out logs `ended` or `none` with a hash of the session that is salted when
 
 After the [item tags migration](../backend/src/Oggio.Infrastructure/Migrations/20261218122838_ItemTags.cs), reapply [SQL permissions](../infra/permissions.sql) with `./infra/setup.ps1 -PermissionsOnly`. The API and the discovery job need `dbo.ItemTags` for staff's tags (L2-391). Until then every page works as before and only saving a tag fails, because nothing reads the table before the first tag is stored.
 
+After the [tag styles migration](../backend/src/Oggio.Infrastructure/Migrations/20261218172223_TagStyles.cs), reapply SQL permissions the same way. The API needs `dbo.TagStyles` for each tag's colour and meaning (L2-400). Until then tags list, rename and delete as before and only saving a colour or a meaning fails, because nothing reads the table before the first one is saved.
+
 After the [mail slot migration](../backend/src/Oggio.Infrastructure/Migrations/20261216203107_MailSlots.cs), reapply [SQL permissions](../infra/permissions.sql) on existing installations with `./infra/setup.ps1 -PermissionsOnly` as the SQL server’s Entra administrator. Both the picks and export workers need the API identity to read and update the existing slots. Verify [isolated export delivery](test-plans/export-download/inbox.md) before enabling sends.
 
 The morning email and the Sunday look-ahead stay off, and their section of My Account hidden, until all of these are set on the API container. Choose a relay first: it must sign with DKIM, add no open or click tracking, rewrite no links and keep no copy beyond 30 days (L2-193, L2-194).

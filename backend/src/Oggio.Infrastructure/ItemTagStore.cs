@@ -11,6 +11,8 @@ namespace Oggio.Infrastructure;
 public sealed class ItemTagStore(FamilyDb db, TimeProvider clock) : Application.Collections.IEventTags
 {
     public const string RevisionId = "item-tags";
+    /// <summary>Stored with the first colour or meaning. Until then nothing reads or writes TagStyles, whose grants may not be applied yet.</summary>
+    public const string StylesId = "tag-styles";
 
     public async Task<Guid?> Revision(CancellationToken token) =>
         await db.AdminDocuments.AsNoTracking().Where(d => d.Id == RevisionId).Select(d => (Guid?)d.Version).SingleOrDefaultAsync(token);
@@ -115,8 +117,10 @@ public sealed class ItemTagStore(FamilyDb db, TimeProvider clock) : Application.
 
     /// <summary>Every colour and meaning chosen, by key (L2-400).</summary>
     public async Task<IReadOnlyDictionary<string, TagStyleRow>> Styles(CancellationToken token) =>
-        await NeverUsed(token) ? new Dictionary<string, TagStyleRow>()
-            : await db.TagStyles.AsNoTracking().ToDictionaryAsync(row => row.Key, StringComparer.Ordinal, token);
+        await Styled(token) ? await db.TagStyles.AsNoTracking().ToDictionaryAsync(row => row.Key, StringComparer.Ordinal, token)
+            : new Dictionary<string, TagStyleRow>();
+
+    private Task<bool> Styled(CancellationToken token) => db.AdminDocuments.AnyAsync(d => d.Id == StylesId, token);
 
     /// <summary>Whether any item carries the tag.</summary>
     public async Task<bool> Carried(string tag, CancellationToken token)
@@ -130,12 +134,13 @@ public sealed class ItemTagStore(FamilyDb db, TimeProvider clock) : Application.
     public async Task SetStyle(string tag, string colour, string meaning, string actor, CancellationToken token)
     {
         var key = TagRules.Key(tag);
-        var row = await db.TagStyles.SingleOrDefaultAsync(style => style.Key == key, token);
+        var styled = await Styled(token);
+        var row = styled ? await db.TagStyles.SingleOrDefaultAsync(style => style.Key == key, token) : null;
         var now = clock.GetUtcNow().UtcTicks;
+        if (!styled) db.Add(new AdminDocument { Id = StylesId, Data = "{}" });
         if (colour == TagRules.Sand && meaning.Length == 0)
         {
-            if (row == null) return;
-            db.Remove(row);
+            if (row != null) db.Remove(row);
         }
         else if (row == null)
             db.Add(new TagStyleRow { Key = key, Colour = colour, Meaning = meaning, UpdatedBy = actor, UpdatedTicks = now });
@@ -164,7 +169,7 @@ public sealed class ItemTagStore(FamilyDb db, TimeProvider clock) : Application.
             db.RemoveRange(moving);
             foreach (var row in moving.Where(row => !carried.Contains((row.Kind, row.ItemId))))
                 db.Add(new ItemTagRow { Kind = row.Kind, ItemId = row.ItemId, Key = toKey, Label = label, AddedBy = row.AddedBy, AddedTicks = row.AddedTicks });
-            var styles = await db.TagStyles.Where(style => style.Key == fromKey || style.Key == toKey).ToListAsync(token);
+            var styles = await Styled(token) ? await db.TagStyles.Where(style => style.Key == fromKey || style.Key == toKey).ToListAsync(token) : [];
             if (styles.FirstOrDefault(style => style.Key == fromKey) is { } style)
             {
                 db.Remove(style);
@@ -183,7 +188,7 @@ public sealed class ItemTagStore(FamilyDb db, TimeProvider clock) : Application.
         var key = TagRules.Key(tag);
         var rows = await db.ItemTags.Where(row => row.Key == key).ToListAsync(token);
         db.RemoveRange(rows);
-        db.RemoveRange(await db.TagStyles.Where(style => style.Key == key).ToListAsync(token));
+        if (await Styled(token)) db.RemoveRange(await db.TagStyles.Where(style => style.Key == key).ToListAsync(token));
         await Touch(new { deleted = key, actor, at = clock.GetUtcNow().UtcTicks }, token);
         await db.SaveChangesAsync(token);
         return rows.Count;
