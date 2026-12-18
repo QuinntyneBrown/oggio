@@ -31,11 +31,7 @@ const failed = 'Couldn’t generate an image. Try again.';
       <og-textarea [(value)]="prompt" [rows]="3" [maxLength]="1000" [readonly]="busy()" />
     </og-form-field>
     @if (!options().length && state() !== 'generating') {
-      <og-button
-        variant="accent"
-        size="sm"
-        [disabled]="!prompt().trim()"
-        (activated)="generate()"
+      <og-button variant="accent" size="sm" [disabled]="!prompt().trim()" (activated)="generate()"
         ><og-icon name="sparkles" /> Generate</og-button
       >
     }
@@ -51,7 +47,8 @@ const failed = 'Couldn’t generate an image. Try again.';
     @if (state() === 'generating' || options().length) {
       <ul class="options" [class.wide]="hero()" aria-label="Options">
         @for (slot of slots(); track $index) {
-          @let waiting = state() === 'generating' || (state() === 'changing' && $index === picked());
+          @let waiting =
+            state() === 'generating' || (state() === 'changing' && $index === picked());
           @let on = !waiting && !!slot && $index === picked();
           <li>
             <button
@@ -116,9 +113,12 @@ const failed = 'Couldn’t generate an image. Try again.';
       </div>
     }
     <p class="note">
-      Made by {{ hero() ? 'Nano Banana Pro (Gemini 3 Pro Image)' : 'Nano Banana (Gemini 2.5 Flash Image)' }}
+      Made by
+      {{
+        hero() ? 'Nano Banana Pro (Gemini 3 Pro Image)' : 'Nano Banana (Gemini 2.5 Flash Image)'
+      }}
       through Oggio’s server. Images carry Google’s SynthID watermark and are marked “Illustration”
-      on {{ hero() ? 'the collection’s' : 'the event’s' }} page.
+      on {{ hero() ? 'the collection’s' : (page() ?? 'the event’s') }} page.
     </p>
   `,
 })
@@ -131,6 +131,8 @@ export class GenerateImage {
   /** The prompt drafted from the event or the collection. */
   readonly draft = input.required<string>();
   readonly useLabel = input.required<string>();
+  /** Whose page labels the picture "Illustration", when it is not an event's (L2-388). */
+  readonly page = input<string | null>(null);
   /** Puts the picked option where it belongs. When it fails, the options stay. */
   readonly use = input.required<(option: GeneratedOption) => Promise<void>>();
   protected readonly hero = computed(() => this.kind() === 'hero');

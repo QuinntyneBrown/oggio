@@ -255,3 +255,29 @@ test('tells someone refused the list that they lack permission, with no retry (L
   await expect(restaurants.noPermission).toBeVisible();
   await expect(restaurants.rows).toHaveCount(0);
 });
+
+test('generates a photo from a prompt the form starts and adds it as an Illustration (L2-388 criterion 4)', async ({
+  api,
+  restaurants,
+}) => {
+  api.session.imageGeneration = true;
+  await restaurants.open('/restaurants');
+  await restaurants.openRow('Pasta Corner');
+  await restaurants.openGenerator();
+  await expect(restaurants.generate.prompt).toHaveValue(/Italian restaurant, Pasta Corner/);
+  await restaurants.generateFrom('A window table with a high chair');
+  await expect(restaurants.photoNotes).toHaveCount(1);
+  await expect(restaurants.photoNotes.first()).toContainText('Illustration');
+  expect(api.generations.at(-1)).toMatchObject({ prompt: 'A window table with a high chair' });
+});
+
+test('offers no photo generation where the server has no key (L2-388 criterion 4)', async ({
+  api,
+  restaurants,
+}) => {
+  api.session.imageGeneration = false;
+  await restaurants.open('/restaurants');
+  await restaurants.openRow('Pasta Corner');
+  await expect(restaurants.photoInput).toBeVisible();
+  await expect(restaurants.generatePhoto).toBeHidden();
+});
