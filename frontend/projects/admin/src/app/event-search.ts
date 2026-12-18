@@ -282,6 +282,7 @@ export class EventSearch {
     maxAge: 'Maximum age',
     activity: 'Activity or interest',
     category: 'Category',
+    tag: 'Tag',
     score: 'Score',
     occasion: 'Occasion score',
     verified: 'Verified today',
@@ -327,6 +328,7 @@ export class EventSearch {
       activity: () =>
         activities?.map((name) => JSON.stringify(name)) ?? named((event) => event.facts?.activity),
       category: () => [...named((event) => event.facts?.category), 'null'],
+      tag: () => [...named((event) => event.facts?.tags), 'null'],
       price: () => ['0', '10', '20', 'null'],
       score: () => ['60', '85', 'null'],
       driveMinutes: () => ['15', '30', '60'],

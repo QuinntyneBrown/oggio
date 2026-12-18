@@ -1,14 +1,28 @@
 {
   "today": "2026-06-13",
   "events": [
-    {"id": "swim", "title": "Family swim", "venue": "Lakeshore Pool", "organiser": "City of Toronto", "city": "Toronto", "activity": ["Swimming"], "category": "Sport", "date": "2026-06-13", "startTime": "09:30", "price": 0, "minAge": 0, "maxAge": 120, "score": 62, "verified": true},
-    {"id": "paddle", "title": "Paddle a canoe", "venue": "Mooney’s Bay Beach", "organiser": "Ottawa River Guides", "city": "Ottawa", "activity": ["Swimming", "Nature"], "category": "Outdoors", "date": "2026-06-13", "startTime": "10:00", "price": 24.5, "minAge": 6, "maxAge": 12, "score": 88, "verified": true},
+    {"id": "swim", "title": "Family swim", "venue": "Lakeshore Pool", "organiser": "City of Toronto", "city": "Toronto", "activity": ["Swimming"], "category": "Sport", "date": "2026-06-13", "startTime": "09:30", "price": 0, "minAge": 0, "maxAge": 120, "score": 62, "verified": true, "tags": ["Rainy day"]},
+    {"id": "paddle", "title": "Paddle a canoe", "venue": "Mooney’s Bay Beach", "organiser": "Ottawa River Guides", "city": "Ottawa", "activity": ["Swimming", "Nature"], "category": "Outdoors", "date": "2026-06-13", "startTime": "10:00", "price": 24.5, "minAge": 6, "maxAge": 12, "score": 88, "verified": true, "tags": ["Date Night", "18+"]},
     {"id": "story", "title": "Story \"under\" the trees", "venue": "Main Library", "organiser": "Ottawa Public Library", "city": "Ottawa", "activity": ["Books & stories"], "category": "Arts", "date": "2026-06-13", "startTime": "10:00", "price": 0, "minAge": 0, "maxAge": 5, "score": null, "verified": false},
-    {"id": "museum", "title": "Nuit au Musée d’été", "venue": "Museum of Nature", "organiser": "", "city": "Ottawa", "activity": ["Museums"], "category": null, "date": "2026-06-14", "startTime": "18:00", "price": null, "minAge": 3, "maxAge": 120, "score": 91, "verified": true},
-    {"id": "skate", "title": "Skate night", "venue": "Rideau Rink", "organiser": "Rideau Skaters", "city": "", "activity": ["Skating"], "category": "Sport", "date": "2026-07-01", "startTime": "19:15", "price": 5, "minAge": 8, "maxAge": 17, "score": 45, "verified": true},
-    {"id": "film", "title": "Open air film", "venue": "City Hall", "organiser": "City of Toronto", "city": "Toronto", "activity": [], "category": "Films", "date": "2026-07-02", "startTime": "21:00", "price": 0, "minAge": 0, "maxAge": 120, "score": 62, "verified": false}
+    {"id": "museum", "title": "Nuit au Musée d’été", "venue": "Museum of Nature", "organiser": "", "city": "Ottawa", "activity": ["Museums"], "category": null, "date": "2026-06-14", "startTime": "18:00", "price": null, "minAge": 3, "maxAge": 120, "score": 91, "verified": true, "tags": ["Date Night", "Hidden gem"]},
+    {"id": "skate", "title": "Skate night", "venue": "Rideau Rink", "organiser": "Rideau Skaters", "city": "", "activity": ["Skating"], "category": "Sport", "date": "2026-07-01", "startTime": "19:15", "price": 5, "minAge": 8, "maxAge": 17, "score": 45, "verified": true, "tags": ["Date Night", "Rainy day"]},
+    {"id": "film", "title": "Open air film", "venue": "City Hall", "organiser": "City of Toronto", "city": "Toronto", "activity": [], "category": "Films", "date": "2026-07-02", "startTime": "21:00", "price": 0, "minAge": 0, "maxAge": 120, "score": 62, "verified": false, "tags": []}
   ],
   "rules": [
+    {"rule": "tag = \"Date Night\"", "ids": ["paddle", "museum", "skate"]},
+    {"rule": "tag = \"date night\" AND tag = \"18+\"", "ids": ["paddle"]},
+    {"rule": "tag = \"Rainy day\" OR tag = \"Hidden gem\"", "ids": ["swim", "museum", "skate"]},
+    {"rule": "NOT tag IN (\"18+\", \"Rainy day\")", "ids": ["story", "museum", "film"]},
+    {"rule": "tag != \"Date Night\"", "ids": ["swim", "story", "film"]},
+    {"rule": "tag ~ \"NIGHT\"", "ids": ["paddle", "museum", "skate"]},
+    {"rule": "tag = null", "ids": ["story", "film"]},
+    {"rule": "tag != null", "ids": ["swim", "paddle", "museum", "skate"]},
+    {"rule": "tag IN (\"Hidden gem\", null)", "ids": ["story", "museum", "film"]},
+    {"rule": "tag = \"Nobody\"", "ids": []},
+    {"rule": "tag = \"Date Night\" AND tag = \"Nobody\"", "ids": []},
+    {"rule": "tag = \"Date Night\" AND NOT tag = \"18+\" AND city = \"Ottawa\"", "ids": ["museum"]},
+    {"rule": "(tag = \"Date Night\" OR tag = \"Rainy day\") AND NOT (tag = \"18+\" OR tag = \"Hidden gem\") ORDER BY title", "ids": ["swim", "skate"]},
+    {"rule": "tag = \"Date Night\" AND tag = \"new and exciting\" AND NOT tag IN (\"Fitness\", \"18+\")", "ids": []},
     {"rule": "activity = \"Swimming\"", "ids": ["swim", "paddle"]},
     {"rule": "activity IN (\"swimming\", \"MUSEUMS\") ORDER BY date DESC", "ids": ["museum", "swim", "paddle"]},
     {"rule": "ACTIVITY != \"Swimming\"", "ids": ["story", "museum", "skate", "film"]},
@@ -57,6 +71,9 @@
     {"rule": "  \n price = 0\nAND verified = true  ", "ids": ["swim"]}
   ],
   "problems": [
+    {"rule": "tag > \"a\"", "message": "Use =, !=, IN, ~ with tag. (column 5)"},
+    {"rule": "tag = night", "message": "Use non-empty text in double quotes. (column 7)"},
+    {"rule": "tag = \"Date Night\" AND tags = \"18+\"", "message": "Unknown field. Try title. (column 24)"},
     {"rule": "eligible = true", "message": "eligible needs a household, so a collection can’t use it. (column 1)"},
     {"rule": "price = 0 AND DISTANCE <= 5", "message": "distance needs a household, so a collection can’t use it. (column 15)"},
     {"rule": "activity = \"Swimming\" AND driveMinutes <= 30", "message": "driveMinutes needs a household, so a collection can’t use it. (column 27)"},

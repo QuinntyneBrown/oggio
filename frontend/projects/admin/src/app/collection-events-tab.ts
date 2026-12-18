@@ -48,7 +48,7 @@ const shownFirst = 20;
         class="rule"
         data-field="rule"
         label="Rule"
-        help="Same language as the event picker. A collection can use activity, category, date, startTime, price, age, minAge, maxAge, score, verified, city, venue, organiser, title and text."
+        help="Same language as the event picker. A collection can use activity, category, tag, date, startTime, price, age, minAge, maxAge, score, verified, city, venue, organiser, title and text."
         [error]="ruleProblem()"
       >
         <og-textarea [(value)]="rule" [rows]="3" [maxLength]="2000" [spellcheck]="false" />

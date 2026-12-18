@@ -86,6 +86,7 @@ public static class DataServices
         Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddSingleton<Oggio.Application.Events.IEventPhotos, Oggio.Application.Events.NoEventPhotos>(services);
         services.AddScoped<EventDetailStore>();
         services.AddScoped<ItemTagStore>();
+        services.AddScoped<Oggio.Application.Collections.IEventTags>(s => s.GetRequiredService<ItemTagStore>());
         services.AddScoped<Oggio.Application.Events.IEventDetailStore>(s => s.GetRequiredService<EventDetailStore>());
         services.AddScoped<IFeedStore, FeedStore>();
         services.AddScoped<SourceMonitor>();

@@ -32,7 +32,7 @@ test('shows what the rule finds today (L2-328 criteria 1, 2, 7 and 8)', async ({
   await expect(collection.how).toContainText('Exactly these, in this order');
   await expect(collection.rule).toHaveValue(swims);
   await expect(collection.rule).toHaveAccessibleDescription(
-    'Same language as the event picker. A collection can use activity, category, date, startTime, price, age, minAge, maxAge, score, verified, city, venue, organiser, title and text.',
+    'Same language as the event picker. A collection can use activity, category, tag, date, startTime, price, age, minAge, maxAge, score, verified, city, venue, organiser, title and text.',
   );
   await expect(collection.found).toHaveText(
     '24 events match today · the list changes as listings do',

@@ -14,14 +14,14 @@ namespace Oggio.Api.Email;
 /// <remarks>As in <see cref="CollectionSignups"/>, nothing reads the tables while emails can't go out.</remarks>
 public sealed class CollectionUpdates(FamilyDb db, CollectionPages pages, ICollectionStore store, IListings listings, IEventPhotos photos,
     IScores scores, CollectionMail mail, CollectionTokens tokens, ShareStops stops, TimeProvider clock, IConfiguration config,
-    ILogger<CollectionUpdates> logger)
+    ILogger<CollectionUpdates> logger, IEventTags tags)
 {
     /// <summary>How long after its time a mailing can still be planned, as for the morning email.</summary>
     private static readonly TimeSpan Patience = TimeSpan.FromMinutes(30);
     private static readonly TimeSpan Fresh = TimeSpan.FromMinutes(1);
     private static readonly TimeZoneInfo Toronto = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
 
-    private EventSources Sources => new(listings, photos, scores);
+    private EventSources Sources => new(listings, photos, scores, tags);
 
     /// <summary>Keeps when each event joined each published collection.</summary>
     internal async Task Record(CancellationToken token)

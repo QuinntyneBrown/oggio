@@ -558,7 +558,7 @@ def register_admin(k):
             text = 'activity = "Swimming" AND driveMinutes <= 30' if broken else c["rule"]
             out = how + field("rule", "Rule", text, area=True, rows=3, code=True, alert=True,
                               error="driveMinutes needs a household, so a collection can’t use it. (column 27)" if broken else "",
-                              hint="Same language as the event picker. A collection can use activity, category, date, startTime, price, "
+                              hint="Same language as the event picker. A collection can use activity, category, tag, date, startTime, price, "
                                    "age, minAge, maxAge, score, verified, city, venue, organiser, title and text.")
             if broken:
                 return out + '<p class="adm-nomatch" role="status">Fix the rule to see its events.</p>'

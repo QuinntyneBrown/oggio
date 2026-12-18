@@ -16,6 +16,7 @@ export const fields = {
   maxAge: 'number',
   activity: 'text',
   category: 'text',
+  tag: 'text',
   price: 'number',
   score: 'number',
   occasion: 'number',
@@ -98,6 +99,8 @@ function read(item: PickedEvent, key: Field, eligible: Eligible): Scalar | strin
       return occasions.get(item) ?? null;
     case 'age':
       return f?.minAge ?? null;
+    case 'tag':
+      return f?.tags ?? [];
     default:
       return f?.[key] ?? null;
   }
@@ -133,6 +136,9 @@ function comparison(key: Field, op: string, values: Scalar[]): Predicate {
         }
       });
     };
+    // An item with no tags has none to compare, so only a test for null finds it.
+    if (key === 'tag' && Array.isArray(field) && !field.length)
+      return negate !== values.includes(null);
     return negate !== (Array.isArray(field) ? field.some(test) : test(field));
   };
 }

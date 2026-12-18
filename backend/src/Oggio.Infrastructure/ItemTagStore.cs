@@ -8,7 +8,7 @@ namespace Oggio.Infrastructure;
 /// The tags of events, restaurants and films (L2-391). Every change also changes one revision row, which is all
 /// a replica reads to learn that something changed.
 /// </summary>
-public sealed class ItemTagStore(FamilyDb db, TimeProvider clock)
+public sealed class ItemTagStore(FamilyDb db, TimeProvider clock) : Application.Collections.IEventTags
 {
     public const string RevisionId = "item-tags";
 
@@ -27,6 +27,8 @@ public sealed class ItemTagStore(FamilyDb db, TimeProvider clock)
         await NeverUsed(token) ? new Dictionary<string, string[]>(StringComparer.Ordinal)
             : (await db.ItemTags.AsNoTracking().Where(row => row.Kind == kind).ToListAsync(token)).GroupBy(row => row.ItemId)
                 .ToDictionary(group => group.Key, Labels, StringComparer.Ordinal);
+
+    public Task<IReadOnlyDictionary<string, string[]>> OfEvents(CancellationToken token) => Of(TagRules.Event, token);
 
     public async Task<string[]> Of(string kind, string itemId, CancellationToken token) =>
         await NeverUsed(token) ? [] : Labels(await db.ItemTags.AsNoTracking().Where(row => row.Kind == kind && row.ItemId == itemId).ToListAsync(token));

@@ -78,8 +78,12 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
             .Select(e => found.GetValueOrDefault(e.Card.Id)?.Number is int number
                 ? e with { Card = e.Card with { Score = number } } : e)
             .OrderBy(e => e.Start).ThenBy(e => e.Card.Id, StringComparer.Ordinal)];
-        return checkSample ? SampleCheck.Build(upcoming, snapshot, listings.IsMerged, catalog, travel, now, origin)
-            : upcoming;
+        if (!checkSample) return upcoming;
+        var built = SampleCheck.Build(upcoming, snapshot, listings.IsMerged, catalog, travel, now, origin);
+        // A picker's query can read staff's tags (L2-396).
+        var tags = await new ItemTagStore(db, clock).Of(TagRules.Event, token);
+        return tags.Count == 0 ? built : [.. built.Select(e => e.Card.Facts is { } facts && tags.TryGetValue(e.Card.Id, out var carried)
+            ? e with { Card = e.Card with { Facts = facts with { Tags = carried } } } : e)];
     }
 
     private async Task<Dictionary<string, AdminEvent>> Events(CancellationToken token)

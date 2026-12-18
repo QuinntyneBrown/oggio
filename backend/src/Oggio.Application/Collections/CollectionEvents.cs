@@ -6,7 +6,16 @@ using Oggio.Domain;
 namespace Oggio.Application.Collections;
 
 /// <summary>The scoped services a collection's events are read from.</summary>
-public sealed record EventSources(IListings Listings, IEventPhotos Photos, IScores Scores);
+public sealed record EventSources(IListings Listings, IEventPhotos Photos, IScores Scores, IEventTags? Tags = null);
+
+/// <summary>The tags staff gave events, which a rule can read (L2-396). They are never shown to a family.</summary>
+public interface IEventTags
+{
+    /// <summary>Changes whenever any tag does. Null before the first tag is stored.</summary>
+    Task<Guid?> Revision(CancellationToken token);
+    /// <summary>The tags of every tagged event, by event ID.</summary>
+    Task<IReadOnlyDictionary<string, string[]>> OfEvents(CancellationToken token);
+}
 
 /// <summary>An event a collection can show. <c>Start</c> is in the time of the place it is at.</summary>
 public sealed record CollectionEntry(string Id, Listing Item, DateTimeOffset Start, EventPhoto Photo);
@@ -26,6 +35,33 @@ public sealed class CollectionEvents(EventPages events, Catalog catalog, TimePro
     private static readonly CompareInfo Plain = CultureInfo.InvariantCulture.CompareInfo;
     // Many events share a venue, so each position is measured once.
     private readonly ConcurrentDictionary<(double, double), string> cities = new();
+    public static readonly TimeSpan CheckTagsEvery = TimeSpan.FromSeconds(30);
+    private sealed record Tagged(Guid? Revision, IReadOnlyDictionary<string, string[]> Tags, DateTimeOffset ConfirmedAt);
+    private static readonly IReadOnlyDictionary<string, string[]> NoTags = new Dictionary<string, string[]>();
+    private volatile Tagged? tagged;
+
+    /// <summary>Call when this replica changes a tag, so its next answer reads them again.</summary>
+    public void TagsChanged() => tagged = null;
+
+    // Every event's tags in memory. A replica asks for one revision at most every 30 seconds and reads the tags again
+    // only when it differs, as it does for event details. A rule that cannot read tags sees none.
+    private async Task<IReadOnlyDictionary<string, string[]>> Tags(IEventTags? source, CancellationToken token)
+    {
+        if (source == null) return NoTags;
+        var now = clock.GetUtcNow();
+        var saved = tagged;
+        if (saved != null && now - saved.ConfirmedAt < CheckTagsEvery) return saved.Tags;
+        try
+        {
+            var revision = await source.Revision(token);
+            if (saved != null && saved.Revision == revision) return (tagged = saved with { ConfirmedAt = now }).Tags;
+            return (tagged = new(revision, revision == null ? NoTags : await source.OfEvents(token), now)).Tags;
+        }
+        catch (Exception) when (!token.IsCancellationRequested)
+        {
+            return (tagged = (saved ?? new(null, NoTags, now)) with { ConfirmedAt = now }).Tags;
+        }
+    }
 
     /// <summary>The published events that have not ended, read once for a whole answer.</summary>
     public async Task<Open> Read(EventSources sources, CancellationToken token)
@@ -34,10 +70,10 @@ public sealed class CollectionEvents(EventPages events, Catalog catalog, TimePro
         var open = (await events.Stored(sources.Listings, token)).Select(known => known.Item)
             .Where(item => item.End > now && item.VerifiedAt != null && item.StartConflict == null)
             .Select(item => (Id: Verification.EventId(item), Item: item)).DistinctBy(x => x.Id).ToArray();
-        return new(this, open, await sources.Photos.For([.. open.Select(x => x.Id)], token), sources.Scores, now);
+        return new(this, open, await sources.Photos.For([.. open.Select(x => x.Id)], token), sources.Scores, now, await Tags(sources.Tags, token));
     }
 
-    private CollectionCandidate Candidate(string id, Listing item, int? score, DateTimeOffset now)
+    private CollectionCandidate Candidate(string id, Listing item, int? score, DateTimeOffset now, string[] tags)
     {
         var start = Local(item);
         var city = cities.GetOrAdd((item.Latitude, item.Longitude), _ => new Place(item.Latitude, item.Longitude, "").NearestCity(catalog) ?? "");
@@ -45,7 +81,10 @@ public sealed class CollectionEvents(EventPages events, Catalog catalog, TimePro
         return new(id, item.Title, item.Venue, organiser, city, item.Interests, item.Category,
             start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), start.ToString("HH:mm", CultureInfo.InvariantCulture),
             (double?)item.Price, item.MinAge, item.MaxAge, score,
-            item.VerifiedAt is { } at && at <= now && Day(at) == Day(now) && !item.NeedsAvailabilityCheck(now));
+            item.VerifiedAt is { } at && at <= now && Day(at) == Day(now) && !item.NeedsAvailabilityCheck(now))
+        {
+            Tags = tags
+        };
     }
 
     private DateTimeOffset Local(Listing item) => TimeZoneInfo.ConvertTime(item.Start, events.Near(item).Zone);
@@ -58,11 +97,13 @@ public sealed class CollectionEvents(EventPages events, Catalog catalog, TimePro
         private readonly Dictionary<string, CollectionEntry> showing;
         private readonly IScores scores;
         private readonly DateTimeOffset now;
+        private readonly IReadOnlyDictionary<string, string[]> tags;
         private CollectionCandidate[]? candidates;
 
-        internal Open(CollectionEvents owner, (string Id, Listing Item)[] open, IReadOnlyDictionary<string, EventPhoto[]> photos, IScores scores, DateTimeOffset now)
+        internal Open(CollectionEvents owner, (string Id, Listing Item)[] open, IReadOnlyDictionary<string, EventPhoto[]> photos, IScores scores, DateTimeOffset now,
+            IReadOnlyDictionary<string, string[]> tags)
         {
-            (this.owner, this.open, this.scores, this.now) = (owner, open, scores, now);
+            (this.owner, this.open, this.scores, this.now, this.tags) = (owner, open, scores, now, tags);
             showing = open.Where(x => photos.ContainsKey(x.Id)).ToDictionary(x => x.Id, x => new CollectionEntry(x.Id, x.Item, owner.Local(x.Item), photos[x.Id][0]));
         }
 
@@ -109,7 +150,7 @@ public sealed class CollectionEvents(EventPages events, Catalog catalog, TimePro
         private async Task<CollectionCandidate[]> Candidates(CancellationToken token)
         {
             var found = await scores.Read(open.Select(x => x.Id), token);
-            return [.. open.Select(x => owner.Candidate(x.Id, x.Item, found.GetValueOrDefault(x.Id)?.Number, now))];
+            return [.. open.Select(x => owner.Candidate(x.Id, x.Item, found.GetValueOrDefault(x.Id)?.Number, now, tags.GetValueOrDefault(x.Id) ?? []))];
         }
 
         /// <summary>The first events whose title holds these words, whatever their case and accents (L2-328 criterion 6).</summary>

@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-250
+// Traces to: L2-250, L2-396
 // Description: Compile the editor's query once and order a fixed catalogue with explicit unknowns.
 import { describe, it, expect } from 'vitest';
 import { compile } from './event-query';
@@ -190,5 +190,27 @@ describe('event query', () => {
     const found = query.run(many, () => true);
     expect(performance.now() - start).toBeLessThan(200);
     expect(found).toHaveLength(3333);
+  });
+
+  // L2-396: staff's tags are one more text field, in every scope.
+  it('reads tags with AND, OR and NOT, and suggests the tags in use', () => {
+    const tagged = [
+      { ...ice, facts: { ...ice.facts, tags: ['Date Night', '18+'] } },
+      { ...unknown, facts: { ...unknown.facts, tags: ['Rainy day'] } },
+      card,
+    ];
+    const find = (q: string, scope: 'picker' | 'events' | 'collection' = 'picker') =>
+      compile(q, scope)
+        .run(tagged, () => true)
+        .map((e) => e.id);
+    expect(find('tag = "date night" AND tag = "18+"')).toEqual(['ice']);
+    expect(find('tag = "Date Night" OR tag = "Rainy day"', 'events')).toEqual(['u', 'ice']);
+    expect(find('NOT tag IN ("18+", "Hidden gem")', 'collection')).toEqual(['u', 'swim']);
+    expect(find('tag = null')).toEqual(['swim']);
+    expect(find('tag = "Nobody"')).toEqual([]);
+    expect(find('tag = "Rainy day" AND driveMinutes <= 30 FROM "M5V"')).toEqual(['u']);
+    const words = new EventSearch().words(tagged);
+    expect(words.fields.get('tag')).toBe('Tag');
+    expect(words.values('tag')).toEqual(['"18+"', '"Date Night"', '"Rainy day"', 'null']);
   });
 });
