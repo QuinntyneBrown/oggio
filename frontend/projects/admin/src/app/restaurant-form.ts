@@ -59,6 +59,13 @@ const blank = (): RestaurantDetails => ({
       display: grid;
       gap: var(--space-2);
     }
+    .card {
+      display: grid;
+      gap: var(--space-1);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-lg);
+      background: var(--color-bg-surface);
+    }
     .bar {
       display: flex;
       flex-wrap: wrap;
@@ -174,6 +181,18 @@ const blank = (): RestaurantDetails => ({
           }
         </fieldset>
         <p class="muted">Photos are kept as they are.</p>
+        <section class="preview" aria-labelledby="preview-title">
+          <h2 id="preview-title">Preview</h2>
+          <p class="muted">How families will see it in the list.</p>
+          <div class="card">
+            <strong>{{ name() || 'Name' }}</strong>
+            <span class="muted">
+              {{ openNow() ? 'Open now' : 'Closed now' }} · {{ cuisine() || 'Cuisine' }} ·
+              {{ area() || 'Area' }}{{ price() ? ' · ' + '$'.repeat(+price()) : '' }}
+            </span>
+            <span>{{ summary() }}</span>
+          </div>
+        </section>
         @if (todo().length) {
           <p class="muted">
             {{ todo().length }} {{ todo().length === 1 ? 'thing' : 'things' }} to finish before it
@@ -199,6 +218,27 @@ export class RestaurantForm {
   protected readonly family = FAMILY;
   protected readonly days = DAYS;
   protected readonly week = signal<Line[][]>(emptyWeek());
+  /** Whether it is open this minute in Toronto, from the hours as typed, for the preview (L2-388 criterion 2). */
+  protected readonly openNow = computed(() => {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Toronto',
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(now);
+    const at = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+    const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(at('weekday'));
+    const minute = Number(at('hour')) * 60 + Number(at('minute'));
+    const mins = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+    return this.periods().some((p) => {
+      const [start, end] = [mins(p.opens), mins(p.closes)];
+      const today = p.weekday === day && minute >= start && (end > start ? minute < end : true);
+      const carried = end <= start && p.weekday === (day + 6) % 7 && minute < end;
+      return today || carried;
+    });
+  });
   /** What a draft still needs before it can be published (L2-374 criterion 4). */
   protected readonly todo = computed(() =>
     (

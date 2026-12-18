@@ -209,3 +209,17 @@ test('says when a name at an address is already listed, links to it, and lets th
     .poll(() => api.restaurants.filter((item) => item.name === 'pasta corner').length)
     .toBe(1);
 });
+
+test('previews the family listing as the form is filled (L2-388 criterion 2)', async ({
+  restaurants,
+}) => {
+  await restaurants.open('/restaurants/new');
+  await expect(restaurants.preview).toContainText('Closed now · Cuisine · Area');
+  await restaurants.enter('Name', 'Garden Table');
+  await restaurants.enter('Cuisine', 'Brunch');
+  await restaurants.enter('Area', 'The Glebe');
+  await restaurants.enter('One-line summary', 'Pancakes for everyone.');
+  await expect(restaurants.preview).toContainText('Garden Table');
+  await expect(restaurants.preview).toContainText('Closed now · Brunch · The Glebe');
+  await expect(restaurants.preview).toContainText('Pancakes for everyone.');
+});
