@@ -39,6 +39,11 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**18 December 2026: tags.** No token changed value and no page moved (L2-391 to L2-395).
+
+- Three components added for Oggio Admin: [Tag](components/tag.html), a staff label shown as a neutral chip; [Tag field](components/tag-field.html), a combobox that suggests tags in use; and [Tag filter](components/tag-filter.html), must-have and leave-out tags with “All of them” or “Any of them”.
+- `assets/admin.css` gained the `tag`, `tag-list`, `tag-field`, `tag-filter` and `tag-finder` sections. Admin navigation gained “Tags” after Collections.
+
 **17 December 2026: generated images.** No token changed value and no page moved (L2-363 to L2-367).
 
 - Two components added. For Oggio Admin: [Generate image panel](components/generate-image-panel.html), the prompt, the two options, the change field and the note, at 4:3 for an event and 21:9 for a hero. For families: [Illustration label](components/illustration-label.html), the solid chip on a generated picture.

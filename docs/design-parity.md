@@ -242,3 +242,11 @@ Newest last. Each area has its own table, so changes made side by side do not me
 ### Add event (#666)
 
 [Magic Patterns](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=tfYp18QsKz2nVLemcmADwb) and [offline states](mocks/pages/admin-add-event/default.html). Use Canadian dollars, postal codes and catalogue places. Link prefill uses known listings, so the server never fetches an arbitrary URL. Reuse the Event Images generation dialog. The saved, duplicate and failure examples extend the four main design states.
+
+### Tags (#724)
+
+[Magic Patterns](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=pUpGwohfUMDzFSPV66mgPL) and [the mocks](mocks/pages/admin-tags/default.html). The page, the “Tagged with” box, “All of them · AND” and “Any of them · OR”, “Popular”, the kind buttons, the search and each result with “Edit tags” follow the design. The differences are listed under [Kept different on purpose](#kept-different-on-purpose).
+
+| Date | Screens | What changed |
+|---|---|---|
+| 18 Dec 2026 | [Tags](mocks/pages/admin-tags/default.html), [Events](mocks/pages/admin-events/tags.html), [Restaurants](mocks/pages/admin-restaurants/tags.html), [Film feed](mocks/pages/admin-film-feed/tags.html), [Event details](mocks/pages/admin-event-details/default.html), [Edit restaurant](mocks/pages/admin-add-restaurant/edit.html) | Mocks added for the Tags page in 17 states, the Tags group of each list’s filters, tags on each row and the Tags field. Derived here: loading, empty, error, forbidden, read-only, a tag over 60 characters and a failed save. Tags are neutral chips; the design’s six tag colours are not used. |
