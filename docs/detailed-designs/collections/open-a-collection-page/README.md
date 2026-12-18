@@ -132,7 +132,7 @@ The answer keeps the API's `Cache-Control: no-store`, and the admin host already
 
 ### The landing page (L2-384)
 
-A public page at `/collections` lists the published collections. It reads the same revision-checked store as the collection page, so a publish shows within a minute, and it sends only each collection's name, tagline, hero, counts and link: a draft or scheduled collection is never sent, not hidden. The featured collection leads and the rest follow by when they were last updated, until Admin can choose the order. The [mocks](../../../mocks/pages/collections-page/default.html) cover default, signed-in, loading, empty and error. Not built yet.
+A public page at `/collections` lists the published collections. It reads the same revision-checked store as the collection page, so a publish shows within a minute, and it sends only each collection's name, tagline, hero, counts and link: a draft or scheduled collection is never sent, not hidden. The featured collection leads and the rest follow by when they were last updated, until Admin can choose the order. The [mocks](../../../mocks/pages/collections-page/default.html) cover default, signed-in, loading, empty and error. `GET /api/collections` is built: a `ListCollections` query reads the published collections from the store, and the controller adds the count of restaurants that are still published. The answer is public and kept for a minute. The page, followers and the featured choice are not built yet.
 
 ## Requirements
 
