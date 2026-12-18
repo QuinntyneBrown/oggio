@@ -42,6 +42,7 @@ test.describe('a visitor', () => {
     await expect(page.getByText('11:30 – 21:00').first()).toBeVisible();
     await expect(page.getByText('12 Elgin St, Ottawa')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Get directions' })).toBeVisible();
+    await expect(page.getByRole('img', { name: /^Map showing / })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Website' })).toHaveAttribute(
       'href',
       'https://pastacorner.example',

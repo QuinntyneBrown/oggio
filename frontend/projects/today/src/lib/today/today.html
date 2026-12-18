@@ -93,6 +93,9 @@
         <og-today-carousels [day]="result" />
       }
     }
+    @defer (on idle) {
+      <og-today-eat />
+    }
   }
   @for (notice of notifications(); track notice) {
     <og-toast
