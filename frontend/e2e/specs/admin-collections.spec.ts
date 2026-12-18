@@ -202,7 +202,7 @@ for (const width of [320, 390, 767]) {
     }
     expect(new Set(await collections.tabIcons()).size).toBe(1);
     await collections.openMore();
-    await expect(collections.moreLinks).toHaveText(['Sources', 'Restaurants', 'Admins']);
+    await expect(collections.moreLinks).toHaveText(['Sources', 'Tags', 'Restaurants', 'Admins']);
     await expect(collections.moreMenu).toBeInViewport({ ratio: 1 });
     await collections.checkAccessibility();
     await collections.escape();
@@ -216,7 +216,7 @@ for (const width of [320, 390, 767]) {
   });
 }
 
-test('lists seven destinations beside the page from 768px (L2-325 criterion 1, L2-387 criterion 1)', async ({
+test('lists eight destinations beside the page from 768px (L2-325 criterion 1, L2-387 criterion 1, L2-395 criterion 1)', async ({
   shell,
 }) => {
   await shell.open('/collections');
@@ -226,6 +226,7 @@ test('lists seven destinations beside the page from 768px (L2-325 criterion 1, L
     'Sources',
     'Carousels',
     'Collections',
+    'Tags',
     'Restaurants',
     'Home page',
     'Admins',

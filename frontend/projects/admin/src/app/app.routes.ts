@@ -169,6 +169,11 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'tags',
+        title: 'Tags · Oggio Admin',
+        loadComponent: () => import('./tags').then((m) => m.Tags),
+      },
+      {
         path: 'home-page',
         title: 'Home page · Oggio Admin',
         loadComponent: () => import('./home-page').then((m) => m.HomePage),
