@@ -1138,6 +1138,35 @@ namespace Oggio.Infrastructure.Migrations
                     b.ToTable("ShareStops");
                 });
 
+            modelBuilder.Entity("Oggio.Infrastructure.TagStyleRow", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Colour")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Meaning")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("UpdatedTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("TagStyles");
+                });
+
             modelBuilder.Entity("Oggio.Infrastructure.TransferSourceRow", b =>
                 {
                     b.Property<string>("Id")

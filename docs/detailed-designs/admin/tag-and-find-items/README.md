@@ -53,7 +53,7 @@ Tags are erased with their item. Removing a restaurant or an event deletes its r
 | A new name breaks a rule, an unknown colour, or a meaning over 200 characters | 400 with the message |
 | No item carries the tag | 404, "Nobody uses “{tag}” any more." |
 
-A rename is one transaction in `ItemTagStore.Rename`: rows of items that already carry the new key are deleted, the rest move to the new key and to the label of that key when one is in use, and the style of the old key moves to the new one when the new one has none. A rename that changes only letter case keeps the key and rewrites every label. A merge is a rename to a tag in use. A delete removes every row of the key and its style. Each records the editor in `AddedBy` of the rows it writes and in `UpdatedBy` of the style.
+A rename is one save, so one transaction, in `ItemTagStore.Rename`: rows of items that already carry the new key are deleted, the rest move to the new key and to the label of that key when one is in use, and the style of the old key moves to the new one when the new one has none. A rename that changes only letter case keeps the key and rewrites every label. A merge is a rename to a tag in use. A delete removes every row of the key and its style. A moved row keeps who first added it and when, so "Made by" does not change. The editor is recorded in the `item-tags` revision and in `UpdatedBy` of the style. No transaction is opened by hand: SQL Server retries on failure, which refuses one.
 
 `PUT` takes `{ "tags": ["Date Night", "18+"] }`. Every tag is checked before any is written. The item must exist: an event in the catalogue Admin lists, a restaurant row or a film of the stored film feed.
 

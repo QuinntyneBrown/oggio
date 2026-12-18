@@ -52,6 +52,11 @@ BEGIN
   GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.ItemTags TO [oggio-api]
   GRANT SELECT, DELETE ON dbo.ItemTags TO [oggio-job]
 END
+IF OBJECT_ID('dbo.TagStyles') IS NOT NULL
+BEGIN
+  -- Staff give a tag a colour and a meaning in Oggio Admin (L2-400).
+  GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.TagStyles TO [oggio-api]
+END
 IF OBJECT_ID('dbo.EventEmbeddings') IS NOT NULL
 BEGIN
   -- Discovery keeps every event's vector current and deletes those of events that left. The API reads them, and

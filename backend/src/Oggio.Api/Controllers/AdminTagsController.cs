@@ -11,6 +11,9 @@ public sealed class AdminTagsController(AdminTags tags, AdminDirectory directory
     Application.Collections.CollectionEvents rules) : ControllerBase
 {
     public sealed record SaveTags(string?[]? Tags);
+    public sealed record RenameTag(string? From, string? To);
+    public sealed record DeleteTag(string? Tag);
+    public sealed record StyleTag(string? Tag, string? Colour, string? Meaning);
 
     [HttpGet]
     public async Task<object> InUse(CancellationToken token) => new { tags = await tags.InUse(token) };
@@ -34,5 +37,47 @@ public sealed class AdminTagsController(AdminTags tags, AdminDirectory directory
         // A collection's rule can read tags, so this replica's next answer reads them again (L2-396).
         rules.TagsChanged();
         return Ok(new { tags = stored });
+    }
+
+    /// <summary>L2-399 criteria 2 and 3: renames a tag on every item, and merges it into a tag already in use.</summary>
+    [HttpPost("rename")]
+    public async Task<ActionResult> Rename(RenameTag request, CancellationToken token)
+    {
+        var from = TagRules.Clean(request.From);
+        var to = TagRules.Clean(request.To);
+        if (TagRules.Problem(to) is { } problem) return BadRequest(new { problems = new[] { problem } });
+        if (!await store.Carried(from, token)) return NotFound(new { problems = new[] { TagRules.NobodyUses(from) } });
+        await store.Rename(from, to, directory.Me.Name, token);
+        return await Changed(token);
+    }
+
+    /// <summary>L2-399 criterion 4: takes a tag off every item and forgets its colour and meaning.</summary>
+    [HttpPost("delete")]
+    public async Task<ActionResult> Delete(DeleteTag request, CancellationToken token)
+    {
+        var tag = TagRules.Clean(request.Tag);
+        if (!await store.Carried(tag, token)) return NotFound(new { problems = new[] { TagRules.NobodyUses(tag) } });
+        await store.Delete(tag, directory.Me.Name, token);
+        return await Changed(token);
+    }
+
+    /// <summary>L2-400: sets a tag's colour and what it means.</summary>
+    [HttpPut("styles")]
+    public async Task<ActionResult> Style(StyleTag request, CancellationToken token)
+    {
+        var tag = TagRules.Clean(request.Tag);
+        var colour = (request.Colour ?? TagRules.Sand).Trim().ToLowerInvariant();
+        var meaning = (request.Meaning ?? "").Trim();
+        if (TagRules.StyleProblem(colour, meaning) is { } problem) return BadRequest(new { problems = new[] { problem } });
+        if (!await store.Carried(tag, token)) return NotFound(new { problems = new[] { TagRules.NobodyUses(tag) } });
+        await store.SetStyle(tag, colour, meaning, directory.Me.Name, token);
+        return await Changed(token);
+    }
+
+    // Every replica and collection rule reads tags again (L2-399 criterion 5), and the page redraws from one answer.
+    private async Task<ActionResult> Changed(CancellationToken token)
+    {
+        rules.TagsChanged();
+        return Ok(new { tags = await tags.InUse(token) });
     }
 }
