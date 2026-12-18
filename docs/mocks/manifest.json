@@ -990,7 +990,20 @@
         "tag-invalid",
         "save-failed",
         "saved",
-        "read-only"
+        "read-only",
+        "manage",
+        "manage-loading",
+        "manage-no-match",
+        "manage-a-z",
+        "edit-tag",
+        "edit-tag-merge",
+        "edit-tag-invalid",
+        "edit-tag-failed",
+        "merge-tag",
+        "delete-tag",
+        "manage-saved",
+        "manage-merged",
+        "manage-deleted"
       ],
       "route": "/tags",
       "requirements": [
@@ -1005,6 +1018,9 @@
         "L2-393",
         "L2-395",
         "L2-396",
+        "L2-398",
+        "L2-399",
+        "L2-400",
         "L2-119"
       ],
       "not_applicable": {}

@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**18 December 2026 · 354 of 396 requirements implemented (89%).** The [L2 register](specs/L2.md) lists **0 gaps** and **35 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**18 December 2026 · 354 of 400 requirements implemented (89%).** The [L2 register](specs/L2.md) lists **0 gaps** and **35 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -30,7 +30,7 @@
 | [You may also like](#you-may-also-like) | `L2-318–L2-324`, `L2-344` | 8/8 | 0 | 0 | 0 |
 | [Collections](#collections) | `L2-325–L2-343`, `L2-384` | 16/20 | 4 | 0 | 0 |
 | [Restaurants](#restaurants) | `L2-373–L2-383`, `L2-385–L2-389` | 9/16 | 7 | 0 | 0 |
-| [Tags](#tags) | `L2-391–L2-397` | 7/7 | 0 | 0 | 0 |
+| [Tags](#tags) | `L2-391–L2-401` | 7/11 | 0 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -634,12 +634,15 @@ A household opens Personalisation from Household or My Account. The preview upda
 
 ## Tags
 
-**7 of 7 implemented (100%).** Staff label events, restaurants and films in their own words and find things by those labels. Tags are for the team only and never show to families. [Detailed designs](detailed-designs/README.md#feature-directory) · [#724](https://github.com/QuinntyneBrown/oggio/issues/724)
+**7 of 11 implemented (64%).** Staff label events, restaurants and films in their own words and find things by those labels. Tags are for the team only and never show to families. [Detailed designs](detailed-designs/README.md#feature-directory) · [#724](https://github.com/QuinntyneBrown/oggio/issues/724) · [#756](https://github.com/QuinntyneBrown/oggio/issues/756)
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
-| Tag an event, a restaurant or a film | An editor types a tag such as “Date Night” on an item, picks from tags already in use so one tag is not spelled several ways, and removes one. The tags stay when the source is read again. Families never see them. | `L2-391`, `L2-392`, `L2-393` | 0% |
-| Filter a list by tags | An editor narrows Events, Restaurants or the films to the rows that carry all of the chosen tags, or any of them, leaves some tags out, and shares the address of what they see. | `L2-394` | 0% |
-| Find everything with a tag | An editor opens Tags, picks “Date Night” and “18+”, and gets the events, restaurants and films that carry both in one list, each opening its own page. | `L2-395` | 0% |
-| Select by tag in a query | An editor writes `tag = "Date Night" AND NOT tag = "Fitness"` in the event picker, in the Events query or as the rule of a collection, and the browser and the server choose the same events. | `L2-396` | 0% |
+| Tag an event, a restaurant or a film | An editor types a tag such as “Date Night” on an item, picks from tags already in use so one tag is not spelled several ways, and removes one. The tags stay when the source is read again. Families never see them. | `L2-391`, `L2-392`, `L2-393` | 100% |
+| Filter a list by tags | An editor narrows Events, Restaurants or the films to the rows that carry all of the chosen tags, or any of them, leaves some tags out, and shares the address of what they see. | `L2-394` | 100% |
+| Find everything with a tag | An editor opens Tags, picks “Date Night” and “18+”, and gets the events, restaurants and films that carry both in one list, each opening its own page. | `L2-395` | 100% |
+| Select by tag in a query | An editor writes `tag = "Date Night" AND NOT tag = "Fitness"` in the event picker, in the Events query or as the rule of a collection, and the browser and the server choose the same events. | `L2-396` | 100% |
 | Tag from the command line | An operator lists, adds and removes tags with `og tags`, previews a change first, and finds the tags in exported files. | `L2-397` | 100% |
+| Keep tags tidy | An editor opens Manage tags, sees how many events, restaurants and films carry each tag, renames “Date night” to “Date Night”, merges a duplicate into it and deletes a tag nobody needs. | `L2-398`, `L2-399` | 0% |
+| See tags by colour | An editor gives “18+” the Rose colour and a line on what it means, and sees it in Rose on every list and field in Admin. | `L2-400` | 0% |
+| Rename and delete tags from the command line | An operator renames or deletes a tag everywhere with `og tags rename` and `og tags delete`, previewing first. | `L2-401` | 0% |

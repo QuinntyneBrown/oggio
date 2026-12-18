@@ -456,6 +456,42 @@
       "bg": "--color-bg-surface-raised",
       "min": 4.5,
       "note": "“No photo? Generate one” in the Upload images dialog"
+    },
+    {
+      "fg": "--color-tag-sand-fg",
+      "bg": "--color-tag-sand-bg",
+      "min": 4.5,
+      "note": "tag text on a sand tag (L2-400)"
+    },
+    {
+      "fg": "--color-tag-sun-fg",
+      "bg": "--color-tag-sun-bg",
+      "min": 4.5,
+      "note": "tag text on a sun tag (L2-400)"
+    },
+    {
+      "fg": "--color-tag-leaf-fg",
+      "bg": "--color-tag-leaf-bg",
+      "min": 4.5,
+      "note": "tag text on a leaf tag (L2-400)"
+    },
+    {
+      "fg": "--color-tag-sky-fg",
+      "bg": "--color-tag-sky-bg",
+      "min": 4.5,
+      "note": "tag text on a sky tag (L2-400)"
+    },
+    {
+      "fg": "--color-tag-rose-fg",
+      "bg": "--color-tag-rose-bg",
+      "min": 4.5,
+      "note": "tag text on a rose tag (L2-400)"
+    },
+    {
+      "fg": "--color-tag-ink-fg",
+      "bg": "--color-tag-ink-bg",
+      "min": 4.5,
+      "note": "tag text on a ink tag (L2-400)"
     }
   ]
 }

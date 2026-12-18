@@ -195,6 +195,19 @@
   --color-fg-on-danger: var(--palette-cream);
 
   /* Toasts are ink on every theme's opposite; their accents need their own pair. */
+  /* A tag's colour (L2-400): its chip's background and text. */
+  --color-tag-sand-bg: var(--palette-paper);
+  --color-tag-sand-fg: var(--palette-ink);
+  --color-tag-sun-bg: var(--palette-sun-wash);
+  --color-tag-sun-fg: var(--palette-sun-deep);
+  --color-tag-leaf-bg: var(--palette-leaf-wash);
+  --color-tag-leaf-fg: var(--palette-leaf);
+  --color-tag-sky-bg: var(--palette-illo-cloud);
+  --color-tag-sky-fg: var(--palette-ink);
+  --color-tag-rose-bg: var(--palette-danger-wash);
+  --color-tag-rose-fg: var(--palette-danger);
+  --color-tag-ink-bg: var(--palette-ink);
+  --color-tag-ink-fg: var(--palette-cream);
   --color-toast-action: var(--palette-sun-wash);
   --color-toast-success-icon: var(--palette-leaf-light);
   --color-toast-warning-icon: var(--palette-sun-light);
@@ -483,6 +496,19 @@
   --color-danger-solid-hover: var(--palette-danger-light-deep);
   --color-fg-on-danger: var(--palette-night-900);
 
+  /* A tag's colour (L2-400): its chip's background and text. */
+  --color-tag-sand-bg: var(--palette-night-850);
+  --color-tag-sand-fg: var(--palette-night-fg);
+  --color-tag-sun-bg: var(--palette-sun-night);
+  --color-tag-sun-fg: var(--palette-sun-light-deep);
+  --color-tag-leaf-bg: var(--palette-leaf-night);
+  --color-tag-leaf-fg: var(--palette-leaf-light);
+  --color-tag-sky-bg: var(--palette-night-600);
+  --color-tag-sky-fg: var(--palette-illo-cloud);
+  --color-tag-rose-bg: var(--palette-danger-night);
+  --color-tag-rose-fg: var(--palette-danger-light);
+  --color-tag-ink-bg: var(--palette-night-fg);
+  --color-tag-ink-fg: var(--palette-night-900);
   --color-toast-action: var(--palette-sun-deep);
   --color-toast-success-icon: var(--palette-leaf);
   --color-toast-warning-icon: var(--palette-sun-deep);
@@ -574,6 +600,19 @@
     --color-danger-solid-hover: var(--palette-danger-light-deep);
     --color-fg-on-danger: var(--palette-night-900);
 
+    /* A tag's colour (L2-400): its chip's background and text. */
+    --color-tag-sand-bg: var(--palette-night-850);
+    --color-tag-sand-fg: var(--palette-night-fg);
+    --color-tag-sun-bg: var(--palette-sun-night);
+    --color-tag-sun-fg: var(--palette-sun-light-deep);
+    --color-tag-leaf-bg: var(--palette-leaf-night);
+    --color-tag-leaf-fg: var(--palette-leaf-light);
+    --color-tag-sky-bg: var(--palette-night-600);
+    --color-tag-sky-fg: var(--palette-illo-cloud);
+    --color-tag-rose-bg: var(--palette-danger-night);
+    --color-tag-rose-fg: var(--palette-danger-light);
+    --color-tag-ink-bg: var(--palette-night-fg);
+    --color-tag-ink-fg: var(--palette-night-900);
     --color-toast-action: var(--palette-sun-deep);
     --color-toast-success-icon: var(--palette-leaf);
     --color-toast-warning-icon: var(--palette-sun-deep);
