@@ -4,7 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
-import { BrandMark, Link } from '@oggio/components';
+import { BrandMark, Link, Skeleton } from '@oggio/components';
 
 interface Period {
   weekday: number;
@@ -39,7 +39,7 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 /** A restaurant's public page: photos, hours, address, family details and how to book (L2-386). Anyone may open it. */
 @Component({
   selector: 'og-restaurant',
-  imports: [BrandMark, Link],
+  imports: [BrandMark, Link, Skeleton],
   host: { class: 'og-ui' },
   styleUrl: './restaurant.scss',
   template: `
@@ -117,7 +117,13 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
           }
         </div>
       } @else {
-        <p class="note" role="status">Loading…</p>
+        <p class="waiting" role="status">Loading…</p>
+        <div class="placeholders" aria-hidden="true">
+          <og-skeleton shape="art" />
+          <og-skeleton shape="title" width="60%" />
+          <og-skeleton />
+          <og-skeleton width="70%" />
+        </div>
       }
     </main>
   `,

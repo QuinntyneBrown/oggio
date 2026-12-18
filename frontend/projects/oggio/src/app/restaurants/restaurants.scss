@@ -103,3 +103,16 @@ a:focus-visible {
 .status.open {
   color: var(--color-success-fg);
 }
+
+.waiting {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.placeholders {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
