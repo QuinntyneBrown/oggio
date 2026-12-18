@@ -1,5 +1,6 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
-import { Button, PageHeading, TextField } from '@oggio/components';
+import { RouterLink } from '@angular/router';
+import { Button, Link, PageHeading, TextField } from '@oggio/components';
 import { LoadState } from './load-state';
 import { RestaurantsApi, type RestaurantRow } from './restaurants-api';
 
@@ -8,7 +9,7 @@ const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as co
 /** Oggio Admin › Restaurants: find a restaurant, change whether families see it, or remove it (L2-387). */
 @Component({
   selector: 'og-restaurants',
-  imports: [Button, LoadState, PageHeading, TextField],
+  imports: [Button, Link, LoadState, PageHeading, RouterLink, TextField],
   styles: `
     ul {
       display: grid;
@@ -59,6 +60,7 @@ const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as co
           {{ rows().length - published() }} not shown to families
         </p>
       </div>
+      <og-link href="/restaurants/new" variant="primary">Add restaurant</og-link>
     </div>
     <og-load-state
       label="restaurants"
@@ -105,7 +107,9 @@ const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as co
           @for (row of shown(); track row.id) {
             <li>
               <div>
-                <strong>{{ row.name }}</strong>
+                <a [routerLink]="['/restaurants', row.id]"
+                  ><strong>{{ row.name }}</strong></a
+                >
                 <div class="muted">
                   {{ row.cuisine }} · {{ row.area
                   }}{{ row.priceRange ? ' · ' + '$'.repeat(row.priceRange) : '' }} ·

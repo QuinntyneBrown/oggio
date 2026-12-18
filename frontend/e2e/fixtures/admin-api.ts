@@ -153,7 +153,11 @@ export class AdminServer {
     priceRange: number | null;
     status: string;
     updatedAt: string;
+    address?: string;
+    familyDetails?: string[];
   }[] = [];
+  /** What the restaurant form last sent (L2-388). */
+  restaurantSent: Record<string, unknown>[] = [];
   /** The order and statuses version the carousel list was last read at. */
   listVersion = 0;
   private removed?: { item: CarouselDetail; index: number };
@@ -647,8 +651,45 @@ export class AdminServer {
       return this.unexpected(route);
     if (resource === 'restaurants') {
       if (method === 'GET' && !id) return json({ restaurants: this.restaurants });
+      if (method === 'POST' && !id) {
+        const sent = request.postDataJSON() as Record<string, unknown>;
+        this.restaurantSent.push(sent);
+        const made = {
+          ...sent,
+          id: 'new-' + (this.restaurants.length + 1),
+          slug: 'made',
+          status: 'draft',
+          updatedAt: '2026-12-18T09:00:00Z',
+        };
+        this.restaurants.push(made as (typeof this.restaurants)[number]);
+        return json(made);
+      }
       const row = this.restaurants.find((item) => item.id === id);
       if (!row) return route.fulfill({ status: 404 });
+      if (method === 'GET')
+        return json({
+          summary: '',
+          description: '',
+          address: '',
+          latitude: null,
+          longitude: null,
+          timeZone: 'America/Toronto',
+          website: '',
+          phone: '',
+          bookingLink: '',
+          familyDetails: [],
+          dietaryOptions: [],
+          hours: [{ weekday: 1, opens: '11:30', closes: '21:00' }],
+          ...row,
+        });
+      if (method === 'PUT') {
+        const sent = request.postDataJSON() as Record<string, unknown>;
+        this.restaurantSent.push(sent);
+        Object.assign(row, sent);
+        return json(row);
+      }
+      if (method === 'POST' && action === 'publish' && !row.address)
+        return route.fulfill({ status: 409, json: { missing: ['Add the address.'] } });
       if (method === 'DELETE') this.restaurants = this.restaurants.filter((item) => item !== row);
       else if (method === 'POST' && action in { publish: 1, unpublish: 1, close: 1 })
         row.status = { publish: 'published', unpublish: 'draft', close: 'closed' }[action]!;

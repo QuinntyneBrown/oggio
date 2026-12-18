@@ -14,6 +14,32 @@ export interface RestaurantRow {
   updatedAt: string;
 }
 
+/** What the form changes. A save replaces the restaurant, so the parts the form does not show are sent back as they were (L2-374). */
+export interface RestaurantDetails {
+  name: string;
+  slug?: string;
+  cuisine: string;
+  summary: string;
+  description: string;
+  address: string;
+  latitude: number | null;
+  longitude: number | null;
+  area: string;
+  timeZone: string;
+  priceRange: number | null;
+  website: string;
+  phone: string;
+  bookingLink: string;
+  familyDetails: string[];
+  dietaryOptions: string[];
+  hours: { weekday: number; opens: string; closes: string }[];
+}
+
+export interface RestaurantRecord extends RestaurantDetails {
+  id: string;
+  status: RestaurantRow['status'];
+}
+
 const root = '/api/admin/restaurants';
 const headers = { 'X-Oggio-Admin': '1' };
 
@@ -22,6 +48,15 @@ export class RestaurantsApi {
   private readonly http = inject(HttpClient);
   list() {
     return firstValueFrom(this.http.get<{ restaurants: RestaurantRow[] }>(root));
+  }
+  get(id: string) {
+    return firstValueFrom(this.http.get<RestaurantRecord>(`${root}/${id}`));
+  }
+  create(details: RestaurantDetails) {
+    return firstValueFrom(this.http.post<RestaurantRecord>(root, details, { headers }));
+  }
+  save(id: string, details: RestaurantDetails) {
+    return firstValueFrom(this.http.put<RestaurantRecord>(`${root}/${id}`, details, { headers }));
   }
   publish(id: string) {
     return firstValueFrom(this.http.post<void>(`${root}/${id}/publish`, null, { headers }));

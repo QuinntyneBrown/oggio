@@ -1,0 +1,239 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Button, Link, PageHeading, TextField } from '@oggio/components';
+import { RestaurantsApi, type RestaurantDetails } from './restaurants-api';
+
+const FAMILY = [
+  ['kidsMenu', 'Kids’ menu'],
+  ['highChairs', 'High chairs'],
+  ['patio', 'Patio'],
+  ['playArea', 'Play area'],
+  ['changeTable', 'Change table'],
+  ['strollerSpace', 'Stroller space'],
+] as const;
+
+const blank = (): RestaurantDetails => ({
+  name: '',
+  cuisine: '',
+  summary: '',
+  description: '',
+  address: '',
+  latitude: null,
+  longitude: null,
+  area: '',
+  timeZone: 'America/Toronto',
+  priceRange: null,
+  website: '',
+  phone: '',
+  bookingLink: '',
+  familyDetails: [],
+  dietaryOptions: [],
+  hours: [],
+});
+
+/** Oggio Admin › Add or edit a restaurant: save a draft, or publish when nothing is missing (L2-388). */
+@Component({
+  selector: 'og-restaurant-form',
+  imports: [Button, Link, PageHeading, TextField],
+  styles: `
+    form {
+      display: grid;
+      gap: var(--space-4);
+      max-width: 40rem;
+    }
+    fieldset {
+      display: grid;
+      gap: var(--space-2);
+    }
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      align-items: center;
+    }
+    .muted {
+      color: var(--color-fg-muted);
+    }
+  `,
+  template: `
+    <og-link href="/restaurants">Restaurants</og-link>
+    <h1 ogPageHeading>{{ id ? 'Edit restaurant' : 'Add restaurant' }}</h1>
+    @if (live()) {
+      <p role="status">{{ live() }}</p>
+    }
+    @if (notice()) {
+      <p role="status">{{ notice() }}</p>
+    }
+    @if (problems().length) {
+      <div role="alert">
+        <p>Fix these first:</p>
+        <ul>
+          @for (problem of problems(); track problem) {
+            <li>{{ problem }}</li>
+          }
+        </ul>
+      </div>
+    }
+    @if (loading()) {
+      <p role="status">Loading…</p>
+    } @else {
+      <form (submit)="$event.preventDefault()">
+        <og-text-field label="Name" [(value)]="name" />
+        <og-text-field label="Cuisine" [(value)]="cuisine" />
+        <og-text-field label="One-line summary" [(value)]="summary" />
+        <og-text-field label="Description" [(value)]="description" />
+        <og-text-field label="Address" [(value)]="address" />
+        <og-text-field label="Area" [(value)]="area" />
+        <label
+          >Price range
+          <select (change)="price.set($any($event.target).value)">
+            <option value="" [selected]="!price()">Choose</option>
+            @for (p of [1, 2, 3]; track p) {
+              <option [value]="p" [selected]="price() === '' + p">{{ '$'.repeat(p) }}</option>
+            }
+          </select>
+        </label>
+        <fieldset>
+          <legend>Family details</legend>
+          @for (item of family; track item[0]) {
+            <label
+              ><input
+                type="checkbox"
+                [checked]="details().includes(item[0])"
+                (change)="toggle(item[0])"
+              />
+              {{ item[1] }}</label
+            >
+          }
+        </fieldset>
+        <og-text-field label="Dietary options (separated by commas)" [(value)]="dietary" />
+        <og-text-field label="Website" type="url" [(value)]="website" />
+        <og-text-field label="Phone" type="tel" [(value)]="phone" />
+        <og-text-field label="Booking link" type="url" [(value)]="bookingLink" />
+        <p class="muted">Opening hours and photos are kept as they are.</p>
+        <div class="bar">
+          <og-button variant="secondary" [disabled]="busy()" (activated)="save(false)"
+            >Save draft</og-button
+          >
+          <og-button variant="accent" [disabled]="busy()" (activated)="save(true)">{{
+            status() === 'published' ? 'Save changes' : 'Publish'
+          }}</og-button>
+        </div>
+      </form>
+    }
+  `,
+})
+export class RestaurantForm {
+  private readonly api = inject(RestaurantsApi);
+  private readonly router = inject(Router);
+  protected id = inject(ActivatedRoute).snapshot.paramMap.get('id');
+  protected readonly family = FAMILY;
+  private kept = blank();
+  protected readonly loading = signal(!!this.id);
+  protected readonly busy = signal(false);
+  protected readonly status = signal('draft');
+  protected readonly notice = signal('');
+  protected readonly problems = signal<string[]>([]);
+  protected readonly name = signal('');
+  protected readonly cuisine = signal('');
+  protected readonly summary = signal('');
+  protected readonly description = signal('');
+  protected readonly address = signal('');
+  protected readonly area = signal('');
+  protected readonly price = signal('');
+  protected readonly details = signal<string[]>([]);
+  protected readonly dietary = signal('');
+  protected readonly website = signal('');
+  protected readonly phone = signal('');
+  protected readonly bookingLink = signal('');
+  protected readonly live = computed(() =>
+    this.status() === 'published' && this.id ? 'Published. Families can see it.' : '',
+  );
+
+  constructor() {
+    if (this.id) void this.load(this.id);
+  }
+
+  private async load(id: string) {
+    try {
+      const found = await this.api.get(id);
+      this.kept = found;
+      this.status.set(found.status);
+      this.name.set(found.name);
+      this.cuisine.set(found.cuisine);
+      this.summary.set(found.summary);
+      this.description.set(found.description);
+      this.address.set(found.address);
+      this.area.set(found.area);
+      this.price.set(found.priceRange ? '' + found.priceRange : '');
+      this.details.set(found.familyDetails);
+      this.dietary.set(found.dietaryOptions.join(', '));
+      this.website.set(found.website);
+      this.phone.set(found.phone);
+      this.bookingLink.set(found.bookingLink);
+    } catch {
+      this.problems.set(['Couldn’t load this restaurant. Go back and try again.']);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  protected toggle(key: string) {
+    this.details.update((now) =>
+      now.includes(key) ? now.filter((x) => x !== key) : [...now, key],
+    );
+  }
+
+  private read(): RestaurantDetails {
+    return {
+      ...this.kept,
+      name: this.name(),
+      cuisine: this.cuisine(),
+      summary: this.summary(),
+      description: this.description(),
+      address: this.address(),
+      area: this.area(),
+      priceRange: this.price() ? Number(this.price()) : null,
+      familyDetails: this.details(),
+      dietaryOptions: this.dietary()
+        .split(',')
+        .map((x) => x.trim())
+        .filter(Boolean),
+      website: this.website(),
+      phone: this.phone(),
+      bookingLink: this.bookingLink(),
+    };
+  }
+
+  protected async save(publish: boolean) {
+    this.busy.set(true);
+    this.notice.set('');
+    this.problems.set([]);
+    try {
+      const saved = this.id
+        ? await this.api.save(this.id, this.read())
+        : await this.api.create(this.read());
+      // A second save of a new restaurant changes it, and never adds another.
+      const added = !this.id;
+      this.id = saved.id;
+      this.kept = saved;
+      if (publish && saved.status !== 'published') await this.api.publish(saved.id);
+      if (added) {
+        void this.router.navigate(['/restaurants', saved.id], { replaceUrl: true });
+        return;
+      }
+      this.status.set(publish ? 'published' : saved.status);
+      this.notice.set(publish ? `${saved.name} is live.` : 'Draft saved. Only admins can see it.');
+    } catch (error) {
+      const body =
+        error instanceof HttpErrorResponse ? (error.error as Record<string, string[]>) : {};
+      const list = body?.['problems'] ?? body?.['missing'];
+      this.problems.set(
+        list?.length ? list : ['Couldn’t save. Everything you entered is kept. Try again.'],
+      );
+    } finally {
+      this.busy.set(false);
+    }
+  }
+}
