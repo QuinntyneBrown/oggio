@@ -8,7 +8,7 @@ namespace Oggio.Api.Controllers;
 
 [ApiController]
 [Route("api")]
-public sealed class OutingsController(IMediator bus, IMemoryCache known, IScores scores) : ControllerBase
+public sealed class OutingsController(IMediator bus, IMemoryCache known, IScores scores, CarouselVisibility visibility) : ControllerBase
 {
     [HttpGet("today")]
     public async Task<ActionResult<OutingDay>> Today(CancellationToken token)
@@ -18,7 +18,7 @@ public sealed class OutingsController(IMediator bus, IMemoryCache known, IScores
         // This distinguishes a withdrawn listing from an unknown identifier after a feed refresh.
         foreach (var pick in today.Picks)
             known.Set(("outing", pick.Id), true, TimeSpan.FromHours(26));
-        return Ok((await Scored([today], token))[0]);
+        return Ok((await Scored([today], token))[0] with { UnfilteredCarousels = !visibility.Filter });
     }
 
     /// <summary>L2-317: films that open in the next year, for this household's ages.</summary>

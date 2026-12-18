@@ -41,7 +41,7 @@ public sealed record CollectionView(string Slug, string Name, string Tagline, st
     CollectionHero? Hero, CollectionShare? Share, CollectionBlock[] Sections);
 
 /// <summary>A published collection's name and the events it shows, in order.</summary>
-public sealed record CollectionLineup(string Name, string[] EventIds);
+public sealed record CollectionLineup(string Name, string[] EventIds, string Slug);
 
 /// <summary>
 /// A published collection as its emails need it. <c>TakesSignups</c> says that its updates are on and its page has a
@@ -101,7 +101,7 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
     private sealed record Saved(Guid Revision, CollectionBook Book)
     {
         public ConcurrentDictionary<Guid, (CollectionFile File, DateTimeOffset BuiltAt)> Files { get; } = new();
-        public ConcurrentDictionary<Guid, CollectionContents> Lists { get; } = new();
+        public ConcurrentDictionary<(Guid, bool), CollectionContents> Lists { get; } = new();
     }
     private volatile Saved? saved;
 
@@ -142,13 +142,13 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
     /// The events of those of these collections that are published, for a carousel on Today (L2-331). They keep the order
     /// asked for, and like a page they are reused for a minute.
     /// </summary>
-    public async Task<CollectionLineup[]> Events(IEnumerable<Guid> ids, CollectionSources sources, CancellationToken token) =>
-        [.. (await Contents(ids, sources.Store, sources.Events, clock.GetUtcNow() - AnswerFor, token))
-            .Select(found => new CollectionLineup(found.Page.Name, [.. found.Events.Select(entry => entry.Id)]))];
+    public async Task<CollectionLineup[]> Events(IEnumerable<Guid> ids, CollectionSources sources, CancellationToken token, bool unlimited = false) =>
+        [.. (await Contents(ids, sources.Store, sources.Events, clock.GetUtcNow() - AnswerFor, token, unlimited))
+            .Select(found => new CollectionLineup(found.Page.Name, [.. found.Events.Select(entry => entry.Id)], found.Page.Slug))];
 
     /// <summary>Those of these collections that are published, with events read after a time.</summary>
     public async Task<CollectionContents[]> Contents(IEnumerable<Guid> ids, ICollectionStore store, EventSources sources, DateTimeOffset after,
-        CancellationToken token)
+        CancellationToken token, bool unlimited = false)
     {
         if (await Read(store, token) is not { } now) return [];
         CollectionEvents.Open? open = null;
@@ -157,10 +157,10 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
         foreach (var id in ids)
         {
             if (Live(now.Book, id) is not { } found) continue;
-            if (!now.Lists.TryGetValue(id, out var ready) || ready.ReadAt <= after)
+            if (!now.Lists.TryGetValue((id, unlimited), out var ready) || ready.ReadAt <= after)
             {
                 open ??= await events.Read(sources, token);
-                now.Lists[id] = ready = new(Mailed(found), (await open.Of(found.Live!.Events, token)).Events, at);
+                now.Lists[(id, unlimited)] = ready = new(Mailed(found), (await open.Of(found.Live!.Events, token, unlimited)).Events, at);
             }
             lists.Add(ready);
         }

@@ -4,6 +4,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -63,7 +64,7 @@ public class AdminCarouselTests
     [Fact]
     public async Task BothRolesCanSaveDraftsAndHistorySurvivesRemovalAndStaleSaves()
     {
-        await using var site = new AdminApiTests.Site();
+        await using var site = new AdminApiTests.Site(extend: b => b.UseSetting("Carousels:ApplyVisibilityRules", "true"));
         using var owner = site.Browser();
         await site.SignIn(owner, Owner);
         const string email = "editor@example.org";

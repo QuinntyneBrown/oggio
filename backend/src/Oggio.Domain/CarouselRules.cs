@@ -7,11 +7,11 @@ namespace Oggio.Domain;
 public static class CarouselRules
 {
     public static RankedOuting[] Automatic(string rule, IEnumerable<RankedOuting> today, DateTimeOffset now,
-        TimeZoneInfo zone, Func<RankedOuting, int?> score)
+        TimeZoneInfo zone, Func<RankedOuting, int?> score, bool filter = true)
     {
         int Hour(DateTimeOffset at) => TimeZoneInfo.ConvertTime(at, zone).Hour;
         // A time of day that has passed leaves its row out.
-        if (rule == "thisMorning" && Hour(now) >= 12 || rule == "thisAfternoon" && Hour(now) >= 17) return [];
+        if (filter && (rule == "thisMorning" && Hour(now) >= 12 || rule == "thisAfternoon" && Hour(now) >= 17)) return [];
         var matches = today.Where(x => rule switch
         {
             "thisMorning" => Hour(x.Event.Start) < 12,
@@ -42,12 +42,12 @@ public static class PersonalCarousels
     private const int Fewest = 3, Pairs = 3;
 
     public static FilledCarousel[] Expand(string signal, string title, string note, Household family,
-        IEnumerable<RankedOuting> today, FaithPreference? faith)
+        IEnumerable<RankedOuting> today, FaithPreference? faith, bool filter = true)
     {
         var zone = TimeZoneInfo.FindSystemTimeZoneById(family.ReadyHome().Zone);
         var ranked = today.OrderByDescending(x => x.Score).ThenBy(x => x.Event.Start)
             .ThenBy(x => TodayPlan.EventIdOf(x.Event), StringComparer.Ordinal).ToArray();
-        FilledCarousel[] One(RankedOuting[] events, Dictionary<string, string> values) => events.Length < Fewest ? []
+        FilledCarousel[] One(RankedOuting[] events, Dictionary<string, string> values) => filter && events.Length < Fewest ? []
             : [new(CarouselTemplate.Fill(title, values), CarouselTemplate.Fill(note, values), null, events)];
 
         var children = Enumerable.Range(1, 10).Select(i => "child" + i)
@@ -71,7 +71,7 @@ public static class PersonalCarousels
                     faith.Adjustment(x.Event.Title, Local(x.Event.Start), Local(x.Event.Start)) > 0)],
                     new() { ["faith"] = choice });
             case "personInterest":
-                return PeoplesInterests(title, note, family, ranked, children);
+                return PeoplesInterests(title, note, family, ranked, children, filter);
             default:
                 return [];
         }
@@ -79,7 +79,7 @@ public static class PersonalCarousels
 
     // The best pair of each person comes before anyone's second, taking the pairs with the most events.
     private static FilledCarousel[] PeoplesInterests(string title, string note, Household family,
-        RankedOuting[] ranked, string[] children)
+        RankedOuting[] ranked, string[] children, bool filter)
     {
         string[] people = ["me", "partner", .. children];
         return
@@ -88,11 +88,11 @@ public static class PersonalCarousels
                     .Distinct()
                     .Select(interest => (id, order, interest,
                         events: ranked.Where(x => x.Event.Interests.Contains(interest)).ToArray()))
-                    .Where(x => x.events.Length >= Fewest)
+                    .Where(x => x.events.Length >= (filter ? Fewest : 1))
                     .OrderByDescending(x => x.events.Length).ThenBy(x => x.interest, StringComparer.Ordinal)
                     .Select((pair, round) => (pair, round)))
                 .OrderBy(x => x.round).ThenByDescending(x => x.pair.events.Length).ThenBy(x => x.pair.order)
-                .Take(Pairs)
+                .Take(filter ? Pairs : int.MaxValue)
                 .Select((x, i) =>
                 {
                     var you = x.pair.id == "me";

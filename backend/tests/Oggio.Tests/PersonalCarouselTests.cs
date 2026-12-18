@@ -40,6 +40,7 @@ public class PersonalCarouselTests
     {
         var site = new AdminApiTests.Site(extend: builder =>
         {
+            builder.UseSetting("Carousels:ApplyVisibilityRules", "true");
             if (vectors != null) builder.UseSetting("Recommendations:Engine", "vector");
             builder.ConfigureServices(services =>
             {

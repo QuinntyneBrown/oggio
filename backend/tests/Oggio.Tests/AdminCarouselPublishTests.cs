@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-141, L2-144, L2-146, L2-150, L2-249
+// Traces to: L2-368, L2-141, L2-144, L2-146, L2-150, L2-249
 // Description: Publish, pause, reorder, delete and restore carousels and see each change on a household's next request.
 using System.Net;
 using System.Net.Http.Json;
@@ -22,7 +22,7 @@ public class AdminCarouselPublishTests
 
     private static AdminApiTests.Site Site(params Listing[] listings)
     {
-        var site = new AdminApiTests.Site(extend: builder => builder.ConfigureServices(services =>
+        var site = new AdminApiTests.Site(extend: builder => builder.UseSetting("Carousels:ApplyVisibilityRules", "true").ConfigureServices(services =>
             services.AddSingleton<IListings>(new FakeListings(listings.Length == 0 ? Week : listings))));
         site.Clock.Set(Now);
         return site;
@@ -77,6 +77,46 @@ public class AdminCarouselPublishTests
                 .EnsureSuccessStatusCode();
         await Read(home.PutAsJsonAsync("/api/steps/commitments", new { }));
         return home;
+    }
+
+    [Fact]
+    public async Task UnfilteredRowsSurviveAQuietDayDatesAndLimits()
+    {
+        var listings = Enumerable.Range(0, 205).Select(i => Week[0] with
+        {
+            Title = $"Future outing {i}", Start = Now.AddDays(9), End = Now.AddDays(9).AddHours(1),
+            Url = $"https://example.org/next/{i}", Price = i == 204 ? 5 : 0
+        }).ToArray();
+        await using var site = new AdminApiTests.Site(extend: builder => builder.ConfigureServices(services =>
+            services.AddSingleton<IListings>(new FakeListings(listings))));
+        site.Clock.Set(Now);
+        using var admin = site.Browser();
+        await site.SignIn(admin, "owner@example.org");
+        using var home = await Household(site);
+        var today = await home.GetFromJsonAsync<JsonElement>("https://oggio.ca/api/today");
+        Assert.Empty(today.GetProperty("picks").EnumerateArray());
+        for (var i = 0; i < 16; i++)
+        {
+            var draft = new
+            {
+                kind = i == 0 ? "automatic" : i == 1 ? "personal" : "editorial",
+                title = $"Row {i}", size = "standard", note = "", showFrom = "2027-01-01",
+                rule = i == 0 ? "free" : null, signal = i == 1 ? "goodFits" : null,
+                eventIds = i > 1 ? new[] { Verification.EventId(listings[204]) } : Array.Empty<string>()
+            };
+            var created = await Read(admin.PostAsJsonAsync(Admin, draft));
+            await Act(admin, created.GetProperty("id").GetString()!, "publish");
+        }
+        var body = await home.GetFromJsonAsync<JsonElement>(Family);
+        var rows = body.GetProperty("carousels");
+        Assert.Equal(16, rows.GetArrayLength());
+        Assert.Equal(205, body.GetProperty("total").GetInt32());
+        Assert.Equal(204, rows[0].GetProperty("count").GetInt32());
+        Assert.Equal(205, rows[1].GetProperty("count").GetInt32());
+        Assert.Equal(1, rows[15].GetProperty("count").GetInt32());
+        var page = await home.GetFromJsonAsync<JsonElement>(Family + "/row-0");
+        Assert.Equal(204, page.GetProperty("events").GetArrayLength());
+        Assert.True(today.GetProperty("unfilteredCarousels").GetBoolean());
     }
 
     [Fact]

@@ -6,6 +6,7 @@ namespace Oggio.Api;
 
 public sealed record CarouselPreview(string Title, string Note, string Coverage, PickedEvent[] Events, SampleCheck? Sample = null)
 {
+    private const string All = "Visibility rules off · All published matches";
     private static readonly TimeZoneInfo Toronto = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
     private static DateTime Local(DateTimeOffset instant) => TimeZoneInfo.ConvertTime(instant, Toronto).DateTime;
 
@@ -13,14 +14,20 @@ public sealed record CarouselPreview(string Title, string Note, string Coverage,
     public IReadOnlyDictionary<string, string>? From { get; init; }
 
     // What the sample household of L2-249 would see today. Its facts say why an event is left out.
-    internal static CarouselPreview Combined(CarouselDraft draft, IReadOnlyList<CarouselEvent> events, CollectionLineup[] lists)
+    internal static CarouselPreview Combined(CarouselDraft draft, IReadOnlyList<CarouselEvent> events, CollectionLineup[] lists, bool filter)
     {
         var title = string.IsNullOrWhiteSpace(draft.Title) ? "Untitled carousel" : draft.Title.Trim();
         var note = draft.Note.Trim();
         if (draft.Collections is not { Length: > 0 }) return new(title, note, "Choose a collection to see the carousel.", []);
         var byId = events.ToDictionary(e => e.Card.Id, e => e.Card);
         var order = CollectionMix.Combine([.. lists.Select(list => list.EventIds
-            .Where(id => byId.GetValueOrDefault(id) is { Facts.Reason: null }).ToArray())], draft.Combine!, draft.Limit!.Value);
+            .Where(id => byId.TryGetValue(id, out var card) && (!filter || card.Facts is { Reason: null })).ToArray())],
+            draft.Combine!, filter ? draft.Limit!.Value : int.MaxValue);
+        if (!filter)
+            return new(title, note, All, [.. order.Select(x => byId[x.Id])])
+            {
+                From = order.ToDictionary(x => x.Id, x => lists[x.From].Name)
+            };
         var left = lists.SelectMany(list => list.EventIds).Select(byId.GetValueOrDefault)
             .FirstOrDefault(e => e?.Facts?.Reason is { } reason && !reason.StartsWith("Different day", StringComparison.Ordinal));
         var stamp = events.Count > 0 ? " · " + events[0].Card.Facts!.CheckedAt + " local" : "";
@@ -33,7 +40,7 @@ public sealed record CarouselPreview(string Title, string Note, string Coverage,
     }
 
     internal static CarouselPreview Build(CarouselDraft draft, IReadOnlyList<CarouselEvent> events,
-        DateTimeOffset now, Catalog catalog, ITravel travel)
+        DateTimeOffset now, Catalog catalog, ITravel travel, bool filter)
     {
         var title = string.IsNullOrWhiteSpace(draft.Title) ? "Untitled carousel" : draft.Title.Trim();
         var note = draft.Note.Trim();
@@ -41,6 +48,7 @@ public sealed record CarouselPreview(string Title, string Note, string Coverage,
         {
             var byId = events.ToDictionary(e => e.Card.Id, e => e.Card);
             var chosen = draft.EventIds.Where(byId.ContainsKey).Select(id => byId[id]).ToArray();
+            if (!filter) return new(title, note, All, chosen);
             return new(title, note, chosen.Length == 0 ? "Add events to see the carousel." :
                 "All chosen events. Families see the ones on today that suit them, from 3 events.", chosen,
                 SampleCheck.Summary(draft, chosen, now));
@@ -48,24 +56,26 @@ public sealed record CarouselPreview(string Title, string Note, string Coverage,
 
         var today = Local(now);
         var origin = catalog.Places["Toronto"];
-        var week = events.Where(e => e.Start >= now && Local(e.Start) < today.AddDays(7))
+        var week = events.Where(e => !filter || e.Start >= now && Local(e.Start) < today.AddDays(7))
             .Select(e => new Option(e, Local(e.Start), e.Listing == null ? null : travel.Minutes(origin, e.Listing, false)))
             .ToArray();
 
         if (draft.Kind == "personal")
         {
-            var cards = ForSample(week, draft.Signal, now, origin, catalog);
+            var cards = ForSample(week, draft.Signal, now, origin, catalog, filter);
+            if (!filter) return new(Fill(title), Fill(note), All + " · Sample family", cards);
             var coverage = cards.Length == 0 ? "No events match the sample family this week. Families who match see it when 3 events do."
                 : "Maya, Luca, Leo (8) and Ada (5) in Toronto. Their saved event and sitter booking are made up.";
             return new(Fill(title), Fill(note), "Sample family · " + coverage, cards);
         }
 
-        if (draft.Rule == "familyFavourites" && !week.Any(e => e.Event.Card.Score.HasValue))
+        if (filter && draft.Rule == "familyFavourites" && !week.Any(e => e.Event.Card.Score.HasValue))
             return new(title, note, "0 matches. No Oggio scores are available for the next 7 days.", []);
 
         var matches = draft.Rule == "thisWeekend"
-            ? ForSample(week, "thisWeekend", now, origin, catalog)
+            ? ForSample(week, "thisWeekend", now, origin, catalog, filter)
             : Automatic(week, draft.Rule, now);
+        if (!filter) return new(title, note, All, matches);
         var count = matches.Length == 1 ? "1 event" : $"{matches.Length} events";
         var distance = draft.Rule is "free" or "closeToHome" ? " Travel is from central Toronto." : "";
         return new(title, note, $"{count} in the next 7 days.{distance}", matches);
@@ -101,7 +111,7 @@ public sealed record CarouselPreview(string Title, string Note, string Coverage,
         .Replace("{children}", "Leo and Ada").Replace("{ages}", "8 and 5").Replace("{faith}", "Christian")
         .Replace("{saved}", "Family jazz hour").Replace("{when}", "last Friday");
 
-    private static PickedEvent[] ForSample(Option[] week, string? signal, DateTimeOffset now, Place home, Catalog catalog)
+    private static PickedEvent[] ForSample(Option[] week, string? signal, DateTimeOffset now, Place home, Catalog catalog, bool filter)
     {
         var answers = new Dictionary<string, string[]>
         {
@@ -131,8 +141,8 @@ public sealed record CarouselPreview(string Title, string Note, string Coverage,
         }).ToArray();
         var cards = available.ToDictionary(e => e.Event.Listing!, e => e.Event.Card);
         var candidates = available.Select(e => new Candidate(e.Event.Listing!, e.Minutes!.Value));
-        return Ranking.ForCarousel(family, now, candidates, null, faith, sitter: signal == "aNightOut")
-            .Where(e => signal != "thisWeekend" || e.Confidence is "Likely" or "Verified")
+        return Ranking.ForCarousel(family, now, candidates, null, faith, sitter: signal == "aNightOut", includeAll: !filter)
+            .Where(e => !filter || signal != "thisWeekend" || e.Confidence is "Likely" or "Verified")
             .OrderByDescending(e => e.Score).ThenBy(e => e.Event.Start).ThenBy(e => cards[e.Event].Id, StringComparer.Ordinal)
             .Select(e => cards[e.Event]).ToArray();
     }

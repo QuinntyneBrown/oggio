@@ -1,11 +1,12 @@
 // Acceptance Test
-// Traces to: L2-331, L2-140, L2-141, L2-144, L2-249
+// Traces to: L2-368, L2-331, L2-140, L2-141, L2-144, L2-249
 // Description: A carousel on Today fills itself from published collections, combined as the team chose and checked for each household.
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Oggio.Application;
 using Oggio.Application.Collections;
@@ -43,7 +44,7 @@ public sealed class CollectionCarouselTests : IAsyncLifetime
 
     private static StoredCollection Collection(Guid id, string name, string[] events, bool live)
     {
-        var draft = new CollectionDraft(name, "", "", name.ToLowerInvariant(), new(Photo, "Water", "middle"), new("picked", events), []);
+        var draft = new CollectionDraft(name, "", "", name.ToLowerInvariant().Replace(' ', '-'), new(Photo, "Water", "middle"), new("picked", events), []);
         return new(id, draft) { Live = live ? draft : null, PublishedAt = live ? Now.AddDays(-1) : null };
     }
 
@@ -133,6 +134,49 @@ public sealed class CollectionCarouselTests : IAsyncLifetime
         return ([.. WaterEvents.Except(picks)], [.. FreeEvents.Except(picks)]);
     }
 
+    private void Rules(string? value) =>
+        site.Services.GetRequiredService<IConfiguration>()["Carousels:ApplyVisibilityRules"] = value;
+
+    [Fact]
+    public async Task VisibilityDefaultsToAllSourcesAndCanChangeWithoutRepublishing()
+    {
+        using var home = await AdminCarouselPublishTests.Household(site, sample: true);
+        var id = await Live(Water, Free);
+        await Read(admin.PutAsJsonAsync($"{Admin}/{id}", Draft([Water, Free], "sequence", 6, 1)));
+        var expected = WaterEvents.Union(FreeEvents).ToArray();
+        async Task<JsonElement> Page() => await home.GetFromJsonAsync<JsonElement>(Family + "/summer-days-out");
+        var page = await Page();
+        Assert.Equal(expected, EventIds(page));
+        Assert.Equal("by-the-water", page.GetProperty("collectionSlug").GetString());
+        Rules("false");
+        Assert.Equal(page.GetRawText(), (await Page()).GetRawText());
+        var list = await home.GetFromJsonAsync<JsonElement>(Family);
+        Assert.True(list.GetProperty("unfiltered").GetBoolean());
+        Assert.Equal(expected.Length, list.GetProperty("total").GetInt32());
+        var row = list.GetProperty("carousels")[0];
+        Assert.Equal("by-the-water", row.GetProperty("collectionSlug").GetString());
+        Assert.Equal(expected.Take(10), EventIds(row));
+
+        Rules("true");
+        var (water, free) = await Qualifying(home);
+        Assert.Equal(Mixed([water, free], "sequence", 6), EventIds(await Page()));
+        await Place(Water, item => item with { Live = null, PublishedAt = null });
+        Assert.Equal("free-this-week", (await Page()).GetProperty("collectionSlug").GetString());
+        Rules("false");
+        await Place(Free, item => item with { Live = null, PublishedAt = null });
+        var empty = await Page();
+        Assert.Empty(EventIds(empty));
+        Assert.False(empty.TryGetProperty("collectionSlug", out _));
+    }
+
+    [Fact]
+    public async Task PreviewDefaultsToAllPublishedMatches()
+    {
+        var result = await Read(admin.PostAsJsonAsync(Admin + "/preview", Draft([Water, Free], "sequence", 6)));
+        Assert.Equal(WaterEvents.Union(FreeEvents), EventIds(result));
+        Assert.Contains("Visibility rules off", result.GetProperty("coverage").GetString());
+    }
+
     // L2-331 criterion 5.
     [Theory]
     [InlineData("mix", 30, "a,1,b,2,c,3,4")]
@@ -153,6 +197,7 @@ public sealed class CollectionCarouselTests : IAsyncLifetime
     [Fact]
     public async Task TodayCombinesTheQualifyingEventsOfEachCollection()
     {
+        Rules("true");
         using var home = await AdminCarouselPublishTests.Household(site, sample: true);
         var (water, free) = await Qualifying(home);
         var id = await Live(Water, Free);
@@ -162,7 +207,8 @@ public sealed class CollectionCarouselTests : IAsyncLifetime
         Assert.Equal("Summer days out", carousel.GetProperty("title").GetString());
         Assert.Equal(expected.Length, carousel.GetProperty("count").GetInt32());
         Assert.Equal(expected.Take(10), EventIds(carousel));
-        Assert.DoesNotContain("collection", answer, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("by-the-water", carousel.GetProperty("collectionSlug").GetString());
+        Assert.DoesNotContain(Water.ToString(), answer);
         Assert.DoesNotContain("By the Water", answer);
 
         await Read(admin.PutAsJsonAsync($"{Admin}/{id}", Draft([Free, Water], "sequence", 6, 1)));
@@ -174,6 +220,7 @@ public sealed class CollectionCarouselTests : IAsyncLifetime
     [Fact]
     public async Task ACollectionTakesPartWhileItIsPublished()
     {
+        Rules("true");
         using var home = await AdminCarouselPublishTests.Household(site, sample: true);
         var (water, free) = await Qualifying(home);
         await Place(Water, item => item with { Live = null, PublishedAt = null, GoesLiveAt = Now.AddHours(1) });
@@ -241,6 +288,7 @@ public sealed class CollectionCarouselTests : IAsyncLifetime
     [Fact]
     public async Task ThePreviewShowsTheOrderForTheSampleHousehold()
     {
+        Rules("true");
         var see = (Guid[] chosen, string combine, int limit) => Read(admin.PostAsJsonAsync(Admin + "/preview", Draft(chosen, combine, limit)));
         var mixed = await see([Water, Free], "mix", 20);
         using var home = await AdminCarouselPublishTests.Household(site, sample: true);
