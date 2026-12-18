@@ -189,3 +189,22 @@ test('says which restaurants have no photo and filters to them, kept in the addr
   await expect(restaurants.missingPhoto).toBeChecked();
   await expect(restaurants.rows).toHaveText([/Bangkok Table/]);
 });
+
+test('says when a name at an address is already listed, links to it, and lets the admin carry on (L2-388)', async ({
+  api,
+  restaurants,
+}) => {
+  await restaurants.open('/restaurants/new');
+  await restaurants.enter('Name', 'pasta corner');
+  await restaurants.enter('Address', '1 Main St');
+  await expect(restaurants.alreadyListed).toContainText(
+    'Pasta Corner at 1 Main St is already listed',
+  );
+  await expect(restaurants.openIt).toHaveAttribute('href', '/restaurants/1');
+  await restaurants.enter('Address', '2 Side St');
+  await expect(restaurants.alreadyListed).toHaveCount(0);
+  await restaurants.enter('Cuisine', 'Italian');
+  await restaurants.choose('Save draft');
+  await expect(restaurants.status).toContainText('Draft saved.');
+  expect(api.restaurants.filter((item) => item.name === 'pasta corner')).toHaveLength(1);
+});

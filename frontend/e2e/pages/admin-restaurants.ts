@@ -17,6 +17,8 @@ export class AdminRestaurantsPage extends AdminPage {
   }
   readonly toFinish = this.page.getByText(/to finish before it can be published/);
   readonly viewLive = this.page.getByRole('link', { name: 'View on oggio.ca' });
+  readonly alreadyListed = this.page.getByText(/is already listed/);
+  readonly openIt = this.page.getByRole('link', { name: 'Open it' });
   address() {
     return this.page.url();
   }

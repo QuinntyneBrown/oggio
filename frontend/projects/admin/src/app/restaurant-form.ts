@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Button, Link, PageHeading, TextField } from '@oggio/components';
-import { RestaurantsApi, type RestaurantDetails } from './restaurants-api';
+import { RestaurantsApi, type RestaurantDetails, type RestaurantRow } from './restaurants-api';
 
 const FAMILY = [
   ['kidsMenu', 'Kids’ menu'],
@@ -90,6 +90,12 @@ const blank = (): RestaurantDetails => ({
         @if (liveAt()) {
           <a [href]="liveAt()" target="_blank" rel="noopener">View on oggio.ca</a>
         }
+      </p>
+    }
+    @if (twin(); as other) {
+      <p class="muted">
+        {{ other.name }} at {{ address() }} is already listed.
+        <og-link [href]="'/restaurants/' + other.id">Open it</og-link>. You can still carry on.
       </p>
     }
     @if (problems().length) {
@@ -215,6 +221,8 @@ export class RestaurantForm {
   protected readonly notice = signal('');
   /** Where families can open it once it is live (L2-388). */
   protected readonly liveAt = signal('');
+  /** Another restaurant with this name at this address; the admin may carry on (L2-388 criterion 3). */
+  protected readonly twin = signal<RestaurantRow | null>(null);
   protected readonly problems = signal<string[]>([]);
   protected readonly name = signal('');
   protected readonly cuisine = signal('');
@@ -231,6 +239,20 @@ export class RestaurantForm {
 
   constructor() {
     if (this.id) void this.load(this.id);
+    effect((onCleanup) => {
+      const [name, address] = [this.name().trim(), this.address().trim()];
+      if (!name || !address) {
+        this.twin.set(null);
+        return;
+      }
+      const wait = setTimeout(() => {
+        this.api
+          .listed(name, address, this.id)
+          .then((found) => this.twin.set(found.restaurant))
+          .catch(() => this.twin.set(null));
+      }, 400);
+      onCleanup(() => clearTimeout(wait));
+    });
   }
 
   private async load(id: string) {

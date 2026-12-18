@@ -60,6 +60,14 @@ export class RestaurantsApi {
   save(id: string, details: RestaurantDetails) {
     return firstValueFrom(this.http.put<RestaurantRecord>(`${root}/${id}`, details, { headers }));
   }
+  /** Another restaurant with this name at this address, if there is one (L2-388). */
+  listed(name: string, address: string, except: string | null) {
+    const params = new URLSearchParams({ name, address });
+    if (except) params.set('except', except);
+    return firstValueFrom(
+      this.http.get<{ restaurant: RestaurantRow | null }>(`${root}/listed?${params}`),
+    );
+  }
   /** How many restaurants feeds show; 0 is off (L2-389). */
   feed() {
     return firstValueFrom(this.http.get<{ count: number; most: number }>(`${root}/feed`));
