@@ -4,7 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
-import { BrandMark, Button, Link, ShareSheet, Skeleton, Toast } from '@oggio/components';
+import { BrandMark, Button, Icon, Link, ShareSheet, Skeleton, Toast } from '@oggio/components';
 
 interface Period {
   weekday: number;
@@ -39,7 +39,7 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 /** A restaurant's public page: photos, hours, address, family details and how to book (L2-386). Anyone may open it. */
 @Component({
   selector: 'og-restaurant',
-  imports: [BrandMark, Button, Link, ShareSheet, Skeleton, Toast],
+  imports: [BrandMark, Button, Icon, Link, ShareSheet, Skeleton, Toast],
   host: { class: 'og-ui' },
   styleUrl: './restaurant.scss',
   template: `
@@ -116,6 +116,9 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
           <section aria-labelledby="where">
             <h2 id="where">Find it</h2>
             <p>{{ r.address }}</p>
+            <div class="restaurant-map" role="img" [attr.aria-label]="'Map showing ' + r.address">
+              <og-icon name="map-pin" />
+            </div>
             <og-link [href]="directions(r)" size="sm">Get directions</og-link>
             @if (r.bookingLink) {
               <og-link [href]="r.bookingLink" variant="primary" size="sm">Book a table</og-link>
