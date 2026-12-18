@@ -76,6 +76,10 @@ A carousel's "Shows" lists "This collection’s events", each other published or
 
 After a move, focus stays on the same button of the moved row. After a removal, focus moves to the next row, or to "Add section" when none is left. Each move announces the new position politely (L2-343 criterion 4).
 
+### Restaurants
+
+A draft holds `RestaurantIds`, the restaurants in order, beside its events (L2-383). They are stored in the same document and version as the rest of the draft, so history, publish and schedule treat them like the events. Restaurants have no date, so they never drop out as events do: only an editor removes one. The admin API checks that each ID names a restaurant when the list is saved, except those already in the draft, so a restaurant removed later never blocks another save. The editor's detail lists each restaurant with its status, so the editor flags one that is closed, unpublished or removed. The public page, the picker and `og collections` follow.
+
 ### Page preview
 
 From LG, `CollectionPreview` sits beside the form on every tab and stays in view while the form scrolls. Below LG it follows the form, before the history. It shows `oggio.ca/c/{slug}`, the hero with the name and tagline, and each section in miniature (L2-329 criterion 11).
@@ -157,6 +161,7 @@ The work ships in thin slices behind `Collections:Enabled`, which hides Collecti
 | [`L2-329`](../../../specs/L2.md#l2-329-page-sections) | `L1-037` | A collection's page shall be built from 1 to 12 ordered sections of four kinds, with a miniature preview beside the editor that follows every edit. |
 | [`L2-341`](../../../specs/L2.md#l2-341-collection-security-audit-and-concurrency) | `L1-037`, `L1-021` | Collection endpoints shall require an admin session, validate every write again, render the team's text as text, keep an append-only history, refuse stale writes and limit public request rates. |
 | [`L2-343`](../../../specs/L2.md#l2-343-collection-layout-and-accessibility) | `L1-037`, `L1-020` | Collection pages and screens shall work at 320 px and 200 % zoom, by keyboard and screen reader, in both themes, with no axe findings. |
+| [`L2-383`](../../../specs/L2.md#l2-383-restaurants-in-a-collection) | `L1-039`, `L1-037` | A collection shall hold up to 50 restaurants beside its events, in order, until an editor removes them, and flag one that is no longer published. |
 
 <details>
 <summary>L2-325: Collections in Oggio Admin · Implemented</summary>
