@@ -24,6 +24,9 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 | Personalisation: "Needs", quieter times, film certificates, "Where you watch" and streaming services | Left out | No event carries these facts, so the controls would change nothing (see the decisions in [L2](specs/L2.md)) |
 | Collection page: the count on the hero in violet | Cream, like the rest of the text | Violet on ink is hard to read, and L2-343 asks for a contrast of 4.5:1 |
 | Collection page: rows with no scroll buttons or listing link | Both are there | L2-343 criterion 5 and L2-300 |
+| Collections landing page: "Coming" cards for scheduled collections | Left out | A scheduled collection is not public. Nothing about it is sent (L2-384) |
+| Collections landing page: a "Just looking for lunch?" panel | Left out for now | It links to the Restaurants page, whose mock comes with #676 |
+| Restaurant card: prices in £ and a star rating | $ and no rating | Oggio serves Canada and holds no rating |
 | Admin Events: titles and venues cut with "…" | They wrap | L2-115 criterion 1 asks for them at every width |
 | Admin Events: filters that scroll sideways on a phone | They wrap onto a second line | Every filter and its count stays in view |
 | Admin Events: "9 upcoming" | "9 events" | The list also holds the original concert and the event on the home page |

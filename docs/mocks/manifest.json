@@ -3214,6 +3214,33 @@
       "not_applicable": {}
     },
     {
+      "id": "collections-page",
+      "kind": "page",
+      "title": "Collections",
+      "states": [
+        "default",
+        "member",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "route": "/collections",
+      "opens_from": "collection",
+      "requirements": [
+        "L2-384",
+        "L2-343",
+        "L2-367",
+        "L2-078",
+        "L2-080",
+        "L2-085",
+        "L2-086",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {}
+    },
+    {
       "id": "collection-share",
       "kind": "dialog",
       "title": "Share this collection",
