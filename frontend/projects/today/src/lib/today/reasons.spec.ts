@@ -4,16 +4,19 @@
 import { provideRouter } from '@angular/router';
 import { FAMILY } from '@oggio/api';
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { of } from 'rxjs';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
-import { Component } from '@angular/core';
 import { Today } from './today';
-import { TodayEat } from '../today-eat/today-eat';
-import { REASONS } from '../reasons';
 
-/** The places-to-eat row has its own acceptance test; here it asks for nothing. */
-@Component({ selector: 'og-today-eat', template: '' })
-class NoEat {}
+/** The places-to-eat row has its own acceptance test; here it is off, so these tests see only the requests they expect. */
+const feedOff = withInterceptors([
+  (request, next) =>
+    request.url === '/api/restaurants/feed'
+      ? of(new HttpResponse({ body: { enabled: false, restaurants: [] } }))
+      : next(request),
+]);
+import { REASONS } from '../reasons';
 
 it('keeps the template until requested and falls back if local wording fails', async () => {
   const explain = vi
@@ -24,12 +27,11 @@ it('keeps the template until requested and falls back if local wording fails', a
     providers: [
       provideRouter([]),
       { provide: FAMILY, useValue: { state: () => ({ steps: [] }) } },
-      provideHttpClient(),
+      provideHttpClient(feedOff),
       provideHttpClientTesting(),
       { provide: REASONS, useValue: { available: async () => true, explain } },
     ],
   });
-  TestBed.overrideComponent(Today, { remove: { imports: [TodayEat] }, add: { imports: [NoEat] } });
   const f = TestBed.createComponent(Today);
   TestBed.tick();
   const http = TestBed.inject(HttpTestingController);
