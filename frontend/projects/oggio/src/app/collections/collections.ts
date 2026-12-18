@@ -27,7 +27,10 @@ interface Tile {
   template: `
     <header>
       <a class="home" href="/"><og-brand-mark [wordmark]="true" size="lg" label="Oggio" /></a>
-      <og-link href="/" variant="primary" size="sm">Get your picks</og-link>
+      <nav aria-label="Site">
+        <og-link href="/restaurants" size="sm">Places to eat</og-link>
+        <og-link href="/" variant="primary" size="sm">Get your picks</og-link>
+      </nav>
     </header>
     <main id="collections" [attr.aria-busy]="source.isLoading() ? 'true' : null">
       <h1>Collections</h1>

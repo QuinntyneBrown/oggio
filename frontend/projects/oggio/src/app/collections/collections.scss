@@ -3,6 +3,11 @@
   min-height: 100dvh;
   background: var(--color-bg-canvas);
 }
+nav {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
 header {
   display: flex;
   align-items: center;

@@ -30,6 +30,8 @@ test('features Charlie Brown Christmas and waits for Find events before creating
     .poll(() => welcome.photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBeGreaterThan(0);
   await expect(welcome.link('Browse public events')).toHaveAttribute('href', '/explore');
+  await expect(welcome.link('Collections')).toHaveAttribute('href', '/collections');
+  await expect(welcome.link('Places to eat')).toHaveAttribute('href', '/restaurants');
   expect(await welcome.accessibilityIssues()).toEqual([]);
   await page.setViewportSize({ width: 1024, height: 800 });
   await page.emulateMedia({ colorScheme: 'dark' });

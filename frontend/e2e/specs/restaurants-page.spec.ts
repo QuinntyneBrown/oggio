@@ -34,6 +34,9 @@ test.describe('a visitor', () => {
     await page.goto('/restaurants');
     await expect(page).toHaveTitle('Places to eat · Oggio');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Places to eat');
+    await expect(
+      page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Collections' }),
+    ).toHaveAttribute('href', '/collections');
     await expect(page.getByText('2 places match')).toBeVisible();
     const cards = page.getByRole('main').getByRole('listitem');
     await expect(cards.first()).toContainText('Open now');

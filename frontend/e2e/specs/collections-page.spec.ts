@@ -33,6 +33,9 @@ test.describe('a visitor', () => {
     );
     await page.goto('/collections');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Collections');
+    await expect(
+      page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Places to eat' }),
+    ).toHaveAttribute('href', '/restaurants');
     const cards = page.getByRole('main').getByRole('listitem');
     await expect(cards).toHaveCount(2);
     await expect(cards.first()).toContainText('Summer by the Water');
