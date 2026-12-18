@@ -155,6 +155,7 @@ export class AdminServer {
     updatedAt: string;
     address?: string;
     familyDetails?: string[];
+    photos?: number;
   }[] = [];
   /** The counts sent for restaurants in feeds (L2-389). */
   restaurantFeed: number[] = [];
