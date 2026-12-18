@@ -1,0 +1,36 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Generate images
+Container_Boundary(admin, "Admin web app") {
+  Component(images, "Images", "Angular", "Event gallery, its Generate\nactions and details")
+  Component(hero, "HeroSheet", "Angular", "Hero library with\nGenerate one")
+  Component(panel, "GenerateImage", "Angular", "Prompt, options, change,\nstatus and errors")
+  Component(client, "AdminApi, CollectionsApi", "Angular services", "generate, changeGenerated,\naddGenerated, keepGenerated")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AdminGeneratedImagesController", "ASP.NET Core", "POST generated-images\nand {id}/change")
+  Component(events, "AdminEventsController", "ASP.NET Core", "POST events/{id}/images/generated,\nGET photos/{id}")
+  Component(colls, "AdminCollectionsController", "ASP.NET Core", "POST collections/heroes/generated")
+  Component(gen, "GeneratedImages", "C#", "Limits, drafts, model calls\nand encoding")
+  Component(nb, "NanoBanana", "C#", "Gemini client: rules,\nrequest and answer")
+  Component(enc, "PhotoEncoder, HeroCrop", "C#, SkiaSharp", "The upload rules")
+  Component(cat, "AdminCatalogue", "C#", "An event's gallery")
+  Component(book, "AdminCollections", "C#", "Hero uploads and\nhow they were made")
+}
+System_Ext(gemini, "Gemini API")
+Rel(images, panel, "kind event, drafted prompt")
+Rel(hero, panel, "kind hero, drafted prompt")
+Rel(panel, client, "One request at a time")
+Rel(client, ctrl, "JSON")
+Rel(client, events, "imageId")
+Rel(client, colls, "imageId")
+Rel(ctrl, gen, "Generate, Change")
+Rel(events, gen, "Take, Photo")
+Rel(colls, book, "Keep")
+Rel(book, gen, "Take")
+Rel(events, cat, "Save")
+Rel(gen, nb, "Generate, Change")
+Rel(gen, enc, "Encode")
+Rel(nb, gemini, "HTTPS")
+@enduml

@@ -1,0 +1,47 @@
+@startuml
+title UML sequence behaviour — Change one option
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Editor or owner" as u
+box "Frontend — Admin Angular" #E0F2FE
+  participant "GenerateImage" as p
+  participant "AdminApi" as a
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminGeneratedImagesController" as c
+  participant "GeneratedImages" as g
+  participant "NanoBanana" as n
+end box
+database "Oggio database" as db
+participant "Gemini API" as m
+u -> p : Pick option 2, type "warmer light", Apply
+p --> u : L2-363 Only option 2 pulses, "Changing option 2…"
+p -> a : changeGenerated(id, instruction)
+a -> c : POST /api/admin/generated-images/{id}/change
+c -> g : Change
+g -> db : L2-366 Find the draft of this admin and its photo
+alt the draft is gone or another admin's
+g --> c : 409 expired
+c --> a : 409
+p --> u : L2-363 "These options have expired. Generate again."
+else found
+g -> db : L2-366 Count the request
+g -> n : Change(picture, instruction + rules)
+n -> m : generateContent with the picture
+m --> n : New picture and sentence
+n --> g : Bytes and alt text
+g -> db : Save the new photo and draft, remove the old ones
+g --> c : Option
+c --> a : 200 option
+a --> p : Option
+p --> u : L2-363 Option 2 is the new picture. The field is empty. Option 1 is unchanged
+end
+@enduml

@@ -23,9 +23,9 @@ if ($PermissionsOnly) {
       $domains = @($app.properties.configuration.ingress.customDomains | Where-Object name)
       # These features are configured on the live app, not in the template. Keep every one of them.
       $admin.env = @($app.properties.template.containers[0].env |
-        Where-Object { $_.name -match '^(Admin|Accounts|Email|Export|Push|Share)__' })
+        Where-Object { $_.name -match '^(Admin|Accounts|Email|Export|Images|Push|Share)__' })
       foreach ($setting in $admin.env) {
-        if ($setting.name -in 'Admin__Google__ClientSecret', 'Admin__Smtp__Password', 'Accounts__Google__ClientSecret', 'Email__Smtp__Password', 'Email__UnsubscribeKey', 'Push__PrivateKey' -and !$setting.secretRef) {
+        if ($setting.name -in 'Admin__Google__ClientSecret', 'Admin__Smtp__Password', 'Accounts__Google__ClientSecret', 'Email__Smtp__Password', 'Email__UnsubscribeKey', 'Images__Gemini__ApiKey', 'Push__PrivateKey' -and !$setting.secretRef) {
           throw "Use a Key Vault reference for $($setting.name)."
         }
         if (!$setting.secretRef) { continue }

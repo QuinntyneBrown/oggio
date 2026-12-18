@@ -1,0 +1,101 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Generate images
+class "GenerateImage" as panel {
+  +kind: InputSignal<'event' | 'hero'>
+  +draft: InputSignal<string>
+  +useLabel: InputSignal<string>
+  +use: InputSignal<(option) => Promise<void>>
+  #prompt: WritableSignal<string>
+  #state: WritableSignal<'idle' | 'generating' | 'changing' | 'using'>
+  #options: WritableSignal<GeneratedOption[]>
+  #picked: WritableSignal<number>
+  #instruction: WritableSignal<string>
+  #generate(): Promise<void>
+  #change(): Promise<void>
+  #useIt(): Promise<void>
+}
+class "GeneratedOption" as option <<record>> {
+  +Id: string
+  +Src: string
+  +Alt: string
+}
+class "GeneratedImages" as gen {
+  +PerMinute: 3
+  +PerDay: 40
+  +Available(config): bool
+  ~Generate(kind, prompt, token): Task<GeneratedOptions>
+  ~Change(id, instruction, token): Task<GeneratedOption>
+  ~Photo(id, token): Task<AdminPhoto?>
+  ~Take(imageId, kind, token): Task<ImageDraft>
+  ~Image(draft): EventImage
+  ~Hero(draft): GeneratedHero
+}
+class "ImageDraftBook" as book {
+  +Drafts: List<ImageDraft>
+  +Calls: Dictionary<string, List<DateTimeOffset>>
+}
+class "ImageDraft" as draft <<record>> {
+  +Id: string
+  +By: string
+  +Kind: string
+  +Prompt: string
+  +Model: string
+  +Alt: string
+  +Hash: string
+  +Size: string
+  +Dims: string
+  +At: DateTimeOffset
+}
+class "GenerationProblemException" as problem {
+  +Status: int
+  +Wait: TimeSpan?
+}
+class "NanoBanana" as nb {
+  +Model: gemini-2.5-flash-image
+  +HeroModel: gemini-3-pro-image-preview
+  +AdminRules: string
+  +HeroRules: string
+  +ChangeRules: string
+  +Generate(prompt, token): Task<GeneratedImage>
+  +Change(picture, contentType, instruction, token): Task<GeneratedImage>
+}
+class "EventImage" as image <<record>> {
+  +Id: string
+  +Alt: string
+  +UploadedBy: string
+  +Origin: string?
+  +Model: string?
+  +Prompt: string?
+  +Hash: string?
+}
+class "GeneratedHero" as hero <<record>> {
+  +Model: string
+  +Prompt: string
+  +At: DateTimeOffset
+}
+class "EventPhoto" as photo <<record>> {
+  +Src: string
+  +Alt: string
+  +Illustration: bool?
+}
+panel o-- "0..2" option
+panel ..> gen : through AdminApi
+gen --> book : reads and saves
+book *-- "*" draft
+gen --> nb
+gen ..> problem : throws
+gen ..> option : returns
+gen ..> image : makes from a draft
+gen ..> hero : makes from a draft
+image ..> photo : public as
+@enduml

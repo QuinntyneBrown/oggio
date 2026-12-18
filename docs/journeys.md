@@ -1,11 +1,11 @@
 # Oggio User Journeys
 
-**17 December 2026 · 327 of 366 requirements implemented (89%).** The [L2 register](specs/L2.md) lists **0 gaps** and **27 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**17 December 2026 · 332 of 366 requirements implemented (91%).** The [L2 register](specs/L2.md) lists **0 gaps** and **27 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
 | [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 80/80 | 0 | 0 | 1 |
-| [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-356`, `L2-360`, `L2-363–L2-367` | 12/17 | 0 | 0 | 0 |
+| [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-356`, `L2-360`, `L2-363–L2-367` | 17/17 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 31/31 | 0 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151` | 17/17 | 0 | 0 | 0 |
@@ -120,7 +120,7 @@ Live on oggio.ca since 17 December 2026: production answers `vector-events-v2` f
 
 ## Oggio Admin
 
-**12 of 17 implemented (71%).** This includes the separate Admin application and host.
+**17 of 17 implemented (100%).** This includes the separate Admin application and host.
 
 Editors and owners manage events, photos and [carousel drafts](#in-oggio-admin). Only owners manage access. The [admin walkthrough](admin.md), [offline mocks](mocks/README.md#oggio-admin) and [browser checks](test-plans/admin.md#automated-browser-coverage) cover the workflow from sign-in to the public Welcome screen. [Score review](#review-scores-in-oggio-admin) is planned.
 
@@ -145,10 +145,10 @@ Editors and owners manage events, photos and [carousel drafts](#in-oggio-admin).
 
 | Generated images | What you can do | Requirement | Completion |
 |---|---|---|---:|
-| [Generate an image](detailed-designs/admin/generate-images/README.md) | Wherever Admin takes an upload, describe a picture instead. Nano Banana returns two options. Pick one, change it with a short instruction, or ask for new ones. | `L2-363`, `L2-366` | 0% |
-| [Give an event a generated picture](detailed-designs/admin/generate-images/README.md#an-event) | Choose "Generate" in Event Images, add the option you like, then check its alt text. The gallery and the details say it was generated and with which prompt. | `L2-364` | 0% |
-| [Give a collection a generated hero](detailed-designs/admin/generate-images/README.md#a-hero) | Choose "Generate one" in the Hero image sheet and use the wide picture as the hero. | `L2-365` | 0% |
-| [See that a picture is an illustration](detailed-designs/admin/generate-images/README.md#for-families) | Families see "Illustration" on a generated photo on an event's page and on a generated hero on a collection's page. | `L2-367` | 0% |
+| [Generate an image](detailed-designs/admin/generate-images/README.md) | Wherever Admin takes an upload, describe a picture instead. Nano Banana returns two options. Pick one, change it with a short instruction, or ask for new ones. | `L2-363`, `L2-366` | 100% |
+| [Give an event a generated picture](detailed-designs/admin/generate-images/README.md#an-event) | Choose "Generate" in Event Images, add the option you like, then check its alt text. The gallery and the details say it was generated and with which prompt. | `L2-364` | 100% |
+| [Give a collection a generated hero](detailed-designs/admin/generate-images/README.md#a-hero) | Choose "Generate one" in the Hero image sheet and use the wide picture as the hero. | `L2-365` | 100% |
+| [See that a picture is an illustration](detailed-designs/admin/generate-images/README.md#for-families) | Families see "Illustration" on a generated photo on an event's page and on a generated hero on a collection's page. | `L2-367` | 100% |
 
 The [Events](../frontend/e2e/specs/admin-events.spec.ts) and [Admins](../frontend/e2e/specs/admin-accounts.spec.ts) checks confirm that publication status and the last sign-in or invitation time stay visible from 320 px, including both sides of each layout change.
 

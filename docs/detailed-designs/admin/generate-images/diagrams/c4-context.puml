@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Generate images
+Person(editor, "Editor or owner")
+Person(family, "Family or visitor")
+System(og, "Oggio", "Makes pictures for events and\ncollections, and labels them.")
+System_Ext(gemini, "Gemini API", "Google's image models,\nknown as Nano Banana.")
+Rel(editor, og, "Describe a picture, pick an option, use it")
+Rel(og, gemini, "Prompt and rules, with the key", "HTTPS")
+Rel(family, og, "See the picture labelled Illustration")
+@enduml

@@ -1,0 +1,57 @@
+@startuml
+title UML sequence behaviour — Generate two options
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Editor or owner" as u
+box "Frontend — Admin Angular" #E0F2FE
+  participant "GenerateImage" as p
+  participant "AdminApi" as a
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminGeneratedImagesController" as c
+  participant "GeneratedImages" as g
+  participant "NanoBanana" as n
+  participant "PhotoEncoder or HeroCrop" as e
+end box
+database "Oggio database" as db
+participant "Gemini API" as m
+u -> p : Generate
+p --> u : L2-363 Two pulsing tiles, "Generating two options…" and the seconds
+p -> a : generate(kind, prompt)
+a -> c : POST /api/admin/generated-images
+c -> g : Generate
+g -> g : L2-366 Check the key, the kind and the prompt
+g -> db : L2-366 Count the request, remove drafts over an hour old
+alt over 3 a minute or 40 a day
+g --> c : 429 with the wait
+c --> a : 429, Retry-After
+p --> u : L2-363 "You can generate 3 times a minute…"
+else allowed
+par two requests at once
+g -> n : Generate(prompt + rules)
+n -> m : generateContent, key in x-goog-api-key
+m --> n : Picture and one sentence
+n --> g : Bytes and alt text
+g -> e : L2-366 Decode, check and encode again
+end
+alt no picture came back
+g --> c : 422 declined, or 503 failed
+c --> a : Problem
+p --> u : L2-363 Why, and what to do. Focus on the prompt
+else one or two pictures
+g -> db : Save the photos and the drafts
+g --> c : Options
+c --> a : 200 options
+a --> p : Options
+p --> u : L2-363 The options, the first picked and focused
+end
+end
+@enduml
