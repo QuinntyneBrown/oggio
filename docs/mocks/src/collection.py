@@ -949,7 +949,7 @@ def register(g):
             banner = (f'<aside class="preview-banner" aria-label="Preview">{icon("eye")}<p><b>Preview · not published · only Oggio admins can see this</b></p>'
                       f'<a class="btn btn--sm" href="../../pages/admin-collection/dinosaurs.html">Back to the editor</a></aside>')
         foot = (f'<footer class="collection-foot"><p><code>oggio.ca/c/{c["slug"]}</code></p>'
-                f'<p>Chosen by the Oggio team. Updated {c["updated"]}.</p></footer>')
+                f'<p>Chosen by the Oggio team. Updated {c["updated"]}. <a href="{P("collections-page")}">See all collections</a></p></footer>')
         return f'''{banner}<div class="collection-page">
 {top(member)}
 <main id="main" class="collection">
@@ -1029,6 +1029,73 @@ def register(g):
         page(illustration=True),
         note("The label is text on a solid chip, not part of the picture. A screen reader reads it once, after the alt text (L2-367).",
              "top: 5rem; right: 1rem;"))
+
+    # ---- Collections landing page (L2-384) ---------------------------------------------------------------------------
+    screen("collections-page", "page", "Collections", ["default", "member", "loading", "empty", "error"], route="/collections",
+           opens_from="collection", reqs="L2-384 L2-343 L2-367 " + shared)
+    # Published collections only, the one updated most recently first (L2-384 criterion 2). Places to eat are counted as
+    # events are (L2-383).
+    PLACES = {"summer": 3, "rainy": 2, "free": 0}
+    LIVE = [k for k in ("summer", "rainy", "free") if COLLECTIONS[k]["status"] == "Published"]
+
+    def counts(k, light=False):
+        c = COLLECTIONS[k]
+        bits = [f'<span>{c["count"]} events</span>']
+        if PLACES[k]:
+            bits.append(f'<span>{PLACES[k]} places to eat</span>')
+        if c["emails"] and c["subs"] != "0":
+            bits.append(f'<span>{icon("mail", "icon icon--sm")} {c["subs"]} following</span>')
+        return f'<span class="collections-counts{" collections-counts--light" if light else ""}">{"".join(bits)}</span>'
+
+    def lead(k):
+        c = COLLECTIONS[k]
+        return f'''<a class="collections-lead" href="{P("collection")}">
+  {hero(k, "collections-lead__img", alt=c["alt"])}
+  <span class="collections-lead__band"><span class="collections-lead__eyebrow">Updated {c["updated"]}</span>
+    <span class="collections-lead__title">{escape(c["name"])}</span>
+    <span class="collections-lead__tagline">{escape(c["tagline"])}</span>{counts(k, True)}</span>
+</a>'''
+
+    def tile(k):
+        c = COLLECTIONS[k]
+        return f'''<li><a class="collections-card" href="{P("collection")}">
+  {hero(k, "collections-card__img", alt="")}
+  <span class="collections-card__title">{escape(c["name"])}</span>
+  <span class="collections-card__tagline">{escape(c["tagline"])}</span>{counts(k)}</a></li>'''
+
+    INTRO_LANDING = "Themed sets of things to do and places to eat, kept up to date by the Oggio team. Follow one and we’ll email you when there’s something new."
+
+    def landing(member, body, busy=False):
+        return f'''<div class="collection-page">
+{top(member)}
+<main id="main" class="collection collections-landing"{' aria-busy="true"' if busy else ""}>
+  <div class="collection-body">
+    <h1 class="collections-landing__title">Collections</h1>
+    <p class="collections-landing__lede">{INTRO_LANDING}</p>
+    {body}
+  </div>
+</main>
+</div>'''
+
+    def listing(member):
+        return landing(member, lead(LIVE[0]) + f'<ul class="collections-grid">{"".join(tile(k) for k in LIVE[1:])}</ul>')
+
+    def waiting_list():
+        card = '<li aria-hidden="true"><span class="skeleton collections-card__img"></span><span class="skeleton skeleton--text"></span></li>'
+        return landing(True, '<p class="visually-hidden" role="status">Loading…</p><div aria-hidden="true"><span class="skeleton collections-lead__img"></span></div>'
+                       f'<ul class="collections-grid">{card * 2}</ul>', busy=True)
+
+    add("collections-page", "default", "A visitor’s view: the wordmark and Get your picks, the collection updated most recently as a lead, the rest as cards.",
+        listing(False), note("Only published collections show. A draft, a scheduled or an unpublished one never does (L2-384).", "bottom: 6rem; right: 1rem;"))
+    add("collections-page", "member", "A household that has finished setup gets Today to go back. Nothing else differs.", listing(True))
+    add("collections-page", "loading", "Opened from inside the app: a placeholder of the lead and two cards.", waiting_list())
+    add("collections-page", "empty", "No collection is published yet: a calm message and a way to what’s on.", landing(True,
+        f'''<section class="empty"><span class="empty__icon">{icon("layers")}</span>
+    <h2 class="empty__title">No collections yet</h2>
+    <p class="empty__text">The Oggio team is putting the first ones together. Have a look at what’s on near you in the meantime.</p>
+    <div class="empty__actions"><a class="btn btn--primary" href="{P("today")}">Back to today</a></div></section>'''))
+    add("collections-page", "error", "The list could not be fetched. Try again reloads it.", landing(True, g["page_error"](
+        "Couldn’t load collections", "Check your connection and try again.", f'<a class="btn btn--primary" href="{P("collections-page")}">Try again</a>')))
 
     # ---- Share this collection (L2-334): the event page's share sheet (L2-297) --------------------------------------
     inert, toast_region, toast = g["inert"], g["toast_region"], g["toast"]
