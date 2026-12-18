@@ -81,7 +81,7 @@
       }
     </ul>
     @if (canGenerate() && !queue().length) {
-      <og-button class="instead" variant="link" size="sm" (activated)="close(); generate.emit()"
+      <og-button variant="link" size="sm" (activated)="close(); generate.emit()"
         ><og-icon name="sparkles" /> No photo? Generate one</og-button
       >
     }

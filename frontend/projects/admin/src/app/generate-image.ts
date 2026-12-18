@@ -32,7 +32,6 @@ const failed = 'Couldn’t generate an image. Try again.';
     </og-form-field>
     @if (!options().length && state() !== 'generating') {
       <og-button
-        class="start"
         variant="accent"
         size="sm"
         [disabled]="!prompt().trim()"

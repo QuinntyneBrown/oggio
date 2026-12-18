@@ -192,8 +192,9 @@ dd {
 .page-heading > .heading-actions {
   flex: 1 1 100%;
 }
-.heading-actions og-button {
-  flex: 1;
+// The button itself is the flex item: og-button has no box of its own.
+.heading-actions ::ng-deep .btn {
+  flex: 1 1 0;
   white-space: nowrap;
 }
 .empty-actions {
@@ -246,8 +247,9 @@ dd {
   .page-heading > .heading-actions {
     flex: none;
   }
-  .heading-actions og-button {
+  .heading-actions ::ng-deep .btn {
     flex: none;
+    width: auto;
   }
   .empty-actions {
     flex-direction: row;
