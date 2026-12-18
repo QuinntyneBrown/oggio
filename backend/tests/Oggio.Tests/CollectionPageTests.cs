@@ -207,6 +207,29 @@ public sealed class CollectionPageTests : IAsyncLifetime
         Assert.True(summer.GetProperty("hero").GetProperty("illustration").GetBoolean());
     }
 
+    // L2-383: a published collection shows its published restaurants in the team's order, and a draft or closed one never.
+    [Fact]
+    public async Task ACollectionListsItsPublishedRestaurantsInOrder()
+    {
+        Guid first = Guid.NewGuid(), second = Guid.NewGuid(), draft = Guid.NewGuid(), closed = Guid.NewGuid();
+        await using (var db = Database())
+        {
+            db.Restaurants.Add(new() { Id = first, Slug = "pasta-corner", Name = "Pasta Corner", Status = "published", Hours = "[]" });
+            db.Restaurants.Add(new() { Id = second, Slug = "bangkok-table", Name = "Bangkok Table", Status = "published", Hours = "[]" });
+            db.Restaurants.Add(new() { Id = draft, Slug = "hidden", Name = "Hidden", Status = "draft", Hours = "[]" });
+            db.Restaurants.Add(new() { Id = closed, Slug = "old-place", Name = "Old Place", Status = "closed", Hours = "[]" });
+            await db.SaveChangesAsync();
+        }
+        await Save(Book(Draft("Summer by the Water", "summer", Canoe) with
+        {
+            RestaurantIds = [second.ToString("N"), draft.ToString("N"), first.ToString("N"), closed.ToString("N"), Guid.NewGuid().ToString("N")]
+        }));
+        var body = JsonDocument.Parse(await visitor.GetStringAsync("/api/collections/summer/restaurants")).RootElement;
+        Assert.Equal(["Bangkok Table", "Pasta Corner"], body.GetProperty("restaurants").EnumerateArray().Select(x => x.GetProperty("name").GetString()));
+        // A draft collection has none to show.
+        Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync("/api/collections/rainy-days/restaurants")).StatusCode);
+    }
+
     // L2-367 criteria 2 and 4.
     [Fact]
     public async Task AGeneratedHeroIsMarkedAsAnIllustrationAndNothingElseIsSaid()

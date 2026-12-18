@@ -54,6 +54,9 @@ public sealed record CollectionLineup(string Name, string[] EventIds, string Slu
 public sealed record LiveCollection(Guid Id, string Name, string Tagline, string Slug, CollectionEmails Emails, HeroImage Hero, bool TakesSignups)
 {
     public string Every => Emails.Every;
+
+    /// <summary>The restaurants of the published page, in the team's order (L2-383).</summary>
+    public string[] RestaurantIds { get; init; } = [];
 }
 
 /// <summary>A published collection with its events in order, and when they were read.</summary>
@@ -163,7 +166,7 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
         await Read(store, token) is { } now ? [.. now.Book.Collections.Where(Shows).Select(Mailed)] : [];
 
     private static LiveCollection Mailed(StoredCollection item) => new(item.Id, item.Live!.Name, item.Live.Tagline, item.Live.Slug, item.Live.Emails, item.Live.Hero!,
-        item.Live.Emails.On && item.Live.Sections.Any(section => section.Kind == "signup"));
+        item.Live.Emails.On && item.Live.Sections.Any(section => section.Kind == "signup")) { RestaurantIds = item.Live.RestaurantIds };
 
     /// <summary>
     /// The events of those of these collections that are published, for a carousel on Today (L2-331). They keep the order

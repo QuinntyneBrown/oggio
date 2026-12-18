@@ -53,6 +53,16 @@ public sealed class CollectionsController(IMediator bus) : ControllerBase
         return File(file.Bytes, "application/json", fileDownloadName: null, lastModified: null, entityTag: Tag(file.Tag));
     }
 
+    /// <summary>L2-383: the published restaurants a published collection holds, in its order. Nothing about a draft is sent.</summary>
+    [HttpGet("/api/collections/{slug}/restaurants")]
+    public async Task<IActionResult> Restaurants(string slug, [FromServices] CollectionPages pages, [FromServices] ICollectionStore store,
+        [FromServices] PublicRestaurants restaurants, CancellationToken token)
+    {
+        if (await pages.Live(slug, store, token) is not { } live) return NotFound();
+        Shared(TimeSpan.FromMinutes(1));
+        return Ok(new { restaurants = await restaurants.ByIds(live.RestaurantIds, token) });
+    }
+
     /// <summary>The Collections page's own document: a title, a description and the site's picture for link previews and search (L2-384).</summary>
     [HttpGet("/collections"), HttpHead("/collections")]
     public IActionResult Landing([FromServices] AppShell shell)
