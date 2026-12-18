@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**18 December 2026 · 342 of 380 requirements implemented (90%).** The [L2 register](specs/L2.md) lists **0 gaps** and **31 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**18 December 2026 · 342 of 381 requirements implemented (90%).** The [L2 register](specs/L2.md) lists **0 gaps** and **32 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -29,7 +29,7 @@
 | [Personalisation](#personalisation) | `L2-305–L2-316` | 12/12 | 0 | 0 | 0 |
 | [You may also like](#you-may-also-like) | `L2-318–L2-324`, `L2-344` | 8/8 | 0 | 0 | 0 |
 | [Collections](#collections) | `L2-325–L2-343` | 16/19 | 3 | 0 | 0 |
-| [Restaurants](#restaurants) | `L2-373–L2-381` | 5/9 | 4 | 0 | 0 |
+| [Restaurants](#restaurants) | `L2-373–L2-382` | 5/10 | 5 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -612,7 +612,7 @@ A household opens Personalisation from Household or My Account. The preview upda
 
 ## Restaurants
 
-**5 of 9 implemented (56%).** Restaurants are a place to eat that Oggio always has to recommend. A restaurant has no date: it is open on a weekly pattern and shows whenever it is published. [Detailed designs](detailed-designs/README.md#feature-directory) · [#670](https://github.com/QuinntyneBrown/oggio/issues/670)
+**5 of 10 implemented (50%).** Restaurants are a place to eat that Oggio always has to recommend. A restaurant has no date: it is open on a weekly pattern and shows whenever it is published. [Detailed designs](detailed-designs/README.md#feature-directory) · [#670](https://github.com/QuinntyneBrown/oggio/issues/670)
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
@@ -623,3 +623,4 @@ A household opens Personalisation from Household or My Account. The preview upda
 | Change a restaurant from the command line | An operator publishes, unpublishes, closes or removes a restaurant with `og restaurants`, previews it first and, in production, confirms it and needs the writer role. | `L2-379` | 0% |
 | Create a restaurant from the command line | An operator writes a restaurant in a JSON file and creates it as a draft, or published, with `og restaurants create`, previews it first, and can run it again safely. | `L2-380` | 0% |
 | Edit restaurants in bulk from the command line | An operator exports every restaurant, edits the file and saves it back with `og restaurants update`, previews it first, and is refused if anyone changed a restaurant after the export. | `L2-381` | 0% |
+| Add photos from the command line | An operator adds a photo from a file with its alt text, chooses the cover, lists a restaurant's photos and removes one with `og restaurants images`. Generating photos is still to come. | `L2-382` | 0% |

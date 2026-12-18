@@ -42,6 +42,10 @@ IF OBJECT_ID('dbo.CreateRestaurant') IS NOT NULL
   GRANT EXECUTE ON dbo.CreateRestaurant TO oggio_restaurant_writer
 IF OBJECT_ID('dbo.UpdateRestaurant') IS NOT NULL
   GRANT EXECUTE ON dbo.UpdateRestaurant TO oggio_restaurant_writer
+IF OBJECT_ID('dbo.AddRestaurantPhoto') IS NOT NULL
+  GRANT EXECUTE ON dbo.AddRestaurantPhoto TO oggio_restaurant_writer
+IF OBJECT_ID('dbo.RemoveRestaurantPhoto') IS NOT NULL
+  GRANT EXECUTE ON dbo.RemoveRestaurantPhoto TO oggio_restaurant_writer
 IF OBJECT_ID('dbo.RemoveRestaurant') IS NOT NULL
   GRANT EXECUTE ON dbo.RemoveRestaurant TO oggio_restaurant_writer
 GO

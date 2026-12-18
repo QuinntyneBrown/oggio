@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-378, L2-379, L2-380, L2-381
+// Traces to: L2-378, L2-379, L2-380, L2-381, L2-382
 // Description: In production og reads restaurants with the restaurant reader role and changes one only with the restaurant
 // writer role, through the two restaurant procedures. A change without the role leaves everything as it was.
 using Microsoft.EntityFrameworkCore;
@@ -122,6 +122,40 @@ public sealed class OgRestaurantCommandsProductionTests : IDisposable
         await using (var db = server.Db()) Assert.Equal("Pizza", (await db.Restaurants.SingleAsync(x => x.Slug == "pasta-corner")).Cuisine);
         // The same file is now a stale copy.
         Assert.Equal(2, site.Og("restaurants", "update", "--production", "--input", path, "--confirm").Exit);
+    }
+
+    [Fact]
+    public async Task L2_382_6_OnlyTheRestaurantWriterAddsAndRemovesAPhoto()
+    {
+        await using var server = await Production();
+        if (server == null) return;
+        site.Server = server.ConnectionString;
+        var path = site.File("patio.jpg");
+        using (var bitmap = new SkiaSharp.SKBitmap(1800, 1000))
+        {
+            bitmap.Erase(new SkiaSharp.SKColor(90, 120, 160));
+            using var data = bitmap.Encode(SkiaSharp.SKEncodedImageFormat.Jpeg, 85);
+            File.WriteAllBytes(path, data.ToArray());
+        }
+        site.User = "looker";
+        Assert.Equal(3, site.Og("restaurants", "images", "set", "--production", "--restaurant", "thin-place", "--file", path, "--alt", "Patio", "--confirm").Exit);
+        await using (var db = server.Db()) Assert.Empty(await db.AdminPhotos.ToArrayAsync());
+        site.User = "keeper";
+        var added = site.Og("restaurants", "images", "set", "--production", "--restaurant", "thin-place", "--file", path, "--alt", "Patio", "--confirm");
+        Assert.True(added.Exit == 0, added.Error);
+        string image;
+        await using (var db = server.Db())
+        {
+            var photo = await db.RestaurantPhotos.SingleAsync(x => x.Alt == "Patio");
+            Assert.True(photo.IsCover);
+            image = photo.Id.ToString("N");
+            Assert.Equal("image/jpeg", (await db.AdminPhotos.SingleAsync()).ContentType);
+        }
+        var removed = site.Og("restaurants", "images", "remove", "--production", "--restaurant", "thin-place", "--image", image, "--confirm");
+        Assert.True(removed.Exit == 0, removed.Error);
+        await using var after = server.Db();
+        Assert.Empty(await after.RestaurantPhotos.Where(x => x.Alt == "Patio").ToArrayAsync());
+        Assert.Single(await after.AdminPhotos.ToArrayAsync());
     }
 
     [Fact]
