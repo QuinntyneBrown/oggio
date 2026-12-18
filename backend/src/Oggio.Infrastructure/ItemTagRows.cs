@@ -17,3 +17,16 @@ public sealed class ItemTagRow
     public required string AddedBy { get; set; }
     public long AddedTicks { get; set; }
 }
+
+/// <summary>
+/// A tag's colour and what it means (L2-400), kept by the tag's key. A key with no row is Sand with no meaning. A
+/// style outlives the last item that carries its tag; deleting the tag forgets it.
+/// </summary>
+public sealed class TagStyleRow
+{
+    public required string Key { get; set; }
+    public required string Colour { get; set; }
+    public required string Meaning { get; set; }
+    public required string UpdatedBy { get; set; }
+    public long UpdatedTicks { get; set; }
+}
