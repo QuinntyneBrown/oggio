@@ -5,6 +5,7 @@ import {
   photoSrc,
   type CollectionChoice,
   type CollectionEvent,
+  type CollectionRestaurant,
   type CollectionWords,
   type RuleMatch,
 } from './collections-api';
@@ -68,6 +69,19 @@ const mostThumbs = 5;
             </li>
           }
         </ul>
+        @if (restaurants().length) {
+          <div class="eat">
+            <p><strong>Places to eat</strong> · {{ eating().length }}</p>
+            @for (place of eating(); track place.id) {
+              <small>{{ place.name }}</small>
+            }
+            @if (hidden()) {
+              <small>
+                {{ hidden() }} not shown until {{ hidden() === 1 ? 'it is' : 'they are' }} published
+              </small>
+            }
+          </div>
+        }
       </div>
     </section>
   `,
@@ -78,6 +92,12 @@ export class CollectionPreview {
   readonly chosen = input.required<Pick<RuleMatch, 'count' | 'events'>>();
   readonly others = input.required<readonly CollectionChoice[]>();
   readonly emailsOff = input.required<boolean>();
+  /** The collection's places to eat; only a published one shows on the page (L2-383). */
+  readonly restaurants = input<readonly CollectionRestaurant[]>([]);
+  protected readonly eating = computed(() =>
+    this.restaurants().filter((place) => place.status === 'published'),
+  );
+  protected readonly hidden = computed(() => this.restaurants().length - this.eating().length);
   protected readonly photoSrc = photoSrc;
   /** The sections in order. One that families could not see is left out (L2-329 criterion 9). */
   protected readonly blocks = computed(() =>

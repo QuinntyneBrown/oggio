@@ -67,6 +67,20 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
             }
           </figure>
         }
+        @if (r.photos.length > 1) {
+          <ul class="gallery" aria-label="More photos">
+            @for (more of r.photos.slice(1); track more.src) {
+              <li>
+                <figure>
+                  <img [src]="more.src" [alt]="more.alt" loading="lazy" />
+                  @if (more.illustration) {
+                    <figcaption class="illustration">Illustration</figcaption>
+                  }
+                </figure>
+              </li>
+            }
+          </ul>
+        }
         <h1>{{ r.name }}</h1>
         <p class="meta">
           {{ r.cuisine }}{{ r.priceRange ? ' · ' + '$'.repeat(r.priceRange) : '' }} ·

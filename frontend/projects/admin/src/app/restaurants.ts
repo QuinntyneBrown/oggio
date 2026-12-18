@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, resource, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Button, Link, PageHeading, TextField } from '@oggio/components';
+import { editedWhen } from './collection-words';
 import { LoadState } from './load-state';
 import { RestaurantsApi, type RestaurantRow } from './restaurants-api';
 
@@ -129,6 +130,14 @@ const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as co
             </select>
           </label>
         </div>
+        <label class="bare"
+          ><input
+            type="checkbox"
+            [checked]="bare()"
+            (change)="bare.set($any($event.target).checked)"
+          />
+          Missing a photo</label
+        >
         <og-text-field
           type="search"
           icon="search"
@@ -159,7 +168,8 @@ const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as co
                 <div class="muted">
                   {{ row.cuisine }} · {{ row.area
                   }}{{ row.priceRange ? ' · ' + '$'.repeat(row.priceRange) : '' }} ·
-                  {{ label[row.status] }}
+                  {{ label[row.status] }}{{ row.photos === 0 ? ' · No photo' : '' }} · Changed
+                  {{ changed(row.updatedAt) }}
                 </div>
               </div>
               <div class="actions">
@@ -192,6 +202,7 @@ const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as co
 export class Restaurants {
   private readonly api = inject(RestaurantsApi);
   protected readonly label = LABEL;
+  protected readonly changed = (at: string) => editedWhen(at);
   protected readonly feed = resource({ loader: () => this.api.feed() });
   protected readonly feedNotice = signal('');
   protected readonly counts = computed(() =>
@@ -214,6 +225,7 @@ export class Restaurants {
   protected readonly area = signal(this.asked.get('area') ?? '');
   protected readonly cuisine = signal(this.asked.get('cuisine') ?? '');
   protected readonly words = signal(this.asked.get('q') ?? '');
+  protected readonly bare = signal(this.asked.get('photo') === 'missing');
   protected readonly areas = computed(() =>
     [
       ...new Set(
@@ -255,6 +267,7 @@ export class Restaurants {
         (!this.status() || row.status === this.status()) &&
         (!this.area() || row.area === this.area()) &&
         (!this.cuisine() || row.cuisine === this.cuisine()) &&
+        (!this.bare() || row.photos === 0) &&
         row.name.toLowerCase().includes(words),
     );
   });
@@ -265,6 +278,7 @@ export class Restaurants {
         status: this.status() ?? null,
         area: this.area() || null,
         cuisine: this.cuisine() || null,
+        photo: this.bare() ? 'missing' : null,
         q: this.words().trim() || null,
       };
       void this.router.navigate([], { relativeTo: this.route, queryParams, replaceUrl: true });

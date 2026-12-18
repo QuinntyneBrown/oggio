@@ -11,6 +11,11 @@ public sealed class AdminRestaurantsController(AdminRestaurants restaurants) : C
     [HttpGet]
     public async Task<object> List(CancellationToken token) => new { restaurants = await restaurants.List(token) };
 
+    /// <summary>L2-388 criterion 3: is this name already listed at this address?</summary>
+    [HttpGet("listed")]
+    public async Task<object> Listed(string? name, string? address, Guid? except, CancellationToken token) =>
+        new { restaurant = await restaurants.Listed(name ?? "", address ?? "", except, token) };
+
     /// <summary>L2-389 criterion 7: how many restaurants feeds show. 0 turns them off.</summary>
     [HttpGet("feed")]
     public async Task<object> Feed([FromServices] PublicRestaurants feed, CancellationToken token) =>
