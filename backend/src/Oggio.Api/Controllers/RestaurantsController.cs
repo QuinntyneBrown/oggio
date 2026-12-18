@@ -41,8 +41,8 @@ public sealed class RestaurantsController(PublicRestaurants restaurants) : Contr
     }
 
     [HttpGet("/api/restaurants")]
-    public async Task<object> List(string? area, string? cuisine, int? price, bool openNow, CancellationToken token) =>
-        new { restaurants = await restaurants.List(area, cuisine, price, openNow, token) };
+    public async Task<object> List(string? area, string? cuisine, int? price, bool openNow, string? family, CancellationToken token) =>
+        new { restaurants = await restaurants.List(area, cuisine, price, openNow, family, token) };
 
     /// <summary>
     /// L2-389: the small selection feeds show. Off until <c>Restaurants:Feed:Count</c> is above 0, and then at most six.

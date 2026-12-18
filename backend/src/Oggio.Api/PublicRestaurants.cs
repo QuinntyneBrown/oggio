@@ -32,12 +32,14 @@ public sealed class PublicRestaurants(FamilyDb db, TimeProvider clock, IConfigur
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    public async Task<RestaurantCard[]> List(string? area, string? cuisine, int? price, bool openNow, CancellationToken token)
+    public async Task<RestaurantCard[]> List(string? area, string? cuisine, int? price, bool openNow, string? family, CancellationToken token)
     {
+        var needed = (family ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var rows = await db.Restaurants.AsNoTracking().Where(x => x.Status == RestaurantRules.Published).ToListAsync(token);
         var shown = rows.Where(x => string.IsNullOrWhiteSpace(area) || Same(x.Area, area))
             .Where(x => string.IsNullOrWhiteSpace(cuisine) || Same(x.Cuisine, cuisine))
             .Where(x => price is null || x.PriceRange == price)
+            .Where(x => needed.Length == 0 || HasAll(x, needed))
             .Select(x => (Row: x, Open: Open(x)))
             .Where(x => !openNow || x.Open)
             .OrderBy(x => x.Row.Name, StringComparer.OrdinalIgnoreCase);
@@ -47,6 +49,13 @@ public sealed class PublicRestaurants(FamilyDb db, TimeProvider clock, IConfigur
             .ToDictionary(x => x.RestaurantId);
         return [.. chosen.Select(x => new RestaurantCard(x.Row.Slug, x.Row.Name, x.Row.Cuisine, x.Row.Summary, x.Row.Area, x.Row.PriceRange, x.Open)
             { Cover = covers.TryGetValue(x.Row.Id, out var cover) ? Picture(x.Row.Slug, cover) : null, Note = Say(x.Row) })];
+    }
+
+    /// <summary>L2-385: every family detail asked for is one the restaurant lists.</summary>
+    private static bool HasAll(RestaurantRow row, string[] needed)
+    {
+        var has = JsonSerializer.Deserialize<string[]>(row.FamilyDetails, Json) ?? [];
+        return needed.All(want => has.Contains(want, StringComparer.OrdinalIgnoreCase));
     }
 
     /// <summary>L2-383: the published restaurants among these ids, in the order given. A removed, closed or draft one is left out.</summary>
