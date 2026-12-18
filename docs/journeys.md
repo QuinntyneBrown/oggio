@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**18 December 2026 · 357 of 396 requirements implemented (90%).** The [L2 register](specs/L2.md) lists **0 gaps** and **32 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**18 December 2026 · 359 of 396 requirements implemented (91%).** The [L2 register](specs/L2.md) lists **0 gaps** and **30 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -28,8 +28,8 @@
 | [Event pages](#event-pages) | `L2-293–L2-304` | 9/12 | 3 | 0 | 0 |
 | [Personalisation](#personalisation) | `L2-305–L2-316` | 12/12 | 0 | 0 | 0 |
 | [You may also like](#you-may-also-like) | `L2-318–L2-324`, `L2-344` | 8/8 | 0 | 0 | 0 |
-| [Collections](#collections) | `L2-325–L2-343`, `L2-384` | 16/20 | 4 | 0 | 0 |
-| [Restaurants](#restaurants) | `L2-373–L2-383`, `L2-385–L2-389` | 12/16 | 4 | 0 | 0 |
+| [Collections](#collections) | `L2-325–L2-343`, `L2-384` | 17/20 | 3 | 0 | 0 |
+| [Restaurants](#restaurants) | `L2-373–L2-383`, `L2-385–L2-389` | 13/16 | 3 | 0 | 0 |
 | [Tags](#tags) | `L2-391–L2-397` | 7/7 | 0 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
@@ -581,14 +581,14 @@ A household opens Personalisation from Household or My Account. The preview upda
 
 ## Collections
 
-**16 of 20 implemented (80%).** The Oggio team gathers events into themed collections, such as “Summer by the Water”. Each has a page at its own link that anyone can open and share, an email list that anyone can join, and it can fill carousels on Today. [Detailed designs](detailed-designs/README.md#feature-directory) · [#555](https://github.com/QuinntyneBrown/oggio/issues/555)
+**17 of 20 implemented (85%).** The Oggio team gathers events into themed collections, such as “Summer by the Water”. Each has a page at its own link that anyone can open and share, an email list that anyone can join, and it can fill carousels on Today. [Detailed designs](detailed-designs/README.md#feature-directory) · [#555](https://github.com/QuinntyneBrown/oggio/issues/555)
 
 ### For families and visitors
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
 | [Open a collection](mocks/pages/collection/default.html) | Open oggio.ca/c/summer-by-the-water from a link, a search or an email, with no account and no household. See the hero, why the team made it, its carousels and its pick. A family that uses Oggio gets [**Today**](mocks/pages/collection/member.html) to go back. The page loads quickly on a phone and works by keyboard and screen reader. | `L2-332`, `L2-342`, `L2-343` | 67% |
-| [Browse every collection](mocks/pages/collections-page/default.html) | Open oggio.ca/collections with no account, see the collection the team features and the rest as cards with their events and places to eat, and open one. Staff choose which one leads and the order. [Loading](mocks/pages/collections-page/loading.html), [empty](mocks/pages/collections-page/empty.html) and [error](mocks/pages/collections-page/error.html) states are covered. | `L2-384` | 0% |
+| [Browse every collection](mocks/pages/collections-page/default.html) | Open oggio.ca/collections with no account, see the collection the team features and the rest as cards with their events and places to eat, and open one. Staff choose which one leads and the order. [Loading](mocks/pages/collections-page/loading.html), [empty](mocks/pages/collections-page/empty.html) and [error](mocks/pages/collections-page/error.html) states are covered. | `L2-384` | 100% |
 | [Follow any link](mocks/pages/collection/unavailable.html) | An old link still opens the page after the team changes it. A collection that isn’t published says so and points to what’s on near you. | `L2-333` | 100% |
 | [Share it](mocks/dialogs/collection-share/default.html) | Copy the link, or send it by WhatsApp or email. Messaging apps show the hero and the name. | `L2-334` | 100% |
 | [Sign up for updates](mocks/pages/collection/signup-sent.html) | Leave your email in the signup box and [confirm](mocks/pages/collection-confirm/default.html) from your inbox. Nothing else arrives until you do. Oggio keeps only what it needs to send what you asked for. | `L2-335`, `L2-340` | 50% |
@@ -615,7 +615,7 @@ A household opens Personalisation from Household or My Account. The preview upda
 
 ## Restaurants
 
-**12 of 16 implemented (75%).** Restaurants are a place to eat that Oggio always has to recommend. A restaurant has no date: it is open on a weekly pattern and shows whenever it is published. [Detailed designs](detailed-designs/README.md#feature-directory) · [#670](https://github.com/QuinntyneBrown/oggio/issues/670)
+**13 of 16 implemented (81%).** Restaurants are a place to eat that Oggio always has to recommend. A restaurant has no date: it is open on a weekly pattern and shows whenever it is published. [Detailed designs](detailed-designs/README.md#feature-directory) · [#670](https://github.com/QuinntyneBrown/oggio/issues/670)
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
@@ -628,7 +628,7 @@ A household opens Personalisation from Household or My Account. The preview upda
 | Edit restaurants in bulk from the command line | An operator exports every restaurant, edits the file and saves it back with `og restaurants update`, previews it first, and is refused if anyone changed a restaurant after the export. | `L2-381` | 0% |
 | Add photos from the command line | An operator adds a photo from a file with its alt text, chooses the cover, lists a restaurant's photos and removes one with `og restaurants images`. Generating photos is still to come. | `L2-382` | 0% |
 | Put restaurants in a collection | An editor adds restaurants to a collection, puts them in order and removes them. Families see the published ones beside the events. A closed or removed restaurant disappears from the page and the editor is told. | `L2-383` | 0% |
-| [Find somewhere to eat](mocks/pages/restaurants/default.html) | A family opens oggio.ca/restaurants with no account, narrows by cuisine, price, family details and open now, and opens a place. The [restaurant page](mocks/pages/restaurant/default.html) shows its hours, address and what it offers for children. | `L2-385`, `L2-386` | 50% |
+| [Find somewhere to eat](mocks/pages/restaurants/default.html) | A family opens oggio.ca/restaurants with no account, narrows by cuisine, price, family details and open now, and opens a place. The [restaurant page](mocks/pages/restaurant/default.html) shows its hours, address and what it offers for children. | `L2-385`, `L2-386` | 100% |
 | [Manage restaurants](mocks/pages/admin-restaurants/default.html) | An editor finds a restaurant, publishes, unpublishes, closes or removes it, and [adds or edits](mocks/pages/admin-add-restaurant/default.html) one with hours, family details and photos, seeing what families will see. | `L2-387`, `L2-388` | 100% |
 | Always find somewhere to eat | A family opening Today or an event sees a small row of places to eat for their area, open ones first and different from day to day, even on a day with few events. Staff turn it on and choose how many. | `L2-389` | 0% |
 
