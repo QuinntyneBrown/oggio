@@ -55,6 +55,7 @@ import {
   type Fact,
   type IconName,
 } from '@oggio/components';
+import { EatNearby } from './eat-nearby';
 import { EventFoot } from './event-foot';
 import { EventPanels } from './event-panels';
 import { EventSections } from './event-sections';
@@ -90,6 +91,7 @@ function checked(at: string, now: number) {
     BrandMark,
     Button,
     Destination,
+    EatNearby,
     EventFoot,
     EventPanels,
     EventSections,

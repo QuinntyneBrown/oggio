@@ -82,6 +82,9 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
       // An event has nothing similar unless the test says so.
       if (/^GET \/api\/events\/[0-9a-f]{16}\/recommendations$/.test(call))
         return route.fulfill({ json: suggestions([]) });
+      // Restaurants stay out of feeds unless the test turns them on (L2-389).
+      if (call === 'GET /api/restaurants/feed')
+        return route.fulfill({ json: { enabled: false, restaurants: [] } });
       // A collection holds no restaurants unless the test says so (L2-383).
       if (/^GET \/api\/collections\/[a-z0-9-]+\/restaurants$/.test(call))
         return route.fulfill({ json: { restaurants: [] } });
