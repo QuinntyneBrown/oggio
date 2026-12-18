@@ -159,6 +159,45 @@ public sealed class OgRestaurantCommandsProductionTests : IDisposable
     }
 
     [Fact]
+    public async Task L2_382_7_OnlyTheRestaurantWriterAddsAGeneratedPhotoAndItRecordsTheModelAndPrompt()
+    {
+        await using var server = await Production();
+        if (server == null) return;
+        site.Server = server.ConnectionString;
+        site.GeminiKey = "test-key-382";
+        site.Web = _ =>
+        {
+            using var bitmap = new SkiaSharp.SKBitmap(1200, 700);
+            bitmap.Erase(new SkiaSharp.SKColor(200, 180, 120));
+            using var data = bitmap.Encode(SkiaSharp.SKEncodedImageFormat.Png, 90);
+            return new System.Net.Http.HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    candidates = new[] { new { content = new { parts = new object[]
+                    {
+                        new { inlineData = new { mimeType = "image/png", data = Convert.ToBase64String(data.ToArray()) } },
+                        new { text = "A sunny table set for a family" }
+                    } } } }
+                }), System.Text.Encoding.UTF8, "application/json")
+            };
+        };
+        site.User = "looker";
+        Assert.Equal(3, site.Og("restaurants", "images", "generate", "--production", "--restaurant", "thin-place", "--confirm").Exit);
+        await using (var db = server.Db()) Assert.Empty(await db.AdminPhotos.ToArrayAsync());
+        site.User = "keeper";
+        Assert.Equal(3, site.Og("restaurants", "images", "generate", "--production", "--restaurant", "thin-place").Exit);
+        var made = site.Og("restaurants", "images", "generate", "--production", "--restaurant", "thin-place", "--confirm");
+        Assert.True(made.Exit == 0, made.Error);
+        await using var after = server.Db();
+        var photo = await after.RestaurantPhotos.SingleAsync(x => x.Origin == "generated");
+        Assert.True(photo.IsCover);
+        Assert.Equal("A sunny table set for a family", photo.Alt);
+        Assert.False(string.IsNullOrWhiteSpace(photo.Model));
+        Assert.Contains("Thin Place", photo.Prompt);
+    }
+
+    [Fact]
     public async Task L2_379_6_RemovingARestaurantTakesItsPhotosAndLinks()
     {
         await using var server = await Production();
