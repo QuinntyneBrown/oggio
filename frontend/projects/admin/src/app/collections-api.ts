@@ -114,6 +114,8 @@ export interface CollectionDetail {
   /** The other published and scheduled collections. */
   others: CollectionChoice[];
   emails: CollectionEmails;
+  /** The restaurants in order, with whether families can see each one (L2-383). */
+  restaurants?: CollectionRestaurant[];
   /** False until the server can send emails. Until then no signup box shows. */
   emailsReady: boolean;
   /** A published collection has saved changes that families don’t see yet. */
@@ -123,11 +125,21 @@ export interface CollectionDetail {
   /** Newest first. The summary follows the name: "created it". */
   history: { summary: string; actor: string; at: string }[];
 }
+/** A restaurant a collection holds. Only a published one shows on the page (L2-383). */
+export interface CollectionRestaurant {
+  id: string;
+  slug: string;
+  name: string;
+  cuisine: string;
+  status: 'published' | 'draft' | 'closed' | 'removed';
+}
+
 export type CollectionSave = CollectionWords & {
   version: number;
   mode: CollectionRow['mode'];
   rule: string;
   eventIds: string[];
+  restaurantIds: string[];
   sections: CollectionSection[];
   emails: CollectionEmails;
 };

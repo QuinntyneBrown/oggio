@@ -43,6 +43,7 @@ import {
 } from './collection-words';
 import { CollectionEmailsTab } from './collection-emails';
 import { CollectionEventsTab } from './collection-events-tab';
+import { CollectionRestaurantsTab } from './collection-restaurants-tab';
 import { CollectionHero } from './collection-hero';
 import { CollectionPreview } from './collection-preview';
 import { CollectionQueries } from './collection-queries';
@@ -54,6 +55,7 @@ import {
   type CollectionDetail,
   type CollectionEmails,
   type CollectionEvent,
+  type CollectionRestaurant,
   type CollectionRow,
   type CollectionWords,
   type HeroImage,
@@ -73,6 +75,7 @@ interface Picked {
   rule: string;
   /** The hand-picked events. */
   events: readonly CollectionEvent[];
+  restaurants: readonly CollectionRestaurant[];
   sections: readonly EditedSection[];
   emails: CollectionEmails;
 }
@@ -116,6 +119,7 @@ function facts(draft: (CollectionWords & Picked) | undefined) {
     Button,
     CollectionEmailsTab,
     CollectionEventsTab,
+    CollectionRestaurantsTab,
     CollectionHero,
     CollectionPreview,
     CollectionPublish,
@@ -177,6 +181,7 @@ export class Collection {
         mode: detail.row.mode,
         rule: detail.rule,
         events: detail.row.mode === 'picked' ? detail.events : [],
+        restaurants: detail.restaurants ?? [],
         sections: detail.sections.map((section) => {
           const event = detail.featured.find(({ id }) => id === section.eventId);
           return event ? { ...section, event } : section;
@@ -240,6 +245,7 @@ export class Collection {
   protected readonly tabs = computed(() => [
     { label: 'Page' },
     { label: 'Events · ' + this.chosen().count },
+    { label: 'Places to eat · ' + (this.values()?.restaurants.length ?? 0) },
     { label: 'Email updates' },
   ]);
   /** What stopped the last save, by field. */
@@ -337,6 +343,10 @@ export class Collection {
   protected type(field: Exclude<keyof CollectionWords, 'hero'> | 'rule', words: string) {
     this.values.update((values) => values && { ...values, [field]: words });
     this.refused.update((all) => without(all, field));
+  }
+  protected setRestaurants(restaurants: readonly CollectionRestaurant[]) {
+    this.values.update((values) => values && { ...values, restaurants });
+    this.refused.update((all) => without(all, 'restaurants'));
   }
   protected setEvents(events: readonly CollectionEvent[]) {
     this.values.update((values) => values && { ...values, events });
@@ -474,6 +484,7 @@ export class Collection {
           hero: typed.hero && { ...typed.hero, alt: typed.hero.alt.trim() },
           mode: typed.mode,
           rule: typed.rule.trim(),
+          restaurantIds: typed.restaurants.map((item) => item.id),
           eventIds: typed.mode === 'picked' ? typed.events.map((event) => event.id) : [],
           sections: typed.sections.map((section) => ({
             ...section,

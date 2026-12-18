@@ -4,6 +4,7 @@ import type {
   CollectionDetail,
   CollectionEmails,
   CollectionEvent,
+  CollectionRestaurant,
   CollectionRow,
   CollectionSave,
   CollectionSection,
@@ -120,8 +121,14 @@ export function largeCollection(server: CollectionServer) {
 export class CollectionServer {
   rows: CollectionRow[] = [];
   readonly created: string[] = [];
-  readonly saved: CollectionSave[] = [];
-  readonly published: (CollectionSave & { goesLiveAt: string | null })[] = [];
+  readonly saved: Omit<CollectionSave, 'restaurantIds'>[] = [];
+  /** The restaurant ids each save carried, and the restaurants the collection holds now (L2-383). */
+  readonly restaurantsSent: string[][] = [];
+  restaurantsHeld: CollectionRestaurant[] = [];
+  /** What a restaurant is called, by id, for the answer. */
+  readonly restaurantNames = new Map<string, CollectionRestaurant>();
+  readonly published: (Omit<CollectionSave, 'restaurantIds'> & { goesLiveAt: string | null })[] =
+    [];
   readonly unscheduled: number[] = [];
   readonly unpublished: number[] = [];
   readonly deleted: { id: string; version: number }[] = [];
@@ -196,6 +203,7 @@ export class CollectionServer {
     return {
       row: { ...row, mode, events: match?.count ?? row.events },
       ...more,
+      restaurants: this.restaurantsHeld,
       events: mode === 'rule' ? (match?.events ?? []) : more.events,
       noPicture: match?.noPicture ?? 0,
       emailsReady: this.emailsReady,
@@ -337,6 +345,7 @@ export class CollectionServer {
       const {
         version,
         eventIds,
+        restaurantIds = [],
         mode,
         rule,
         sections,
@@ -344,6 +353,17 @@ export class CollectionServer {
         goesLiveAt = null,
         ...draft
       } = request.postDataJSON() as CollectionSave & { goesLiveAt?: string | null };
+      this.restaurantsSent.push(restaurantIds);
+      this.restaurantsHeld = restaurantIds.map(
+        (id) =>
+          this.restaurantNames.get(id) ?? {
+            id,
+            slug: id,
+            name: id,
+            cuisine: '',
+            status: 'published',
+          },
+      );
       const details = { version, ...draft, eventIds, mode, rule, sections, emails };
       if (publish) this.published.push({ ...details, goesLiveAt });
       else this.saved.push(details);

@@ -141,6 +141,20 @@ export class AdminCollectionPage extends AdminPage {
   tapKey(key: string) {
     return this.page.keyboard.press(key);
   }
+  /** The Places to eat tab (L2-383). */
+  readonly restaurantSelect = this.page.getByRole('combobox', { name: 'Add a restaurant' });
+  readonly restaurantRows = this.page.getByRole('listitem').filter({ hasText: /Move .* up/ });
+  addRestaurant(name: string) {
+    return this.restaurantSelect
+      .selectOption({ label: name })
+      .then(() => this.page.getByRole('button', { name: 'Add restaurant' }).click());
+  }
+  moveRestaurantDown(name: string) {
+    return this.page.getByRole('button', { name: 'Move ' + name + ' down' }).click();
+  }
+  removeRestaurant(name: string) {
+    return this.page.getByRole('button', { name: 'Remove ' + name }).click();
+  }
   showTab(name: RegExp) {
     return this.tabs.filter({ hasText: name }).click();
   }

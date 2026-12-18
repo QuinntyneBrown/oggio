@@ -14,7 +14,12 @@ test('lists the events in their order, under a tab that counts them (L2-326 crit
   collection,
 }) => {
   await collection.openAt();
-  await expect(collection.tabs).toHaveText(['Page', 'Events · 3', 'Email updates']);
+  await expect(collection.tabs).toHaveText([
+    'Page',
+    'Events · 3',
+    'Places to eat · 0',
+    'Email updates',
+  ]);
   await collection.showTab(/Events/);
   await expect(collection.details).toBeHidden();
   await expect(collection.main).toContainText('3 events in this order');
@@ -34,7 +39,7 @@ test('moves between the tabs with the arrow keys, and Tab enters the panel (L2-3
   collection,
 }) => {
   await collection.openAt();
-  const [first, events, emails] = [0, 1, 2].map((index) => collection.tabs.nth(index));
+  const [first, events, emails] = [0, 1, 3].map((index) => collection.tabs.nth(index));
   await first.focus();
   await collection.tapKey('ArrowRight');
   await expect(events).toBeFocused();
@@ -175,3 +180,45 @@ for (const width of [320, 768, 1280]) {
     });
   }
 }
+
+test('adds restaurants, puts them in order, and saves them with the draft (L2-383)', async ({
+  api,
+  collection,
+}) => {
+  const place = (id: string, name: string) => ({
+    id,
+    slug: id,
+    name,
+    cuisine: 'Italian',
+    area: 'Centretown',
+    priceRange: 2,
+    status: 'published',
+    updatedAt: '2026-12-18T09:00:00Z',
+  });
+  api.restaurants = [place('r1', 'Pasta Corner'), place('r2', 'Bangkok Table')];
+  api.collections.restaurantNames.set('r1', {
+    id: 'r1',
+    slug: 'r1',
+    name: 'Pasta Corner',
+    cuisine: 'Italian',
+    status: 'published',
+  });
+  api.collections.restaurantNames.set('r2', {
+    id: 'r2',
+    slug: 'r2',
+    name: 'Bangkok Table',
+    cuisine: 'Italian',
+    status: 'published',
+  });
+  await collection.openAt();
+  await collection.showTab(/Places to eat/);
+  await collection.addRestaurant('Pasta Corner');
+  await collection.addRestaurant('Bangkok Table');
+  await expect(collection.tabs.nth(2)).toHaveText('Places to eat · 2');
+  await collection.moveRestaurantDown('Pasta Corner');
+  await collection.submit();
+  expect(api.collections.restaurantsSent.at(-1)).toEqual(['r2', 'r1']);
+  await collection.removeRestaurant('Bangkok Table');
+  await collection.submit();
+  expect(api.collections.restaurantsSent.at(-1)).toEqual(['r1']);
+});
