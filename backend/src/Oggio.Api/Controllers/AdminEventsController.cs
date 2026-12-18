@@ -16,16 +16,15 @@ public sealed class AdminEventsController(AdminCatalogue catalogue, AdminDirecto
         [FromQuery] string? run = null, [FromQuery] string? source = null)
     {
         await catalogue.Load(token);
-        var list = await catalogue.List(token);
+        HashSet<string>? selected = null;
         if (run != null)
         {
             var json = await db.AdminDocuments.AsNoTracking().Where(d => d.Id == "events-" + run)
                 .Select(d => d.Data).SingleOrDefaultAsync(token);
-            var selected = JsonSerializer.Deserialize<Dictionary<string, string[]>>(json ?? "{}")!
+            selected = JsonSerializer.Deserialize<Dictionary<string, string[]>>(json ?? "{}")!
                 .Where(pair => source == null || pair.Key == source).SelectMany(pair => pair.Value).ToHashSet();
-            list = list with { Events = list.Events.Where(e => selected.Contains(e.Id)).ToArray() };
         }
-        return await Scored(list, token);
+        return await Scored(await catalogue.List(token, selected), token);
     }
 
     public record SetHome(string? EventId);
