@@ -53,6 +53,16 @@ public sealed class CollectionsController(IMediator bus) : ControllerBase
         return File(file.Bytes, "application/json", fileDownloadName: null, lastModified: null, entityTag: Tag(file.Tag));
     }
 
+    /// <summary>The Collections page's own document: a title, a description and the site's picture for link previews and search (L2-384).</summary>
+    [HttpGet("/collections"), HttpHead("/collections")]
+    public IActionResult Landing([FromServices] AppShell shell)
+    {
+        var (html, tag) = shell.Write(new("Collections · Oggio", "Themed sets of things to do and places to eat around the GTA, kept up to date by the Oggio team.",
+            shell.Site + "/collections", shell.Site + "/og-image.png", "Oggio — events in the GTA, picked for your family"));
+        Shared(TimeSpan.FromMinutes(1));
+        return File(System.Text.Encoding.UTF8.GetBytes(html), "text/html; charset=utf-8", lastModified: null, entityTag: Tag(tag));
+    }
+
     /// <summary>The family app's document, naming the collection for link previews and search (L2-334).</summary>
     [HttpGet("/c/{slug}"), HttpHead("/c/{slug}")]
     public async Task<IActionResult> Document(string slug, [FromServices] AppShell shell, CancellationToken token)
