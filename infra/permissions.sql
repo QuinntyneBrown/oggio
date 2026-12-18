@@ -111,9 +111,11 @@ IF OBJECT_ID('dbo.CollectionMembers') IS NOT NULL
 IF OBJECT_ID('dbo.CollectionMailings') IS NOT NULL
   GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.CollectionMailings TO [oggio-api]
 IF OBJECT_ID('dbo.Restaurants') IS NOT NULL
+BEGIN
   GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.Restaurants TO [oggio-api]
   -- The daily refresh reads which restaurants exist, to erase the tags of those that are gone (L2-391).
   GRANT SELECT ON dbo.Restaurants TO [oggio-job]
+END
 IF OBJECT_ID('dbo.RestaurantSlugs') IS NOT NULL
   GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.RestaurantSlugs TO [oggio-api]
 IF OBJECT_ID('dbo.RestaurantPhotos') IS NOT NULL
