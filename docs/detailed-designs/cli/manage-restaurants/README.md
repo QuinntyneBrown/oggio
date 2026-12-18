@@ -2,7 +2,7 @@
 
 ## Overview
 
-Operators can list and show the restaurants of the local or the production database from the command line ([issue 675](https://github.com/QuinntyneBrown/oggio/issues/675), part of [issue 670](https://github.com/QuinntyneBrown/oggio/issues/670)). This covers `og restaurants list` and `show`, and `publish`, `unpublish`, `close` and `remove`, and `create` from a JSON file. Update, export and pictures follow in their own slices.
+Operators can list and show the restaurants of the local or the production database from the command line ([issue 675](https://github.com/QuinntyneBrown/oggio/issues/675), part of [issue 670](https://github.com/QuinntyneBrown/oggio/issues/670)). This covers `og restaurants list` and `show`, and `publish`, `unpublish`, `close` and `remove`, `create` from a JSON file, and `export` and `update`. Pictures follow in their own slice.
 
 ## Description
 
@@ -27,6 +27,8 @@ og restaurants show --production --restaurant pasta-corner
 
 - **Create takes a file.** The file is a `RestaurantDetails` object, read with unknown fields refused, so a typo is never ignored. `RestaurantRules.Problems` and `Missing` are the admin API's own rules. The link is the file's `slug` or comes from the name; unlike the admin API og never adds a number, because running the command again must not create a second restaurant. `dbo.CreateRestaurant` inserts the draft and its link in one transaction and refuses a link that `RestaurantSlugs` has ever held. `--publish` then calls `dbo.SetRestaurantStatus`.
 
+- **Export and update use the version in the file.** An export holds each restaurant's `UpdatedTicks` as its `version`. `update` refuses the whole run when any version, ID or link no longer matches, so a stale copy is never saved over newer work, and nothing is partly saved. `dbo.UpdateRestaurant` changes a row only `WHERE UpdatedTicks = @Expected`, so a change that lands while og runs is caught too, and og saves every change in one transaction. Links and status are not edited by a file.
+
 ### Security
 
 - Production uses the operator's Entra sign-in. Without the role og prints that the role is missing and changes nothing.
@@ -39,3 +41,4 @@ og restaurants show --production --restaurant pasta-corner
 | [`L2-378`](../../../specs/L2.md#l2-378-list-and-show-restaurants-from-the-command-line) | `L1-039` | List restaurants with filters and show one by its link, locally or in production, without changing anything. |
 | [`L2-379`](../../../specs/L2.md#l2-379-change-a-restaurants-status-or-remove-it-from-the-command-line) | `L1-039` | Publish, unpublish, close or remove one restaurant, with a preview, a confirmation and the writer role in production. |
 | [`L2-380`](../../../specs/L2.md#l2-380-create-a-restaurant-from-the-command-line) | `L1-039` | Create one restaurant from a JSON file, as a draft or published, safe to repeat. |
+| [`L2-381`](../../../specs/L2.md#l2-381-export-and-update-restaurants-from-the-command-line) | `L1-039` | Export every restaurant to JSON and save an edited copy, refusing one that is out of date. |

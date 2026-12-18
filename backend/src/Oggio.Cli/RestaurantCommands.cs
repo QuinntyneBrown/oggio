@@ -13,7 +13,16 @@ namespace Oggio.Cli;
 internal static class RestaurantCommands
 {
     private sealed record Stored(Guid Id, string Slug, string Name, string Cuisine, string Area, int? PriceRange, string Status,
-        string Summary, string Address, string Website, string Phone, string BookingLink, string Hours, string UpdatedBy, int Photos, bool Cover, int NoAlt = 0);
+        string Summary, string Address, string Website, string Phone, string BookingLink, string Hours, string UpdatedBy, int Photos, bool Cover, int NoAlt = 0)
+    {
+        public string Description { get; init; } = "";
+        public double? Latitude { get; init; }
+        public double? Longitude { get; init; }
+        public string TimeZone { get; init; } = "America/Toronto";
+        public string FamilyDetails { get; init; } = "[]";
+        public string DietaryOptions { get; init; } = "[]";
+        public long UpdatedTicks { get; init; }
+    }
 
     private static string Probe(bool production) => production
         ? "SELECT TOP 0 Id, Slug, Status, Hours FROM dbo.Restaurants; SELECT TOP 0 Slug FROM dbo.RestaurantSlugs; SELECT TOP 0 IsCover FROM dbo.RestaurantPhotos"
@@ -40,10 +49,12 @@ internal static class RestaurantCommands
         foreach (var name in new[] { "--area", "--cuisine", "--restaurant" })
             if (given.ContainsKey(name) && Flag(name) is { Length: 0 }) return Usage($"{name} needs a value.");
 
+        if (verb == "update") return Update(production, given, Usage, output, error, environment);
         if (verb == "create") return Create(production, given, Usage, output, error, environment);
         if (verb is "publish" or "unpublish" or "close" or "remove") return Change(verb, production, given, Usage, output, error, environment);
 
         var report = new TransferReport("restaurants " + verb, production ? "production" : "local", json, output, error, environment);
+        if (verb == "export" && given["--output"].Trim().Length == 0) return Usage("--output needs a file name.");
         Target target;
         try { target = TargetResolver.Open(production, false, environment, error, Probe(production)); }
         catch (TargetException refused)
@@ -56,6 +67,7 @@ internal static class RestaurantCommands
             try
             {
                 var all = Read(target);
+                if (verb == "export") return Export(all, given["--output"], report, error);
                 if (verb == "list")
                 {
                     var shown = all.Where(x => Flag("--area") is not { } area || Same(x.Area, area))
@@ -170,6 +182,194 @@ internal static class RestaurantCommands
             catch (Exception) { error.WriteLine("og could not complete the command."); }
             return report.Finish("failed", ExitCodes.Failed, new { }, "Nothing was changed.");
         }
+    }
+
+    // What an export holds for one restaurant. An update reads every field but id, version and status.
+    private static JsonObject Entry(Stored x)
+    {
+        var d = Details(x);
+        return new()
+        {
+            ["id"] = x.Id, ["version"] = x.UpdatedTicks, ["status"] = x.Status, ["slug"] = x.Slug, ["name"] = d.Name, ["cuisine"] = d.Cuisine,
+            ["summary"] = d.Summary, ["description"] = d.Description, ["address"] = d.Address, ["latitude"] = d.Latitude, ["longitude"] = d.Longitude,
+            ["area"] = d.Area, ["timeZone"] = d.TimeZone, ["priceRange"] = d.PriceRange, ["website"] = d.Website, ["phone"] = d.Phone,
+            ["bookingLink"] = d.BookingLink, ["familyDetails"] = JsonSerializer.SerializeToNode(d.FamilyDetails, Web),
+            ["dietaryOptions"] = JsonSerializer.SerializeToNode(d.DietaryOptions, Web), ["hours"] = JsonSerializer.SerializeToNode(d.Hours, Web)
+        };
+    }
+
+    private static RestaurantDetails Details(Stored x) => new(x.Name, x.Slug, x.Cuisine, x.Summary, x.Description, x.Address, x.Latitude, x.Longitude,
+        x.Area, x.TimeZone, x.PriceRange, x.Website, x.Phone, x.BookingLink, JsonSerializer.Deserialize<string[]>(x.FamilyDetails, Web) ?? [],
+        JsonSerializer.Deserialize<string[]>(x.DietaryOptions, Web) ?? [], JsonSerializer.Deserialize<OpeningPeriod[]>(x.Hours, Web) ?? []);
+
+    // Trimmed and defaulted as a save would store it, so that a file that says what is stored changes nothing.
+    private static string Normal(RestaurantDetails d)
+    {
+        static string T(string? s) => s?.Trim() ?? "";
+        return JsonSerializer.Serialize(new object?[] { T(d.Name), T(d.Cuisine), T(d.Summary), T(d.Description), T(d.Address), d.Latitude, d.Longitude,
+            T(d.Area), string.IsNullOrWhiteSpace(d.TimeZone) ? "America/Toronto" : d.TimeZone, d.PriceRange, T(d.Website), T(d.Phone), T(d.BookingLink),
+            d.FamilyDetails ?? [], d.DietaryOptions ?? [], d.Hours ?? [] }, Web);
+    }
+
+    private static int Export(Stored[] all, string path, TransferReport report, TextWriter error)
+    {
+        try
+        {
+            using var file = new OutputFile(path);
+            using (var writer = new Utf8JsonWriter(file.Stream, new JsonWriterOptions { Indented = true }))
+                new JsonObject { ["restaurants"] = new JsonArray([.. all.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase).Select(x => (JsonNode?)Entry(x))]) }.WriteTo(writer);
+            file.Publish();
+        }
+        catch (Exception failure) when (failure is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            error.WriteLine("The output file could not be created. An existing file is never replaced.");
+            return report.Finish("failed", ExitCodes.Failed, new { restaurants = 0 }, "Export failed.");
+        }
+        return report.Finish("completed", ExitCodes.Success, new { restaurants = all.Length }, Count(all.Length, "restaurant", "restaurants") + " written.");
+    }
+
+    private sealed record Edit(Stored Was, RestaurantDetails Now);
+
+    /// <summary>L2-381: save what an edited export says. A copy that is out of date is refused whole, and nothing changes.</summary>
+    private static int Update(bool production, Dictionary<string, string> given, Func<string, int> usage, TextWriter output, TextWriter error,
+        CliEnvironment environment)
+    {
+        var json = given.ContainsKey("--json");
+        var preview = given.ContainsKey("--dry-run");
+        if (preview && given.ContainsKey("--confirm")) return usage("Use --dry-run or --confirm, not both.");
+        var path = given["--input"];
+        var entries = new List<(Guid Id, long Version, RestaurantDetails Details)>();
+        var problems = new List<string>();
+        try
+        {
+            var document = JsonNode.Parse(File.ReadAllText(path))?.AsObject() ?? throw new JsonException();
+            foreach (var node in document["restaurants"]!.AsArray())
+            {
+                var entry = node!.AsObject();
+                var id = (Guid)entry["id"]!;
+                var version = (long)entry["version"]!;
+                entry.Remove("id");
+                entry.Remove("version");
+                entry.Remove("status");
+                var details = entry.Deserialize<RestaurantDetails>(Web) ?? throw new JsonException();
+                var label = details.Slug ?? details.Name ?? id.ToString();
+                problems.AddRange(RestaurantRules.Problems(details).Select(x => label + ": " + x));
+                if (string.IsNullOrWhiteSpace(details.Slug)) problems.Add(label + ": the file must keep the restaurant's slug.");
+                if (entries.Any(x => x.Id == id)) problems.Add(label + ": the file names this restaurant twice.");
+                entries.Add((id, version, details));
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or NotSupportedException or InvalidOperationException
+            or FormatException or NullReferenceException)
+        {
+            return usage($"og could not read restaurants from {Path.GetFileName(path)}. Use a file that og restaurants export wrote.");
+        }
+        if (problems.Count > 0)
+        {
+            foreach (var problem in problems) error.WriteLine(problem);
+            return usage("Nothing was changed.");
+        }
+        var report = new TransferReport("restaurants update", production ? "production" : "local", json, output, error, environment);
+        if (production && !preview && !given.ContainsKey("--confirm"))
+        {
+            error.WriteLine("A production change needs --confirm. Use --dry-run to see the changes first.");
+            return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
+        }
+        Target target;
+        try { target = TargetResolver.Open(production, !preview, environment, error, Probe(production)); }
+        catch (TargetException refused)
+        {
+            error.WriteLine(refused.Message);
+            return report.Finish(refused.Exit == ExitCodes.Refused ? "refused" : "failed", refused.Exit, new { }, "Nothing was changed.");
+        }
+        using (target.Connection)
+        {
+            try
+            {
+                if (!preview && !CollectionEditStore.May(target.Connection, production, "dbo.UpdateRestaurant"))
+                {
+                    error.WriteLine("Your sign-in cannot change restaurants. Ask an owner to add you to oggio_restaurant_writer.");
+                    return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
+                }
+                var all = Read(target);
+                var edits = new List<Edit>();
+                var stale = new List<string>();
+                foreach (var (id, version, details) in entries)
+                {
+                    var was = all.FirstOrDefault(x => Key(x.Id) == Key(id));
+                    if (was is null) stale.Add(details.Slug + ": no restaurant has this ID any more.");
+                    else if (was.UpdatedTicks != version) stale.Add(details.Slug + ": it changed after you exported it. Export again and redo your edit.");
+                    else if (was.Slug != details.Slug) stale.Add(details.Slug + ": a link cannot change here. Rename it in Oggio Admin.");
+                    else if (Normal(Details(was)) != Normal(details)) edits.Add(new(was, details));
+                }
+                if (stale.Count > 0)
+                {
+                    foreach (var line in stale) error.WriteLine(line);
+                    return report.Finish("invalid", ExitCodes.Usage, new { stale = stale.Count }, "Nothing was changed. A stale copy is never saved over newer work.");
+                }
+                foreach (var edit in edits) report.Progress($"{(preview ? "would change" : "changing")} {edit.Was.Slug}");
+                var counts = new { changed = edits.Count, unchanged = entries.Count - edits.Count };
+                if (preview || edits.Count == 0)
+                    return report.Finish(preview ? "dry-run" : "unchanged", ExitCodes.Success, counts,
+                        edits.Count == 0 ? "Nothing differs from the database." : $"Would change {Count(edits.Count, "restaurant", "restaurants")}.");
+                if (!Save(target, edits, environment.Clock.GetUtcNow().UtcTicks))
+                {
+                    error.WriteLine("A restaurant changed while og ran. Export again and redo your edit. Nothing was changed.");
+                    return report.Finish("failed", ExitCodes.Failed, new { }, "Nothing was changed.");
+                }
+                return report.Finish("completed", ExitCodes.Success, counts, $"Changed {Count(edits.Count, "restaurant", "restaurants")}.");
+            }
+            catch (OperationCanceledException) { error.WriteLine("Cancelled."); }
+            catch (DbException) { error.WriteLine("og could not change the restaurants. Nothing was changed."); }
+            catch (Exception) { error.WriteLine("og could not complete the command."); }
+            return report.Finish("failed", ExitCodes.Failed, new { }, "Nothing was changed.");
+        }
+    }
+
+    // All or none: each change must still find the version the export held.
+    private static bool Save(Target target, List<Edit> edits, long ticks)
+    {
+        using var transaction = target.Connection.BeginTransaction();
+        foreach (var (was, d) in edits)
+        {
+            using var command = target.Connection.CreateCommand();
+            command.Transaction = transaction;
+            object Or(object? value) => value ?? DBNull.Value;
+            string Text(string? value) => value?.Trim() ?? "";
+            var values = new (string Name, object Value)[]
+            {
+                ("@Id", target.Production ? was.Id : was.Id.ToString().ToUpperInvariant()), ("@Expected", was.UpdatedTicks), ("@Name", d.Name!.Trim()),
+                ("@Cuisine", Text(d.Cuisine)), ("@Summary", Text(d.Summary)), ("@Description", Text(d.Description)), ("@Address", Text(d.Address)),
+                ("@Latitude", Or(d.Latitude)), ("@Longitude", Or(d.Longitude)), ("@Area", Text(d.Area)),
+                ("@TimeZone", string.IsNullOrWhiteSpace(d.TimeZone) ? "America/Toronto" : d.TimeZone), ("@PriceRange", Or(d.PriceRange)),
+                ("@Website", Text(d.Website)), ("@Phone", Text(d.Phone)), ("@BookingLink", Text(d.BookingLink)),
+                ("@FamilyDetails", JsonSerializer.Serialize(d.FamilyDetails ?? [], Web)), ("@DietaryOptions", JsonSerializer.Serialize(d.DietaryOptions ?? [], Web)),
+                ("@Hours", JsonSerializer.Serialize(d.Hours ?? [], Web)), ("@UpdatedTicks", ticks), ("@UpdatedBy", Actor)
+            };
+            foreach (var (name, value) in values) Add(command, name, value);
+            int rows;
+            if (target.Production)
+            {
+                command.CommandType = System.Data.CommandType.StoredProcedure;
+                command.CommandText = "dbo.UpdateRestaurant";
+                rows = Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture);
+            }
+            else
+            {
+                command.CommandText = "UPDATE Restaurants SET Name = @Name, Cuisine = @Cuisine, Summary = @Summary, Description = @Description, Address = @Address, " +
+                    "Latitude = @Latitude, Longitude = @Longitude, Area = @Area, TimeZone = @TimeZone, PriceRange = @PriceRange, Website = @Website, Phone = @Phone, " +
+                    "BookingLink = @BookingLink, FamilyDetails = @FamilyDetails, DietaryOptions = @DietaryOptions, Hours = @Hours, UpdatedTicks = @UpdatedTicks, " +
+                    "UpdatedBy = @UpdatedBy WHERE Id = @Id AND UpdatedTicks = @Expected";
+                rows = command.ExecuteNonQuery();
+            }
+            if (rows != 1)
+            {
+                transaction.Rollback();
+                return false;
+            }
+        }
+        transaction.Commit();
+        return true;
     }
 
     private static bool Insert(Target target, Guid id, string slug, RestaurantDetails d, long ticks)
@@ -350,7 +550,7 @@ internal static class RestaurantCommands
                 if (string.IsNullOrWhiteSpace(reader.GetString(2))) noAlt[key] = noAlt.GetValueOrDefault(key) + 1;
             }
         using var command = target.Connection.CreateCommand();
-        command.CommandText = "SELECT Id, Slug, Name, Cuisine, Area, PriceRange, Status, Summary, Address, Website, Phone, BookingLink, Hours, UpdatedBy " +
+        command.CommandText = "SELECT Id, Slug, Name, Cuisine, Area, PriceRange, Status, Summary, Address, Website, Phone, BookingLink, Hours, UpdatedBy, Description, Latitude, Longitude, TimeZone, FamilyDetails, DietaryOptions, UpdatedTicks " +
             $"FROM {prefix}Restaurants";
         var rows = new List<Stored>();
         using var restaurants = command.ExecuteReader();
@@ -361,7 +561,13 @@ internal static class RestaurantCommands
             rows.Add(new(id is Guid guid ? guid : Guid.Parse(id.ToString()!), restaurants.GetString(1), restaurants.GetString(2), restaurants.GetString(3),
                 restaurants.GetString(4), restaurants.IsDBNull(5) ? null : Convert.ToInt32(restaurants.GetValue(5), CultureInfo.InvariantCulture),
                 restaurants.GetString(6), restaurants.GetString(7), restaurants.GetString(8), restaurants.GetString(9), restaurants.GetString(10),
-                restaurants.GetString(11), restaurants.GetString(12), restaurants.GetString(13), n, cover, noAlt.GetValueOrDefault(Key(id))));
+                restaurants.GetString(11), restaurants.GetString(12), restaurants.GetString(13), n, cover, noAlt.GetValueOrDefault(Key(id)))
+            {
+                Description = restaurants.GetString(14), Latitude = restaurants.IsDBNull(15) ? null : restaurants.GetDouble(15),
+                Longitude = restaurants.IsDBNull(16) ? null : restaurants.GetDouble(16), TimeZone = restaurants.GetString(17),
+                FamilyDetails = restaurants.GetString(18), DietaryOptions = restaurants.GetString(19),
+                UpdatedTicks = Convert.ToInt64(restaurants.GetValue(20), CultureInfo.InvariantCulture)
+            });
         }
         return [.. rows];
     }

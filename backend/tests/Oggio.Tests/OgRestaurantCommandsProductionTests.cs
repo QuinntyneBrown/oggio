@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-378, L2-379, L2-380
+// Traces to: L2-378, L2-379, L2-380, L2-381
 // Description: In production og reads restaurants with the restaurant reader role and changes one only with the restaurant
 // writer role, through the two restaurant procedures. A change without the role leaves everything as it was.
 using Microsoft.EntityFrameworkCore;
@@ -99,6 +99,29 @@ public sealed class OgRestaurantCommandsProductionTests : IDisposable
         await using var after = server.Db();
         Assert.Equal("maple-bistro", (await after.RestaurantSlugs.SingleAsync(x => x.Slug == "maple-bistro")).Slug);
         Assert.Equal(0, site.Og("restaurants", "create", "--production", "--input", path, "--confirm").Exit);
+    }
+
+    [Fact]
+    public async Task L2_381_5_OnlyTheRestaurantWriterSavesAnEditAndAStaleCopyIsRefused()
+    {
+        await using var server = await Production();
+        if (server == null) return;
+        site.Server = server.ConnectionString;
+        site.User = "looker";
+        var path = site.File("production.json");
+        Assert.Equal(0, site.Og("restaurants", "export", "--production", "--output", path).Exit);
+        var document = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        document["restaurants"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string)x["slug"]! == "pasta-corner")["cuisine"] = "Pizza";
+        File.WriteAllText(path, document.ToJsonString());
+        Assert.Equal(3, site.Og("restaurants", "update", "--production", "--input", path, "--confirm").Exit);
+        site.User = "keeper";
+        Assert.Equal(3, site.Og("restaurants", "update", "--production", "--input", path).Exit);
+        await using (var db = server.Db()) Assert.Equal("Italian", (await db.Restaurants.SingleAsync(x => x.Slug == "pasta-corner")).Cuisine);
+        var saved = site.Og("restaurants", "update", "--production", "--input", path, "--confirm");
+        Assert.True(saved.Exit == 0, saved.Error);
+        await using (var db = server.Db()) Assert.Equal("Pizza", (await db.Restaurants.SingleAsync(x => x.Slug == "pasta-corner")).Cuisine);
+        // The same file is now a stale copy.
+        Assert.Equal(2, site.Og("restaurants", "update", "--production", "--input", path, "--confirm").Exit);
     }
 
     [Fact]
