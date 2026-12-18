@@ -70,6 +70,16 @@ export const routes: Routes = [
         loadComponent: () => import('./restaurants').then((m) => m.Restaurants),
       },
       {
+        path: 'restaurants/new',
+        title: 'Add restaurant · Oggio Admin',
+        loadComponent: () => import('./restaurant-form').then((m) => m.RestaurantForm),
+      },
+      {
+        path: 'restaurants/:id',
+        title: 'Edit restaurant · Oggio Admin',
+        loadComponent: () => import('./restaurant-form').then((m) => m.RestaurantForm),
+      },
+      {
         path: 'jobs',
         children: [
           {

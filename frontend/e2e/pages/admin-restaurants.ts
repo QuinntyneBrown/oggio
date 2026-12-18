@@ -27,4 +27,23 @@ export class AdminRestaurantsPage extends AdminPage {
   asking(name: string): Locator {
     return this.page.getByRole('alertdialog', { name });
   }
+  readonly add = this.page.getByRole('link', { name: 'Add restaurant' });
+  field(label: string) {
+    return this.page.getByRole('textbox', { name: label });
+  }
+  enter(label: string, words: string) {
+    return this.field(label).fill(words);
+  }
+  tick(label: string) {
+    return this.page.getByRole('checkbox', { name: label }).check();
+  }
+  choose(name: string) {
+    return this.page.getByRole('button', { name }).click();
+  }
+  openRow(name: string) {
+    return this.row(name).getByRole('link', { name }).click();
+  }
+  openAdd() {
+    return this.add.click();
+  }
 }

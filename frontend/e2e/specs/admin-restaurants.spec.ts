@@ -10,6 +10,7 @@ const row = (id: string, name: string, status: string) => ({
   cuisine: 'Italian',
   area: 'Centretown',
   priceRange: 2,
+  address: '1 Main St',
   status,
   updatedAt: '2026-12-18T09:00:00Z',
 });
@@ -66,4 +67,45 @@ test('says so when there are none (L2-387)', async ({ api, restaurants }) => {
   api.restaurants = [];
   await restaurants.open('/restaurants');
   await expect(restaurants.noneYet).toBeVisible();
+});
+
+test('adds a restaurant: refuses to publish what is missing, then saves a draft (L2-388)', async ({
+  api,
+  restaurants,
+}) => {
+  await restaurants.open('/restaurants');
+  await restaurants.openAdd();
+  await expect(restaurants.title).toHaveText('Add restaurant');
+  await restaurants.enter('Name', 'Garden Table');
+  await restaurants.enter('Cuisine', 'Brunch');
+  await restaurants.tick('Kids’ menu');
+  await restaurants.choose('Publish');
+  await expect(restaurants.alert).toContainText('Add the address.');
+  expect(api.restaurants.filter((item) => item.name === 'Garden Table')).toHaveLength(1);
+  await restaurants.enter('Address', '1 Main St');
+  await restaurants.choose('Save draft');
+  await expect(restaurants.status).toContainText('Draft saved. Only admins can see it.');
+  // The first save made it, so the second changed it and added no other.
+  expect(api.restaurants.filter((item) => item.name === 'Garden Table')).toHaveLength(1);
+  expect(api.restaurantSent.at(-1)).toMatchObject({
+    address: '1 Main St',
+    familyDetails: ['kidsMenu'],
+  });
+});
+
+test('edits a restaurant and keeps what the form does not show (L2-388)', async ({
+  api,
+  restaurants,
+}) => {
+  await restaurants.open('/restaurants');
+  await restaurants.openRow('Pasta Corner');
+  await expect(restaurants.title).toHaveText('Edit restaurant');
+  await expect(restaurants.field('Name')).toHaveValue('Pasta Corner');
+  await restaurants.enter('Cuisine', 'Pizza');
+  await restaurants.choose('Save changes');
+  await expect(restaurants.status).toContainText('Pasta Corner is live.');
+  expect(api.restaurantSent.at(-1)).toMatchObject({
+    cuisine: 'Pizza',
+    hours: [{ weekday: 1, opens: '11:30', closes: '21:00' }],
+  });
 });
