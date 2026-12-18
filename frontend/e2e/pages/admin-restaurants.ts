@@ -15,6 +15,7 @@ export class AdminRestaurantsPage extends AdminPage {
   tickMissingPhoto() {
     return this.missingPhoto.check();
   }
+  readonly toFinish = this.page.getByText(/to finish before it can be published/);
   address() {
     return this.page.url();
   }
