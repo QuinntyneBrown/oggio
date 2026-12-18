@@ -10,6 +10,9 @@ public sealed record RestaurantCard(string Slug, string Name, string Cuisine, st
 {
     /// <summary>The cover photo, or absent when the restaurant has none (L2-377 criterion 3).</summary>
     public RestaurantPicture? Cover { get; init; }
+
+    /// <summary>"until 15:00", "Opens today at 11:30", "Closed today"; empty when there is nothing to add (L2-385).</summary>
+    public string Note { get; init; } = "";
 }
 
 public sealed record RestaurantPicture(string Src, string Alt, [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? Illustration);
@@ -40,7 +43,7 @@ public sealed class PublicRestaurants(FamilyDb db, TimeProvider clock, IConfigur
         var covers = (await db.RestaurantPhotos.AsNoTracking().Where(x => x.IsCover && ids.Contains(x.RestaurantId)).ToListAsync(token))
             .ToDictionary(x => x.RestaurantId);
         return [.. chosen.Select(x => new RestaurantCard(x.Row.Slug, x.Row.Name, x.Row.Cuisine, x.Row.Summary, x.Row.Area, x.Row.PriceRange, x.Open)
-            { Cover = covers.TryGetValue(x.Row.Id, out var cover) ? Picture(x.Row.Slug, cover) : null })];
+            { Cover = covers.TryGetValue(x.Row.Id, out var cover) ? Picture(x.Row.Slug, cover) : null, Note = Say(x.Row) })];
     }
 
     /// <summary>L2-383: the published restaurants among these ids, in the order given. A removed, closed or draft one is left out.</summary>
@@ -52,7 +55,7 @@ public sealed class PublicRestaurants(FamilyDb db, TimeProvider clock, IConfigur
         var covers = (await db.RestaurantPhotos.AsNoTracking().Where(x => x.IsCover && wanted.Contains(x.RestaurantId)).ToListAsync(token)).ToDictionary(x => x.RestaurantId);
         return [.. wanted.Where(rows.ContainsKey).Select(id => (Row: rows[id], Open: Open(rows[id])))
             .Select(x => new RestaurantCard(x.Row.Slug, x.Row.Name, x.Row.Cuisine, x.Row.Summary, x.Row.Area, x.Row.PriceRange, x.Open)
-            { Cover = covers.TryGetValue(x.Row.Id, out var cover) ? Picture(x.Row.Slug, cover) : null })];
+            { Cover = covers.TryGetValue(x.Row.Id, out var cover) ? Picture(x.Row.Slug, cover) : null, Note = Say(x.Row) })];
     }
 
     public const int MostInFeeds = 6;
@@ -103,7 +106,7 @@ public sealed class PublicRestaurants(FamilyDb db, TimeProvider clock, IConfigur
         var covers = (await db.RestaurantPhotos.AsNoTracking().Where(x => x.IsCover && ids.Contains(x.RestaurantId)).ToListAsync(token))
             .ToDictionary(x => x.RestaurantId);
         return [.. rows.Select(x => new RestaurantCard(x.Row.Slug, x.Row.Name, x.Row.Cuisine, x.Row.Summary, x.Row.Area, x.Row.PriceRange, x.Open)
-            { Cover = covers.TryGetValue(x.Row.Id, out var cover) ? Picture(x.Row.Slug, cover) : null })];
+            { Cover = covers.TryGetValue(x.Row.Id, out var cover) ? Picture(x.Row.Slug, cover) : null, Note = Say(x.Row) })];
     }
 
     public async Task<RestaurantPage?> One(string slug, CancellationToken token)
@@ -140,6 +143,12 @@ public sealed class PublicRestaurants(FamilyDb db, TimeProvider clock, IConfigur
     private static bool Same(string a, string b) => string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
 
     private static OpeningPeriod[] Hours(RestaurantRow row) => JsonSerializer.Deserialize<OpeningPeriod[]>(row.Hours, Json) ?? [];
+
+    private string Say(RestaurantRow row)
+    {
+        var zone = TimeZoneInfo.TryFindSystemTimeZoneById(row.TimeZone, out var found) ? found : TimeZoneInfo.Utc;
+        return OpeningHours.Note(Hours(row), TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).DateTime);
+    }
 
     private bool Open(RestaurantRow row)
     {

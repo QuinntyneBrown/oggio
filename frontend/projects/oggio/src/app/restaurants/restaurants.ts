@@ -14,6 +14,8 @@ interface Card {
   area: string;
   priceRange: number | null;
   openNow: boolean;
+  /** "until 15:00", "Opens today at 11:30" or "Closed today"; may be empty. */
+  note?: string;
   cover?: { src: string; alt: string; illustration?: boolean };
 }
 
@@ -104,7 +106,9 @@ interface Card {
                 }
                 <span class="words">
                   <span class="status" [class.open]="card.openNow">{{
-                    card.openNow ? 'Open now' : 'Closed now'
+                    card.openNow
+                      ? 'Open now' + (card.note ? ' · ' + card.note : '')
+                      : card.note || 'Closed now'
                   }}</span>
                   <span class="name">{{ card.name }}</span>
                   <span class="meta"

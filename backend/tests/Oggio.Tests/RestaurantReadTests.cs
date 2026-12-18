@@ -97,6 +97,24 @@ public sealed class RestaurantReadTests : IAsyncLifetime
         Assert.Equal(["Late Diner", "Pasta Corner"], await Names("?area=Centretown&openNow=true"));
     }
 
+    // L2-385: a card says until when it is open, when it opens next, or that it is closed today.
+    [Fact]
+    public void A_card_note_says_until_when_or_when_it_opens_next()
+    {
+        Oggio.Domain.OpeningPeriod[] hours =
+        [
+            new(5, "11:30", "15:00"), new(5, "17:00", "21:00"), new(6, "20:00", "01:00")
+        ];
+        DateTime Friday(int h, int m) => new DateTime(2026, 12, 18, h, m, 0); // a Friday
+        Assert.Equal("until 15:00", Oggio.Domain.OpeningHours.Note(hours, Friday(12, 0)));
+        Assert.Equal("Opens today at 17:00", Oggio.Domain.OpeningHours.Note(hours, Friday(15, 30)));
+        Assert.Equal("Opens today at 11:30", Oggio.Domain.OpeningHours.Note(hours, Friday(9, 0)));
+        Assert.Equal("Closed for today", Oggio.Domain.OpeningHours.Note(hours, Friday(22, 0)));
+        Assert.Equal("Closed today", Oggio.Domain.OpeningHours.Note(hours, new DateTime(2026, 12, 17, 12, 0, 0)));
+        // A period that runs past midnight is still open after it.
+        Assert.Equal("until 01:00", Oggio.Domain.OpeningHours.Note(hours, new DateTime(2026, 12, 20 - 0, 0, 30, 0)));
+    }
+
     [Fact]
     public async Task The_list_carries_what_a_card_needs_and_no_admin_detail()
     {

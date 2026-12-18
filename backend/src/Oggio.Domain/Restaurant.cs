@@ -115,6 +115,29 @@ public static class OpeningHours
         return false;
     }
 
+    /// <summary>L2-385: what a card says besides open or closed: "until 15:00", "Opens today at 11:30", "Closed today" or nothing.</summary>
+    public static string Note(IReadOnlyCollection<OpeningPeriod> hours, DateTime local)
+    {
+        var day = (int)local.DayOfWeek;
+        var minute = local.Hour * 60 + local.Minute;
+        var today = hours.Where(p => p.Weekday == day).ToArray();
+        if (IsOpen(hours, local))
+        {
+            // The period that holds this minute, today or running past midnight from yesterday.
+            foreach (var p in hours)
+            {
+                if (!RestaurantRules.TryMinutes(p.Opens, out var start) || !RestaurantRules.TryMinutes(p.Closes, out var end)) continue;
+                var now = p.Weekday == day && minute >= start && (end <= start || minute < end);
+                var carried = end <= start && p.Weekday == (day + 6) % 7 && minute < end;
+                if (now || carried) return "until " + p.Closes;
+            }
+            return "";
+        }
+        if (today.Length == 0) return "Closed today";
+        var next = today.Where(p => RestaurantRules.TryMinutes(p.Opens, out var s) && s > minute).OrderBy(p => p.Opens, StringComparer.Ordinal).FirstOrDefault();
+        return next is null ? "Closed for today" : "Opens today at " + next.Opens;
+    }
+
     /// <summary>L2-375 criterion 4: seven days, Sunday first, each with its periods in order.</summary>
     public static OpeningDay[] Week(IEnumerable<OpeningPeriod> hours) =>
         [.. Enumerable.Range(0, 7).Select(day => new OpeningDay(day,
