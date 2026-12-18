@@ -6,7 +6,13 @@ import { FAMILY } from '@oggio/api';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
 import { Today } from './today';
+import { TodayEat } from '../today-eat/today-eat';
+
+/** The places-to-eat row has its own acceptance test; here it asks for nothing. */
+@Component({ selector: 'og-today-eat', template: '' })
+class NoEat {}
 
 function render(answers: Record<string, string> = {}) {
   const steps = Object.entries(answers).map(([key, value]) => ({ key, values: [value] }));
@@ -18,6 +24,7 @@ function render(answers: Record<string, string> = {}) {
       provideHttpClientTesting(),
     ],
   });
+  TestBed.overrideComponent(Today, { remove: { imports: [TodayEat] }, add: { imports: [NoEat] } });
   const f = TestBed.createComponent(Today);
   const http = TestBed.inject(HttpTestingController);
   TestBed.tick();

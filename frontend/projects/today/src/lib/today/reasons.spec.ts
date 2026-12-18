@@ -6,8 +6,14 @@ import { FAMILY } from '@oggio/api';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
 import { Today } from './today';
+import { TodayEat } from '../today-eat/today-eat';
 import { REASONS } from '../reasons';
+
+/** The places-to-eat row has its own acceptance test; here it asks for nothing. */
+@Component({ selector: 'og-today-eat', template: '' })
+class NoEat {}
 
 it('keeps the template until requested and falls back if local wording fails', async () => {
   const explain = vi
@@ -23,6 +29,7 @@ it('keeps the template until requested and falls back if local wording fails', a
       { provide: REASONS, useValue: { available: async () => true, explain } },
     ],
   });
+  TestBed.overrideComponent(Today, { remove: { imports: [TodayEat] }, add: { imports: [NoEat] } });
   const f = TestBed.createComponent(Today);
   TestBed.tick();
   const http = TestBed.inject(HttpTestingController);
@@ -40,9 +47,7 @@ it('keeps the template until requested and falls back if local wording fails', a
     ],
   });
   // The rows under the picks are asked for once the picks are up.
-  await vi.waitFor(() =>
-    http.expectOne('/api/today/carousels').flush({ carousels: [], total: 0 }),
-  );
+  await vi.waitFor(() => http.expectOne('/api/today/carousels').flush({ carousels: [], total: 0 }));
   await f.whenStable();
   http.expectNone('/api/forecast?days=7');
   const host: HTMLElement = f.nativeElement;
