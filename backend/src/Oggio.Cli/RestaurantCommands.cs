@@ -28,7 +28,7 @@ internal static class RestaurantCommands
 
     private sealed record Picture(string Id, string Alt, bool Cover, string Origin);
 
-    private static string Probe(bool production) => production
+    internal static string Probe(bool production) => production
         ? "SELECT TOP 0 Id, Slug, Status, Hours FROM dbo.Restaurants; SELECT TOP 0 Slug FROM dbo.RestaurantSlugs; SELECT TOP 0 IsCover FROM dbo.RestaurantPhotos"
         : "SELECT Id, Slug, Status, Hours FROM Restaurants LIMIT 0; SELECT Slug FROM RestaurantSlugs LIMIT 0; SELECT IsCover FROM RestaurantPhotos LIMIT 0";
 
@@ -668,6 +668,18 @@ internal static class RestaurantCommands
         parameter.ParameterName = name;
         parameter.Value = value;
         command.Parameters.Add(parameter);
+    }
+
+    /// <summary>L2-383 criterion 8: the restaurant each key names, by its link (an old link too) or its ID, as an ID the collection holds. Null when it names none.</summary>
+    internal static (string Key, string? Id, string? Slug)[] Resolve(Target target, string[] keys)
+    {
+        var all = Read(target);
+        return [.. keys.Select(key =>
+        {
+            var found = all.FirstOrDefault(x => Same(x.Slug, key) || (Guid.TryParseExact(key, "N", out var id) && Key(x.Id) == id.ToString()))
+                ?? FromOldLink(target, all, key);
+            return (key, found is null ? null : Guid.Parse(Key(found.Id)).ToString("N"), found?.Slug);
+        })];
     }
 
     private static Stored[] Read(Target target)

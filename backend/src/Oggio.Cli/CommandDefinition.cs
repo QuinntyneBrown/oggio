@@ -120,6 +120,13 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
         new("collections events remove", "Remove events from a hand-picked collection's draft.",
             Write, ["--collection", "--event"],
             ["og collections events remove --production --collection winter-weekends --event <id> --confirm"]),
+        new("collections restaurants add", "Add restaurants to a collection's draft.",
+            Write, ["--collection", "--restaurant"],
+            ["og collections restaurants add --production --collection winter-weekends --restaurant pasta-corner,bangkok-table --dry-run",
+             "og collections restaurants add --production --collection winter-weekends --restaurant pasta-corner --confirm"]),
+        new("collections restaurants remove", "Remove restaurants from a collection's draft.",
+            Write, ["--collection", "--restaurant"],
+            ["og collections restaurants remove --production --collection winter-weekends --restaurant pasta-corner --confirm"]),
         new("collections hero set", "Set a collection's hero from a file.",
             Write, ["--collection", "--file", "--alt"],
             ["og collections hero set --production --collection winter-weekends --file hero.jpg --alt \"Children skating at dusk\" --dry-run"])

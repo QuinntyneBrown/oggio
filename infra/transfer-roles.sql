@@ -29,6 +29,8 @@ ALTER ROLE oggio_collection_writer ADD MEMBER oggio_collection_publisher
 ALTER ROLE oggio_transfer_reader ADD MEMBER oggio_restaurant_reader
 -- A writer changes one restaurant through two procedures (L2-379) and can read what a reader can.
 ALTER ROLE oggio_restaurant_reader ADD MEMBER oggio_restaurant_writer
+-- A collection writer reads restaurants, to add them to a collection by link (L2-383).
+ALTER ROLE oggio_restaurant_reader ADD MEMBER oggio_collection_writer
 GO
 IF OBJECT_ID('dbo.Restaurants') IS NOT NULL
   GRANT SELECT ON dbo.Restaurants TO oggio_restaurant_reader
