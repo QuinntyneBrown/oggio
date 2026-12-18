@@ -1,12 +1,12 @@
 @if (source.error()) {
   <section aria-labelledby="browse-title">
-    <h2 id="browse-title">Everything else on today</h2>
+    <h2 id="browse-title">{{ heading() }}</h2>
     <og-empty-state
       [compact]="true"
       [alert]="true"
       icon="wifi-off"
       heading="We couldn’t load the rest of today."
-      message="Your picks above are fine."
+      [message]="day().picks.length ? 'Your picks above are fine.' : ''"
     >
       <og-button variant="secondary" (activated)="source.reload()">
         <og-icon name="refresh" />Try again
@@ -15,7 +15,7 @@
   </section>
 } @else if (!value()) {
   <section aria-labelledby="browse-title">
-    <h2 id="browse-title">Everything else on today</h2>
+    <h2 id="browse-title">{{ heading() }}</h2>
     <div class="rows" role="group" aria-busy="true" aria-label="Finding more for today">
       @for (size of ['wide', 'standard', 'standard']; track $index) {
         <div class="placeholder" [class.wide]="size === 'wide'">
@@ -39,7 +39,7 @@
   </section>
 } @else if (rows().length) {
   <section aria-labelledby="browse-title">
-    <h2 id="browse-title" tabindex="-1">Everything else on today</h2>
+    <h2 id="browse-title" tabindex="-1">{{ heading() }}</h2>
     @if (summary(); as line) {
       <p class="summary">{{ line }}</p>
     }
@@ -48,13 +48,19 @@
         <og-event-carousel
           [attr.data-slug]="row.slug"
           [carousel]="row"
+          [showDates]="unfiltered()"
           [today]="day().date"
           [share]="share"
           (opened)="leave(row.slug)"
         />
       }
     </div>
-    <p class="end">That’s today. <a ogDestination="/ahead">See the week ahead</a></p>
+    <p class="end">
+      @if (!unfiltered()) {
+        That’s today.
+      }
+      <a ogDestination="/ahead">See the week ahead</a>
+    </p>
     @for (item of licences(); track item.url) {
       <og-listing-source [pick]="item" mode="licence" />
     }

@@ -48,7 +48,10 @@ import type { PickedEvent } from './carousels-api';
     <section aria-labelledby="order-title">
       <h2 id="order-title">
         Order
-        <span class="small muted">{{ events().length }} of {{ limit() }} · from collections</span>
+        <span class="small muted"
+          >{{ events().length }}{{ limit() === null ? '' : ' of ' + limit() }} · from
+          collections</span
+        >
       </h2>
       <p class="small muted">
         The order comes from the collections and updates as their events change.
@@ -79,7 +82,7 @@ import type { PickedEvent } from './carousels-api';
 })
 export class CarouselOrder {
   readonly events = input.required<readonly PickedEvent[]>();
-  readonly limit = input.required<number>();
+  readonly limit = input.required<number | null>();
   /** The collection each event came from, by event ID. */
   readonly from = input.required<Record<string, string>>();
 }

@@ -143,6 +143,10 @@ The relay must also be allowed to send from `hello@oggio.ca`, sign it for SPF, D
 
 **Never change `Email__UnsubscribeKey` once sharing is on.** Oggio keeps only a hash of each address that asked for no more emails, made with this key. A new key forgets them all, and Oggio would write to those people again.
 
+### Carousel visibility
+
+Leave `Carousels__ApplyVisibilityRules` unset or set it to `false` on the API container to show all live rows and every published source match. This is the default in every environment. Set it to `true` to restore display dates, household eligibility, exclusion of picks, minimum counts and limits. Roll out the new revision and reload Today and Oggio Admin. Existing definitions need no edits or republication. The editor preview names the unfiltered mode. Daily picks, publication status, collection emails and household access do not change.
+
 ### Collections
 
 Production sets `Collections__Enabled` to `true`, so Oggio Admin shows collections. The [template](../infra/platform.bicep) sets it on provisioning, and [each release](../tools/deploy.mjs) sets it on the new revision. Elsewhere collections stay hidden until it is set. Published collections need no setting: their pages answer as soon as one is published.

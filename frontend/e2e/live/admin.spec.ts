@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-001, L2-113, L2-114, L2-115, L2-116, L2-117, L2-118, L2-119, L2-143, L2-144, L2-145, L2-146, L2-150, L2-248, L2-249, L2-251
+// Traces to: L2-368, L2-001, L2-113, L2-114, L2-115, L2-116, L2-117, L2-118, L2-119, L2-143, L2-144, L2-145, L2-146, L2-150, L2-248, L2-249, L2-251
 // Description: Sign in, grant access, publish a photo and verify the public listing against SQLite.
 import { resolve } from 'node:path';
 import { expect, test } from '../fixtures/admin-pages';
@@ -110,13 +110,13 @@ for (const kind of ['Hand-picked', 'Automatic', 'Personal']) {
     await expect(carousels.note).toHaveValue('Near the pool');
     if (kind === 'Hand-picked') {
       await expect(carousels.preview).toContainText('Swimming');
-      await expect(carousels.main).toContainText('Fictional Toronto household');
+      await expect(carousels.preview).toContainText('Visibility rules off');
       await shell.navigate('Carousels');
       await carousels.pick(title, 'Publish');
-      await expect(carousels.dialog).toContainText('at least 3 events');
+      await expect(carousels.dialog).toContainText('All published matches');
       await carousels.confirm('Put it live');
       await expect(carousels.row(title)).toContainText('Live');
-      await expect(carousels.row(title)).toContainText('3 needed');
+      await expect(carousels.row(title)).not.toContainText('3 needed');
       await shell.navigate('Home page');
       await picker.start();
       await picker.act('Saved searches');

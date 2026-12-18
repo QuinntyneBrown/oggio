@@ -11,9 +11,15 @@ namespace Oggio.Api;
 internal sealed class StaleCarouselException(string message) : Exception(message);
 internal sealed class GoneCarouselException() : Exception("This carousel can no longer be restored.");
 
+// One policy per request for Today, the full list and the editor (L2-368).
+public sealed class CarouselVisibility(IConfiguration config)
+{
+    public bool Filter { get; } = config.GetValue<bool>("Carousels:ApplyVisibilityRules");
+}
+
 public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue,
     AdminDirectory directory, TimeProvider clock, SuggestionStore suggestions,
-    ICollectionStore collections)
+    ICollectionStore collections, CarouselVisibility visibility)
 {
     private const int LiveLimit = 20;
     private static readonly TimeSpan Restorable = TimeSpan.FromMinutes(1);
@@ -39,7 +45,7 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
     // The household read path: published definitions alone, in the team's order.
     internal async Task<StoredCarousel[]> Live(DateOnly today, CancellationToken token) =>
         [.. Book(await Load(token)).Carousels.Where(item => item.Status == "live" &&
-            !(item.Draft.ShowFrom > today) && !(item.Draft.ShowUntil < today))];
+            (!visibility.Filter || !(item.Draft.ShowFrom > today) && !(item.Draft.ShowUntil < today)))];
 
     // Every collection, and whether it fills a carousel now or will at its time.
     private async Task<Dictionary<Guid, bool>> Collections(bool needed, CancellationToken token) =>
@@ -52,7 +58,7 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
     {
         var items = book.Carousels;
         var events = items.Any(item => item.Draft.EventIds.Length > 0)
-            ? (await catalogue.Upcoming(token, checkSample: true)).ToDictionary(e => e.Card.Id, e => e.Card) : [];
+            ? (await catalogue.Upcoming(token, checkSample: visibility.Filter, includeUnderway: !visibility.Filter)).ToDictionary(e => e.Card.Id, e => e.Card) : [];
         var ready = await Collections(items.Any(item => item.Draft.Kind == "collections"), token);
         var topUps = (await suggestions.Read(token)).TopUps;
         var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
@@ -62,21 +68,22 @@ public sealed partial class AdminCarousels(FamilyDb db, AdminCatalogue catalogue
             var draft = item.Draft;
             var count = draft.EventIds.Count(events.ContainsKey);
             var chosen = draft.Collections?.Where(ready.ContainsKey).ToArray();
-            var issue = draft.Kind == "editorial" && count < 3 ? "Needs 3 events" :
-                chosen?.Any(id => ready[id]) == false ? "Needs a collection" :
+            var issue = chosen?.Any(id => ready[id]) == false ? "Needs a collection" :
+                !visibility.Filter ? null :
+                draft.Kind == "editorial" && count < 3 ? "Needs 3 events" :
                 draft.ShowFrom > today ? "Starts " + draft.ShowFrom.Value.ToString("d MMM", CultureInfo.InvariantCulture) :
                 draft.ShowUntil < today ? "Ended " + draft.ShowUntil.Value.ToString("d MMM", CultureInfo.InvariantCulture) : null;
             var waiting = draft.TopUp == "off" ? 0
                 : topUps.GetValueOrDefault(item.Id)?.Waiting.Count(e => events.ContainsKey(e.Id)) ?? 0;
             return new(item.Id, draft.Title, draft.Kind, draft.Size, item.Status, draft.Rule, draft.Signal, count,
-                issue, waiting, draft.Kind == "editorial" ? SampleCheck.Summary(draft,
+                issue, waiting, visibility.Filter && draft.Kind == "editorial" ? SampleCheck.Summary(draft,
                     draft.EventIds.Where(events.ContainsKey).Select(id => events[id]), clock.GetUtcNow()) : null) { Collections = chosen?.Length };
         }
         return new([.. items.Select(Row)], book.Version);
     }
 
     private async Task<Dictionary<string, PickedEvent>> Available(bool needed, CancellationToken token) =>
-        needed ? (await catalogue.Upcoming(token)).ToDictionary(e => e.Card.Id, e => e.Card) : [];
+        needed ? (await catalogue.Upcoming(token, includeUnderway: !visibility.Filter)).ToDictionary(e => e.Card.Id, e => e.Card) : [];
 
     internal async Task<CarouselDetail> Read(Guid id, CancellationToken token)
     {

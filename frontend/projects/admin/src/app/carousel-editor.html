@@ -166,13 +166,17 @@
                     [formField]="fields.limit"
                   />
                   <p id="limit-hint" class="small muted">
-                    Repeats are skipped, and events that aren’t eligible never show.
+                    @if (unfiltered()) {
+                      Visibility rules are off. This limit applies only when rules are on.
+                    } @else {
+                      Repeats are skipped, and events that aren’t eligible never show.
+                    }
                   </p>
                 </div>
                 @if (order(); as filled) {
                   <og-carousel-order
                     [events]="filled.events"
-                    [limit]="data.limit"
+                    [limit]="unfiltered() ? null : data.limit"
                     [from]="filled.from ?? {}"
                   />
                 }
@@ -220,7 +224,7 @@
                     </button>
                   </div>
                 }
-                @if (picks().length < 3 && !checked()) {
+                @if (!unfiltered() && picks().length < 3 && !checked()) {
                   <p class="notice warning">
                     <og-icon name="alert-triangle" /><span>{{
                       id() || picks().length
@@ -348,6 +352,11 @@
                 }
               }
             }
+            @if (unfiltered()) {
+              <p class="small muted">
+                Visibility rules are off. Display dates apply only when rules are on.
+              </p>
+            }
             <div class="dates">
               <og-form-field label="Show from" [optional]="true">
                 <og-date-picker [formField]="fields.showFrom" />
@@ -409,7 +418,7 @@
           [wide]="data.size === 'wide'"
           [cards]="cards()"
           [caption]="caption()"
-          [sample]="samples[data.kind] ?? ''"
+          [sample]="unfiltered() && data.kind === 'collections' ? '' : (samples[data.kind] ?? '')"
           [failed]="!!preview.error()"
           (retry)="preview.reload()"
           [history]="detail()?.history ?? []"

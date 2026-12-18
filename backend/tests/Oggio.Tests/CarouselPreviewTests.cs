@@ -74,7 +74,7 @@ public class CarouselPreviewTests
             Row("Sunday walk", 6, 7),
             Row("Too late", 8, 9),
             Row("Draft", 2, 10) with { VerifiedAt = null });
-        var host = site.WithWebHostBuilder(b => b.ConfigureServices(s => s.AddSingleton<IListings>(inventory)));
+        var host = site.WithWebHostBuilder(b => b.UseSetting("Carousels:ApplyVisibilityRules", "true").ConfigureServices(s => s.AddSingleton<IListings>(inventory)));
         var client = host.CreateClient(new() { BaseAddress = new Uri("https://admin.oggio.ca"), AllowAutoRedirect = false });
         client.DefaultRequestHeaders.Add("X-Oggio-Admin", "1");
         await site.SignIn(client, "owner@example.org");
@@ -120,7 +120,7 @@ public class CarouselPreviewTests
     [Fact]
     public async Task NoSampleMatchesExplainsTheEmptyPreviewWithoutInventingCards()
     {
-        await using var site = new AdminApiTests.Site();
+        await using var site = new AdminApiTests.Site(extend: b => b.UseSetting("Carousels:ApplyVisibilityRules", "true"));
         using var client = site.Browser();
         await site.SignIn(client, "owner@example.org");
         var preview = await See(client, "personal", signal: "personInterest", title: "Because {name} loves {interest}");

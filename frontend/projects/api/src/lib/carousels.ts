@@ -4,7 +4,9 @@ export interface CarouselEvent {
   title: string;
   venue: string;
   start: string;
-  minutes: number;
+  /** A bundled event without a feed listing has a published cost but no travel estimate or event page. */
+  minutes: number | null;
+  cost?: string;
   mode: 'drive' | 'walk';
   price: number | null;
   imagePath: string | null;
@@ -14,6 +16,8 @@ export interface CarouselEvent {
 }
 
 export interface TodayCarousel {
+  /** Public slug of the first published source, in selection order. */
+  collectionSlug?: string;
   slug: string;
   title: string;
   note: string;
@@ -28,9 +32,11 @@ export interface CarouselPage extends TodayCarousel {
   /** The household's date. */
   date: string;
   weekend?: boolean;
+  unfiltered?: boolean;
 }
 
 export interface CarouselDay {
+  unfiltered?: boolean;
   carousels: TodayCarousel[];
   total: number;
 }

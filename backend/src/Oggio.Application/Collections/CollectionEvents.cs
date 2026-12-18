@@ -73,15 +73,15 @@ public sealed class CollectionEvents(EventPages events, Catalog catalog, TimePro
         public CollectionEntry[] Showing(IEnumerable<string> ids) =>
             [.. ids.Distinct().Select(id => showing.GetValueOrDefault(id)).OfType<CollectionEntry>()];
 
-        public async Task<CollectionMatch> Of(EventChoice choice, CancellationToken token)
+        public async Task<CollectionMatch> Of(EventChoice choice, CancellationToken token, bool unlimited = false)
         {
-            if (choice.Mode != "rule") return new([.. Showing(choice.EventIds).Take(MostPicked)], 0);
+            if (choice.Mode != "rule") return new([.. Showing(choice.EventIds).Take(unlimited ? int.MaxValue : MostPicked)], 0);
             // A blank rule is not finished yet. It never means every event.
             if (string.IsNullOrWhiteSpace(choice.Rule)) return CollectionMatch.None;
             var rule = CollectionRule.Parse(choice.Rule);
             candidates ??= await Candidates(token);
             var found = rule.Choose(candidates, Day(now)).ToLookup(x => Shows(x.Id));
-            return new([.. found[true].Take(MostMatched).Select(x => showing[x.Id])], found[false].Count());
+            return new([.. found[true].Take(unlimited ? int.MaxValue : MostMatched).Select(x => showing[x.Id])], found[false].Count());
         }
 
         /// <summary>

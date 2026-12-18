@@ -17,11 +17,11 @@ public static class Ranking
         Recommend(family, Eligible(family, date, now, events, buffers, faith), []);
 
     public static IEnumerable<RankedOuting> ForCarousel(Household family, DateTimeOffset now,
-        IEnumerable<Candidate> events, IReadOnlyDictionary<Guid, int>? buffers, FaithPreference? faith, bool sitter)
+        IEnumerable<Candidate> events, IReadOnlyDictionary<Guid, int>? buffers, FaithPreference? faith, bool sitter, bool includeAll = false)
     {
         var zone = TimeZoneInfo.FindSystemTimeZoneById(family.ReadyHome().Zone);
         return events.GroupBy(e => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(e.Event.Start, zone).DateTime))
-            .SelectMany(day => Eligible(family, day.Key, now, day, buffers, faith, childrenStayHome: sitter))
+            .SelectMany(day => Evaluate(family, day.Key, now, day, buffers, faith, false, sitter, includeAll))
             .OrderByDescending(e => e.Score).ThenBy(e => e.Event.Start);
     }
 
@@ -36,7 +36,7 @@ public static class Ranking
         Evaluate(family, date, now, selected, buffers, null, true, false);
 
     private static RankedOuting[] Evaluate(Household family, DateOnly date, DateTimeOffset now, IEnumerable<Candidate> events,
-        IReadOnlyDictionary<Guid, int>? buffers, FaithPreference? faith, bool selected, bool childrenStayHome)
+        IReadOnlyDictionary<Guid, int>? buffers, FaithPreference? faith, bool selected, bool childrenStayHome, bool includeAll = false)
     {
         var zone = TimeZoneInfo.FindSystemTimeZoneById(family.Home!.Zone);
         DateTime Local(DateTimeOffset at) => TimeZoneInfo.ConvertTime(at, zone).DateTime;
@@ -55,16 +55,16 @@ public static class Ranking
             var outdated = item.NeedsAvailabilityCheck(now);
             var verified = !outdated && item.VerifiedAt is { } check && check <= now && DateOnly.FromDateTime(Local(check)) == today;
             var leave = item.Start.AddMinutes(-minutes);
-            if (item.HoursUncertain || item.RegistrationClosed(now) ||
+            if (!includeAll && (item.HoursUncertain || item.RegistrationClosed(now) ||
                 DateOnly.FromDateTime(start) != date || leave < now || item.End <= item.Start ||
                 date == today && !verified || minutes > limit ||
                 !selected && !childrenStayHome && !item.FitsAges(ages) ||
                 WeeklyClash(family.Plans, buffers, zone, leave, item.End.AddMinutes(minutes)) != null ||
-                TodayClash(planned, item, leave, item.End.AddMinutes(minutes)) != null) continue;
+                TodayClash(planned, item, leave, item.End.AddMinutes(minutes)) != null)) continue;
 
             // L2-309: personalisation filters every suggestion, including a selection kept from earlier today.
             var personal = family.Personal;
-            if (!personal.Allows(item, start.Hour, TodayPlan.EventIdOf(item))) continue;
+            if (!includeAll && !personal.Allows(item, start.Hour, TodayPlan.EventIdOf(item))) continue;
 
             var matches = 0;
             (string? Name, string? Interest) first = default;

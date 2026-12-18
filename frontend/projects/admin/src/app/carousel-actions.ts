@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, signal } from '@angular/core';
-import { Action } from './admin-api';
-import { type Question } from './carousel-confirm';
+import { Action, AdminApi } from './admin-api';
+import { type Question, visibilityMessage } from './carousel-confirm';
 import { CarouselsApi, type CarouselList } from './carousels-api';
 import { type Feedback } from './feedback';
 
@@ -10,6 +10,7 @@ const restorable = 60_000;
 
 /** Publish, pause, move, delete and their Undo, for both the list and the editor. */
 export class CarouselActions {
+  private readonly session = inject(AdminApi).session;
   private readonly api = inject(CarouselsApi);
   private readonly task = new Action();
   readonly busy = this.task.busy;
@@ -33,6 +34,7 @@ export class CarouselActions {
       row: list.rows[index],
       position: index + 1,
       total: list.rows.length,
+      unfiltered: this.session()?.unfilteredCarousels,
     });
   }
 
@@ -70,9 +72,7 @@ export class CarouselActions {
     this.question.set(null);
     this.changed(result);
     if (asked.action === 'publish')
-      this.feedback().show(
-        `${asked.row.title} is live. Families see it when at least 3 events qualify for their household.`,
-      );
+      this.feedback().show(`${asked.row.title} is live. ${visibilityMessage(asked.unfiltered)}`);
     return { action: asked.action, id: asked.id };
   }
 

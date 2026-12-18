@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-331, L2-143, L2-144, L2-085, L2-086
+// Traces to: L2-368, L2-331, L2-143, L2-144, L2-085, L2-086
 // Description: An admin fills a carousel on Today from collections, in the order they choose.
 import { expect, test } from '../fixtures/admin';
 import { sampleCollections } from '../fixtures/admin-collections';
@@ -182,3 +182,19 @@ for (const size of reflowSizes) {
     });
   }
 }
+
+test('unfiltered publication explains that the limit is inactive', async ({
+  api,
+  shell,
+  carousels,
+}) => {
+  api.session.unfilteredCarousels = true;
+  await shell.open('/carousels/new');
+  await carousels.choose('From collections');
+  await carousels.rename('Summer outings');
+  await carousels.use('Summer by the Water');
+  await expect(carousels.main).toContainText('Visibility rules are off');
+  await carousels.act('Publish');
+  await expect(carousels.dialog).toContainText('All published matches');
+  await expect(carousels.dialog).not.toContainText('3 events');
+});

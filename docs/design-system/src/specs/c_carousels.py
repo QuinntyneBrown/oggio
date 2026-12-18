@@ -76,7 +76,7 @@ event_card = {
     "native": "<code>&lt;a&gt;</code> to the event page, in the same tab",
     "overview": '<p>Use for every event in an <a href="event-carousel.html">event carousel</a> and in its See all grid. It carries the '
                 'facts a family needs to choose and nothing else: no reason and no confidence. The card opens the <a href="photo-gallery.html">event page</a> (L2-300). The organiser’s listing and Share sit over the photo, beside the link and never inside it. A considered recommendation belongs in a '
-                '<a href="pick-card.html">pick card</a>. In Oggio Admin the same card previews a carousel and is not a link.</p>',
+                '<a href="pick-card.html">pick card</a>. Use a static card for the admin preview and for a published event without a feed listing. When there is no listing, omit travel time, the event link and sharing controls.</p>',
     "anatomy": {
         "figure": one(FREE),
         "callouts": [(31, 21), (65, 21), (31, 65), (31, 75), (31, 85)],
@@ -510,7 +510,7 @@ carousel_preview = {
     "admin": True,
     "lead": "“As families see it”: the carousel being edited, at its chosen size, with real cards and a line that says what it covers.",
     "native": "<code>&lt;section&gt;</code> holding a static event carousel",
-    "overview": '<p>Use beside the carousel form. It shows the <a href="event-carousel.html">event carousel</a> with '
+    "overview": '<p>Use beside the carousel form. With visibility rules off, show all published matches and name the mode instead of showing household exclusions. It shows the <a href="event-carousel.html">event carousel</a> with '
                 '<a href="event-card.html">event cards</a> that open nothing. A personal carousel is previewed with a made-up family and says so. '
                 "The preview never shows a real household, a number of households or which family would match.</p>",
     "anatomy": {

@@ -250,7 +250,7 @@ def register(k):
     def editor(state="default"):
         key = {"default": "sunshine", "automatic": "favourites", "personal": "interest", "faith": "faith", "suggested": "sea",
                "thin": "make", "saved": "saved", "night-out": "night", "weekend": "weekend", "unsaved": "sunshine", "stale": "sunshine", "new": "", "invalid": "",
-               "collections": "collections"}.get(state, "sunshine")
+               "live": "collections", "collections": "collections"}.get(state, "sunshine")
         back = f'<a class="adm-back" href="{path("carousels")}">{i("arrow-left")}Carousels</a>'
         if state == "loading":
             return k.shell("carousels", back + k.summary("Carousel", "Loading…") + '<p class="sr-only" role="status">Loading…</p>'
@@ -358,6 +358,9 @@ def register(k):
         if kind == "collections":
             sample = flag("Sample household", "adm-muted")
             preview, caption = collection.source_preview(title)
+            if state == "live":
+                sample = ""
+                caption = "Visibility rules off · All published matches"
         elif kind == "personal":
             sample = flag("Sample family", "adm-muted")
             if source == "Faith":
@@ -397,9 +400,9 @@ def register(k):
                 + (f'<section><h2>History</h2><ol class="adm-history">{history}</ol></section>' if history else "") + "</aside>")
         return k.shell("carousels", back + k.summary(heading, where, "", badges) + f'<div class="adm-editor">{form}{side}</div>')
 
-    edit_states = ("default", "automatic", "personal", "faith", "saved", "night-out", "weekend", "collections", "new", "suggested", "thin", "invalid",
+    edit_states = ("default", "automatic", "personal", "faith", "saved", "night-out", "weekend", "collections", "live", "new", "suggested", "thin", "invalid",
                    "unsaved", "stale", "loading", "error", "missing")
-    k.group("carousel", "Carousel", "L2-114 L2-141 L2-142 L2-144 L2-147 L2-148 L2-150 L2-244 L2-245 L2-246 L2-331", {st: editor(st) for st in edit_states},
+    k.group("carousel", "Carousel", "L2-368 L2-114 L2-141 L2-142 L2-144 L2-147 L2-148 L2-150 L2-244 L2-245 L2-246 L2-331", {st: editor(st) for st in edit_states},
             route="/carousels/:id", na={"empty": "A carousel with no events is the “new” and “thin” states."})
 
     # ---- Add events ---------------------------------------------------------------------------

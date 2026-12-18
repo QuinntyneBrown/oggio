@@ -29,7 +29,7 @@ public class CarouselLatencyTests(ITestOutputHelper output)
         const string zone = "America/Toronto";
         var sources = Enumerable.Range(0, 50).Select(n => new Source("Toronto", "ical",
             new($"https://library-{n}.example.org/events"), zone, true, "https://example.org/terms", [])).ToArray();
-        await using var site = new AdminApiTests.Site(extend: builder => builder.ConfigureServices(services =>
+        await using var site = new AdminApiTests.Site(extend: builder => builder.UseSetting("Carousels:ApplyVisibilityRules", "true").ConfigureServices(services =>
         {
             // The real feed store, not the small fake catalogue of the other admin tests.
             foreach (var fake in services.Where(x => x.ImplementationInstance is FakeListings).ToArray())

@@ -8,7 +8,7 @@ namespace Oggio.Api.Controllers;
 
 [ApiController, Authorize, AdminWrites, Route("api/admin/carousels")]
 public sealed class AdminCarouselsController(AdminCarousels carousels, AdminCatalogue catalogue,
-    TimeProvider clock, Catalog catalog, ITravel travel, CollectionPages collections, CollectionSources sources) : ControllerBase
+    TimeProvider clock, Catalog catalog, ITravel travel, CollectionPages collections, CollectionSources sources, CarouselVisibility visibility) : ControllerBase
 {
     [HttpGet]
     public Task<CarouselList> List(CancellationToken token) => carousels.List(token);
@@ -80,7 +80,7 @@ public sealed class AdminCarouselsController(AdminCarousels carousels, AdminCata
             : from.Length <= 7 && Place.Find(from, catalog) is { } place ? place
             : throw new ArgumentException("Try a Canadian postal code in an area Oggio covers.");
         bool Matches(string value) => value.Contains(term, StringComparison.OrdinalIgnoreCase);
-        return [.. (await catalogue.Upcoming(token, checkSample: true, origin))
+        return [.. (await catalogue.Upcoming(token, checkSample: true, origin, includeUnderway: !visibility.Filter))
             .Where(e => Matches(e.Card.Title) || Matches(e.Card.Venue) || Matches(e.Organiser))
             .Select(e => e.Card)];
     }
@@ -93,9 +93,12 @@ public sealed class AdminCarouselsController(AdminCarousels carousels, AdminCata
         if (draft.Kind is not ("editorial" or "automatic" or "personal" or "collections") || draft.Collections?.Length > 5 ||
             draft.EventIds.Length > 30 || draft.EventIds.Any(string.IsNullOrWhiteSpace))
             throw new ArgumentException("Check the carousel kind and chosen events.");
-        var events = await catalogue.Upcoming(token, checkSample: draft.Kind is "editorial" or "collections");
+        var filter = visibility.Filter;
+        var events = await catalogue.Upcoming(token, checkSample: filter && draft.Kind is "editorial" or "collections",
+            includeUnderway: !filter);
         if (draft.Kind == "collections")
-            return CarouselPreview.Combined(draft, events, await collections.Events(draft.Collections!, sources, token));
-        return CarouselPreview.Build(draft, events, clock.GetUtcNow(), catalog, travel);
+            return CarouselPreview.Combined(draft, events,
+                await collections.Events(draft.Collections!, sources, token, unlimited: !filter), filter);
+        return CarouselPreview.Build(draft, events, clock.GetUtcNow(), catalog, travel, filter);
     }
 }

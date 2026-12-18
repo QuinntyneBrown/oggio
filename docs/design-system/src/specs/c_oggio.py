@@ -1496,7 +1496,7 @@ event_carousel = {
     "native": "<code>&lt;section&gt;</code> with a heading and a <code>&lt;ul&gt;</code> that scrolls",
     "overview": "<p>Use under today's picks, one carousel per theme, in the order the Oggio team set in Admin. A carousel is for browsing: "
                 'the considered choice stays in the <a href="pick-card.html">pick card</a> above it. The same card fills the See all grid. '
-                "Never start one with fewer than three events.</p>",
+                "With visibility rules on, show at least three events. With rules off, keep every live heading, including empty rows. Link collection titles to the first published source and keep All separate.</p>",
     "anatomy": {
         "figure": CAROUSEL,
         "callouts": [(2, 13), (2, 20), (66, 16), (94, 9), (2, 31), (22, 31), (2, 66), (2, 72), (2, 83)],
@@ -1509,6 +1509,10 @@ event_carousel = {
     "variants": [
         {"html": CAROUSEL, "caption": "Standard: 4:3 images. The last card leads to every event. It is 120px wide, or 140px at 16:10 in a wide row.", "code": CAROUSEL_CODE},
         {"title": "Wide", "html": CAROUSEL_WIDE, "caption": "Larger 16:10 cards for one or two carousels that lead the section."},
+        {"title": "Published collection", "html": block(part("pages/today/live", "carousel"), " ds-force"),
+         "caption": "Tab to the underlined title and press Enter to open the collection. All opens the combined list. Cards on other days include a date."},
+        {"title": "Empty source", "html": block(part("pages/today/live", "carousel", 1), " ds-force"),
+         "caption": "Keep the heading with a short message. Omit scroll controls."},
         {"title": "Because you saved…", "html": ROW_SAVED,
          "caption": "A personal row named after the event the household saved most recently. No note. Left out for a household that saved nothing."},
         {"title": "With a note from a sitter booking", "html": ROW_SITTER,

@@ -10,7 +10,7 @@ namespace Oggio.Api.Controllers;
 
 [ApiController, AdminWrites, Authorize, Route("api/admin")]
 public sealed class AdminAccountsController(AdminDirectory directory, Invitations invitations,
-    IConfiguration config, IDataProtectionProvider dataProtection) : ControllerBase
+    IConfiguration config, IDataProtectionProvider dataProtection, CarouselVisibility visibility) : ControllerBase
 {
     [AllowAnonymous, HttpGet("session")]
     public IActionResult Session()
@@ -29,6 +29,7 @@ public sealed class AdminAccountsController(AdminDirectory directory, Invitation
         return Ok(new { me = directory.Me, configured = AdminServices.Configured(config),
             emailInvites = invitations.Enabled,
             collections = config.GetValue<bool>("Collections:Enabled"),
+            unfilteredCarousels = !visibility.Filter,
             imageGeneration = GeneratedImages.Available(config), deniedEmail });
     }
 

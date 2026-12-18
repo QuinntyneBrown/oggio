@@ -908,8 +908,8 @@ add("setup-plans", "error", "A change to a weekly plan fails. Previously saved p
 # ---- Today (L2-032 – L2-039, L2-048, L2-052, L2-061, L2-062, L2-073, L2-074) ----------------------
 screen("today", "page", "Today", ["default", "second", "one", "picks-only", "adding", "added", "clash", "add-failed", "carousels-loading",
                                   "carousels-error", "empty", "loading", "error", "sample", "rephrasing", "rephrased", "edge", "no-saved", "no-weekend",
-                                  "saving", "saved", "save-failed", "films", "personalised"],
-       route="/today", reqs="L2-278 L2-279 L2-244 L2-245 L2-246 L2-247 L2-011 L2-032 L2-033 L2-034 L2-035 L2-036 L2-236 L2-237 L2-240 L2-241 L2-243 L2-037 L2-039 L2-048 L2-052 L2-061 L2-062 L2-073 L2-074 L2-084 "
+                                  "saving", "saved", "save-failed", "films", "personalised", "live"],
+       route="/today", reqs="L2-368 L2-278 L2-279 L2-244 L2-245 L2-246 L2-247 L2-011 L2-032 L2-033 L2-034 L2-035 L2-036 L2-236 L2-237 L2-240 L2-241 L2-243 L2-037 L2-039 L2-048 L2-052 L2-061 L2-062 L2-073 L2-074 L2-084 "
                             "L2-125 L2-135 L2-136 L2-137 L2-139 L2-309 L2-311 " + R_APP)
 
 
@@ -1153,11 +1153,12 @@ def event_card(key):
             f'<span class="event-card__title">{title}</span><span class="event-card__where">{venue}</span></a>{send}')
 
 
-def carousel(slug, *, preview=False):
+def carousel(slug, *, preview=False, collection=False):
     title, sub, wide, keys = CAROUSELS[slug]
     count = len(keys)
     more = count > CAROUSEL_SHOWN
-    link = "#" if preview else P("today-carousel", SEE_ALL.get(slug, "default"))
+    link = "#" if preview else P("today-carousel", "live" if collection else SEE_ALL.get(slug, "default"))
+    heading = f'<a href="{P("collection")}">{title}</a>' if collection else title
     every = (f'<a class="carousel__all" href="{link}">All {count}<span class="visually-hidden"> in {title}</span>{icon("chevron-right")}</a>'
              if more else "")
     cards = "".join(f"<li>{event_card(k)}</li>" for k in keys[:CAROUSEL_SHOWN])
@@ -1166,7 +1167,7 @@ def carousel(slug, *, preview=False):
                   f'<span>See all {count}<span class="visually-hidden"> in {title}</span></span></a></li>')
     return f'''<section class="carousel carousel--today{" carousel--wide" if wide else ""}" aria-labelledby="c-{slug}">
           <div class="carousel__head">
-            <div><h3 class="carousel__title" id="c-{slug}">{title}</h3>{f'<p class="carousel__note">{sub}</p>' if sub else ""}</div>
+            <div><h3 class="carousel__title" id="c-{slug}">{heading}</h3>{f'<p class="carousel__note">{sub}</p>' if sub else ""}</div>
             <div class="carousel__tools">{every}<span class="carousel__nav">
               <button class="carousel__btn" type="button" data-carousel-scroll="back" aria-label="Scroll {title} back" disabled>{icon("chevron-left")}</button>
               <button class="carousel__btn" type="button" data-carousel-scroll="forward" aria-label="Scroll {title} forward">{icon("chevron-right")}</button>
@@ -1335,8 +1336,8 @@ add("today", "edge", "A long title and venue, an unlisted end time, an unknown p
     today_one(EDGE), note("An unlisted end blocks the rest of the day for planning (L2-062).", "top: 5rem; right: 1rem;"))
 
 # ---- See all of a carousel (L2-138) -------------------------------------------------------------
-screen("today-carousel", "page", "Today · See all", [*SEE_ALL.values(), "weekend-both", "loading", "empty", "error"],
-       route="/today/carousels/:slug", opens_from="today", reqs="L2-244 L2-245 L2-246 L2-247 L2-011 L2-061 L2-125 L2-137 L2-138 L2-140 " + R_APP)
+screen("today-carousel", "page", "Today · See all", [*SEE_ALL.values(), "live", "weekend-both", "loading", "empty", "error"],
+       route="/today/carousels/:slug", opens_from="today", reqs="L2-368 L2-244 L2-245 L2-246 L2-247 L2-011 L2-061 L2-125 L2-137 L2-138 L2-140 " + R_APP)
 BACK_TODAY = f'<a class="back-link" href="{P("today")}">{icon("arrow-left")}Today</a>'
 
 
@@ -1352,6 +1353,20 @@ def see_all(slug, inner=None, count=True, keys=None):
         {grid}
       </div>''')
 
+
+# L2-368. Use a separate row so the filtered examples keep their own counts.
+live_keys = WEEKEND_BOTH + CAROUSELS["this-afternoon"][3][:10]
+CAROUSELS["live"] = ("Summer by the Water", "", False, live_keys)
+def dated(markup):
+    return markup.replace("Sun ", "Sun Jun 14 ").replace("Sunday ", "Sunday June 14 ").replace("Sat ", "Sat Jun 13 ")
+live_row = dated(carousel("live", collection=True))
+empty_row = '<section class="carousel" aria-labelledby="rain"><h3 class="carousel__title" id="rain">Rainy days</h3><p class="carousel__note">No events yet.</p></section>'
+add("today", "live", "Rules off. No picks, a collection heading link and a live row without events.", today_page(
+    '<h1 class="page-title">Today</h1>', coming(), f'<section class="browse"><h2 class="browse__title">Browse events</h2>'
+    f'<p class="browse__sub">{len(live_keys)} events</p><div class="browse__rows">{live_row}{empty_row}</div></section>'))
+add("today-carousel", "live", "The full source list across dates. The heading opens the collection.",
+    dated(see_all("live")).replace("events today", "events").replace(">Summer by the Water</h1>", f'><a href="{P("collection")}">Summer by the Water</a></h1>'))
+del CAROUSELS["live"]
 
 for _slug, _state in SEE_ALL.items():
     add("today-carousel", _state, f"Every event in “{CAROUSELS[_slug][0]}” that passes today’s checks, in the carousel’s order.", see_all(_slug))

@@ -136,7 +136,7 @@ public class TodayPlanHouseholdTests
         // Two picks, then one event overlapping the second and three clear of both.
         Listing[] events = [Event("Pick one", 3), Event("Pick two", 6), Event("Overlaps", 6.5),
             Event("Clear one", 9), Event("Clear two", 11), Event("Clear three", 13)];
-        await using var site = new AdminApiTests.Site(extend: builder => builder.ConfigureServices(services =>
+        await using var site = new AdminApiTests.Site(extend: builder => builder.UseSetting("Carousels:ApplyVisibilityRules", "true").ConfigureServices(services =>
             services.AddSingleton<IListings>(new FakeListings(events))));
         site.Clock.Set(Now);
         using var team = site.Browser();

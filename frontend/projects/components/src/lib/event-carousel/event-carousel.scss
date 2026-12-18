@@ -28,6 +28,21 @@ h3 {
   font: var(--text-h4);
   font-size: 1.1875rem;
 }
+h3 a {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+h3 a:focus-visible {
+  outline-offset: -2px;
+}
+div[hidden],
+ul[hidden] {
+  display: none;
+}
 p {
   margin: var(--space-0-5) 0 0;
   font: var(--text-caption);

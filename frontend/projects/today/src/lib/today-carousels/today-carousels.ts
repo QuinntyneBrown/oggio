@@ -54,9 +54,16 @@ export class TodayCarousels {
     this.source.hasValue() ? this.source.value() : this.left?.day,
   );
   protected readonly rows = computed(() => this.value()?.carousels ?? []);
+  protected readonly unfiltered = computed(
+    () => this.value()?.unfiltered ?? this.day().unfilteredCarousels ?? false,
+  );
+  protected readonly heading = computed(() =>
+    this.unfiltered() ? 'Browse events' : 'Everything else on today',
+  );
   protected readonly summary = computed(() => {
     const total = this.value()?.total;
     if (!total) return '';
+    if (this.unfiltered()) return `${total} ${total === 1 ? 'event' : 'events'}`;
     const { travelLimit, travelMode } = this.day();
     const range = travelLimit ? ` within a ${travelLimit}-minute ${travelMode}` : ' nearby';
     return `${total} more ${total === 1 ? 'event' : 'events'}${range}`;

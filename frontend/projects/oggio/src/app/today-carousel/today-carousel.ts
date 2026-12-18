@@ -47,6 +47,7 @@ export class TodayCarouselPage {
     const row = this.row();
     if (!row) return '';
     const events = row.count === 1 ? 'event' : 'events';
+    if (row.unfiltered) return row.count ? `${row.count} ${events}` : 'No events yet.';
     return `${row.count} ${events} ${row.weekend ? 'this weekend' : 'today'}`;
   });
   protected readonly licences = computed(() =>

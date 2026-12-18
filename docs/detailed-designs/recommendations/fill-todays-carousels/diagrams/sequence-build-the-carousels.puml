@@ -15,38 +15,32 @@ skinparam package {
   FontColor #101828
   BackgroundColor #F9FAFB
 }
-participant "Oggio web app" as web
-box "Backend — Oggio.Api" #D1FADF
-  participant "OutingsController" as api
+participant "Today or full grid" as web
+box "Oggio.Api" #D1FADF
+  participant TodayCarouselsController as api
+  participant AdminCarousels as rows
 end box
-box "Backend — Oggio Application and Domain" #ECFDF3
-  participant "GetTodayCarouselsHandler" as h
-  participant "Schedule" as s
-  participant "Ranking" as r
-  participant "CarouselLineup" as l
-  participant "CarouselRules" as cr
+box "Application and domain" #ECFDF3
+  participant Ranking as rank
+  participant CollectionPages as pages
 end box
-box "Backend — Oggio.Infrastructure" #D1FADF
-  participant "StoredCarousels" as st
-end box
-web -> api : GET /api/today/carousels, cookie
-api -> api : L2-068 Require household
-api -> h : GetTodayCarousels(id)
-h -> s : Options(family, events, travel, now, 1)
-s --> h : L2-044 Eligible outings
-h -> r : Recommend(family, eligible)
-r --> h : L2-047 Picks
-h -> st : Live()
-st --> h : Definitions in the team's order
-h -> l : Build(family, eligible, picks, definitions, scores, now)
-l -> l : L2-140 Remove picks
-loop each definition
-  l -> cr : L2-141 Apply rule, or take chosen IDs
-  cr --> l : Ordered events
-  l -> l : L2-140 Drop under 3, cut to 10, keep Count
+web -> api : List or slug, household cookie
+api -> api : Require completed household
+api -> rows : Live definitions in order
+alt Visibility rules on
+ api -> rank : Eligible events, omit picks and apply dates
+else Default
+ api -> rank : Rank published events across dates
 end
-l -> l : L2-140 First 12, Total of distinct IDs
-l --> h : CarouselDayDto
-h --> api : Day
-api --> web : 200, Cache-Control: private, no-store
+loop Live definitions
+ opt Collection source
+  api -> pages : Published lineups in selected order
+  pages --> api : Event IDs and public slugs
+ end
+ api -> api : Fill source, apply limits only with rules on
+end
+api --> web : Rows, counts and optional collection slug
+opt Follow title
+ web -> pages : Open first published collection
+end
 @enduml

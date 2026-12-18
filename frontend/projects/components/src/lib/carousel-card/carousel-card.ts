@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import type { CarouselEvent } from '@oggio/api';
 import { eventLink } from '../event-link';
@@ -14,12 +15,13 @@ import { scoreVerdict } from '../score/verdict';
  */
 @Component({
   selector: 'og-carousel-card',
-  imports: [Destination, Landscape, NotInterestedButton, ScoreMark, ShareLink],
+  imports: [NgTemplateOutlet, Destination, Landscape, NotInterestedButton, ScoreMark, ShareLink],
   host: { '[class.hideable]': 'hideable' },
   styleUrl: './carousel-card.scss',
   templateUrl: './carousel-card.html',
 })
 export class CarouselCard {
+  readonly showDates = input(false);
   readonly event = input.required<CarouselEvent>();
   /** The household's date, so an event on another day leads with its weekday. */
   readonly today = input.required<string>();
@@ -44,7 +46,17 @@ export class CarouselCard {
     const clock = `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
     const other = date !== this.today().slice(0, 10);
     const day = (weekday: 'short' | 'long') =>
-      new Intl.DateTimeFormat('en-CA', { weekday, timeZone: 'UTC' }).format(Date.parse(date));
+      new Intl.DateTimeFormat('en-CA', {
+        weekday,
+        timeZone: 'UTC',
+        ...(this.showDates()
+          ? ({
+              month: 'short',
+              day: 'numeric',
+              ...(date.slice(0, 4) !== this.today().slice(0, 4) ? { year: 'numeric' } : {}),
+            } as const)
+          : {}),
+      }).format(Date.parse(date));
     return {
       line: other ? `${day('short')} ${clock}` : clock,
       name: other ? `${day('long')} ${clock}` : clock,
@@ -52,13 +64,18 @@ export class CarouselCard {
   });
   private readonly price = computed(() => {
     const price = this.event().price;
+    if (this.event().cost) return this.event().cost;
     if (price === null) return 'Check price';
     if (!price) return 'Free';
     return '$' + (Number.isInteger(price) ? price : price.toFixed(2));
   });
   protected readonly free = computed(() => this.event().price === 0);
   protected readonly line = computed(() =>
-    [this.when().line, `${this.event().minutes} min`, this.free() ? '' : this.price()]
+    [
+      this.when().line,
+      this.event().minutes === null ? '' : `${this.event().minutes} min`,
+      this.free() ? '' : this.price(),
+    ]
       .filter(Boolean)
       .join(' · '),
   );
@@ -68,6 +85,7 @@ export class CarouselCard {
       score === null
         ? 'New: not enough to score yet'
         : `Oggio score ${score}, ${scoreVerdict(score).verdict}`;
-    return `${title}, ${this.when().name}, ${minutes}-minute ${mode}, ${this.price()}, ${venue}, ${rated}`;
+    const travel = minutes === null ? '' : `${minutes}-minute ${mode}, `;
+    return `${title}, ${this.when().name}, ${travel}${this.price()}, ${venue}, ${rated}`;
   });
 }
