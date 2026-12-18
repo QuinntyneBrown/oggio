@@ -186,6 +186,10 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Importing events](patterns/imports.html) | Bring a file of events into Oggio Admin: choose, check, preview, import, and undo if it was wrong. |
 | [Content and tone](patterns/content.html) | Warm, plain and honest: short sentences, real reasons, no filler and no hype. |
 
+## Events search · 17 December 2026
+
+The [list pattern](patterns/tables.html#structure) combines picker controls and [activity chips](../mocks/pages/admin-events/activities.html). A removable chip wraps long text and keeps a 24 px target for the cross. Both themes use existing tokens.
+
 ## Shared picker review · 16 December 2026
 
 [Event pick list](components/event-pick-list.html) now includes the filter sidebar, removable criteria, query suggestions, numbered choices, readiness and selection tray. The [source design in the mock guide](../mocks/README.md#shared-picker) uses a sun wash. Oggio uses its accent surface and existing contrast pairs. Since 17 December the picker fills the window with `.dialog--full`. No new token is needed. The example score cutoff is optional. Cover descriptions gate Welcome only.

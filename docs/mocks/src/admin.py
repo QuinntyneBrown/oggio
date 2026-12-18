@@ -329,17 +329,57 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         base = [] if state == "empty" else [CONCERT, *EVENTS] if state == "original" else EVENTS
         if state == "original":
             live = CONCERT
-        needs = [e for e in base if e.issue]
-        drafts = [e for e in base if e.draft]
-        review = [e for e in base if S.SCORES[e.key]["swing"] and not S.SCORES[e.key]["override"]]
-        shown = needs if state == "needs" else review if state == "review" else drafts if state in ("drafts", "menu-lanterns", "menu-lego") else base
+        from query import query_field, FIELD, OP, VALUE, ERROR
         query = "skating" if state == "no-results" else "Stanmer" if state == "results" else ""
-        if state == "results":
-            shown = [e for e in shown if query in " ".join((e.title, e.venue, e.organiser))]
-        head = summary("Events", "&nbsp;" if state in ("loading", "error") else f"{len(base)} events · {len(needs)} need image work",
-                       search("Search events, venues, organisers", path("events", "results"), query))
+        activities = {"Dinosaurs": "dino", "Films": "cinema", "Lego": "lego", "Painting": "printmaking", "Swimming": ""}
+        selected = list(activities)[:3] if state in ("activities", "query") else []
+        matches = [e for e in base if query in " ".join((e.title, e.venue, e.organiser))
+                   and (not selected or e.key in [activities[a] for a in selected])]
+        needs = [e for e in matches if e.issue]
+        drafts = [e for e in matches if e.draft]
+        review = [e for e in matches if S.SCORES[e.key]["swing"] and not S.SCORES[e.key]["override"]]
+        shown = needs if state == "needs" else review if state == "review" else drafts if state in ("drafts", "menu-lanterns", "menu-lego") else matches
+        head = summary("Events", "&nbsp;" if state in ("loading", "error") else f"{len(matches)} events · {len(needs)} need image work")
+        def tool(label, target, symbol):
+            return button(i(symbol) + label, path("events", "default" if state == target else target), "pick-round")
+        head += ('<div class="adm-event-tools">' + search("Search events, venues, organisers", path("events", "results"), query)
+                 + tool("Filters", "filters", "sliders") + tool("Query", "query", "code") + tool("Ask", "ask", "sparkles")
+                 + tool("Saved searches", "saved", "bookmark") + tool("Save search", "saved", "bookmark-plus")
+                 + '<label class="pick-round">Sort<select><option>Soonest first</option><option>Highest score</option></select></label></div>')
+        if state in ("query", "invalid"):
+            wrong = state == "invalid"
+            words = [(ERROR, "prize"), (OP, "="), (VALUE, "0")] if wrong else [(FIELD, "activity"), (OP, "IN"), (VALUE, '("Dinosaurs", "Films", "Lego")')]
+            head += query_field(i, "Event query", words, "minAge >= 18 AND date >= TODAY", path("events"),
+                                "Unknown field. Try price. (column 1)" if wrong else "")
+        elif state == "saved":
+            head += '<section class="pick-group" aria-label="Saved searches"><h2 class="pick-name">Saved searches</h2>' + tool("Weekend ideas", "query", "bookmark") + '</section>'
+        elif state == "ask":
+            head += ('<label class="pick-ask">Ask on this device<textarea rows="2" class="pick-query">Free events in Toronto</textarea></label>'
+                     '<p class="pick-small">Chrome processes your words on this device and may download its model. Review and apply the query yourself.</p>'
+                     + button("Suggest query", path("events", "query")) + '<p class="pick-name">Try asking</p>' + tool("Evening events for older children", "ask", "sparkles"))
+        head += ('<section class="pick-group" aria-label="Activities"><h2 class="pick-name">Activities</h2>'
+                 + search("Search activities", path("events", "activities"), "din" if state == "activity-search" else ""))
+        if selected:
+            head += '<div class="pick-chips">' + "".join(button(a + i("x"), path("events"), "pick-round", f' aria-label="Remove {a}"') for a in selected) + '</div>'
+        if state not in ("loading", "error"):
+            head += '<div class="pick-pills">' + button("All activities", path("events"), "pick-pill", f' aria-pressed="{str(not selected).lower()}"') + "".join(
+                button(f"{a} {sum(e.key == key for e in base)}", path("events", "activities"), "pick-pill", f' aria-pressed="{str(a in selected).lower()}"')
+                for a, key in activities.items() if state != "activity-search" or a == "Dinosaurs") + '</div>'
+        head += '</section>'
+        if state == "filters":
+            def pills(label, options):
+                return f'<div class="pick-group"><p class="pick-name">{label}</p><div class="pick-pills">' + "".join(
+                    button(choice, path("events", "results"), "pick-pill") for choice in options) + '</div></div>'
+            head += ('<aside class="adm-event-panel" aria-label="Filters">'
+                     + pills("Dates", ["Any date", "Today", "Tomorrow", "This weekend", "Next 7 days", "Next 30 days"])
+                     + pills("Time of day", ["Morning", "Afternoon", "Evening"])
+                     + '<div class="pick-group"><p class="pick-name">Ages it suits</p><label>From age<select class="input"><option>From</option></select></label><label>To age<select class="input"><option>To</option></select></label></div>'
+                     + pills("Price", ["Any", "Free", "Up to $10", "Up to $20"])
+                     + '<div class="pick-group"><label>Oggio score<input type="range" min="0" max="95" value="0"></label></div>'
+                     + '<div class="pick-group"><label>Filter field<select class="input"><option>Date</option></select></label><label>Filter value<input class="input"></label>'
+                     + button("Add filter", path("events", "results")) + '</div></aside>')
         filters = []
-        for key, label, n in [("default", "All", len(base)), ("needs", "Needs images", len(needs)),
+        for key, label, n in [("default", "All", len(matches)), ("needs", "Needs images", len(needs)),
                               ("review", "Score review", len(review)), ("drafts", "Drafts", len(drafts))]:
             current = "drafts" if shown is drafts else "needs" if shown is needs else "review" if shown is review else "default"
             selected = ' aria-current="page"' if key == current else ""
@@ -365,6 +405,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
 
     group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117 L2-120 L2-128",
           {st: events(st) for st in ("default", "loading", "empty", "error", "results", "no-results", "needs", "review", "drafts",
+                                     "activities", "activity-search", "filters", "query", "invalid", "ask", "saved",
                                      "menu-dino", "menu-lanterns", "menu-lego", "menu-seashore", "account", "original", "paged")}, route="/events")
 
     def preview(event, phone):

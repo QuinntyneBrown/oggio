@@ -2,6 +2,10 @@
 
 Use the [separate Angular app](../admin.md) to check behaviour. The [offline gallery](../mocks/index.html) includes planned controls for publishing carousels and AI suggestions. These examples use fictional data. The older event and account screenshots predate the fourth navigation link.
 
+### Search Events
+
+In the [desktop view](admin-event-search.png) and [phone view in Dark](admin-event-search-phone.png), Animals, Painting, Books and Swimming match four events. Seashore safari matches two choices and appears once. Use Space to toggle an activity, remove a chip and reopen the URL. The tab counts and the applied query must agree after reload. Choosing All activities restores the lantern parade.
+
 | Carousels in the sidebar | A saved Hand-picked draft |
 | --- | --- |
 | ![The four destinations and five drafts](admin-carousels.jpg) | ![Draft details, preview and history](admin-draft.jpg) |
@@ -54,7 +58,7 @@ The [admin page objects](../../frontend/e2e/fixtures/admin-pages.ts) own navigat
 | Requirement | Browser checks |
 | --- | --- |
 | L2-113, L2-114 | [Sign-in and navigation](../../frontend/e2e/specs/admin-access.spec.ts) exercise protected routes, loading, repeated denial, keyboard account switching, disabled or unavailable sign-in, expiry and return, every sign-in state in both themes, history, focus, responsive navigation, appearance and sign-out. Keyboard checks run on both sides of the 768 px layout change. Appearance checks confirm that Auto follows the device and the family app keeps its own choice. |
-| L2-115, L2-117 | [Events and Home page](../../frontend/e2e/specs/admin-events.spec.ts) and [the event list's design](../../frontend/e2e/specs/admin-events-design.spec.ts), [Home page's design](../../frontend/e2e/specs/admin-home-design.spec.ts) cover sizes, columns, blank rows, searches, filters, paging, retries, eligibility, menus, both previews, discarded changes, confirmation from either entry point and publication failures. |
+| L2-115, L2-117 | [Events and Home page](../../frontend/e2e/specs/admin-events.spec.ts), [activity search and shared views](../../frontend/e2e/specs/admin-event-search.spec.ts) and [the event list's design](../../frontend/e2e/specs/admin-events-design.spec.ts), [Home page's design](../../frontend/e2e/specs/admin-home-design.spec.ts) cover sizes, columns, blank rows, searches, filters, paging, retries, eligibility, menus, both previews, discarded changes, confirmation from either entry point and publication failures. |
 | L2-353 | [The design of Sources](../../frontend/e2e/specs/admin-sources-design.spec.ts) covers the summary, chart, table, list of problems, columns and stacking, dark theme, an active run, and the empty and failed states. |
 | L2-354 | [The list of sources](../../frontend/e2e/specs/admin-sources-list.spec.ts) covers the filters, the facts in a row, the columns at 1280 px, cards from 320 to 1024 px, selecting, mistakes in a query, saved queries and the dark theme. |
 | L2-355 | [One source](../../frontend/e2e/specs/admin-source-drawer.spec.ts) covers the way in and back, the facts, the runs and their failure, the width from 320 to 1280 px, pause, resume, retry, approval, a source that has gone and the dark theme. |

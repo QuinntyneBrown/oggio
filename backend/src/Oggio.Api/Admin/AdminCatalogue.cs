@@ -8,8 +8,14 @@ using Oggio.Infrastructure;
 
 namespace Oggio.Api;
 
+public sealed record SearchFacts(string StartTime, string City, int? MinAge, int? MaxAge, string[] Activity,
+    string? Category, decimal? Price, bool Verified);
+
 public record EventList(AdminEvent[] Events, string DefaultId)
 {
+    public string Today { get; init; } = "";
+    public string[] Activities { get; init; } = [];
+    public IReadOnlyDictionary<string, SearchFacts> Facts { get; init; } = new Dictionary<string, SearchFacts>();
     public IReadOnlyDictionary<string, ListedScore> Scores { get; init; } = new Dictionary<string, ListedScore>();
 }
 public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider clock, IScores scores, Catalog catalog, ITravel travel)
@@ -17,6 +23,8 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
     private AdminDocument row = null!;
     private Catalogue state = null!;
     private Dictionary<string, AdminEvent>? inventory;
+    private Listing[] snapshot = [];
+    private readonly Dictionary<string, Listing> byId = new();
     internal AdminEvent Home => state.Edits.GetValueOrDefault(state.DefaultId) ?? AdminEvent.Original;
 
     internal async Task Load(CancellationToken token)
@@ -65,10 +73,12 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
         {
             [AdminEvent.Original.Id] = state.Edits.GetValueOrDefault(AdminEvent.Original.Id) ?? AdminEvent.Original
         };
-        foreach (var item in (await listings.Read(token)).Where(item => item.End > now).OrderBy(item => item.Start))
+        snapshot = await listings.Read(token);
+        foreach (var item in snapshot.Where(item => item.End > now).OrderBy(item => item.Start))
         {
             var current = WithImages(AdminEvent.From(item));
             all[current.Id] = current;
+            byId[current.Id] = item;
         }
         // Preserve edits after a listing leaves the feed. A previous event is
         // a draft unless it is the explicitly pinned public selection.
@@ -83,7 +93,46 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
         return (await Events(token)).GetValueOrDefault(id) ?? throw new KeyNotFoundException();
     }
 
-    internal async Task<EventList> List(CancellationToken token) => new([.. (await Events(token)).Values], state.DefaultId);
+    // The picker only has published candidates. Events also needs drafts and the pinned pick.
+    internal async Task<EventList> List(CancellationToken token, HashSet<string>? selected = null)
+    {
+        var all = await Events(token);
+        var rows = all.Values.Where(e => selected == null || selected.Contains(e.Id)).ToArray();
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
+        var now = clock.GetUtcNow();
+        DateTime Local(DateTimeOffset time) => TimeZoneInfo.ConvertTime(time, zone).DateTime;
+        var today = Local(now).Date;
+        var cities = new Dictionary<(double, double), string>();
+        SearchFacts Facts(AdminEvent row)
+        {
+            var item = byId.GetValueOrDefault(row.Id);
+            var city = "";
+            if (item != null)
+            {
+                var location = (item.Latitude, item.Longitude);
+                if (!cities.TryGetValue(location, out city))
+                    cities[location] = city = new Place(item.Latitude, item.Longitude, zone.Id).NearestCity(catalog) ?? "";
+            }
+            var original = row.Id == AdminEvent.Original.Id;
+            var verified = item?.VerifiedAt is { } at && at <= now && Local(at).Date == today &&
+                !item.NeedsAvailabilityCheck(now);
+            var start = item != null ? Local(item.Start) : original ? Local(AdminEvent.OriginalStart) :
+                DateTime.TryParseExact(row.Time.Split(" – ")[0], "h:mm tt", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out var saved) ? saved : (DateTime?)null;
+            var time = start?.ToString("HH:mm", CultureInfo.InvariantCulture) ?? "";
+            return new(time, original ? "Toronto" : city, item?.MinAge, item?.MaxAge, item?.Interests ?? [],
+                item?.Category, original ? 16.37m : item?.Price, verified);
+        }
+
+        return new(rows, state.DefaultId)
+        {
+            Today = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            Activities = [.. catalog.Interests.Concat(catalog.ActivityKeywords.Keys).Concat(catalog.SearchKeywords.Keys)
+                .Concat(snapshot.SelectMany(item => item.Interests)).Where(name => !string.IsNullOrWhiteSpace(name))
+                .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)],
+            Facts = rows.ToDictionary(row => row.Id, Facts)
+        };
+    }
 
     internal async Task<AdminEvent> Save(AdminEvent item, CancellationToken token)
     {

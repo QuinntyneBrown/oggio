@@ -1,4 +1,15 @@
-import { Component, computed, inject, linkedSignal, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  linkedSignal,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { Location } from '@angular/common';
+import { EventSearch } from './event-search';
+import { EventSearchTools } from './event-search-tools';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   Announcement,
@@ -16,6 +27,8 @@ import { Feedback } from './feedback';
 import { Publish } from './publish';
 import type { eventRow } from './models';
 
+type Row = ReturnType<typeof eventRow>;
+
 @Component({
   selector: 'og-events',
   imports: [
@@ -29,6 +42,7 @@ import type { eventRow } from './models';
     Tabs,
     TextField,
     Feedback,
+    EventSearchTools,
     Publish,
     RouterLink,
   ],
@@ -44,49 +58,110 @@ export class Events {
   protected readonly list = new EventList(
     this.run ? { run: this.run, ...(this.source ? { source: this.source } : {}) } : {},
   );
-  // A collection links to the events it leaves out for want of a picture.
-  protected readonly filter = signal(this.params.get('show') === 'needs-images' ? 1 : 0);
-  protected readonly pending = signal<ReturnType<typeof eventRow> | null>(null);
-  protected readonly filters = computed(() => {
-    const rows = this.list.rows();
-    // Until the list is here, a count of 0 would be a guess.
-    const known = this.list.source.hasValue();
-    const count = (has: (row: ReturnType<typeof eventRow>) => unknown) =>
-      known ? rows.filter(has).length : undefined;
-    return [
-      { label: 'All', count: count(() => true) },
-      { label: 'Needs images', count: count((row) => row.issue) },
-      { label: 'Score review', count: count((row) => row.score.proposed !== null) },
-      { label: 'Drafts', count: count((row) => !row.event.published) },
-    ];
-  });
-  protected readonly results = computed(() => {
-    const rows = this.list.matches();
-    switch (this.filter()) {
-      case 1:
-        return rows.filter((row) => row.issue);
-      case 2:
-        return rows.filter((row) => row.score.proposed !== null);
-      case 3:
-        return rows.filter((row) => !row.event.published);
-      default:
-        return rows;
+  protected readonly pending = signal<Row | null>(null);
+  protected readonly search = new EventSearch('events', this.list.query);
+  private readonly tabs = [
+    { label: 'All', key: '', has: () => true },
+    { label: 'Needs images', key: 'needs-images', has: (row: Row) => !!row.issue },
+    { label: 'Score review', key: 'score-review', has: (row: Row) => row.score.proposed !== null },
+    { label: 'Drafts', key: 'drafts', has: (row: Row) => !row.event.published },
+  ];
+  protected readonly filter = signal(
+    Math.max(
+      0,
+      this.tabs.findIndex((tab) => tab.key === this.params.get('show')),
+    ),
+  );
+  private readonly data = computed(() =>
+    this.list.source.hasValue() ? this.list.source.value() : undefined,
+  );
+  protected readonly activities = computed(() => this.data()?.activities ?? []);
+
+  constructor() {
+    const location = inject(Location);
+    this.list.query.set(this.params.get('q') ?? '');
+    const query = this.params.get('query');
+    if (query) {
+      this.search.mode.set('Query');
+      this.search.edit(query);
+      this.search.applyFilter(query);
     }
+    effect(() =>
+      this.search.today.set(
+        this.data()?.today ??
+          new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' }),
+      ),
+    );
+    // Keep focus and scroll position while typing. A router navigation would scroll to the top.
+    effect(() => {
+      const view = this.router.createUrlTree(['/events'], {
+        queryParamsHandling: 'merge',
+        queryParams: {
+          show: this.tabs[this.filter()].key || null,
+          q: this.list.query() || null,
+          query: this.search.applied().text || null,
+        },
+      });
+      location.replaceState(this.router.serializeUrl(view), '', location.getState());
+    });
+  }
+
+  private readonly items = computed(() => {
+    const data = this.data();
+    return this.list.matches().map((row) => {
+      const event = row.event;
+      const facts = data?.facts?.[event.id];
+      return {
+        ...event,
+        row,
+        score: row.score.number,
+        photo: row.cover?.src ?? null,
+        facts: facts && {
+          ...facts,
+          date: event.isoDate,
+          organiser: event.organiser,
+          checkedAt: this.search.today(),
+          distance: null,
+          driveMinutes: null,
+          reason: null,
+        },
+      };
+    });
   });
-  /** What a search or filter found. The first list is not a result, so it says nothing. */
+  protected readonly tabItems = computed(() =>
+    this.items().filter((item) => this.tabs[this.filter()].has(item.row)),
+  );
+  private readonly matches = computed(() =>
+    this.search
+      .applied()
+      .run(this.items(), () => false)
+      .map((item) => item.row),
+  );
+  protected readonly filters = computed(() =>
+    this.tabs.map((tab) => ({
+      label: tab.label,
+      count: this.list.source.hasValue() ? this.matches().filter(tab.has).length : undefined,
+    })),
+  );
+  protected readonly results = computed(() => this.matches().filter(this.tabs[this.filter()].has));
+  protected readonly narrowed = computed(
+    () => !!(this.list.query() || this.filter() || this.search.applied().terms.length),
+  );
   protected readonly found = computed(() =>
-    this.list.query() || this.filter() ? eventsFound(this.results().length) : '',
+    this.narrowed() ? eventsFound(this.results().length) : '',
   );
   protected readonly limit = linkedSignal({ source: this.results, computation: () => 30 });
   protected readonly visible = computed(() => this.results().slice(0, this.limit()));
   protected more() {
     this.limit.update((count) => count + 30);
   }
+  private readonly tools = viewChild.required(EventSearchTools);
   protected clear() {
+    this.tools().reset();
     this.list.query.set('');
     this.filter.set(0);
   }
-  protected choose(row: ReturnType<typeof eventRow>, action: number) {
+  protected choose(row: Row, action: number) {
     const view = (['images', 'score', 'details'] as const)[action];
     if (view) void this.router.navigate(['/events', row.event.id, view]);
     else this.pending.set(row);

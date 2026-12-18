@@ -15,6 +15,7 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 
 | Design | Oggio | Why |
 |---|---|---|
+| [Events](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=wE29xa2zP5EaRRw46wkpkE) caps category pills at three, counts the whole list and always shows a desktop rail | [Events mocks](mocks/pages/admin-events/activities.html) show searchable activity tags, removable choices and filtered counts. Filters expand on demand. Query, Ask and Saved use the [picker](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=na4EsCdyR8a5HoB6ra2iuQ) language and controls. | [#663](https://github.com/QuinntyneBrown/oggio/issues/663) allows any number of activities and requires counts after filtering. Keeping the full row width preserves the review columns at 992 px. |
 | A sidebar from 768 pixels | Tabs across the top | The later *Today* design replaced it (L2-236 to L2-243) |
 | Film: "Near" filled in with the home area | Empty, and optional | Private location is never prefilled (L2-279) |
 | Film: a list of cinemas nearby | Left out | Oggio has no cinema data and makes no claim about one |

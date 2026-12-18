@@ -2,7 +2,7 @@ import { EventFilters } from './event-filters';
 import { EventResult } from './event-result';
 import { AskEvents } from './ask-events';
 import { SavedQueries } from './saved-queries';
-import { EventSearch } from './event-search';
+import { EventSearch, eventOrders } from './event-search';
 import { QueryField } from './query-field';
 import {
   afterRenderEffect,
@@ -79,16 +79,7 @@ export class EventPicker {
     { name: 'Query', icon: 'code' },
     { name: 'Ask', icon: 'sparkles' },
   ] as const;
-  protected readonly orders = [
-    ['startTime ASC', 'Soonest first'],
-    ['startTime DESC', 'Latest first'],
-    ['score DESC', 'Highest score'],
-    ['price ASC', 'Lowest price'],
-    ['price DESC', 'Highest price'],
-    ['occasion DESC', 'Most memorable'],
-    ['driveMinutes ASC', 'Shortest drive'],
-    ['title ASC', 'Title A–Z'],
-  ] as const;
+  protected readonly orders = eventOrders;
   /** An order written by hand that Sort has no name for. */
   protected readonly custom = computed(
     () => !this.orders.some(([order]) => order === this.search.applied().order),

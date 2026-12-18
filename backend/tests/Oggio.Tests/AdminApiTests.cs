@@ -31,6 +31,36 @@ public class AdminApiTests
     private const string Home = "/api/admin/home";
 
     [Fact]
+    public async Task EventsIncludePublicSearchFactsForDraftsAndTheFullActivityVocabulary()
+    {
+        await using var site = new Site();
+        using var browser = site.Browser();
+        await site.SignIn(browser, Owner);
+        var list = await browser.GetFromJsonAsync<JsonElement>(Events);
+        var activities = list.GetProperty("activities").EnumerateArray().Select(a => a.GetString()).ToArray();
+        Assert.Contains("Swimming", activities);
+        Assert.Contains("Skating", activities); // No current event.
+        Assert.Single(activities, a => a == "Swimming");
+        Assert.Equal("2026-12-18", list.GetProperty("today").GetString());
+        var facts = list.GetProperty("facts");
+        foreach (var item in list.GetProperty("events").EnumerateArray())
+        {
+            var row = facts.GetProperty(item.GetProperty("id").GetString()!);
+            Assert.False(row.TryGetProperty("driveMinutes", out _));
+            Assert.False(row.TryGetProperty("eligible", out _));
+            if (item.GetProperty("id").GetString() == AdminEvent.Original.Id) continue;
+            Assert.Equal("Swimming", Assert.Single(row.GetProperty("activity").EnumerateArray()).GetString());
+            Assert.Equal(0, row.GetProperty("price").GetDecimal());
+            Assert.Equal(120, row.GetProperty("maxAge").GetInt32());
+            Assert.Equal("19:30", row.GetProperty("startTime").GetString());
+            Assert.Equal(item.GetProperty("published").GetBoolean(), row.GetProperty("verified").GetBoolean());
+        }
+        var scoped = await browser.GetFromJsonAsync<JsonElement>(Events + "?run=absent");
+        Assert.Empty(scoped.GetProperty("facts").EnumerateObject());
+        Assert.Equal(list.GetProperty("activities").GetRawText(), scoped.GetProperty("activities").GetRawText());
+    }
+
+    [Fact]
     public async Task MissingCredentialsKeepTheConsoleLockedAndTheBundledListingAvailable()
     {
         await using var host = new Site(configured: false);

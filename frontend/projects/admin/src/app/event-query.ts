@@ -150,7 +150,10 @@ export class QueryError extends Error {
 // never executable source. Preserve top-level AND terms as independently removable chips.
 // A collection is the same for every family, so its rule reads public facts only (L2-328). The server
 // reads it again in CollectionRule.cs, and both are tested with one table of rules.
-export function compile(text: string, scope: 'picker' | 'collection' = 'picker') {
+export type SearchScope = 'picker' | 'collection' | 'events';
+export const householdFields = ['eligible', 'distance', 'driveMinutes', 'FROM'];
+
+export function compile(text: string, scope: SearchScope = 'picker') {
   if (text.length > 2000) throw new QueryError('Shorten the query to 2,000 characters.', 2000);
   const tokens = [
     ...text.matchAll(
@@ -171,9 +174,11 @@ export function compile(text: string, scope: 'picker' | 'collection' = 'picker')
   }
   function shared(name: string) {
     if (scope === 'picker') return;
-    if (name === 'occasion')
+    if (scope === 'collection' && name === 'occasion')
       fail('occasion is worked out on each device, so a collection can’t use it.');
-    if (['eligible', 'distance', 'driveMinutes', 'FROM'].includes(name))
+    if (householdFields.includes(name) && scope === 'events')
+      fail(name + ' needs a household. Use an event field such as price.');
+    if (householdFields.includes(name))
       fail(name + ' needs a household, so a collection can’t use it.');
   }
   function need(value: string) {
@@ -313,15 +318,18 @@ export function compile(text: string, scope: 'picker' | 'collection' = 'picker')
   }
   if (word())
     fail(scope === 'picker' ? 'Use AND, OR, FROM or ORDER BY.' : 'Use AND, OR or ORDER BY.');
-  function run(items: PickedEvent[], eligible: Eligible) {
+  // Counts beside choices need the matches, without sorting the entire inventory again.
+  function filter<T extends PickedEvent>(items: T[], eligible: Eligible) {
     if (ranked) score(items);
+    return items.filter((item) => matches(item, eligible));
+  }
+  function run<T extends PickedEvent>(items: T[], eligible: Eligible) {
     const sortKey = (item: PickedEvent) => {
       if (sort === 'startTime') return item.facts ? item.facts.date + item.facts.startTime : null;
       const v = read(item, sort, eligible);
       return lower(Array.isArray(v) ? v.join(' ') : v);
     };
-    return items
-      .filter((item) => matches(item, eligible))
+    return filter(items, eligible)
       .map((item) => ({ item, key: sortKey(item) }))
       .sort((a, b) =>
         a.key === b.key
@@ -336,5 +344,13 @@ export function compile(text: string, scope: 'picker' | 'collection' = 'picker')
       )
       .map((entry) => entry.item);
   }
-  return { terms, disjunction, origin, order: sort + (direction === 1 ? ' ASC' : ' DESC'), run };
+  return {
+    text,
+    terms,
+    disjunction,
+    origin,
+    order: sort + (direction === 1 ? ' ASC' : ' DESC'),
+    filter,
+    run,
+  };
 }

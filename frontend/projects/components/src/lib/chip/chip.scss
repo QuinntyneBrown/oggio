@@ -58,11 +58,17 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+.chip:has(.remove) {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .chip .remove {
+  flex-shrink: 0;
   display: inline-grid;
   place-items: center;
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--space-6);
+  height: var(--space-6);
   margin-right: calc(-1 * var(--space-1));
   border-radius: 50%;
   border: 0;

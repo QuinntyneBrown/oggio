@@ -4,9 +4,6 @@
   overflow-wrap: break-word;
   text-overflow: clip;
 }
-og-text-field {
-  width: min(100%, 19rem);
-}
 li,
 .columns {
   display: grid;
@@ -89,11 +86,6 @@ ul + og-button {
   display: block;
   text-align: center;
   margin-top: 1.5rem;
-}
-@media (width<36rem) {
-  og-text-field {
-    width: 100%;
-  }
 }
 @media (min-width: 36rem) {
   li {

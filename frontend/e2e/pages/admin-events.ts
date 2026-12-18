@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { AdminPage } from './admin';
+import { QueryField } from './query-field';
 import { PublishDialog } from './admin-publish';
 
 type Filter = 'All' | 'Needs images' | 'Score review' | 'Drafts';
@@ -9,6 +10,48 @@ export class AdminEventsPage extends AdminPage {
   readonly rows = this.main.getByRole('tabpanel').getByRole('listitem');
   readonly columns = this.main.locator('.columns');
   readonly searchBox = this.main.getByRole('searchbox', { name: 'Search events' });
+  readonly activities = this.main.getByRole('searchbox', { name: 'Search activities' });
+  readonly query = new QueryField(
+    this.main,
+    this.main.getByRole('textbox', { name: 'Event query' }),
+  );
+  readonly sort = this.main.getByRole('combobox', { name: 'Sort' });
+  readonly field = this.main.getByRole('combobox', { name: 'Filter field' });
+  readonly prompt = this.main.getByRole('textbox', { name: 'Ask on this device' });
+  readonly savedName = this.page.getByRole('textbox', { name: 'Name', exact: true });
+  act(name: string) {
+    return this.button(name).click();
+  }
+  toggleByKeyboard(name: string) {
+    return this.button(name).press('Space');
+  }
+  fromAge(age: number) {
+    return this.main.getByRole('combobox', { name: 'From age' }).selectOption(String(age));
+  }
+  raiseScore() {
+    return this.main.getByRole('slider', { name: 'Lowest Oggio score' }).press('ArrowRight');
+  }
+  async addCondition(field: string, value: string) {
+    await this.field.selectOption(field);
+    await this.main.getByRole('textbox', { name: 'Filter value' }).fill(value);
+    await this.act('Add filter');
+  }
+  orderBy(label: string) {
+    return this.sort.selectOption({ label });
+  }
+  findActivity(words: string) {
+    return this.activities.fill(words);
+  }
+  nameSearch(name: string) {
+    return this.savedName.fill(name);
+  }
+  useSaved(name: string) {
+    return this.main.getByRole('button', { name: 'Use ' + name + ' ' }).click();
+  }
+  async apply(text: string) {
+    await this.query.write(text);
+    await this.button('Apply').click();
+  }
   /** The rows that stand in for events while they load. */
   readonly blanks = this.main.locator('.blank');
   readonly blankPicture = this.blanks.first().locator('.thumbnail');

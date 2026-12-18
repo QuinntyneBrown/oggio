@@ -18,7 +18,7 @@ An **event** is the original Charlie Brown Christmas concert, an upcoming listin
 | An image has no description | `n missing alt text` |
 | No image is the cover | `No cover` |
 
-The tabs apply after the query. "Needs images" keeps rows with an issue and "Drafts" keeps unpublished rows. Each tab count covers the whole catalogue, so a query does not change it. `visible` shows 30 rows. "Show more events" adds 30. A change of query or tab returns to the first 30.
+The tabs apply after the query. "Needs images" keeps rows with an issue and "Drafts" keeps unpublished rows. “Score review” keeps rows with a proposed score. Each count covers the rows that pass the text search and applied query before the tab takes effect. `visible` shows 30 rows. "Show more events" adds 30. A change of query or tab returns to the first 30.
 
 Each row shows the same facts at every width. Its picture is 80 by 56 px, and 96 by 64 px from 48rem (768 px). The layout changes at 62rem (992 px):
 
@@ -30,6 +30,12 @@ Each row shows the same facts at every width. Its picture is 80 by 56 px, and 96
 The template holds both versions and CSS displays one, so assistive technology reads each fact once.
 
 `AdminEventsController.Events` serves `GET /api/admin/events` to signed-in members. `AdminCatalogue.List` starts with the original concert, adds listings that have not ended in start order and applies saved covers and images. A saved event that has left the feed remains as a draft. The selected pick keeps its saved state.
+
+The response includes the Toronto day, public facts keyed by event ID and the distinct activity names from the listing snapshot and the catalogue dictionaries. The activity vocabulary spans all runs and includes names with no current match. Each listing contributes its individual interest tags, local start time, city, age range, price, category and verification. Old edits without listings have limited facts. The API supplies no travel estimates or household checks. A run or source restricts the rows before the browser receives them.
+
+The browser already needs the full inventory for image review. It compiles the same expression once per edit with the picker’s `EventSearch` and runs it on the loaded rows. This avoids a second catalogue request and preserves drafts that the picker excludes. L2-250’s 5,000-row test measures the shared evaluator. The activity counts use one pass over matches with the activity condition removed. Search within Activities hides choices without changing results. Each choice toggles a value in a top-level `activity IN` clause. All activities removes the clause. Grouped alternatives stay intact as a single condition.
+
+`EventFilters`, `QueryField`, `SavedQueries` and `AskEvents` share that search. The Events scope excludes eligibility, distance, drive minutes and FROM in both suggestions and validation. A failed parse leaves the applied query intact. Ask only proposes text for review. The router replaces the current URL with the free text in `q`, applied expression including sort in `query` and tab in `show`. The run and source parameters survive. Reopening a link validates the expression again. The URL carries no saved names or prompts.
 
 From 75rem (1200 px) the score, images and status columns are 130, 150 and 120 px wide. They are narrower from 992 px, where the design's widths would leave no room for the event.
 
@@ -47,7 +53,7 @@ The row link and "Manage images" open `/events/:id/images`. "Put on the home pag
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-115`](../../../specs/L2.md#l2-115-admin-event-list) | `L1-025` | `/events` shall list the original concert, upcoming listings and the selected pick. Each row shall show its title, date, venue, cover state, image count, missing descriptions, publication state and any Home marker at every width from 320 px. Search and the three filters shall combine. Opening an event shall open its gallery. |
+| [`L2-115`](../../../specs/L2.md#l2-115-admin-event-list) | `L1-025` | `/events` shall list the original concert, upcoming listings and the selected pick. Each row shall show its title, date, venue, cover state, image count, missing descriptions, publication state and any Home marker at every width from 320 px. Search, query, activities, filters and order shall combine with all four tabs and survive reload. Opening an event shall open its gallery. |
 | [`L2-085`](../../../specs/L2.md#l2-085-reflow) | `L1-019` | The event list shall reflow at 320 px without horizontal scrolling. |
 
 ## Diagrams
@@ -78,7 +84,7 @@ The admin web app makes one request for the list. The API reads listings and sav
 
 ### Behaviour — Search and filter events
 
-Search and filters run in the browser on the loaded catalogue.
+Search and filters run in the browser on the loaded catalogue. [Activity selections](../../../mocks/pages/admin-events/query.html) and their query reflect the same choices.
 
 ![Behaviour — Search and filter events](diagrams/sequence-search-and-filter.png)
 

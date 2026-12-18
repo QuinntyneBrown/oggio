@@ -4,20 +4,22 @@
   <button type="button" class="quiet" (click)="reset()">Reset</button>
 </div>
 
-<div class="group" role="group" [attr.aria-label]="home() ? 'Ready' : 'Eligibility'">
-  <p class="name">{{ home() ? 'Ready' : 'Eligibility' }}</p>
-  <div class="switch">
-    @for (choice of checks(); track choice.value) {
-      <button
-        type="button"
-        [attr.aria-pressed]="find.eligible() === choice.value"
-        (click)="find.setEligible(choice.value)"
-      >
-        {{ choice.label }}
-      </button>
-    }
+@if (find.scope === 'picker') {
+  <div class="group" role="group" [attr.aria-label]="home() ? 'Ready' : 'Eligibility'">
+    <p class="name">{{ home() ? 'Ready' : 'Eligibility' }}</p>
+    <div class="switch">
+      @for (choice of checks(); track choice.value) {
+        <button
+          type="button"
+          [attr.aria-pressed]="find.eligible() === choice.value"
+          (click)="find.setEligible(choice.value)"
+        >
+          {{ choice.label }}
+        </button>
+      }
+    </div>
   </div>
-</div>
+}
 
 <div class="group" role="group" aria-label="Dates">
   <p class="name">Date</p>
@@ -67,40 +69,42 @@
   </div>
 </div>
 
-<div class="group" role="group" aria-label="Travel time">
-  <p class="name">
-    Travel time <span>{{ travel() === null ? 'Any' : 'Up to ' + travel() + ' min' }}</span>
-  </p>
-  <input
-    #minutes
-    type="range"
-    min="5"
-    [max]="farthest"
-    step="5"
-    aria-label="Longest drive in minutes"
-    [attr.aria-valuetext]="travel() === null ? 'Any' : travel() + ' minutes'"
-    [value]="travel() ?? farthest"
-    (input)="setTravel(minutes.valueAsNumber)"
-  />
-  <p class="hint">By car from {{ find.applied().origin || 'central Toronto' }}</p>
-  <label
-    >Within an hour’s drive of<input
-      #postal
-      autocomplete="postal-code"
-      placeholder="Such as M5V 2T6"
-      maxlength="7"
-      [value]="find.applied().origin ?? ''"
-      [attr.aria-invalid]="!!place()"
-      (input)="place.set('')"
-      (keydown.enter)="$event.preventDefault(); near(postal)"
-  /></label>
-  <og-button size="sm" variant="secondary" (activated)="near(postal)"
-    >Show within an hour</og-button
-  >
-  @if (place()) {
-    <p role="alert" class="wrong">{{ place() }}</p>
-  }
-</div>
+@if (find.scope === 'picker') {
+  <div class="group" role="group" aria-label="Travel time">
+    <p class="name">
+      Travel time <span>{{ travel() === null ? 'Any' : 'Up to ' + travel() + ' min' }}</span>
+    </p>
+    <input
+      #minutes
+      type="range"
+      min="5"
+      [max]="farthest"
+      step="5"
+      aria-label="Longest drive in minutes"
+      [attr.aria-valuetext]="travel() === null ? 'Any' : travel() + ' minutes'"
+      [value]="travel() ?? farthest"
+      (input)="setTravel(minutes.valueAsNumber)"
+    />
+    <p class="hint">By car from {{ find.applied().origin || 'central Toronto' }}</p>
+    <label
+      >Within an hour’s drive of<input
+        #postal
+        autocomplete="postal-code"
+        placeholder="Such as M5V 2T6"
+        maxlength="7"
+        [value]="find.applied().origin ?? ''"
+        [attr.aria-invalid]="!!place()"
+        (input)="place.set('')"
+        (keydown.enter)="$event.preventDefault(); near(postal)"
+    /></label>
+    <og-button size="sm" variant="secondary" (activated)="near(postal)"
+      >Show within an hour</og-button
+    >
+    @if (place()) {
+      <p role="alert" class="wrong">{{ place() }}</p>
+    }
+  </div>
+}
 
 <div class="group" role="group" aria-label="Ages it suits">
   <p class="name">Ages it suits</p>
@@ -267,7 +271,7 @@
     (activated)="find.add()"
     >Add filter</og-button
   >
-  @if (find.error(); as error) {
+  @if (find.scope === 'picker' && find.error(); as error) {
     <p role="alert" class="wrong">{{ error.message }}</p>
   }
 </div>

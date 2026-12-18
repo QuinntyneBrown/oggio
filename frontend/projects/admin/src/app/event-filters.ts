@@ -61,7 +61,7 @@ export class EventFilters {
         const value = this.read(item, field);
         if (value) left.set(value, 0);
       }
-      for (const item of this.search().without(field).run(this.items(), this.eligible())) {
+      for (const item of this.search().without(field).filter(this.items(), this.eligible())) {
         const value = this.read(item, field);
         if (value) left.set(value, left.get(value)! + 1);
       }
@@ -106,7 +106,7 @@ export class EventFilters {
   protected look(field: 'venue' | 'organiser', words: string) {
     this.words.update((all) => ({ ...all, [field]: words }));
   }
-  private read(item: PickedEvent, field: ListField) {
+  private read(item: PickedEvent, field: Exclude<ListField, 'activity'>) {
     return field === 'venue' ? item.venue : item.facts?.[field];
   }
   private on(field: ListField, value: string) {

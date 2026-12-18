@@ -47,6 +47,12 @@ class "AdminCatalogue (API)" as ac {
   ~Load(token): Task
   ~List(token): Task<EventList>
 }
+class EventSearch {
+  +apply(text: string): boolean
+  +pick(field: ListField, values: string[]): void
+  +sort(order: string): void
+}
+ev *-- EventSearch
 ev *-- li
 li --> "*" er : describes
 er --> ae
