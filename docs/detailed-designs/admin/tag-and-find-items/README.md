@@ -1,6 +1,6 @@
 # Tag and find items
 
-**Status:** Built in [#724](https://github.com/QuinntyneBrown/oggio/issues/724). Managing tags is planned in [#756](https://github.com/QuinntyneBrown/oggio/issues/756).
+**Status:** Built in [#724](https://github.com/QuinntyneBrown/oggio/issues/724). Managing tags and their colours are built in [#756](https://github.com/QuinntyneBrown/oggio/issues/756).
 
 ## Overview
 

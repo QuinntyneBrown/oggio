@@ -1,0 +1,189 @@
+<div class="tagtools">
+  <og-text-field
+    class="tagtools__find"
+    type="search"
+    icon="search"
+    label="Find a tag"
+    placeholder="Find a tag"
+    [(value)]="words"
+  />
+  <og-select pill label="Sort" [options]="sorts" [(value)]="sort" />
+</div>
+@if (state() === 'failed') {
+  <og-alert tone="danger"
+    >Couldn’t load tags.
+    <og-button actions variant="link" (activated)="retry()">Try again</og-button></og-alert
+  >
+} @else if (state() !== 'ready') {
+  <p class="tagnone" role="status">Loading tags…</p>
+} @else if (shown().length) {
+  <div class="taghead" aria-hidden="true">
+    <span>Tag</span><span>Events</span><span>Restaurants</span><span>Films</span
+    ><span>Made by</span>
+  </div>
+  <ul class="taglist" aria-label="Tags">
+    @for (tag of shown(); track tag.tag) {
+      <li class="tagrow">
+        <div class="tagrow__tag">
+          <a
+            class="tagrow__find"
+            href=""
+            [attr.aria-label]="'Find ' + tag.tag"
+            (click)="$event.preventDefault(); find.emit(tag.tag)"
+            ><span class="tag" [ogTagTint]="tag.tag"
+              ><span class="tagrow__name">{{ tag.tag }}</span></span
+            ></a
+          >
+          <p class="tagrow__meaning" [class.tagrow__meaning--none]="!tag.meaning">
+            {{ tag.meaning || 'No description' }}
+          </p>
+        </div>
+        @for (
+          count of [
+            { n: tag.events, one: 'event', many: 'events' },
+            { n: tag.restaurants, one: 'restaurant', many: 'restaurants' },
+            { n: tag.films, one: 'film', many: 'films' },
+          ];
+          track count.one
+        ) {
+          <span class="tagrow__count" [class.tagrow__count--none]="!count.n"
+            >{{ count.n
+            }}<span class="tagrow__word"> {{ count.n === 1 ? count.one : count.many }}</span></span
+          >
+        }
+        <span class="tagrow__by">{{ byLine(tag) }}</span>
+        <span class="tagrow__actions">
+          <og-button
+            variant="ghost"
+            size="sm"
+            [iconOnly]="true"
+            [label]="'Rename or edit ' + tag.tag"
+            (activated)="edit(tag)"
+            ><og-icon name="pencil"
+          /></og-button>
+          <og-button
+            variant="ghost"
+            size="sm"
+            [iconOnly]="true"
+            [label]="'Merge ' + tag.tag + ' into another tag'"
+            [disabled]="tags().length < 2"
+            (activated)="merge(tag)"
+            ><og-icon name="merge"
+          /></og-button>
+          <og-button
+            variant="ghost"
+            size="sm"
+            [iconOnly]="true"
+            [label]="'Delete ' + tag.tag"
+            (activated)="remove(tag)"
+            ><og-icon name="trash"
+          /></og-button>
+        </span>
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="tagnone">No tag matches “{{ words().trim() }}”.</p>
+}
+
+<og-dialog
+  [heading]="'Edit “' + (editing()?.tag ?? '') + '”'"
+  [open]="!!editing()"
+  (openChange)="close()"
+  [busy]="busy()"
+>
+  @if (editing(); as from) {
+    <div data-autofocus>
+      <og-form-field
+        label="Name"
+        help="Up to 60 characters. Matching ignores capitals."
+        [counter]="cleaned().length + '/60'"
+        [error]="nameProblem() ?? ''"
+      >
+        <og-text-field [(value)]="name" [maxLength]="80" autocomplete="off" />
+      </og-form-field>
+    </div>
+    @if (target(); as into) {
+      <p class="tagnotice">“{{ cleaned() }}” is already a tag. Saving merges the two.</p>
+    } @else {
+      <div class="swatches" role="radiogroup" aria-label="Colour">
+        <span class="swatches__label" aria-hidden="true">Colour</span>
+        @for (one of colours; track one.colour) {
+          <label class="swatch" [class]="'swatch--' + one.colour" [title]="one.label"
+            ><input
+              type="radio"
+              name="tag-colour"
+              [value]="one.colour"
+              [attr.aria-label]="one.label"
+              [checked]="colour() === one.colour"
+              (change)="colour.set(one.colour)"
+          /></label>
+        }
+      </div>
+      <og-form-field label="What it means · optional" [counter]="meaning().length + '/200'">
+        <og-textarea [(value)]="meaning" [rows]="2" [maxLength]="200" />
+      </og-form-field>
+    }
+    <div class="tagpreview">
+      <span class="tagpreview__label">Preview</span>
+      <span class="tag" [class]="colour() === 'sand' || target() ? '' : 'tag--' + colour()">{{
+        target()?.tag ?? cleaned()
+      }}</span>
+      @if (from.total) {
+        <span class="tagpreview__count">Renames it on {{ items(from) }}</span>
+      }
+    </div>
+    @if (failed()) {
+      <og-alert tone="danger">{{ failed() }}</og-alert>
+    }
+  }
+  <og-button actions variant="ghost" [disabled]="busy()" (activated)="close()">Cancel</og-button>
+  <og-button actions [loading]="busy()" [disabled]="!!nameProblem()" (activated)="save()"
+    >Save</og-button
+  >
+</og-dialog>
+
+<og-dialog heading="Merge tags" [open]="!!merging()" (openChange)="close()" [busy]="busy()">
+  @if (merging(); as from) {
+    <p class="tagmerge">
+      <span class="tag" [ogTagTint]="from.tag">{{ from.tag }}</span>
+      <og-icon name="arrow-right" />
+      <span class="tag" [ogTagTint]="into()">{{ into() }}</span>
+    </p>
+    <div data-autofocus>
+      <og-select label="Merge into" [options]="others()" [(value)]="into" />
+    </div>
+    <p>
+      The {{ items(from) }} tagged “{{ from.tag }}” will be tagged “{{ into() }}” instead, and “{{
+        from.tag
+      }}” goes away.
+    </p>
+    @if (failed()) {
+      <og-alert tone="danger">{{ failed() }}</og-alert>
+    }
+  }
+  <og-button actions variant="ghost" [disabled]="busy()" (activated)="close()">Cancel</og-button>
+  <og-button actions [loading]="busy()" [disabled]="!into()" (activated)="mergeNow()"
+    >Merge</og-button
+  >
+</og-dialog>
+
+<og-dialog
+  [heading]="'Delete “' + (deleting()?.tag ?? '') + '”?'"
+  [open]="!!deleting()"
+  (openChange)="close()"
+  [confirmation]="true"
+  [busy]="busy()"
+>
+  @if (deleting(); as tag) {
+    <p>{{ comesOff(tag) }}</p>
+    @if (failed()) {
+      <og-alert tone="danger">{{ failed() }}</og-alert>
+    }
+  }
+  <og-button actions variant="ghost" [disabled]="busy()" (activated)="close()">Keep it</og-button>
+  <og-button actions variant="danger" [loading]="busy()" (activated)="deleteNow()"
+    >Delete tag</og-button
+  >
+</og-dialog>
+<og-feedback />

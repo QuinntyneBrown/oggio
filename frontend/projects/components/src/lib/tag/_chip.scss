@@ -1,0 +1,35 @@
+// A tag is staff's own label: a small chip in its colour. Only Oggio Admin shows one.
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  min-height: var(--space-6);
+  padding: 0 var(--space-2);
+  border: var(--border-width-hairline) solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle);
+  color: var(--color-fg-default);
+  font: var(--font-weight-semibold) var(--font-size-xs) / var(--line-height-snug)
+    var(--font-family-sans);
+  overflow-wrap: anywhere;
+}
+// A colour chosen on Manage tags (L2-400). Each pair reaches 4.5:1 in both themes.
+@each $colour in sun, leaf, sky, rose, ink {
+  .tag--#{$colour} {
+    border-color: transparent;
+    background: var(--color-tag-#{$colour}-bg);
+    color: var(--color-tag-#{$colour}-fg);
+  }
+}
+// Searched for and left out show over any colour.
+.tag.tag--marked {
+  background: var(--color-accent-subtle);
+  color: var(--color-fg-accent);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+.tag.tag--not {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-fg);
+  text-decoration: line-through;
+}

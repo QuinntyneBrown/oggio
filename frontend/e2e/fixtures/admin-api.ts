@@ -162,6 +162,12 @@ export class AdminServer {
   tags: Record<string, string[]> = {};
   /** Each tag's colour and meaning, by key (L2-400). A tag with none is Sand. */
   tagStyles: Record<string, { colour: string; meaning: string }> = {};
+  /** Who first added each tag and when, by key (L2-398). Unlisted tags were added by Priya Shah on 2 May. */
+  tagAdded: Record<string, { by: string; at: string }> = {};
+  /** Each rename, delete and style a page sent (L2-399, L2-400). */
+  tagChanges: { change: 'rename' | 'delete' | 'styles'; body: Record<string, string> }[] = [];
+  /** The next change to a tag fails. */
+  tagChangeFail = false;
   /** Each list of tags a page saved, with the item it was for. */
   tagsSent: { item: string; tags: string[] }[] = [];
   /** The next save of tags fails. */
@@ -229,8 +235,8 @@ export class AdminServer {
           films: 0,
           total: 0,
           ...style,
-          addedBy: 'Priya Shah',
-          addedAt: '2026-05-02T09:00:00Z',
+          addedBy: this.tagAdded[key]?.by ?? 'Priya Shah',
+          addedAt: this.tagAdded[key]?.at ?? '2026-05-02T09:00:00Z',
         };
         count[(item.split('/')[0] + 's') as 'events' | 'restaurants' | 'films']++;
         count.total++;
@@ -745,6 +751,41 @@ export class AdminServer {
         await this.tagItemsHeld;
         if (this.tagItemsFail) return route.fulfill({ status: 503 });
         return json({ items: this.taggedItems() });
+      }
+      if (id === 'rename' || id === 'delete' || id === 'styles') {
+        const body = request.postDataJSON() as Record<string, string>;
+        if (this.tagChangeFail) {
+          this.tagChangeFail = false;
+          return route.fulfill({ status: 500 });
+        }
+        const named = id === 'rename' ? body['from'] : body['tag'];
+        const key = named.toLowerCase();
+        const inUse = this.tagsInUse();
+        if (!inUse.some((one) => one.tag.toLowerCase() === key))
+          return route.fulfill({
+            status: 404,
+            json: { problems: [`Nobody uses “${named}” any more.`] },
+          });
+        this.tagChanges.push({ change: id, body });
+        if (id === 'styles')
+          this.tagStyles[key] = { colour: body['colour'], meaning: body['meaning'] };
+        else {
+          const to = id === 'rename' ? body['to'].trim() : '';
+          const target = inUse.find((one) => one.tag.toLowerCase() === to.toLowerCase());
+          const label = target && target.tag.toLowerCase() !== key ? target.tag : to;
+          for (const [item, tags] of Object.entries(this.tags)) {
+            const next = tags.flatMap((tag) =>
+              tag.toLowerCase() === key ? (to ? [label] : []) : [tag],
+            );
+            this.tags[item] = next.filter(
+              (tag, i) => next.findIndex((one) => one.toLowerCase() === tag.toLowerCase()) === i,
+            );
+          }
+          const style = this.tagStyles[key];
+          delete this.tagStyles[key];
+          if (style && to && !target) this.tagStyles[to.toLowerCase()] = style;
+        }
+        return json({ tags: this.tagsInUse() });
       }
       const item = id + '/' + action;
       if (method === 'GET') return json({ tags: this.tags[item] ?? [] });

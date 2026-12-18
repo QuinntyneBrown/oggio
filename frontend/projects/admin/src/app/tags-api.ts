@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import type { TagColour } from '@oggio/components';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, type Observable } from 'rxjs';
 
 export type TagKind = 'event' | 'restaurant' | 'film';
 
@@ -51,6 +51,27 @@ export class TagsApi {
         this.http.put<{ tags: string[] }>(`${root}/${kind}/${id}`, { tags }, { headers }),
       )
     ).tags;
+  }
+  /** Renames a tag on every item, or merges it into a tag in use, and answers with every tag in use (L2-399). */
+  async rename(from: string, to: string) {
+    return this.change(
+      this.http.post<{ tags: TagInUse[] }>(`${root}/rename`, { from, to }, { headers }),
+    );
+  }
+  /** Takes a tag off every item and forgets its colour and meaning (L2-399). */
+  async remove(tag: string) {
+    return this.change(
+      this.http.post<{ tags: TagInUse[] }>(`${root}/delete`, { tag }, { headers }),
+    );
+  }
+  /** Sets a tag's colour and meaning (L2-400). */
+  async style(tag: string, colour: TagColour, meaning: string) {
+    return this.change(
+      this.http.put<{ tags: TagInUse[] }>(`${root}/styles`, { tag, colour, meaning }, { headers }),
+    );
+  }
+  private async change(sent: Observable<{ tags: TagInUse[] }>) {
+    return (await firstValueFrom(sent)).tags;
   }
   async items(must: readonly string[], not: readonly string[], match: 'all' | 'any') {
     const params = { tag: [...must], without: [...not], match };
