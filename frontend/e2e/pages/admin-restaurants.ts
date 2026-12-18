@@ -46,4 +46,13 @@ export class AdminRestaurantsPage extends AdminPage {
   openAdd() {
     return this.add.click();
   }
+  hours(day: string, line: number, side: 'opens' | 'closes') {
+    return this.page.getByLabel(`${day} line ${line} ${side}`);
+  }
+  setHours(day: string, line: number, opens: string, closes: string) {
+    return Promise.all([
+      this.hours(day, line, 'opens').fill(opens),
+      this.hours(day, line, 'closes').fill(closes),
+    ]);
+  }
 }
