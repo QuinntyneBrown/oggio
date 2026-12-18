@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-327, L2-328, L2-332, L2-333, L2-334, L2-342
+// Traces to: L2-327, L2-328, L2-332, L2-333, L2-334, L2-342, L2-384
 // Description: Anyone reads a published collection by its address. Old addresses move, others are not available, and links carry the collection's own preview.
 using System.Net;
 using System.Text.Json;
@@ -138,6 +138,74 @@ public sealed class CollectionPageTests : IAsyncLifetime
         JsonDocument.Parse(await visitor.GetStringAsync("/api/collections/" + slug)).RootElement;
     private static string[] Titles(JsonElement section) =>
         [.. section.GetProperty("events").EnumerateArray().Select(card => card.GetProperty("title").GetString()!)];
+
+    private async Task<JsonElement[]> Listed() =>
+        [.. JsonDocument.Parse(await visitor.GetStringAsync("/api/collections")).RootElement.GetProperty("collections").EnumerateArray()];
+
+    // L2-384 criteria 1 to 3: published collections only, the one published most recently first, with public facts.
+    [Fact]
+    public async Task TheListHoldsEveryPublishedCollectionNewestFirstAndNeverADraft()
+    {
+        var book = Book(Draft("Summer by the Water", "summer", Canoe, Splash));
+        var rainy = Draft("Rainy days", "rainy-days", Museum);
+        book.Collections[1] = new(Rainy, rainy with { Name = "A secret rewrite" }) { Live = rainy, PublishedAt = Now.AddHours(-1) };
+        var scheduled = Guid.NewGuid();
+        book.Collections.Add(new(scheduled, Draft("Coming soon", "coming-soon", Canoe)) { GoesLiveAt = Now.AddDays(3) });
+        book.Slugs["coming-soon"] = scheduled;
+        await Save(book);
+
+        var answer = await visitor.GetAsync("/api/collections");
+        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+        Assert.True(answer.Headers.CacheControl is { Public: true } cache && cache.MaxAge == TimeSpan.FromSeconds(60));
+        Assert.False(answer.Headers.Contains("Set-Cookie"));
+        var body = await answer.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("Coming soon", body);
+        Assert.DoesNotContain("A secret rewrite", body);
+        Assert.DoesNotContain("Unfinished", body);
+
+        var list = JsonDocument.Parse(body).RootElement.GetProperty("collections").EnumerateArray().ToArray();
+        Assert.Equal(["Rainy days", "Summer by the Water"], list.Select(x => x.GetProperty("name").GetString()));
+        var summer = list[1];
+        Assert.Equal(("summer", "Beaches and splash pads", 2, 0, "2026-06-12"), (summer.GetProperty("slug").GetString(), summer.GetProperty("tagline").GetString(),
+            summer.GetProperty("events").GetInt32(), summer.GetProperty("restaurants").GetInt32(), summer.GetProperty("updatedOn").GetString()));
+        Assert.Equal([640, 1280, 2400], summer.GetProperty("hero").GetProperty("images").EnumerateArray().Select(x => x.GetProperty("width").GetInt32()));
+        Assert.Equal("Children on a beach", summer.GetProperty("hero").GetProperty("alt").GetString());
+        Assert.False(summer.GetProperty("hero").TryGetProperty("illustration", out _));
+    }
+
+    // L2-384 criterion 7: nothing published is an empty list, not an error.
+    [Fact]
+    public async Task NoPublishedCollectionIsAnEmptyListAndATakenDownOneLeaves()
+    {
+        Assert.Empty(await Listed());
+        await Save(Book(Draft("Summer by the Water", "summer", Canoe)));
+        Assert.Single(await Listed());
+        var book = Book(Draft("Summer by the Water", "summer", Canoe));
+        book.Collections[0] = book.Collections[0] with { Live = null, PublishedAt = null };
+        await Save(book);
+        clock.Advance(TimeSpan.FromSeconds(61));
+        Assert.Empty(await Listed());
+    }
+
+    // L2-384 criteria 3 and 4, L2-383 criterion 5: places to eat count while they are published; a generated hero is labelled.
+    [Fact]
+    public async Task OnlyPublishedRestaurantsAreCountedAndAGeneratedHeroIsLabelled()
+    {
+        var open = Guid.NewGuid();
+        var closed = Guid.NewGuid();
+        await using (var db = Database())
+        {
+            db.Restaurants.Add(new() { Id = open, Slug = "pasta-corner", Name = "Pasta Corner", Status = "published" });
+            db.Restaurants.Add(new() { Id = closed, Slug = "old-place", Name = "Old Place", Status = "closed" });
+            await db.SaveChangesAsync();
+        }
+        var book = Book(Draft("Summer by the Water", "summer", Canoe) with { RestaurantIds = [open.ToString("N"), closed.ToString("N"), Guid.NewGuid().ToString("N")] });
+        book.Generated[Hero.ToString("N")] = new("gemini-3-pro-image-preview", "A private prompt", Now);
+        await Save(book);
+        var summer = Assert.Single(await Listed());
+        Assert.Equal(1, summer.GetProperty("restaurants").GetInt32());
+        Assert.True(summer.GetProperty("hero").GetProperty("illustration").GetBoolean());
+    }
 
     // L2-367 criteria 2 and 4.
     [Fact]

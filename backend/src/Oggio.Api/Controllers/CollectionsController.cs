@@ -23,6 +23,26 @@ public sealed class CollectionsController(IMediator bus) : ControllerBase
         return RedirectPermanent(address + Request.QueryString);
     }
 
+    /// <summary>Every published collection for the Collections page (L2-384): public facts, no draft, no account.</summary>
+    [HttpGet("/api/collections")]
+    public async Task<IActionResult> All([FromServices] Oggio.Infrastructure.FamilyDb db, CancellationToken token)
+    {
+        var tiles = await bus.Send(new ListCollections(), token);
+        // A restaurant counts only while families can see it.
+        var shown = tiles.Any(tile => tile.RestaurantIds.Length > 0)
+            ? (await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
+                db.Restaurants.Where(x => x.Status == Oggio.Domain.RestaurantRules.Published).Select(x => x.Id), token)).Select(x => x.ToString("N")).ToHashSet()
+            : [];
+        Shared(TimeSpan.FromMinutes(1));
+        return Ok(new
+        {
+            collections = tiles.Select(tile => new
+            {
+                tile.Slug, tile.Name, tile.Tagline, tile.Hero, tile.Events, Restaurants = tile.RestaurantIds.Count(shown.Contains), tile.UpdatedOn
+            })
+        });
+    }
+
     [HttpGet("/api/collections/{slug}")]
     public async Task<IActionResult> One(string slug, CancellationToken token)
     {

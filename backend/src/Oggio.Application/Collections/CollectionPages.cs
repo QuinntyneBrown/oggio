@@ -17,6 +17,7 @@ public sealed record CollectionPicture(string Src, int Width);
 public sealed record CollectionHero(CollectionPicture[] Images, string Alt, string Focus)
 {
     /// <summary>True for a hero made with Nano Banana, which the page labels "Illustration" (L2-367). Absent otherwise.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Illustration { get; init; }
 }
 public sealed record CollectionShare(string Photo);
@@ -39,6 +40,9 @@ public sealed record CollectionBlock(string Kind)
 /// </summary>
 public sealed record CollectionView(string Slug, string Name, string Tagline, string[] Intro, int Count, string UpdatedOn,
     CollectionHero? Hero, CollectionShare? Share, CollectionBlock[] Sections);
+
+/// <summary>One published collection as the Collections page lists it (L2-384). Public facts only.</summary>
+public sealed record CollectionTile(string Slug, string Name, string Tagline, CollectionHero Hero, int Events, string[] RestaurantIds, string UpdatedOn);
 
 /// <summary>A published collection's name and the events it shows, in order.</summary>
 public sealed record CollectionLineup(string Name, string[] EventIds, string Slug);
@@ -121,6 +125,29 @@ public sealed partial class CollectionPages(CollectionEvents events, TimeProvide
             await events.Read(sources.Events, token), sources.Mail.Ready, Generated(now.Book, found.Live), token);
         now.Files[id] = (file, clock.GetUtcNow());
         return new(file, null);
+    }
+
+    /// <summary>
+    /// Every published collection for the Collections page (L2-384), the one published most recently first. A draft, a
+    /// scheduled or an unpublished collection is never read into the answer.
+    /// </summary>
+    public async Task<CollectionTile[]> Listing(CollectionSources sources, CancellationToken token)
+    {
+        if (await Read(sources.Store, token) is not { } now) return [];
+        var shown = now.Book.Collections.Where(Shows).OrderByDescending(item => item.PublishedAt).ThenBy(item => item.Live!.Slug, StringComparer.Ordinal).ToArray();
+        if (shown.Length == 0) return [];
+        var open = await events.Read(sources.Events, token);
+        var tiles = new List<CollectionTile>();
+        foreach (var item in shown)
+        {
+            var page = item.Live!;
+            var hero = page.Hero!;
+            tiles.Add(new(page.Slug, page.Name, page.Tagline,
+                new(Public.Hero(hero), hero.Alt, hero.Focus) { Illustration = Generated(now.Book, page) ? true : null },
+                (await open.Of(page.Events, token)).Events.Length, page.RestaurantIds,
+                TimeZoneInfo.ConvertTime(item.PublishedAt!.Value, Toronto).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
+        }
+        return [.. tiles];
     }
 
     /// <summary>The published collection that an address it has, or had, leads to.</summary>
