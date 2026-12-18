@@ -144,3 +144,24 @@ test('turns restaurants in feeds on, sets how many, and off again (L2-389)', asy
   await expect(restaurants.feedNotice).toHaveText('Restaurants are off in feeds.');
   expect(api.restaurantFeed).toEqual([3, 0]);
 });
+
+test('filters by area and cuisine, keeps the choices in the address, and restores them (L2-387)', async ({
+  api,
+  restaurants,
+}) => {
+  api.restaurants = [
+    row('1', 'Pasta Corner', 'published'),
+    { ...row('2', 'Bangkok Table', 'published'), cuisine: 'Thai', area: 'Westboro' },
+    { ...row('3', 'Canal Cafe', 'draft'), cuisine: 'Thai', area: 'Centretown' },
+  ];
+  await restaurants.open('/restaurants');
+  await restaurants.cuisineChoice.selectOption('Thai');
+  await expect(restaurants.rows).toHaveCount(2);
+  await restaurants.areaChoice.selectOption('Westboro');
+  await expect(restaurants.rows).toHaveText([/Bangkok Table/]);
+  await expect.poll(() => restaurants.address()).toContain('area=Westboro');
+  expect(restaurants.address()).toContain('cuisine=Thai');
+  await restaurants.open('/restaurants?cuisine=Thai&status=draft');
+  await expect(restaurants.rows).toHaveText([/Canal Cafe/]);
+  await expect(restaurants.cuisineChoice).toHaveValue('Thai');
+});
