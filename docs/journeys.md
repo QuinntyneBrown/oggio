@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**18 December 2026 · 346 of 396 requirements implemented (87%).** The [L2 register](specs/L2.md) lists **0 gaps** and **36 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**18 December 2026 · 348 of 396 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **36 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -30,7 +30,7 @@
 | [You may also like](#you-may-also-like) | `L2-318–L2-324`, `L2-344` | 8/8 | 0 | 0 | 0 |
 | [Collections](#collections) | `L2-325–L2-343`, `L2-384` | 16/20 | 4 | 0 | 0 |
 | [Restaurants](#restaurants) | `L2-373–L2-383`, `L2-385–L2-389` | 8/16 | 8 | 0 | 0 |
-| [Tags](#tags) | `L2-391–L2-397` | 0/7 | 0 | 0 | 0 |
+| [Tags](#tags) | `L2-391–L2-397` | 2/7 | 0 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -634,7 +634,7 @@ A household opens Personalisation from Household or My Account. The preview upda
 
 ## Tags
 
-**0 of 7 implemented (0%).** Staff label events, restaurants and films in their own words and find things by those labels. Tags are for the team only and never show to families. [Detailed designs](detailed-designs/README.md#feature-directory) · [#724](https://github.com/QuinntyneBrown/oggio/issues/724)
+**2 of 7 implemented (29%).** Staff label events, restaurants and films in their own words and find things by those labels. Tags are for the team only and never show to families. [Detailed designs](detailed-designs/README.md#feature-directory) · [#724](https://github.com/QuinntyneBrown/oggio/issues/724)
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|

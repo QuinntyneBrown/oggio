@@ -8,6 +8,8 @@ namespace Oggio.Api;
 
 public sealed record RestaurantRowView(Guid Id, string Slug, string Name, string Cuisine, string Area, int? PriceRange, string Status, DateTimeOffset UpdatedAt)
 {
+    /// <summary>The tags staff gave the restaurant (L2-392 criterion 5). Admin only.</summary>
+    public string[] Tags { get; init; } = [];
     /// <summary>How many photos it has; 0 means the list can offer it under Missing a photo (L2-387).</summary>
     public int Photos { get; init; }
     /// <summary>The cover picture's address, or null with none (L2-387).</summary>
@@ -43,13 +45,18 @@ public sealed class AdminRestaurants(FamilyDb db, AdminDirectory directory, Time
     public async Task<RestaurantRowView[]> List(CancellationToken token)
     {
         var rows = await db.Restaurants.AsNoTracking().ToListAsync(token);
+        var tags = await new ItemTagStore(db, clock).Of(TagRules.Restaurant, token);
         var photos = (await db.RestaurantPhotos.AsNoTracking().GroupBy(x => x.RestaurantId).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(token))
             .ToDictionary(x => x.Key, x => x.Count);
         var covers = (await db.RestaurantPhotos.AsNoTracking().Where(x => x.IsCover).Select(x => new { x.RestaurantId, x.Id }).ToListAsync(token))
             .GroupBy(x => x.RestaurantId).ToDictionary(x => x.Key, x => "/api/admin/photos/" + x.First().Id.ToString("N"));
         return [.. rows.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase).Select(x => new RestaurantRowView(
             x.Id, x.Slug, x.Name, x.Cuisine, x.Area, x.PriceRange, x.Status, new DateTimeOffset(x.UpdatedTicks, TimeSpan.Zero))
-            { Photos = photos.GetValueOrDefault(x.Id), Cover = covers.GetValueOrDefault(x.Id) })];
+        {
+            Photos = photos.GetValueOrDefault(x.Id),
+            Cover = covers.GetValueOrDefault(x.Id),
+            Tags = tags.GetValueOrDefault(ItemTagStore.Id(x.Id)) ?? []
+        })];
     }
 
     /// <summary>L2-388 criterion 3: another restaurant with this name at this address, ignoring case and spaces. The admin may carry on.</summary>
@@ -119,6 +126,8 @@ public sealed class AdminRestaurants(FamilyDb db, AdminDirectory directory, Time
         var row = await db.Restaurants.SingleOrDefaultAsync(x => x.Id == id, token);
         if (row is null) return false;
         db.Restaurants.Remove(row);
+        // L2-391 criterion 5: its tags go with it.
+        await new ItemTagStore(db, clock).Forget(TagRules.Restaurant, ItemTagStore.Id(id), token);
         await db.SaveChangesAsync(token);
         return true;
     }

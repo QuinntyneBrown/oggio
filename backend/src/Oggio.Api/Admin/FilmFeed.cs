@@ -46,7 +46,9 @@ public sealed class FilmFeed(FamilyDb db, TimeProvider clock, TmdbReader reader,
         {
             account?.Suffix, account?.Attempt, account?.Failed, data?.CheckedAt,
             settings = data?.Settings ?? new FilmSettings(),
-            films = data?.Releases.Where(f => Film.Rank(f.Certificate) >= 0 && f.Release >= today && f.Release < today.AddDays(30)) ?? []
+            films = data?.Releases.Where(f => Film.Rank(f.Certificate) >= 0 && f.Release >= today && f.Release < today.AddDays(30)) ?? [],
+            // L2-392 criterion 5: each film's tags, by its number. They stay beside the films, which a refresh replaces.
+            tags = await new ItemTagStore(db, TimeProvider.System).Of(TagRules.Film, token)
         };
     }
 

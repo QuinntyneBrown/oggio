@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Oggio.Domain;
 using Oggio.Infrastructure.Scores;
 namespace Oggio.Infrastructure;
 
@@ -27,6 +28,7 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
     public DbSet<ImportPart> ImportParts => Set<ImportPart>();
     public DbSet<KeptEventRow> KeptEvents => Set<KeptEventRow>();
     public DbSet<EventDetailRow> EventDetails => Set<EventDetailRow>();
+    public DbSet<ItemTagRow> ItemTags => Set<ItemTagRow>();
     public DbSet<ShareContactRow> ShareContacts => Set<ShareContactRow>();
     public DbSet<ShareRow> Shares => Set<ShareRow>();
     public DbSet<ShareStopRow> ShareStops => Set<ShareStopRow>();
@@ -143,6 +145,14 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
         detail.Property(x => x.Key).HasMaxLength(32);
         detail.Property(x => x.Value).HasMaxLength(4000);
         detail.Property(x => x.ChangedBy).HasMaxLength(64);
+        var tag = model.Entity<ItemTagRow>();
+        tag.HasKey(x => new { x.Kind, x.ItemId, x.Key });
+        tag.Property(x => x.Kind).HasMaxLength(16);
+        tag.Property(x => x.ItemId).HasMaxLength(64);
+        tag.Property(x => x.Key).HasMaxLength(TagRules.Longest);
+        tag.Property(x => x.Label).HasMaxLength(TagRules.Longest);
+        tag.Property(x => x.AddedBy).HasMaxLength(254);
+        tag.HasIndex(x => x.Key);
         var contact = model.Entity<ShareContactRow>();
         contact.Property(x => x.Member).HasMaxLength(16);
         contact.Property(x => x.Name).HasMaxLength(60);

@@ -640,6 +640,40 @@ namespace Oggio.Infrastructure.Migrations
                     b.ToTable("ImportRuns");
                 });
 
+            modelBuilder.Entity("Oggio.Infrastructure.ItemTagRow", b =>
+                {
+                    b.Property<string>("Kind")
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ItemId")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Key")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AddedBy")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("AddedTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Kind", "ItemId", "Key");
+
+                    b.HasIndex("Key");
+
+                    b.ToTable("ItemTags");
+                });
+
             modelBuilder.Entity("Oggio.Infrastructure.KeptEventRow", b =>
                 {
                     b.Property<string>("Id")

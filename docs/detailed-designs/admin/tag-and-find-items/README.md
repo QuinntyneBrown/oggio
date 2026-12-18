@@ -46,7 +46,7 @@ Tags are erased with their item. Removing a restaurant or an event deletes its r
 | Saved | 200 with the tags as stored |
 | A tag is empty, too long or holds a comma or a line break | 400 with the message for it |
 | Unknown kind or item | 404 |
-| A viewer | 403 |
+| No Admin write header | 403 |
 
 The lists Admin already reads gain the tags: `SearchFacts.Tags` for each event of `GET /api/admin/events` and of the carousel picker, `RestaurantRowView.Tags`, and a `tags` map by film number beside the releases of `GET /api/admin/films`. The film itself is not changed, because `/api/films` serialises it for families.
 

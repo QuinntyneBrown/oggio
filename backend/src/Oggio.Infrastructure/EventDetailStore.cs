@@ -62,16 +62,26 @@ public sealed class EventDetailStore(FamilyDb db, TimeProvider clock) : IEventDe
     {
         var held = await db.EventDetails.AsNoTracking().Select(row => row.EventId).Distinct().ToListAsync(token);
         if (held.Count == 0) return 0;
-        var inventory = await listings.ReadInventory(token);
-        if (inventory.Upcoming.Value.Length == 0) return 0;
-        var live = inventory.Upcoming.Value.Concat(inventory.Ended.Value).Select(known => Verification.EventId(known.Item)).ToHashSet(StringComparer.Ordinal);
-        var cutoff = (clock.GetUtcNow() - Verification.KeptFor).UtcTicks;
-        foreach (var id in await db.KeptEvents.AsNoTracking().Where(row => row.EndedTicks > cutoff).Select(row => row.Id).ToListAsync(token))
-            live.Add(id);
+        if (await Live(db, listings, clock, token) is not { } live) return 0;
         var expired = held.Where(id => !live.Contains(id)).ToArray();
         foreach (var batch in expired.Chunk(200))
             await db.EventDetails.Where(row => batch.Contains(row.EventId)).ExecuteDeleteAsync(token);
         return expired.Length;
+    }
+
+    /// <summary>
+    /// The ID of every event that still has a page: one a source lists, one that ended in the last 30 days or one
+    /// that is kept. Null when no event is listed at all, so a store that failed to answer erases nothing.
+    /// </summary>
+    internal static async Task<HashSet<string>?> Live(FamilyDb db, Application.IListings listings, TimeProvider clock, CancellationToken token)
+    {
+        var inventory = await listings.ReadInventory(token);
+        if (inventory.Upcoming.Value.Length == 0) return null;
+        var live = inventory.Upcoming.Value.Concat(inventory.Ended.Value).Select(known => Verification.EventId(known.Item)).ToHashSet(StringComparer.Ordinal);
+        var cutoff = (clock.GetUtcNow() - Verification.KeptFor).UtcTicks;
+        foreach (var id in await db.KeptEvents.AsNoTracking().Where(row => row.EndedTicks > cutoff).Select(row => row.Id).ToListAsync(token))
+            live.Add(id);
+        return live;
     }
 
     private static StoredDetails View(List<EventDetailRow> rows)
