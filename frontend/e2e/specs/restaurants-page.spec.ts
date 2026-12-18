@@ -26,6 +26,11 @@ test.describe('a visitor', () => {
               cuisine: 'Thai',
               openNow: false,
               note: 'Opens today at 11:30',
+              cover: {
+                src: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+                alt: 'A table set for a family',
+                illustration: true,
+              },
               priceRange: 1,
             }),
           ],
@@ -43,6 +48,8 @@ test.describe('a visitor', () => {
     await expect(cards.first()).toContainText('Open now · until 15:00');
     await expect(cards.first()).toContainText('Italian · $$ · Centretown');
     await expect(cards.last()).toContainText('Opens today at 11:30');
+    await expect(cards.last()).toContainText('Illustration');
+    await expect(cards.first()).not.toContainText('Illustration');
     await expect(cards.first().getByRole('link')).toHaveAttribute('href', '/r/pasta-corner');
   });
 

@@ -31,7 +31,9 @@ public sealed class CollectionsController(IMediator bus) : ControllerBase
         var listed = await bus.Send(new ListCollections(), token);
         // The one the team chose leads; the rest keep their order (L2-384 criterion 2).
         var featured = await Oggio.Api.FeaturedCollection.Slug(db, token);
-        var tiles = listed.OrderByDescending(tile => tile.Slug == featured && featured is not null).ToArray();
+        var order = await Oggio.Api.FeaturedCollection.Order(db, token);
+        int Place(string slug) => Array.IndexOf(order, slug) is var at and >= 0 ? at : int.MaxValue;
+        var tiles = listed.OrderByDescending(tile => tile.Slug == featured && featured is not null).ThenBy(tile => Place(tile.Slug)).ToArray();
         // A restaurant counts only while families can see it.
         var shown = tiles.Any(tile => tile.RestaurantIds.Length > 0)
             ? (await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(

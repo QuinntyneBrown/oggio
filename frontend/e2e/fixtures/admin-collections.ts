@@ -264,15 +264,22 @@ export class CollectionServer {
   /** The slug chosen to lead the Collections page, and every choice sent (L2-384). */
   featured: string | null = null;
   readonly featuredSent: (string | null)[] = [];
+  /** The order of the others after the lead, and every order sent. */
+  featuredOrder: string[] = [];
+  readonly orderSent: string[][] = [];
 
   answer(route: Route, key: string | undefined, action: string | undefined, me: string) {
     const request = route.request();
     if (key === 'featured') {
       if (request.method() === 'PUT') {
-        this.featured = (request.postDataJSON() as { slug: string | null }).slug;
-        this.featuredSent.push(this.featured);
+        const sent = request.postDataJSON() as { slug: string | null; order?: string[] };
+        this.featured = sent.slug;
+        if (sent.order) {
+          this.featuredOrder = sent.order;
+          this.orderSent.push(sent.order);
+        } else this.featuredSent.push(this.featured);
       }
-      return route.fulfill({ json: { slug: this.featured } });
+      return route.fulfill({ json: { slug: this.featured, order: this.featuredOrder } });
     }
     if (key === 'heroes' && action === 'generated') {
       const { imageId } = request.postDataJSON() as { imageId: string };
