@@ -652,6 +652,18 @@ export class AdminServer {
     if (!this.session.me) return route.fulfill({ status: 401 });
     if (method !== 'GET' && request.headers()['x-oggio-admin'] !== '1')
       return this.unexpected(route);
+    if (resource === 'restaurants' && id === 'listed') {
+      const asked = new URL(request.url()).searchParams;
+      const same = (a: string, b: string | null) =>
+        a.trim().toLowerCase() === (b ?? '').trim().toLowerCase();
+      const found = this.restaurants.find(
+        (item) =>
+          item.id !== asked.get('except') &&
+          same(item.name, asked.get('name')) &&
+          same(item.address ?? '', asked.get('address')),
+      );
+      return json({ restaurant: found ?? null });
+    }
     if (resource === 'restaurants' && id === 'feed') {
       if (method === 'PUT') {
         const sent = request.postDataJSON() as { count: number };
