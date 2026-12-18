@@ -18,6 +18,7 @@ const pasta = {
   familyDetails: ['kidsMenu', 'highChairs'],
   dietaryOptions: ['vegetarian'],
   openNow: false,
+  note: 'Opens today at 11:30',
   hours: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
     weekday,
     periods: weekday === 1 ? [] : [{ weekday, opens: '11:30', closes: '21:00' }],
@@ -35,7 +36,7 @@ test.describe('a visitor', () => {
     await page.goto('/r/pasta-corner');
     await expect(page).toHaveTitle('Pasta Corner · Oggio');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pasta Corner');
-    await expect(page.getByText('Closed now')).toBeVisible();
+    await expect(page.getByText('Opens today at 11:30')).toBeVisible();
     await expect(page.getByText('Italian · $$ · Centretown')).toBeVisible();
     await expect(page.getByText('Monday')).toBeVisible();
     await expect(page.getByText('11:30 – 21:00').first()).toBeVisible();

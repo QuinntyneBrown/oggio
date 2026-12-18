@@ -131,6 +131,7 @@ public sealed class RestaurantReadTests : IAsyncLifetime
     public async Task One_restaurant_gives_its_hours_for_every_weekday()
     {
         var page = await visitor.GetFromJsonAsync<JsonElement>("/api/restaurants/pasta-corner");
+        Assert.Equal(System.Text.Json.JsonValueKind.String, page.GetProperty("note").ValueKind);
         Assert.Equal("Pasta Corner", page.GetProperty("name").GetString());
         Assert.Equal(["kidsMenu"], page.GetProperty("familyDetails").EnumerateArray().Select(x => x.GetString()!));
         var hours = page.GetProperty("hours");

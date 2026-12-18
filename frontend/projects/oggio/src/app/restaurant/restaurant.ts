@@ -29,6 +29,8 @@ interface Page {
   dietaryOptions: string[];
   hours: { weekday: number; periods: Period[] }[];
   openNow: boolean;
+  /** "until 15:00", "Opens today at 11:30" or "Closed today"; may be empty. */
+  note?: string;
   photos: { src: string; alt: string; illustration?: boolean }[];
 }
 
@@ -70,7 +72,9 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
           {{ r.cuisine }}{{ r.priceRange ? ' · ' + '$'.repeat(r.priceRange) : '' }} ·
           {{ r.area }}
         </p>
-        <p class="status" [class.open]="r.openNow">{{ r.openNow ? 'Open now' : 'Closed now' }}</p>
+        <p class="status" [class.open]="r.openNow">
+          {{ r.openNow ? 'Open now' + (r.note ? ' · ' + r.note : '') : r.note || 'Closed now' }}
+        </p>
         @if (r.description || r.summary) {
           <p>{{ r.description || r.summary }}</p>
         }
