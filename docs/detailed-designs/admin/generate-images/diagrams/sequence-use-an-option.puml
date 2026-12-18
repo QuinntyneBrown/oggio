@@ -1,0 +1,44 @@
+@startuml
+title UML sequence behaviour — Use an option
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Editor or owner" as u
+box "Frontend — Admin Angular" #E0F2FE
+  participant "GenerateImage" as p
+  participant "Images or HeroSheet" as h
+  participant "AdminApi or CollectionsApi" as a
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "Events or Collections controller" as c
+  participant "GeneratedImages" as g
+  participant "AdminCatalogue or AdminCollections" as k
+end box
+database "Oggio database" as db
+u -> p : Add to event, or Use as hero
+p -> h : use(option)
+h -> a : addGenerated(event, id) or keepGenerated(id)
+a -> c : POST …/generated with imageId
+c -> g : Take(imageId, kind)
+g -> g : L2-366 The draft must be this admin's, of this kind and under an hour old
+alt not found
+g --> c : 409 expired
+c --> a : 409
+p --> u : L2-363 "These options have expired. Generate again." The panel starts again
+else found
+g --> c : Draft, taken out of the book but not saved
+c -> k : L2-364 Add the image with origin, model, prompt and hash\nL2-365 Record the upload and how it was made
+k -> db : One write: the book without the draft, and the event or collection with the photo
+k --> c : Event or hero
+c --> a : 200
+a --> h : Event or hero
+h --> u : L2-364 The picture in the gallery, selected, "Generated image added. Check its alt text."\nL2-365 The library with the picture first, chosen and marked Generated
+end
+@enduml

@@ -22,7 +22,8 @@ import { EventTabs } from './event-tabs';
 import { EventList } from './catalogue';
 import { Feedback } from './feedback';
 import { LoadState } from './load-state';
-import type { AdminEvent } from './models';
+import { GenerateImage } from './generate-image';
+import type { AdminEvent, GeneratedOption } from './models';
 import { Upload } from './upload';
 
 @Component({
@@ -33,6 +34,7 @@ import { Upload } from './upload';
     Dialog,
     EventTabs,
     FormField,
+    GenerateImage,
     Icon,
     PageHeading,
     Textarea,
@@ -78,6 +80,19 @@ export class Images {
       !this.row()?.event.images.some((image) => image.id !== this.selected() && image.alt.trim()),
   );
   protected readonly upload = signal(false);
+  protected readonly generating = signal(false);
+  /** Generation shows only where the server has a key for it (L2-363 criterion 1). */
+  protected readonly canGenerate = computed(() => !!this.api.session()?.imageGeneration);
+  /** The first prompt, for the admin to change (L2-364 criterion 2). */
+  protected draft(event: AdminEvent) {
+    return `Natural photograph of families at “${event.title}”, at ${event.venue}, children in the foreground, soft daylight, documentary style`;
+  }
+  protected readonly addGenerated = async (option: GeneratedOption) => {
+    this.list.update(await this.api.addGenerated(this.id(), option.id));
+    this.generating.set(false);
+    this.selected.set(option.id);
+    this.feedback().show('Generated image added. Check its alt text.');
+  };
   protected readonly deleting = signal(false);
   protected readonly task = new Action();
 

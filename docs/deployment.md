@@ -157,6 +157,34 @@ The [collection subscriptions migration](../backend/src/Oggio.Infrastructure/Mig
 
 Oggio does not hear of bounces or spam complaints from the relay, so it cannot yet end a subscription for either ([L2-338](specs/L2.md#l2-338-stop-collection-emails) criterion 6). Watch the relay’s reports once this is on.
 
+### Generated images
+
+Oggio Admin can make a picture with Nano Banana wherever it takes an upload ([L2-363](specs/L2.md#l2-363-generate-an-image) to [L2-366](specs/L2.md#l2-366-image-generation-on-the-server)). It stays off, and no "Generate" action shows, until the API has a Gemini API key. Create the key at [aistudio.google.com](https://aistudio.google.com/apikey) in a project with billing, and set a budget alert on that project.
+
+Store the key in the production Key Vault, add a [Key Vault reference](https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets) named `gemini-api-key` to the Container App with the API's user-assigned identity, and point the setting at it. From PowerShell, with `$appName`, `$vaultName` and `$identityId` (the API identity's resource ID) set locally:
+
+```powershell
+az keyvault secret set --vault-name $vaultName -n gemini-api-key --file ./gemini-key.txt -o none
+az containerapp secret set -g rg-oggio-prod -n $appName -o none `
+  --secrets "gemini-api-key=keyvaultref:https://$vaultName.vault.azure.net/secrets/gemini-api-key,identityref:$identityId"
+az containerapp update -g rg-oggio-prod -n $appName -o none `
+  --set-env-vars "Images__Gemini__ApiKey=secretref:gemini-api-key"
+```
+
+Keep the key out of the command line and the shell history: read it from a file that you delete afterwards, as above. `setup.ps1` keeps the setting on later runs and refuses it in plain text. The key never reaches a browser, a log or a stored document.
+
+| Setting | Value |
+| --- | --- |
+| `Images__Gemini__ApiKey` | Reference to `gemini-api-key` |
+
+Each request makes two pictures. An event's pictures come from `gemini-2.5-flash-image` at about US$0.04 each, and a hero's from `gemini-3-pro-image-preview` at about US$0.13 each. Each admin can ask 3 times a minute and 40 times a day. The same key serves `og events images generate` as `GEMINI_API_KEY` on an operator's computer. For local development, keep the key in user secrets, outside the repository:
+
+```sh
+dotnet user-secrets set "Images:Gemini:ApiKey" "<key>" --id oggio-api
+```
+
+To check a release, sign in to `admin.oggio.ca`, open an event's Images tab and choose "Generate". Two options should arrive within about 20 seconds.
+
 ### What CI proves
 
 CI runs both builds against an isolated API. It sets the host name itself and replaces Google with a local responder, so a green run says nothing about the live domain.

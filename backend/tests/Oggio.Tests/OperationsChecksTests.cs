@@ -141,9 +141,9 @@ public class OperationsChecksTests
         Assert.Equal(["Forgotten"], found);
     }
 
-    // L2-191, L2-193, L2-291.9: running setup again must not switch a configured feature off.
+    // L2-191, L2-193, L2-291.9, L2-366.1: running setup again must not switch a configured feature off.
     [Theory]
-    [InlineData("Admin"), InlineData("Accounts"), InlineData("Email"), InlineData("Export"), InlineData("Push"), InlineData("Share")]
+    [InlineData("Admin"), InlineData("Accounts"), InlineData("Email"), InlineData("Export"), InlineData("Images"), InlineData("Push"), InlineData("Share")]
     public void AFullSetupKeepsTheSettingsOfEveryFeature(string section)
     {
         var setup = Read("infra/setup.ps1");
@@ -153,7 +153,7 @@ public class OperationsChecksTests
     }
 
     [Theory]
-    [InlineData("Email__Smtp__Password"), InlineData("Email__UnsubscribeKey"), InlineData("Push__PrivateKey")]
+    [InlineData("Email__Smtp__Password"), InlineData("Email__UnsubscribeKey"), InlineData("Push__PrivateKey"), InlineData("Images__Gemini__ApiKey")]
     public void AFullSetupRefusesASecretStoredInPlainText(string setting) =>
         Assert.Contains($"'{setting}'", Regex.Match(Read("infra/setup.ps1"), @"\$setting\.name -in ([^\n]+?) -and !\$setting\.secretRef").Groups[1].Value);
 

@@ -1,14 +1,18 @@
 import { Component, input, linkedSignal } from '@angular/core';
+import { IllustrationLabel } from '../illustration-label/illustration-label';
 
 /** A photo Oggio hosts, with the alt text written for it. */
 export interface GalleryPhoto {
   src: string;
   alt: string;
+  /** Made with AI, not photographed. The photo carries a label while it shows (L2-367). */
+  illustration?: boolean;
 }
 
 /** An event's photos: the cover at 16:10 and, with more than one, thumbnails that choose which shows. */
 @Component({
   selector: 'og-photo-gallery',
+  imports: [IllustrationLabel],
   host: { class: 'og-ui' },
   styleUrl: './photo-gallery.scss',
   templateUrl: './photo-gallery.html',

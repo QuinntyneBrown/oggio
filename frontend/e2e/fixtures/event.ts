@@ -29,7 +29,7 @@ export const fullEvent = {
     { src: photo, alt: 'A low table set with an open picture book' },
     { src: photo + '?2', alt: 'A soft play corner with a slide' },
     { src: photo + '?3', alt: 'A small stage with a guitar on a stool' },
-  ],
+  ] as { src: string; alt: string; illustration?: boolean }[],
   score: { number: 88, sources: 31 },
   details: {
     summary: 'Stories, songs and puppets about animals big and small.',

@@ -53,6 +53,12 @@ public sealed class AdminCollectionsController(AdminCollections collections) : C
     public async Task<HeroChoice> Upload(IFormFile? file, CancellationToken token) =>
         await collections.Upload(await HeroUpload.Read(file, token), token);
 
+    /// <summary>A generated draft becomes a hero upload (L2-365).</summary>
+    [HttpPost("heroes/generated")]
+    public Task<ActionResult<HeroChoice>> Generated(AdminEventsController.UseGenerated request,
+        [FromServices] GeneratedImages generated, CancellationToken token) =>
+        AdminGeneratedImagesController.Answer(this, () => collections.Keep(generated, request.ImageId, token));
+
     // A list of a hundred is too long for an address, so the search is posted.
     [HttpPost("events/search")]
     public Task<CollectionEvent[]> Search(CollectionEventSearch search, CancellationToken token) => collections.Search(search, token);

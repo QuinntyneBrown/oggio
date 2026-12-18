@@ -27,6 +27,8 @@ export interface CollectionView {
     images: { src: string; width: number }[];
     alt: string;
     focus: 'top' | 'middle' | 'bottom';
+    /** Present and true for a hero made with AI (L2-367). */
+    illustration?: boolean;
   };
   share: { photo: string };
   /** In the team's order. A section with nothing to show is absent. */

@@ -119,6 +119,15 @@ and save the revised selection. Each family gets its own check on Today.
    wide, up to 8 MiB and 24 megapixels. Upload only photos you have permission
    to publish. The server decodes and re-encodes each photo, dropping the
    original filename and embedded metadata.
+   With no photo to hand, choose **Generate** instead. Describe the picture, or
+   keep the description drafted from the event, and choose **Generate** for two
+   options. Pick one. To adjust it, type a short instruction such as “warmer
+   light” and choose **Apply**. **New options** starts again. **Add to event**
+   puts it in the gallery marked “Generated”, and families see it labelled
+   “Illustration” on the event’s page. Check its alt text. You can generate 3
+   times a minute and 40 times a day. The Hero image sheet of a collection
+   offers **Generate one** in the same way. These actions show only when the
+   server has a [Gemini API key](deployment.md#generated-images).
 3. Describe each photo in up to 140 characters. Saving the first description
    gives an event its first cover. Choose **Make cover** to switch it. Check
    the wide and phone crops.

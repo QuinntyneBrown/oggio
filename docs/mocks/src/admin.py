@@ -69,7 +69,12 @@ ALT = {
     "c1": "Families on blankets watching a big screen by the sea",
     "bc1": "Parents and children picking litter on the pebble beach",
     "f1": "A little girl feeding a goat through a fence",
+    "g1": "Families with buckets exploring a pebble beach beside the pier",
 }
+# Image generation (L2-363 to L2-365). The mocks show Admin with generation set up.
+GENERATED = "g1"  # the option Priya adds to Seashore safari; the file is one of the design's photos
+SHOTS = {False: ("admin/bc1", "collections/summer"), True: ("admin/s3", "admin/bc1")}  # the two options: event, hero
+HERO_ALT = "Families wading in shallow water below white cliffs under an open sky"
 LIVE, DINO = EVENTS[0], EVENTS[2]
 READY = [event for event in EVENTS if not event.blocked]
 ALTERNATIVES = [event for event in READY if event != LIVE]
@@ -85,7 +90,7 @@ PHONE = ("events", "carousels", "collections", "home-page")  # the rest sit unde
 
 
 def image(key, alt=""):
-    asset = "charlie-brown-christmas" if key == "concert" else "admin/" + key
+    asset = {"concert": "charlie-brown-christmas", GENERATED: SHOTS[False][0]}.get(key, "admin/" + key)
     return f'<img src="../../assets/{asset}.jpg" alt="{escape(alt)}">'
 
 
@@ -158,8 +163,9 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         screen("admin-" + sid, kind, "Admin · " + title, list(variants),
                route=route, opens_from="admin-" + origin if origin else None, reqs=reqs, na=na)
         for name, content in variants.items():
+            content, notes = content if isinstance(content, tuple) else (content, "")
             content = "\n".join(line for line in content.splitlines() if line.strip())
-            add("admin-" + sid, name, f"Oggio Admin · {title} · {name.replace('-', ' ')}", content)
+            add("admin-" + sid, name, f"Oggio Admin · {title} · {name.replace('-', ' ')}", content, notes)
 
     def i(name):
         return icon(name, "icon icon--sm")
@@ -476,6 +482,9 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
     swaps[LIVE.key] = publish(LIVE, LIVE.key)
     group("set-home", "Put an event live", "L2-114 L2-115 L2-117", swaps, origin="home-page", kind="dialog", na=no_input)
 
+    EVENT_PROMPT = (f"Natural photograph of families at “{LIVE.title}”, at {LIVE.venue}, children in the foreground, "
+                    "soft daylight, documentary style")
+
     # One details form is a side panel on wide screens and a modal sheet below LG.
     def details(state, selected):
         first = selected == "s1"
@@ -491,7 +500,13 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
                 button(i("star") + "Make cover", "" if invalid or busy else notice("image-notice", "cover"), "btn btn--block"))
         delete = button(i("trash") + "Delete image", "" if busy else modal("delete-image", "cover" if first else "default"),
                         "btn btn--ghost btn--block adm-remove")
-        size = {"s1": "2400 × 1350 · 1.8 MB", "s2": "2000 × 1500 · 1.2 MB", "s3": "2000 × 1500 · 1.4 MB"}[selected]
+        size = {"s1": "2400 × 1350 · 1.8 MB", "s2": "2000 × 1500 · 1.2 MB", "s3": "2000 × 1500 · 1.4 MB",
+                GENERATED: "1184 × 864 · 0.3 MB"}[selected]
+        made = selected == GENERATED
+        by = "Tom Okafor, 9 Jun" if selected == "s3" else "Priya Shah, 13 Jun" if made else "Priya Shah, 2 Jun"
+        made_with = (f'''<div class="adm-madewith"><b>{i("sparkles")}Made with Nano Banana</b>
+      <p>Families see it labelled “Illustration”.</p>
+      <p class="text-muted">Prompt: {EVENT_PROMPT}</p></div>''' if made else "")
         close = button(i("x"), "" if busy else path("event-images"), "btn btn--ghost btn--icon", ' aria-label="Close details"')
         back = '' if busy else f' data-dismiss-on-escape data-dismiss-href="{path("event-images")}"'
         progress = ' aria-busy="true"' if busy else ""
@@ -509,7 +524,8 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
       <small id="alt-info" class="{"adm-issue" if invalid else "text-caption"}">{feedback}</small>
     </div>
     {button("Save alt text", save, "btn btn--primary btn--block", progress)}
-    <dl><dt>Size</dt><dd>{size}</dd><dt>Uploaded</dt><dd>{"Tom Okafor, 9 Jun" if selected == "s3" else "Priya Shah, 2 Jun"}</dd></dl>
+    <dl><dt>Size</dt><dd>{size}</dd><dt>{"Generated" if made else "Uploaded"}</dt><dd>{by}</dd></dl>
+    {made_with}
     <div class="stack stack--sm">{make}{delete}</div>
   </div>
 </aside>'''
@@ -535,10 +551,13 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
             items[0], items[1] = items[1], items[0]
         elif state == "uploaded":
             items += ["s3", "s2"]
+        elif state == "generated":
+            items.append(GENERATED)
         selected = {"cover": "s1", "selected": "s2", "invalid": "s3", "editing": "s3",
-                    "busy": "s3", "failed": "s3", "saved": "s3"}.get(state)
+                    "busy": "s3", "failed": "s3", "saved": "s3", "generated": GENERATED}.get(state)
         upload = button(i("upload") + "Upload images", modal("upload"), "btn btn--accent")
-        head = event_head(ev, "images", home_event, upload)
+        generate = button(i("sparkles") + "Generate", modal("generate-image"), "btn")
+        head = event_head(ev, "images", home_event, f'<div class="adm-headtools">{generate}{upload}</div>')
         if state == "loading":
             return shell("events", head + '<div class="adm-gallery" aria-busy="true"><div class="skeleton skeleton--art"></div>'
                          '<div class="skeleton skeleton--art"></div></div>')
@@ -551,7 +570,9 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         if not items:
             return shell("events", head + '<div class="adm-drop">' +
                          empty("No images yet", "Events without a picture can’t be shown on the home page. "
-                               "Drop photos here, or upload them.", upload.replace("btn--accent", "btn--primary")) + '</div>')
+                               "Upload a photo, or generate an illustration from the event details.",
+                               '<div class="cluster">' + upload.replace("btn--accent", "btn--primary")
+                               + button(i("sparkles") + "Generate one", modal("generate-image"), "btn") + '</div>') + '</div>')
         missing = sum(not ALT[k] for k in items) if state != "saved" else 0
         if state == "uploaded":
             missing = 3
@@ -564,16 +585,19 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
             invalid = (not ALT[key] and state != "saved") or state == "uploaded" and n >= 3
             emblem = flag(i("star") + "Cover", "adm-white") if current else ""
             emblem += flag(i("alert-triangle") + "No alt", "adm-danger") if invalid else ""
+            made = key == GENERATED
+            emblem += flag(i("sparkles") + "Generated", "adm-made") if made else ""
             match = key == selected
             emblem += flag(i("check"), "adm-tick") if match else ""
-            next_state = "default" if match else "cover" if current else "invalid" if invalid else "selected"
+            next_state = "default" if match else "cover" if current else "invalid" if invalid else "generated" if made else "selected"
             alt = "Photo without alt text" if invalid else ALT[key] or "A guide showing the rock pools to families at Hove Lagoon"
             tags = ("Cover " if current else "") + ("No alt " if invalid else "")
-            attrs = f' aria-pressed="{str(match).lower()}" aria-label="{tags}Image {n + 1}, {alt}"'
+            attrs = f' aria-pressed="{str(match).lower()}" aria-label="{tags}Image {n + 1}, {alt}{" — Generated" if made else ""}"'
             tile = button(image(key, "" if invalid else alt) + f'<span>{emblem}</span>',
                           path("event-images", next_state), "adm-photo", attrs)
             tiles += f'<li class="{"adm-wide" if current else ""}">{tile}</li>'
-        more = button(icon("upload") + "Add more", modal("upload"), "adm-more")
+        more = (f'<div class="adm-more adm-more--split"><button type="button" data-mock-href="{modal("upload")}">{icon("upload")}Upload</button>'
+                f'<button type="button" data-mock-href="{modal("generate-image")}">{icon("sparkles")}Generate</button></div>')
         count = str(len(items)) + (" image" if len(items) == 1 else " images")
         hint = "The cover shows on the home page" if home_event else "Choose a cover for this event"
         right = (details(state, selected) if selected else '<aside class="adm-note"><b>Pick an image</b>'
@@ -585,10 +609,10 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
 </div>''')
 
     image_states = {st: images(st) for st in ("default", "loading", "error", "missing", "cover", "selected",
-                                               "invalid", "editing", "busy", "failed")}
+                                               "invalid", "editing", "busy", "failed", "generated")}
     image_states.update({e.key if e.images else "empty": images(ev=e) for e in EVENTS[1:]})
     image_states["original"] = images(ev=CONCERT)
-    group("event-images", "Event images", "L2-114 L2-115 L2-116 L2-117", image_states, route="/events/:id/images")
+    group("event-images", "Event images", "L2-114 L2-115 L2-116 L2-117 L2-363 L2-364", image_states, route="/events/:id/images")
 
     def sheet(name, title, content, action, state, target, extra=""):
         busy = state == "busy"
@@ -609,6 +633,8 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
                 '<small>JPG or PNG · landscape · at least 1600 px wide · up to 8 MB and 24 megapixels</small>')
         body = button(zone, "" if busy else modal("upload", "uploading"), "adm-drop adm-picker",
                       "" if busy else ' autofocus aria-describedby="file-error" aria-invalid="true"' if error else ' autofocus')
+        if not chosen:
+            body += button(i("sparkles") + "No photo? Generate one", modal("generate-image"), "btn btn--link btn--sm adm-instead")
         if chosen:
             second = 64 if state in ("uploading", "busy") else 100
             body += '<ul class="adm-queue">'
@@ -629,8 +655,91 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         target = notice("image-notice", "uploaded") if chosen else ""
         return sheet("upload", "Upload images", body, "Add images" if mixed else "Add 2 images", state, "" if mixed else target, intro)
 
-    group("upload", "Upload images", "L2-114 L2-116",
+    group("upload", "Upload images", "L2-114 L2-116 L2-364",
           {st: upload_sheet(st) for st in ("default", "uploading", "ready", "invalid", "busy", "mixed", "failed")},
+          origin="event-images", kind="dialog")
+
+    def generate_panel(state, *, hero, prompt, go):
+        """The panel of L2-363 in one state: default, busy, results, changing, single, invalid or error.
+
+        `go` names where Generate, Apply, the main button, New options and the picked option lead in the mocks."""
+        working, changing = state == "busy", state == "changing"
+        locked = working or changing
+        shots = SHOTS[hero][:1 if state == "single" else 2] if state in ("results", "changing", "single", "error") else ()
+        picked = 1 if changing else 0
+        what = "collection" if hero else "event"
+        focus = " autofocus" if state in ("default", "invalid") else ""
+        out = f'''<div class="field"><div class="label-row"><label class="field__label" for="prompt">Describe the image</label>
+  <span class="field__counter">{"21:9" if hero else "4:3"}</span></div>
+  <textarea class="textarea" id="prompt" rows="3" maxlength="1000" aria-describedby="prompt-help"{" readonly" if locked else ""}{focus}>{prompt}</textarea>
+  <p class="field__help" id="prompt-help">Drafted from the {what}. Say who’s in it, where, the light and the mood. No logos or real people.</p>
+</div>'''
+        if not shots and not working:
+            out += button(i("sparkles") + "Generate", go["generate"], "btn btn--accent btn--sm adm-generate__start")
+        if state == "invalid":
+            out += (f'<div class="alert alert--danger" role="alert">{icon("alert-circle")}<div class="alert__body">'
+                    '<p class="alert__title">Nano Banana wouldn’t make this one</p>'
+                    '<p>The prompt may ask for a logo or a real person. Describe the scene instead, then try again.</p></div></div>')
+        if state == "error":
+            out += (f'<div class="alert alert--danger" role="alert">{icon("alert-circle")}<div class="alert__body">'
+                    '<p>You can generate 3 times a minute. Try again in 42 seconds.</p></div></div>')
+        if working or shots:
+            tiles = ""
+            for n in range(2 if working else len(shots)):
+                waiting = working or changing and n == picked
+                on = not waiting and n == picked
+                inside = ('<span class="adm-generate__pulse"></span>' if waiting else
+                          f'<img src="../../assets/{shots[n]}.jpg" alt="">')
+                inside += f'<span class="adm-generate__tick">{i("check")}</span>' if on else ""
+                first = " autofocus" if state in ("results", "single") and n == 0 else ""
+                tiles += (f'<li><button type="button" class="adm-generate__option" aria-pressed="{str(on).lower()}" '
+                          f'aria-label="Option {n + 1}"{" disabled" if locked else first}>{inside}</button></li>')
+            status, seconds = {"busy": ("Generating two options…", " 4s"), "changing": (f"Changing option {picked + 1}…", " 3s"),
+                               "single": ("One option came back. You can change it with a short instruction before using it.", "")
+                               }.get(state, ("Pick one. You can change it with a short instruction before using it.", ""))
+            out += (f'<ul class="adm-generate__options{" adm-generate__options--wide" if hero else ""}" aria-label="Options">{tiles}</ul>'
+                    f'<p class="adm-generate__status"><span role="status">{status}</span>'
+                    + (f'<span aria-hidden="true">{seconds}</span>' if seconds else "") + '</p>')
+        if shots:
+            typed = "warmer light, later in the day" if changing else ""
+            out += (f'<div class="adm-generate__change"><div class="search">{i("sparkles")}<input class="input input--sm" type="text" '
+                    f'aria-label="Change something" placeholder="Change something, e.g. warmer light" maxlength="200" autocomplete="off" '
+                    f'value="{typed}"{" readonly" if locked else ""}></div>'
+                    + button("Apply", "", "btn btn--sm", ' aria-busy="true"' if changing else "") + '</div>')
+            out += ('<div class="adm-generate__actions">'
+                    + button("Use as hero" if hero else "Add to event", "" if locked else go["use"], "btn btn--primary btn--sm")
+                    + button(i("refresh") + "New options", "" if locked else go["generate"], "btn btn--ghost btn--sm") + '</div>')
+        model = "Nano Banana Pro (Gemini 3 Pro Image)" if hero else "Nano Banana (Gemini 2.5 Flash Image)"
+        out += (f'<p class="adm-generate__note">Made by {model} through Oggio’s server. Images carry Google’s SynthID watermark and are '
+                f'marked “Illustration” on the {what}’s page.</p>')
+        return f'<div class="adm-generate">{out}</div>'
+
+    def bare(sheet_html):
+        """A sheet whose only actions are in its body has no footer bar."""
+        return sheet_html.replace('<div class="dialog__footer"></div>', "")
+
+    def mock_note(text):
+        return f'<p class="mock-note" style="top: 5rem; right: 1rem;">{text}</p>'
+
+    GENERATE_NOTES = {
+        "busy": "The seconds count up from the request and are not announced: a screen reader hears “Generating two options…” once. "
+                "The tiles pulse; with reduced motion they stay still.",
+        "results": "Focus moves to Option 1 when the options arrive. Choosing a tile picks it; Apply changes only the picked one.",
+        "changing": "Option 2 was picked, then “warmer light, later in the day” applied. Option 1 stays. The field empties when the new picture arrives.",
+        "single": "The model made one picture, so one tile shows.",
+        "invalid": "The model declined. Focus returns to the prompt, which can be edited and tried again.",
+        "error": "A fourth request inside a minute. The options stay and nothing is added to the event.",
+    }
+
+    def generate_sheet(state):
+        go = {"generate": modal("generate-image", "busy"), "use": notice("image-notice", "generated")}
+        prompt = (f"The {LIVE.organiser} logo over families at “{LIVE.title}”" if state == "invalid" else EVENT_PROMPT)
+        sheet_html = bare(dialog("Generate an image", generate_panel(state, hero=False, prompt=prompt, go=go), "",
+                                 under=images(), close_href=path("event-images")))
+        return (sheet_html, mock_note(GENERATE_NOTES[state])) if state in GENERATE_NOTES else sheet_html
+
+    group("generate-image", "Generate an image", "L2-114 L2-363 L2-364",
+          {st: generate_sheet(st) for st in ("default", "busy", "results", "changing", "single", "invalid", "error")},
           origin="event-images", kind="dialog")
 
     def delete_image(state):
@@ -894,10 +1003,11 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         ("success" if e == DINO else e.key): message(home(pick=e, live=e), f"Home page updated. Visitors see {e.title} now.")
         for e in ALTERNATIVES
     })
-    messages("image-notice", "Image feedback", "L2-116", "event-images", {
+    messages("image-notice", "Image feedback", "L2-116 L2-364", "event-images", {
         "success": message(images("saved"), "Alt text saved."),
         "cover": message(images("cover-set"), "New cover set. Today shows it from now."),
         "uploaded": message(images("uploaded"), "2 images added."),
+        "generated": message(images("generated"), "Generated image added. Check its alt text."),
         "deleted": message(images("deleted"), "Image deleted.", "info", "Undo", path("event-images")),
         "deleted-cover": message(images("deleted-cover"), "Image deleted.", "info", "Undo", path("event-images")),
         "info": message(images(), "Image restored."),

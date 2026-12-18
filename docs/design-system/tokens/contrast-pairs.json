@@ -432,6 +432,30 @@
       "bg": "--color-bg-bar",
       "min": 4.5,
       "note": "bottom navigation tab labels"
+    },
+    {
+      "fg": "--color-fg-accent",
+      "bg": "--color-bg-subtle",
+      "min": 4.5,
+      "note": "“Made with Nano Banana” in the image details"
+    },
+    {
+      "fg": "--color-fg-accent",
+      "bg": "--color-bg-surface-raised",
+      "min": 4.5,
+      "note": "“Generate one” in the Hero image sheet"
+    },
+    {
+      "fg": "--color-brand-accent",
+      "bg": "--color-bg-surface-raised",
+      "min": 3,
+      "note": "ring of the picked option in a sheet"
+    },
+    {
+      "fg": "--color-fg-link",
+      "bg": "--color-bg-surface-raised",
+      "min": 4.5,
+      "note": "“No photo? Generate one” in the Upload images dialog"
     }
   ]
 }

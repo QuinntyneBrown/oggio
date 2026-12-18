@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { AdminPage } from './admin';
+import { AdminGenerate } from './admin-generate';
 
 /** The editor of one collection, at `/collections/:id`. */
 export class AdminCollectionPage extends AdminPage {
@@ -36,6 +37,10 @@ export class AdminCollectionPage extends AdminPage {
   readonly picture = this.hero.getByRole('img');
   readonly alt = this.hero.getByRole('textbox', { name: 'Alt text' });
   readonly sheet = this.page.getByRole('dialog', { name: 'Hero image' });
+  readonly generateHero = this.sheet.getByRole('button', { name: 'Generate one' });
+  readonly generateSheet = this.page.getByRole('dialog', { name: 'Generate a hero image' });
+  readonly generate = new AdminGenerate(this.generateSheet);
+  readonly backToLibrary = this.generateSheet.getByRole('button', { name: 'Image library' });
   readonly images = this.sheet.getByRole('list', { name: 'Library' }).getByRole('button');
   readonly chosen = this.images.and(this.page.locator('[aria-pressed="true"]'));
   readonly use = this.sheet.getByRole('button', { name: 'Use this image' });
@@ -212,6 +217,12 @@ export class AdminCollectionPage extends AdminPage {
       .getByRole('list', { name: 'Events to choose' })
       .getByRole('button', { name: title })
       .click();
+  }
+  startGeneratingHero() {
+    return this.generateHero.click();
+  }
+  returnToLibrary() {
+    return this.backToLibrary.click();
   }
   replaceHero() {
     return this.chooseHero.click();

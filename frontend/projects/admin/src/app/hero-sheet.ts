@@ -1,5 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, output, resource, signal } from '@angular/core';
+import { AdminApi } from './admin-api';
+import { GenerateImage } from './generate-image';
+import type { GeneratedOption } from './models';
 import { Alert, Button, Dialog, Icon, Spinner } from '@oggio/components';
 import { CollectionsApi, photoSrc, type HeroChoice, type HeroImage } from './collections-api';
 import { fileError } from './upload';
@@ -8,14 +11,24 @@ interface Tile extends HeroChoice {
   name: string;
 }
 
-/** Chooses a hero from the library, or uploads one (L2-327 criteria 2 to 5). */
+/** Chooses a hero from the library, uploads one or generates one (L2-327 criteria 2 to 5, L2-365). */
 @Component({
   selector: 'og-hero-sheet',
-  imports: [Alert, Button, Dialog, Icon, Spinner],
+  imports: [Alert, Button, Dialog, GenerateImage, Icon, Spinner],
   styleUrl: './hero-sheet.scss',
   template: `
-    <og-dialog heading="Hero image" [(open)]="open" [busy]="busy()" busyStatus="Uploading…">
-      @if (open()) {
+    <og-dialog
+      [heading]="generating() ? 'Generate a hero image' : 'Hero image'"
+      [(open)]="open"
+      [busy]="busy()"
+      busyStatus="Uploading…"
+    >
+      @if (open() && generating()) {
+        <button class="library" type="button" (click)="generating.set(false)">
+          <og-icon name="arrow-left" />Image library
+        </button>
+        <og-generate-image kind="hero" [draft]="draft()" useLabel="Use as hero" [use]="keep" />
+      } @else if (open()) {
         @if (problem()) {
           <og-alert tone="danger">{{ problem() }}</og-alert>
         }
@@ -23,7 +36,7 @@ interface Tile extends HeroChoice {
           Shown wide at the top of the page and in link previews. At least 2400 × 1000 px; keep
           faces away from the edges.
         </p>
-        <div data-autofocus>
+        <div class="ways" [class.two]="canGenerate()" data-autofocus>
           <input
             #picker
             hidden
@@ -38,6 +51,16 @@ interface Tile extends HeroChoice {
               <og-icon name="upload" />Upload an image
             }
           </button>
+          @if (canGenerate()) {
+            <button
+              class="upload generate"
+              type="button"
+              [disabled]="busy()"
+              (click)="problem.set(''); generating.set(true)"
+            >
+              <og-icon name="sparkles" />Generate one
+            </button>
+          }
         </div>
         @if (library.error()) {
           <og-alert tone="danger"
@@ -59,6 +82,9 @@ interface Tile extends HeroChoice {
                 (click)="picked.set(tile.photoId)"
               >
                 <img [src]="src(tile.photoId)" [alt]="tile.name" loading="lazy" />
+                @if (tile.generated) {
+                  <span class="made"><og-icon name="sparkles" />Generated</span>
+                }
                 @if (tile.photoId === picked()) {
                   <span class="tick"><og-icon name="check" /></span>
                 }
@@ -67,18 +93,41 @@ interface Tile extends HeroChoice {
           }
         </ul>
       }
-      <og-button actions variant="ghost" [disabled]="busy()" (activated)="open.set(false)"
-        >Cancel</og-button
-      >
-      <og-button actions [disabled]="busy() || !choice()" (activated)="use()"
-        >Use this image</og-button
-      >
+      @if (!generating()) {
+        <og-button actions variant="ghost" [disabled]="busy()" (activated)="open.set(false)"
+          >Cancel</og-button
+        >
+      }
+      @if (!generating()) {
+        <og-button actions [disabled]="busy() || !choice()" (activated)="use()"
+          >Use this image</og-button
+        >
+      }
     </og-dialog>
   `,
 })
 export class HeroSheet {
   private readonly api = inject(CollectionsApi);
+  private readonly admin = inject(AdminApi);
   readonly current = input.required<HeroImage | null>();
+  /** The collection's name, for the first prompt (L2-365 criterion 2). */
+  readonly name = input('');
+  protected readonly canGenerate = computed(() => !!this.admin.session()?.imageGeneration);
+  protected readonly generating = signal(false);
+  protected readonly draft = computed(
+    () =>
+      `Wide panoramic photograph for a collection of family outings called “${this.name().trim() || 'Untitled'}”: families outdoors together, open sky on the left for the title, bright natural light`,
+  );
+  /** The picked option joins the uploads of this visit, chosen. */
+  protected readonly keep = async (option: GeneratedOption) => {
+    const made = await this.api.keepGenerated(option.id);
+    this.uploads.update((all) => [
+      { ...made, generated: true, name: made.alt || 'A generated image with no description yet' },
+      ...all,
+    ]);
+    this.picked.set(made.photoId);
+    this.generating.set(false);
+  };
   /** Another image than the current one. */
   readonly chosen = output<HeroChoice>();
   protected readonly src = photoSrc;
@@ -107,6 +156,7 @@ export class HeroSheet {
 
   start() {
     this.problem.set('');
+    this.generating.set(false);
     this.picked.set(this.current()?.photoId ?? '');
     this.open.set(true);
   }
@@ -140,9 +190,10 @@ export class HeroSheet {
 }
 
 const tooLarge = 'This image is over 8 MB.';
-const named = ({ photoId, alt }: HeroChoice): Tile => ({
+const named = ({ photoId, alt, generated }: HeroChoice): Tile => ({
   photoId,
   alt,
+  generated,
   name: alt || 'An image with no description yet',
 });
 function refusal(file: File) {

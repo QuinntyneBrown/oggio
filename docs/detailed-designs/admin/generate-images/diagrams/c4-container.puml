@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Container — Generate images
+Person(editor, "Editor or owner")
+Person(family, "Family or visitor")
+System_Boundary(og, "Oggio") {
+  Container(admin, "Admin web app", "Angular", "The generate panel in Event\nImages and the Hero image sheet")
+  Container(web, "Family web app", "Angular", "Event and collection pages\nwith the Illustration label")
+  Container(api, "Oggio API", "ASP.NET Core, SkiaSharp", "Calls the model, checks and\nencodes pictures, keeps drafts")
+  ContainerDb(db, "Oggio database", "SQL", "Draft book, photo bytes,\ncatalogue and collections")
+  Container(vault, "Key Vault", "Azure", "The Gemini API key")
+}
+System_Ext(gemini, "Gemini API", "gemini-2.5-flash-image and\ngemini-3-pro-image-preview")
+Rel(editor, admin, "Generate, change, use", "HTTPS")
+Rel(admin, api, "POST generated-images", "HTTPS, admin session")
+Rel(api, gemini, "generateContent", "HTTPS, x-goog-api-key")
+Rel(api, db, "Drafts, limits and photos", "EF Core")
+Rel(api, vault, "Reads the key at start", "Managed identity")
+Rel(family, web, "Open a page", "HTTPS")
+Rel(web, api, "Public page data", "HTTPS")
+@enduml

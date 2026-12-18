@@ -139,6 +139,23 @@ public sealed class CollectionPageTests : IAsyncLifetime
     private static string[] Titles(JsonElement section) =>
         [.. section.GetProperty("events").EnumerateArray().Select(card => card.GetProperty("title").GetString()!)];
 
+    // L2-367 criteria 2 and 4.
+    [Fact]
+    public async Task AGeneratedHeroIsMarkedAsAnIllustrationAndNothingElseIsSaid()
+    {
+        await Save(Book(Draft("Summer by the Water", "summer", Canoe)));
+        Assert.False((await Read()).GetProperty("hero").TryGetProperty("illustration", out _));
+
+        var book = Book(Draft("Summer by the Water", "summer", Canoe));
+        book.Generated[Hero.ToString("N")] = new("gemini-3-pro-image-preview", "A private prompt", Now);
+        await Save(book);
+        clock.Advance(TimeSpan.FromSeconds(61));
+        var body = await visitor.GetStringAsync("/api/collections/summer");
+        Assert.True(JsonDocument.Parse(body).RootElement.GetProperty("hero").GetProperty("illustration").GetBoolean());
+        Assert.DoesNotContain("A private prompt", body);
+        Assert.DoesNotContain("gemini", body);
+    }
+
     // L2-332 criteria 1, 3, 4, 8 and 10, L2-342 criterion 1.
     [Fact]
     public async Task AnyoneReadsThePublishedVersion()

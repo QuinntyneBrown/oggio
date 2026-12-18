@@ -1,0 +1,38 @@
+@startuml
+title UML sequence behaviour — Label a generated picture for families
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Family or visitor" as u
+box "Frontend — Family Angular" #E0F2FE
+  participant "Event or Collection page" as p
+  participant "PhotoGallery or CollectionHero" as h
+  participant "IllustrationLabel" as l
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "Events or Collections controller" as c
+  participant "EventPages or CollectionPages" as g
+  participant "CataloguePhotos or CollectionBook" as k
+end box
+u -> p : Open the page
+p -> c : GET /api/events/{id} or /api/collections/{slug}
+c -> g : Build the page
+g -> k : Photos, or the hero and how it was made
+k --> g : L2-367 illustration is true where the origin is generated
+g --> c : Page data without the prompt, the model or who made it
+c --> p : 200
+p -> h : Photos or hero
+alt the picture that shows is an illustration
+h -> l : Draw at the top left
+l --> u : L2-367 "Illustration" on the picture, read once after its alt text
+else a photograph
+h --> u : The picture with no label
+end
+@enduml

@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { AdminPage } from './admin';
+import { AdminGenerate } from './admin-generate';
 import { AdminUpload } from './admin-upload';
 
 /** Event image manager, including deep links from the catalogue and Home page. */
@@ -30,6 +31,18 @@ export class AdminImagesPage extends AdminPage {
   readonly closePanel = this.button('Close details');
   readonly uploadButton = this.button('Upload images').first();
   readonly upload = new AdminUpload(this.page);
+  readonly generateButton = this.main.getByRole('button', { name: 'Generate', exact: true }).first();
+  readonly generateOne = this.emptyDropZone.getByRole('button', { name: 'Generate one' });
+  readonly generateTile = this.main.locator('.add.split').getByRole('button', { name: 'Generate' });
+  readonly uploadTile = this.main.locator('.add.split').getByRole('button', { name: 'Upload' });
+  readonly generateInstead = this.upload.dialog.getByRole('button', {
+    name: 'No photo? Generate one',
+  });
+  readonly generate = new AdminGenerate(
+    this.page.getByRole('dialog', { name: 'Generate an image' }),
+  );
+  readonly madeWith = this.page.locator('.made-with');
+  readonly origin = this.page.getByRole('term').last();
   readonly notice = this.status.filter({ has: this.button('Dismiss') });
   readonly warning = this.text('1 image needs alt text.');
   readonly altNotice = this.main.locator('.needs-alt');
@@ -45,6 +58,18 @@ export class AdminImagesPage extends AdminPage {
   readonly keep = this.confirmation.getByRole('button', { name: 'Keep it' });
   readonly undo = this.button('Undo');
 
+  startGenerating() {
+    return this.generateButton.click();
+  }
+  generateFromEmpty() {
+    return this.generateOne.click();
+  }
+  generateFromTile() {
+    return this.generateTile.click();
+  }
+  generateFromUpload() {
+    return this.generateInstead.click();
+  }
   startUpload() {
     return this.uploadButton.click();
   }

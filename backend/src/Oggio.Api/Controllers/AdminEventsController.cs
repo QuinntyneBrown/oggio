@@ -38,10 +38,12 @@ public sealed class AdminEventsController(AdminCatalogue catalogue, AdminDirecto
     }
 
     [HttpGet("photos/{id:guid}")]
-    public async Task<IActionResult> Photo(Guid id, [FromServices] AdminCollections collections, CancellationToken token)
+    public async Task<IActionResult> Photo(Guid id, [FromServices] AdminCollections collections,
+        [FromServices] GeneratedImages generated, CancellationToken token)
     {
         await catalogue.Load(token);
-        var photo = await catalogue.Photo(id, false, token) ?? await collections.Photo(id, token);
+        var photo = await catalogue.Photo(id, false, token) ?? await collections.Photo(id, token)
+            ?? await generated.Photo(id, token);
         return photo == null ? NotFound() : File(photo.Bytes, photo.ContentType);
     }
 
@@ -53,6 +55,20 @@ public sealed class AdminEventsController(AdminCatalogue catalogue, AdminDirecto
         var (photo, image) = await PhotoUpload.Read(file, directory.Me.Name, clock.GetUtcNow(), token);
         return await catalogue.Add(item, photo, image, token);
     }
+
+    public record UseGenerated(string? ImageId);
+
+    /// <summary>A generated draft joins the gallery as an upload does. Its photo is already stored (L2-364).</summary>
+    [HttpPost("events/{eventId}/images/generated")]
+    public Task<ActionResult<AdminEvent>> AddGenerated(string eventId, UseGenerated request,
+        [FromServices] GeneratedImages generated, CancellationToken token) =>
+        AdminGeneratedImagesController.Answer(this, async () =>
+        {
+            var item = await Event(eventId, token);
+            var image = generated.Image(await generated.Take(request.ImageId, "event", token));
+            var cover = item.CoverId ?? (image.Alt.Length > 0 ? image.Id : null);
+            return await catalogue.Save(item with { Images = [.. item.Images, image], CoverId = cover }, token);
+        });
 
     public record EditAlt(string? Alt);
 

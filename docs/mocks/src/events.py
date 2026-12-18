@@ -115,7 +115,7 @@ def register(g):
     def shell(main, member):
         return app("today", main, signed_in=True) if member else visitor(main)
 
-    def gallery(e, muted=False):
+    def gallery(e, muted=False, illustration=False):
         photos = e.get("photos")
         if not photos:
             return ""
@@ -126,8 +126,11 @@ def register(g):
                 f'<li><button class="photo-gallery__thumb" type="button" aria-pressed="{"true" if n == 0 else "false"}" aria-label="Photo {n + 1}: {esc(a)}">'
                 f'<img src="../../assets/carousels/{k}.jpg" alt="" loading="lazy"></button></li>' for n, (k, a) in enumerate(photos))
             thumbs = f'<ul class="photo-gallery__thumbs" aria-label="Photos">{items}</ul>'
-        return (f'<div class="photo-gallery{" photo-gallery--muted" if muted else ""}">'
-                f'<img class="photo-gallery__main" src="../../assets/carousels/{key}.jpg" alt="{esc(alt)}">{thumbs}</div>')
+        # Text on a solid chip, read once after the photo's alt text (L2-367).
+        label = ('<span class="illustration-label photo-gallery__label"><span class="visually-hidden">, </span>Illustration</span>'
+                 if illustration else "")
+        return (f'<div class="photo-gallery{" photo-gallery--muted" if muted else ""}"><div class="photo-gallery__frame">'
+                f'<img class="photo-gallery__main" src="../../assets/carousels/{key}.jpg" alt="{esc(alt)}">{label}</div>{thumbs}</div>')
 
     def fact(ic, term, value, more=""):
         second = f'<span class="fact-list__note">{esc(more)}</span>' if more else ""
@@ -264,7 +267,7 @@ def register(g):
 
     BACK = f'<a class="back-link" href="{P("today")}">{icon("arrow-left")}Back</a>'
 
-    def page(e=STORY, *, member=False, state="", shared=False, also=SIMILAR, also_state="", fits=True):
+    def page(e=STORY, *, member=False, state="", shared=False, also=SIMILAR, also_state="", fits=True, illustration=False):
         sheet = D("event-share", "member" if member else "default")
         hide = (f'<div class="event-own"><button class="btn btn--ghost btn--sm" type="button" data-mock-href="{D("not-interested")}">{icon("eye-off")}Not interested'
                 f'<span class="visually-hidden">: {esc(e["title"])}</span></button></div>')
@@ -275,7 +278,7 @@ def register(g):
             tone, ic, first, second, _ = STATUS[state]
             banner += f'<p class="status-banner status-banner--{tone}" role="status">{icon(ic)}<span><strong>{first}</strong> {second}</span></p>'
         kicker = " · ".join(x for x in (e.get("category"), e.get("area")) if x)
-        photo = gallery(e, muted=state in ("past", "cancelled"))
+        photo = gallery(e, muted=state in ("past", "cancelled"), illustration=illustration)
         body = detail(e, member)
         side = panels(e, member, fits)
         split = ""
@@ -308,10 +311,14 @@ def register(g):
       {fixed}''', member)
 
     states = ["default", "bare", "one-photo", "edge", "loading", "error", "phone", "shared", "member", "sold-out", "cancelled", "past", "not-found",
-              "also-like-few", "also-like-long", "also-like-loading", "also-like-error", "also-like-none"]
-    screen("event", "page", "Event", states, route="/e/:slug", opens_from="today", reqs=R_EVENT,
+              "also-like-few", "also-like-long", "also-like-loading", "also-like-error", "also-like-none", "illustration"]
+    screen("event", "page", "Event", states, route="/e/:slug", opens_from="today", reqs=R_EVENT + " L2-367",
            na={"empty": "An event always has a title, a time, a venue and a price. With nothing else to show, the page is the `bare` state."})
     add("event", "default", "A visitor with no household: photos, the facts, the score, every detail and the invitation to get picks.", page())
+    add("event", "illustration", "The first photo was generated, so it carries “Illustration” at its top left. The second photo was uploaded and has none.",
+        page(illustration=True),
+        note("The label is text on a solid chip, not part of the picture. A screen reader reads it once, after the alt text (L2-367).",
+             "top: 5rem; right: 1rem;"))
     add("event", "bare", "Nothing added, no photo, no score and no listing: the title, When, Where, Price, Share, Calendar and Directions. Nothing looks missing.",
         page(BARE, also=None),
         note("With no listing there is no main action, so there is no bottom bar on a phone and Share stays in the row (L2-295).", "top: 5rem; right: 1rem;"))

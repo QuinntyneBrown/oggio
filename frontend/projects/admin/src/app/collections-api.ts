@@ -27,7 +27,10 @@ export interface HeroImage {
   alt: string;
   focus: 'top' | 'middle' | 'bottom';
 }
-export type HeroChoice = Pick<HeroImage, 'photoId' | 'alt'>;
+export type HeroChoice = Pick<HeroImage, 'photoId' | 'alt'> & {
+  /** Made with Nano Banana, here or by og (L2-365 criterion 5). */
+  generated?: boolean;
+};
 /** What the editor changes so far (L2-326, L2-327). */
 export interface CollectionWords {
   name: string;
@@ -198,6 +201,12 @@ export class CollectionsApi {
     const data = new FormData();
     data.append('file', file);
     return firstValueFrom(this.http.post<HeroChoice>(root + '/heroes', data, { headers }));
+  }
+  /** A generated option becomes a hero upload (L2-365). */
+  keepGenerated(imageId: string) {
+    return firstValueFrom(
+      this.http.post<HeroChoice>(root + '/heroes/generated', { imageId }, { headers }),
+    );
   }
   /** Up to six events that can join, by title. Those in `except` are already in. */
   findEvents(q: string, except: string[]) {

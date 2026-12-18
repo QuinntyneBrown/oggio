@@ -69,7 +69,11 @@ public sealed record CollectionRow(Guid Id, string Slug, string Name, string Tag
 public sealed record CollectionList(CollectionRow[] Rows);
 
 /// <summary>An image the team can use as a hero, with its description (L2-327 criterion 2).</summary>
-public sealed record HeroChoice(string PhotoId, string Alt);
+public sealed record HeroChoice(string PhotoId, string Alt)
+{
+    /// <summary>Made with Nano Banana, here or by og (L2-365 criterion 5).</summary>
+    public bool Generated { get; init; }
+}
 
 /// <summary>
 /// A collection a carousel can show: any other that is published or scheduled (L2-329 criterion 4). <c>Events</c> counts
@@ -144,7 +148,8 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
         var book = Book(await Load(token));
         var item = book.Collections.Find(item => item.Id == id) ?? throw new KeyNotFoundException();
         var others = CollectionEditor.Others(item, book).ToDictionary(other => other.Id, CollectionEditor.Shown);
-        return (await pages.Preview(item.Draft, others.GetValueOrDefault, PhotoPath, new(listings, photos, scores), mail.Ready, token)).Bytes;
+        return (await pages.Preview(item.Draft, others.GetValueOrDefault, PhotoPath, new(listings, photos, scores), mail.Ready,
+            CollectionPages.Generated(book, item.Draft), token)).Bytes;
     }
 
     private async Task<CollectionDetail> Detail(StoredCollection item, CollectionBook book, CancellationToken token)
@@ -370,19 +375,36 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
     /// <summary>Every collection's hero, the latest edit first, then the newest described covers of events (L2-327 criterion 2).</summary>
     internal async Task<HeroChoice[]> Heroes(CancellationToken token)
     {
-        var heroes = Book(await Load(token)).Collections.OrderByDescending(item => item.History[^1].At)
-            .Select(item => item.Draft.Hero).OfType<HeroImage>().Select(hero => new HeroChoice(hero.PhotoId, hero.Alt)).ToArray();
+        var book = Book(await Load(token));
+        var heroes = book.Collections.OrderByDescending(item => item.History[^1].At)
+            .Select(item => item.Draft.Hero).OfType<HeroImage>()
+            .Select(hero => new HeroChoice(hero.PhotoId, hero.Alt) { Generated = book.Generated.ContainsKey(hero.PhotoId) }).ToArray();
         await catalogue.Load(token);
-        var covers = catalogue.Covers().Take(MostCovers).Select(image => new HeroChoice(image.Id, image.Alt));
+        var covers = catalogue.Covers().Take(MostCovers)
+            .Select(image => new HeroChoice(image.Id, image.Alt) { Generated = image.Origin == "generated" });
         return [.. heroes.Concat(covers).DistinctBy(choice => choice.PhotoId)];
     }
 
     /// <summary>Keeps an uploaded hero, and removes those uploaded over a day ago that nothing uses.</summary>
-    internal async Task<HeroChoice> Upload(EncodedPhoto image, CancellationToken token)
+    internal Task<HeroChoice> Upload(EncodedPhoto image, CancellationToken token) => Keep(Guid.NewGuid(), image, null, token);
+
+    /// <summary>Keeps a generated draft as an upload. Its photo is already stored, and the book records how it was made.</summary>
+    internal Task<HeroChoice> Keep(GeneratedImages generated, string? imageId, CancellationToken token) =>
+        Keep(default, null, async () =>
+        {
+            var draft = await generated.Take(imageId, "hero", token);
+            return (Guid.Parse(draft.Id), draft.Alt, generated.Hero(draft));
+        }, token);
+
+    private async Task<HeroChoice> Keep(Guid id, EncodedPhoto? image, Func<Task<(Guid Id, string Alt, GeneratedHero Made)>>? draft,
+        CancellationToken token)
     {
-        var id = Guid.NewGuid();
         for (var attempt = 0; ; attempt++)
         {
+            var alt = "";
+            GeneratedHero? made = null;
+            // Taken again on each attempt: a failed save forgets what was staged.
+            if (draft != null) (id, alt, made) = await draft();
             var row = await Load(token);
             var book = Book(row);
             var now = clock.GetUtcNow();
@@ -393,14 +415,15 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
                 db.AdminPhotos.Remove(new() { Id = Guid.Parse(old), Bytes = [], ContentType = "" });
             }
             book.Uploads[id.ToString("N")] = now;
-            db.AdminPhotos.Add(new() { Id = id, Bytes = image.Bytes, ContentType = image.ContentType });
+            if (made != null) book.Generated[id.ToString("N")] = made;
+            if (image != null) db.AdminPhotos.Add(new() { Id = id, Bytes = image.Bytes, ContentType = image.ContentType });
             if (row == null) db.AdminDocuments.Add(row = new() { Id = CollectionStore.Id, Data = "" });
             row.Data = JsonSerializer.Serialize(book);
             row.Version = Guid.NewGuid();
             try
             {
                 await db.SaveChangesAsync(token);
-                return new(id.ToString("N"), "");
+                return new(id.ToString("N"), alt) { Generated = made != null };
             }
             catch (DbUpdateException) when (attempt < 2) { db.ChangeTracker.Clear(); }
         }
@@ -422,7 +445,9 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
         if (!book.Uploads.ContainsKey(photoId) && !book.Uses(photoId))
         {
             await catalogue.Load(token);
-            if (!catalogue.Covers().Any(image => image.Id == photoId)) return false;
+            if (catalogue.Covers().FirstOrDefault(image => image.Id == photoId) is not { } cover) return false;
+            // A generated cover stays an illustration as a hero (L2-367).
+            if (cover.Origin == "generated") book.Generated[photoId] = new(cover.Model ?? "", cover.Prompt ?? "", clock.GetUtcNow());
         }
         return await db.AdminPhotos.AnyAsync(photo => photo.Id == id, token);
     }

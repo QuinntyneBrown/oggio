@@ -10,6 +10,8 @@ export class CollectionPage extends AppScreen {
   readonly hero = this.page.locator('og-collection-hero');
   readonly picture = this.hero.locator('img');
   readonly band = this.hero.locator('.band');
+  /** The label of a hero made with AI (L2-367). */
+  readonly illustration = this.hero.locator('og-illustration-label');
   readonly count = this.hero.locator('.count');
   readonly tagline = this.hero.locator('.tagline');
   readonly intro = this.page.locator('.intro');

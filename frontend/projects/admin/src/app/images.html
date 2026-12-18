@@ -17,14 +17,26 @@
         <h1 #title ogPageHeading>{{ event.title }}</h1>
         <p>{{ event.day }} {{ event.date }} · {{ event.time }} · {{ event.venue }}</p>
       </div>
-      <og-button
-        size="sm"
-        variant="accent"
-        [block]="true"
-        (activated)="upload.set(true)"
-        [disabled]="task.busy()"
-        ><og-icon name="upload" /> Upload images</og-button
-      >
+      <div class="heading-actions">
+        @if (canGenerate()) {
+          <og-button
+            size="sm"
+            variant="secondary"
+            [block]="true"
+            (activated)="generating.set(true)"
+            [disabled]="task.busy()"
+            ><og-icon name="sparkles" /> Generate</og-button
+          >
+        }
+        <og-button
+          size="sm"
+          variant="accent"
+          [block]="true"
+          (activated)="upload.set(true)"
+          [disabled]="task.busy()"
+          ><og-icon name="upload" /> Upload images</og-button
+        >
+      </div>
     </div>
     <og-event-tabs [event]="event.id" />
     @if (info.missing) {
@@ -43,13 +55,27 @@
       <div class="empty" (dragover)="$event.preventDefault()" (drop)="uploader.drop($event)">
         <span class="symbol"><og-icon name="image-off" /></span>
         <h2>No images yet</h2>
-        <p>
-          Events without a picture can’t be shown on the home page. Drop photos here, or upload
-          them.
-        </p>
-        <og-button size="sm" (activated)="upload.set(true)"
-          ><og-icon name="upload" /> Upload images</og-button
-        >
+        @if (canGenerate()) {
+          <p>
+            Events without a picture can’t be shown on the home page. Upload a photo, or generate
+            an illustration from the event details.
+          </p>
+        } @else {
+          <p>
+            Events without a picture can’t be shown on the home page. Drop photos here, or upload
+            them.
+          </p>
+        }
+        <div class="empty-actions">
+          <og-button size="sm" (activated)="upload.set(true)"
+            ><og-icon name="upload" /> Upload images</og-button
+          >
+          @if (canGenerate()) {
+            <og-button size="sm" variant="secondary" (activated)="generating.set(true)"
+              ><og-icon name="sparkles" /> Generate one</og-button
+            >
+          }
+        </div>
       </div>
     } @else {
       <div class="layout">
@@ -72,6 +98,7 @@
                   [attr.aria-label]="
                     (photo.alt || 'Image ' + ($index + 1) + ' without alt text') +
                     (isCover ? ' — Cover' : '') +
+                    (photo.origin === 'generated' ? ' — Generated' : '') +
                     (!photo.alt ? ' — No alt' : '')
                   "
                   [attr.aria-pressed]="photo.id === selected()"
@@ -80,6 +107,9 @@
                   <img [src]="photo.src" [alt]="photo.alt" />
                   @if (isCover) {
                     <span class="chip star"><og-icon name="star" /> Cover</span>
+                  }
+                  @if (photo.origin === 'generated') {
+                    <span class="chip made"><og-icon name="sparkles" /> Generated</span>
                   }
                   @if (!photo.alt) {
                     <span class="chip warning"><og-icon name="alert-triangle" /> No alt</span>
@@ -91,9 +121,20 @@
               </li>
             }
             <li>
-              <button class="add" (click)="upload.set(true)" [disabled]="task.busy()">
-                <og-icon name="upload" /> Add more
-              </button>
+              @if (canGenerate()) {
+                <div class="add split">
+                  <button (click)="upload.set(true)" [disabled]="task.busy()">
+                    <og-icon name="upload" /> Upload
+                  </button>
+                  <button (click)="generating.set(true)" [disabled]="task.busy()">
+                    <og-icon name="sparkles" /> Generate
+                  </button>
+                </div>
+              } @else {
+                <button class="add" (click)="upload.set(true)" [disabled]="task.busy()">
+                  <og-icon name="upload" /> Add more
+                </button>
+              }
             </li>
           </ul>
         </section>
@@ -139,9 +180,23 @@
       #uploader
       [eventId]="event.id"
       [(open)]="upload"
+      [canGenerate]="canGenerate()"
       (updated)="list.update($event)"
       (added)="added($event)"
+      (generate)="upload.set(false); generating.set(true)"
     />
+    @if (canGenerate()) {
+      <og-dialog heading="Generate an image" [(open)]="generating" [busy]="false">
+        @if (generating()) {
+          <og-generate-image
+            kind="event"
+            [draft]="draft(event)"
+            useLabel="Add to event"
+            [use]="addGenerated"
+          />
+        }
+      </og-dialog>
+    }
   } @else {
     <div class="empty">
       <h1 ogPageHeading>Event unavailable</h1>
@@ -193,9 +248,18 @@
       <dl class="small">
         <dt>Size</dt>
         <dd>{{ photo.dims }} · {{ photo.size }}</dd>
-        <dt>Uploaded</dt>
+        <dt>{{ photo.origin === 'generated' ? 'Generated' : 'Uploaded' }}</dt>
         <dd>{{ photo.uploadedBy }}, {{ photo.uploadedAt }}</dd>
       </dl>
+      @if (photo.origin === 'generated') {
+        <div class="made-with small">
+          <strong class="inline"><og-icon name="sparkles" /> Made with Nano Banana</strong>
+          <p>Families see it labelled “Illustration”.</p>
+          @if (photo.prompt) {
+            <p class="muted">Prompt: {{ photo.prompt }}</p>
+          }
+        </div>
+      }
       @if (cover()) {
         <p class="cover-label star inline"><og-icon name="star" /> This is the cover</p>
       } @else {

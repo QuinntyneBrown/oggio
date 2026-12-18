@@ -131,6 +131,13 @@ export class AdminServer {
   ];
   readonly session: Session = { me: this.members[0], configured: true, emailInvites: true };
   googleAccount = this.members[0];
+  /** What was asked of Nano Banana: each prompt, and each instruction with the option it changes. */
+  readonly generations: { kind?: string; prompt?: string; id?: string; instruction?: string }[] = [];
+  /** The pictures the next generation returns. One or two, as the model sends them. */
+  generated = [
+    { id: 'g1', src: '/api/admin/photos/g1', alt: 'Families carrying paper lanterns at dusk' },
+    { id: 'g2', src: '/api/admin/photos/g2', alt: '' },
+  ];
   readonly data = catalogue();
   readonly drafts: CarouselDetail[] = [];
   /** Collections are off until a test sets `session.collections`. */
@@ -592,6 +599,10 @@ export class AdminServer {
         : route.fulfill({ status: 204 });
     }
     const asset = /^\/api\/(?:admin\/photos|home-pick\/photo)\/([a-z]\d|upload\d+)$/.exec(path);
+    // A generated picture is drawn from a photo of the mocks.
+    const made = /^g(\d)$/.exec(asset?.[1] ?? '');
+    if (method === 'GET' && made)
+      return route.fulfill({ path: resolve(photos, 's' + made[1] + '.jpg') });
     if (method === 'GET' && asset) {
       const file = this.uploads.get(asset[1]);
       if (file)
@@ -622,6 +633,12 @@ export class AdminServer {
     if (!this.session.me) return route.fulfill({ status: 401 });
     if (method !== 'GET' && request.headers()['x-oggio-admin'] !== '1')
       return this.unexpected(route);
+    if (resource === 'generated-images' && method === 'POST') {
+      const asked = request.postDataJSON() as { kind?: string; prompt?: string; instruction?: string };
+      this.generations.push(id ? { id, instruction: asked.instruction } : asked);
+      if (!id) return json({ options: this.generated });
+      return json({ id: 'g3', src: '/api/admin/photos/g3', alt: 'Lanterns in warmer light' });
+    }
     if (resource === 'carousels') return this.carousels(route, id, action, imageId);
     if (resource === 'collections')
       return this.collections.answer(route, id, action, this.session.me.name);
@@ -727,7 +744,24 @@ export class AdminServer {
     const event = this.data.events.find((item) => item.id === id);
     if (resource !== 'events' || action !== 'images' || !event) return this.unexpected(route);
     const image = event.images.find((item) => item.id === imageId);
-    if (
+    if (method === 'POST' && imageId === 'generated') {
+      const key = (request.postDataJSON() as { imageId: string }).imageId;
+      const option = [...this.generated, { id: 'g3', alt: 'Lanterns in warmer light' }].find(
+        (item) => item.id === key,
+      );
+      if (!option) return this.unexpected(route);
+      const asked = this.generations.find((item) => item.prompt);
+      event.images = [
+        ...event.images,
+        {
+          ...photo(key, option.alt),
+          origin: 'generated',
+          model: 'gemini-2.5-flash-image',
+          prompt: asked?.prompt,
+        },
+      ];
+      if (option.alt) event.coverId ??= key;
+    } else if (
       method === 'POST' &&
       !imageId &&
       request.headers()['content-type']?.startsWith('multipart/form-data')
