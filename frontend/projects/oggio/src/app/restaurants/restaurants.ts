@@ -74,6 +74,20 @@ interface Card {
           />
           Open now
         </label>
+        <fieldset class="family">
+          <legend>For families</legend>
+          @for (item of familyChoices; track item[0]) {
+            <label class="check">
+              <input
+                type="checkbox"
+                [name]="item[0]"
+                [checked]="filters().family.includes(item[0])"
+                (change)="toggle(item[0], $any($event.target).checked)"
+              />
+              {{ item[1] }}
+            </label>
+          }
+        </fieldset>
       </form>
       @if (source.error()) {
         <section class="note" role="alert">
@@ -146,10 +160,17 @@ export class Restaurants {
     cuisine: this.query().get('cuisine') ?? '',
     price: this.query().get('price') ?? '',
     openNow: this.query().get('openNow') === 'true',
+    family: (this.query().get('family') ?? '').split(',').filter(Boolean),
   }));
+  protected readonly familyChoices = [
+    ['kidsMenu', 'Kids’ menu'],
+    ['highChairs', 'High chairs'],
+    ['patio', 'Patio'],
+    ['playArea', 'Play area'],
+  ] as const;
   protected readonly filtered = computed(() => {
     const f = this.filters();
-    return !!(f.area || f.cuisine || f.price || f.openNow);
+    return !!(f.area || f.cuisine || f.price || f.openNow || f.family.length);
   });
   /** The answer is public, so the request carries no cookie. */
   protected readonly source = httpResource<{ restaurants: Card[] }>(() => {
@@ -159,6 +180,7 @@ export class Restaurants {
     if (f.cuisine) params.set('cuisine', f.cuisine);
     if (f.price) params.set('price', f.price);
     if (f.openNow) params.set('openNow', 'true');
+    if (f.family.length) params.set('family', f.family.join(','));
     return { url: '/api/restaurants?' + params, credentials: 'omit' };
   });
   protected readonly cards = computed(() =>
@@ -174,6 +196,11 @@ export class Restaurants {
       queryParams: { [name]: value || null },
       queryParamsHandling: 'merge',
     });
+  }
+
+  protected toggle(item: string, on: boolean) {
+    const chosen = this.filters().family.filter((x) => x !== item);
+    this.set('family', (on ? [...chosen, item] : chosen).join(','));
   }
 
   protected clear() {

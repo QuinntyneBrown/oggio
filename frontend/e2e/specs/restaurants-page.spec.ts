@@ -53,6 +53,24 @@ test.describe('a visitor', () => {
     await expect(cards.first().getByRole('link')).toHaveAttribute('href', '/r/pasta-corner');
   });
 
+  test('narrows by family details, kept in the address (L2-385)', async ({ api, page }) => {
+    void api;
+    const asked: string[] = [];
+    await page.route('**/api/restaurants?*', (route) => {
+      asked.push(new URL(route.request().url()).search);
+      return route.fulfill({ json: { restaurants: [] } });
+    });
+    await page.goto('/restaurants');
+    await page.getByRole('checkbox', { name: 'High chairs' }).check();
+    await page.getByRole('checkbox', { name: 'Patio' }).check();
+    await expect(page).toHaveURL(/family=highChairs,patio/);
+    expect(asked.at(-1)).toContain('family=highChairs%2Cpatio');
+    await page.getByRole('checkbox', { name: 'High chairs' }).uncheck();
+    await expect(page).toHaveURL(/family=patio$/);
+    await page.goto('/restaurants?family=playArea');
+    await expect(page.getByRole('checkbox', { name: 'Play area' })).toBeChecked();
+  });
+
   test('keeps filters in the address and asks the list for them (L2-385)', async ({
     api,
     page,

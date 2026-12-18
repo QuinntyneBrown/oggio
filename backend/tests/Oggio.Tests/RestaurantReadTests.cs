@@ -92,6 +92,14 @@ public sealed class RestaurantReadTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Family_details_narrow_the_list_to_restaurants_that_list_all_of_them()
+    {
+        Assert.Equal(["Bangkok Table", "Kanata Kitchen", "Late Diner", "Pasta Corner"], await Names("?family=kidsMenu"));
+        Assert.Empty(await Names("?family=kidsMenu,patio"));
+        Assert.Empty(await Names("?family=playArea"));
+    }
+
+    [Fact]
     public async Task Open_now_uses_the_restaurants_own_hours_including_a_period_that_runs_past_midnight()
     {
         Assert.Equal(["Late Diner", "Pasta Corner"], await Names("?area=Centretown&openNow=true"));
