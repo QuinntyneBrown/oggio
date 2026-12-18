@@ -1,4 +1,4 @@
-// Unit Test
+// Acceptance Test
 // Traces to: L2-402
 // Description: Similar titles are worked out by fixed rules over the loaded list.
 import { describe, expect, it } from 'vitest';
