@@ -12,6 +12,8 @@ export interface RestaurantRow {
   priceRange: number | null;
   status: 'published' | 'draft' | 'closed';
   updatedAt: string;
+  /** How many photos it has (L2-387). */
+  photos?: number;
 }
 
 /** What the form changes. A save replaces the restaurant, so the parts the form does not show are sent back as they were (L2-374). */
