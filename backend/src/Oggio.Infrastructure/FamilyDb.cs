@@ -29,6 +29,7 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
     public DbSet<KeptEventRow> KeptEvents => Set<KeptEventRow>();
     public DbSet<EventDetailRow> EventDetails => Set<EventDetailRow>();
     public DbSet<ItemTagRow> ItemTags => Set<ItemTagRow>();
+    public DbSet<TagStyleRow> TagStyles => Set<TagStyleRow>();
     public DbSet<ShareContactRow> ShareContacts => Set<ShareContactRow>();
     public DbSet<ShareRow> Shares => Set<ShareRow>();
     public DbSet<ShareStopRow> ShareStops => Set<ShareStopRow>();
@@ -153,6 +154,12 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
         tag.Property(x => x.Label).HasMaxLength(TagRules.Longest);
         tag.Property(x => x.AddedBy).HasMaxLength(254);
         tag.HasIndex(x => x.Key);
+        var style = model.Entity<TagStyleRow>();
+        style.HasKey(x => x.Key);
+        style.Property(x => x.Key).HasMaxLength(TagRules.Longest);
+        style.Property(x => x.Colour).HasMaxLength(8);
+        style.Property(x => x.Meaning).HasMaxLength(TagRules.LongestMeaning);
+        style.Property(x => x.UpdatedBy).HasMaxLength(254);
         var contact = model.Entity<ShareContactRow>();
         contact.Property(x => x.Member).HasMaxLength(16);
         contact.Property(x => x.Name).HasMaxLength(60);
