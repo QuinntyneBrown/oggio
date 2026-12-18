@@ -1,0 +1,41 @@
+@startuml
+title UML sequence behaviour — Rename a tag everywhere
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Editor" as u
+box "Frontend" #E0F2FE
+  participant "ManageTags" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminTagsController" as c
+  participant "TagRules" as k
+  participant "ItemTagStore" as s
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+u -> p : Edit "Date night": name "Date Night", colour Rose, Save
+p -> c : POST /api/admin/tags/rename {from, to}
+c -> k : Clean and check the new name (L2-391)
+alt the new name is invalid
+  c --> p : 400 with the message
+else nobody carries "from"
+  c --> p : 404
+  p --> u : Nobody uses "Date night" any more. The list reloads (L2-399)
+else valid
+  c -> s : Rename(from, to, actor)
+  s -> db : Begin
+  s -> db : Delete rows of items that already carry "to"
+  s -> db : Move the other rows to the key and label of "to"
+  s -> db : Move the style of "from" to "to" unless "to" has one (L2-400)
+  s -> db : Bump the item-tags revision, commit (L2-399 criterion 5)
+  c --> p : 200 with every tag in use and its style
+  p -> c : PUT /api/admin/tags/styles {tag, colour, meaning}
+  c --> p : 200
+  p --> u : Saved "Date Night". Every tagged item shows the new name.
+end
+@enduml

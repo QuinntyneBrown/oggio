@@ -14,6 +14,8 @@ PAGE = "pages/admin-tags/"
 SUBTLE = ("Tag text on its chip", "--color-fg-default", "--color-bg-subtle", 4.5)
 MARKED = ("Searched-for tag on its chip", "--color-fg-accent", "--color-accent-subtle", 4.5)
 LEFT_OUT = ("Left-out tag on its chip", "--color-danger-fg", "--color-danger-bg", 4.5)
+COLOURS = ("sand", "sun", "leaf", "sky", "rose", "ink")
+TINTS = [(f"{c.title()} tag text on its chip", f"--color-tag-{c}-fg", f"--color-tag-{c}-bg", 4.5) for c in COLOURS]
 
 
 def adm(markup, width="100%"):
@@ -34,6 +36,7 @@ REMOVABLE = part(PAGE + "default", "adm-tag", 0)      # a chosen tag with its re
 NOT = part(PAGE + "leave-out", "adm-tag--not", 0)
 SEARCHED = part(PAGE + "default", "adm-tag--marked", 0)
 LIST_3 = part("pages/admin-events/tags", "adm-tags", 0)
+COLOURED = " ".join(f'<span class="adm-tag{"" if c == "sand" else " adm-tag--" + c}"><span>{c.title()}</span></span>' for c in COLOURS)
 TAG_CODE = """<span class="adm-tags" role="list" aria-label="Tags">
   <span role="listitem"><span class="adm-tag adm-tag--marked"><span>Date Night</span></span></span>
   <span role="listitem"><span class="adm-tag"><span>18+</span></span></span>
@@ -52,13 +55,15 @@ tag = {
     "lead": "A label in staff’s own words on an event, a restaurant or a film. Families never see one.",
     "native": "<code>&lt;span&gt;</code>, in a <code>role=\"list\"</code> when a row shows several",
     "overview": "<p>Use a tag to show what staff have labelled an item with, on a row, in the Tags field and in the Tags filter. "
-                "A tag is only its text: it has no colour of its own and no icon. A row shows its first three and counts the rest. "
+                "A tag has its text and one of six colours that staff choose on the Manage tags tab (L2-400), and no icon. A row shows its first three and counts the rest. "
                 "For a choice a family makes, use a <a href=\"chip.html\">chip</a>; for a state Oggio works out, use a <a href=\"status-flag.html\">status flag</a>.</p>",
     "anatomy": {"figure": adm(REMOVABLE + " " + ROW_TAGS), "parts": [("Text", "The tag as first typed, on one line, cut with an ellipsis when it does not fit."),
                                                                          ("Remove", "A 24px cross, only where the tag can be taken off."),
                                                                          ("More", "“+2” after a row’s first tags. Its title names the rest.")]},
     "variants": [
         {"title": "On a row", "html": adm(LIST_3), "caption": "Up to three, then how many more.", "code": TAG_CODE},
+        {"title": "Colours", "html": adm(COLOURED), "caption": "Sand, the plain chip, is a tag with no colour chosen. Sun, Leaf, Sky, Rose and Ink each pair a "
+         "<code>--color-tag-{colour}-bg</code> with its <code>-fg</code> and drop the border.", "code": '<span class="adm-tag adm-tag--rose" title="Good for parents on a night off."><span>Date Night</span></span>'},
         {"title": "Removable", "html": adm(REMOVABLE), "caption": "In the Tags field and among chosen filters."},
         {"title": "Searched for", "html": adm(SEARCHED), "caption": "A tag the filter asked for has a 2px accent ring, and comes first."},
         {"title": "Left out", "html": adm(NOT), "caption": "A tag the filter excludes is struck through, in the danger colour, after the word “not”."},
@@ -66,11 +71,13 @@ tag = {
     "sizes": {"na": "One size: 24px tall with 12px text. A tag never grows past its container."},
     "states": {"na": "A tag has no state of its own. Its remove button has hover and focus; searched for and left out are shown above."},
     "responsive": ["Tags wrap onto more lines and never scroll sideways.", "A long tag is cut with an ellipsis inside its chip; the full text is in the Tags field."],
-    "theming": "The chip is <code>--color-bg-subtle</code> with a hairline border, so it shows on the page and on a subtle panel in both themes.",
-    "themes": adm(ROW_TAGS + " " + NOT),
+    "theming": "A Sand chip is <code>--color-bg-subtle</code> with a hairline border, so it shows on the page and on a subtle panel in both themes. "
+               "Each other colour has its own pair of tokens in the light and the dark theme. A searched-for or left-out tag shows its state over its colour.",
+    "themes": adm(COLOURED + " " + NOT),
     "a11y": a11y("A row’s tags are a list named “Tags”. A lone tag is plain text.",
-                 "The remove button is named “Remove {tag}”. “Left out” is also said by the word “not” before it, never by colour alone.",
-                 [SUBTLE, MARKED, LEFT_OUT], keys=BUTTON_KEYS, focus=RING, touch="The remove button is 24px, with the row’s own spacing around it."),
+                 "The remove button is named “Remove {tag}”. “Left out” is also said by the word “not” before it, never by colour alone. "
+                 "A colour adds nothing a screen reader needs; what the tag means is its title.",
+                 [SUBTLE, MARKED, LEFT_OUT, *TINTS], keys=BUTTON_KEYS, focus=RING, touch="The remove button is 24px, with the row’s own spacing around it."),
     "content": ["Show a tag exactly as it was first typed: “Date Night”, not “date night”.", "Never show a tag to a family, in a public page, feed or email."],
     "dos": [
         (adm(LIST_3), "Show the first three and count the rest.",
@@ -79,10 +86,10 @@ tag = {
          adm(changed(NOT, "adm-tag adm-tag--not", "adm-tag")), "A left-out tag that looks like any other reads as a tag the item must have."),
     ],
     "code": TAG_CODE,
-    "classes": [(".adm-tag", "One tag."), (".adm-tag--marked", "A tag that was searched for."), (".adm-tag--not", "A tag that is left out."),
+    "classes": [(".adm-tag", "One tag."), (".adm-tag--{colour}", "Its colour: sun, leaf, sky, rose or ink."), (".adm-tag--marked", "A tag that was searched for."), (".adm-tag--not", "A tag that is left out."),
                 (".adm-tag__remove", "The cross."), (".adm-tags", "A row’s tags."), (".adm-tags__more", "How many more.")],
-    "sources": [PAGE + "default", PAGE + "leave-out", "pages/admin-events/tags", "pages/admin-restaurants/tags"],
-    "drift": "The Magic Patterns design gives each tag one of six colours. Oggio keeps a tag to its text, so every tag is the same neutral chip (docs/design-parity.md).",
+    "sources": [PAGE + "default", PAGE + "leave-out", PAGE + "manage", "pages/admin-events/tags", "pages/admin-restaurants/tags"],
+    "drift": "The design's sun, leaf, sky, rose, sand and ink are Oggio's own palette here: Sun is the violet accent and Sky is the illustration cloud blue.",
 }
 
 # -------------------------------------------------------------- tag field ----

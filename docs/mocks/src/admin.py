@@ -237,7 +237,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
     import restaurants_admin
     restaurants_admin.register(group, shell, skeleton, icon, empty, retry)
     import tags
-    tags.register(group, shell, skeleton, icon, empty, retry, lambda text: toast_region(toast("success", text)))
+    tags.register(group, shell, skeleton, icon, empty, retry, lambda text: toast_region(toast("success", text)), dialog)
     import imports
     imports.register(group, shell, icon, dialog, toast_region, toast)
 

@@ -39,6 +39,11 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**18 December 2026: tag colours.** Twelve tokens added and no page moved (L2-398 to L2-400).
+
+- `--color-tag-{sand,sun,leaf,sky,rose,ink}-bg` and `-fg`, in the light and the dark theme, each pair 4.5:1 or more. [Tag](components/tag.html) gained the Colours variant.
+- `assets/admin.css` gained `.adm-tag--{colour}` and the `tag-manage` styles: the Manage tags list, colour swatches, the tag preview and the merge line.
+
 **18 December 2026: tags.** No token changed value and no page moved (L2-391 to L2-395).
 
 - Three components added for Oggio Admin: [Tag](components/tag.html), a staff label shown as a neutral chip; [Tag field](components/tag-field.html), a combobox that suggests tags in use; and [Tag filter](components/tag-filter.html), must-have and leave-out tags with “All of them” or “Any of them”.

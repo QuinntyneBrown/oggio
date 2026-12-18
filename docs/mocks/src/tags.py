@@ -3,8 +3,9 @@
 They follow the Tags screen of the Magic Patterns project "Oggio Admin"
 (https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=pUpGwohfUMDzFSPV66mgPL) and the tag field and filter group it shares with
 Events, Add Event, Restaurants, Add Restaurant and Film Feed. Kept different on purpose (docs/design-parity.md): a tag is only its text,
-so there is no Manage tab and no colour, and queries use the event picker's language (tag = "Date Night").
-Derived here: loading, empty, error, read-only, a tag that is too long and a failed save.
+and queries use the event picker's language (tag = "Date Night"). Its Manage tab (L2-398 to L2-400) follows the design except that
+there is no "New tag" button and no "unused" count: a tag exists while something carries it.
+Derived here: loading, empty, error, read-only, a tag that is too long, a failed save, a rename that merges and no matching tag.
 """
 from html import escape
 
@@ -20,15 +21,28 @@ FILM_TAGS = {"Harbour Mice": ["Rainy day", "Toddler-friendly"], "The Lighthouse 
 # Every tag in use with how many items carry it, most used first.
 IN_USE = [("Date Night", 5), ("18+", 4), ("Rainy day", 4), ("New and exciting", 4), ("Hidden gem", 4), ("Birthday-worthy", 4),
           ("Toddler-friendly", 3), ("Expensive", 1)]
+# Each tag's colour, what it means, and who first added it and when (L2-400). A tag with no colour is Sand.
+STYLE = {"Date Night": ("rose", "Good for parents on a night off. Sitter recommended.", "Priya Shah", "2 May"),
+         "18+": ("ink", "Adults only, for parents’ nights out.", "Priya Shah", "2 May"),
+         "New and exciting": ("sun", "First time running, or new to the area this season.", "Tom Okafor", "2 May"),
+         "Expensive": ("sand", "Over $15 a head. Worth it, but plan for it.", "Priya Shah", "4 May"),
+         "Rainy day": ("sky", "Indoors, or mostly covered.", "Ellie Marsh", "6 May"),
+         "Toddler-friendly": ("leaf", "Short, gentle and stroller-friendly.", "Ellie Marsh", "6 May"),
+         "Hidden gem": ("sun", "Small, local, deserves more families.", "Tom Okafor", "9 May"),
+         "Birthday-worthy": ("rose", "", "Tom Okafor", "15 May")}
+COLOURS = ("sand", "sun", "leaf", "sky", "rose", "ink")
 HINT = "Only admins see tags. Use them to find and group things."
 X = '<svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>'
 
 
 def tag(label, *, remove=False, marked=False, negated=False):
     """One tag. `marked` is a tag that was searched for; `negated` one that is left out."""
-    cls = "adm-tag" + (" adm-tag--marked" if marked else "") + (" adm-tag--not" if negated else "")
+    colour, meaning = STYLE.get(label, ("sand", ""))[:2]
+    cls = ("adm-tag" + (f" adm-tag--{colour}" if colour != "sand" else "") + (" adm-tag--marked" if marked else "")
+           + (" adm-tag--not" if negated else ""))
     cross = f'<button type="button" class="adm-tag__remove" aria-label="Remove {escape(label)}">{X}</button>' if remove else ""
-    return f'<span class="{cls}"><span>{escape(label)}</span>{cross}</span>'
+    said = f' title="{escape(meaning)}"' if meaning else ""
+    return f'<span class="{cls}"{said}><span>{escape(label)}</span>{cross}</span>'
 
 
 def tag_list(labels, most=3, marked=()):
@@ -101,7 +115,17 @@ def tag_filter(have, sid, *, need=(), without=(), any_of=False, find="", every=F
             f'<ul>{rows}</ul>{more}</div>')
 
 
-def register(group, shell, skeleton, icon, empty, retry, toast):
+def counts():
+    """How many events, restaurants and films carry each tag in use."""
+    found = {}
+    for n, kind in enumerate((EVENT_TAGS, RESTAURANT_TAGS, FILM_TAGS)):
+        for labels in kind.values():
+            for label in labels:
+                found.setdefault(label, [0, 0, 0])[n] += 1
+    return found
+
+
+def register(group, shell, skeleton, icon, empty, retry, toast, dialog):
     def i(name):
         return icon(name, "icon icon--sm")
 
@@ -135,11 +159,116 @@ def register(group, shell, skeleton, icon, empty, retry, toast):
                 f'<small class="adm-crop">{line}</small></span></a>'
                 f'<div class="adm-tagged__tags">{tag_list(ordered, 6, need)}</div>{edit}{editor}</li>')
 
+    def tabs(chosen):
+        out = ""
+        for name, label, target in (("find", "Find by tag", here()), ("manage", "Manage tags", here("manage"))):
+            on = name == chosen
+            out += (f'<button class="tab" type="button" role="tab" id="tab-{name}" aria-selected="{str(on).lower()}"'
+                    + ("" if on else f' tabindex="-1" data-mock-href="{target}"') + (' aria-controls="tag-panel"' if on else "") + f'>{label}</button>')
+        return f'<div class="tabs adm-tabs" role="tablist" aria-label="Tags">{out}</div>'
+
+    MANAGED = counts()
+
+    def manage_list(state):
+        """The Manage tags tab (L2-398): every tag in use, how much it is used and who first added it."""
+        find = "Snow" if state == "manage-no-match" else ""
+        order = sorted(MANAGED, key=lambda label: (-sum(MANAGED[label]), label.lower()))
+        if state == "manage-a-z":
+            order = sorted(MANAGED, key=str.lower)
+        tools = ('<div class="adm-event-tools adm-tagtools">'
+                 f'<form class="search" role="search" action="{here("manage")}">{i("search")}<input class="input" type="search" aria-label="Find a tag" '
+                 f'placeholder="Find a tag" value="{escape(find)}"></form>'
+                 '<label class="adm-tagsort"><span class="sr-only">Sort</span><select class="select" aria-label="Sort">'
+                 + "".join(f'<option{" selected" if (state == "manage-a-z") == (o == "A–Z") and o != "Newest" else ""}>{o}</option>'
+                           for o in ("Most used", "A–Z", "Newest")) + '</select></label></div>')
+        if find:
+            return tools + empty(f"No tag matches “{find}”.", "Check the spelling, or clear the search to see every tag.",
+                                 button("Clear search", here("manage"), "btn"), "search")
+        head = ('<div class="adm-taghead" aria-hidden="true"><span>Tag</span><span>Events</span><span>Restaurants</span><span>Films</span>'
+                '<span>Made by</span><span></span></div>')
+        rows = ""
+        for label in order:
+            e, r, f = MANAGED[label]
+            colour, meaning, by, when = STYLE.get(label, ("sand", "", "Priya Shah", "1 Jun"))
+            said = f'<p class="adm-tagmeaning">{escape(meaning)}</p>' if meaning else '<p class="adm-tagmeaning adm-tagmeaning--none">No description</p>'
+            num = lambda n, word: f'<span class="adm-tagnum{" adm-tagnum--none" if not n else ""}"><b>{n}</b><span class="adm-tagnum__word"> {word}</span></span>'
+            acts = (button(i("pencil"), here("edit-tag"), "btn btn--ghost btn--icon", f' aria-label="Rename or edit {escape(label)}"')
+                    + button(i("merge"), here("merge-tag"), "btn btn--ghost btn--icon", f' aria-label="Merge {escape(label)} into another tag"')
+                    + button(i("trash"), here("delete-tag"), "btn btn--ghost btn--icon", f' aria-label="Delete {escape(label)}"'))
+            rows += (f'<li class="adm-tagrow"><div class="adm-tagrow__tag"><a class="adm-tagrow__find" href="{here()}" '
+                     f'aria-label="Find everything tagged {escape(label)}">{tag(label)}</a>{said}</div>'
+                     f'<p class="adm-tagrow__counts">{num(e, "events")}{num(r, "restaurants")}{num(f, "films")}</p>'
+                     f'<p class="adm-tagrow__by">{by} · {when}</p><div class="adm-tagrow__acts">{acts}</div></li>')
+        return tools + head + f'<ul class="adm-list adm-taglist" aria-label="Tags in use">{rows}</ul>'
+
+    def edit_dialog(state):
+        name = {"edit-tag-merge": "Hidden gem", "edit-tag-invalid": "Date Night, sitter recommended for every family that books it early"}.get(state, "Date night")
+        bad = state == "edit-tag-invalid"
+        colour = "rose"
+        problem = "A tag can’t contain a comma or a line break." if bad else ""
+        hint = problem or "Up to 60 characters. Matching ignores capitals."
+        swatches = "".join(f'<button type="button" class="adm-swatch adm-swatch--{c}" role="radio" aria-checked="{str(c == colour).lower()}" '
+                           f'aria-label="{c.title()}"><span></span></button>' for c in COLOURS)
+        merge = ('<p class="adm-alert adm-alert--info" role="status">' + i("info") + '<span>“Hidden gem” is already a tag. Saving merges the two.</span></p>'
+                 if state == "edit-tag-merge" else "")
+        error = ('<p class="adm-alert" role="alert">' + i("alert-circle") + '<span>Couldn’t save the change. Try again.</span></p>'
+                 if state == "edit-tag-failed" else "")
+        body = (error + f'<div class="field"><label class="label" for="tag-name">Name</label>'
+                f'<input class="input{" input--invalid" if bad else ""}" id="tag-name" value="{escape(name)}" aria-describedby="tag-name-hint"'
+                f'{" aria-invalid=" + chr(34) + "true" + chr(34) if bad else ""}>'
+                f'<p class="adm-tagfield__foot text-caption{" text-danger" if bad else ""}" id="tag-name-hint"><span>{hint}</span><span>{len(name)}/60</span></p></div>'
+                f'<fieldset class="adm-swatches"><legend class="label">Colour</legend><div role="radiogroup" aria-label="Colour">{swatches}</div></fieldset>'
+                '<div class="field"><label class="label" for="tag-meaning">What it means <span class="text-muted">· optional</span></label>'
+                '<textarea class="input" id="tag-meaning" rows="2" placeholder="So other admins use it the same way">'
+                'Good for parents on a night off. Sitter recommended.</textarea></div>'
+                f'<p class="adm-tagpreview"><span class="text-muted">Preview</span>{tag("Date Night") if not bad else tag("Date Night")}'
+                '<span class="text-caption">Renames it on 5 items</span></p>' + merge)
+        foot = button("Cancel", here("manage"), "btn btn--ghost") + button("Save", here("manage-saved"), "btn btn--primary", " disabled" if bad else "")
+        return dialog("Edit “Date Night”", body, foot, under=page_manage("manage"), close_href=here("manage"))
+
+    def merge_dialog():
+        n = sum(MANAGED["Hidden gem"])
+        options = "".join(f'<option{" selected" if label == "New and exciting" else ""}>{escape(label)}</option>' for label in MANAGED if label != "Hidden gem")
+        body = (f'<p class="adm-tagmerge">{tag("Hidden gem")}{i("arrow-right")}{tag("New and exciting")}</p>'
+                f'<div class="field"><label class="label" for="merge-into">Merge into</label><select class="select" id="merge-into">{options}</select></div>'
+                f'<p class="text-muted">The {n} items tagged “Hidden gem” will be tagged “New and exciting” instead, and “Hidden gem” goes away.</p>')
+        foot = button("Cancel", here("manage"), "btn btn--ghost") + button("Merge", here("manage-merged"), "btn btn--primary")
+        return dialog("Merge tags", body, foot, under=page_manage("manage"), close_href=here("manage"))
+
+    def delete_dialog():
+        e, r, f = MANAGED["Expensive"]
+        body = (f'<p class="text-muted">It comes off {e} event{"s" if e != 1 else ""}, {r} restaurants and {f} films. '
+                'A query that uses it finds nothing for that part.</p>')
+        foot = button("Keep it", here("manage"), "btn btn--ghost", " autofocus") + button("Delete tag", here("manage-deleted"), "btn btn--danger")
+        return dialog("Delete “Expensive”?", body, foot, under=page_manage("manage"), close_href=here("manage"), sm=True, alert=True)
+
+    def page_manage(state):
+        note = f'{i("lock")}Admin only · {len(MANAGED)} tags across events, restaurants and films'
+        head = f'<div class="page-head adm-heading"><div><h1>Tags</h1><p class="text-muted adm-tagnote">{note}</p></div></div>' + tabs("manage")
+        if state == "manage-loading":
+            body = skeleton()
+        else:
+            body = manage_list(state)
+        return shell("tags", head + f'<div class="adm-tabpanel" id="tag-panel" role="tabpanel" aria-labelledby="tab-manage">{body}</div>')
+
+    def manage(state):
+        if state in ("edit-tag", "edit-tag-merge", "edit-tag-invalid", "edit-tag-failed"):
+            return edit_dialog(state)
+        if state == "merge-tag":
+            return merge_dialog()
+        if state == "delete-tag":
+            return delete_dialog()
+        said = {"manage-saved": "Saved “Date Night”. Every tagged item shows the new name.",
+                "manage-merged": "Merged “Hidden gem” into “New and exciting”.", "manage-deleted": "Deleted “Expensive”."}.get(state)
+        return page_manage(state) + (toast(said) if said else "")
+
     def page(state):
         quiet = state in ("loading", "error", "empty", "forbidden")
         total = 0 if state == "empty" else len(IN_USE)
         note = "&nbsp;" if state in ("loading", "error", "forbidden") else f'{i("lock")}Admin only · {total} tags across events, restaurants and films'
         head = f'<div class="page-head adm-heading"><div><h1>Tags</h1><p class="text-muted adm-tagnote">{note}</p></div></div>'
+        if not quiet:
+            head += tabs("find")
         if state == "loading":
             return shell("tags", head + skeleton())
         if state == "error":
@@ -212,4 +341,8 @@ def register(group, shell, skeleton, icon, empty, retry, toast):
 
     states = ("default", "loading", "empty", "error", "forbidden", "any", "leave-out", "everything", "no-results", "query", "query-invalid",
               "editing", "creating", "tag-invalid", "save-failed", "saved", "read-only")
-    group("tags", "Tags", "L2-391 L2-393 L2-395 L2-396", {s: page(s) for s in states}, route="/tags")
+    variants = {s: page(s) for s in states}
+    for s in ("manage", "manage-loading", "manage-no-match", "manage-a-z", "edit-tag", "edit-tag-merge", "edit-tag-invalid", "edit-tag-failed",
+              "merge-tag", "delete-tag", "manage-saved", "manage-merged", "manage-deleted"):
+        variants[s] = manage(s)
+    group("tags", "Tags", "L2-391 L2-393 L2-395 L2-396 L2-398 L2-399 L2-400", variants, route="/tags")

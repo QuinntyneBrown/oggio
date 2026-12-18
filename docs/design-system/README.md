@@ -170,7 +170,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Source wizard](components/source-wizard.html) | Oggio Admin | — | — | pages/admin-add-source/default, pages/admin-add-source/preview, pages/admin-add-source/mapping |
 | [Status flag](components/status-flag.html) | Oggio Admin | — | — | pages/admin-import/default, pages/admin-admins/default, pages/admin-sign-in/denied |
 | [Suggestion card](components/suggestion-card.html) | Oggio Admin | — | — | pages/admin-carousels/suggested, pages/admin-carousels/suggesting, pages/admin-carousel/suggested |
-| [Tag](components/tag.html) | Oggio Admin | — | — | pages/admin-tags/default, pages/admin-tags/leave-out, pages/admin-events/tags |
+| [Tag](components/tag.html) | Oggio Admin | — | — | pages/admin-tags/default, pages/admin-tags/leave-out, pages/admin-tags/manage |
 | [Tag field](components/tag-field.html) | Oggio Admin | — | — | pages/admin-event-details/default, pages/admin-tags/editing, pages/admin-tags/creating |
 | [Tag filter](components/tag-filter.html) | Oggio Admin | — | — | pages/admin-restaurants/tags, pages/admin-events/tags, pages/admin-events/filters |
 
@@ -229,6 +229,11 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | none | The two dark blocks differed: the system-preference block missed brand, solid-status and shadow overrides. | Identical blocks. |
 
 ## Changelog
+
+**18 December 2026: tag colours.** Twelve tokens added and no page moved (L2-398 to L2-400).
+
+- `--color-tag-{sand,sun,leaf,sky,rose,ink}-bg` and `-fg`, in the light and the dark theme, each pair 4.5:1 or more. [Tag](components/tag.html) gained the Colours variant.
+- `assets/admin.css` gained `.adm-tag--{colour}` and the `tag-manage` styles: the Manage tags list, colour swatches, the tag preview and the merge line.
 
 **18 December 2026: tags.** No token changed value and no page moved (L2-391 to L2-395).
 

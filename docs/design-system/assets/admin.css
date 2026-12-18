@@ -1620,8 +1620,14 @@ button.adm-back { padding: 0; border: 0; background: none; cursor: pointer; }
 /* Staff tags on events, restaurants and films (L2-391 to L2-395). Admin only. */
 .adm-tag { display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%; min-height: 1.5rem; padding: 0 var(--space-2); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-full); background: var(--color-bg-subtle); color: var(--color-fg-default); font: var(--font-weight-semibold) 0.75rem / 1.2 var(--font-family-sans); }
 .adm-tag > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.adm-tag--marked { background: var(--color-accent-subtle); color: var(--color-fg-accent); box-shadow: inset 0 0 0 2px var(--color-accent); }
-.adm-tag--not { background: var(--color-danger-bg); color: var(--color-danger-fg); text-decoration: line-through; }
+/* A tag's own colour (L2-400). Sand is the plain chip above. Marked and left-out tags keep their state over it. */
+.adm-tag--sun { border-color: transparent; background: var(--color-tag-sun-bg); color: var(--color-tag-sun-fg); }
+.adm-tag--leaf { border-color: transparent; background: var(--color-tag-leaf-bg); color: var(--color-tag-leaf-fg); }
+.adm-tag--sky { border-color: transparent; background: var(--color-tag-sky-bg); color: var(--color-tag-sky-fg); }
+.adm-tag--rose { border-color: transparent; background: var(--color-tag-rose-bg); color: var(--color-tag-rose-fg); }
+.adm-tag--ink { border-color: transparent; background: var(--color-tag-ink-bg); color: var(--color-tag-ink-fg); }
+.adm-tag.adm-tag--marked { background: var(--color-accent-subtle); color: var(--color-fg-accent); box-shadow: inset 0 0 0 2px var(--color-accent); }
+.adm-tag.adm-tag--not { background: var(--color-danger-bg); color: var(--color-danger-fg); text-decoration: line-through; }
 .adm-tag__remove { flex-shrink: 0; display: inline-grid; place-items: center; width: var(--space-6); height: var(--space-6); margin-right: calc(-1 * var(--space-2)); border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
 .adm-tag__remove:hover { background: var(--color-bg-subtle-hover); }
 .adm-tag__remove .icon { width: 0.75rem; height: 0.75rem; }
@@ -1696,3 +1702,42 @@ button.adm-back { padding: 0; border: 0; background: none; cursor: pointer; }
 }
 .adm-tagfind ~ .adm-event-tools .pick-pill { display: inline-flex; align-items: center; gap: var(--space-1-5); }
 .adm-tagfind ~ .adm-event-tools .pick-pill span { opacity: 0.7; }
+
+/* Manage tags (L2-398 to L2-400). */
+.adm-tagtools { flex-wrap: wrap; }
+.adm-tagtools .search { flex: 1 1 14rem; max-width: 22rem; }
+.adm-taghead { display: none; }
+.adm-taglist { margin: 0; padding: 0; list-style: none; }
+.adm-tagrow { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-2); border-bottom: var(--border-width-hairline) solid var(--color-border-default); }
+.adm-tagrow__tag { min-width: 0; }
+.adm-tagrow__find { display: inline-flex; max-width: 100%; border-radius: var(--radius-full); text-decoration: none; }
+.adm-tagmeaning { margin: var(--space-1) 0 0; font-size: var(--font-size-sm); color: var(--color-fg-muted); }
+.adm-tagmeaning--none { font-style: italic; color: var(--color-fg-subtle); }
+.adm-tagrow__counts { display: flex; flex-wrap: wrap; gap: var(--space-4); margin: 0; font-size: var(--font-size-sm); color: var(--color-fg-muted); }
+.adm-tagnum b { color: var(--color-fg-default); font-variant-numeric: tabular-nums; }
+.adm-tagnum--none, .adm-tagnum--none b { color: var(--color-fg-subtle); font-weight: var(--font-weight-regular); }
+.adm-tagrow__by { margin: 0; font-size: var(--font-size-sm); color: var(--color-fg-muted); }
+.adm-tagrow__acts { display: flex; gap: var(--space-1); }
+@media (min-width: 62rem) {
+  .adm-taghead, .adm-tagrow { grid-template-columns: minmax(0, 1.4fr) 4.5rem 6.5rem 4rem minmax(0, 1fr) 8rem; align-items: center; gap: var(--space-4); }
+  .adm-taghead { display: grid; padding: 0 var(--space-2) var(--space-2); border-bottom: var(--border-width-hairline) solid var(--color-border-default); font: var(--font-weight-semibold) var(--font-size-xs) / 1.2 var(--font-family-sans); color: var(--color-fg-subtle); }
+  .adm-taghead span:nth-child(n+2):nth-child(-n+4) { text-align: right; }
+  .adm-tagrow__counts { display: contents; }
+  .adm-tagnum { text-align: right; }
+  .adm-tagnum__word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .adm-tagrow__acts { justify-content: end; }
+}
+.adm-swatches { margin: 0; padding: 0; border: 0; }
+.adm-swatches [role="radiogroup"] { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.adm-swatch { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.adm-swatch span { width: 1.5rem; height: 1.5rem; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--color-border-strong); }
+.adm-swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--color-fg-default); }
+.adm-swatch--sand span { background: var(--color-tag-sand-bg); }
+.adm-swatch--sun span { background: var(--color-tag-sun-bg); }
+.adm-swatch--leaf span { background: var(--color-tag-leaf-bg); }
+.adm-swatch--sky span { background: var(--color-tag-sky-bg); }
+.adm-swatch--rose span { background: var(--color-tag-rose-bg); }
+.adm-swatch--ink span { background: var(--color-tag-ink-bg); }
+.adm-tagpreview { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--color-bg-subtle); }
+.adm-tagpreview .text-caption { margin-left: auto; color: var(--color-fg-muted); }
+.adm-tagmerge { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; }

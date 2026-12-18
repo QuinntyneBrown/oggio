@@ -1,6 +1,6 @@
 # Tag and find items
 
-**Status:** Planned in [#724](https://github.com/QuinntyneBrown/oggio/issues/724).
+**Status:** Built in [#724](https://github.com/QuinntyneBrown/oggio/issues/724). Managing tags is planned in [#756](https://github.com/QuinntyneBrown/oggio/issues/756).
 
 ## Overview
 
@@ -10,6 +10,7 @@ Staff can label an event, a restaurant or a film with words of their own, such a
 **item** — one event, restaurant or film, named by its kind and its ID
 **key** — a tag in lower case, which decides whether two tags are the same
 **label** — a tag as it was first typed, which is what staff see
+**style** — a tag's colour and what it means, kept by key
 
 The command line is covered by [Manage tags from og](../../cli/manage-tags/README.md). The query language itself is described in [Choose events](../choose-events/README.md) and [Choose collection events](../../collections/choose-collection-events/README.md).
 
@@ -29,6 +30,8 @@ Every save bumps one `AdminDocument` row, `item-tags`, in the same transaction. 
 
 Tags are erased with their item. Removing a restaurant or an event deletes its rows, and the job that erases the details of ended events erases their tags too.
 
+`TagStyles` has one row per key with the colour, what the tag means, who changed it and when. A key with no row is Sand with no meaning. Its rows are not tied to items: a style outlives the last item that carries the tag, so a tag used again comes back in its colour, and only deleting the tag forgets it. Every change to a style bumps the same `item-tags` revision.
+
 `Listing.Tags` already exists and holds the labels a publisher gives an event while it is read. It is unrelated, is never stored and is not renamed.
 
 ### Admin API
@@ -38,6 +41,19 @@ Tags are erased with their item. Removing a restaurant or an event deletes its r
 | `GET /api/admin/tags` | Every tag in use with its count of events, restaurants and films |
 | `PUT /api/admin/tags/{kind}/{id}` | Replaces the tags of one item |
 | `GET /api/admin/tags/items?tag=&match=&without=` | Events, restaurants and films that carry the tags |
+| `POST /api/admin/tags/rename` | Renames a tag on every item, and merges it into a tag already in use (L2-399) |
+| `POST /api/admin/tags/delete` | Takes a tag off every item and forgets its style (L2-399) |
+| `PUT /api/admin/tags/styles` | Sets a tag's colour and what it means (L2-400) |
+
+`GET /api/admin/tags` gives each tag in use with `colour`, `meaning`, `addedBy` and `addedAt`, from the first row that carries it. `rename` takes `{ "from": "Date night", "to": "Date Night" }`; `delete` takes `{ "tag": "Expensive" }`; `styles` takes `{ "tag": "Date Night", "colour": "rose", "meaning": "…" }`. A tag travels in the body, not the path, because it may hold `/`, `+` or `?`. Each answers with every tag in use, so the page redraws from one reply.
+
+| Outcome of a change to a tag | Result |
+|---|---|
+| Done | 200 with every tag in use |
+| A new name breaks a rule, an unknown colour, or a meaning over 200 characters | 400 with the message |
+| No item carries the tag | 404, "Nobody uses “{tag}” any more." |
+
+A rename is one transaction in `ItemTagStore.Rename`: rows of items that already carry the new key are deleted, the rest move to the new key and to the label of that key when one is in use, and the style of the old key moves to the new one when the new one has none. A rename that changes only letter case keeps the key and rewrites every label. A merge is a rename to a tag in use. A delete removes every row of the key and its style. Each records the editor in `AddedBy` of the rows it writes and in `UpdatedBy` of the style.
 
 `PUT` takes `{ "tags": ["Date Night", "18+"] }`. Every tag is checked before any is written. The item must exist: an event in the catalogue Admin lists, a restaurant row or a film of the stored film feed.
 
@@ -79,6 +95,10 @@ Drive time from a place is not new. `driveMinutes <= 15 FROM "M5H 2N2"` works in
 
 Admin wraps it in `ItemTags`, which saves each change with `PUT` and puts the stored list back when a save fails. It is used on the event's details page, the restaurant form, each film of Film feed and each result of Tags. Add event and Add restaurant show the field once the item exists, because a tag needs an ID.
 
+### Colours
+
+The six colours are tokens of the design system, `--color-tag-{sand,sun,leaf,sky,rose,ink}-bg` and `-fg`, checked at 4.5:1 in both themes. `og-tag-list`, `og-tag-input` and `og-tag-filter` draw a tag through one `og-tag` chip that reads its colour and meaning from the `TAG_STYLES` injection token of `@oggio/components`. By default it holds nothing, so every tag is Sand. Admin provides it from `TagCatalogue`, which reads `GET /api/admin/tags` once and again after every change, so no component asks for a style per tag and no call site changes. A meaning becomes the chip's `title`.
+
 ### Filters
 
 `og-tag-filter` holds must-have tags, leave-out tags and "All of them" or "Any of them". `TagFilter.matches(tags)` is the one function the lists call.
@@ -89,6 +109,14 @@ Admin wraps it in `ItemTags`, which saves each change with `PUT` and puts the st
 ### The Tags page
 
 `/tags` reads every tagged item once from `GET /api/admin/tags/items`. The page applies the tags, the match, the kinds and the text on the device, so a change to an item's tags shows in the results and the counts at once. The endpoint still takes `tag`, `match` and `without` for other callers. "Edit as query" turns the choice into `tag` conditions and runs the picker language over rows of all three kinds, where a restaurant's or a film's unknown facts are null. Each result links to the event's details, the restaurant's form or Film feed.
+
+### Manage tags
+
+"Manage tags" is a tab of `/tags`, kept in the address as `tab=manage`. `ManageTags` lists `TagCatalogue`'s tags and sorts and narrows them on the device. Its three dialogs use `og-dialog`: `TagEditDialog` saves a new name through `rename` first and then the style through `styles`, and says before saving when the new name is a tag in use; `TagMergeDialog` calls `rename` with the chosen tag; `TagDeleteDialog` calls `delete`. After each, `TagCatalogue` reloads and the toast says what changed. Choosing a tag's chip opens "Find by tag" with that tag.
+
+There is no "New tag" and no unused count: a tag exists while an item carries it, and an editor makes one in the Tags field.
+
+**Mocks** — [Manage tags](../../../mocks/pages/admin-tags/manage.html) · [Edit](../../../mocks/pages/admin-tags/edit-tag.html) · [Rename that merges](../../../mocks/pages/admin-tags/edit-tag-merge.html) · [Invalid name](../../../mocks/pages/admin-tags/edit-tag-invalid.html) · [Failed save](../../../mocks/pages/admin-tags/edit-tag-failed.html) · [Merge](../../../mocks/pages/admin-tags/merge-tag.html) · [Delete](../../../mocks/pages/admin-tags/delete-tag.html) · [No match](../../../mocks/pages/admin-tags/manage-no-match.html)
 
 **Mocks** — [Tags](../../../mocks/pages/admin-tags/default.html) · [Any of them](../../../mocks/pages/admin-tags/any.html) · [Leave out](../../../mocks/pages/admin-tags/leave-out.html) · [Nothing matches](../../../mocks/pages/admin-tags/no-results.html) · [Query](../../../mocks/pages/admin-tags/query.html) · [Query error](../../../mocks/pages/admin-tags/query-invalid.html) · [Edit tags](../../../mocks/pages/admin-tags/editing.html) · [Create a tag](../../../mocks/pages/admin-tags/creating.html) · [Tag too long](../../../mocks/pages/admin-tags/tag-invalid.html) · [Read-only](../../../mocks/pages/admin-tags/read-only.html) · [Event details](../../../mocks/pages/admin-event-details/default.html) · [Restaurant form](../../../mocks/pages/admin-add-restaurant/edit.html) · [Events filter](../../../mocks/pages/admin-events/tags.html) · [Restaurants filter](../../../mocks/pages/admin-restaurants/tags.html) · [Film feed](../../../mocks/pages/admin-film-feed/tags.html)
 
@@ -102,6 +130,9 @@ Admin wraps it in `ItemTags`, which saves each change with `PUT` and puts the st
 | [`L2-394`](../../../specs/L2.md#l2-394-filter-admin-lists-by-tags) | `L1-040` | Each Admin list shall be filtered by tags, with all of them or any of them, kept in the address. |
 | [`L2-395`](../../../specs/L2.md#l2-395-find-by-tag-across-events-restaurants-and-films) | `L1-040` | One page shall find every event, restaurant and film that carries a set of tags. |
 | [`L2-396`](../../../specs/L2.md#l2-396-tags-in-the-picker-language) | `L1-040` | The picker language shall read `tag` the same way in the browser and on the server, including a collection's rule. |
+| [`L2-398`](../../../specs/L2.md#l2-398-manage-tags) | `L1-040` | One tab shall list every tag with how many events, restaurants and films carry it and who first added it. |
+| [`L2-399`](../../../specs/L2.md#l2-399-rename-merge-and-delete-a-tag-everywhere) | `L1-040` | Staff shall rename, merge and delete a tag on every item at once. |
+| [`L2-400`](../../../specs/L2.md#l2-400-tag-colours-and-what-a-tag-means) | `L1-040` | A tag shall have a colour and a meaning, shown wherever Admin shows it. |
 
 ## Diagrams
 
@@ -134,3 +165,9 @@ The server lists every tagged item. The page chooses among them by tags, kind an
 The rule sees an event's tags. The public page does not.
 
 ![Behaviour — A collection's rule reads a tag](diagrams/sequence-rule-reads-tag.png)
+
+### Behaviour — Rename a tag everywhere
+
+A rename moves every row in one transaction, merges into a tag in use and keeps the style.
+
+![Behaviour — Rename a tag everywhere](diagrams/sequence-rename-tag.png)
