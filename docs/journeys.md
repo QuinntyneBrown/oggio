@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**18 December 2026 · 354 of 396 requirements implemented (89%).** The [L2 register](specs/L2.md) lists **0 gaps** and **35 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**18 December 2026 · 355 of 396 requirements implemented (90%).** The [L2 register](specs/L2.md) lists **0 gaps** and **34 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -29,7 +29,7 @@
 | [Personalisation](#personalisation) | `L2-305–L2-316` | 12/12 | 0 | 0 | 0 |
 | [You may also like](#you-may-also-like) | `L2-318–L2-324`, `L2-344` | 8/8 | 0 | 0 | 0 |
 | [Collections](#collections) | `L2-325–L2-343`, `L2-384` | 16/20 | 4 | 0 | 0 |
-| [Restaurants](#restaurants) | `L2-373–L2-383`, `L2-385–L2-389` | 9/16 | 7 | 0 | 0 |
+| [Restaurants](#restaurants) | `L2-373–L2-383`, `L2-385–L2-389` | 10/16 | 6 | 0 | 0 |
 | [Tags](#tags) | `L2-391–L2-397` | 7/7 | 0 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
@@ -615,7 +615,7 @@ A household opens Personalisation from Household or My Account. The preview upda
 
 ## Restaurants
 
-**9 of 16 implemented (56%).** Restaurants are a place to eat that Oggio always has to recommend. A restaurant has no date: it is open on a weekly pattern and shows whenever it is published. [Detailed designs](detailed-designs/README.md#feature-directory) · [#670](https://github.com/QuinntyneBrown/oggio/issues/670)
+**10 of 16 implemented (63%).** Restaurants are a place to eat that Oggio always has to recommend. A restaurant has no date: it is open on a weekly pattern and shows whenever it is published. [Detailed designs](detailed-designs/README.md#feature-directory) · [#670](https://github.com/QuinntyneBrown/oggio/issues/670)
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|

@@ -319,7 +319,10 @@ internal static class RestaurantCommands
                 var words = adding ? $"add a photo to {found.Name}{(cover ? " as its cover" : "")}" : $"remove that photo from {found.Name}";
                 if (preview) return report.Finish("dry-run", ExitCodes.Success, new { restaurant = found.Slug, would = verb }, "Would " + words + ".");
                 var newId = Guid.NewGuid();
-                if (!ChangePhoto(target, found, adding ? newId : image, photo, alt, cover, environment.Clock.GetUtcNow().UtcTicks))
+                var changed = ChangePhoto(target, found, adding ? newId : image, photo, alt, cover, environment.Clock.GetUtcNow().UtcTicks);
+                if (changed == 2)
+                    return report.Finish("completed", ExitCodes.Success, new { restaurant = found.Slug, already = true }, $"{found.Name} already has that photo. Nothing was changed.");
+                if (changed != 1)
                 {
                     error.WriteLine("The restaurant changed or went away while og ran. Run the command again.");
                     return report.Finish("failed", ExitCodes.Failed, new { }, "Nothing was changed.");
@@ -445,7 +448,8 @@ internal static class RestaurantCommands
         return true;
     }
 
-    private static bool ChangePhoto(Target target, Stored found, Guid photoId, EncodedPhoto? photo, string alt, bool cover, long ticks)
+    /// <summary>1 when it changed, 0 when the restaurant moved on, 2 when the restaurant already holds this picture.</summary>
+    private static int ChangePhoto(Target target, Stored found, Guid photoId, EncodedPhoto? photo, string alt, bool cover, long ticks)
     {
         using var transaction = target.Connection.BeginTransaction();
         using var command = target.Connection.CreateCommand();
@@ -467,12 +471,18 @@ internal static class RestaurantCommands
         {
             command.CommandType = System.Data.CommandType.StoredProcedure;
             command.CommandText = adding ? "dbo.AddRestaurantPhoto" : "dbo.RemoveRestaurantPhoto";
-            var done = Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture) == 1;
-            if (done) transaction.Commit();
+            var done = Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture);
+            if (done == 1) transaction.Commit();
             return done;
         }
         if (adding)
         {
+            using var same = target.Connection.CreateCommand();
+            same.Transaction = transaction;
+            same.CommandText = "SELECT 1 FROM RestaurantPhotos r JOIN AdminPhotos a ON a.Id = r.Id WHERE r.RestaurantId = @RestaurantId AND a.Bytes = @Bytes LIMIT 1";
+            Add(same, "@RestaurantId", Id(found.Id));
+            Add(same, "@Bytes", photo!.Bytes);
+            if (same.ExecuteScalar() is not null) return 2;
             command.CommandText =
                 "INSERT INTO AdminPhotos (Id, Bytes, ContentType) VALUES (@PhotoId, @Bytes, @ContentType); " +
                 (cover ? "UPDATE RestaurantPhotos SET IsCover = 0 WHERE RestaurantId = @RestaurantId; " : "") +
@@ -491,7 +501,7 @@ internal static class RestaurantCommands
         }
         command.ExecuteNonQuery();
         transaction.Commit();
-        return true;
+        return 1;
     }
 
     private sealed record Edit(Stored Was, RestaurantDetails Now);
