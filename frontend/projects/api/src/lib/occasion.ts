@@ -8,6 +8,14 @@ const routines = phrases(
   'drop in|leisure|lane swim|public swim|public skate|open gym|shinny|storytime|lesson|lessons|class|classes|club|weekly|practice',
 );
 const stages: Topic[] = ['Shows', 'Music', 'Community'];
+const has = (text: string, list: string[]) => {
+  const words = ' ' + text + ' ';
+  return list.some((phrase) => words.includes(phrase));
+};
+/** Whether folded text reads as a drop-in, a class or a weekly session. */
+export const isRoutine = (text: string) => has(text, routines);
+/** Whether folded text reads as a one-off occasion, such as a festival or a concert. */
+export const isOccasion = (text: string) => has(text, occasions);
 
 /**
  * Fixed rules over one listing's own facts. A rare, ticketed event scores high and an
@@ -20,14 +28,12 @@ export function occasionScore(
   price: number | null,
   sessions: number,
 ) {
-  const words = ' ' + text + ' ';
-  const has = (list: string[]) => list.some((phrase) => words.includes(phrase));
   return (
     (sessions <= 1 ? 3 : sessions <= 3 ? 2 : sessions <= 7 ? 1 : 0) +
-    (has(occasions) ? 3 : 0) +
+    (isOccasion(text) ? 3 : 0) +
     (kinds.some((kind) => stages.includes(kind)) ? 2 : 0) +
     (price ? 1 : 0) -
-    (has(routines) ? 3 : 0)
+    (isRoutine(text) ? 3 : 0)
   );
 }
 

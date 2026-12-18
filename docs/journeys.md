@@ -1,11 +1,11 @@
 # Oggio User Journeys
 
-**18 December 2026 · 362 of 400 requirements implemented (91%).** The [L2 register](specs/L2.md) lists **0 gaps** and **27 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**18 December 2026 · 363 of 401 requirements implemented (91%).** The [L2 register](specs/L2.md) lists **0 gaps** and **27 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
 | [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112`, `L2-390` | 81/81 | 0 | 0 | 1 |
-| [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-356`, `L2-360`, `L2-363–L2-367`, `L2-369` | 18/18 | 0 | 0 | 0 |
+| [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-356`, `L2-360`, `L2-363–L2-367`, `L2-369`, `L2-402` | 19/19 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 31/31 | 0 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151`, `L2-368` | 18/18 | 0 | 0 | 0 |
@@ -123,7 +123,7 @@ Live on oggio.ca since 17 December 2026: production answers `vector-events-v2` f
 
 ## Oggio Admin
 
-**18 of 18 implemented (100%).** This includes the separate Admin application and host.
+**19 of 19 implemented (100%).** This includes the separate Admin application and host.
 
 Editors and owners manage events, photos and [carousel drafts](#in-oggio-admin). Only owners manage access. The [admin walkthrough](admin.md), [offline mocks](mocks/README.md#oggio-admin) and [browser checks](test-plans/admin.md#automated-browser-coverage) cover the workflow from sign-in to the public Welcome screen. [Score review](#review-scores-in-oggio-admin) is planned.
 
@@ -137,6 +137,10 @@ Editors and owners manage events, photos and [carousel drafts](#in-oggio-admin).
 | [Manage event images](admin.md#updating-the-family-landing-page) | Upload photos, retry only the failed files, describe a cover, check both crops and undo a deletion within one minute. | [L2-116](specs/L2.md#l2-116-event-images) | 6/6 | 100% |
 | [Publish the Welcome pick](../frontend/e2e/live/admin.spec.ts) | Preview an eligible event on desktop and phone. Discard it or confirm **Put it live**, then check Welcome. | [L2-117](specs/L2.md#l2-117-publishing-the-home-page-pick) | 7/7 | 100% |
 | [Manage admin access](../frontend/e2e/specs/admin-accounts.spec.ts) | Review members. Owners can invite editors or owners, share a link, resend or cancel invitations and revoke access. | [L2-118](specs/L2.md#l2-118-admin-directory) | 4/4 | 100% |
+
+| Tidy the Events list | What you can do | Requirement | Completion |
+|---|---|---|---:|
+| [Hide an event and similar ones](detailed-designs/admin/hide-similar-events/README.md) | Choose "Hide similar" on a "Leisure Swim" row, untick any proposed title to keep, and hide Leisure Swim, Leisure Skate, Basketball and the other drop-ins with one `NOT title IN (…)` condition. Remove the chip to bring them back. | [L2-402](specs/L2.md#l2-402-hide-an-event-and-similar-ones-from-admin-events) | 100% |
 
 | Sources | What you can do | Requirement | Completion |
 |---|---|---|---:|

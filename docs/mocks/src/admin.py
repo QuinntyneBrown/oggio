@@ -316,6 +316,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         actions = button(i("images") + "Manage images" + go, images_link(event), "adm-option")
         actions += button(i("gauge") + "Score and override" + go, score_link(event), "adm-option")
         actions += button(i("pencil") + "Details" + go, path("event-details"), "adm-option")
+        actions += button(i("eye-off") + "Hide similar" + go, modal("hide-similar", "none-found" if event == CONCERT else "default"), "adm-option")
         why = f"<small>{event.blocked}</small>" if event.blocked else ""
         home = f'<span>{"Already on the home page" if is_live else "Put on the home page"}{why}</span>'
         actions += button(i("home") + home + (go if put else ""), put, "adm-option")
@@ -380,6 +381,10 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
                  + search("Search activities", path("events", "activities"), "din" if state == "activity-search" else ""))
         if selected:
             head += '<div class="pick-chips">' + "".join(button(a + i("x"), path("events"), "pick-round", f' aria-label="Remove {a}"') for a in selected) + '</div>'
+        if state == "hidden":
+            gone = ", ".join(HIDDEN)
+            head += ('<div class="pick-chips">' + button(f"Not {HIDDEN[0]}, {HIDDEN[1]} +{len(HIDDEN) - 2}" + i("x"), path("events"), "pick-round",
+                                                       f' aria-label="Remove Not {gone}" title="Hidden: {gone}"') + '</div>')
         if state not in ("loading", "error"):
             head += '<div class="pick-pills">' + button("All activities", path("events"), "pick-pill", f' aria-pressed="{str(not selected).lower()}"') + "".join(
                 button(f"{a} {sum(e.key == key for e in base)}", path("events", "activities"), "pick-pill", f' aria-pressed="{str(a in selected).lower()}"')
@@ -426,12 +431,43 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
                     '<ul class="adm-list">' + "".join(event_row(e, state, live) for e in shown) + "</ul>")
             if state == "paged":
                 body += button("Show more events", path("events"), "btn btn--block")
+        if state == "hidden":
+            body += toast_region(toast("info", f"Hid {len(HIDDEN)} titles. Remove the chip to bring them back.", "Undo", path("events")))
         return shell("events", head + body, opened=state == "account")
 
-    group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117 L2-120 L2-128 L2-394",
+    # "Hide similar" on a recurring drop-in, as in issue 771 (L2-402). The titles are the issue's own.
+    HIDDEN = ["Leisure Swim", "Basketball", "Leisure Skate", "Track", "Open Gym"]
+    SIMILAR = [("Leisure Swim", 42), ("Leisure Skate", 18), ("Open Gym", 15), ("Basketball", 12), ("Volleyball", 9), ("Track", 6)]
+
+    def hide_similar(state):
+        lone = state == "none-found"
+        title = CONCERT.title if lone else "Leisure Swim"
+        offered = [(CONCERT.title, 1)] if lone else SIMILAR
+        ticked = [] if state == "none-ticked" else [t for t, _ in offered if not (state == "kept" and t == "Volleyball")]
+        about = (f"Couldn’t find events like this one, so only “{title}” will be hidden." if lone else
+                 f"These recurring events are like {title}. Untick any you want to keep. Nothing is deleted: this only filters the list.")
+        rows = "".join(f'<li><label class="adm-hide__title"><input type="checkbox"{" checked" if t in ticked else ""}>'
+                       f'<span>{escape(t)}</span><small>{n} {"event" if n == 1 else "events"}</small></label></li>' for t, n in offered)
+        adds = ("NOT title IN (" + ", ".join(f"&quot;{escape(t)}&quot;" for t in ticked) + ")") if ticked else "Nothing, tick a title to hide it"
+        body = (f'<fieldset class="adm-hide"><legend class="sr-only">Titles to hide</legend><ul>{rows}</ul></fieldset>'
+                f'<p class="adm-hide__adds">Adds to the query</p><code class="adm-hide__query">{adds}</code>')
+        n = len(ticked)
+        label = f"Hide {n} {'title' if n == 1 else 'titles'}" if n else "Hide titles"
+        go = path("events", "hidden") if n else ""
+        controls = button("Cancel", path("events"), "btn btn--ghost")
+        controls += button(label, go, "btn btn--primary", "" if n else " disabled")
+        return dialog(f"Hide events like “{escape(title)}”", body, controls, under=events("original" if lone else "default"),
+                      close_href=path("events"), desc=about)
+
+    group("hide-similar", "Hide similar", "L2-115 L2-402",
+          {st: hide_similar(st) for st in ("default", "kept", "none-ticked", "none-found")}, origin="events", kind="dialog",
+          na={"loading": "The titles are worked out from the list already loaded.", "error": "Nothing is fetched or saved.", "busy": "Hiding filters the loaded list at once; there is nothing to wait for.",
+              "invalid": "Ticking titles cannot make an invalid choice; none ticked disables the button."})
+
+    group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117 L2-120 L2-128 L2-394 L2-402",
           {st: events(st) for st in ("default", "loading", "empty", "error", "results", "no-results", "needs", "review", "drafts",
                                      "activities", "activity-search", "filters", "tags", "query", "invalid", "ask", "saved",
-                                     "menu-dino", "menu-lanterns", "menu-lego", "menu-seashore", "account", "original", "paged")}, route="/events")
+                                     "menu-dino", "menu-lanterns", "menu-lego", "menu-seashore", "account", "original", "paged", "hidden")}, route="/events")
 
     def preview(event, phone):
         cover = event.images[0]

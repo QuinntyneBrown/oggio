@@ -39,6 +39,10 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**18 December 2026: hide similar.** No token changed value and no page moved (L2-402).
+
+- `assets/admin.css` gained the `adm-hide` section: titles to tick with their counts, and the condition they add. The dialog itself is [Dialog](components/dialog.html) with [Checkbox](components/checkbox.html); no component was added.
+
 **18 December 2026: tag colours.** Twelve tokens added and no page moved (L2-398 to L2-400).
 
 - `--color-tag-{sand,sun,leaf,sky,rose,ink}-bg` and `-fg`, in the light and the dark theme, each pair 4.5:1 or more. [Tag](components/tag.html) gained the Colours variant.

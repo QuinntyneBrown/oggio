@@ -1236,6 +1236,35 @@
       }
     },
     {
+      "id": "admin-hide-similar",
+      "kind": "dialog",
+      "title": "Admin · Hide similar",
+      "states": [
+        "default",
+        "kept",
+        "none-ticked",
+        "none-found"
+      ],
+      "opens_from": "admin-events",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-115",
+        "L2-402"
+      ],
+      "not_applicable": {
+        "loading": "The titles are worked out from the list already loaded.",
+        "error": "Nothing is fetched or saved.",
+        "busy": "Hiding filters the loaded list at once; there is nothing to wait for.",
+        "invalid": "Ticking titles cannot make an invalid choice; none ticked disables the button."
+      }
+    },
+    {
       "id": "admin-events",
       "kind": "page",
       "title": "Admin · Events",
@@ -1263,7 +1292,8 @@
         "menu-seashore",
         "account",
         "original",
-        "paged"
+        "paged",
+        "hidden"
       ],
       "route": "/events",
       "requirements": [
@@ -1282,6 +1312,7 @@
         "L2-120",
         "L2-128",
         "L2-394",
+        "L2-402",
         "L2-119"
       ],
       "not_applicable": {}

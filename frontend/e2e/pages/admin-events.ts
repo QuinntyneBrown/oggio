@@ -1,12 +1,14 @@
-import type { Locator } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 import { AdminPage } from './admin';
 import { QueryField } from './query-field';
 import { PublishDialog } from './admin-publish';
+import { HideSimilarDialog } from './admin-hide-similar';
 
 type Filter = 'All' | 'Needs images' | 'Score review' | 'Drafts';
 
 export class AdminEventsPage extends AdminPage {
   readonly publish = new PublishDialog(this.confirmation);
+  readonly hiding = new HideSimilarDialog(this.page);
   readonly rows = this.main.getByRole('tabpanel').getByRole('listitem');
   readonly columns = this.main.locator('.columns');
   readonly searchBox = this.main.getByRole('searchbox', { name: 'Search events' });
@@ -117,6 +119,44 @@ export class AdminEventsPage extends AdminPage {
   }
   openMenu(title: string) {
     return this.actions(title).click();
+  }
+  /** Open "Hide similar" from the first row titled `title` (L2-402). */
+  async hideSimilar(title: string) {
+    await this.actions(title).first().click();
+    await this.menu.getByRole('menuitem', { name: 'Hide similar' }).click();
+    return this.hiding.for(title);
+  }
+  /** The same, with the keyboard alone. */
+  async hideSimilarByKeyboard(title: string) {
+    await this.actions(title).first().focus();
+    await this.page.keyboard.press('Enter');
+    await this.menu.getByRole('menuitem', { name: 'Hide similar' }).focus();
+    await this.page.keyboard.press('Enter');
+    return this.hiding.for(title);
+  }
+  readonly menuItems = this.menu.getByRole('menuitem');
+  /** Open the event of the first row titled `title`. */
+  openEvent(title: string) {
+    return this.row(title).first().getByRole('link').first().click();
+  }
+  back() {
+    return this.page.goBack();
+  }
+  expectAddress(address: RegExp) {
+    return expect(this.page).toHaveURL(address);
+  }
+  pressEscape() {
+    return this.page.keyboard.press('Escape');
+  }
+  /** Words anywhere in the page, such as a notice. */
+  words(text: string | RegExp) {
+    return this.page.getByText(text);
+  }
+  chip(name: string | RegExp) {
+    return this.page.getByRole('button', { name });
+  }
+  removeChip(name: string | RegExp) {
+    return this.chip(name).click();
   }
   tab(name: Filter) {
     return this.main.getByRole('tab', { name: new RegExp('^' + name + '\\b') });

@@ -151,4 +151,10 @@
   </og-load-state>
 </og-tabs>
 <og-publish [list]="list" [(next)]="pending" (done)="updated()" />
+<og-hide-similar
+  [event]="hidingItem()"
+  [events]="shown()"
+  (applied)="hide($event)"
+  (closed)="hiding.set(null)"
+/>
 <og-feedback />
