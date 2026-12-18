@@ -64,6 +64,22 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
         new("restaurants show", "Show one restaurant: its details, hours and photos.",
             ["--local", "--production", "--json"], ["--restaurant"],
             ["og restaurants show --production --restaurant pasta-corner"]),
+        new("restaurants publish", "Publish a complete restaurant so that families see it.",
+            Write, ["--restaurant"],
+            ["og restaurants publish --production --restaurant pasta-corner --dry-run",
+             "og restaurants publish --production --restaurant pasta-corner --confirm"]),
+        new("restaurants unpublish", "Take a restaurant back to a draft.",
+            Write, ["--restaurant"],
+            ["og restaurants unpublish --production --restaurant pasta-corner --dry-run",
+             "og restaurants unpublish --production --restaurant pasta-corner --confirm"]),
+        new("restaurants close", "Mark a restaurant closed. Families stop seeing it and its link stays.",
+            Write, ["--restaurant"],
+            ["og restaurants close --production --restaurant pasta-corner --dry-run",
+             "og restaurants close --production --restaurant pasta-corner --confirm"]),
+        new("restaurants remove", "Remove a restaurant, its photos and its links for good.",
+            Write, ["--restaurant"],
+            ["og restaurants remove --production --restaurant pasta-corner --dry-run",
+             "og restaurants remove --production --restaurant pasta-corner --confirm"]),
         new("collections list", "List every collection with its status, its events and whether it has a hero.",
             ["--local", "--production", "--json"], [],
             ["og collections list --production"]),
@@ -185,7 +201,7 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
         }
         if (commands.Any(c => c.Restaurants))
         {
-            text.AppendLine("Restaurant commands only read. Change restaurants in Oggio Admin. Production needs the oggio_restaurant_reader role.");
+            text.AppendLine("list and show need the oggio_restaurant_reader role in production. publish, unpublish, close and remove change one restaurant and need oggio_restaurant_writer.");
         }
         if (commands.Any(c => c.Collections && !c.Hero))
         {

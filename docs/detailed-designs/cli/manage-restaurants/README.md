@@ -1,12 +1,15 @@
-# Read restaurants from og
+# Read and change restaurants from og
 
 ## Overview
 
-Operators can list and show the restaurants of the local or the production database from the command line ([issue 675](https://github.com/QuinntyneBrown/oggio/issues/675), part of [issue 670](https://github.com/QuinntyneBrown/oggio/issues/670)). This is the read side of `og restaurants`. Create, update, export, status changes, removal and pictures follow in their own slices.
+Operators can list and show the restaurants of the local or the production database from the command line ([issue 675](https://github.com/QuinntyneBrown/oggio/issues/675), part of [issue 670](https://github.com/QuinntyneBrown/oggio/issues/670)). This covers `og restaurants list` and `show`, and `publish`, `unpublish`, `close` and `remove`. Create, update, export and pictures follow in their own slices.
 
 ## Description
 
 ```text
+og restaurants publish --production --restaurant pasta-corner --dry-run
+og restaurants close --local --restaurant pasta-corner
+og restaurants remove --production --restaurant pasta-corner --confirm
 og restaurants list --production
 og restaurants list --local --area Centretown --cuisine Italian --status published --json
 og restaurants show --production --restaurant pasta-corner
@@ -15,7 +18,9 @@ og restaurants show --production --restaurant pasta-corner
 ### Decisions
 
 - **Same conventions as `og collections`.** `RestaurantCommands.Run` settles every flag before it reads configuration, opens the target with `TargetResolver.Open`, writes progress to standard error and ends with one `TransferReport` summary (a sentence, or one JSON object with `--json`).
-- **Reads only.** The command opens the database read-only. Nothing in it can change a restaurant, so `--dry-run` and `--confirm` are not accepted.
+- **List and show read only.** They open the database read-only and accept no `--dry-run` or `--confirm`.
+- **One restaurant at a time changes.** `publish`, `unpublish`, `close` and `remove` follow `og events remove`: `--dry-run` says what would change, a production change needs `--confirm` (exit 3 otherwise, before a database opens) and a local change is made at once. Publishing checks the same details as the admin API, so an incomplete restaurant exits 2 with the list.
+- **Two procedures in production.** `dbo.SetRestaurantStatus` and `dbo.RemoveRestaurant` (a migration) are the only writes. The first also refuses to publish an incomplete restaurant, so a hand-run call cannot make an empty one public. `oggio_restaurant_writer` has `EXECUTE` on them and inherits the reader. og checks `HAS_PERMS_BY_NAME` before it changes anything, as `og collections` does. Locally the same SQL runs inside one transaction, and photos and links go first because SQLite does not follow cascades.
 - **Plain SQL over `DbConnection`.** The restaurants are three small tables, so the command reads `Restaurants`, `RestaurantPhotos` and `RestaurantSlugs` directly with a prefix for SQL Server (`dbo.`) and filters in memory, as the public API does. It never reads photo bytes.
 - **Old links work.** `show` looks the link up in `RestaurantSlugs` when no restaurant uses it now ([L2-376](../../../specs/L2.md#l2-376-visibility-links-and-removal-of-restaurants) criterion 2).
 - **A role of its own.** `oggio_restaurant_reader` has `SELECT` on the three tables and joins `oggio_transfer_reader` so the target check passes. It reaches no household, collection or event table.
@@ -30,3 +35,4 @@ og restaurants show --production --restaurant pasta-corner
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
 | [`L2-378`](../../../specs/L2.md#l2-378-list-and-show-restaurants-from-the-command-line) | `L1-039` | List restaurants with filters and show one by its link, locally or in production, without changing anything. |
+| [`L2-379`](../../../specs/L2.md#l2-379-change-a-restaurants-status-or-remove-it-from-the-command-line) | `L1-039` | Publish, unpublish, close or remove one restaurant, with a preview, a confirmation and the writer role in production. |

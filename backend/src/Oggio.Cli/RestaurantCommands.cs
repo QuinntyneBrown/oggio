@@ -1,16 +1,17 @@
 using System.Data.Common;
 using System.Globalization;
 using System.Text.Json.Nodes;
+using Oggio.Infrastructure.Collections;
 namespace Oggio.Cli;
 
 /// <summary>
-/// og restaurants: lists and shows the restaurants of one database (L2-378). They only read, so production needs
-/// <c>oggio_restaurant_reader</c> and nothing changes.
+/// og restaurants: lists and shows the restaurants of one database (L2-378), and publishes, unpublishes, closes or removes
+/// one (L2-379). Reading needs <c>oggio_restaurant_reader</c> in production and changing needs <c>oggio_restaurant_writer</c>.
 /// </summary>
 internal static class RestaurantCommands
 {
     private sealed record Stored(Guid Id, string Slug, string Name, string Cuisine, string Area, int? PriceRange, string Status,
-        string Summary, string Address, string Website, string Phone, string BookingLink, string Hours, string UpdatedBy, int Photos, bool Cover);
+        string Summary, string Address, string Website, string Phone, string BookingLink, string Hours, string UpdatedBy, int Photos, bool Cover, int NoAlt = 0);
 
     private static string Probe(bool production) => production
         ? "SELECT TOP 0 Id, Slug, Status, Hours FROM dbo.Restaurants; SELECT TOP 0 Slug FROM dbo.RestaurantSlugs; SELECT TOP 0 IsCover FROM dbo.RestaurantPhotos"
@@ -36,6 +37,8 @@ internal static class RestaurantCommands
             return Usage("--status is draft, published or closed.");
         foreach (var name in new[] { "--area", "--cuisine", "--restaurant" })
             if (given.ContainsKey(name) && Flag(name) is { Length: 0 }) return Usage($"{name} needs a value.");
+
+        if (verb is "publish" or "unpublish" or "close" or "remove") return Change(verb, production, given, Usage, output, error, environment);
 
         var report = new TransferReport("restaurants " + verb, production ? "production" : "local", json, output, error, environment);
         Target target;
@@ -81,18 +84,151 @@ internal static class RestaurantCommands
         }
     }
 
+    private const string Actor = "og";
+    private static readonly Dictionary<string, string> Statuses = new() { ["publish"] = "published", ["unpublish"] = "draft", ["close"] = "closed" };
+
+    /// <summary>L2-379: publish, unpublish, close or remove one restaurant. Production goes through two procedures alone.</summary>
+    private static int Change(string verb, bool production, Dictionary<string, string> given, Func<string, int> usage, TextWriter output,
+        TextWriter error, CliEnvironment environment)
+    {
+        var json = given.ContainsKey("--json");
+        var preview = given.ContainsKey("--dry-run");
+        if (preview && given.ContainsKey("--confirm")) return usage("Use --dry-run or --confirm, not both.");
+        var slug = given["--restaurant"].Trim();
+        if (slug.Length == 0) return usage("--restaurant needs the restaurant's link.");
+        var report = new TransferReport("restaurants " + verb, production ? "production" : "local", json, output, error, environment);
+        if (production && !preview && !given.ContainsKey("--confirm"))
+        {
+            error.WriteLine("A production change needs --confirm. Use --dry-run to see the change first.");
+            return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
+        }
+        var procedure = verb == "remove" ? "dbo.RemoveRestaurant" : "dbo.SetRestaurantStatus";
+        Target target;
+        try { target = TargetResolver.Open(production, !preview, environment, error, Probe(production)); }
+        catch (TargetException refused)
+        {
+            error.WriteLine(refused.Message);
+            return report.Finish(refused.Exit == ExitCodes.Refused ? "refused" : "failed", refused.Exit, new { }, "Nothing was changed.");
+        }
+        using (target.Connection)
+        {
+            try
+            {
+                // The role is checked before anything is read in detail or changed.
+                if (!preview && !CollectionEditStore.May(target.Connection, production, procedure))
+                {
+                    error.WriteLine("Your sign-in cannot change restaurants. Ask an owner to add you to oggio_restaurant_writer.");
+                    return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
+                }
+                var all = Read(target);
+                var found = all.FirstOrDefault(x => x.Slug == slug) ?? FromOldLink(target, all, slug);
+                if (found == null)
+                {
+                    error.WriteLine("No restaurant has that link. Copy it from Oggio Admin › Restaurants.");
+                    return report.Finish("invalid", ExitCodes.Usage, new { }, "Nothing was changed.");
+                }
+                var status = Statuses.GetValueOrDefault(verb);
+                if (status == "published" && Missing(found) is { Length: > 0 } missing)
+                {
+                    error.WriteLine("It cannot be published yet. It is missing: " + string.Join(", ", missing) + ".");
+                    return report.Finish("invalid", ExitCodes.Usage, new { restaurant = found.Slug, missing }, "Nothing was changed.");
+                }
+                if (status != null && found.Status == status)
+                    return report.Finish("unchanged", ExitCodes.Success, new { restaurant = found.Slug, status }, $"{found.Name} is already {status}.");
+                var words = verb == "remove" ? $"remove {found.Name} and its {Count(found.Photos, "photo", "photos")}" : $"make {found.Name} {status}";
+                if (preview) return report.Finish("dry-run", ExitCodes.Success, new { restaurant = found.Slug, would = verb }, "Would " + words + ".");
+                if (!Apply(target, verb, found, status, environment.Clock.GetUtcNow().UtcTicks))
+                {
+                    error.WriteLine(verb == "remove" || status != "published"
+                        ? "The restaurant changed or went away while og ran. Run the command again."
+                        : "The database refused to publish it: it is missing details. Check it in Oggio Admin.");
+                    return report.Finish("failed", ExitCodes.Failed, new { }, "Nothing was changed.");
+                }
+                return report.Finish("completed", ExitCodes.Success, new { restaurant = found.Slug, changed = verb },
+                    (verb == "remove" ? "Removed " : "Made ") + found.Name + (verb == "remove" ? "." : " " + status + "."));
+            }
+            catch (OperationCanceledException) { error.WriteLine("Cancelled."); }
+            catch (DbException) { error.WriteLine("og could not change the restaurant. Nothing was changed that og can name; check it with og restaurants show."); }
+            catch (Exception) { error.WriteLine("og could not complete the command."); }
+            return report.Finish("failed", ExitCodes.Failed, new { }, "Nothing was changed.");
+        }
+    }
+
+    // The same details the admin API asks for before a restaurant goes public (L2-374 criterion 4, L2-377 criterion 2).
+    private static string[] Missing(Stored x)
+    {
+        var missing = new List<string>();
+        if (x.Cuisine.Trim().Length == 0) missing.Add("cuisine");
+        if (x.Summary.Trim().Length == 0) missing.Add("summary");
+        if (x.Address.Trim().Length == 0) missing.Add("address");
+        if (x.Area.Trim().Length == 0) missing.Add("area");
+        if ((JsonNode.Parse(x.Hours)?.AsArray().Count ?? 0) == 0) missing.Add("hours");
+        if (x.NoAlt > 0) missing.Add("photo alt text");
+        return [.. missing];
+    }
+
+    private static bool Apply(Target target, string verb, Stored found, string? status, long ticks)
+    {
+        using var transaction = target.Connection.BeginTransaction();
+        using var command = target.Connection.CreateCommand();
+        command.Transaction = transaction;
+        if (target.Production)
+        {
+            command.CommandType = System.Data.CommandType.StoredProcedure;
+            command.CommandText = verb == "remove" ? "dbo.RemoveRestaurant" : "dbo.SetRestaurantStatus";
+            Add(command, "@Id", found.Id);
+            if (verb != "remove")
+            {
+                Add(command, "@Status", status!);
+                Add(command, "@UpdatedTicks", ticks);
+                Add(command, "@UpdatedBy", Actor);
+            }
+            var changed = Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture) == 1;
+            if (changed) transaction.Commit();
+            return changed;
+        }
+        // SQLite does not follow the cascades, so the children go first.
+        var id = found.Id.ToString().ToUpperInvariant();
+        if (verb == "remove")
+        {
+            command.CommandText = "DELETE FROM RestaurantPhotos WHERE RestaurantId = @Id; DELETE FROM RestaurantSlugs WHERE RestaurantId = @Id; DELETE FROM Restaurants WHERE Id = @Id";
+            Add(command, "@Id", id);
+        }
+        else
+        {
+            command.CommandText = "UPDATE Restaurants SET Status = @Status, UpdatedTicks = @UpdatedTicks, UpdatedBy = @UpdatedBy WHERE Id = @Id";
+            Add(command, "@Id", id);
+            Add(command, "@Status", status!);
+            Add(command, "@UpdatedTicks", ticks);
+            Add(command, "@UpdatedBy", Actor);
+        }
+        var rows = command.ExecuteNonQuery();
+        transaction.Commit();
+        return rows > 0;
+    }
+
+    private static void Add(DbCommand command, string name, object value)
+    {
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = name;
+        parameter.Value = value;
+        command.Parameters.Add(parameter);
+    }
+
     private static Stored[] Read(Target target)
     {
         var prefix = target.Production ? "dbo." : "";
         using var photos = target.Connection.CreateCommand();
-        photos.CommandText = $"SELECT RestaurantId, IsCover FROM {prefix}RestaurantPhotos";
+        photos.CommandText = $"SELECT RestaurantId, IsCover, Alt FROM {prefix}RestaurantPhotos";
         var count = new Dictionary<string, (int Photos, bool Cover)>();
+        var noAlt = new Dictionary<string, int>();
         using (var reader = photos.ExecuteReader())
             while (reader.Read())
             {
                 var key = Key(reader.GetValue(0));
                 var (n, cover) = count.GetValueOrDefault(key);
                 count[key] = (n + 1, cover || Convert.ToBoolean(reader.GetValue(1), CultureInfo.InvariantCulture));
+                if (string.IsNullOrWhiteSpace(reader.GetString(2))) noAlt[key] = noAlt.GetValueOrDefault(key) + 1;
             }
         using var command = target.Connection.CreateCommand();
         command.CommandText = "SELECT Id, Slug, Name, Cuisine, Area, PriceRange, Status, Summary, Address, Website, Phone, BookingLink, Hours, UpdatedBy " +
@@ -106,7 +242,7 @@ internal static class RestaurantCommands
             rows.Add(new(id is Guid guid ? guid : Guid.Parse(id.ToString()!), restaurants.GetString(1), restaurants.GetString(2), restaurants.GetString(3),
                 restaurants.GetString(4), restaurants.IsDBNull(5) ? null : Convert.ToInt32(restaurants.GetValue(5), CultureInfo.InvariantCulture),
                 restaurants.GetString(6), restaurants.GetString(7), restaurants.GetString(8), restaurants.GetString(9), restaurants.GetString(10),
-                restaurants.GetString(11), restaurants.GetString(12), restaurants.GetString(13), n, cover));
+                restaurants.GetString(11), restaurants.GetString(12), restaurants.GetString(13), n, cover, noAlt.GetValueOrDefault(Key(id))));
         }
         return [.. rows];
     }
