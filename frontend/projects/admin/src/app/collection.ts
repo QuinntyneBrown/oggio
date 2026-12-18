@@ -540,9 +540,11 @@ export class Collection {
     this.tab.set(
       ['events', 'rule'].includes(field)
         ? 1
-        : ['every', 'headline', 'mailIntro'].includes(field)
+        : field === 'restaurants'
           ? 2
-          : 0,
+          : ['every', 'headline', 'mailIntro'].includes(field)
+            ? 3
+            : 0,
     );
     const [, at, part] = field.split('.');
     if (part) this.afterRender(() => this.sections()?.show(+at, part));
