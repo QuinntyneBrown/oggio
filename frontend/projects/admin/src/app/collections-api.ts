@@ -152,6 +152,15 @@ export const photoSrc = (photoId: string) => '/api/admin/photos/' + encodeURICom
 @Service()
 export class CollectionsApi {
   private readonly http = inject(HttpClient);
+  /** The collection that leads the public Collections page, by slug (L2-384). */
+  featured() {
+    return firstValueFrom(this.http.get<{ slug: string | null }>(root + '/featured'));
+  }
+  setFeatured(slug: string | null) {
+    return firstValueFrom(
+      this.http.put<{ slug: string | null }>(root + '/featured', { slug }, { headers }),
+    );
+  }
   list() {
     return firstValueFrom(this.http.get<{ rows: CollectionRow[] }>(root));
   }

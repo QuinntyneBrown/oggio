@@ -261,8 +261,19 @@ export class CollectionServer {
     return { json: view };
   }
 
+  /** The slug chosen to lead the Collections page, and every choice sent (L2-384). */
+  featured: string | null = null;
+  readonly featuredSent: (string | null)[] = [];
+
   answer(route: Route, key: string | undefined, action: string | undefined, me: string) {
     const request = route.request();
+    if (key === 'featured') {
+      if (request.method() === 'PUT') {
+        this.featured = (request.postDataJSON() as { slug: string | null }).slug;
+        this.featuredSent.push(this.featured);
+      }
+      return route.fulfill({ json: { slug: this.featured } });
+    }
     if (key === 'heroes' && action === 'generated') {
       const { imageId } = request.postDataJSON() as { imageId: string };
       return route.fulfill(

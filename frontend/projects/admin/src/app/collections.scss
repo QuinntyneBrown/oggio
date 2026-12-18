@@ -160,3 +160,13 @@ h2 a:hover {
     justify-content: flex-end;
   }
 }
+
+.lead {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 24rem;
+  margin-bottom: var(--space-4);
+}
+.lead select {
+  min-height: 2.75rem;
+}
