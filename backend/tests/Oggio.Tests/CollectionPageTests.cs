@@ -323,6 +323,20 @@ public sealed class CollectionPageTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync("/api/collections/summer")).StatusCode);
     }
 
+    // L2-384: the list page names itself for link previews and search, and is in the sitemap.
+    [Fact]
+    public async Task TheCollectionsPageCarriesItsOwnPreviewAndIsInTheSitemap()
+    {
+        await Save(Book(Draft("Summer by the Water", "summer", Canoe)));
+        var answer = await visitor.GetAsync("/collections");
+        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+        var html = await answer.Content.ReadAsStringAsync();
+        Assert.Equal("Collections · Oggio", WebUtility.HtmlDecode(Regex.Match(html, "<title>(.*?)</title>").Groups[1].Value));
+        foreach (var tag in new[] { """<link rel="canonical" href="https://oggio.ca/collections" />""", """<meta property="og:image" content="https://oggio.ca/og-image.png" />""" })
+            Assert.Single(Regex.Matches(html, Regex.Escape(tag)));
+        Assert.Contains("<loc>https://oggio.ca/collections</loc>", await visitor.GetStringAsync("/sitemap.xml"));
+    }
+
     // L2-334 criteria 4 and 5, L2-341 criterion 3.
     [Fact]
     public async Task ALinkCarriesTheCollectionsOwnPreview()

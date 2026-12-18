@@ -52,7 +52,10 @@ public sealed class EventDocument(AppShell shell)
     public string Sitemap(IEnumerable<(string Slug, DateTimeOffset PublishedAt)> collections, IEnumerable<(string Slug, DateTimeOffset CheckedAt)> events)
     {
         var xml = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
-        var pages = collections.Select(item => (Address: $"{Site}/c/{item.Slug}", At: item.PublishedAt))
+        var list = collections.ToList();
+        // The list page is there once there is a collection to list.
+        var pages = (list.Count == 0 ? [] : new[] { (Address: Site + "/collections", At: list.Max(x => x.PublishedAt)) })
+            .Concat(list.Select(item => (Address: $"{Site}/c/{item.Slug}", At: item.PublishedAt)))
             .Concat(events.Select(item => (Address: Address(item.Slug), At: item.CheckedAt)));
         foreach (var (address, at) in pages.Take(MostListed))
             xml.Append("<url><loc>").Append(WebUtility.HtmlEncode(address)).Append("</loc><lastmod>")
