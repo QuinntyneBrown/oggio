@@ -1,0 +1,121 @@
+@let filters = search();
+<div class="tools">
+  <div class="search"><ng-content /></div>
+  <og-button
+    size="sm"
+    variant="secondary"
+    [expanded]="expanded()"
+    (activated)="expanded.set(!expanded())"
+    ><og-icon name="sliders" />Filters</og-button
+  >
+  <og-button
+    size="sm"
+    variant="secondary"
+    [expanded]="filters.mode() === 'Query'"
+    (activated)="toggle('Query')"
+    ><og-icon name="code" />Query</og-button
+  >
+  <og-button
+    size="sm"
+    variant="secondary"
+    [expanded]="filters.mode() === 'Ask'"
+    (activated)="toggle('Ask')"
+    ><og-icon name="sparkles" />Ask</og-button
+  >
+  <og-saved-queries noun="search" [compact]="true" [search]="filters" />
+  <label class="order"
+    ><og-icon name="sort" /><span class="sr-only">Sort</span>
+    <select #order [value]="filters.applied().order" (change)="filters.sort(order.value)">
+      @for (choice of orders; track choice[0]) {
+        <option [value]="choice[0]" [selected]="choice[0] === filters.applied().order">
+          {{ choice[1] }}
+        </option>
+      }
+      @if (custom()) {
+        <option [value]="filters.applied().order" selected>{{ filters.applied().order }}</option>
+      }
+    </select>
+  </label>
+</div>
+@if (filters.mode() === 'Query') {
+  <og-query-field
+    label="Event query"
+    placeholder="minAge >= 18 AND date >= TODAY"
+    [words]="words()"
+    [error]="filters.error()"
+    [value]="filters.draft()"
+    (valueChange)="filters.edit($event)"
+    (applied)="filters.applyFilter($event)"
+  />
+} @else {
+  @if (filters.mode() === 'Ask') {
+    <og-ask-events
+      #ask
+      [instructions]="instructions()"
+      [validate]="filters.validate"
+      (proposed)="propose($event)"
+    />
+    <div class="choices">
+      <strong>Try asking</strong>
+      @for (example of examples; track example) {
+        <button type="button" (click)="ask.use(example)">{{ example }}</button>
+      }
+    </div>
+  }
+  @if (filters.error(); as error) {
+    <p role="alert">{{ error.message }}</p>
+  }
+}
+@if (activities().length) {
+  <section aria-labelledby="activity-title">
+    <div class="tools">
+      <h2 id="activity-title">Activities</h2>
+      <og-text-field
+        type="search"
+        size="sm"
+        icon="search"
+        label="Search activities"
+        placeholder="Search activities"
+        [(value)]="find"
+      />
+    </div>
+    <div class="choices activity-list">
+      <button
+        type="button"
+        [attr.aria-pressed]="!selected().size"
+        (click)="filters.pick('activity', [])"
+      >
+        All activities
+      </button>
+      @for (choice of choices(); track choice.name) {
+        <button
+          type="button"
+          [attr.aria-pressed]="choice.on"
+          (click)="filters.toggleValue('activity', choice.name)"
+        >
+          {{ choice.name }} <span aria-hidden="true">{{ choice.count }}</span>
+        </button>
+      } @empty {
+        @if (find()) {
+          <span>No activities match</span>
+        }
+      }
+    </div>
+  </section>
+}
+@if (filters.chips().length) {
+  <div class="choices">
+    @for (chip of filters.chips(); track chip.label + $index) {
+      <og-chip mode="remove" [label]="chip.label" (removed)="chip.remove()">{{
+        chip.label
+      }}</og-chip>
+    }
+    <og-button size="sm" variant="link" (activated)="filters.clear()">Clear filters</og-button>
+  </div>
+}
+@if (expanded()) {
+  <og-event-filters class="inventory" [search]="filters" [items]="items()" [eligible]="eligible" />
+  <og-button size="sm" variant="secondary" (activated)="expanded.set(false)"
+    >Show results</og-button
+  >
+}

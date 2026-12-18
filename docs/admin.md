@@ -34,6 +34,21 @@ a phone. Auto follows the device. Admin remembers this choice separately from
 the family site. The account panel also shows your email and **Sign out**.
 Press Escape to close it and return to the account button.
 
+## Finding events to review
+
+On **Events**, search by title, venue or organiser. **Search activities** narrows
+the list of choices. Pick any number of activities to see events tagged with
+at least one. Remove a chip or choose **All activities** to clear that group.
+
+Use **Filters** to narrow dates, time, ages, price and score. **Query** shows
+the conditions so you can edit them, for example
+`activity IN ("Swimming", "Skating") AND price <= 20 ORDER BY score DESC`.
+Select **Apply** to run it. **Ask** suggests a query for you to review.
+Travel and eligibility depend on a household and are unavailable here.
+
+The four tabs count matches. **Save search** keeps the search and order in
+this browser. Bookmark or share the URL with another admin to include the tab.
+
 ## Finding events for a carousel or Welcome
 
 Choose **Add events** in a hand-picked carousel or **Open picker** on Home page.

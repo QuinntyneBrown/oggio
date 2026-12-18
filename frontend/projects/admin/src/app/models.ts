@@ -1,3 +1,5 @@
+import type { EventFacts } from './carousels-api';
+
 export interface Admin {
   id: string;
   name: string;
@@ -66,6 +68,12 @@ export interface Catalogue {
   events: AdminEvent[];
   defaultId: string;
   scores?: Record<string, ListedScore>;
+  today?: string;
+  activities?: string[];
+  facts?: Record<
+    string,
+    Omit<EventFacts, 'date' | 'organiser' | 'checkedAt' | 'distance' | 'driveMinutes' | 'reason'>
+  >;
 }
 
 export interface ScoreFactor {

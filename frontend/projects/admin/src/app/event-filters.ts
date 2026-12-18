@@ -106,7 +106,7 @@ export class EventFilters {
   protected look(field: 'venue' | 'organiser', words: string) {
     this.words.update((all) => ({ ...all, [field]: words }));
   }
-  private read(item: PickedEvent, field: ListField) {
+  private read(item: PickedEvent, field: Exclude<ListField, 'activity'>) {
     return field === 'venue' ? item.venue : item.facts?.[field];
   }
   private on(field: ListField, value: string) {

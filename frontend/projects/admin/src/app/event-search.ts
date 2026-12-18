@@ -7,6 +7,8 @@ import {
   operators,
   postalCode,
   type Field,
+  type SearchScope,
+  householdFields,
   QueryError,
 } from './event-query';
 import type { PickedEvent } from './carousels-api';
@@ -31,15 +33,16 @@ const timeTerms = [1, 2, 3, 4, 5, 6, 7].map((bits) => {
 });
 
 /** The fields Filters offers as a list to tick. */
-export type ListField = 'category' | 'city' | 'venue' | 'organiser';
-const listed = /^(category|city|venue|organiser) (?:= ("(?:[^"\\]|\\.)*")|IN \((.*)\))$/s;
+export type ListField = 'activity' | 'category' | 'city' | 'venue' | 'organiser';
+const listed =
+  /^(activity|category|city|venue|organiser)\s*(?:=\s*("(?:[^"\\]|\\.)*")|IN\s*\((.*)\))$/is;
 function listedValues(term: string) {
   const match = listed.exec(term);
   if (!match) return null;
   try {
     const values: unknown = JSON.parse('[' + (match[2] ?? match[3]) + ']');
     if (!Array.isArray(values) || values.some((value) => typeof value !== 'string')) return null;
-    return { field: match[1] as ListField, values: values as string[] };
+    return { field: match[1].toLowerCase() as ListField, values: values as string[] };
   } catch {
     // Such as `IN (null)`, which the list cannot show. It stays a condition of its own.
     return null;
@@ -72,17 +75,35 @@ export interface Chip {
   remove: () => void;
 }
 
+export const eventOrders = [
+  ['startTime ASC', 'Soonest first'],
+  ['startTime DESC', 'Latest first'],
+  ['score DESC', 'Highest score'],
+  ['price ASC', 'Lowest price'],
+  ['price DESC', 'Highest price'],
+  ['occasion DESC', 'Most memorable'],
+  ['driveMinutes ASC', 'Shortest drive'],
+  ['title ASC', 'Title A–Z'],
+] as const;
+
 export class EventSearch {
+  readonly keys: Field[];
+  constructor(
+    readonly scope: Exclude<SearchScope, 'collection'> = 'picker',
+    readonly quick = signal(''),
+  ) {
+    this.keys = scope === 'events' ? keys.filter((key) => !householdFields.includes(key)) : keys;
+  }
+  readonly validate = (text: string) => compile(text, this.scope);
+
   readonly modes = ['Filters', 'Query', 'Ask'] as const;
   readonly mode = signal<'Filters' | 'Query' | 'Ask'>('Filters');
-  readonly quick = signal('');
   readonly draft = signal('');
   readonly applied = signal(compile(''));
   readonly field = signal<Field>('date');
   readonly op = signal('=');
   readonly value = signal('');
   readonly error = signal<QueryError | null>(null);
-  readonly keys = keys;
   /** Today in Toronto, as the server checked it. */
   readonly today = signal('');
   /** Swap the criteria one filter wrote for its new ones. An empty clause is left out. */
@@ -191,7 +212,7 @@ export class EventSearch {
     const rest = terms.filter((term) => listedValues(term)?.field !== field);
     return rest.length === terms.length
       ? this.applied()
-      : compile(this.compose(rest, this.applied().order));
+      : this.validate(this.compose(rest, this.applied().order));
   }
   /** The criteria in use, in plain words where a filter wrote them. */
   readonly chips = computed<Chip[]>(() => {
@@ -285,7 +306,7 @@ export class EventSearch {
     }[fields[key]];
   });
   selectField(name: string) {
-    const key = keys.find((k) => k === name);
+    const key = this.keys.find((k) => k === name);
     if (key) {
       this.field.set(key);
       this.op.set('=');
@@ -293,7 +314,7 @@ export class EventSearch {
     }
   }
   /** What the query field colours and suggests. Names come from the events that are loaded. */
-  words(events: PickedEvent[]): QueryWords {
+  words(events: PickedEvent[], activities?: string[]): QueryWords {
     const named = (read: (event: PickedEvent) => string | string[] | null | undefined) =>
       [...new Set(events.flatMap((event) => read(event) ?? []))]
         .filter(Boolean)
@@ -305,7 +326,8 @@ export class EventSearch {
       city: () => named((event) => event.facts?.city),
       venue: () => named((event) => event.venue),
       organiser: () => named((event) => event.facts?.organiser),
-      activity: () => named((event) => event.facts?.activity),
+      activity: () =>
+        activities?.map((name) => JSON.stringify(name)) ?? named((event) => event.facts?.activity),
       category: () => [...named((event) => event.facts?.category), 'null'],
       price: () => ['0', '10', '20', 'null'],
       score: () => ['60', '85', 'null'],
@@ -316,8 +338,17 @@ export class EventSearch {
       eligible: () => ['true', 'false'],
     };
     return {
-      fields: new Map(keys.map((key) => [key, this.labels[key]])),
-      keywords: ['AND', 'OR', 'NOT', 'FROM', 'ORDER', 'BY', 'ASC', 'DESC'],
+      fields: new Map(this.keys.map((key) => [key, this.labels[key]])),
+      keywords: [
+        'AND',
+        'OR',
+        'NOT',
+        ...(this.scope === 'picker' ? ['FROM'] : []),
+        'ORDER',
+        'BY',
+        'ASC',
+        'DESC',
+      ],
       operators: (key) => operators(key as Field).map((op) => (op === 'IN' ? 'IN (' : op)),
       values: (key) => values[key as Field]?.() ?? [],
       after: ['AND', 'OR', 'ORDER BY'],
@@ -329,7 +360,7 @@ export class EventSearch {
   }
   apply(text = this.draft()) {
     try {
-      const next = compile(text);
+      const next = this.validate(text);
       this.applied.set(next);
       this.edit(text);
       this.quick.set('');
@@ -361,7 +392,8 @@ export class EventSearch {
   switch(mode: 'Filters' | 'Query' | 'Ask') {
     this.mode.set(mode);
     this.error.set(null);
-    if (mode === 'Query' && this.quick().trim()) this.edit(this.current());
+    if (this.scope === 'picker' && mode === 'Query' && this.quick().trim())
+      this.edit(this.current());
   }
   add() {
     const { terms, order } = this.applied();
@@ -414,13 +446,18 @@ export class EventSearch {
     this.update(this.applied().terms, this.applied().order, null);
   }
   private update(terms: string[], order: string, origin = this.applied().origin) {
+    return this.applyFilter(this.compose(terms, order, origin));
+  }
+  /** Filters change the expression beside the free-text search. A saved query replaces both. */
+  applyFilter(text: string) {
     const quick = this.quick();
-    const ok = this.apply(this.compose(terms, order, origin));
+    const ok = this.apply(text);
     this.quick.set(quick);
     return ok;
   }
   clear() {
-    this.apply('');
+    if (this.scope === 'events') this.applyFilter('');
+    else this.apply('');
     this.value.set('');
   }
 }

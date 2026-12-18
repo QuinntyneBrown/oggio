@@ -203,3 +203,12 @@ input[type='range'] {
     min-height: 2.75rem;
   }
 }
+
+:host(.inventory) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
+  .head {
+    grid-column: 1/-1;
+  }
+}
