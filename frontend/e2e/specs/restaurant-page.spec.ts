@@ -93,7 +93,7 @@ test('shares the restaurant with the share sheet (L2-386)', async ({ api, page }
   );
   await sheet.getByRole('button', { name: 'Copy' }).click();
   await expect(sheet).toBeHidden();
-  await expect(page.getByText('Link copied')).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Link copied' }).first()).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     'https://oggio.ca/r/pasta-corner',
   );
