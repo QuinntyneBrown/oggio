@@ -21,10 +21,11 @@ test.describe('a visitor', () => {
       route.fulfill({
         json: {
           restaurants: [
-            place('pasta-corner', 'Pasta Corner'),
+            place('pasta-corner', 'Pasta Corner', { note: 'until 15:00' }),
             place('bangkok-table', 'Bangkok Table', {
               cuisine: 'Thai',
               openNow: false,
+              note: 'Opens today at 11:30',
               priceRange: 1,
             }),
           ],
@@ -39,9 +40,9 @@ test.describe('a visitor', () => {
     ).toHaveAttribute('href', '/collections');
     await expect(page.getByText('2 places match')).toBeVisible();
     const cards = page.getByRole('main').getByRole('listitem');
-    await expect(cards.first()).toContainText('Open now');
+    await expect(cards.first()).toContainText('Open now · until 15:00');
     await expect(cards.first()).toContainText('Italian · $$ · Centretown');
-    await expect(cards.last()).toContainText('Closed now');
+    await expect(cards.last()).toContainText('Opens today at 11:30');
     await expect(cards.first().getByRole('link')).toHaveAttribute('href', '/r/pasta-corner');
   });
 
