@@ -2257,6 +2257,41 @@ img[data-focus="bottom"] { object-position: 50% 100%; }
   .collections-lead__img { aspect-ratio: 21 / 8; }
   .collections-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+/* == component: restaurant-card, restaurant-filters, restaurant-page == places to eat: they have no date, so they lead with open or closed now (L2-385, L2-386) */
+.restaurant-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8) var(--space-6); margin-top: var(--space-6); padding: 0; list-style: none; }
+.restaurant-card { display: flex; flex-direction: column; gap: var(--space-1); height: 100%; color: inherit; text-decoration: none; }
+.restaurant-card__art { position: relative; display: block; overflow: hidden; border-radius: var(--radius-xl); }
+.restaurant-card__art img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.restaurant-card__title { font: var(--text-h3); }
+.restaurant-card:hover .restaurant-card__title { text-decoration: underline; }
+.restaurant-card__meta { color: var(--color-fg-muted); }
+.restaurant-card__text { color: var(--color-fg-muted); font: var(--text-body-sm); }
+.restaurant-status { margin-top: var(--space-2); font: var(--text-body-sm); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); }
+.restaurant-status--open { color: var(--color-success-fg); }
+.restaurant-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4); margin-top: var(--space-6); }
+.restaurant-filters__open { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; }
+.restaurant-filters__details { flex-basis: 100%; }
+.restaurant-filters__skeleton { display: block; height: var(--space-12); }
+.restaurants-count { margin-top: var(--space-6); font: var(--text-body-sm); color: var(--color-fg-muted); }
+.restaurant-hero { position: relative; display: grid; background: var(--palette-ink); }
+.restaurant-hero__img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.restaurant-page__eyebrow { font: var(--text-body-sm); font-weight: var(--font-weight-semibold); color: var(--color-fg-muted); }
+.restaurant-page__title { margin-top: var(--space-1); font: var(--text-h1); }
+.restaurant-page__status { margin-top: var(--space-2); }
+.restaurant-page__summary { max-width: 40rem; margin-top: var(--space-4); font-size: calc(var(--font-size-md) * 1.0625); line-height: var(--line-height-relaxed); }
+.restaurant-page__actions { margin-top: var(--space-5); }
+.restaurant-page__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); margin-top: var(--space-10); }
+.restaurant-page__h { font: var(--text-h3); }
+.restaurant-page__h--sub { margin-top: var(--space-5); font: var(--text-h4); }
+.restaurant-hours { margin-top: var(--space-3); border-collapse: collapse; }
+.restaurant-hours th { padding: var(--space-1) var(--space-6) var(--space-1) 0; font-weight: var(--font-weight-semibold); text-align: left; }
+.restaurant-map { display: grid; place-items: center; height: 9rem; margin-block: var(--space-3); border-radius: var(--radius-lg); background: var(--color-bg-subtle, var(--palette-sun-wash)); color: var(--color-fg-muted); }
+.restaurant-more { margin-top: var(--space-12); }
+.restaurant-more__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+.tag-list { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+@media (min-width: 36rem) { .restaurant-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .restaurant-hero__img { aspect-ratio: 16 / 7; } }
+@media (min-width: 48rem) { .restaurant-page__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 62rem) { .restaurant-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .restaurant-hero__img { aspect-ratio: 21 / 7; } }
 @media (min-width: 36rem) {
   .collection-intro { flex-direction: row; justify-content: space-between; }
   .collection-foot { flex-direction: row; align-items: center; justify-content: space-between; }

@@ -1996,6 +1996,8 @@ def main() -> None:
     onboarding.register(globals())
     import explore
     explore.register(globals())
+    import restaurants
+    restaurants.register(globals())
     import account
     account.register(globals())
     share.register(globals())
