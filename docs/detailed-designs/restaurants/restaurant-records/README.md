@@ -42,6 +42,10 @@ A collection or feed that names a restaurant reads it through the same published
 
 Thin slices, each starting from a failing backend acceptance test: the record and migration, the admin API, the public read API, then slugs and photos.
 
+### The public pages (L2-385, L2-386)
+
+The [Restaurants](../../../mocks/pages/restaurants/default.html) and [Restaurant](../../../mocks/pages/restaurant/default.html) mocks follow the Magic Patterns design. They read the public API of L2-375 and L2-376. Neither is built yet.
+
 ## Requirements
 
 | L2 ID | Refines (L1) | Requirement |
@@ -51,3 +55,5 @@ Thin slices, each starting from a failing backend acceptance test: the record an
 | [`L2-375`](../../../specs/L2.md#l2-375-read-published-restaurants) | `L1-039` | Anyone reads published restaurants by area, filters and slug. |
 | [`L2-376`](../../../specs/L2.md#l2-376-visibility-links-and-removal-of-restaurants) | `L1-039` | Closed or unpublished restaurants are never public, old slugs work and dependants do not break. |
 | [`L2-377`](../../../specs/L2.md#l2-377-restaurant-photos) | `L1-039` | Photos reuse the event upload, generation and labelling rules. |
+| [`L2-385`](../../../specs/L2.md#l2-385-restaurants-page) | `L1-039` | oggio.ca/restaurants shall list the published restaurants of an area with filters kept in the address, each card leading with open or closed now. |
+| [`L2-386`](../../../specs/L2.md#l2-386-restaurant-page) | `L1-039` | oggio.ca/r/{slug} shall show a restaurant's photos, hours, address, family details and actions, and say so when it is not available. |

@@ -2643,6 +2643,67 @@
       "not_applicable": {}
     },
     {
+      "id": "restaurants",
+      "kind": "page",
+      "title": "Restaurants",
+      "states": [
+        "default",
+        "member",
+        "filtered",
+        "loading",
+        "empty",
+        "no-results",
+        "error"
+      ],
+      "route": "/restaurants",
+      "opens_from": "today",
+      "requirements": [
+        "L2-385",
+        "L2-375",
+        "L2-343",
+        "L2-078",
+        "L2-080",
+        "L2-085",
+        "L2-086",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "restaurant",
+      "kind": "page",
+      "title": "Restaurant",
+      "states": [
+        "default",
+        "member",
+        "closed-now",
+        "illustration",
+        "unavailable",
+        "loading",
+        "error"
+      ],
+      "route": "/r/:slug",
+      "opens_from": "restaurants",
+      "requirements": [
+        "L2-386",
+        "L2-376",
+        "L2-367",
+        "L2-343",
+        "L2-078",
+        "L2-080",
+        "L2-085",
+        "L2-086",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "empty": "A restaurant page shows one restaurant. One that is not published is Unavailable."
+      }
+    },
+    {
       "id": "account",
       "kind": "page",
       "title": "My Account",
