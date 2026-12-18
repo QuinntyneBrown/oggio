@@ -291,7 +291,8 @@ hr, .divider { border: 0; border-top: var(--border-width-hairline) solid var(--c
 .chip__check { display: none; width: var(--icon-size-xs); height: var(--icon-size-xs); stroke-width: 3; }
 .chip[aria-pressed="true"] .chip__check, .chip:has(input:checked) .chip__check, .chip[data-state="selected"] .chip__check { display: block; }
 .chip:disabled, .chip:has(input:disabled), .chip[data-state="disabled"] { opacity: 0.45; cursor: not-allowed; }
-.chip .remove { display: inline-grid; place-items: center; width: var(--space-5); height: var(--space-5); margin-right: calc(-1 * var(--space-1)); border-radius: 50%; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.chip:has(.remove) { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.chip .remove { flex-shrink: 0; display: inline-grid; place-items: center; width: var(--space-6); height: var(--space-6); margin-right: calc(-1 * var(--space-1)); border-radius: 50%; border: 0; background: transparent; color: inherit; cursor: pointer; }
 .chip .remove:hover { background: var(--color-bg-subtle-hover); }
 
 /* == component: chip-group ================================================= */

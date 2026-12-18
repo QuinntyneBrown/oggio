@@ -13,6 +13,7 @@ skinparam rectangle {
 actor "Editor or owner" as u
 box "Frontend — Admin Angular" #E0F2FE
   participant "Events" as e
+  participant "EventSearch" as s
   participant "EventList" as l
   participant "AdminApi" as a
 end box
@@ -26,7 +27,7 @@ l -> a : events()
 a -> c : GET /api/admin/events
 c -> k : Load, then List
 k -> k : L2-115 Original, upcoming listings, saved edits and the selected pick
-k --> c : Events and DefaultId
+k --> c : Events, public facts, activities and DefaultId
 alt request fails
 c --> a : Error
 a --> l : Error
@@ -37,10 +38,18 @@ a --> l : Catalogue
 l --> e : Rows from eventRow
 e --> u : L2-115 Rows with Published or Draft at every width
 end
-u -> e : Type a query or choose a tab
+u -> e : Choose activities, apply a query or reopen a URL
+e -> s : Compile public conditions and sort (L2-115)
+alt invalid
+s --> e : Keep old results and explain the error
+else valid
+s --> e : Applied expression and chips
 e -> l : Set query
 l --> e : Title, venue or organiser matches
-e -> e : Apply the tab, reset the limit to 30
+e -> s : Filter and order text matches
+s --> e : Ordered matches
+e -> e : Count each tab, apply one, reset limit to 30 and replace URL
+end
 alt no matches
 e --> u : Clear search and filters
 else matches
