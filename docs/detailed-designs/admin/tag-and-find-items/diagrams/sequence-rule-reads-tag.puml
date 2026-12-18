@@ -1,0 +1,23 @@
+@startuml
+title UML sequence behaviour — A collection's rule reads a tag
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Visitor" as u
+box "Backend — Oggio API" #D1FADF
+  participant "CollectionPages" as pg
+  participant "CollectionEvents" as ev
+  participant "ItemTagsCache" as t
+  participant "CollectionRule" as r
+end box
+u -> pg : GET /api/collections/{slug}
+pg -> ev : Events of the rule tag = "Date Night"
+ev -> t : Tags of each published event
+ev -> r : Choose(candidates with Tags, today)
+r --> ev : Matching events in the rule's order (L2-396)
+ev --> pg : Events
+pg --> u : Cards with public facts only, no tag (L2-391)
+@enduml

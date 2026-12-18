@@ -1,0 +1,70 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Tag and find items
+class AdminTagsController {
+  +InUse(): TagUse[]
+  +Replace(kind, id, request): string[]
+  +Items(tag[], match, without[]): TaggedItem[]
+}
+class SaveTags {
+  +Tags: string[]
+}
+class TagUse {
+  +Tag: string
+  +Events: int
+  +Restaurants: int
+  +Films: int
+}
+class TaggedItem {
+  +Kind: string
+  +Id: string
+  +Title: string
+  +Detail: string
+  +Picture: string?
+  +Tags: string[]
+}
+class TagRules <<static>> {
+  +Longest: int = 60
+  +Clean(text): string
+  +Problem(text): string?
+  +Key(tag): string
+}
+class ItemTagStore {
+  +Of(kind, id): string[]
+  +Replace(kind, id, tags, actor): string[]
+  +Erase(kind, id)
+}
+class ItemTagRow {
+  +Kind: string
+  +ItemId: string
+  +Key: string
+  +Label: string
+  +AddedBy: string
+  +AddedAt: DateTimeOffset
+}
+class ItemTagsCache {
+  +For(kind, id): string[]
+  +All(): TagUse[]
+}
+class CollectionCandidate {
+  +Tags: string[]?
+}
+AdminTagsController ..> SaveTags
+AdminTagsController ..> TagUse
+AdminTagsController ..> TaggedItem
+AdminTagsController --> TagRules
+AdminTagsController --> ItemTagStore
+ItemTagStore --> ItemTagRow
+ItemTagStore --> TagRules
+ItemTagsCache ..> ItemTagRow
+CollectionCandidate <.. ItemTagsCache : fills
+@enduml
