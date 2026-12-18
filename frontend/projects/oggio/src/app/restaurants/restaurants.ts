@@ -3,7 +3,7 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
-import { BrandMark, Link } from '@oggio/components';
+import { BrandMark, Link, Skeleton } from '@oggio/components';
 
 /** One restaurant as `GET /api/restaurants` lists it (L2-375). */
 interface Card {
@@ -22,7 +22,7 @@ interface Card {
 /** The Restaurants page: published places to eat, A to Z, narrowed by filters kept in the address (L2-385). */
 @Component({
   selector: 'og-restaurants',
-  imports: [BrandMark, Link],
+  imports: [BrandMark, Link, Skeleton],
   host: { class: 'og-ui' },
   styleUrl: './restaurants.scss',
   template: `
@@ -81,7 +81,12 @@ interface Card {
           <button type="button" (click)="source.reload()">Try again</button>
         </section>
       } @else if (source.isLoading()) {
-        <p class="note" role="status">Loading places to eat…</p>
+        <p class="waiting" role="status">Loading places to eat…</p>
+        <div class="placeholders" aria-hidden="true">
+          @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+            <og-skeleton shape="card" />
+          }
+        </div>
       } @else if (cards().length === 0) {
         <section class="note">
           @if (filtered()) {
