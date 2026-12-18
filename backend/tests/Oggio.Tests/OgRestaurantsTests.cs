@@ -458,6 +458,58 @@ public sealed class OgRestaurantsTests : IDisposable
         return path;
     }
 
+    private static HttpResponseMessage Gemini(byte[] picture, string alt = "A sunny table set for a family") =>
+        new(System.Net.HttpStatusCode.OK)
+        {
+            Content = new StringContent(JsonSerializer.Serialize(new
+            {
+                candidates = new[] { new { content = new { parts = new object[]
+                {
+                    new { inlineData = new { mimeType = "image/png", data = Convert.ToBase64String(picture) } },
+                    new { text = alt }
+                } } } }
+            }), System.Text.Encoding.UTF8, "application/json")
+        };
+
+    // L2-382 criterion 7: Nano Banana makes a photo for each restaurant without one, labelled generated, and it becomes the cover.
+    [Fact]
+    public async Task GeneratingPhotosForRestaurantsWithNoneStopsAtTheLimitAndNeverTouchesOthers()
+    {
+        await Seed();
+        var preview = site.Og("restaurants", "images", "generate", "--local", "--missing-only", "--dry-run");
+        Assert.Equal(0, preview.Exit);
+        Assert.Contains("2 to generate", preview.Out + preview.Error);
+        Assert.Contains("Bangkok Table", preview.Out + preview.Error);
+        using (var db = site.Db()) Assert.Equal(2, db.RestaurantPhotos.Count());
+
+        Assert.Equal(3, site.Og("restaurants", "images", "generate", "--local", "--missing-only").Exit);
+        site.GeminiKey = "test-key-382";
+        var prompts = new List<string>();
+        site.Web = request =>
+        {
+            prompts.Add(request.Content!.ReadAsStringAsync().Result);
+            using var bitmap = new SKBitmap(1200, 700);
+            bitmap.Erase(new SKColor(200, 180, 120));
+            using var data = bitmap.Encode(SKEncodedImageFormat.Png, 90);
+            return Gemini(data.ToArray());
+        };
+        var result = site.Og("restaurants", "images", "generate", "--local", "--missing-only", "--limit", "1");
+        Assert.True(result.Exit == 0, result.Error);
+        Assert.DoesNotContain("test-key-382", result.Out + result.Error);
+        Assert.Single(prompts);
+        using var check = site.Db();
+        var made = Assert.Single(check.RestaurantPhotos.Where(x => x.Origin == "generated").ToList());
+        Assert.True(made.IsCover);
+        Assert.Equal("A sunny table set for a family", made.Alt);
+        var owner = check.Restaurants.Single(x => x.Id == made.RestaurantId);
+        Assert.Contains(owner.Name, made.Prompt);
+        Assert.Contains(owner.Slug, new[] { "bangkok-table", "kanata-kitchen" });
+        Assert.Equal("og", owner.UpdatedBy);
+        Assert.Equal(2, check.RestaurantPhotos.Count(x => x.Origin == "upload"));
+        // Pasta Corner has photos and is left alone.
+        Assert.Equal(2, check.RestaurantPhotos.Count(x => x.RestaurantId == check.Restaurants.Single(r => r.Slug == "pasta-corner").Id));
+    }
+
     [Fact]
     public async Task AFirstPhotoBecomesTheCoverAndALaterOneOnlyWhenAsked()
     {
