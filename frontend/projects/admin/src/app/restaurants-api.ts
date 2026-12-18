@@ -16,6 +16,8 @@ export interface RestaurantRow {
   photos?: number;
   /** The cover picture's address, when it has one (L2-387). */
   cover?: string | null;
+  /** Staff's tags (L2-392). Admin only. */
+  tags?: string[];
 }
 
 /** What the form changes. A save replaces the restaurant, so the parts the form does not show are sent back as they were (L2-374). */

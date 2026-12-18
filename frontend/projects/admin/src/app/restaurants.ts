@@ -1,16 +1,26 @@
 import { Component, computed, effect, inject, resource, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Button, Link, PageHeading, TextField } from '@oggio/components';
+import {
+  Button,
+  Link,
+  PageHeading,
+  TagFilter,
+  TagList,
+  TextField,
+  tagsInUse,
+  tagsPass,
+} from '@oggio/components';
 import { editedWhen } from './collection-words';
 import { LoadState } from './load-state';
 import { RestaurantsApi, type RestaurantRow } from './restaurants-api';
+import { noTags, tagParams, tagsAsked } from './tag-address';
 
 const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as const;
 
 /** Oggio Admin › Restaurants: find a restaurant, change whether families see it, or remove it (L2-387). */
 @Component({
   selector: 'og-restaurants',
-  imports: [Button, Link, LoadState, PageHeading, RouterLink, TextField],
+  imports: [Button, Link, LoadState, PageHeading, RouterLink, TagFilter, TagList, TextField],
   styles: `
     ul {
       display: grid;
@@ -34,6 +44,15 @@ const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as co
     }
     .muted {
       color: var(--color-fg-muted);
+    }
+    og-tag-filter {
+      display: block;
+      max-width: 24rem;
+      margin-block: var(--space-4);
+    }
+    og-tag-list {
+      display: block;
+      margin-top: var(--space-1);
     }
     .filters {
       display: flex;
@@ -134,6 +153,9 @@ const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as co
             </select>
           </label>
         </div>
+        @if (tagsInUse().length || tags().must.length || tags().not.length) {
+          <og-tag-filter [available]="tagsInUse()" [choice]="tags()" (changed)="tags.set($event)" />
+        }
         <label class="bare"
           ><input
             type="checkbox"
@@ -162,6 +184,9 @@ const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as co
           </section>
         }
         <p class="muted" role="status">{{ shown().length ? '' : 'No restaurants match.' }}</p>
+        @if (!shown().length) {
+          <og-button variant="link" (activated)="clear()">Clear filters</og-button>
+        }
         <ul>
           @for (row of shown(); track row.id) {
             <li>
@@ -178,6 +203,7 @@ const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as co
                   {{ label[row.status] }}{{ row.photos === 0 ? ' · No photo' : '' }} · Changed
                   {{ changed(row.updatedAt) }}
                 </div>
+                <og-tag-list [tags]="row.tags ?? []" [marked]="tags().must" />
               </div>
               <div class="actions">
                 @if (row.status === 'published') {
@@ -233,6 +259,18 @@ export class Restaurants {
   protected readonly cuisine = signal(this.asked.get('cuisine') ?? '');
   protected readonly words = signal(this.asked.get('q') ?? '');
   protected readonly bare = signal(this.asked.get('photo') === 'missing');
+  protected readonly tags = signal(tagsAsked(this.asked));
+  protected readonly tagsInUse = computed(() =>
+    tagsInUse(this.rows().map((row) => row.tags ?? [])),
+  );
+  protected clear() {
+    this.status.set(null);
+    this.area.set('');
+    this.cuisine.set('');
+    this.bare.set(false);
+    this.words.set('');
+    this.tags.set(noTags);
+  }
   protected readonly areas = computed(() =>
     [
       ...new Set(
@@ -275,6 +313,7 @@ export class Restaurants {
         (!this.area() || row.area === this.area()) &&
         (!this.cuisine() || row.cuisine === this.cuisine()) &&
         (!this.bare() || row.photos === 0) &&
+        tagsPass(row.tags ?? [], this.tags()) &&
         row.name.toLowerCase().includes(words),
     );
   });
@@ -287,6 +326,7 @@ export class Restaurants {
         cuisine: this.cuisine() || null,
         photo: this.bare() ? 'missing' : null,
         q: this.words().trim() || null,
+        ...tagParams(this.tags()),
       };
       void this.router.navigate([], { relativeTo: this.route, queryParams, replaceUrl: true });
     });

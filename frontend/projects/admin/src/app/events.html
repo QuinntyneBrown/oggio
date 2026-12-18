@@ -82,6 +82,9 @@
                     <strong>Draft</strong>
                   }
                 </span>
+                @if (tagsOf()[event.id]; as tags) {
+                  <og-tag-list [tags]="tags" [marked]="search.tagChoice().must" />
+                }
               </span>
             </a>
             <div class="wide">

@@ -212,6 +212,15 @@
   }
 }
 
+@if (tagsInUse().length || find.tagChoice().must.length || find.tagChoice().not.length) {
+  <og-tag-filter
+    class="group"
+    [available]="tagsInUse()"
+    [choice]="find.tagChoice()"
+    (changed)="find.setTags($event)"
+  />
+}
+
 @for (list of finders(); track list.field) {
   <div class="group" role="group" [attr.aria-label]="list.label">
     <p class="name">{{ list.label }}</p>

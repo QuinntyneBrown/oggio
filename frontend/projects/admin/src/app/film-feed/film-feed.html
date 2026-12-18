@@ -196,7 +196,7 @@
         <h2 id="coming">Next 30 days</h2>
         @if (data.suffix) {
           <p class="hint" aria-live="polite" data-testid="film-count">
-            {{ preview().length }} of {{ data.films.length }}
+            {{ tagged().length }} of {{ data.films.length }}
             {{ data.films.length === 1 ? 'film' : 'films' }}
           </p>
         }
@@ -209,9 +209,22 @@
         @if (!enabled()) {
           <p class="none">Paused films stay off Today.</p>
         }
-        @if (preview().length) {
+        @if (
+          preview().length &&
+          (tagsInUse().length || tagChoice().must.length || tagChoice().not.length)
+        ) {
+          <og-tag-filter
+            [available]="tagsInUse()"
+            [choice]="tagChoice()"
+            (changed)="tagChoice.set($event)"
+          />
+        }
+        @if (preview().length && !tagged().length) {
+          <p class="none" role="status">No films match these tags.</p>
+          <og-button variant="link" (activated)="tagChoice.set(noTags)">Clear filters</og-button>
+        } @else if (preview().length) {
           <ul aria-labelledby="coming">
-            @for (film of preview(); track film.id) {
+            @for (film of tagged(); track film.id) {
               <li #row>
                 @if (film.poster) {
                   <img [src]="film.poster" alt="" width="64" height="96" loading="lazy" />
@@ -237,7 +250,7 @@
                     </div>
                   } @else {
                     <p class="tagged">
-                      <og-tag-list [tags]="tagsOf(film.id)" />
+                      <og-tag-list [tags]="tagsOf(film.id)" [marked]="tagChoice().must" />
                       <button
                         type="button"
                         class="text-action retag"

@@ -1,12 +1,12 @@
 import { Component, computed, input, signal } from '@angular/core';
-import { Button, Icon } from '@oggio/components';
+import { Button, Icon, TagFilter, tagsInUse } from '@oggio/components';
 import type { PickedEvent } from './carousels-api';
 import { datePresets, times, type EventSearch, type ListField, type Time } from './event-search';
 
 /** Every filter the picker offers, from the most used down. Each one writes query criteria. */
 @Component({
   selector: 'og-event-filters',
-  imports: [Button, Icon],
+  imports: [Button, Icon, TagFilter],
   templateUrl: './event-filters.html',
   styleUrl: './event-filters.scss',
 })
@@ -47,6 +47,11 @@ export class EventFilters {
     this.search().setLimit('driveMinutes', '<=', minutes >= this.farthest ? null : minutes);
   }
   protected readonly score = computed(() => this.search().limit('score', '>='));
+
+  /** The tags these events carry, each with how many carry it (L2-394). */
+  protected readonly tagsInUse = computed(() =>
+    tagsInUse(this.items().map((item) => item.facts?.tags ?? [])),
+  );
 
   /** Ticking lists, each with the number of events a choice would leave. */
   protected readonly lists = computed(() =>

@@ -1,4 +1,4 @@
-import { expect, type Locator } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { AdminPage } from './admin';
 
 /** One "Tags" field (L2-393). */
@@ -59,14 +59,5 @@ export class AdminTagFieldPage extends AdminPage {
       edit: () => row.getByRole('button', { name: /^(Edit|Add) tags for / }).click(),
       done: () => row.getByRole('button', { name: 'Done' }).click(),
     };
-  }
-
-  /** Nothing is wider than the window. */
-  async fits() {
-    await expect
-      .poll(() =>
-        this.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-      )
-      .toBe(true);
   }
 }
