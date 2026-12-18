@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Oggio.Domain;
+using Oggio.Infrastructure.Images;
 using Oggio.Infrastructure.Collections;
 namespace Oggio.Cli;
 
@@ -22,7 +23,10 @@ internal static class RestaurantCommands
         public string FamilyDetails { get; init; } = "[]";
         public string DietaryOptions { get; init; } = "[]";
         public long UpdatedTicks { get; init; }
+        public Picture[] Pictures { get; init; } = [];
     }
+
+    private sealed record Picture(string Id, string Alt, bool Cover, string Origin);
 
     private static string Probe(bool production) => production
         ? "SELECT TOP 0 Id, Slug, Status, Hours FROM dbo.Restaurants; SELECT TOP 0 Slug FROM dbo.RestaurantSlugs; SELECT TOP 0 IsCover FROM dbo.RestaurantPhotos"
@@ -49,6 +53,7 @@ internal static class RestaurantCommands
         foreach (var name in new[] { "--area", "--cuisine", "--restaurant" })
             if (given.ContainsKey(name) && Flag(name) is { Length: 0 }) return Usage($"{name} needs a value.");
 
+        if (verb is "images set" or "images remove") return Images(verb, production, given, Usage, output, error, environment);
         if (verb == "update") return Update(production, given, Usage, output, error, environment);
         if (verb == "create") return Create(production, given, Usage, output, error, environment);
         if (verb is "publish" or "unpublish" or "close" or "remove") return Change(verb, production, given, Usage, output, error, environment);
@@ -226,6 +231,137 @@ internal static class RestaurantCommands
             return report.Finish("failed", ExitCodes.Failed, new { restaurants = 0 }, "Export failed.");
         }
         return report.Finish("completed", ExitCodes.Success, new { restaurants = all.Length }, Count(all.Length, "restaurant", "restaurants") + " written.");
+    }
+
+    /// <summary>L2-382: add one photo from a file, or remove one. The file passes the rules of every other photo (L2-346, L2-377).</summary>
+    private static int Images(string verb, bool production, Dictionary<string, string> given, Func<string, int> usage, TextWriter output,
+        TextWriter error, CliEnvironment environment)
+    {
+        var json = given.ContainsKey("--json");
+        var preview = given.ContainsKey("--dry-run");
+        if (preview && given.ContainsKey("--confirm")) return usage("Use --dry-run or --confirm, not both.");
+        var slug = given["--restaurant"].Trim();
+        if (slug.Length == 0) return usage("--restaurant needs the restaurant's link.");
+        var adding = verb == "images set";
+        EncodedPhoto? photo = null;
+        string alt = "";
+        Guid image = default;
+        if (adding)
+        {
+            alt = given["--alt"].Trim();
+            if (alt.Length is 0 or > 300) return usage("--alt describes the photo in 1 to 300 characters.");
+            try
+            {
+                var original = File.ReadAllBytes(given["--file"]);
+                photo = PhotoEncoder.Encode(original, PhotoEncoder.UploadWidth);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                return usage(e is ArgumentException ? e.Message : "og could not read that file.");
+            }
+        }
+        else if (!Guid.TryParseExact(given["--image"].Trim(), "N", out image)) return usage("--image is a photo's ID from og restaurants show.");
+        var report = new TransferReport("restaurants " + verb, production ? "production" : "local", json, output, error, environment);
+        if (production && !preview && !given.ContainsKey("--confirm"))
+        {
+            error.WriteLine("A production change needs --confirm. Use --dry-run to see the change first.");
+            return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
+        }
+        var procedure = adding ? "dbo.AddRestaurantPhoto" : "dbo.RemoveRestaurantPhoto";
+        Target target;
+        try { target = TargetResolver.Open(production, !preview, environment, error, Probe(production)); }
+        catch (TargetException refused)
+        {
+            error.WriteLine(refused.Message);
+            return report.Finish(refused.Exit == ExitCodes.Refused ? "refused" : "failed", refused.Exit, new { }, "Nothing was changed.");
+        }
+        using (target.Connection)
+        {
+            try
+            {
+                if (!preview && !CollectionEditStore.May(target.Connection, production, procedure))
+                {
+                    error.WriteLine("Your sign-in cannot change restaurants. Ask an owner to add you to oggio_restaurant_writer.");
+                    return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
+                }
+                var all = Read(target);
+                var found = all.FirstOrDefault(x => x.Slug == slug) ?? FromOldLink(target, all, slug);
+                if (found == null)
+                {
+                    error.WriteLine("No restaurant has that link. Copy it from Oggio Admin › Restaurants.");
+                    return report.Finish("invalid", ExitCodes.Usage, new { }, "Nothing was changed.");
+                }
+                if (!adding && found.Pictures.All(p => p.Id != image.ToString("N")))
+                {
+                    error.WriteLine("That restaurant has no photo with that ID. og restaurants show lists them.");
+                    return report.Finish("invalid", ExitCodes.Usage, new { }, "Nothing was changed.");
+                }
+                var cover = given.ContainsKey("--cover") || found.Pictures.Length == 0;
+                var words = adding ? $"add a photo to {found.Name}{(cover ? " as its cover" : "")}" : $"remove that photo from {found.Name}";
+                if (preview) return report.Finish("dry-run", ExitCodes.Success, new { restaurant = found.Slug, would = verb }, "Would " + words + ".");
+                var newId = Guid.NewGuid();
+                if (!ChangePhoto(target, found, adding ? newId : image, photo, alt, cover, environment.Clock.GetUtcNow().UtcTicks))
+                {
+                    error.WriteLine("The restaurant changed or went away while og ran. Run the command again.");
+                    return report.Finish("failed", ExitCodes.Failed, new { }, "Nothing was changed.");
+                }
+                return report.Finish("completed", ExitCodes.Success, adding ? new { restaurant = found.Slug, image = newId.ToString("N"), cover } : new { restaurant = found.Slug, removed = image.ToString("N") },
+                    adding ? $"Added a photo to {found.Name}. Its ID is {newId:N}." : $"Removed the photo from {found.Name}.");
+            }
+            catch (OperationCanceledException) { error.WriteLine("Cancelled."); }
+            catch (DbException) { error.WriteLine("og could not change the photos. Nothing was changed that og can name; check it with og restaurants show."); }
+            catch (Exception) { error.WriteLine("og could not complete the command."); }
+            return report.Finish("failed", ExitCodes.Failed, new { }, "Nothing was changed.");
+        }
+    }
+
+    private static bool ChangePhoto(Target target, Stored found, Guid photoId, EncodedPhoto? photo, string alt, bool cover, long ticks)
+    {
+        using var transaction = target.Connection.BeginTransaction();
+        using var command = target.Connection.CreateCommand();
+        command.Transaction = transaction;
+        var adding = photo != null;
+        object Id(Guid id) => target.Production ? id : id.ToString().ToUpperInvariant();
+        Add(command, "@RestaurantId", Id(found.Id));
+        Add(command, "@PhotoId", Id(photoId));
+        Add(command, "@UpdatedTicks", ticks);
+        Add(command, "@UpdatedBy", Actor);
+        if (adding)
+        {
+            Add(command, "@Bytes", photo!.Bytes);
+            Add(command, "@ContentType", photo.ContentType);
+            Add(command, "@Alt", alt);
+            Add(command, "@Cover", cover);
+        }
+        if (target.Production)
+        {
+            command.CommandType = System.Data.CommandType.StoredProcedure;
+            command.CommandText = adding ? "dbo.AddRestaurantPhoto" : "dbo.RemoveRestaurantPhoto";
+            var done = Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture) == 1;
+            if (done) transaction.Commit();
+            return done;
+        }
+        if (adding)
+        {
+            command.CommandText =
+                "INSERT INTO AdminPhotos (Id, Bytes, ContentType) VALUES (@PhotoId, @Bytes, @ContentType); " +
+                (cover ? "UPDATE RestaurantPhotos SET IsCover = 0 WHERE RestaurantId = @RestaurantId; " : "") +
+                "INSERT INTO RestaurantPhotos (Id, RestaurantId, Position, IsCover, Alt, Origin, Model, Prompt) " +
+                "SELECT @PhotoId, @RestaurantId, COALESCE(MAX(Position), -1) + 1, @Cover, @Alt, 'upload', '', '' FROM RestaurantPhotos WHERE RestaurantId = @RestaurantId; " +
+                "UPDATE Restaurants SET UpdatedTicks = @UpdatedTicks, UpdatedBy = @UpdatedBy WHERE Id = @RestaurantId";
+        }
+        else
+        {
+            // The cover passes to the next photo, so a restaurant with photos always has one.
+            command.CommandText =
+                "DELETE FROM RestaurantPhotos WHERE Id = @PhotoId AND RestaurantId = @RestaurantId; " +
+                "UPDATE RestaurantPhotos SET IsCover = 1 WHERE Id = (SELECT Id FROM RestaurantPhotos WHERE RestaurantId = @RestaurantId ORDER BY Position LIMIT 1) " +
+                "AND NOT EXISTS (SELECT 1 FROM RestaurantPhotos WHERE RestaurantId = @RestaurantId AND IsCover = 1); " +
+                "UPDATE Restaurants SET UpdatedTicks = @UpdatedTicks, UpdatedBy = @UpdatedBy WHERE Id = @RestaurantId";
+        }
+        command.ExecuteNonQuery();
+        transaction.Commit();
+        return true;
     }
 
     private sealed record Edit(Stored Was, RestaurantDetails Now);
@@ -538,7 +674,8 @@ internal static class RestaurantCommands
     {
         var prefix = target.Production ? "dbo." : "";
         using var photos = target.Connection.CreateCommand();
-        photos.CommandText = $"SELECT RestaurantId, IsCover, Alt FROM {prefix}RestaurantPhotos";
+        photos.CommandText = $"SELECT RestaurantId, IsCover, Alt, Id, Origin FROM {prefix}RestaurantPhotos ORDER BY Position";
+        var pictures = new Dictionary<string, List<Picture>>();
         var count = new Dictionary<string, (int Photos, bool Cover)>();
         var noAlt = new Dictionary<string, int>();
         using (var reader = photos.ExecuteReader())
@@ -547,6 +684,8 @@ internal static class RestaurantCommands
                 var key = Key(reader.GetValue(0));
                 var (n, cover) = count.GetValueOrDefault(key);
                 count[key] = (n + 1, cover || Convert.ToBoolean(reader.GetValue(1), CultureInfo.InvariantCulture));
+                pictures.TryAdd(key, []);
+                pictures[key].Add(new(Key(reader.GetValue(3)).Replace("-", ""), reader.GetString(2), Convert.ToBoolean(reader.GetValue(1), CultureInfo.InvariantCulture), reader.GetString(4)));
                 if (string.IsNullOrWhiteSpace(reader.GetString(2))) noAlt[key] = noAlt.GetValueOrDefault(key) + 1;
             }
         using var command = target.Connection.CreateCommand();
@@ -566,7 +705,8 @@ internal static class RestaurantCommands
                 Description = restaurants.GetString(14), Latitude = restaurants.IsDBNull(15) ? null : restaurants.GetDouble(15),
                 Longitude = restaurants.IsDBNull(16) ? null : restaurants.GetDouble(16), TimeZone = restaurants.GetString(17),
                 FamilyDetails = restaurants.GetString(18), DietaryOptions = restaurants.GetString(19),
-                UpdatedTicks = Convert.ToInt64(restaurants.GetValue(20), CultureInfo.InvariantCulture)
+                UpdatedTicks = Convert.ToInt64(restaurants.GetValue(20), CultureInfo.InvariantCulture),
+                Pictures = pictures.TryGetValue(Key(id), out var own) ? [.. own] : []
             });
         }
         return [.. rows];
@@ -612,6 +752,7 @@ internal static class RestaurantCommands
         detail["bookingLink"] = x.BookingLink;
         detail["hours"] = JsonNode.Parse(x.Hours);
         detail["updatedBy"] = x.UpdatedBy;
+        detail["pictures"] = new JsonArray([.. x.Pictures.Select(p => (JsonNode?)new JsonObject { ["image"] = p.Id, ["alt"] = p.Alt, ["cover"] = p.Cover, ["generated"] = p.Origin == "generated" })]);
         return detail;
     }
 
@@ -624,6 +765,8 @@ internal static class RestaurantCommands
         output.WriteLine($"Address: {x.Address}");
         output.WriteLine($"Website: {x.Website}   Phone: {x.Phone}   Booking: {x.BookingLink}");
         output.WriteLine(x.Photos == 0 ? "Photos: none" : $"Photos: {x.Photos}, {(x.Cover ? "with a cover" : "no cover")}");
+        foreach (var picture in x.Pictures)
+            output.WriteLine($"  {picture.Id}  {(picture.Cover ? "cover  " : "")}{(picture.Origin == "generated" ? "generated  " : "")}{(picture.Alt.Length == 0 ? "no alt text" : picture.Alt)}");
         output.WriteLine("Hours:");
         var periods = JsonNode.Parse(x.Hours)?.AsArray() ?? [];
         string[] days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

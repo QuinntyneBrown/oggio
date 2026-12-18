@@ -1,10 +1,11 @@
 // Acceptance Test
-// Traces to: L2-378, L2-379, L2-380, L2-381
+// Traces to: L2-378, L2-379, L2-380, L2-381, L2-382
 // Description: og publishes, unpublishes, closes and removes one restaurant, and lists and shows the restaurants of one database without changing them, filters the list, follows an old link, and checks every flag before it opens a database.
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Oggio.Domain;
 using Oggio.Infrastructure;
+using SkiaSharp;
 namespace Oggio.Tests;
 
 public sealed class OgRestaurantsTests : IDisposable
@@ -443,6 +444,103 @@ public sealed class OgRestaurantsTests : IDisposable
     {
         var result = site.Og(["restaurants", .. args]);
         Assert.Equal(2, result.Exit);
+        Assert.DoesNotContain("Target:", result.Error);
+    }
+
+
+    private string Picture(int width = 1800, int height = 1000)
+    {
+        var path = site.File("photo-" + Guid.NewGuid().ToString("N") + ".jpg");
+        using var bitmap = new SKBitmap(width, height);
+        bitmap.Erase(new SKColor(90, 120, 160));
+        using var data = bitmap.Encode(SKEncodedImageFormat.Jpeg, 85);
+        File.WriteAllBytes(path, data.ToArray());
+        return path;
+    }
+
+    [Fact]
+    public async Task AFirstPhotoBecomesTheCoverAndALaterOneOnlyWhenAsked()
+    {
+        await Seed();
+        var added = site.Og("restaurants", "images", "set", "--local", "--restaurant", "bangkok-table", "--file", Picture(), "--alt", "The dining room");
+        Assert.Equal(0, added.Exit);
+        Assert.Matches("Its ID is [0-9a-f]{32}\\.", added.Out);
+        Assert.Equal(0, site.Og("restaurants", "images", "set", "--local", "--restaurant", "bangkok-table", "--file", Picture(), "--alt", "The patio").Exit);
+        using (var db = site.Db())
+        {
+            var photos = db.RestaurantPhotos.Where(x => x.Alt == "The dining room" || x.Alt == "The patio").OrderBy(x => x.Position).ToList();
+            Assert.Equal([true, false], photos.Select(x => x.IsCover));
+            Assert.Equal("upload", photos[0].Origin);
+            Assert.Equal(2, db.AdminPhotos.Count());
+            Assert.Equal("og", db.Restaurants.Single(x => x.Slug == "bangkok-table").UpdatedBy);
+        }
+        Assert.Equal(0, site.Og("restaurants", "images", "set", "--local", "--restaurant", "bangkok-table", "--file", Picture(), "--alt", "The bar", "--cover").Exit);
+        using var after = site.Db();
+        Assert.Equal(["The bar"], after.RestaurantPhotos.Where(x => x.IsCover && x.Alt != "Pasta").Select(x => x.Alt));
+    }
+
+    [Fact]
+    public async Task ShowListsEachPhotoWithItsIdAndRemoveTakesOneOutPassingTheCoverOn()
+    {
+        await Seed();
+        site.Og("restaurants", "images", "set", "--local", "--restaurant", "bangkok-table", "--file", Picture(), "--alt", "The dining room");
+        site.Og("restaurants", "images", "set", "--local", "--restaurant", "bangkok-table", "--file", Picture(), "--alt", "The patio");
+        var shown = Json("restaurants", "show", "--local", "--restaurant", "bangkok-table").Summary.GetProperty("counts").GetProperty("restaurant").GetProperty("pictures");
+        Assert.Equal(["The dining room", "The patio"], shown.EnumerateArray().Select(x => x.GetProperty("alt").GetString()!));
+        var cover = shown[0].GetProperty("image").GetString()!;
+        Assert.Contains(cover + "  cover  The dining room", site.Og("restaurants", "show", "--local", "--restaurant", "bangkok-table").Out);
+
+        var gone = site.Og("restaurants", "images", "remove", "--local", "--restaurant", "bangkok-table", "--image", cover);
+        Assert.Equal(0, gone.Exit);
+        using var db = site.Db();
+        var left = db.RestaurantPhotos.Where(x => x.Alt == "The patio" || x.Alt == "The dining room").ToList();
+        Assert.Equal(["The patio"], left.Select(x => x.Alt));
+        Assert.True(left[0].IsCover);
+        // The picture's bytes stay in the catalogue.
+        Assert.Equal(2, db.AdminPhotos.Count());
+    }
+
+    [Fact]
+    public async Task APreviewChangesNothingAndABadFileOrAltIsRefusedBeforeADatabaseIsOpened()
+    {
+        await Seed();
+        Assert.Contains("Would add a photo to Bangkok Table as its cover.",
+            site.Og("restaurants", "images", "set", "--local", "--restaurant", "bangkok-table", "--file", Picture(), "--alt", "x", "--dry-run").Out);
+        using (var db = site.Db()) Assert.Empty(db.AdminPhotos);
+        foreach (var args in new[]
+        {
+            new[] { "--file", Picture(800, 400), "--alt", "Too small" },
+            new[] { "--file", Picture(1800, 2400), "--alt", "Portrait" },
+            new[] { "--file", "missing.jpg", "--alt", "Missing" },
+            new[] { "--file", Picture(), "--alt", " " }
+        })
+        {
+            var result = site.Og(["restaurants", "images", "set", "--local", "--restaurant", "bangkok-table", .. args]);
+            Assert.Equal(2, result.Exit);
+            Assert.DoesNotContain("Target:", result.Error);
+        }
+        using var after = site.Db();
+        Assert.Empty(after.AdminPhotos);
+    }
+
+    [Fact]
+    public async Task APhotoThatIsNotTheRestaurantsOrALinkNobodyHasIsRefused()
+    {
+        await Seed();
+        Assert.Equal(2, site.Og("restaurants", "images", "remove", "--local", "--restaurant", "bangkok-table", "--image", Guid.NewGuid().ToString("N")).Exit);
+        Assert.Equal(2, site.Og("restaurants", "images", "remove", "--local", "--restaurant", "bangkok-table", "--image", "nonsense").Exit);
+        Assert.Equal(2, site.Og("restaurants", "images", "set", "--local", "--restaurant", "nowhere", "--file", Picture(), "--alt", "x").Exit);
+        using var db = site.Db();
+        Assert.Empty(db.AdminPhotos);
+        Assert.Equal(2, db.RestaurantPhotos.Count());
+    }
+
+    [Fact]
+    public async Task AProductionPhotoChangeNeedsConfirm()
+    {
+        await Seed();
+        var result = site.Og("restaurants", "images", "set", "--production", "--restaurant", "pasta-corner", "--file", Picture(), "--alt", "x");
+        Assert.Equal(3, result.Exit);
         Assert.DoesNotContain("Target:", result.Error);
     }
 
