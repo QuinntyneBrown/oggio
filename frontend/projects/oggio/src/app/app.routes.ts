@@ -157,6 +157,13 @@ export const routes: Routes = [
     loadComponent: () => import('./event/event').then((m) => m.EventPage),
   },
   {
+    // L2-384: every published collection.
+    path: 'collections',
+    title: 'Collections · Oggio',
+    canActivate: [anyone],
+    loadComponent: () => import('./collections/collections').then((m) => m.Collections),
+  },
+  {
     // L2-332: a collection's public page. Its title is the collection's own name.
     path: 'c/:slug',
     canActivate: [anyone],
