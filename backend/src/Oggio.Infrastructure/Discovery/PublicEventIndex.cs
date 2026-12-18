@@ -109,9 +109,8 @@ public sealed class PublicEventIndex(TimeProvider clock, Registry registry, bool
                 now = clock.GetUtcNow();
                 var feeds = current.Values.SelectMany(source => source.Blocks).ToArray();
                 var listings = Merge(registry, feeds.Select(WithEvidence), now);
-                var pending = feeds.Where(s => Verification.Fresh(s.CheckedAt, now) &&
-                        Verification.Fresh(s.AsOf(), now) && s.Details?.PendingAudience != null)
-                    .SelectMany(s => s.Details!.PendingAudience!.Where(p => s.Details.Fresh(new Uri(p.Url), now)))
+                var pending = feeds.Where(s => s.CheckedAt <= now && s.Details?.PendingAudience != null)
+                    .SelectMany(s => s.Details!.PendingAudience!.Where(p => s.Details.Evidence(new Uri(p.Url), now)))
                     .Distinct().ToArray();
                 var changedAt = now;
                 inventory = new(listings, pending)
@@ -119,15 +118,14 @@ public sealed class PublicEventIndex(TimeProvider clock, Registry registry, bool
                     Upcoming = different ? new(() => Upcoming(registry, feeds, changedAt)) : inventory.Upcoming,
                     Ended = different ? new(() => Verification.Ended(feeds, changedAt)) : inventory.Ended
                 };
-                nextExpiry = feeds.Select(s => s.AsOf())
+                // No check expires (L2-390). The job's clock can run ahead of this one, so a check counts
+                // once that time arrives.
+                nextExpiry = feeds.Select(s => s.CheckedAt)
                     .Concat(feeds.Where(s => s.Details != null).SelectMany(s => s.Details!.Attempts.Values))
-                    .Select(at => at.Add(Verification.MaxAge))
-                    // The job's clock can run ahead of this one. Its check counts once that time arrives.
-                    .Concat(feeds.Select(s => s.CheckedAt))
                     .Concat(feeds.SelectMany(s => s.Details?.Validators?.Values
                         .Select(v => v?.AudienceUntil).OfType<DateTimeOffset>() ?? []))
                     .Concat(feeds.SelectMany(s => s.Listings).SelectMany(x =>
-                        new[] { x.DetailCheckedAt?.Add(Verification.MaxAge), x.AudienceUntil }).OfType<DateTimeOffset>())
+                        new[] { x.DetailCheckedAt, x.AudienceUntil }).OfType<DateTimeOffset>())
                     .Concat(feeds.SelectMany(s => s.Listings).Where(x => x.VerifiedAt != null &&
                         x.PublisherUpdatedAt is { } at && Verification.Fresh(at, now))
                         .Select(x => x.PublisherUpdatedAt!.Value.Add(Verification.MaxAge)))

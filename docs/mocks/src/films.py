@@ -136,7 +136,7 @@ def feed(group, shell, skeleton, icon, toasts):
                       <span class="feed-key">{small("lock")}<input class="input" id="token" type="password" aria-describedby="token-help"{' value="0000000000000000" disabled' if checking else ""}></span>
                       <p class="feed-hint" id="token-help">From your TMDB account settings, under API. Read access is enough. Connecting publishes matching releases. Commercial use requires a licence.</p>{go}</form>""")
         if state == "failed":
-            connection = wrong("The last refresh failed", "These films stay for 48 hours after they were read. Run it again, or replace the token.") + connection
+            connection = wrong("The last refresh failed", "These films stay until the next good read. Run it again, or replace the token.") + connection
         if not owner:
             connection += '<p class="feed-hint">An owner can manage this connection.</p>'
         ceiling = "G" if state == "changed" else "PG"

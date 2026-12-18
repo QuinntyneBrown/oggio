@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-062, L2-281, L2-282, L2-284
+// Traces to: L2-062, L2-281, L2-282, L2-284, L2-390
 // Description: Anyone can list the areas and load every stored event in one of them, straight from the database.
 // Run with OGGIO_PERF=1 for the timed checks. OGGIO_LOAD_SECONDS changes how long the steady load lasts.
 using System.Collections.Concurrent;
@@ -140,10 +140,10 @@ public sealed class AreaEventsTests(ITestOutputHelper output) : IAsyncLifetime
         Assert.Equal(Now.AddDays(-3), found.Events.Single(e => e.Title == "Checked three days ago").CheckedAt);
         Assert.Equal("2026-12-17T10:00:00-05:00", found.Events.Single(e => e.Title == "Tomorrow").Times[0][0].GetString());
 
-        // The same stored events, read for a pick, keep the two-day limit.
+        // The same stored events, read for a pick, stay as long (L2-390).
         await using var scope = app.Services.CreateAsyncScope();
         var current = await scope.ServiceProvider.GetRequiredService<IListings>().Read(default);
-        Assert.DoesNotContain(current, item => item.Title == "Checked three days ago");
+        Assert.Contains(current, item => item.Title == "Checked three days ago");
         Assert.Contains(current, item => item.Title == "Tomorrow");
 
         clock.Advance(TimeSpan.FromHours(2));

@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-051
+// Traces to: L2-051, L2-390
 // Description: Verify group selection, independent shortlists and competing restrictions during a family recheck.
 using System.Text.Json;
 using Oggio.Application.Discovery;
@@ -110,9 +110,16 @@ public class FamilyRecheckTests
         var source = Board("activity");
         var item = Slot("Morning", 24);
         var store = new FakeFeed();
-        foreach (var snapshot in new FeedSnapshot?[] { null,
+        // A source read long ago still lists its events, so it can be rechecked (L2-390).
+        foreach (var old in new FeedSnapshot[] {
             new(source.Url.AbsoluteUri, Now.AddDays(-3), null, null, [item]),
-            new FeedSnapshot(source.Url.AbsoluteUri, Now, null, null, [item]) { GeneratedAt = Now.AddDays(-3) },
+            new FeedSnapshot(source.Url.AbsoluteUri, Now, null, null, [item]) { GeneratedAt = Now.AddDays(-3) } })
+        {
+            store.Latest = old;
+            Assert.NotNull((await FamilyRechecks.Read([source], store, Data, Now, Search([item]), Search, default)).First);
+        }
+        foreach (var snapshot in new FeedSnapshot?[] { null,
+            new(source.Url.AbsoluteUri, Now.AddTicks(1), null, null, [item]),
             new(source.Url.AbsoluteUri, Now, null, null, [item with { Price = 5 }]),
             new("https://wrong.example/", Now, null, null, [item]) })
         {

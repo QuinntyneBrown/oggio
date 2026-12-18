@@ -1,10 +1,10 @@
 # Oggio User Journeys
 
-**18 December 2026 · 342 of 388 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **35 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**18 December 2026 · 343 of 389 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **35 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
-| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112` | 80/80 | 0 | 0 | 1 |
+| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112`, `L2-390` | 81/81 | 0 | 0 | 1 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-356`, `L2-360`, `L2-363–L2-367`, `L2-369` | 18/18 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 31/31 | 0 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
@@ -47,7 +47,7 @@ Completion counts only fully implemented requirements. A journey at 0% can alrea
 
 ## Welcome and event discovery
 
-**80 of 80 implemented (100%).** This total covers discovery and [family journeys](#family-journeys) together.
+**81 of 81 implemented (100%).** This total covers discovery and [family journeys](#family-journeys) together.
 
 Welcome shows the same editorial pick to every visitor. **Find events** starts household setup. **Browse public events** opens [Explore](#find-events) without creating a household. After setup, **Today** and **Ahead** use the family's answers and plans.
 
@@ -59,6 +59,7 @@ Welcome shows the same editorial pick to every visitor. **Find events** starts h
 | [Sort by price](specs/L2.md#l2-110-order-outings-by-price) | Compare prices in either direction. Listings with an unknown price stay separate from free events. | `L2-110` | 100% |
 | [Sort by occasion](specs/L2.md#l2-111-order-outings-from-memorable-to-casual) | Choose **Memorable** for rarer occasions or **Casual** for everyday activities. | `L2-111` | 100% |
 | [Reach every match](specs/L2.md#l2-112-scroll-through-every-outing) | Scroll or tab through the entire list in order without losing focus or loading another page. | `L2-112` | 100% |
+| [Keep finding an event until it ends](specs/L2.md#l2-390-events-stay-listed-until-they-end) | An outing stays on Today, in Ahead, in carousels and in Oggio Admin when its source has not been read for days. Admin Events says when it was last checked. | `L2-058`, `L2-115`, `L2-390` | 100% |
 | [Ask on-device AI](test-plans/discovery.md#on-device-model) | Refine a search with an installed model. Results come from loaded listings, and ordinary search works without a model. | `L2-072` | 100% |
 
 **Retired.** Today no longer shows the [Coming up panel (L2-036)](specs/L2.md#l2-036-coming-up-panel). The [Today tests](../frontend/e2e/specs/today.spec.ts) cover its removal. The quiet-day card still previews tomorrow and Ahead has the full forecast.
@@ -158,7 +159,7 @@ The [Events](../frontend/e2e/specs/admin-events.spec.ts) and [Admins](../fronten
 
 ## Family journeys
 
-**80 of 80 implemented (100%).** This total includes [Welcome and discovery](#welcome-and-event-discovery).
+**81 of 81 implemented (100%).** This total includes [Welcome and discovery](#welcome-and-event-discovery).
 
 | Journey | What you can do | Requirements | Completion |
 |---|---|---|---:|
@@ -203,7 +204,7 @@ The following 29 journeys match the [video series](videos/README.md) in episode 
 
 ### What supports the family journeys
 
-- [Discovery](sources.md#refresh-rules) uses approved feeds, checks freshness, merges duplicates and tags interests. Only tests can inject fictional listings (`L2-052`, `L2-054–L2-060`). A large feed, such as Toronto's drop-in programs, gets two minutes to save.
+- [Discovery](sources.md#refresh-rules) uses approved feeds, keeps every event until it ends, merges duplicates and tags interests. Only tests can inject fictional listings (`L2-052`, `L2-054–L2-060`, `L2-390`). A large feed, such as Toronto's drop-in programs, gets two minutes to save.
 - [Listing details](sources.md) identify the source and show an unknown end time as “end unlisted”. Oggio reserves the rest of that day when planning (`L2-061–L2-063`).
 - [Household access](../backend/tests/Oggio.Tests/HouseholdTests.cs) uses a browser cookie. A conflicting save from a second tab preserves the first change (`L2-067–L2-069`).
 
@@ -506,7 +507,7 @@ Operators use [`og`](detailed-designs/cli/README.md) to copy events from local S
 | [Apply the transfer](detailed-designs/cli/import-events/README.md) | Check the target and database name. Run `og events import --local --input events.json` or use `--production --confirm` with separate write access. Import merges eligible listings and leaves events omitted from the file in place. | `L2-257`, `L2-261` | 100% | 0 |
 | [Recover and retry](detailed-designs/cli/import-events/README.md) | Cancellation, storage failure or a concurrent source change before commit rolls back the transfer. If the commit outcome is unknown, follow the suggested retry command. Each retry compares again and skips unchanged records. | `L2-259`, `L2-262` | 100% | 0 |
 | [Check results or automate a transfer](detailed-designs/cli/import-events/README.md) | Compare proposed and committed counts. Follow progress on standard error or capture one `--json` summary on standard output. Use exit codes to distinguish success, exclusions, invalid input or conflicts, access failures and operational failures. | `L2-260`, `L2-263` | 100% | 0 |
-| [Check what families see](detailed-designs/cli/show-imported-events/README.md) | After cache expiry, check attribution, verification, duplicates and freshness in discovery. Import preserves each listing’s age. A successful full refresh replaces that source’s listings. A failed refresh keeps them until normal expiry. | `L2-264` | 100% | 0 |
+| [Check what families see](detailed-designs/cli/show-imported-events/README.md) | After cache expiry, check attribution, verification and duplicates in discovery. Import preserves each listing’s age. A successful full refresh replaces that source’s listings. A failed refresh keeps them until they end. | `L2-264` | 100% | 0 |
 
 ## CLI event images
 

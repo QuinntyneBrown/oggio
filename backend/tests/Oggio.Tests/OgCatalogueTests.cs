@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-264, L2-282
+// Traces to: L2-264, L2-282, L2-390
 // Description: Imported events reach the catalogue with their own evidence, and a refresh replaces them.
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
@@ -147,23 +147,23 @@ public sealed class OgCatalogueTests : IDisposable
             await db.SaveChangesAsync();
         }
         var index = Index();
-        // An expired replacement never brings the copy it replaced back.
-        Assert.Equal(["Fresh", "Old import"], Titles(await Read(index)));
+        // Each stays until it ends, whatever its age (L2-390). The replacement shows once, not beside the copy it replaced.
+        Assert.Equal(["Fresh", "Old import", "Replaced"], Titles(await Read(index)));
         clock.Advance(TimeSpan.FromHours(2));
-        Assert.Equal(["Fresh"], Titles(await Read(index)));
+        Assert.Equal(["Fresh", "Old import", "Replaced"], Titles(await Read(index)));
     }
 
     [Fact]
-    public async Task L2_264_2_StalePublisherFactsDoNotHideAFreshImport()
+    public async Task L2_264_2_OldPublisherFactsStayBesideAFreshImport()
     {
         await Published([Walk(title: "Stale")], Now.AddDays(-5));
         Import(Ten, Url, Walk(title: "Swim"));
-        Assert.Equal(["Swim"], Titles(await Read(Index())));
+        Assert.Equal(["Stale", "Swim"], Titles(await Read(Index())));
         Assert.Equal(["Stale", "Swim"], Titles(await Upcoming(Index())));
     }
 
     [Fact]
-    public async Task L2_264_2_LinkedSourcesNeedCurrentPageEvidence()
+    public async Task L2_264_2_LinkedSourcesNeedPageEvidenceOfAnyAge()
     {
         await site.Seed(TransferSite.Approved(Url));
         Import(Ten, Url,
@@ -172,9 +172,9 @@ public sealed class OgCatalogueTests : IDisposable
             Walk(title: "Old page") with { DetailCheckedAt = Now.AddHours(-49) },
             Walk(title: "Audience ended") with { DetailCheckedAt = Ten, AudienceUntil = Now.AddMinutes(10) });
         var index = Index(Site(Url, detail: "/events/"));
-        Assert.Equal(["Audience ended", "Checked"], Titles(await Read(index)));
+        Assert.Equal(["Audience ended", "Checked", "Old page"], Titles(await Read(index)));
         clock.Advance(TimeSpan.FromMinutes(11));
-        Assert.Equal(["Checked"], Titles(await Read(index)));
+        Assert.Equal(["Checked", "Old page"], Titles(await Read(index)));
         // A pick needs that evidence. Finding an event does not.
         Assert.Equal(["Audience ended", "Checked", "No evidence", "Old page"], Titles(await Upcoming(index)));
     }

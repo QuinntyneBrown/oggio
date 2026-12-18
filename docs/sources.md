@@ -24,7 +24,7 @@ The [reviewed list](../backend/src/Oggio.Application/Outings/GetToday/ReviewedFi
 | Ink | [11 December 2026](https://www.cineplex.com/movie/ink) | [14A, 116 min](https://www.alberta.ca/search-movie-ratings.aspx?fid=33933) |
 | Dune: Part Three | [18 December 2026](https://www.cineplex.com/movie/dune-part-three) | [PG, 150 min](https://www.alberta.ca/search-movie-ratings.aspx?fid=33856) |
 
-Each entry expires 21 days after opening. Actual cinema availability varies. Check both sources and add local artwork before including another release. A connected TMDB catalogue takes precedence even when disabled, empty or stale.
+Each entry expires 21 days after opening. Actual cinema availability varies. Check both sources and add local artwork before including another release. A connected TMDB catalogue takes precedence even when disabled or empty.
 
 ## Optional school calendar
 
@@ -604,8 +604,8 @@ constraints. Traffic counters cover HTTP requests, excluding failed
 TLS handshakes. This path is disabled for hosted runs and SQL Server.
 
 An empty feed or one with near events becomes due after two hours. A feed
-with distant events waits a day. A snapshot expires 48 hours after the
-earlier of its check and publisher generation time, when supplied. A first
+with distant events waits a day. A snapshot never expires: its events stay listed until they end, and a
+source not read for 48 hours is reported as stale. A first
 observation can appear on a future date. A second matching title, venue,
 start and end verifies it. A valid HTTP 304 can confirm an unchanged feed.
 Changing a mapping invalidates HTTP validators and triggers a fresh read.
@@ -750,10 +750,11 @@ without these signals restores the sessions. No branch pages are fetched.
 - `ok` means the latest observation has upcoming dates within 30 days.
 - `unobserved` or `missing` means no recorded health or no successful
   download. A migration alone cannot reconstruct historical counts.
-- `failed` and `stale` flag a failed attempt and expired data respectively.
+- `failed` and `stale` flag a failed attempt and data not read for 48 hours
+  respectively. Stale events stay listed.
   Check the last error type, attempt time, data timestamp and failure count.
 - `partial` indicates inaccessible or incomplete details. Good pages remain
-  usable. A fully failed index preserves the previous snapshot until expiry.
+  usable. A fully failed index preserves the previous snapshot.
   For city programmes, `missingAudiences` counts pages missing the whole
   group of labels. `earlierAudiences` counts pages using the limited
   fallback at the last check. A volume drop or empty feed can also show

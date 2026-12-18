@@ -63,7 +63,7 @@ test('a failed refresh says how long the films stay', async ({ feed, films }) =>
   Object.assign(films, { suffix: '1234', failed: true });
   await feed.open('/jobs/films');
   await expect(feed.alert).toContainText('The last refresh failed');
-  await expect(feed.alert).toContainText('48 hours');
+  await expect(feed.alert).toContainText('until the next good read');
   await expect(feed.count).toHaveText('2 of 2 films');
   await feed.choose('Replace token');
   await expect(feed.readToken).toBeFocused();

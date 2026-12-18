@@ -7,7 +7,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { Location } from '@angular/common';
+import { formatDate, Location } from '@angular/common';
 import { EventSearch } from './event-search';
 import { EventSearchTools } from './event-search-tools';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -78,6 +78,20 @@ export class Events {
     this.list.source.hasValue() ? this.list.source.value() : undefined,
   );
   protected readonly activities = computed(() => this.data()?.activities ?? []);
+  /** The day each event's source last listed it, such as "Dec 15", with the year when it is not this one (L2-390). */
+  protected readonly checked = computed(() => {
+    const data = this.data();
+    const year = data?.today?.slice(0, 4);
+    const days: Record<string, string> = {};
+    for (const [id, { lastChecked }] of Object.entries(data?.facts ?? {}))
+      if (lastChecked)
+        days[id] = formatDate(
+          lastChecked,
+          lastChecked.startsWith(year + '-') ? 'MMM d' : 'MMM d, y',
+          'en',
+        );
+    return days;
+  });
 
   constructor() {
     const location = inject(Location);

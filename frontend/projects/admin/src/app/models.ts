@@ -73,7 +73,13 @@ export interface Catalogue {
   activities?: string[];
   facts?: Record<
     string,
-    Omit<EventFacts, 'date' | 'organiser' | 'checkedAt' | 'distance' | 'driveMinutes' | 'reason'>
+    Omit<
+      EventFacts,
+      'date' | 'organiser' | 'checkedAt' | 'distance' | 'driveMinutes' | 'reason'
+    > & {
+      /** The Toronto day a source last listed the event (L2-390). None for an event from no source. */
+      lastChecked?: string | null;
+    }
   >;
 }
 

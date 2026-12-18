@@ -1,6 +1,6 @@
 // Acceptance Test
 // Traces to: L2-058, L2-059
-// Description: Verify refresh windows, staleness at 48 hours, the Azure schedule and that a stored snapshot holds only source facts, using fixed values and no network.
+// Description: Verify refresh windows, when a source counts as stale, the Azure schedule and that a stored snapshot holds only source facts, using fixed values and no network.
 using System.Text.Json;
 using Oggio.Domain;
 namespace Oggio.Tests;

@@ -327,13 +327,14 @@ internal static class LinkedSource
         var fresh = Verification.Check(previous, results, now, catalog, scheduledRecheck: due);
         var confirmed = unchanged.Count == 0 ? [] :
             Verification.Check(previous, unchanged, now, catalog, scheduledRecheck: due, revalidated: true);
-        // Keep only still-linked, unvisited pages. Do not re-verify them or
-        // extend their expiry merely because the publisher index was refreshed.
+        // Keep only still-linked, unvisited pages, however long ago they were
+        // read (L2-390). Do not re-verify them merely because the publisher
+        // index was refreshed.
         var retained = new List<Listing>();
         if (seen != null)
         {
             foreach (var path in deferred)
-                if (seen.TryGetValue(path, out var at) && previous!.Details!.Fresh(byPath[path].Url, now) &&
+                if (seen.TryGetValue(path, out var at) && previous!.Details!.Evidence(byPath[path].Url, now) &&
                     cache.Retain(byPath[path]))
                     attempts[path] = at;
             foreach (var item in previous!.Listings)

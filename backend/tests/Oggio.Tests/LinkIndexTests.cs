@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-054, L2-056
+// Traces to: L2-054, L2-056, L2-390
 // Description: Verify the registry rejects broad or invalid scopes and follows only approved event paths once.
 using Oggio.Application.Discovery;
 using Oggio.Domain;
@@ -157,8 +157,10 @@ public class LinkIndexTests
         Assert.Equal(3, updated.Listings.Count(item => item.VerifiedAt != null));
         Assert.Equal("partial", FeedHealth.Success(updated, null).Status(clock.GetUtcNow()));
         Assert.DoesNotContain(updated.Listings, item => item.Title == paths[0]);
+        // Pages read 48 hours ago keep their events, still unverified (L2-390).
         clock.Advance(TimeSpan.FromHours(46));
-        Assert.Equal(7, Verification.Merge([updated], clock.GetUtcNow()).Length);
+        Assert.Equal(11, Verification.Merge([updated], clock.GetUtcNow()).Length);
+        Assert.Equal(3, Verification.Merge([updated], clock.GetUtcNow()).Count(item => item.VerifiedAt != null));
     }
 
     [Fact]

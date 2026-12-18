@@ -9,8 +9,9 @@ using Oggio.Infrastructure;
 
 namespace Oggio.Api;
 
+/// <param name="LastChecked">The Toronto day any source last listed the event (L2-390). Null when it comes from no source.</param>
 public sealed record SearchFacts(string StartTime, string City, int? MinAge, int? MaxAge, string[] Activity,
-    string? Category, decimal? Price, bool Verified);
+    string? Category, decimal? Price, bool Verified, string? LastChecked = null);
 
 public record EventList(AdminEvent[] Events, string DefaultId)
 {
@@ -39,7 +40,7 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
             ? current with { CoverId = edited.CoverId, Images = edited.Images }
             : current;
 
-    // Recommendations require recent verification. An editor's listing remains published until it ends.
+    // Every event stays until it ends, whenever its source was read (L2-390). An editor's listing does too.
     private async Task<Listing[]> EditorialListings(CancellationToken token)
     {
         var fresh = await listings.Read(token);
@@ -115,6 +116,8 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
         DateTime Local(DateTimeOffset time) => TimeZoneInfo.ConvertTime(time, zone).DateTime;
         var today = Local(now).Date;
         var cities = new Dictionary<(double, double), string>();
+        var checks = (await listings.Upcoming(token)).GroupBy(e => Verification.Key(e.Item))
+            .ToDictionary(group => group.Key, group => group.Max(e => e.CheckedAt));
         SearchFacts Facts(AdminEvent row)
         {
             var item = byId.GetValueOrDefault(row.Id);
@@ -133,7 +136,9 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
                     DateTimeStyles.None, out var saved) ? saved : (DateTime?)null;
             var time = start?.ToString("HH:mm", CultureInfo.InvariantCulture) ?? "";
             return new(time, original ? "Toronto" : city, item?.MinAge, item?.MaxAge, item?.Interests ?? [],
-                item?.Category, original ? 16.37m : item?.Price, verified);
+                item?.Category, original ? 16.37m : item?.Price, verified,
+                item != null && checks.TryGetValue(Verification.Key(item), out var read)
+                    ? Local(read).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null);
         }
 
         return new(rows, state.DefaultId)

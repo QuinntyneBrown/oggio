@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-054, L2-056
+// Traces to: L2-054, L2-056, L2-390
 // Description: Verify the registry rejects duplicate or invalid sources and library subscriptions keep only complete, eligible programs.
 using System.Text;
 using System.Text.Json;
@@ -304,7 +304,8 @@ public class PublicEventsTests
         clock.Advance(TimeSpan.FromHours(2));
         await Assert.ThrowsAsync<InvalidDataException>(Run);
         Assert.Same(fresh, feed.Latest);
-        Assert.Empty(Verification.Merge([fresh], clock.GetUtcNow()));
+        // The old file verifies nothing new. The last good read keeps its event listed (L2-390).
+        Assert.Single(Verification.Merge([fresh], clock.GetUtcNow()));
     }
 
     [Fact]
