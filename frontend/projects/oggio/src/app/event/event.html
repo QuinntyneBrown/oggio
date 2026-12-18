@@ -201,6 +201,7 @@
         [personal]="shell"
         (retry)="loadSimilar()"
       />
+      <og-eat-nearby />
       <og-event-foot [slug]="item.slug" [organiser]="organiser()" [listing]="!!item.url" />
     } @else {
       <div class="event-hero" aria-hidden="true">
