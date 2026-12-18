@@ -2,7 +2,7 @@
 
 Oggio recommends up to two local outings for a household. The browser collects answers and weekly plans. A separate job reads public events from approved sources. The API combines the two inputs at request time. Anyone can also [search every stored event](explore/find-events/README.md) without a household.
 
-The 138 feature designs cover 38 high-level requirements, 369 detailed requirements and 824 mock states across 97 screens. The [Oggio score](recommendations/compute-the-oggio-score/README.md) describes the public event verdict. [Household ranking](recommendations/score-and-rank-candidates/README.md) determines how well an outing fits a particular family.
+The 138 feature designs cover 38 high-level requirements, 370 detailed requirements and 824 mock states across 97 screens. The [Oggio score](recommendations/compute-the-oggio-score/README.md) describes the public event verdict. [Household ranking](recommendations/score-and-rank-candidates/README.md) determines how well an outing fits a particular family.
 
 [High-level requirements](../specs/L1.md) · [Detailed requirements](../specs/L2.md) · [Mock gallery](../mocks/index.html) · [Requirements matrix](#requirements-matrix) · [Mock coverage](#mock-coverage)
 
@@ -123,9 +123,10 @@ The C4 views move from actors and external services to runtime containers and co
 | [L1-012](../specs/L1.md#l1-012-events-from-approved-sources) | [`L2-055`](../specs/L2.md#l2-055-polite-fetching) Polite fetching | Implemented | [Fetch sources politely](discovery/fetch-sources-politely/README.md#requirements) |
 | [L1-012](../specs/L1.md#l1-012-events-from-approved-sources) | [`L2-056`](../specs/L2.md#l2-056-adapters) Adapters | Implemented | [Extract activity facts](discovery/extract-activity-facts/README.md#requirements) |
 | [L1-012](../specs/L1.md#l1-012-events-from-approved-sources) | [`L2-057`](../specs/L2.md#l2-057-fact-validation-and-de-duplication) Fact validation and de-duplication | Implemented | [Validate and consolidate listings](discovery/validate-and-consolidate-listings/README.md#requirements) |
-| [L1-012](../specs/L1.md#l1-012-events-from-approved-sources) | [`L2-058`](../specs/L2.md#l2-058-scheduling-and-staleness) Scheduling and staleness | Implemented | [Refresh and retain snapshots](discovery/refresh-and-retain-snapshots/README.md#requirements) |
+| [L1-012](../specs/L1.md#l1-012-events-from-approved-sources) | [`L2-058`](../specs/L2.md#l2-058-scheduling) Scheduling | Implemented | [Refresh and retain snapshots](discovery/refresh-and-retain-snapshots/README.md#requirements) |
 | [L1-012](../specs/L1.md#l1-012-events-from-approved-sources) | [`L2-059`](../specs/L2.md#l2-059-minimal-storage-and-isolation) Minimal storage and isolation | Implemented | [Refresh and retain snapshots](discovery/refresh-and-retain-snapshots/README.md#requirements) |
 | [L1-012](../specs/L1.md#l1-012-events-from-approved-sources) | [`L2-060`](../specs/L2.md#l2-060-interest-tagging) Interest tagging | Partial | [Tag listings with interests](discovery/tag-listings-with-interests/README.md#requirements) |
+| [L1-012](../specs/L1.md#l1-012-events-from-approved-sources) | [`L2-370`](../specs/L2.md#l2-370-events-stay-listed-until-they-end) Events stay listed until they end | Implemented | [Refresh and retain snapshots](discovery/refresh-and-retain-snapshots/README.md#requirements) |
 | [L1-013](../specs/L1.md#l1-013-source-attribution-and-licensing) | [`L2-061`](../specs/L2.md#l2-061-attribution-on-cards) Attribution on cards | Implemented | [Credit sources and explain times](discovery/credit-sources-and-explain-times/README.md#requirements) |
 | [L1-013](../specs/L1.md#l1-013-source-attribution-and-licensing) | [`L2-062`](../specs/L2.md#l2-062-honest-times) Honest times | Implemented | [Credit sources and explain times](discovery/credit-sources-and-explain-times/README.md#requirements) |
 | [L1-013](../specs/L1.md#l1-013-source-attribution-and-licensing) | [`L2-063`](../specs/L2.md#l2-063-source-documentation) Source documentation | Implemented | [Credit sources and explain times](discovery/credit-sources-and-explain-times/README.md#requirements) |

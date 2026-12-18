@@ -19,7 +19,7 @@ public record FamilyBackup(int Rank, FamilyOption Option, DateTimeOffset Decisio
         {
             UnknownEnd: false, HoursUncertain: false, StartConflict: null, VerifiedAt: { } at,
             Facility: null or { Status: Notice.NoneListed }
-        } item && !item.NeedsAvailabilityCheck(now) && Verification.Fresh(at, now);
+        } item && !item.NeedsAvailabilityCheck(now) && at <= now;
 
     private static bool Different(Listing main, Listing other, Place site)
     {

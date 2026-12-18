@@ -58,8 +58,11 @@
                   }
                 </span>
                 <span class="trim muted small"
-                  >{{ event.day }} {{ event.date }} · {{ event.venue }}</span
-                >
+                  >{{ event.day }} {{ event.date }} · {{ event.venue }}
+                  @if (checked()[event.id]; as day) {
+                    · Checked {{ day }}
+                  }
+                </span>
                 <span class="summary fine-icon">
                   <og-score-badge size="sm" [score]="row.score.number" />
                   @if (row.score.proposed !== null) {

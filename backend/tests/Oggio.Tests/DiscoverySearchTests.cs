@@ -170,7 +170,7 @@ public class DiscoverySearchTests
     }
 
     [Fact]
-    public async Task CacheCoalescesReadsAndNeverExtendsFeedFreshness()
+    public async Task CacheCoalescesReadsAndKeepsAFeedPastFortyEightHours()
     {
         var clock = new Clock(Now);
         const string url = "https://club.example/";
@@ -188,13 +188,16 @@ public class DiscoverySearchTests
         var results = await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => cache.Read(Check, Load, default)));
         Assert.All(results, result => Assert.Single(result));
         Assert.Equal(1, reads);
+        // The feed turns 48 hours old. Its event stays, and nothing is loaded again (L2-370).
         clock.Advance(TimeSpan.FromSeconds(3));
-        Assert.Empty(await cache.Read(Check, Load, default));
+        Assert.Single(await cache.Read(Check, Load, default));
+        clock.Advance(TimeSpan.FromDays(3));
+        Assert.Single(await cache.Read(Check, Load, default));
         Assert.Equal(1, reads);
     }
 
     [Fact]
-    public async Task TheInMemoryIndexExpiresAtTheEarlierPublicationBoundaryWithoutRepeatedDownloads()
+    public async Task TheInMemoryIndexKeepsAnOldPublicationWithoutRepeatedDownloads()
     {
         var clock = new Clock(Now);
         const string url = "https://club.example/";
@@ -210,9 +213,9 @@ public class DiscoverySearchTests
             }, default);
         Assert.Single(await Read());
         clock.Advance(TimeSpan.FromSeconds(1));
-        Assert.Empty(await Read());
+        Assert.Single(await Read());
         clock.Advance(TimeSpan.FromMinutes(3));
-        Assert.Empty(await Read());
+        Assert.Single(await Read());
         Assert.Equal(1, reads);
     }
 
@@ -295,7 +298,7 @@ public class DiscoverySearchTests
         await store.Put(legacy with { CheckedAt = clock.GetUtcNow(), Listings = [] }, default);
         Assert.Equal("Long", Assert.Single(await store.Read(default)).Title);
         clock.Advance(TimeSpan.FromHours(46));
-        Assert.Empty(await store.Read(default));
+        Assert.Equal("Long", Assert.Single(await store.Read(default)).Title);
     }
 
     [Fact]

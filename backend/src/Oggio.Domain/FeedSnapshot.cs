@@ -35,6 +35,14 @@ public record DetailChecks(Dictionary<string, DateTimeOffset> Attempts, int Fail
 
     public string Key(Uri page) => IncludeQuery ? page.PathAndQuery : page.AbsolutePath;
 
+    /// <summary>The page was checked at some time and its audience limit has not passed. Its age decides nothing (L2-370).</summary>
+    public bool Evidence(Uri page, DateTimeOffset now)
+    {
+        var key = Key(page);
+        return Attempts.TryGetValue(key, out var at) && at <= now && !(Validators?.GetValueOrDefault(key)?.AudienceUntil <= now);
+    }
+
+    /// <summary>Checked in the last 48 hours. Only the job asks, to decide whether to fetch the page again.</summary>
     public bool Fresh(Uri page, DateTimeOffset now)
     {
         var key = Key(page);

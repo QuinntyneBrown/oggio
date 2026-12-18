@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-058, L2-059
+// Traces to: L2-058, L2-059, L2-370
 // Description: Verify coverage tracking, retained old records and failures kept separate from source freshness.
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -100,8 +100,10 @@ public class SourceHealthTests
         Assert.Equal("failed", report!.Status(clock.GetUtcNow()));
         Assert.Equal(2, report.Failures);
         Assert.Equal(Now, (await store.Find(Source.Url.AbsoluteUri, default))!.CheckedAt);
+        // The source is stale, and its events stay listed (L2-370).
         clock.Advance(TimeSpan.FromHours(46));
-        Assert.Empty(await store.Read(default));
+        Assert.Equal("stale", (await monitor.Read(Source, default))!.Status(clock.GetUtcNow()));
+        Assert.Equal(4, (await store.Read(default)).Length);
         await store.Put(Snapshot(clock.GetUtcNow(), 8), default);
         Assert.Equal(0, (await monitor.Read(Source, default))!.Failures);
         await migrator.MigrateAsync("20261214051042_CalendarRevision");

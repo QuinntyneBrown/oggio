@@ -24,8 +24,7 @@ public record FamilyRechecks(int Sources, int RequestLimit, RecheckPlan? First, 
         {
             token.ThrowIfCancellationRequested();
             var url = source.Url.AbsoluteUri;
-            if (await store.Find(url, token) is { } feed && feed.Source == url &&
-                Verification.Fresh(feed.CheckedAt, now) && Verification.Fresh(feed.AsOf(), now))
+            if (await store.Find(url, token) is { } feed && feed.Source == url && feed.CheckedAt <= now)
                 feeds.Add(url, feed);
         }
         var keys = feeds.ToDictionary(p => p.Key, p => p.Value.Listings.Select(Verification.Key).ToArray());

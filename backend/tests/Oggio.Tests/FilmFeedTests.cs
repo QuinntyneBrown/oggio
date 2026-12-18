@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-277, L2-278, L2-280, L2-317
+// Traces to: L2-277, L2-278, L2-280, L2-317, L2-370
 // Description: Connect as staff, publish a real snapshot to Today, change filters and survive an outage.
 using System.Net;
 using System.Net.Http.Json;
@@ -106,8 +106,9 @@ public class FilmFeedTests
         tmdb.Fail = true;
         Assert.Equal(HttpStatusCode.BadGateway, (await admin.PostAsync(Path + "/run", null)).StatusCode);
         Assert.Single(await Today());
+        // A failed refresh keeps the films however long ago they were read (L2-370).
         host.Clock.Advance(TimeSpan.FromHours(48));
-        Assert.Empty(await Today());
+        Assert.Single(await Today());
         tmdb.Fail = false;
         await using var run = host.Services.CreateAsyncScope();
         var scheduled = run.ServiceProvider.GetRequiredService<FilmFeed>();

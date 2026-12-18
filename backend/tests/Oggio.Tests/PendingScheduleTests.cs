@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-056, L2-057
+// Traces to: L2-056, L2-057, L2-370
 // Description: Verify the pending schedule reader keeps only explicit, corroborated facts and rejects ambiguous, conflicting or restricted evidence.
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
@@ -79,8 +79,9 @@ public class PendingScheduleTests
         Assert.Equal(time, Assert.Single(inventory.PendingAudience));
         using var removed = new PublicEventIndex(clock, new([]));
         Assert.Empty((await new FeedStore(db, removed).ReadInventory(default)).PendingAudience);
+        // The time stays on offer until the source is read again, however long that takes (L2-370).
         clock.Advance(Verification.MaxAge);
-        Assert.Empty((await store.ReadInventory(default)).PendingAudience);
+        Assert.Equal(time, Assert.Single((await store.ReadInventory(default)).PendingAudience));
     }
 
     [Theory]

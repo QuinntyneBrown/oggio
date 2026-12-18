@@ -21,9 +21,8 @@ however far ahead. The list holds only areas that have upcoming events.
 An event within 25 km of one of an area's places belongs to the area, so a
 venue between two areas shows in both.
 
-Each card says when Oggio last checked the event. Today and Ahead leave out
-an event that hasn't been checked for 48 hours. Explore keeps it until it
-ends, so open the listing before you go.
+Each card says when Oggio last checked the event. Every event stays until
+it ends, here and on Today and Ahead, so open the listing before you go.
 
 ## On-device search
 

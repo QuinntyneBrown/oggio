@@ -73,13 +73,13 @@ public sealed class SourceAddressTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task EventsSavedAtTheFormerAddressStillExpireForPicks()
+    public async Task EventsSavedAtTheFormerAddressStayForPicksHoweverOld()
     {
-        await Save(Old, "Too old");
+        await Save(Old, "Read long ago");
         clock.Advance(Verification.MaxAge);
         using var after = new PublicEventIndex(clock, New);
         var (picks, upcoming) = await Read(after);
-        Assert.Empty(picks);
+        Assert.Equal(["Read long ago"], picks);
         Assert.Equal(Now, Assert.Single(upcoming).CheckedAt);
     }
 

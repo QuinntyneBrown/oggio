@@ -309,12 +309,14 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         why = f"<small>{event.blocked}</small>" if event.blocked else ""
         home = f'<span>{"Already on the home page" if is_live else "Put on the home page"}{why}</span>'
         actions += button(i("home") + home + (go if put else ""), put, "adm-option")
+        # The day its source last listed it (L2-370). The original concert has no source.
+        checked = "" if event == CONCERT else " · Checked " + ("Jun 11" if event.draft else "Jun 14")
         return f'''<li class="adm-row">
   <a href="{images_link(event)}" class="adm-open">
     <span class="adm-thumb">{thumb(event)}</span>
     <span class="adm-summary">
       <span><b class="adm-crop" title="{name}">{name}</b>{flag(i("home")+"Home") if is_live else ""}</span>
-      <small class="adm-crop" title="{escape(event.venue)}">{event.day} · {escape(event.venue)}</small>
+      <small class="adm-crop" title="{escape(event.venue)}">{event.day} · {escape(event.venue)}{checked}</small>
       <span class="adm-compact">{compact}<span class="adm-issue adm-count">{i("images")}{count}</span>{issue}<span>{status}</span></span>
     </span>
   </a>

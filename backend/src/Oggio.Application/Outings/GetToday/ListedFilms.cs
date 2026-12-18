@@ -11,10 +11,10 @@ public static class ListedFilms
     /// <summary>The film, and whether its run is over. Null when it is not listed.</summary>
     public static async Task<(Film Film, bool Over)?> Find(IListings listings, int id, DateTimeOffset now, CancellationToken token)
     {
-        // A connected feed owns publication even when paused, empty or stale, as on Today.
+        // A connected feed owns publication even when paused or empty, as on Today. Its age hides nothing (L2-370).
         var catalogue = await listings.Films(token);
         var films = catalogue == null ? ReviewedFilms.Openings
-            : catalogue.Settings.Enabled && Verification.Fresh(catalogue.CheckedAt, now) ? catalogue.Releases : [];
+            : catalogue.Settings.Enabled && catalogue.CheckedAt <= now ? catalogue.Releases : [];
         // A film without a Canadian rating cannot be shared yet.
         if (Array.Find(films, x => x.Id == id && Film.Rank(x.Certificate) >= 0) is not { } film) return null;
         // A release has a date and no time. It counts in the last of Canada's zones.

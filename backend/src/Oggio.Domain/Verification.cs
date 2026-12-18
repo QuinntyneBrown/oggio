@@ -2,6 +2,9 @@ namespace Oggio.Domain;
 
 public static class Verification
 {
+    /// <summary>
+    /// How long a check counts as recent. It paces the job and names a source stale. It never hides an event (L2-370).
+    /// </summary>
     public static readonly TimeSpan MaxAge = TimeSpan.FromHours(48);
     /// <summary>The source an operator answers for when no publisher is approved (L2-261). Nothing fetches it.</summary>
     public const string AdminSource = "https://www.oggio.ca/";
@@ -53,14 +56,18 @@ public static class Verification
         }).ToArray();
     }
 
+    /// <summary>
+    /// One copy of every event, whenever its source or its page was checked (L2-370). The job's clock can run
+    /// ahead of this one, so a check counts once its time arrives.
+    /// </summary>
     public static Listing[] Merge(IEnumerable<FeedSnapshot> feeds, DateTimeOffset now) =>
-        feeds.Where(s => Fresh(s.CheckedAt, now) && Fresh(s.AsOf(), now))
+        feeds.Where(s => s.CheckedAt <= now)
         .SelectMany(s =>
         {
             var host = new Uri(s.Source).Host;
             // An imported listing carries its own page evidence and audience limit.
-            return s.Listings.Where(x => !x.HoursUncertain && (s.Details == null || s.Details.Fresh(new Uri(x.Url), now)) &&
-                    (x.DetailCheckedAt is not { } page || Fresh(page, now)) && !(x.AudienceUntil <= now))
+            return s.Listings.Where(x => !x.HoursUncertain && (s.Details == null || s.Details.Evidence(new Uri(x.Url), now)) &&
+                    !(x.DetailCheckedAt > now) && !(x.AudienceUntil <= now))
                 .Select(x => (Host: host, Item: x.VerifiedAt != null && x.NeedsAvailabilityCheck(now)
                     ? x with { VerifiedAt = null } : x));
         })
@@ -69,8 +76,9 @@ public static class Verification
         .Where(x => !x.RegistrationClosed(now)).ToArray();
 
     /// <summary>
-    /// One copy of every event that has not ended, however long ago it was checked (L2-282). The page that shows
-    /// these says when that was. A pick uses <see cref="Merge"/>, which is stricter.
+    /// One copy of every event that has not ended, with when it was last checked (L2-282). The page that shows
+    /// these says when that was. A pick uses <see cref="Merge"/>, which also asks for firm hours, page evidence,
+    /// an open audience and open registration.
     /// </summary>
     public static KnownEvent[] Upcoming(IEnumerable<FeedSnapshot> feeds, DateTimeOffset now) =>
         feeds.SelectMany(s =>
