@@ -1,16 +1,24 @@
 import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
+import type { TagColour } from '@oggio/components';
 import { firstValueFrom } from 'rxjs';
 
 export type TagKind = 'event' | 'restaurant' | 'film';
 
-/** A tag in use and how many items of each kind carry it (L2-392). */
+/**
+ * A tag in use, how many items of each kind carry it (L2-392), its colour and meaning (L2-400), and who first added
+ * it and when (L2-398).
+ */
 export interface TagInUse {
   tag: string;
   events: number;
   restaurants: number;
   films: number;
   total: number;
+  colour?: TagColour;
+  meaning?: string;
+  addedBy?: string;
+  addedAt?: string | null;
 }
 
 /** An event, a restaurant or a film that carries tags, as the Tags page lists it. */

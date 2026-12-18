@@ -97,6 +97,8 @@ import {
   TagList,
   type TagChoice,
   type TagCount,
+  TAG_STYLES,
+  type TagStyle,
 } from '../src/public-api';
 document.title = 'Oggio component catalog';
 /** The catalog's one Not interested sheet, opened by either button. */
@@ -207,6 +209,19 @@ class CatalogPrivacy {}
   providers: [
     { provide: NOT_INTERESTED, useFactory: () => ({ open: () => catalogSheet.set(true) }) },
     { provide: SETUP_ACTION, useValue: CatalogPrivacy },
+    // Colours chosen on Manage tags (L2-400). Sand needs no entry.
+    {
+      provide: TAG_STYLES,
+      useValue: signal(
+        new Map<string, TagStyle>([
+          ['date night', { colour: 'rose', meaning: 'Good for parents on a night off.' }],
+          ['18+', { colour: 'ink', meaning: 'Adults only.' }],
+          ['rainy day', { colour: 'sky', meaning: 'Indoors, or mostly covered.' }],
+          ['hidden gem', { colour: 'sun', meaning: '' }],
+          ['toddler-friendly', { colour: 'leaf', meaning: '' }],
+        ]),
+      ),
+    },
   ],
   templateUrl: './catalog.html',
   styleUrl: './catalog.scss',

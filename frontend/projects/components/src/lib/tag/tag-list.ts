@@ -1,16 +1,20 @@
 import { Component, computed, input } from '@angular/core';
 import { hasTag } from './tags';
+import { TagTint } from './tag-tint';
 
 /** The tags of one row: the first few, then how many more (L2-394). Tags are for staff only. */
 @Component({
   selector: 'og-tag-list',
   host: { class: 'og-ui' },
+  imports: [TagTint],
   styleUrl: './tag.scss',
   template: `
     @if (tags().length) {
       <span class="tags" role="list" [attr.aria-label]="label()">
         @for (tag of shown(); track tag) {
-          <span role="listitem" class="tag" [class.tag--marked]="isMarked(tag)">{{ tag }}</span>
+          <span role="listitem" class="tag" [class.tag--marked]="isMarked(tag)" [ogTagTint]="tag">{{
+            tag
+          }}</span>
         }
         @if (rest().length) {
           <span role="listitem" class="tags__more" [title]="rest().join(', ')"

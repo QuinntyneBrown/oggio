@@ -111,6 +111,7 @@ export * from './lib/collection-hero/collection-hero';
 export * from './lib/collection-carousel/collection-carousel';
 export * from './lib/featured-pick/featured-pick';
 export * from './lib/tag/tags';
+export * from './lib/tag/tag-tint';
 export * from './lib/tag/tag-list';
 export * from './lib/tag/tag-input';
 export * from './lib/tag/tag-filter';

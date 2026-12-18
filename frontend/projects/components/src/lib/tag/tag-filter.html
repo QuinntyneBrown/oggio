@@ -42,7 +42,7 @@
           @if (i > 0) {
             <span class="tagjoin">{{ join() }}</span>
           }
-          <span class="tag"
+          <span class="tag" [ogTagTint]="tag"
             >{{ tag
             }}<button
               type="button"
@@ -57,7 +57,7 @@
       @for (tag of choice().not; track tag) {
         <li>
           <span class="tagjoin tagjoin--not">not</span>
-          <span class="tag tag--not"
+          <span class="tag tag--not" [ogTagTint]="tag"
             >{{ tag
             }}<button
               type="button"
@@ -89,7 +89,7 @@
     @for (one of listed(); track one.tag) {
       <li>
         <span class="tagfilter__name"
-          ><span class="tag">{{ one.tag }}</span
+          ><span class="tag" [ogTagTint]="one.tag">{{ one.tag }}</span
           ><small>{{ one.total }}</small></span
         >
         <button
