@@ -1,5 +1,5 @@
-import { Component, computed, inject, resource, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, effect, inject, resource, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Button, Link, PageHeading, TextField } from '@oggio/components';
 import { LoadState } from './load-state';
 import { RestaurantsApi, type RestaurantRow } from './restaurants-api';
@@ -109,6 +109,26 @@ const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as co
             </button>
           }
         </div>
+        <div class="filters">
+          <label
+            >Area
+            <select (change)="area.set($any($event.target).value)">
+              <option value="" [selected]="!area()">Any area</option>
+              @for (item of areas(); track item) {
+                <option [value]="item" [selected]="item === area()">{{ item }}</option>
+              }
+            </select>
+          </label>
+          <label
+            >Cuisine
+            <select (change)="cuisine.set($any($event.target).value)">
+              <option value="" [selected]="!cuisine()">Any cuisine</option>
+              @for (item of cuisines(); track item) {
+                <option [value]="item" [selected]="item === cuisine()">{{ item }}</option>
+              }
+            </select>
+          </label>
+        </div>
         <og-text-field
           type="search"
           icon="search"
@@ -184,8 +204,34 @@ export class Restaurants {
   protected readonly published = computed(
     () => this.rows().filter((row) => row.status === 'published').length,
   );
-  protected readonly status = signal<RestaurantRow['status'] | null>(null);
-  protected readonly words = signal('');
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly asked = this.route.snapshot.queryParamMap;
+  /** The choices live in the address, so a reload or a shared link shows the same list (L2-387). */
+  protected readonly status = signal<RestaurantRow['status'] | null>(
+    (['published', 'draft', 'closed'] as const).find((x) => x === this.asked.get('status')) ?? null,
+  );
+  protected readonly area = signal(this.asked.get('area') ?? '');
+  protected readonly cuisine = signal(this.asked.get('cuisine') ?? '');
+  protected readonly words = signal(this.asked.get('q') ?? '');
+  protected readonly areas = computed(() =>
+    [
+      ...new Set(
+        this.rows()
+          .map((row) => row.area)
+          .filter(Boolean),
+      ),
+    ].sort(),
+  );
+  protected readonly cuisines = computed(() =>
+    [
+      ...new Set(
+        this.rows()
+          .map((row) => row.cuisine)
+          .filter(Boolean),
+      ),
+    ].sort(),
+  );
   protected readonly asking = signal<RestaurantRow | null>(null);
   protected readonly failed = signal('');
   protected readonly filters = computed(() =>
@@ -206,9 +252,24 @@ export class Restaurants {
     const words = this.words().trim().toLowerCase();
     return this.rows().filter(
       (row) =>
-        (!this.status() || row.status === this.status()) && row.name.toLowerCase().includes(words),
+        (!this.status() || row.status === this.status()) &&
+        (!this.area() || row.area === this.area()) &&
+        (!this.cuisine() || row.cuisine === this.cuisine()) &&
+        row.name.toLowerCase().includes(words),
     );
   });
+
+  constructor() {
+    effect(() => {
+      const queryParams = {
+        status: this.status() ?? null,
+        area: this.area() || null,
+        cuisine: this.cuisine() || null,
+        q: this.words().trim() || null,
+      };
+      void this.router.navigate([], { relativeTo: this.route, queryParams, replaceUrl: true });
+    });
+  }
 
   protected async setFeed(count: number) {
     this.feedNotice.set('');

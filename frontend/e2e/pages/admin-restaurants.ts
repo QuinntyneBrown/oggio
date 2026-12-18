@@ -9,6 +9,11 @@ export class AdminRestaurantsPage extends AdminPage {
   readonly noneYet = this.page.getByRole('heading', { name: 'No restaurants yet' });
   readonly ask = this.page.getByRole('alertdialog');
 
+  readonly areaChoice = this.page.getByRole('combobox', { name: 'Area' });
+  readonly cuisineChoice = this.page.getByRole('combobox', { name: 'Cuisine' });
+  address() {
+    return this.page.url();
+  }
   row(name: string) {
     return this.rows.filter({ hasText: name });
   }
