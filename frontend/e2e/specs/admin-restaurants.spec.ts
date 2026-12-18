@@ -245,3 +245,13 @@ test('adds photos to a saved restaurant, describes them, chooses the cover and r
   await restaurants.choose('Remove photo 1');
   await expect(restaurants.photoNotes).toHaveCount(1);
 });
+
+test('tells someone refused the list that they lack permission, with no retry (L2-387)', async ({
+  api,
+  restaurants,
+}) => {
+  await api.failNext('restaurants', 403);
+  await restaurants.open('/restaurants');
+  await expect(restaurants.noPermission).toBeVisible();
+  await expect(restaurants.rows).toHaveCount(0);
+});
