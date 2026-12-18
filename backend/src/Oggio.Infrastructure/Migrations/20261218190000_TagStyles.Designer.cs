@@ -11,7 +11,7 @@ using Oggio.Infrastructure;
 namespace Oggio.Infrastructure.Migrations
 {
     [DbContext(typeof(FamilyDb))]
-    [Migration("20261218172223_TagStyles")]
+    [Migration("20261218190000_TagStyles")]
     partial class TagStyles
     {
         /// <inheritdoc />
