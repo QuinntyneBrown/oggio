@@ -34,6 +34,8 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
     public DbSet<CollectionSendRow> CollectionSends => Set<CollectionSendRow>();
     public DbSet<CollectionMemberRow> CollectionMembers => Set<CollectionMemberRow>();
     public DbSet<CollectionMailingRow> CollectionMailings => Set<CollectionMailingRow>();
+    public DbSet<RestaurantRow> Restaurants => Set<RestaurantRow>();
+    public DbSet<RestaurantSlugRow> RestaurantSlugs => Set<RestaurantSlugRow>();
     public DbSet<Recommendations.EventEmbeddingRow> EventEmbeddings => Set<Recommendations.EventEmbeddingRow>();
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -183,6 +185,27 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
         mailing.HasKey(x => new { x.CollectionId, x.Date });
         mailing.Property(x => x.Headline).HasMaxLength(80);
         mailing.Property(x => x.Intro).HasMaxLength(300);
+        var restaurant = model.Entity<RestaurantRow>();
+        restaurant.Property(x => x.Slug).HasMaxLength(80);
+        restaurant.Property(x => x.Name).HasMaxLength(120);
+        restaurant.Property(x => x.Cuisine).HasMaxLength(80);
+        restaurant.Property(x => x.Summary).HasMaxLength(300);
+        restaurant.Property(x => x.Description).HasMaxLength(4000);
+        restaurant.Property(x => x.Address).HasMaxLength(300);
+        restaurant.Property(x => x.Area).HasMaxLength(80);
+        restaurant.Property(x => x.TimeZone).HasMaxLength(64);
+        restaurant.Property(x => x.Website).HasMaxLength(500);
+        restaurant.Property(x => x.Phone).HasMaxLength(40);
+        restaurant.Property(x => x.BookingLink).HasMaxLength(500);
+        restaurant.Property(x => x.Status).HasMaxLength(10);
+        restaurant.Property(x => x.UpdatedBy).HasMaxLength(254);
+        restaurant.HasIndex(x => x.Slug).IsUnique();
+        restaurant.HasIndex(x => new { x.Status, x.Area });
+        var restaurantSlug = model.Entity<RestaurantSlugRow>();
+        restaurantSlug.HasKey(x => x.Slug);
+        restaurantSlug.Property(x => x.Slug).HasMaxLength(80);
+        restaurantSlug.HasIndex(x => x.RestaurantId);
+        restaurantSlug.HasOne<RestaurantRow>().WithMany().HasForeignKey(x => x.RestaurantId).OnDelete(DeleteBehavior.Cascade);
         var document = model.Entity<AdminDocument>();
         document.Property(x => x.Id).HasMaxLength(64);
         document.Property(x => x.Version).IsConcurrencyToken();

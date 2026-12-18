@@ -9,7 +9,7 @@ A restaurant is a first-class record beside events and films. It has no start or
 ### Decisions
 
 - **Its own table, not an event.** An event row needs a date and expires. Reusing it would add exceptions to ranking, verification and import. `Restaurants` is a separate table and `Restaurant` a separate domain type, so no event query changes.
-- **Hours are a list of periods.** Each period is a weekday, an opening time and a closing time in the restaurant's own time zone. A closing time at or before the opening time means it closes after midnight. A weekday with no period is closed. `OpeningHours.IsOpen(now)` answers "open now" and also checks the previous day's period that runs past midnight.
+- **Hours are a list of periods, kept as JSON on the restaurant.** Each period is a weekday, an opening time and a closing time in the restaurant's own time zone. A closing time at or before the opening time means it closes after midnight. A weekday with no period is closed. `RestaurantRules` checks the periods and the public read answers "open now" and also checks the previous day's period that runs past midnight.
 - **Status, not deletion.** Draft, published and closed. Only published shows publicly. Remove deletes the row, but only for an admin who confirms, and the pictures stay in the image catalogue.
 - **Slugs are kept.** A rename adds the old slug to `RestaurantSlugs`. A lookup tries the current slug first, so a slug another restaurant now uses always goes to that restaurant.
 - **Prices are 1 to 4** (`$` to `$$$$`). Family details and dietary options are small flag sets stored as text lists, so adding one is not a migration.
@@ -19,16 +19,14 @@ A restaurant is a first-class record beside events and films. It has no start or
 
 | Table | Holds |
 |---|---|
-| `Restaurants` | Id, Slug (unique), Name, Cuisine, Summary, Description, Address, Latitude, Longitude, Area, TimeZone, PriceRange, Website, Phone, BookingLink, Status, FamilyDetails, DietaryOptions, UpdatedTicks, UpdatedBy |
-| `RestaurantHours` | RestaurantId, Weekday, Opens, Closes |
+| `Restaurants` | Id, Slug (unique), Name, Cuisine, Summary, Description, Address, Latitude, Longitude, Area, TimeZone, PriceRange, Website, Phone, BookingLink, Status, UpdatedTicks, UpdatedBy, and the JSON lists FamilyDetails, DietaryOptions and Hours |
 | `RestaurantSlugs` | Slug (unique), RestaurantId |
-| `RestaurantPhotos` | RestaurantId, ImageId, Position, IsCover, AltText, Provenance |
 
-The migration adds these tables only. Nothing in `Events`, films, collections or households changes, and an empty `Restaurants` table changes no page.
+Photos get their own table with the photos slice. The migration adds these tables only. Nothing in `Events`, films, collections or households changes, and an empty `Restaurants` table changes no page.
 
 ### Admin API
 
-`AdminRestaurantsController` (`api/admin/restaurants`) sits under `[Authorize, AdminWrites]` like the collections controller, so editors and owners write and a read-only admin reads. `POST` creates a draft, `PUT {id}` saves, `POST {id}/publish`, `/unpublish` and `/close` change status, and `DELETE {id}` removes. Validation answers 400 with one message per problem. Publishing without a name, cuisine or type, summary, address, area and an opening period answers 409 and lists what is missing. Each change records the admin and the time.
+`AdminRestaurantsController` (`api/admin/restaurants`) sits under `[Authorize, AdminWrites]` like the collections controller, so only editors and owners (signed in, with the admin header) reach it. `POST` creates a draft, `PUT {id}` saves, `POST {id}/publish`, `/unpublish` and `/close` change status, and `DELETE {id}` removes. Validation answers 400 with one message per problem. Publishing without a name, cuisine or type, summary, address, area and an opening period answers 409 and lists what is missing. Each change records the admin and the time.
 
 ### Public API
 
