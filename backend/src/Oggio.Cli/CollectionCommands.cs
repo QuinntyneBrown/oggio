@@ -84,6 +84,7 @@ internal static class CollectionCommands
         if (slug is { Length: 0 }) return Usage("--collection needs the collection's link.");
         return verb switch
         {
+            "restaurants add" or "restaurants remove" => Places(verb == "restaurants add", production, preview, slug!, given, Usage, output, error, environment),
             "events add" or "events remove" => Membership(verb == "events add", production, preview, slug!, given, Usage, output, error, environment),
             "update" => Update(production, preview, slug, given, Usage, output, error, environment),
             "images fetch" or "images generate" => Images(verb["images ".Length..], production, preview, slug, given, Usage, output, error, environment),
@@ -123,7 +124,7 @@ internal static class CollectionCommands
     {
         ["collection"] = standing.Slug, ["name"] = standing.Item.Draft.Name, ["status"] = standing.Status,
         ["goesLiveAt"] = standing.Item.GoesLiveAt, ["changesWaiting"] = standing.ChangesWaiting,
-        ["events"] = Chosen(standing.Item.Draft.Events), ["shown"] = standing.Shown, ["noPicture"] = standing.Missing.Length,
+        ["events"] = Chosen(standing.Item.Draft.Events), ["restaurants"] = new JsonArray([.. standing.Item.Draft.RestaurantIds.Select(id => (JsonNode?)id)]), ["shown"] = standing.Shown, ["noPicture"] = standing.Missing.Length,
         ["hasHero"] = standing.HasHero
     };
 
@@ -141,6 +142,7 @@ internal static class CollectionCommands
                 ["mode"] = draft.Events.Mode, ["rule"] = draft.Events.Rule,
                 ["eventIds"] = new JsonArray([.. draft.Events.EventIds.Select(id => (JsonNode?)id)])
             },
+            ["restaurantIds"] = new JsonArray([.. draft.RestaurantIds.Select(id => (JsonNode?)id)]),
             ["sections"] = new JsonArray([.. draft.Sections.Select(section => (JsonNode?)CollectionFile.Section(section))]),
             ["status"] = standing.Status, ["goesLiveAt"] = standing.Item.GoesLiveAt, ["changesWaiting"] = standing.ChangesWaiting,
             ["shown"] = standing.Shown, ["noPicture"] = standing.Missing.Length, ["hasHero"] = standing.HasHero
@@ -675,6 +677,115 @@ internal static class CollectionCommands
                     }
                     book.Collections[book.Collections.FindIndex(item => item.Id == stored.Id)] = saved;
                     environment.Fault?.Invoke("collections.prepared");
+                    if (CollectionEditStore.Save(target.Connection, target.Production, book, copy!.Version, false, environment.Cancel))
+                    {
+                        Lines();
+                        report.Progress("Families see this change once the collection is published.");
+                        return report.Finish("completed", ExitCodes.Success, Counts(), Sentence(results) + " Saved.");
+                    }
+                }
+                error.WriteLine("The collections kept changing while og saved. Nothing was changed. Run the command again.");
+                return Stop("failed", ExitCodes.Failed);
+            });
+        }
+    }
+
+    // restaurants add and remove change which restaurants a collection's draft lists (L2-383 criterion 8).
+    private static int Places(bool adding, bool production, bool preview, string slug, Dictionary<string, string> given,
+        Func<string, int> usage, TextWriter output, TextWriter error, CliEnvironment environment)
+    {
+        string[] keys = [.. given["--restaurant"].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.Ordinal)];
+        if (keys.Length == 0) return usage("--restaurant needs at least one restaurant link.");
+        if (keys.Length > CollectionEditor.MostRestaurants) return usage($"Name at most {CollectionEditor.MostRestaurants} restaurants.");
+        var name = adding ? "collections restaurants add" : "collections restaurants remove";
+        var report = new TransferReport(name, production ? "production" : "local", given.ContainsKey("--json"), output, error, environment);
+        if (production && !preview && !given.ContainsKey("--confirm"))
+        {
+            error.WriteLine("A production change needs --confirm. Use --dry-run to see the changes first.");
+            return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
+        }
+        Target target;
+        try
+        {
+            target = TargetResolver.Open(production, !preview, environment, error, Probe(production) + "; " + RestaurantCommands.Probe(production));
+        }
+        catch (TargetException refused)
+        {
+            error.WriteLine(refused.Message);
+            return report.Finish(refused.Exit == ExitCodes.Refused ? "refused" : "failed", refused.Exit, new { }, "Nothing was changed.");
+        }
+        using (target.Connection)
+        {
+            var results = new List<Member>();
+            object Counts() => new
+            {
+                selected = keys.Length,
+                changed = results.Count(member => member.Result is "added" or "removed"),
+                unchanged = results.Count(member => member.Result == "unchanged"),
+                planned = results.Count(member => member.Result.StartsWith("would", StringComparison.Ordinal)),
+                restaurants = results.Select(member => new { restaurant = member.Event, result = member.Result })
+            };
+            int Stop(string outcome, int exit)
+            {
+                results.Clear();
+                return report.Finish(outcome, exit, Counts(), "Nothing was changed.");
+            }
+            return Guarded(report, Counts, error, "restaurants that were saved show as unchanged.", () =>
+            {
+                if (!preview && !CollectionEditStore.May(target.Connection, target.Production, "dbo.SaveCollectionEdits"))
+                {
+                    error.WriteLine("Changing a collection's restaurants needs the role oggio_collection_writer.");
+                    return Stop("refused", ExitCodes.Refused);
+                }
+                var named = RestaurantCommands.Resolve(target, keys);
+                // Removing also works on one that is gone, as the editor does; adding needs one that exists.
+                if (adding && named.Any(x => x.Id is null))
+                {
+                    foreach (var x in named.Where(x => x.Id is null)) error.WriteLine($"restaurant {x.Key}  is not a restaurant. Copy its link from og restaurants list.");
+                    return Stop("invalid", ExitCodes.Usage);
+                }
+                for (var attempt = 0; attempt < Attempts; attempt++)
+                {
+                    results.Clear();
+                    var copy = CollectionHeroStore.Read(target.Connection, target.Production);
+                    var book = copy?.Book ?? new CollectionBook();
+                    if (Find(book, slug) is not { } stored)
+                    {
+                        error.WriteLine(NoSuchLink);
+                        return Stop("invalid", ExitCodes.Usage);
+                    }
+                    if (stored.GoesLiveAt != null)
+                    {
+                        error.WriteLine($"Collection {Link(stored)} is scheduled to go live, so a change to it would reach families unreviewed. Unschedule it in Oggio Admin first.");
+                        return Stop("refused", ExitCodes.Refused);
+                    }
+                    var current = stored.Draft.RestaurantIds;
+                    var ids = named.Where(x => x.Id != null).Select(x => x.Id!).ToArray();
+                    string[] next = adding ? [.. current, .. ids.Where(id => !current.Contains(id))] : [.. current.Where(id => !ids.Contains(id))];
+                    if (next.Length > CollectionEditor.MostRestaurants)
+                    {
+                        error.WriteLine($"A collection holds at most {CollectionEditor.MostRestaurants} restaurants.");
+                        return Stop("invalid", ExitCodes.Usage);
+                    }
+                    foreach (var x in named)
+                        results.Add(new(x.Slug ?? x.Key, x.Id is null || current.Contains(x.Id) != adding ? "unchanged"
+                            : preview ? (adding ? "would add" : "would remove") : adding ? "added" : "removed"));
+                    void Lines()
+                    {
+                        foreach (var member in results) report.Progress($"restaurant {member.Event}  {member.Result}");
+                    }
+                    if (preview || next.SequenceEqual(current))
+                    {
+                        Lines();
+                        return report.Finish("completed", ExitCodes.Success, Counts(), $"{Sentence(results)}{(preview ? " Preview only." : "")} Nothing was changed.");
+                    }
+                    var saved = stored with
+                    {
+                        Version = stored.Version + 1,
+                        Draft = stored.Draft with { RestaurantIds = next },
+                        History = [.. stored.History, new("changed the restaurants", Actor, environment.Clock.GetUtcNow())]
+                    };
+                    book.Collections[book.Collections.FindIndex(item => item.Id == stored.Id)] = saved;
                     if (CollectionEditStore.Save(target.Connection, target.Production, book, copy!.Version, false, environment.Cancel))
                     {
                         Lines();

@@ -15,7 +15,7 @@ public static class CliHost
             return ExitCodes.Success;
         }
         if (args is ["--help"] or ["events", "--help"] or ["events", "images", "--help"] or ["collections", "--help"]
-            or ["restaurants", "--help"] or ["collections", "hero", "--help"] or ["collections", "images", "--help"] or ["collections", "events", "--help"])
+            or ["restaurants", "--help"] or ["collections", "hero", "--help"] or ["collections", "images", "--help"] or ["collections", "events", "--help"] or ["collections", "restaurants", "--help"])
         {
             output.Write(CommandDefinition.Help());
             return ExitCodes.Success;
@@ -25,7 +25,7 @@ public static class CliHost
             words.SequenceEqual(args.Take(words.Length))).MaxBy(c => c.Name.Length);
         if (command == null)
             return Usage(error, "Choose a command: events export, validate, import, create or remove, events images set, fetch, generate, apply or remove, " +
-                "collections list, show, export or update, collections events add or remove, collections hero set or generate, or collections images fetch or generate, restaurants list or show.");
+                "collections list, show, export or update, collections events or restaurants add or remove, collections hero set or generate, or collections images fetch or generate, restaurants list or show.");
         var start = command.Name.Split(' ').Length;
         if (args.Length == start + 1 && args[start] == "--help")
         {

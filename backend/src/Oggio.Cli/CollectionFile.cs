@@ -15,8 +15,8 @@ internal static class CollectionFile
 {
     public const int MaximumEntries = 100;
     private static readonly string[] Editable = ["id", "version", "name", "tagline", "intro", "slug", "hero", "events", "sections"];
-    // An export also says how each collection stands. An update ignores these.
-    private static readonly string[] Standing = ["status", "goesLiveAt", "changesWaiting", "shown", "noPicture", "hasHero"];
+    // An export also says how each collection stands, and which restaurants it holds (changed with og collections restaurants). An update ignores these.
+    private static readonly string[] Standing = ["status", "goesLiveAt", "changesWaiting", "shown", "noPicture", "hasHero", "restaurantIds"];
     private static readonly string[] SectionKeys = ["kind", "title", "source", "query", "limit", "heading", "text", "eventId", "why"];
 
     public static void Write(Stream stream, IEnumerable<JsonObject> collections)
