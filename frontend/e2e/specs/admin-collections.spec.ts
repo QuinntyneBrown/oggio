@@ -290,10 +290,10 @@ test('chooses which published collection leads the Collections page, and goes ba
   await shell.open('/collections');
   const published = sampleCollections().filter((row) => row.status === 'published');
   await expect(collections.featuredOptions).toHaveCount(published.length + 1);
-  await collections.featuredChoice.selectOption({ label: published[1].name });
+  await collections.featuredChoice.selectOption({ label: published[0].name });
   await expect(collections.featuredNote).toHaveText('Now leads the Collections page.');
-  expect(api.collections.featuredSent).toEqual([published[1].slug]);
+  expect(api.collections.featuredSent).toEqual([published[0].slug]);
   await collections.featuredChoice.selectOption({ label: 'The newest one' });
   await expect(collections.featuredNote).toHaveText('The newest collection leads the page.');
-  expect(api.collections.featuredSent).toEqual([published[1].slug, null]);
+  expect(api.collections.featuredSent).toEqual([published[0].slug, null]);
 });
