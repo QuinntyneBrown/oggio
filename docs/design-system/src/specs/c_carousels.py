@@ -76,7 +76,7 @@ event_card = {
     "native": "<code>&lt;a&gt;</code> to the event page, in the same tab",
     "overview": '<p>Use for every event in an <a href="event-carousel.html">event carousel</a> and in its See all grid. It carries the '
                 'facts a family needs to choose and nothing else: no reason and no confidence. The card opens the <a href="photo-gallery.html">event page</a> (L2-300). The organiser’s listing and Share sit over the photo, beside the link and never inside it. A considered recommendation belongs in a '
-                '<a href="pick-card.html">pick card</a>. In Oggio Admin the same card previews a carousel and is not a link.</p>',
+                '<a href="pick-card.html">pick card</a>. Use a static card for the admin preview and for a published event without a feed listing. When there is no listing, omit travel time, the event link and sharing controls.</p>',
     "anatomy": {
         "figure": one(FREE),
         "callouts": [(31, 21), (65, 21), (31, 65), (31, 75), (31, 85)],

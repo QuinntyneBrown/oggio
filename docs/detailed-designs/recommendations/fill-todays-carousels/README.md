@@ -18,6 +18,8 @@ The result is deterministic. The same household, catalogue, definitions and cloc
 
 The list returns ten cards per row with a full count and distinct total. The detail route returns the full ordered list. The unfiltered mode marker lets Today and the grid use neutral counts and calendar dates. Fetch rows even on a quiet day. Keep empty headings and omit their controls. For both modes `CollectionPages.Events` supplies the first published slug in selected order. A native heading link opens that public page. All still opens the grid. No slug means plain text. Never send private source IDs, draft slugs or household answers as metadata.
 
+A published event without a feed listing can still appear in hand-picked and matching automatic rows. Return its published cost and a null travel time. Render a static card because it has no event page or route for travel estimates.
+
 The admin preview uses the same setting, publication checks and source limits. With rules off it explains that all published matches show. Automatic distances and personal examples continue to use a fictional family. [Design](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=hBCdjW6DT6gjc4aJn23Vs3) · [Today](../../../mocks/pages/today/live.html) · [Grid](../../../mocks/pages/today-carousel/live.html) · [Admin](../../../mocks/pages/admin-carousel/live.html).
 
 ### Original filtered design
