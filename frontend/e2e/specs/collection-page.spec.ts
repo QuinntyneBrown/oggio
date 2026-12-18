@@ -116,6 +116,9 @@ test.describe('a visitor', () => {
     // Criterion 8: the footer.
     await expect(collections.foot).toContainText('oggio.ca/c/' + collectionSlug);
     await expect(collections.foot).toContainText('Chosen by the Oggio team. Updated 10 July.');
+    await expect(
+      collections.foot.getByRole('link', { name: 'See all collections' }),
+    ).toHaveAttribute('href', '/collections');
   });
 
   test('opens an event in the same tab and comes back', async ({ collections, page }) => {

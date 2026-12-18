@@ -161,3 +161,11 @@ footer > div {
     margin-top: var(--space-14);
   }
 }
+
+footer .all {
+  display: inline-block;
+  min-height: 2.75rem;
+  line-height: 2.75rem;
+  color: inherit;
+  text-decoration: underline;
+}
