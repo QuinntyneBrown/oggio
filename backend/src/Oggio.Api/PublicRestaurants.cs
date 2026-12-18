@@ -43,6 +43,29 @@ public sealed class PublicRestaurants(FamilyDb db, TimeProvider clock)
             { Cover = covers.TryGetValue(x.Row.Id, out var cover) ? Picture(x.Row.Slug, cover) : null })];
     }
 
+    public const int MostInFeeds = 6;
+
+    /// <summary>
+    /// L2-389: a few places to eat for a feed. Open ones come first, and the choice among them changes each day in Toronto
+    /// (the same day gives the same answer, so a reload never reshuffles). Only published restaurants are read.
+    /// </summary>
+    public async Task<RestaurantCard[]> Feed(string? area, int count, CancellationToken token)
+    {
+        if (count <= 0) return [];
+        var day = TimeZoneInfo.ConvertTime(clock.GetUtcNow(), TimeZoneInfo.FindSystemTimeZoneById("America/Toronto")).ToString("yyyy-MM-dd");
+        var rows = (await db.Restaurants.AsNoTracking().Where(x => x.Status == RestaurantRules.Published).ToListAsync(token))
+            .Where(x => string.IsNullOrWhiteSpace(area) || Same(x.Area, area))
+            .Select(x => (Row: x, Open: Open(x)))
+            .OrderByDescending(x => x.Open)
+            .ThenBy(x => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(day + x.Row.Slug))), StringComparer.Ordinal)
+            .Take(Math.Min(count, MostInFeeds)).ToList();
+        var ids = rows.Select(x => x.Row.Id).ToList();
+        var covers = (await db.RestaurantPhotos.AsNoTracking().Where(x => x.IsCover && ids.Contains(x.RestaurantId)).ToListAsync(token))
+            .ToDictionary(x => x.RestaurantId);
+        return [.. rows.Select(x => new RestaurantCard(x.Row.Slug, x.Row.Name, x.Row.Cuisine, x.Row.Summary, x.Row.Area, x.Row.PriceRange, x.Open)
+            { Cover = covers.TryGetValue(x.Row.Id, out var cover) ? Picture(x.Row.Slug, cover) : null })];
+    }
+
     public async Task<RestaurantPage?> One(string slug, CancellationToken token)
     {
         // An old address belongs to the restaurant that had it and never to a later one (L2-376 criterion 2).
