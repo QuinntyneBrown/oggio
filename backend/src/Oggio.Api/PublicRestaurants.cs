@@ -43,6 +43,18 @@ public sealed class PublicRestaurants(FamilyDb db, TimeProvider clock)
             { Cover = covers.TryGetValue(x.Row.Id, out var cover) ? Picture(x.Row.Slug, cover) : null })];
     }
 
+    /// <summary>L2-383: the published restaurants among these ids, in the order given. A removed, closed or draft one is left out.</summary>
+    public async Task<RestaurantCard[]> ByIds(IEnumerable<string> ids, CancellationToken token)
+    {
+        var wanted = ids.Select(x => Guid.TryParseExact(x, "N", out var id) ? id : (Guid?)null).Where(x => x != null).Select(x => x!.Value).Distinct().ToList();
+        if (wanted.Count == 0) return [];
+        var rows = (await db.Restaurants.AsNoTracking().Where(x => x.Status == RestaurantRules.Published && wanted.Contains(x.Id)).ToListAsync(token)).ToDictionary(x => x.Id);
+        var covers = (await db.RestaurantPhotos.AsNoTracking().Where(x => x.IsCover && wanted.Contains(x.RestaurantId)).ToListAsync(token)).ToDictionary(x => x.RestaurantId);
+        return [.. wanted.Where(rows.ContainsKey).Select(id => (Row: rows[id], Open: Open(rows[id])))
+            .Select(x => new RestaurantCard(x.Row.Slug, x.Row.Name, x.Row.Cuisine, x.Row.Summary, x.Row.Area, x.Row.PriceRange, x.Open)
+            { Cover = covers.TryGetValue(x.Row.Id, out var cover) ? Picture(x.Row.Slug, cover) : null })];
+    }
+
     public const int MostInFeeds = 6;
 
     /// <summary>
