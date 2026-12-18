@@ -166,3 +166,13 @@ dd {
   object-fit: cover;
   border-radius: var(--radius-md);
 }
+
+.restaurant-map {
+  display: grid;
+  place-items: center;
+  height: 9rem;
+  margin-block: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle, var(--palette-sun-wash));
+  color: var(--color-fg-muted);
+}

@@ -4,9 +4,18 @@
 import { provideRouter } from '@angular/router';
 import { FAMILY } from '@oggio/api';
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { of } from 'rxjs';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { Today } from './today';
+
+/** The places-to-eat row has its own acceptance test; here it is off, so these tests see only the requests they expect. */
+const feedOff = withInterceptors([
+  (request, next) =>
+    request.url === '/api/restaurants/feed'
+      ? of(new HttpResponse({ body: { enabled: false, restaurants: [] } }))
+      : next(request),
+]);
 import { REASONS } from '../reasons';
 
 it('keeps the template until requested and falls back if local wording fails', async () => {
@@ -18,7 +27,7 @@ it('keeps the template until requested and falls back if local wording fails', a
     providers: [
       provideRouter([]),
       { provide: FAMILY, useValue: { state: () => ({ steps: [] }) } },
-      provideHttpClient(),
+      provideHttpClient(feedOff),
       provideHttpClientTesting(),
       { provide: REASONS, useValue: { available: async () => true, explain } },
     ],
@@ -40,9 +49,7 @@ it('keeps the template until requested and falls back if local wording fails', a
     ],
   });
   // The rows under the picks are asked for once the picks are up.
-  await vi.waitFor(() =>
-    http.expectOne('/api/today/carousels').flush({ carousels: [], total: 0 }),
-  );
+  await vi.waitFor(() => http.expectOne('/api/today/carousels').flush({ carousels: [], total: 0 }));
   await f.whenStable();
   http.expectNone('/api/forecast?days=7');
   const host: HTMLElement = f.nativeElement;
