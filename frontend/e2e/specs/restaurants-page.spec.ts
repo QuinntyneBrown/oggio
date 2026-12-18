@@ -39,10 +39,7 @@ test.describe('a visitor', () => {
     await expect(cards.first()).toContainText('Open now');
     await expect(cards.first()).toContainText('Italian · $$ · Centretown');
     await expect(cards.last()).toContainText('Closed now');
-    await expect(cards.first().getByRole('link')).toHaveAttribute(
-      'href',
-      '/restaurants/pasta-corner',
-    );
+    await expect(cards.first().getByRole('link')).toHaveAttribute('href', '/r/pasta-corner');
   });
 
   test('keeps filters in the address and asks the list for them (L2-385)', async ({

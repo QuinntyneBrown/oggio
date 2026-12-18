@@ -1,0 +1,131 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  background: var(--color-bg-canvas);
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--layout-margin);
+}
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--layout-margin) var(--space-9);
+}
+h1 {
+  margin: 0 0 var(--space-3);
+}
+.lede {
+  max-width: 40rem;
+  margin: 0 0 var(--space-6);
+  color: var(--color-fg-muted);
+}
+ul {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-surface);
+  min-height: 2.75rem;
+}
+img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+}
+.name {
+  font-weight: 700;
+  font-size: var(--text-lg, 1.125rem);
+}
+.tagline,
+.counts {
+  color: var(--color-fg-muted);
+}
+a:focus-visible {
+  outline: 3px solid var(--color-focus-ring, currentColor);
+  outline-offset: 2px;
+}
+.note {
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-surface);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: end;
+  margin-bottom: var(--space-5);
+}
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.filters input,
+.filters select {
+  min-height: 2.75rem;
+}
+.filters .check {
+  flex-direction: row;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.count {
+  color: var(--color-fg-muted);
+}
+.status {
+  font-weight: 600;
+}
+.status.open {
+  color: var(--color-success-fg);
+}
+figure {
+  position: relative;
+  margin: 0 0 var(--space-4);
+}
+figure img {
+  border-radius: var(--radius-xl);
+  aspect-ratio: 16 / 9;
+}
+.illustration {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  font-size: 0.8125rem;
+}
+.columns {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+dd {
+  margin: 0;
+}

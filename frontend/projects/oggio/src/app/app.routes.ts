@@ -157,6 +157,12 @@ export const routes: Routes = [
     loadComponent: () => import('./event/event').then((m) => m.EventPage),
   },
   {
+    // L2-386: one restaurant's public page. Its title is the restaurant's own name.
+    path: 'r/:slug',
+    canActivate: [anyone],
+    loadComponent: () => import('./restaurant/restaurant').then((m) => m.RestaurantRoute),
+  },
+  {
     // L2-385: published places to eat, for anyone.
     path: 'restaurants',
     title: 'Places to eat · Oggio',
