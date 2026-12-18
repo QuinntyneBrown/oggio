@@ -14,6 +14,8 @@ export interface RestaurantRow {
   updatedAt: string;
   /** How many photos it has (L2-387). */
   photos?: number;
+  /** The cover picture's address, when it has one (L2-387). */
+  cover?: string | null;
 }
 
 /** What the form changes. A save replaces the restaurant, so the parts the form does not show are sent back as they were (L2-374). */

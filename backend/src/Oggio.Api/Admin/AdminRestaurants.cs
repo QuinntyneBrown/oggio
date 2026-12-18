@@ -10,6 +10,8 @@ public sealed record RestaurantRowView(Guid Id, string Slug, string Name, string
 {
     /// <summary>How many photos it has; 0 means the list can offer it under Missing a photo (L2-387).</summary>
     public int Photos { get; init; }
+    /// <summary>The cover picture's address, or null with none (L2-387).</summary>
+    public string? Cover { get; init; }
 }
 
 public sealed record RestaurantView(Guid Id, string Slug, string Status, string Name, string Cuisine, string Summary, string Description,
@@ -43,9 +45,11 @@ public sealed class AdminRestaurants(FamilyDb db, AdminDirectory directory, Time
         var rows = await db.Restaurants.AsNoTracking().ToListAsync(token);
         var photos = (await db.RestaurantPhotos.AsNoTracking().GroupBy(x => x.RestaurantId).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(token))
             .ToDictionary(x => x.Key, x => x.Count);
+        var covers = (await db.RestaurantPhotos.AsNoTracking().Where(x => x.IsCover).Select(x => new { x.RestaurantId, x.Id }).ToListAsync(token))
+            .GroupBy(x => x.RestaurantId).ToDictionary(x => x.Key, x => "/api/admin/photos/" + x.First().Id.ToString("N"));
         return [.. rows.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase).Select(x => new RestaurantRowView(
             x.Id, x.Slug, x.Name, x.Cuisine, x.Area, x.PriceRange, x.Status, new DateTimeOffset(x.UpdatedTicks, TimeSpan.Zero))
-            { Photos = photos.GetValueOrDefault(x.Id) })];
+            { Photos = photos.GetValueOrDefault(x.Id), Cover = covers.GetValueOrDefault(x.Id) })];
     }
 
     /// <summary>L2-388 criterion 3: another restaurant with this name at this address, ignoring case and spaces. The admin may carry on.</summary>
