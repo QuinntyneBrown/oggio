@@ -1,0 +1,50 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Manage tags from og
+class CommandDefinition {
+  +Name: string
+  +Summary: string
+  +Switches: string[]
+  +Values: string[]
+  +Optional: string[]
+  +Examples: string[]
+}
+class TagCommands <<static>> {
+  +Run(name, flags, env, out, error): int
+  -List(conn): TagUse[]
+  -Item(conn, kind, item): string?
+  -Change(conn, kind, id, add, remove): int
+}
+class TagRules <<static>> {
+  +Clean(text): string
+  +Problem(text): string?
+  +Key(tag): string
+}
+class TargetResolver <<static>> {
+  +Open(production, write, env, error, probe): DbConnection?
+}
+class TransferReport {
+  +Progress(line)
+  +Finish(outcome, exit, counts, sentence): int
+}
+class ItemTagRow {
+  +Kind: string
+  +ItemId: string
+  +Key: string
+  +Label: string
+}
+TagCommands ..> CommandDefinition
+TagCommands --> TagRules
+TagCommands --> TargetResolver
+TagCommands --> TransferReport
+TagCommands ..> ItemTagRow
+@enduml

@@ -1,0 +1,38 @@
+@startuml
+title UML sequence behaviour — Add tags to an item
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Operator" as u
+box "og" #E0F2FE
+  participant "TagCommands" as c
+  participant "TagRules" as k
+  participant "TargetResolver" as t
+end box
+box "Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+u -> c : og tags add --production --kind event --item X --tag "Date Night,18+" --confirm
+c -> k : Clean and check every tag
+alt a flag or a tag is wrong
+  c --> u : The reason, exit 2
+else production without --confirm
+  c --> u : A production change needs --confirm, exit 3
+else
+  c -> t : Open(production, write)
+  t -> db : Sign in with Entra, probe ItemTags
+  c -> db : Does the item exist? Has the operator the writer role?
+  alt unknown item
+    c --> u : No event has that ID, exit 2
+  else --dry-run
+    c --> u : 2 tags would be added
+  else
+    c -> db : dbo.SetItemTags(kind, id, add, remove)
+    db --> c : Rows added, revision bumped
+    c --> u : 2 tags added to the event (L2-397)
+  end
+end
+@enduml

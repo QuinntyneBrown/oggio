@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Manage tags from og
+Person(op, "Operator")
+Container_Boundary(cli, "og") {
+  Component(host, "CliHost", "C#", "Finds the command and its flags")
+  Component(cmd, "TagCommands", "C#", "list, add, remove")
+  Component(rules, "TagRules", "C#", "Clean, key and limits")
+  Component(target, "TargetResolver", "C#", "Local file or production")
+  Component(report, "TransferReport", "C#", "One summary")
+  Component(rest, "RestaurantCommands", "C#", "export and update carry tags")
+}
+ComponentDb(db, "Oggio database", "SQLite or Azure SQL")
+Rel(op, host, "og tags add …")
+Rel(host, cmd, "Runs")
+Rel(cmd, rules, "Checks every tag")
+Rel(cmd, target, "Opens")
+Rel(cmd, db, "dbo.SetItemTags, or the same SQL locally")
+Rel(rest, db, "Reads and writes ItemTags")
+Rel(cmd, report, "Finishes with")
+@enduml

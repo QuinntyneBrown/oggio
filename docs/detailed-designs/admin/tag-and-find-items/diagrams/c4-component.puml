@@ -1,0 +1,30 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Tag and find items
+Container_Boundary(admin, "Oggio Admin app") {
+  Component(field, "ItemTags", "Angular component", "Tags field with suggestions")
+  Component(lists, "Events, Restaurants, Film feed", "Angular components", "Show and filter by tags")
+  Component(page, "TagsPage", "Angular component", "Find across the three kinds")
+  Component(lang, "event-query.ts", "TypeScript", "Reads the tag field")
+  Component(client, "TagsApi", "Angular service", "Reads and saves")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(ctrl, "AdminTagsController", "ASP.NET Core controller", "List, replace, find")
+  Component(rules, "TagRules", "C#", "Clean, key and limits")
+  Component(store, "ItemTagStore", "C#", "Rows and revision")
+  Component(cache, "ItemTagsCache", "C# singleton", "Tags by kind and item")
+  Component(rule, "CollectionRule", "C#", "Reads the tag field")
+}
+ComponentDb(db, "Oggio database", "SQL")
+Rel(field, client, "Saves each change")
+Rel(page, client, "Reads tags and items")
+Rel(lists, lang, "Filter with")
+Rel(page, lang, "Edit as query")
+Rel(client, ctrl, "Requests", "HTTPS, admin host")
+Rel(ctrl, rules, "Checks every tag")
+Rel(ctrl, store, "Replaces the set")
+Rel(store, db, "ItemTags, revision")
+Rel(cache, db, "Checks the revision every 30 s")
+Rel(rule, cache, "Tags of each candidate")
+@enduml

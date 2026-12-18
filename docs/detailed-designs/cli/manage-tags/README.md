@@ -1,0 +1,63 @@
+# Manage tags from og
+
+**Status:** Planned in [#724](https://github.com/QuinntyneBrown/oggio/issues/724).
+
+## Overview
+
+Operators can list, add and remove the tags of an event, a restaurant or a film from the command line, in the local or the production database. Exported files carry tags, so a copy of the data keeps them. Tags themselves are described in [Tag and find items](../../admin/tag-and-find-items/README.md).
+
+**tag** — free text of 1 to 60 characters that staff put on an item
+**item** — one event, restaurant or film, named by `--kind` and `--item`
+
+## Description
+
+```text
+og tags list --production
+og tags list --local --kind restaurant --item pasta-corner --json
+og tags add --production --kind event --item 3f9c… --tag "Date Night,18+" --dry-run
+og tags add --local --kind film --item 1184918 --tag "Rainy day"
+og tags remove --production --kind restaurant --item pasta-corner --tag "18+" --confirm
+```
+
+### Decisions
+
+- **Same conventions as `og restaurants`.** `TagCommands.Run` settles every flag before it reads configuration, opens the target with `TargetResolver.Open`, writes progress to standard error and ends with one `TransferReport` summary.
+- **The same rules as Admin.** A tag passes through `TagRules.Clean` and `TagRules.Problem`. A tag that breaks a rule exits 2 with the Admin API's message, and nothing is written.
+- **An item must exist.** A restaurant is found by its link or its ID in `Restaurants`, a film by its number in the stored film feed, and an event by its ID among stored listings. An unknown item exits 2.
+- **Safe to repeat.** `add` leaves a tag the item already carries, and `remove` ignores one it does not. The summary counts what changed.
+- **One procedure in production.** `dbo.SetItemTags` (a migration) takes the kind, the item, the tags to add and the tags to remove, writes them in one transaction and bumps the `item-tags` revision, so every replica of the API sees the change within 30 seconds. `oggio_tag_writer` has `EXECUTE` on it, and `oggio_tag_reader` has `SELECT` on `ItemTags`. og checks the role before it changes anything.
+- **List reads only.** It opens the database read-only and accepts no `--dry-run` or `--confirm`.
+- **Restaurant files carry `tags`.** `og restaurants export` adds `tags` to each entry. `og restaurants update` replaces a restaurant's tags when its entry has the member and leaves them when it has not, so a file from before tags never erases them.
+- **Event files carry `tags` at the top.** `og events export` adds a top-level `tags` array of `{ "event": id, "tags": [...] }` for the events in the file that have any. The listings are unchanged, so an older og still reads the feeds. `og events import` and the Admin import add those tags to events the file holds. A file without `tags` changes none.
+
+### Security
+
+- Production uses the operator's Entra sign-in. Without the role og prints that the role is missing and changes nothing.
+- A production change needs `--confirm`, and is refused with exit 3 before a database opens.
+- Tags are staff text. og prints them as text and never runs them.
+
+## Requirements
+
+| L2 ID | Refines (L1) | Requirement |
+|---|---|---|
+| [`L2-397`](../../../specs/L2.md#l2-397-tags-from-the-command-line) | `L1-040` | Operators shall list, add and remove tags with `og tags`, with a preview, a confirmation and a writer role in production, and exports and imports shall carry tags. |
+
+## Diagrams
+
+### Components
+
+og writes tags through one stored procedure in production and the same SQL locally.
+
+![Components](diagrams/c4-component.png)
+
+### Class structure
+
+The command reuses the rules the Admin API uses.
+
+![Class structure](diagrams/class-structure.png)
+
+### Behaviour — Add tags to an item
+
+Nothing is written until the flags, the tags, the item and the role are all good.
+
+![Behaviour — Add tags to an item](diagrams/sequence-add-tags.png)

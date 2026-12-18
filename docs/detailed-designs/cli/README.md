@@ -14,6 +14,7 @@ The proposed `og` command moves events between local SQLite and production Azure
 | Create one event with a picture, remove events, add or remove events in a collection | [Create and remove events from og](manage-events/README.md) | `L2-370` to `L2-372` |
 | Generate a collection's hero with Nano Banana | [Generate a collection's hero](generate-collection-hero/README.md) | `L2-357` |
 | List, export, update, publish and schedule collections; set a hero from a file; fill in member events' pictures | [Manage collections from og](manage-collections/README.md) | `L2-352`, `L2-358`, `L2-359`, `L2-361`, `L2-362` |
+| List, add and remove the tags of an event, a restaurant or a film | [Manage tags from og](manage-tags/README.md) | `L2-397` |
 
 **Local to production.** The first three commands prepare a file and compare it with production. The last command requests a production write.
 

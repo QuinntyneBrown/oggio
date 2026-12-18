@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**18 December 2026 · 343 of 389 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **39 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**18 December 2026 · 343 of 396 requirements implemented (87%).** The [L2 register](specs/L2.md) lists **0 gaps** and **39 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -30,6 +30,7 @@
 | [You may also like](#you-may-also-like) | `L2-318–L2-324`, `L2-344` | 8/8 | 0 | 0 | 0 |
 | [Collections](#collections) | `L2-325–L2-343`, `L2-384` | 16/20 | 4 | 0 | 0 |
 | [Restaurants](#restaurants) | `L2-373–L2-383`, `L2-385–L2-389` | 5/16 | 11 | 0 | 0 |
+| [Tags](#tags) | `L2-391–L2-397` | 0/7 | 0 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -630,3 +631,15 @@ A household opens Personalisation from Household or My Account. The preview upda
 | [Find somewhere to eat](mocks/pages/restaurants/default.html) | A family opens oggio.ca/restaurants with no account, narrows by cuisine, price, family details and open now, and opens a place. The [restaurant page](mocks/pages/restaurant/default.html) shows its hours, address and what it offers for children. | `L2-385`, `L2-386` | 0% |
 | [Manage restaurants](mocks/pages/admin-restaurants/default.html) | An editor finds a restaurant, publishes, unpublishes, closes or removes it, and [adds or edits](mocks/pages/admin-add-restaurant/default.html) one with hours, family details and photos, seeing what families will see. | `L2-387`, `L2-388` | 0% |
 | Always find somewhere to eat | A family opening Today or an event sees a small row of places to eat for their area, open ones first and different from day to day, even on a day with few events. Staff turn it on and choose how many. | `L2-389` | 0% |
+
+## Tags
+
+**0 of 7 implemented (0%).** Staff label events, restaurants and films in their own words and find things by those labels. Tags are for the team only and never show to families. [Detailed designs](detailed-designs/README.md#feature-directory) · [#724](https://github.com/QuinntyneBrown/oggio/issues/724)
+
+| Journey | What you will be able to do | Requirements | Completion |
+|---|---|---|---:|
+| Tag an event, a restaurant or a film | An editor types a tag such as “Date Night” on an item, picks from tags already in use so one tag is not spelled several ways, and removes one. The tags stay when the source is read again. Families never see them. | `L2-391`, `L2-392`, `L2-393` | 0% |
+| Filter a list by tags | An editor narrows Events, Restaurants or the films to the rows that carry all of the chosen tags, or any of them, leaves some tags out, and shares the address of what they see. | `L2-394` | 0% |
+| Find everything with a tag | An editor opens Tags, picks “Date Night” and “18+”, and gets the events, restaurants and films that carry both in one list, each opening its own page. | `L2-395` | 0% |
+| Select by tag in a query | An editor writes `tag = "Date Night" AND NOT tag = "Fitness"` in the event picker, in the Events query or as the rule of a collection, and the browser and the server choose the same events. | `L2-396` | 0% |
+| Tag from the command line | An operator lists, adds and removes tags with `og tags`, previews a change first, and finds the tags in exported files. | `L2-397` | 0% |
