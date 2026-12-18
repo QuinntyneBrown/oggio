@@ -65,6 +65,11 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'events' },
       {
+        path: 'restaurants',
+        title: 'Restaurants · Oggio Admin',
+        loadComponent: () => import('./restaurants').then((m) => m.Restaurants),
+      },
+      {
         path: 'jobs',
         children: [
           {

@@ -1,0 +1,198 @@
+import { Component, computed, inject, resource, signal } from '@angular/core';
+import { Button, PageHeading, TextField } from '@oggio/components';
+import { LoadState } from './load-state';
+import { RestaurantsApi, type RestaurantRow } from './restaurants-api';
+
+const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as const;
+
+/** Oggio Admin › Restaurants: find a restaurant, change whether families see it, or remove it (L2-387). */
+@Component({
+  selector: 'og-restaurants',
+  imports: [Button, LoadState, PageHeading, TextField],
+  styles: `
+    ul {
+      display: grid;
+      gap: var(--space-3);
+      padding: 0;
+      list-style: none;
+    }
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-lg);
+      background: var(--color-bg-surface);
+    }
+    .muted {
+      color: var(--color-fg-muted);
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-block: var(--space-4);
+    }
+    .filters button {
+      min-height: 2.75rem;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+    [role='alertdialog'] {
+      padding: var(--space-4);
+      border-radius: var(--radius-lg);
+      background: var(--color-bg-surface);
+      margin-block: var(--space-4);
+    }
+  `,
+  template: `
+    <div class="page-heading">
+      <div>
+        <h1 ogPageHeading>Restaurants</h1>
+        <p>
+          {{ rows().length }} {{ rows().length === 1 ? 'restaurant' : 'restaurants' }} ·
+          {{ rows().length - published() }} not shown to families
+        </p>
+      </div>
+    </div>
+    <og-load-state
+      label="restaurants"
+      [loading]="source.isLoading()"
+      [error]="source.error()"
+      (retry)="source.reload()"
+    >
+      @if (!rows().length) {
+        <h2>No restaurants yet</h2>
+        <p>Add the first place to eat, then publish it when it is ready.</p>
+      } @else {
+        <div class="filters" role="group" aria-label="Show">
+          @for (item of filters(); track item.label) {
+            <button
+              type="button"
+              [attr.aria-pressed]="status() === item.status"
+              (click)="status.set(item.status)"
+            >
+              {{ item.label }} <span>{{ item.count }}</span>
+            </button>
+          }
+        </div>
+        <og-text-field
+          type="search"
+          icon="search"
+          label="Find a restaurant"
+          placeholder="Find a restaurant"
+          autocomplete="off"
+          [(value)]="words"
+        />
+        @if (asking(); as row) {
+          <section role="alertdialog" aria-labelledby="remove-title" aria-describedby="remove-text">
+            <h2 id="remove-title">Remove {{ row.name }}?</h2>
+            <p id="remove-text">
+              Families will no longer see it, and its page stops opening. Collections that hold it
+              drop it. This can’t be undone.
+            </p>
+            <og-button variant="danger" (activated)="remove(row)">Remove restaurant</og-button>
+            <og-button variant="secondary" (activated)="asking.set(null)">Cancel</og-button>
+          </section>
+        }
+        <p class="muted" role="status">{{ shown().length ? '' : 'No restaurants match.' }}</p>
+        <ul>
+          @for (row of shown(); track row.id) {
+            <li>
+              <div>
+                <strong>{{ row.name }}</strong>
+                <div class="muted">
+                  {{ row.cuisine }} · {{ row.area
+                  }}{{ row.priceRange ? ' · ' + '$'.repeat(row.priceRange) : '' }} ·
+                  {{ label[row.status] }}
+                </div>
+              </div>
+              <div class="actions">
+                @if (row.status === 'published') {
+                  <og-button variant="secondary" size="sm" (activated)="move(row, 'unpublish')"
+                    >Unpublish</og-button
+                  >
+                  <og-button variant="secondary" size="sm" (activated)="move(row, 'close')"
+                    >Mark closed</og-button
+                  >
+                } @else {
+                  <og-button variant="secondary" size="sm" (activated)="move(row, 'publish')"
+                    >Publish</og-button
+                  >
+                }
+                <og-button variant="ghost" size="sm" (activated)="asking.set(row)"
+                  >Remove…</og-button
+                >
+              </div>
+            </li>
+          }
+        </ul>
+        @if (failed()) {
+          <p role="alert">{{ failed() }}</p>
+        }
+      }
+    </og-load-state>
+  `,
+})
+export class Restaurants {
+  private readonly api = inject(RestaurantsApi);
+  protected readonly label = LABEL;
+  protected readonly source = resource({ loader: () => this.api.list() });
+  protected readonly rows = computed(() =>
+    this.source.hasValue() ? this.source.value().restaurants : [],
+  );
+  protected readonly published = computed(
+    () => this.rows().filter((row) => row.status === 'published').length,
+  );
+  protected readonly status = signal<RestaurantRow['status'] | null>(null);
+  protected readonly words = signal('');
+  protected readonly asking = signal<RestaurantRow | null>(null);
+  protected readonly failed = signal('');
+  protected readonly filters = computed(() =>
+    (
+      [
+        ['All', null],
+        ['Published', 'published'],
+        ['Drafts', 'draft'],
+        ['Closed', 'closed'],
+      ] as const
+    ).map(([label, status]) => ({
+      label,
+      status,
+      count: this.rows().filter((row) => !status || row.status === status).length,
+    })),
+  );
+  protected readonly shown = computed(() => {
+    const words = this.words().trim().toLowerCase();
+    return this.rows().filter(
+      (row) =>
+        (!this.status() || row.status === this.status()) && row.name.toLowerCase().includes(words),
+    );
+  });
+
+  protected async move(row: RestaurantRow, action: 'publish' | 'unpublish' | 'close') {
+    this.failed.set('');
+    try {
+      await this.api[action](row.id);
+      this.source.reload();
+    } catch {
+      this.failed.set(`Couldn’t change ${row.name}. Nothing was saved. Try again.`);
+    }
+  }
+
+  protected async remove(row: RestaurantRow) {
+    this.failed.set('');
+    this.asking.set(null);
+    try {
+      await this.api.remove(row.id);
+      this.source.reload();
+    } catch {
+      this.failed.set(`Couldn’t remove ${row.name}. Nothing was changed. Try again.`);
+    }
+  }
+}

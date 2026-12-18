@@ -132,7 +132,8 @@ export class AdminServer {
   readonly session: Session = { me: this.members[0], configured: true, emailInvites: true };
   googleAccount = this.members[0];
   /** What was asked of Nano Banana: each prompt, and each instruction with the option it changes. */
-  readonly generations: { kind?: string; prompt?: string; id?: string; instruction?: string }[] = [];
+  readonly generations: { kind?: string; prompt?: string; id?: string; instruction?: string }[] =
+    [];
   /** The pictures the next generation returns. One or two, as the model sends them. */
   generated = [
     { id: 'g1', src: '/api/admin/photos/g1', alt: 'Families carrying paper lanterns at dusk' },
@@ -142,6 +143,17 @@ export class AdminServer {
   readonly drafts: CarouselDetail[] = [];
   /** Collections are off until a test sets `session.collections`. */
   readonly collections = new CollectionServer();
+  /** The restaurants of Admin › Restaurants (L2-387). */
+  restaurants: {
+    id: string;
+    slug: string;
+    name: string;
+    cuisine: string;
+    area: string;
+    priceRange: number | null;
+    status: string;
+    updatedAt: string;
+  }[] = [];
   /** The order and statuses version the carousel list was last read at. */
   listVersion = 0;
   private removed?: { item: CarouselDetail; index: number };
@@ -633,8 +645,22 @@ export class AdminServer {
     if (!this.session.me) return route.fulfill({ status: 401 });
     if (method !== 'GET' && request.headers()['x-oggio-admin'] !== '1')
       return this.unexpected(route);
+    if (resource === 'restaurants') {
+      if (method === 'GET' && !id) return json({ restaurants: this.restaurants });
+      const row = this.restaurants.find((item) => item.id === id);
+      if (!row) return route.fulfill({ status: 404 });
+      if (method === 'DELETE') this.restaurants = this.restaurants.filter((item) => item !== row);
+      else if (method === 'POST' && action in { publish: 1, unpublish: 1, close: 1 })
+        row.status = { publish: 'published', unpublish: 'draft', close: 'closed' }[action]!;
+      else return this.unexpected(route);
+      return route.fulfill({ status: 204 });
+    }
     if (resource === 'generated-images' && method === 'POST') {
-      const asked = request.postDataJSON() as { kind?: string; prompt?: string; instruction?: string };
+      const asked = request.postDataJSON() as {
+        kind?: string;
+        prompt?: string;
+        instruction?: string;
+      };
       this.generations.push(id ? { id, instruction: asked.instruction } : asked);
       if (!id) return json({ options: this.generated });
       return json({ id: 'g3', src: '/api/admin/photos/g3', alt: 'Lanterns in warmer light' });

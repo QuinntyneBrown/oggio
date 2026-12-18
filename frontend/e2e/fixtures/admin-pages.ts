@@ -13,6 +13,7 @@ import { AdminCarouselsPage } from '../pages/admin-carousels';
 import { AdminCollectionPage } from '../pages/admin-collection';
 import { AdminDraftPage } from '../pages/admin-draft';
 import { AdminCollectionsPage } from '../pages/admin-collections';
+import { AdminRestaurantsPage } from '../pages/admin-restaurants';
 
 export const test = base.extend<{
   signIn: AdminSignInPage;
@@ -28,6 +29,7 @@ export const test = base.extend<{
   carousels: AdminCarouselsPage;
   collection: AdminCollectionPage;
   collections: AdminCollectionsPage;
+  restaurants: AdminRestaurantsPage;
   draft: AdminDraftPage;
   /** Refuse one publish request before it reaches the API. */
   failNextPublish: () => Promise<void>;
@@ -45,6 +47,7 @@ export const test = base.extend<{
   carousels: async ({ page }, use) => use(new AdminCarouselsPage(page)),
   collection: async ({ page }, use) => use(new AdminCollectionPage(page)),
   collections: async ({ page }, use) => use(new AdminCollectionsPage(page)),
+  restaurants: async ({ page }, use) => use(new AdminRestaurantsPage(page)),
   draft: async ({ page }, use) => use(new AdminDraftPage(page)),
   failNextPublish: async ({ page }, use) =>
     use(async () => {
