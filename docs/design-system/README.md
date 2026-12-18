@@ -101,6 +101,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Event panel](components/event-panel.html) | Oggio | — | — | pages/event/default, pages/event/member, pages/event/bare |
 | [Fact list](components/fact-list.html) | Oggio | — | — | pages/event/default, pages/event/bare, pages/event/edge |
 | [Featured pick](components/featured-pick.html) | Oggio | — | — | pages/collection/default |
+| [Illustration label](components/illustration-label.html) | Oggio | — | — | pages/event/illustration, pages/collection/illustration |
 | [Level picker](components/level-picker.html) | Oggio | Level | Default, Hover, Focus | pages/personalisation/default, pages/personalisation/films-only |
 | [Next card](components/next-card.html) | Oggio | Link | Default, Hover, Focus | pages/today/empty |
 | [Not interested](components/not-interested.html) | Oggio | ⋯ | Default, Hover, Focus | dialogs/not-interested/default, dialogs/not-interested/reason, pages/personalisation/default |
@@ -145,10 +146,11 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Event pick list](components/event-pick-list.html) | Oggio Admin | Move down | Default, Hover, Focus, Disabled | pages/admin-carousel/default, pages/admin-carousel/thin, pages/admin-carousel/suggested |
 | [File upload](components/file-upload.html) | Oggio Admin | Choose files | Default, Hover, Focus | pages/admin-import/default, pages/admin-import/dragging, pages/admin-import/accepted |
 | [Film feed](components/film-feed.html) | Oggio Admin | — | — | pages/admin-film-feed/default, pages/admin-film-feed/no-key, pages/admin-film-feed/failed |
+| [Generate image panel](components/generate-image-panel.html) | Oggio Admin | Option | Default, Hover, Focus, Picked, Disabled | dialogs/admin-generate-image/default, dialogs/admin-generate-image/busy, dialogs/admin-generate-image/results |
 | [Hero picker](components/hero-picker.html) | Oggio Admin | — | — | pages/admin-collection/default, pages/admin-collection/new, dialogs/admin-collection-hero/default |
 | [Home preview](components/home-preview.html) | Oggio Admin | — | — | pages/admin-home-page/default, pages/admin-home-page/phone, pages/admin-home-page/dino |
 | [Image details](components/image-details.html) | Oggio Admin | — | — | pages/admin-event-images/selected, pages/admin-event-images/editing, pages/admin-event-images/invalid |
-| [Image gallery](components/image-gallery.html) | Oggio Admin | Photo | Default, Hover, Focus | pages/admin-event-images/default, pages/admin-event-images/selected, pages/admin-event-images/cover |
+| [Image gallery](components/image-gallery.html) | Oggio Admin | Photo, Upload, in the split tile | Default, Hover, Focus | pages/admin-event-images/default, pages/admin-event-images/selected, pages/admin-event-images/cover |
 | [Import checks](components/import-checks.html) | Oggio Admin | — | — | pages/admin-import/default, pages/admin-import/live, dialogs/admin-import-format/default |
 | [Import progress](components/import-progress.html) | Oggio Admin | — | — | pages/admin-import/uploading, pages/admin-import/checking, pages/admin-import/preview |
 | [Import stats](components/import-stats.html) | Oggio Admin | — | — | pages/admin-import/success, pages/admin-import/live-success, pages/admin-import/clean |
@@ -224,6 +226,14 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | none | The two dark blocks differed: the system-preference block missed brand, solid-status and shadow overrides. | Identical blocks. |
 
 ## Changelog
+
+**17 December 2026: generated images.** No token changed value and no page moved (L2-363 to L2-367).
+
+- Two components added. For Oggio Admin: [Generate image panel](components/generate-image-panel.html), the prompt, the two options, the change field and the note, at 4:3 for an event and 21:9 for a hero. For families: [Illustration label](components/illustration-label.html), the solid chip on a generated picture.
+- [Image gallery](components/image-gallery.html) gained the “Generated” chip and the tile split into “Upload” over “Generate”. [Image details](components/image-details.html) gained the “Made with Nano Banana” box. [Hero picker](components/hero-picker.html) gained “Generate one”, the generating sheet and the chip in the library. [Photo gallery](components/photo-gallery.html) and [Collection hero](components/collection-hero.html) show where the label goes.
+- `assets/admin.css` gained the `generate-image-panel` section and `assets/components.css` the `illustration-label` section. The photo gallery’s cover now sits in `.photo-gallery__frame`, so the label can be placed on it.
+- `tokens/contrast-pairs.json` gained four pairs: accent text on the subtle and the sheet surfaces, the picked ring on the sheet, and a link in a sheet.
+- Eight pages each gained the second do and don’t that `check_spec.py` asks for: [Similar events](components/similar-events.html), [Similar event card](components/similar-card.html), [Source list](components/source-list.html), [Source attention](components/source-attention.html), [Activity chart](components/activity-chart.html), [Source wizard](components/source-wizard.html), [Film feed](components/film-feed.html) and [Run report](components/run-report.html).
 
 **17 December 2026: setup’s answers.** No token changed value and no page moved. The controls were measured against the design.
 

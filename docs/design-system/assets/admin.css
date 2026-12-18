@@ -69,6 +69,8 @@
 .adm-back { color: var(--color-fg-muted); margin-bottom: var(--space-3); text-decoration: none; }
 .adm-public { color: var(--color-fg-accent); }
 .adm-public:hover, .adm-back:hover { text-decoration: underline; }
+button.adm-back { padding: 0; border: 0; background: none; cursor: pointer; }
+.dialog button.adm-back { margin-bottom: calc(-1 * var(--space-4)); }
 /* == layout: admin utilities == */
 .adm-crop { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; }
 @media (min-width: 36rem) {
@@ -209,6 +211,8 @@
 .adm .empty__icon { width: var(--space-12); height: var(--space-12); margin-bottom: var(--space-3); border-radius: var(--radius-lg); background: var(--color-bg-subtle); color: var(--color-fg-muted); }
 .adm .empty__title { font-size: var(--font-size-xl); }
 .adm .empty .btn { margin-top: var(--space-4); }
+.adm .empty .cluster { justify-content: center; margin-top: var(--space-4); }
+.adm .empty .cluster .btn { margin-top: 0; }
 
 /* == component: image-gallery == an event's photos, their flags and Add more */
 .adm-gallery { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: var(--space-8); gap: var(--space-8); align-items: start; }
@@ -228,6 +232,14 @@
 .adm-more { aspect-ratio: 4/3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2);
   color: var(--color-fg-muted); border: var(--admin-drop); }
 .adm-more:hover, .adm-picker:hover { border-color: var(--color-brand-accent); }
+/* Made by a model, not photographed (L2-364). The same chip marks a generated hero in the library (L2-365). */
+.adm-flag.adm-made { background: var(--color-bg-surface); color: var(--color-fg-accent); }
+/* With generation set up, the last tile is two buttons: Upload over Generate. */
+.adm-more--split { align-items: stretch; gap: 0; cursor: default; }
+.adm-more--split button { display: flex; flex: 1; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--target-comfortable); padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.adm-more--split button + button { border-top: var(--admin-drop); }
+.adm-more--split button:hover, .adm-more--split button[data-state="hover"] { background: var(--color-bg-subtle); color: var(--color-fg-default); }
+.adm-more--split button:focus-visible, .adm-more--split button[data-state="focus"] { outline-offset: calc(-1 * var(--focus-ring-width)); }
 /* == component: image-details == crops, alt text and actions for one photo */
 .adm-note { display: none; }
 .adm-details { position: fixed; inset: auto 0 0; max-height: 92dvh; overflow: auto; padding: var(--space-5);
@@ -249,6 +261,10 @@
 .adm-details dd { margin: 0; text-align: end; }
 .adm-cover { display: flex; align-items: center; justify-content: center; gap: var(--space-2); font: var(--text-label);
   min-height: var(--control-height-md); background: var(--color-bg-subtle); color: var(--color-fg-muted); border-radius: var(--radius-full); }
+/* How a generated picture was made, and what families are told (L2-364). */
+.adm-madewith { display: grid; gap: var(--space-1-5); padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-bg-subtle); font: var(--text-body-sm); }
+.adm-madewith b { display: flex; align-items: center; gap: var(--space-1-5); color: var(--color-fg-accent); }
+.adm-madewith .text-muted { overflow-wrap: anywhere; }
 .adm-remove, .adm-remove:hover { color: var(--color-danger-fg); }
 .adm-remove:hover { background: var(--color-danger-bg); }
 /* == layout: image upload == the drop button and queue, documented on File upload */
@@ -263,6 +279,7 @@
 .adm-queue li > :first-child { height: var(--space-10); width: var(--space-14); border-radius: var(--radius-sm); object-fit: cover; background: var(--color-bg-subtle); }
 .adm-queue progress { width: 100%; height: var(--space-2); accent-color: var(--color-brand-accent); }
 .adm-queue progress[value="100"] { accent-color: var(--color-success-solid); }
+.adm-instead { align-self: flex-start; }
 @media (min-width: 36rem) { .adm-gallery ul { gap: var(--space-4); } }
 @media (min-width: 48rem) {
   .adm-gallery ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -283,6 +300,30 @@
   .adm-gallery { grid-template-columns: minmax(0, 1fr) calc(var(--admin-aside) - var(--space-12)); gap: var(--space-5); }
   .adm-gallery ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
   .adm-wide { grid-row: auto; }
+}
+
+/* == component: generate-image-panel == describe a picture, pick one of two options, change it, then use it (L2-363) */
+.adm-generate { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.adm-generate .textarea { font: var(--text-body-compact); }
+.adm-generate__start { justify-self: start; }
+.adm-generate__options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.adm-generate__option { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius-md); background: var(--color-bg-subtle); cursor: pointer; }
+.adm-generate__options--wide .adm-generate__option { aspect-ratio: 21 / 9; }
+.adm-generate__option:disabled { cursor: default; }
+.adm-generate__option:hover:not(:disabled), .adm-generate__option[data-state="hover"] { box-shadow: 0 0 0 var(--border-width-thick) var(--color-border-strong); }
+.adm-generate__option[aria-pressed="true"] { box-shadow: 0 0 0 var(--border-width-thick) var(--color-bg-surface-raised), 0 0 0 calc(2 * var(--border-width-thick)) var(--color-brand-accent); }
+.adm-generate__option img, .adm-generate__pulse { position: absolute; inset: 0; width: 100%; height: 100%; }
+.adm-generate__option img { object-fit: cover; }
+.adm-generate__pulse { background: var(--color-bg-subtle-hover); }
+.adm-generate__tick { position: absolute; top: var(--space-1-5); right: var(--space-1-5); display: grid; place-items: center; width: var(--space-6); height: var(--space-6); border-radius: var(--radius-full); background: var(--color-brand-accent); color: var(--color-fg-on-brand-accent); }
+.adm-generate__status { margin-top: calc(-1 * var(--space-2)); color: var(--color-fg-muted); font: var(--text-caption); }
+.adm-generate__change { display: flex; align-items: flex-end; gap: var(--space-2); }
+.adm-generate__change .search { flex: 1; }
+.adm-generate__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.adm-generate__note { padding-top: var(--space-3); border-top: var(--admin-line); color: var(--color-fg-muted); font: var(--text-caption); }
+/* The tiles pulse while the model works. With reduced motion they stay still (L2-363 criterion 10). */
+@media (prefers-reduced-motion: no-preference) {
+  .adm-generate__pulse { animation: pulse var(--duration-pulse) var(--ease-standard) infinite; }
 }
 
 /* == component: home-preview == the home page as visitors will see it, desktop or phone */
@@ -1361,6 +1402,11 @@
 .adm-upload { display: flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; min-height: var(--space-16); margin-top: var(--space-4); border: var(--admin-drop); border-radius: var(--radius-lg); background: none; color: inherit; font: var(--text-label); font-weight: var(--font-weight-semibold); cursor: pointer; }
 .adm-upload:hover:not(:disabled), .adm-upload[data-state="hover"] { background: var(--color-bg-subtle); }
 .adm-upload:disabled { cursor: default; color: var(--color-fg-muted); }
+/* Two ways to a new hero, side by side: upload one or generate one (L2-365). */
+.adm-ways { display: grid; gap: var(--space-2); }
+.adm-ways--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.adm-ways .adm-upload { margin-top: 0; }
+.adm-upload--generate:not(:disabled) { color: var(--color-fg-accent); }
 
 /* == component: section-list == the page's sections in order, each opening in place, and the four kinds to add (L2-329) */
 .adm .adm-sections { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }

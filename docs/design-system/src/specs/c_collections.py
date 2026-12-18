@@ -344,6 +344,8 @@ HERO_EMPTY = lift("pages/admin-collection/new", "adm-herobox")
 SHEET = lift("dialogs/admin-collection-hero/default", "dialog__panel")
 SHEET_UP = lift("dialogs/admin-collection-hero/uploaded", "dialog__panel")
 SHEET_BAD = lift("dialogs/admin-collection-hero/invalid", "dialog__panel")
+SHEET_GENERATE = lift("dialogs/admin-collection-hero/generate-results", "dialog__panel").replace(" autofocus", "")
+SHEET_MADE = lift("dialogs/admin-collection-hero/generated", "dialog__panel").replace(" autofocus", "")
 HERO_CODE = """<section class="adm-group" aria-labelledby="hero-title">
   <div class="adm-pair"><h2 id="hero-title">Hero image</h2><button type="button" class="adm-text">…Replace<span class="sr-only"> the hero image</span></button></div>
   <div class="adm-herobox"><img src="…" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom"></div>
@@ -362,10 +364,12 @@ hero_picker = {
     "group": "Oggio Admin",
     "admin": True,
     "lead": "A collection’s hero in the editor: the picture at the page’s widest crop, the edge to keep in view, its alt text, and the sheet that replaces it.",
-    "native": "An <code>&lt;img&gt;</code> in a frame, a group of toggle buttons, a text field, and a dialog to choose or upload",
+    "native": "An <code>&lt;img&gt;</code> in a frame, a group of toggle buttons, a text field, and a dialog to choose, upload or generate",
     "overview": "<p>Use in the Hero image group of the Page tab. The frame shows the 21:9 crop a wide screen gets; “Keep in view” says which edge "
                 "every narrower crop keeps. Replace opens a sheet with Oggio’s image library and an upload; a new image needs alt text before it "
-                "can be used. Changing the hero is an edit like any other: families see it after Publish (L2-327).</p>",
+                "can be used. Changing the hero is an edit like any other: families see it after Publish (L2-327). With image generation set up, "
+                "“Generate one” stands beside “Upload an image” and turns the sheet into the "
+                "<a href=\"generate-image-panel.html\">generate image panel</a> at 21:9 (L2-365).</p>",
     "anatomy": {
         "figure": adm(f'<div style="max-width: 40rem">{HERO_GROUP}</div>'),
         "parts": [("Replace", "Opens the sheet."), ("Frame", "The hero at 21:9, cropped as the page crops it."),
@@ -377,25 +381,35 @@ hero_picker = {
         {"title": "Sheet", "html": adm(narrow(SHEET, "36rem")), "caption": "The library and the upload. The current hero is marked."},
         {"title": "Uploaded", "html": adm(narrow(SHEET_UP, "36rem")), "caption": "A new image joins the library at the front, chosen. Its alt text is written in the editor."},
         {"title": "Can’t be used", "html": adm(narrow(SHEET_BAD, "36rem")), "caption": "Too small: the sheet gives the image’s size and the size it needs, and keeps the current hero."},
+        {"title": "Generating", "html": adm(narrow(SHEET_GENERATE, "36rem")),
+         "caption": "“Generate one” retitles the sheet “Generate a hero image”. “Image library” leads back, and the sheet’s own Cancel and Use this image are gone: the panel has its own buttons."},
+        {"title": "Generated", "html": adm(narrow(SHEET_MADE, "36rem")),
+         "caption": "“Use as hero” returns to the library with the new picture first, chosen, with a “Generated” chip. Use this image makes it the hero of the draft."},
     ],
     "sizes": {"na": "The frame fills the column at 21:9."},
     "states": {"na": "The pressed toggle is a filled pill in <code>--color-bg-inverse</code>. The field and dialog are the standard "
                      "<a href=\"text-field.html\">text field</a> and <a href=\"dialog.html\">dialog</a> with their own states."},
     "responsive": ["The frame keeps 21:9 at every width; the page itself crops 4:3, 16:9 and 21:8.",
-                   "The library shows two columns at every width.",
+                   "The library shows two columns at every width. “Upload an image” and “Generate one” share one row at every width.",
                    "Below 768px the sheet rises from the bottom; from 768px it is a centred dialog."],
     "theming": "The frame’s empty state uses <code>--color-bg-subtle</code> with the admin dashed border; the picture itself does not change with the theme.",
     "a11y": a11y("A titled group. Keep in view is a <code>group</code> of three toggle buttons named by its label, with exactly one pressed.",
                  "The frame’s image carries the alt text the admin wrote, so what they hear is what families will hear. Replace is named "
-                 "“Replace the hero image”. In the sheet each image is a toggle button named by its description, and the current one is pressed.",
-                 [ON_SURFACE, MUTED, ("Pressed toggle", "--color-fg-inverse", "--color-bg-inverse", 4.5), RING_PAGE],
+                 "“Replace the hero image”. In the sheet each image is a toggle button named by its description, and the current one is pressed. "
+                 "A generated image is named by the sentence the model wrote, and its chip reads “Generated”.",
+                 [ON_SURFACE, MUTED, ("Pressed toggle", "--color-fg-inverse", "--color-bg-inverse", 4.5), RING_PAGE,
+                  ("“Generate one” in the sheet", "--color-fg-accent", "--color-bg-surface-raised", 4.5),
+                  ("“Generated” on a picture", "--color-fg-accent", "--color-bg-surface", 4.5)],
                  keys=BUTTON_KEYS + [("<kbd>Esc</kbd> in the sheet", "Closes it, keeps the current hero and returns focus to Replace.")],
                  focus=RING + " When the sheet closes, focus returns to Replace.",
                  motion="As the standard <a href=\"dialog.html\">dialog</a>.",
                  touch="Toggle buttons and library images are at least 44px tall."),
     "content": ["Alt text describes what is in the picture, not why it was chosen: “Children with buckets running along the water’s edge at sunset, a pier behind them”.",
                 "The sheet asks for “At least 2400 × 1000 px” and says the reason a file was refused.",
-                "Keep faces away from the edges, as the sheet says, so every crop keeps them whole."],
+                "Keep faces away from the edges, as the sheet says, so every crop keeps them whole.",
+                "The two ways in read “Upload an image” and “Generate one”. The generating sheet is titled “Generate a hero image” and its way back reads “Image library”.",
+                "A generated hero arrives with the model’s sentence as alt text and “Middle” kept in view. Families see it with the "
+                "<a href=\"illustration-label.html\">illustration label</a>."],
     "dos": [
         (adm(f'<div style="max-width: 40rem">{HERO_GROUP}</div>'), "Write alt text that says what is in the picture.",
          adm(f'<div style="max-width: 40rem">{swap(HERO_GROUP, "Children with buckets running along the water’s edge at sunset, a pier behind them", "summer-hero-final.jpg")}</div>'),
@@ -406,9 +420,13 @@ hero_picker = {
     ],
     "code": HERO_CODE,
     "classes": [(".adm-herobox", "The 21:9 frame."), (".adm-herobox--empty", "No hero yet."), (".adm-focus", "Keep in view and its three toggles."), (".adm-library", "The image library in the sheet."),
-                (".adm-upload", "The upload button in the sheet."), ('img[data-focus="top|middle|bottom"]', "The edge every crop keeps.")],
+                (".adm-upload", "The upload button in the sheet."), (".adm-ways / --two", "The row that holds Upload an image and Generate one."),
+                (".adm-upload--generate", "Generate one, in the accent colour."), (".adm-flag.adm-made", "The “Generated” chip on a library picture."),
+                ("button.adm-back", "“Image library”, the way back from generating."),
+                ('img[data-focus="top|middle|bottom"]', "The edge every crop keeps.")],
     "sources": ["pages/admin-collection/default", "pages/admin-collection/new", "dialogs/admin-collection-hero/default",
-                "dialogs/admin-collection-hero/uploaded", "dialogs/admin-collection-hero/busy", "dialogs/admin-collection-hero/invalid"],
+                "dialogs/admin-collection-hero/uploaded", "dialogs/admin-collection-hero/busy", "dialogs/admin-collection-hero/invalid",
+                "dialogs/admin-collection-hero/generate", "dialogs/admin-collection-hero/generate-results", "dialogs/admin-collection-hero/generated"],
     "drift": "the design’s middle option was “center”; the mock says “Middle” to match Top and Bottom.",
 }
 
@@ -729,8 +747,10 @@ email_settings = {
 PG = "pages/collection/default"
 HERO = lift(PG, "collection-hero")
 HERO_WAIT = lift("pages/collection/loading", "collection-hero")
+HERO_MADE = lift("pages/collection/illustration", "collection-hero")
 HERO_CODE_PAGE = """<div class="collection-hero">
   <img class="collection-hero__img" src="…" alt="Children with buckets running along the water’s edge at sunset, a pier behind them" data-focus="bottom">
+  <!-- a generated hero: <div class="collection-hero__label"><span class="illustration-label"><span class="visually-hidden">, </span>Illustration</span></div> -->
   <div class="collection-hero__band">
     <p class="collection-hero__count">Collection · 18 events</p>
     <h1 class="collection-hero__title">Summer by the Water</h1>
@@ -746,15 +766,18 @@ collection_hero = {
     "native": "<code>&lt;div&gt;</code> holding an <code>&lt;img&gt;</code> and the page’s <code>&lt;h1&gt;</code>",
     "overview": "<p>Use once, at the top of a collection page. The picture is cropped to keep the edge the team chose in view. The band "
                 "carries the name, which is the page’s only <code>&lt;h1&gt;</code>. It lies across the bottom of the picture from edge to edge, at 75% "
-                "ink in both themes, which keeps the text above 4.5:1 even over a white photo (L2-332, L2-343).</p>",
+                "ink in both themes, which keeps the text above 4.5:1 even over a white photo (L2-332, L2-343). A hero that was generated carries the "
+                "<a href=\"illustration-label.html\">illustration label</a> at its top left (L2-367).</p>",
     "anatomy": {
         "figure": block(HERO),
         "parts": [("Picture", "4:3, 16:9 from 576px, 21:8 from 992px, keeping the chosen edge."), ("Count", "“Collection · {n} events”."),
-                  ("Name", "The page’s heading."), ("Tagline", "One line, as written in Admin.")],
+                  ("Name", "The page’s heading."), ("Tagline", "One line, as written in Admin."),
+                  ("Illustration label", "Only on a generated hero: top left, in line with the content, clear of the band.")],
     },
     "variants": [
         {"title": "Default", "html": block(HERO), "caption": "Summer by the Water, keeping the bottom edge in view.", "code": HERO_CODE_PAGE},
         {"title": "Loading", "html": block(HERO_WAIT), "caption": "A placeholder with the picture’s ratio, so nothing moves."},
+        {"title": "A generated hero", "html": block(HERO_MADE), "caption": "“Illustration” sits at the top left, 16px down, on the same line as the band’s text."},
     ],
     "sizes": {"na": "Full width. The band’s text lines up with the page’s content."},
     "states": {"na": STATIC},
@@ -765,8 +788,9 @@ collection_hero = {
     "themes": block(HERO),
     "tokens": ["--palette-ink", "--palette-cream", "--layout-margin", "--layout-content-wide"],
     "a11y": a11y("A picture and the page’s heading. The name is the only <code>&lt;h1&gt;</code>.",
-                 "The picture’s alt text is the one the team wrote in Admin. The count and tagline are plain text after the heading.",
-                 [INK]),
+                 "The picture’s alt text is the one the team wrote in Admin. The count and tagline are plain text after the heading. "
+                 "On a generated hero the label is read once, after the alt text and before the count.",
+                 [INK, ("Illustration label", "--color-fg-default", "--color-bg-surface", 4.5)]),
     "content": ["Count: “Collection · 18 events”, counting events that are on and eligible today.",
                 "Name: up to 60 characters. Tagline: up to 100, one line."],
     "dos": [
@@ -780,8 +804,9 @@ collection_hero = {
     "code": HERO_CODE_PAGE,
     "classes": [(".collection-hero", "Picture and band."), (".collection-hero__img", "The picture."), (".collection-hero__band", "The band."),
                 (".collection-hero__count / __title / __tagline", "Its text."), (".collection-hero--waiting", "Loading."),
+                (".collection-hero__label", "Holds the illustration label at the top left, in line with the content."),
                 ('img[data-focus="top|middle|bottom"]', "The edge every crop keeps.")],
-    "sources": ["pages/collection/default", "pages/collection/loading", "pages/collection/member", "pages/collection/preview"],
+    "sources": ["pages/collection/default", "pages/collection/loading", "pages/collection/member", "pages/collection/preview", "pages/collection/illustration"],
     "drift": "the design set the count in violet, which is hard to read on ink; it is cream like the rest of the text.",
 }
 

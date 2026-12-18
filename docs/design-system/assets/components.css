@@ -2190,7 +2190,10 @@ img[data-focus="top"] { object-position: 50% 0%; }
 img[data-focus="middle"] { object-position: 50% 50%; }
 img[data-focus="bottom"] { object-position: 50% 100%; }
 .collection-hero { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--palette-ink); }
-.collection-hero__img, .collection-hero__band, .collection-hero--waiting .skeleton { grid-area: 1 / 1; }
+.collection-hero__img, .collection-hero__band, .collection-hero__label, .collection-hero--waiting .skeleton { grid-area: 1 / 1; }
+/* Top left of the picture, in line with the page's content and clear of the band (L2-367). */
+.collection-hero__label { align-self: start; padding: var(--space-4) max(var(--layout-margin), (100% - var(--layout-content-wide)) / 2) 0; }
+.collection-hero__label > .illustration-label { display: flex; width: fit-content; }
 .collection-hero__img, .collection-hero--waiting .skeleton { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 3; border-radius: 0; object-fit: cover; }
 .collection-hero__band { align-self: end; padding: var(--space-5) var(--layout-margin); background: color-mix(in srgb, var(--palette-ink) 75%, transparent); color: var(--palette-cream); }
 .collection-hero__band > * { max-width: var(--layout-content-wide); margin-inline: auto; }
@@ -2385,7 +2388,10 @@ img[data-focus="bottom"] { object-position: 50% 100%; }
 
 /* == component: photo-gallery ============================================== */
 .photo-gallery { display: grid; gap: var(--space-3); min-width: 0; }
-.photo-gallery__main { width: 100%; aspect-ratio: var(--art-ratio); border-radius: var(--radius-xl); background: var(--color-bg-subtle); object-fit: cover; }
+/* The cover's own box, so a label can sit on the picture and never on the thumbnails. */
+.photo-gallery__frame { position: relative; min-width: 0; }
+.photo-gallery__label { position: absolute; top: var(--space-3); left: var(--space-3); }
+.photo-gallery__main { display: block; width: 100%; aspect-ratio: var(--art-ratio); border-radius: var(--radius-xl); background: var(--color-bg-subtle); object-fit: cover; }
 .photo-gallery .skeleton--art { border-radius: var(--radius-xl); }
 .photo-gallery__thumbs { display: flex; gap: var(--space-2); margin: calc(-1 * var(--space-1)); padding: var(--space-1); list-style: none; overflow-x: auto; }
 .photo-gallery__thumb { display: block; width: var(--space-24); height: var(--space-16); padding: 0; border: 0; border-radius: var(--radius-md); background: none; overflow: hidden; cursor: pointer; opacity: 0.8; transition: opacity var(--duration-fast) var(--ease-standard); }
@@ -2394,6 +2400,9 @@ img[data-focus="bottom"] { object-position: 50% 100%; }
 .photo-gallery__thumb[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 var(--border-width-thick) var(--color-bg-canvas), 0 0 0 calc(2 * var(--border-width-thick)) var(--color-brand-accent); }
 /* A finished or cancelled event keeps its photo, without its colour (L2-298). */
 .photo-gallery--muted img { filter: grayscale(1); opacity: 0.7; }
+
+/* == component: illustration-label == says a picture was made with AI, not photographed (L2-367) */
+.illustration-label { display: inline-flex; align-items: center; padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); background: var(--color-bg-surface); color: var(--color-fg-default); box-shadow: var(--shadow-1); font: var(--text-caption); font-weight: var(--font-weight-semibold); white-space: nowrap; pointer-events: none; }
 
 /* == component: fact-list ================================================== */
 .fact-list { display: grid; gap: var(--space-3); margin: 0; }

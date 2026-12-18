@@ -20,6 +20,13 @@ def bare(markup):
     return re.sub(r'href="(?!https?:|#)[^"/]*\.html"', 'href="#"', markup)
 
 
+def changed(markup, old, new, count=1):
+    """Change a specimen for a do/don't, and fail loudly if the mock no longer holds what is being changed."""
+    if markup.count(old) < count:
+        raise SystemExit(f"c_sources: {old!r} is not in the specimen {count} time(s)")
+    return markup.replace(old, new)
+
+
 # ------------------------------------------------------------ source list ----
 ROWS = [bare(part(LIST + "default", "src-row", i)) for i in range(5)]
 ATTENTION = bare(part(LIST + "default", "src-attention"))
@@ -60,6 +67,8 @@ source_list = {
     "content": ["Status: Healthy, Failed, Degraded, Stale, Empty, Never run, Paused or Awaiting approval.", "A value never measured is a dash, not zero."],
     "dos": [
         (ONE(ROWS[3]), "Give a failure its reason.", ONE(ROWS[3].replace("Publisher unavailable", "")), "“Failed” alone leaves nothing to act on."),
+        (ONE(ROWS[4]), "Show a dash for a value never measured.", ONE(changed(ROWS[4], "—", "0", 2)),
+         "Zero live events reads as a source that ran and found nothing. This one has not run."),
     ],
     "code": ROW_CODE,
     "classes": [(".src-table", "The container that the rows measure."), (".src-row / --chosen / --reasoned", "A source, selected, or with a reason."), (".src-status--good / --bad / --quiet", "The tone of the status. Without one it is violet."), (".src-go", "The action.")],
@@ -101,6 +110,9 @@ source_attention = {
     "content": ["Give the reason: “Publisher unavailable”, not “Error”."],
     "dos": [
         (adm(ATTENTION), "Give each problem its reason.", adm(ATTENTION.replace("Publisher unavailable", "")), "A name with no reason cannot be judged."),
+        (adm(CALM), "Say so when nothing needs attention.",
+         adm(changed(CALM, "Nothing right now. Failed runs and new sources show up here.", "")),
+         "A heading over nothing looks like a list that failed to load."),
     ],
     "code": ATTENTION_CODE,
     "classes": [(".src-attention", "The panel."), (".src-action / .src-action--review", "The action of a row."), (".src-count", "Failures in a row.")],
@@ -142,6 +154,8 @@ activity_chart = {
     "content": ["The name gives the total and the days, not “bar chart”."],
     "dos": [
         (adm(BARS + KEYS), "Name every colour in a legend.", adm(BARS), "Colours without names say nothing."),
+        (adm(TREND), "Keep the table of every day’s numbers under the bars.", adm(re.sub(r"<details\b.*?</details>", "", TREND, flags=re.S)),
+         "Bars alone give a screen reader one total and nobody an exact day."),
     ],
     "code": BARS_CODE,
     "classes": [(".src-trend", "The panel."), (".src-bar", "A day. Its child sets the height."), (".src-kind-0 to .src-kind-3", "Web page, iCal feed, open data and RSS feed."), (".src-numbers", "The table, which scrolls inside itself.")],
@@ -162,6 +176,8 @@ def cut(state, tag):
 
 
 STEPS = cut("preview", "header")
+QUESTION = adm(f'<div class="src-wizard" style="min-height: 0; padding: var(--space-5)">{bare(clean(raw(ADD + "preview", "src-question")))}</div>')
+assert "Do these look right?" in QUESTION, "c_sources: the preview step no longer asks its question"
 WIZARD_CODE = """<div class="src-wizard">
   <header>
     <div class="src-top"><a class="src-close" href="/jobs" aria-label="Close">…</a><div><h1>Add a source</h1><p>…</p></div></div>
@@ -201,6 +217,8 @@ source_wizard = {
     "content": ["Each step asks a question: “Do these look right?”", "The last button says what happens: “Approve and run now”."],
     "dos": [
         (cut("approve", "footer"), "Name the result on the button.", cut("approve", "footer").replace("Approve and run now", "OK"), "“OK” hides that events will be published."),
+        (QUESTION, "Ask the question the step answers.", QUESTION.replace("Do these look right?", "Step 2 of 4"),
+         "A step number says where the admin is, not what to decide. The list of steps already shows the place."),
     ],
     "code": WIZARD_CODE,
     "classes": [(".src-wizard", "The full-screen flow."), (".src-top", "Close, title and Save draft."), (".src-mark, .src-mark--done", "A step’s number or check."), (".src-question", "The step’s heading and intro."),
@@ -255,6 +273,9 @@ film_feed = {
     "content": ["Say what a choice does: “It can crowd out local events.”", "Say “theatres”, not “cinemas”, to Canadian staff."],
     "dos": [
         (feed("default", "feed-films"), "Show the films a choice would give.", feed("empty", "feed-films"), "An empty list without a reason or a way on."),
+        (feed("default", "feed-days"), "Say what a choice does.",
+         changed(feed("default", "feed-days"), "Good for quiet weeks. It can crowd out local events.", "Three weeks."),
+         "The label repeated tells staff nothing about what families will see."),
     ],
     "code": FEED_CODE,
     "classes": [(".feed-layout", "The two columns."), (".feed-settings", "The sections."), (".feed-toggle", "A line, its hint and its switch."), (".feed-rating", "Certificates on one track."), (".feed-days", "Choices as cards."), (".feed-films", "The preview.")],
@@ -312,6 +333,8 @@ run_report = {
     "content": ["Lead with what failed: “2 of 6 sources failed”.", "Say who asked as “you” or “an owner”."],
     "dos": [
         (report("stopped", "run-outcome"), "Say why, and what was kept.", report("loading", "adm-placeholder"), "Blank rows after the run has ended."),
+        (report("default", "run-outcome"), "Lead with what failed.", changed(report("default", "run-outcome"), "2 of 6 sources failed", "Run finished"),
+         "“Run finished” hides two failures behind a list the admin has to read."),
     ],
     "code": RUN_CODE,
     "classes": [(".run-outcome, .run-about", "The card and its second line."), (".run-bar", "Progress."), (".run-figures", "What changed."), (".run-list, .run-heads", "The sources and their column names."),

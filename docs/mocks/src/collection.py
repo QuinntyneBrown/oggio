@@ -722,30 +722,48 @@ def register_admin(k):
             {st: editor(st) for st in edit_states}, route="/collections/:id")
 
     # ---- Hero image (L2-327) -----------------------------------------------------------------------------------------
+    HERO_PROMPT = (f"Wide panoramic photograph for a collection of family outings called “{COLLECTIONS['summer']['name']}”: "
+                   "families outdoors together, open sky on the left for the title, bright natural light")
+
     def hero_sheet(state):
-        busy, bad, uploaded = state == "busy", state == "invalid", state == "uploaded"
+        if state in ("generate", "generate-results"):  # the sheet turns into the panel of L2-363 at 21:9 (L2-365)
+            back = button(i("arrow-left") + "Image library", modal("collection-hero"), "adm-back")
+            go = {"generate": modal("collection-hero", "generate-results"), "use": modal("collection-hero", "generated")}
+            panel = k.generate_panel("results" if state == "generate-results" else "default", hero=True, prompt=HERO_PROMPT, go=go)
+            return k.bare(k.dialog("Generate a hero image", back + panel, "", under=editor(), close_href=path("collection")))
+        busy, bad, uploaded, made = state == "busy", state == "invalid", state == "uploaded", state == "generated"
         intro = '<p class="text-muted">Shown wide at the top of the page and in link previews. At least 2400 × 1000 px; keep faces away from the edges.</p>'
         if bad:
             intro = k.alert("This image is 1600 × 900. Choose one at least 2400 × 1000.") + intro
         upload = (f'<button type="button" class="adm-upload" disabled>{i("loader")}Uploading…</button><p class="sr-only" role="status">Uploading…</p>' if busy else
                   button(i("upload") + "Upload an image", modal("collection-hero", "uploaded"), "adm-upload", " autofocus"))
+        generate = button(i("sparkles") + "Generate one", "" if busy else modal("collection-hero", "generate"), "adm-upload adm-upload--generate")
+        upload = f'<div class="adm-ways adm-ways--two">{upload}{generate}</div>'
         tiles = []
         if uploaded:
-            tiles.append(("../../assets/carousels/outdoors.jpg", "canoe-at-dawn.jpg, just uploaded", True))
+            tiles.append(("../../assets/carousels/outdoors.jpg", "canoe-at-dawn.jpg, just uploaded", True, False))
+        if made:  # the picked option joins the library first, chosen (L2-365 criterion 3)
+            tiles.append((f"../../assets/{k.SHOTS[True][0]}.jpg", k.HERO_ALT, True, True))
         for key in ("summer", "rainy", "free", "little", "dinosaurs"):
-            tiles.append((f"../../assets/collections/{key}.jpg", COLLECTIONS[key]["name"], key == "summer" and not uploaded))
+            tiles.append((f"../../assets/collections/{key}.jpg", COLLECTIONS[key]["name"], key == "summer" and not (uploaded or made), False))
         for key in ("splash", "kite", "drum", "storygarden"):
-            tiles.append((f"../../assets/carousels/{EVENTS[key][7]}.jpg", EVENTS[key][0], False))
+            tiles.append((f"../../assets/carousels/{EVENTS[key][7]}.jpg", EVENTS[key][0], False, False))
+
+        def marks(on, generated):
+            chip = flag(i("sparkles") + "Generated", "adm-made") if generated else ""
+            tick = flag(i("check"), "adm-tick") if on else ""
+            return f"<span>{chip}{tick}</span>" if chip or tick else ""
         grid = "".join(f'<li><button type="button" class="adm-photo" aria-pressed="{"true" if on else "false"}"'
                        f'{" disabled" if busy else ""}><img src="{src}" alt="{escape(label)}">'
-                       f'{"<span>" + flag(i("check"), "adm-tick") + "</span>" if on else ""}</button></li>' for src, label, on in tiles)
+                       f'{marks(on, generated)}</button></li>' for src, label, on, generated in tiles)
         library = f'<ul class="adm-library" aria-label="Library">{grid}</ul>'
         controls = button("Cancel", "" if busy else path("collection"), "btn btn--ghost")
         controls += button("Use this image", "" if busy or bad else path("collection"),
                            "btn btn--primary", ' aria-busy="true"' if busy else "")
         return k.dialog("Hero image", intro + upload + library, controls, under=editor(), close_href=path("collection"), busy=busy)
 
-    k.group("collection-hero", "Hero image", "L2-114 L2-327", {st: hero_sheet(st) for st in ("default", "uploaded", "busy", "invalid")},
+    k.group("collection-hero", "Hero image", "L2-114 L2-327 L2-363 L2-365",
+            {st: hero_sheet(st) for st in ("default", "uploaded", "busy", "invalid", "generate", "generate-results", "generated")},
             origin="collection", kind="dialog")
 
     # ---- Publish, unpublish and delete (L2-330) ------------------------------------------------------------------------
@@ -887,12 +905,15 @@ def register(g):
   </form>
 </section>'''
 
-    def page(c=summer, *, member=False, emails=True, signup_state="form", value="", empty=False, preview=False):
+    # Text on a solid chip, read once after the picture's alt text (L2-367).
+    LABEL = '<div class="collection-hero__label"><span class="illustration-label"><span class="visually-hidden">, </span>Illustration</span></div>'
+
+    def page(c=summer, *, member=False, emails=True, signup_state="form", value="", empty=False, preview=False, illustration=False):
         key = next(x for x, v in COLLECTIONS.items() if v is c)
         emails = emails and bool(c["emails"])
         count = 0 if empty else c["count"]
         hero_html = f'''<div class="collection-hero">
-  {hero(key, "collection-hero__img")}
+  {hero(key, "collection-hero__img")}{LABEL if illustration else ""}
   <div class="collection-hero__band">
     <p class="collection-hero__count">Collection · {count} events</p>
     <h1 class="collection-hero__title">{escape(c["name"])}</h1>
@@ -980,9 +1001,9 @@ def register(g):
 </div>'''
 
     states = ["default", "member", "emails-off", "signup-sending", "signup-sent", "signup-invalid", "signup-error", "unavailable",
-              "unavailable-member", "preview", "loading", "empty", "error"]
+              "unavailable-member", "preview", "loading", "empty", "error", "illustration"]
     screen("collection", "page", "Collection", states, route="/c/:slug", opens_from="collection-email",
-           reqs="L2-332 L2-333 L2-334 L2-335 L2-340 L2-342 L2-343 " + shared)
+           reqs="L2-332 L2-333 L2-334 L2-335 L2-340 L2-342 L2-343 L2-367 " + shared)
     cards = note("A card and See the event open the event’s own page. The arrow on a card opens the organiser’s listing (L2-300).",
                  "bottom: 6rem; right: 1rem;")
     add("collection", "default", "A visitor’s view: the wordmark and Get your picks, the hero, the introduction, the team’s sections and the signup box.",
@@ -1004,6 +1025,10 @@ def register(g):
     add("collection", "empty", "Every section has nothing to show. The signup box stays.", page(empty=True),
         note("Shown as if every event in the collection had ended.", "bottom: 6rem; right: 1rem;"))
     add("collection", "error", "Opened from inside the app, and the collection could not be fetched.", failed())
+    add("collection", "illustration", "The hero was generated, so it carries “Illustration” at the top left, in line with the page and clear of the name.",
+        page(illustration=True),
+        note("The label is text on a solid chip, not part of the picture. A screen reader reads it once, after the alt text (L2-367).",
+             "top: 5rem; right: 1rem;"))
 
     # ---- Share this collection (L2-334): the event page's share sheet (L2-297) --------------------------------------
     inert, toast_region, toast = g["inert"], g["toast_region"], g["toast"]

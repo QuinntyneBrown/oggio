@@ -39,6 +39,14 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**17 December 2026: generated images.** No token changed value and no page moved (L2-363 to L2-367).
+
+- Two components added. For Oggio Admin: [Generate image panel](components/generate-image-panel.html), the prompt, the two options, the change field and the note, at 4:3 for an event and 21:9 for a hero. For families: [Illustration label](components/illustration-label.html), the solid chip on a generated picture.
+- [Image gallery](components/image-gallery.html) gained the “Generated” chip and the tile split into “Upload” over “Generate”. [Image details](components/image-details.html) gained the “Made with Nano Banana” box. [Hero picker](components/hero-picker.html) gained “Generate one”, the generating sheet and the chip in the library. [Photo gallery](components/photo-gallery.html) and [Collection hero](components/collection-hero.html) show where the label goes.
+- `assets/admin.css` gained the `generate-image-panel` section and `assets/components.css` the `illustration-label` section. The photo gallery’s cover now sits in `.photo-gallery__frame`, so the label can be placed on it.
+- `tokens/contrast-pairs.json` gained four pairs: accent text on the subtle and the sheet surfaces, the picked ring on the sheet, and a link in a sheet.
+- Eight pages each gained the second do and don’t that `check_spec.py` asks for: [Similar events](components/similar-events.html), [Similar event card](components/similar-card.html), [Source list](components/source-list.html), [Source attention](components/source-attention.html), [Activity chart](components/activity-chart.html), [Source wizard](components/source-wizard.html), [Film feed](components/film-feed.html) and [Run report](components/run-report.html).
+
 **17 December 2026: setup’s answers.** No token changed value and no page moved. The controls were measured against the design.
 
 - [Chip group](components/chip-group.html): faith is now tiles of one size (`.chip-tiles`, `.chip--tile`), with the check at the right. They replace `.chip--lg` and `.chip-grid`, which no mock used.

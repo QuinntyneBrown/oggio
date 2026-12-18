@@ -36,10 +36,14 @@ GALLERY = part(PAGE, "photo-gallery")
 GALLERY_ONE = part("pages/event/one-photo", "photo-gallery")
 GALLERY_MUTED = part("pages/event/past", "photo-gallery")
 GALLERY_LOADING = part("pages/event/loading", "photo-gallery")
+GALLERY_MADE = part("pages/event/illustration", "photo-gallery")
 THUMB = part(PAGE, "photo-gallery__thumb", 1).replace('<button class="photo-gallery__thumb"', '<button class="photo-gallery__thumb" {s}', 1)
 THUMB_ON = part(PAGE, "photo-gallery__thumb", 0).replace('<button class="photo-gallery__thumb"', '<button class="photo-gallery__thumb" {s}', 1)
 GALLERY_CODE = """<div class="photo-gallery">
-  <img class="photo-gallery__main" src="…" alt="A low table set with an open picture book, paintbrushes and two small stools">
+  <div class="photo-gallery__frame">
+    <img class="photo-gallery__main" src="…" alt="A low table set with an open picture book, paintbrushes and two small stools">
+    <!-- a generated photo: <span class="illustration-label photo-gallery__label"><span class="visually-hidden">, </span>Illustration</span> -->
+  </div>
   <ul class="photo-gallery__thumbs" aria-label="Photos">
     <li><button class="photo-gallery__thumb" type="button" aria-pressed="true" aria-label="Photo 1: A low table set with…"><img src="…" alt=""></button></li>
     <li><button class="photo-gallery__thumb" type="button" aria-pressed="false" aria-label="Photo 2: A soft play corner…"><img src="…" alt=""></button></li>
@@ -54,7 +58,8 @@ photo_gallery = {
     "native": "<code>&lt;img&gt;</code> and <code>&lt;button aria-pressed&gt;</code>",
     "overview": "<p>Use once, at the top of an event page (L2-294). It shows only photos that Oggio hosts and that have alt text. One photo has no "
                 "thumbnails. With no photo the gallery is left out and the <a href=\"fact-list.html\">facts</a> take the full width: there is no "
-                "placeholder. For a photo on a card, use the <a href=\"event-card.html\">event card</a>.</p>",
+                "placeholder. A photo that was generated carries the <a href=\"illustration-label.html\">illustration label</a> at its top left (L2-367). "
+                "For a photo on a card, use the <a href=\"event-card.html\">event card</a>.</p>",
     "anatomy": {
         "figure": block(GALLERY, "32rem"),
         "callouts": [(50, 40), (9, 92), (28, 92)],
@@ -65,6 +70,8 @@ photo_gallery = {
     "variants": [
         {"html": block(GALLERY, "32rem"), "caption": "More than one photo: thumbnails below the cover.", "code": GALLERY_CODE},
         {"title": "One photo", "html": block(GALLERY_ONE, "32rem"), "caption": "No thumbnails."},
+        {"title": "A generated photo", "html": block(GALLERY_MADE, "32rem"),
+         "caption": "The cover was generated, so it carries “Illustration”. The label follows the photo that shows, not the gallery."},
         {"title": "Muted", "html": block(GALLERY_MUTED, "32rem"), "caption": "A finished or cancelled event: the photos lose their colour (L2-298)."},
         {"title": "Loading", "html": block(GALLERY_LOADING, "32rem"), "caption": "A placeholder with the cover’s ratio, so nothing moves when it arrives."},
     ],
@@ -76,7 +83,8 @@ photo_gallery = {
     "theming": "The ring is <code>--color-brand-accent</code> over a 2px gap of <code>--color-bg-canvas</code>, so it reads on any photo in both themes.",
     "a11y": a11y("An image, and a list of toggle buttons that choose it. Not a carousel: nothing moves on its own.",
                  "The cover carries the photo’s alt text. Each thumbnail is named “Photo {n}: {alt}” and its own image is decorative (<code>alt=\"\"</code>), "
-                 "so the text is heard once. <code>aria-pressed</code> says which shows. The list is named “Photos”.",
+                 "so the text is heard once. <code>aria-pressed</code> says which shows. The list is named “Photos”. "
+                 "On a generated photo the label is read once, straight after the alt text.",
                  [("Ring on page", "--color-brand-accent", "--color-bg-canvas", 3), RING_PAGE],
                  keys=[TAB, ("<kbd>Enter</kbd>, <kbd>Space</kbd>", "Shows that photo as the cover.")], focus=RING,
                  motion="Thumbnail opacity changes over <code>--duration-fast</code>. The cover swaps without a fade. Reduced motion removes the transition (L2-302).",
@@ -86,17 +94,97 @@ photo_gallery = {
                 "Alt text describes the picture, not the event: “A low table set with an open picture book…”."],
     "dos": [
         (block(GALLERY_ONE, "20rem"), "With one photo, show the photo alone.",
-         block(GALLERY_ONE.replace("</div>", '<ul class="photo-gallery__thumbs"><li><span class="photo-gallery__thumb" aria-hidden="true" style="background: var(--color-bg-subtle)"></span></li></ul></div>'), "20rem"),
+         block(GALLERY_ONE[:GALLERY_ONE.rindex("</div>")] + '<ul class="photo-gallery__thumbs"><li><span class="photo-gallery__thumb" aria-hidden="true" style="background: var(--color-bg-subtle)"></span></li></ul></div>', "20rem"),
          "A lone or empty thumbnail is a control that does nothing."),
         (block(GALLERY_MUTED, "20rem"), "Mute the photo and say why in the status banner above.",
          block(GALLERY, "20rem"), "A finished event in full colour looks like one you can still go to."),
     ],
     "code": GALLERY_CODE,
-    "classes": [(".photo-gallery", "The block: cover, then thumbnails."), (".photo-gallery__main", "The cover, 16:10."),
+    "classes": [(".photo-gallery", "The block: cover, then thumbnails."), (".photo-gallery__frame", "The cover’s own box, which a label is placed in."),
+                (".photo-gallery__main", "The cover, 16:10."), (".photo-gallery__label", "Puts the illustration label 12px from the top left of the cover."),
                 (".photo-gallery__thumbs", "The list of thumbnails; scrolls sideways."), (".photo-gallery__thumb", "One thumbnail button. <code>aria-pressed=\"true\"</code> rings it."),
                 (".photo-gallery--muted", "Greyscale at 70% for a finished or cancelled event."), (".skeleton--art", "Placeholder for the cover.")],
-    "sources": ["pages/event/default", "pages/event/one-photo", "pages/event/past", "pages/event/loading"],
+    "sources": ["pages/event/default", "pages/event/one-photo", "pages/event/past", "pages/event/loading", "pages/event/illustration"],
     "drift": "the design rounds the cover with Tailwind’s rounded-3xl (24px); the mocks use <code>--radius-2xl</code> (28px), the nearest token.",
+}
+
+# ------------------------------------------------------ illustration label ----
+def changed(markup, old, new):
+    """Change a specimen for a do/don't, and fail loudly if the mock no longer holds what is being changed."""
+    if old not in markup:
+        raise SystemExit(f"c_events: {old!r} is not in the specimen")
+    return markup.replace(old, new, 1)
+
+
+LABEL_ON_HERO = re.sub(r'href="#[^"]+"', 'href="#"', part("pages/collection/illustration", "collection-hero"))
+LABEL = changed(part("pages/event/illustration", "illustration-label"), " photo-gallery__label", "")
+LABEL_CODE = """<div class="photo-gallery__frame">
+  <img class="photo-gallery__main" src="…" alt="A low table set with an open picture book, paintbrushes and two small stools">
+  <span class="illustration-label photo-gallery__label"><span class="visually-hidden">, </span>Illustration</span>
+</div>
+
+<div class="collection-hero">
+  <img class="collection-hero__img" src="…" alt="…" data-focus="bottom">
+  <div class="collection-hero__label"><span class="illustration-label"><span class="visually-hidden">, </span>Illustration</span></div>
+  <div class="collection-hero__band">…</div>
+</div>"""
+
+illustration_label = {
+    "slug": "illustration-label",
+    "name": "Illustration label",
+    "group": "Oggio",
+    "lead": "The word “Illustration” on a small solid chip, on a picture that was generated and not photographed.",
+    "native": "<code>&lt;span&gt;</code> of text placed over an <code>&lt;img&gt;</code>",
+    "overview": "<p>Use on a picture a model made, so a family is never left to take it for a photograph of the event (L2-367). It goes on the main photo "
+                "of an event page, in the <a href=\"photo-gallery.html\">photo gallery</a>, and on the hero of a collection page, in the "
+                "<a href=\"collection-hero.html\">collection hero</a>. A picture that was uploaded or came from a listing has none. The label is text "
+                "over the picture, never drawn into it, so it stays sharp, takes the theme and can be read aloud. In Oggio Admin the same pictures "
+                "are marked “Generated” in the <a href=\"image-gallery.html\">image gallery</a>.</p>",
+    "anatomy": {
+        "figure": block(GALLERY_MADE, "32rem"),
+        "callouts": [(34, 14)],
+        "parts": [("Chip", "A pill in the surface colour with a light shadow, 12px from the top and left of the picture."),
+                  ("Word", "“Illustration”, caption size, semibold, in the default text colour."),
+                  ("Hidden comma", "A visually hidden “, ” before the word, so a screen reader pauses between the alt text and the label.")],
+    },
+    "variants": [
+        {"title": "On an event’s photo", "html": block(GALLERY_MADE, "32rem"), "code": LABEL_CODE,
+         "caption": "Top left of the cover. The thumbnails are under the photo, so nothing else is in this corner."},
+        {"title": "On a collection’s hero", "html": block(LABEL_ON_HERO),
+         "caption": "Top left, in line with the page’s content and clear of the band that holds the name and tagline."},
+        {"title": "Alone", "html": LABEL, "caption": "The chip itself. Whatever holds the picture places it."},
+    ],
+    "sizes": {"na": "One size: caption text with 4px above and below and 12px at each side."},
+    "states": {"na": "Static. It takes no focus and lets the pointer through, so a tap or a click reaches the picture under it."},
+    "responsive": ["On an event’s photo it stays 12px from the top left at every width.",
+                   "On a collection’s hero it sits 16px from the top and lines up with the page’s content: the page margin on a phone, the content column on a wide screen.",
+                   "It never wraps, and it never moves to make room: the band on a hero grows downward, away from it."],
+    "theming": "The chip is <code>--color-bg-surface</code> with <code>--color-fg-default</code> text: a light pill in the light theme and a dark one in the dark theme. "
+               "It is solid, not see-through, so the picture behind it never changes its contrast.",
+    "themes": block(GALLERY_MADE, "24rem"),
+    "a11y": a11y("Plain text that follows the picture in the document. It is not an image, not part of the picture and not hidden from assistive technology.",
+                 "A screen reader reads the picture’s alt text, then “Illustration”, once. The label is not repeated in the alt text, in a "
+                 "<code>title</code> or on the thumbnails.",
+                 [("Label on any picture", "--color-fg-default", "--color-bg-surface", 4.5)],
+                 touch="Not a target. It ignores the pointer, and it is kept clear of every control: thumbnails, Share and the band’s text."),
+    "content": ["Always the one word “Illustration”. Do not name the model, the prompt or who made the picture: none of that is public.",
+                "Only on the event page’s main photo and the collection page’s hero. Cards, carousels and emails carry no label.",
+                "It follows the picture, not the page: when a visitor chooses another photo that was uploaded, the label goes."],
+    "dos": [
+        (block(LABEL_ON_HERO), "Keep it at the top left, clear of the name and tagline.",
+         block(changed(LABEL_ON_HERO, 'class="collection-hero__label"', 'class="collection-hero__label" style="align-self: end"')),
+         "At the bottom it lies over the count and the name."),
+        (block(GALLERY_MADE, "20rem"), "Keep the chip solid.",
+         block(changed(GALLERY_MADE, 'class="illustration-label photo-gallery__label"',
+                       'class="illustration-label photo-gallery__label" style="background: none; box-shadow: none"'), "20rem"),
+         "Text straight on a picture can fall below 4.5:1 wherever the picture is close to the text’s colour."),
+    ],
+    "code": LABEL_CODE,
+    "classes": [(".illustration-label", "The chip and its word."), (".photo-gallery__label", "Places it on an event’s photo."),
+                (".collection-hero__label", "Places it on a collection’s hero, in line with the page."),
+                (".visually-hidden", "Hides the comma that separates the label from the alt text.")],
+    "sources": ["pages/event/illustration", "pages/collection/illustration"],
+    "drift": "none. The design drew a white pill with ink text; the surface colour keeps that in the light theme and gives a dark pill in the dark theme.",
 }
 
 # -------------------------------------------------------------- fact list ----
@@ -519,7 +607,10 @@ similar_events = {
                  touch="Scroll buttons are 44 by 44px."),
     "content": ["“15 events like this one”, with the real number.", "A household’s row adds “, picked for your family”. A visitor’s never does.",
                 "“We couldn’t load suggestions just now.” says what failed and nothing about why."],
-    "dos": [(ROW_FEW, "Show the row from three events.", block(ONE.format(CARD)), "One card is not a row. Leave the section out.")],
+    "dos": [(ROW_FEW, "Show the row from three events.", block(ONE.format(CARD)), "One card is not a row. Leave the section out."),
+            (ROW_FAILED, "Say what failed and offer Try again.",
+             changed(ROW_FAILED, "We couldn’t load suggestions just now.", "Error 503: the suggestions service timed out."),
+             "A cause the family cannot act on. Say what failed and nothing about why.")],
     "code": ROW_CODE,
     "classes": [(".carousel--similar", 'The row, on top of the <a href="event-carousel.html">event carousel</a> classes.'),
                 (".carousel__failed", "The message and Try again."), (".skeleton--card", "A placeholder photo.")],
@@ -556,7 +647,9 @@ similar_card = {
     "content": ["A reason is three to six words: “Also at Rockcliffe Park branch”, “More books & stories in Ottawa”, “Families love it”.",
                 "It never says anything about the household.", "Leave out ages when Oggio does not hold them."],
     "dos": [(block(ONE.format(CARD)), "Say why the event is here in a few words.",
-             block(ONE.format(CARD.replace("Also at Rockcliffe Park branch", "Because Ada likes stories"))), "Never name a child. Anyone may be reading.")],
+             block(ONE.format(CARD.replace("Also at Rockcliffe Park branch", "Because Ada likes stories"))), "Never name a child. Anyone may be reading."),
+            (block(ONE.format(CARD)), "Give the ages only when Oggio holds them.",
+             block(ONE.format(changed(CARD, " · ages 2–6", " · ages unknown"))), "A gap in Oggio’s records is not a fact about the event. Leave it out.")],
     "code": CARD_CODE,
     "classes": [(".similar-card", "The card, one link."), (".similar-card__art", "The photo."), (".similar-card__reason", "Why it is here."),
                 (".similar-card__title", "The title."), (".similar-card__meta", "A line of facts."), (".similar-card__hide", "“Not interested”.")],
@@ -565,4 +658,4 @@ similar_card = {
 }
 
 
-COMPONENTS = [photo_gallery, fact_list, status_banner, action_bar, event_panel, share_sheet, similar_events, similar_card]
+COMPONENTS = [photo_gallery, illustration_label, fact_list, status_banner, action_bar, event_panel, share_sheet, similar_events, similar_card]
