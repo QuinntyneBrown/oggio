@@ -1,0 +1,39 @@
+@startuml
+title Class structure — Create and remove events from og
+class CliHost
+class CommandDefinition
+class EventCommands {
+  +Create(input, image, preview)
+  +Remove(ids, preview)
+}
+class CollectionCommands {
+  +Membership(slug, ids, add, preview)
+}
+class ImportPlanner
+class TransferCommitter
+class StagedFile
+class EventImages {
+  +Apply(requests)
+}
+class CollectionEditor {
+  +Apply(stored, edit, open)
+}
+class CollectionEditStore {
+  +Save(book, version)
+  +May(procedure)
+}
+class Verification {
+  +EventId(listing)
+}
+CliHost --> CommandDefinition
+CliHost --> EventCommands
+CliHost --> CollectionCommands
+EventCommands --> StagedFile
+EventCommands --> ImportPlanner
+EventCommands --> TransferCommitter
+EventCommands --> EventImages
+EventCommands --> Verification
+EventCommands --> CollectionCommands : drops removed events
+CollectionCommands --> CollectionEditor
+CollectionCommands --> CollectionEditStore
+@enduml

@@ -11,6 +11,7 @@ The proposed `og` command moves events between local SQLite and production Azure
 | Apply changes and recover from failures | [Import events](import-events/README.md) | `L2-257`, `L2-262`, `L2-263` |
 | Trace what families see after a transfer | [Show imported events in the catalogue](show-imported-events/README.md) | `L2-264` |
 | Give events pictures from a file, their listing or Nano Banana | [Add pictures to events](attach-event-images/README.md) | `L2-345` to `L2-351` |
+| Create one event with a picture, remove events, add or remove events in a collection | [Create and remove events from og](manage-events/README.md) | `L2-370` to `L2-372` |
 | Generate a collection's hero with Nano Banana | [Generate a collection's hero](generate-collection-hero/README.md) | `L2-357` |
 | List, export, update, publish and schedule collections; set a hero from a file; fill in member events' pictures | [Manage collections from og](manage-collections/README.md) | `L2-352`, `L2-358`, `L2-359`, `L2-361`, `L2-362` |
 

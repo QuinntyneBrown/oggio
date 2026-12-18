@@ -1,0 +1,26 @@
+@startuml
+title Remove an event — og events remove
+actor Operator
+participant "EventCommands" as cmd
+participant "TransferCommitter" as import
+participant "CollectionCommands" as collections
+participant "CollectionEditStore" as store
+
+Operator -> cmd : og events remove --event id --confirm (L2-371)
+cmd -> cmd : find each event (EffectiveFeed.Blocks)
+alt unknown ID or source-only event
+  cmd --> Operator : exit 2, nothing changed
+end
+cmd -> collections : hand-picked collections that list it
+cmd -> store : May(SaveCollectionEdits), May(ApplyEventImport)
+alt role missing
+  cmd --> Operator : exit 3, nothing changed
+else --dry-run
+  cmd --> Operator : what would go, collections named
+else remove
+  cmd -> collections : drop the IDs from the drafts (one save)
+  collections -> store : SaveCollectionEdits over the version read
+  cmd -> import : drop the imported listings
+  cmd --> Operator : one line per event, one summary
+end
+@enduml
