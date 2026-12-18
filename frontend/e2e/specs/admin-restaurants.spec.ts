@@ -77,13 +77,16 @@ test('adds a restaurant: refuses to publish what is missing, then saves a draft 
   await restaurants.open('/restaurants');
   await restaurants.openAdd();
   await expect(restaurants.title).toHaveText('Add restaurant');
+  await expect(restaurants.toFinish).toContainText('6 things to finish');
   await restaurants.enter('Name', 'Garden Table');
   await restaurants.enter('Cuisine', 'Brunch');
+  await expect(restaurants.toFinish).toContainText('4 things to finish');
   await restaurants.tick('Kids’ menu');
   await restaurants.choose('Publish');
   await expect(restaurants.alert).toContainText('Add the address.');
   expect(api.restaurants.filter((item) => item.name === 'Garden Table')).toHaveLength(1);
   await restaurants.enter('Address', '1 Main St');
+  await expect(restaurants.toFinish).toContainText('3 things to finish');
   await restaurants.choose('Save draft');
   await expect(restaurants.status).toContainText('Draft saved. Only admins can see it.');
   // The first save made it, so the second changed it and added no other.

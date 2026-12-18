@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Button, Link, PageHeading, TextField } from '@oggio/components';
 import { RestaurantsApi, type RestaurantDetails } from './restaurants-api';
@@ -163,6 +163,12 @@ const blank = (): RestaurantDetails => ({
           }
         </fieldset>
         <p class="muted">Photos are kept as they are.</p>
+        @if (todo().length) {
+          <p class="muted">
+            {{ todo().length }} {{ todo().length === 1 ? 'thing' : 'things' }} to finish before it
+            can be published: {{ todo().join(', ') }}
+          </p>
+        }
         <div class="bar">
           <og-button variant="secondary" [disabled]="busy()" (activated)="save(false)"
             >Save draft</og-button
@@ -182,6 +188,21 @@ export class RestaurantForm {
   protected readonly family = FAMILY;
   protected readonly days = DAYS;
   protected readonly week = signal<Line[][]>(emptyWeek());
+  /** What a draft still needs before it can be published (L2-374 criterion 4). */
+  protected readonly todo = computed(() =>
+    (
+      [
+        ['name', this.name()],
+        ['cuisine', this.cuisine()],
+        ['summary', this.summary()],
+        ['address', this.address()],
+        ['area', this.area()],
+        ['opening hours', this.periods().length ? 'x' : ''],
+      ] as const
+    )
+      .filter(([, value]) => !value.trim())
+      .map(([label]) => label),
+  );
   private kept = blank();
   protected readonly loading = signal(!!this.id);
   protected readonly busy = signal(false);
