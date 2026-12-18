@@ -23,7 +23,8 @@ public static class CollectionFacts
 
     /// <param name="catalogue">The Admin catalogue, whose described pictures decide what a collection can show.</param>
     public static EventSources Read(DbConnection connection, bool production, Catalogue catalogue, DateTimeOffset now) =>
-        new(new Stored(Events(connection, production, now)), new Described(catalogue), new Numbers(Scores(connection, production)));
+        new(new Stored(Events(connection, production, now)), new Described(catalogue), new Numbers(Scores(connection, production)),
+            Tags(connection, production));
 
     /// <summary>The pictures of one event that families can see: those with alt text that Oggio hosts, cover first (L2-294).</summary>
     public static EventPhoto[] Photos(Catalogue catalogue, string eventId) =>
@@ -78,6 +79,38 @@ public static class CollectionFacts
             scores[reader.GetString(0)] = live;
         }
         return scores;
+    }
+
+    // The tags a rule can read (L2-396). A sign-in from before the tag grants reads none, as og did before tags, so
+    // no command that counts a collection stops working until infra/setup.ps1 -PermissionsOnly has run.
+    private static Tagged? Tags(DbConnection connection, bool production)
+    {
+        try
+        {
+            using var command = connection.CreateCommand();
+            command.CommandText = production
+                ? "SELECT ItemId, Label FROM dbo.ItemTags WHERE Kind = 'event' ORDER BY AddedTicks"
+                : "SELECT ItemId, Label FROM ItemTags WHERE Kind = 'event' ORDER BY AddedTicks";
+            using var reader = command.ExecuteReader();
+            var tags = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+            while (reader.Read())
+            {
+                if (!tags.TryGetValue(reader.GetString(0), out var carried)) tags[reader.GetString(0)] = carried = [];
+                carried.Add(reader.GetString(1));
+            }
+            return new(tags.ToDictionary(pair => pair.Key, pair => pair.Value.ToArray(), StringComparer.Ordinal));
+        }
+        catch (DbException)
+        {
+            return null;
+        }
+    }
+
+    private sealed class Tagged(IReadOnlyDictionary<string, string[]> tags) : IEventTags
+    {
+        private readonly Guid revision = Guid.NewGuid();
+        public Task<Guid?> Revision(CancellationToken token) => Task.FromResult<Guid?>(revision);
+        public Task<IReadOnlyDictionary<string, string[]>> OfEvents(CancellationToken token) => Task.FromResult(tags);
     }
 
     private sealed class Stored(KnownEvent[] upcoming) : IListings

@@ -11,6 +11,7 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
     public bool Collections => Name.StartsWith("collections ", StringComparison.Ordinal);
     public bool Hero => Name.StartsWith("collections hero ", StringComparison.Ordinal);
     public bool Restaurants => Name.StartsWith("restaurants ", StringComparison.Ordinal);
+    public bool Tags => Name.StartsWith("tags ", StringComparison.Ordinal);
     public bool Create => Name == "events create";
     private static readonly string[] Write = ["--local", "--production", "--dry-run", "--confirm", "--json"];
 
@@ -56,6 +57,18 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
         new("events images remove", "Remove one picture from an event.",
             Write, ["--event", "--image"],
             ["og events images remove --production --event <id> --image <image id> --confirm"]),
+        new("tags list", "List the tags in use with how many events, restaurants and films carry each, or the tags of one item.",
+            ["--local", "--production", "--json"], [],
+            ["og tags list --production",
+             "og tags list --local --kind restaurant --item pasta-corner"])
+            { Optional = ["--kind", "--item"] },
+        new("tags add", "Put tags on one event, restaurant or film. Several tags are separated by commas.",
+            Write, ["--kind", "--item", "--tag"],
+            ["og tags add --production --kind event --item <id> --tag \"Date Night,18+\" --dry-run",
+             "og tags add --local --kind film --item 1184918 --tag \"Rainy day\""]),
+        new("tags remove", "Take tags off one event, restaurant or film.",
+            Write, ["--kind", "--item", "--tag"],
+            ["og tags remove --production --kind restaurant --item pasta-corner --tag \"18+\" --confirm"]),
         new("restaurants list", "List restaurants with their status, cuisine, area, price range and photos.",
             ["--local", "--production", "--json"], [],
             ["og restaurants list --production",
@@ -184,7 +197,10 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
         ["--area"] = "Only restaurants in this area, such as Centretown.",
         ["--cuisine"] = "Only restaurants of this cuisine or type, such as Italian.",
         ["--status"] = "Only restaurants that are draft, published or closed.",
-        ["--restaurant"] = "The restaurant's link, as Oggio Admin shows it: oggio.ca/restaurants/<link>. An old link works too."
+        ["--restaurant"] = "The restaurant's link, as Oggio Admin shows it: oggio.ca/restaurants/<link>. An old link works too.",
+        ["--kind"] = "What the item is: event, restaurant or film.",
+        ["--item"] = "The event's ID, the restaurant's link or ID, or the film's number.",
+        ["--tag"] = "One tag, or several separated by commas. Each is 1 to 60 characters of plain text."
     };
 
     public static string Help(string? name = null)
@@ -230,6 +246,11 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
         if (commands.Any(c => c.Restaurants))
         {
             text.AppendLine("list and show need the oggio_restaurant_reader role in production. publish, unpublish, close and remove change one restaurant and need oggio_restaurant_writer.");
+        }
+        if (commands.Any(c => c.Tags))
+        {
+            text.AppendLine("Tags are staff's own labels and never show to families. An event is named by its ID, a restaurant by its");
+            text.AppendLine("link or ID and a film by its number. list needs the oggio_tag_reader role in production, and add and remove need oggio_tag_writer.");
         }
         if (commands.Any(c => c.Collections && !c.Hero))
         {

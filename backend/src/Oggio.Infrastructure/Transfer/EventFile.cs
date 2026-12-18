@@ -20,4 +20,6 @@ public interface ITransferSink
 {
     void Listing(int feed, int index, Listing item);
     void Feed(FeedHeader header);
+    /// <summary>The tags staff gave one event (L2-397 criterion 6). A file from before tags has none.</summary>
+    void Tags(string eventId, string[] tags) { }
 }

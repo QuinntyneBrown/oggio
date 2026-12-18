@@ -50,6 +50,7 @@ public static class CliHost
         if (command.Images) return EventImages.Run(command, given, output, error, environment);
         if (command.Hero) return CollectionHero.Run(command, given, output, error, environment);
         if (command.Restaurants) return RestaurantCommands.Run(command, given, output, error, environment);
+        if (command.Tags) return TagCommands.Run(command, given, output, error, environment);
         if (command.Collections) return CollectionCommands.Run(command, given, output, error, environment);
         if (command.Create || command.Name == "events remove") return EventCommands.Run(command, given, output, error, environment);
         if (command.Name == "events validate")
