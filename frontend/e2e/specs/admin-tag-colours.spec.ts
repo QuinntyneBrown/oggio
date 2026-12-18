@@ -17,7 +17,8 @@ test.beforeEach(({ api }) => {
       updatedAt: '2026-12-18T09:00:00Z',
     },
   ];
-  api.tags = { 'restaurant/1': ['Date Night', 'Rainy day', 'Expensive'] };
+  // A film keeps Rainy day in use after the restaurant drops it, so it stays a suggestion.
+  api.tags = { 'restaurant/1': ['Date Night', 'Rainy day', 'Expensive'], 'film/5': ['Rainy day'] };
   api.tagStyles = {
     'date night': { colour: 'rose', meaning: 'Good for parents on a night off.' },
     'rainy day': { colour: 'sky', meaning: '' },
