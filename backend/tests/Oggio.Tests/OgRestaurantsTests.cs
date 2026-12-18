@@ -448,11 +448,14 @@ public sealed class OgRestaurantsTests : IDisposable
     }
 
 
+    private static int shade;
+
+    // Each picture differs, because the same picture is added to a restaurant once (L2-382 criterion 8).
     private string Picture(int width = 1800, int height = 1000)
     {
         var path = site.File("photo-" + Guid.NewGuid().ToString("N") + ".jpg");
         using var bitmap = new SKBitmap(width, height);
-        bitmap.Erase(new SKColor(90, 120, 160));
+        bitmap.Erase(new SKColor((byte)(40 + Interlocked.Increment(ref shade) * 7 % 180), 120, 160));
         using var data = bitmap.Encode(SKEncodedImageFormat.Jpeg, 85);
         File.WriteAllBytes(path, data.ToArray());
         return path;
@@ -508,6 +511,22 @@ public sealed class OgRestaurantsTests : IDisposable
         Assert.Equal(2, check.RestaurantPhotos.Count(x => x.Origin == "upload"));
         // Pasta Corner has photos and is left alone.
         Assert.Equal(2, check.RestaurantPhotos.Count(x => x.RestaurantId == check.Restaurants.Single(r => r.Slug == "pasta-corner").Id));
+    }
+
+    // L2-382 criterion 8: the same file added twice to one restaurant adds nothing the second time.
+    [Fact]
+    public async Task TheSameFileAddedTwiceAddsNothingTheSecondTime()
+    {
+        await Seed();
+        var file = Picture();
+        Assert.Equal(0, site.Og("restaurants", "images", "set", "--local", "--restaurant", "bangkok-table", "--file", file, "--alt", "The patio").Exit);
+        var again = site.Og("restaurants", "images", "set", "--local", "--restaurant", "bangkok-table", "--file", file, "--alt", "The patio again");
+        Assert.Equal(0, again.Exit);
+        Assert.Contains("already has that photo", again.Out + again.Error);
+        using var db = site.Db();
+        Assert.Equal(1, db.RestaurantPhotos.Count(x => x.Alt.StartsWith("The patio")));
+        // Another restaurant may hold the same picture.
+        Assert.Equal(0, site.Og("restaurants", "images", "set", "--local", "--restaurant", "kanata-kitchen", "--file", file, "--alt", "The patio").Exit);
     }
 
     [Fact]
