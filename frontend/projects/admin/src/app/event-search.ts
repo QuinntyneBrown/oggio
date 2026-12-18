@@ -1,3 +1,4 @@
+import type { TagChoice } from '@oggio/components';
 import { computed, signal } from '@angular/core';
 import {
   compile,
@@ -45,6 +46,25 @@ function listedValues(term: string) {
     return { field: match[1].toLowerCase() as ListField, values: values as string[] };
   } catch {
     // Such as `IN (null)`, which the list cannot show. It stays a condition of its own.
+    return null;
+  }
+}
+
+/** A condition the Tags filter wrote: must-have tags, any of several, or tags to leave out (L2-394). */
+const tagOne = /^tag\s*=\s*("(?:[^"\\]|\\.)*")$/i;
+const tagAny = /^tag\s+IN\s*\((.*)\)$/is;
+const tagNot = /^NOT\s+tag\s*(?:=\s*("(?:[^"\\]|\\.)*")|IN\s*\((.*)\))$/is;
+function tagTerm(term: string): { kind: 'must' | 'any' | 'not'; tags: string[] } | null {
+  const [one, any, not] = [tagOne.exec(term), tagAny.exec(term), tagNot.exec(term)];
+  const list = one?.[1] ?? any?.[1] ?? not?.[1] ?? not?.[2];
+  if (list === undefined) return null;
+  try {
+    const tags: unknown = JSON.parse('[' + list + ']');
+    // `tag = null` and the like stay conditions of their own.
+    if (!Array.isArray(tags) || !tags.length || tags.some((tag) => typeof tag !== 'string'))
+      return null;
+    return { kind: not ? 'not' : any && tags.length > 1 ? 'any' : 'must', tags: tags as string[] };
+  } catch {
     return null;
   }
 }
@@ -188,6 +208,34 @@ export class EventSearch {
     const on = this.times();
     this.setTimes(on.includes(name) ? on.filter((item) => item !== name) : [...on, name]);
   }
+  /** What the Tags filter shows: the tag conditions of the query (L2-394 criterion 7). */
+  readonly tagChoice = computed<TagChoice>(() => {
+    const found = this.applied().terms.flatMap((term) => tagTerm(term) ?? []);
+    const any = found.filter((term) => term.kind === 'any');
+    const must = found.filter((term) => term.kind === 'must').flatMap((term) => term.tags);
+    // "Any of them" is one IN condition alone. Anything else reads as all of them.
+    const anyOf = any.length === 1 && !must.length;
+    return {
+      must: anyOf ? any[0].tags : must,
+      not: found.filter((term) => term.kind === 'not').flatMap((term) => term.tags),
+      match: anyOf ? 'any' : 'all',
+    };
+  });
+  private ownsTag(term: string) {
+    const found = tagTerm(term);
+    if (!found) return false;
+    // A second IN condition beside other tag conditions was typed by hand. It stays as it is.
+    return found.kind !== 'any' || this.tagChoice().match === 'any';
+  }
+  setTags({ must, not, match }: TagChoice) {
+    this.swap(
+      (term) => this.ownsTag(term),
+      ...(match === 'any' && must.length > 1
+        ? [condition('tag', 'IN', must)]
+        : must.map((tag) => condition('tag', '=', tag))),
+      not.length ? 'NOT ' + condition('tag', 'IN', not) : '',
+    );
+  }
   /** The ticked values of a list, as the query spells them. */
   picked(field: ListField) {
     return this.applied().terms.flatMap((term) => {
@@ -238,6 +286,19 @@ export class EventSearch {
                 : `Ages up to ${young}`,
             ...ages,
           );
+      } else if (tagTerm(term) && this.ownsTag(term)) {
+        const { kind, tags } = tagTerm(term)!;
+        const choice = this.tagChoice();
+        const rest = (from: string[]) => from.filter((tag) => !tags.includes(tag));
+        chips.push({
+          label: (kind === 'not' ? 'Not tagged: ' : 'Tag: ') + tags.join(' or '),
+          remove: () =>
+            this.setTags(
+              kind === 'not'
+                ? { ...choice, not: rest(choice.not) }
+                : { ...choice, must: rest(choice.must) },
+            ),
+        });
       } else if (list)
         for (const value of list.values)
           chips.push({ label: value, remove: () => this.toggleValue(list.field, value) });

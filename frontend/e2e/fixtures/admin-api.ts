@@ -720,7 +720,13 @@ export class AdminServer {
       return json({ count: this.restaurantFeed.at(-1) ?? 0, most: 6 });
     }
     if (resource === 'restaurants') {
-      if (method === 'GET' && !id) return json({ restaurants: this.restaurants });
+      if (method === 'GET' && !id)
+        return json({
+          restaurants: this.restaurants.map((row) => ({
+            ...row,
+            tags: this.tags['restaurant/' + row.id] ?? [],
+          })),
+        });
       if (method === 'POST' && !id) {
         const sent = request.postDataJSON() as Record<string, unknown>;
         this.restaurantSent.push(sent);
@@ -836,8 +842,16 @@ export class AdminServer {
       this.session.me = null;
       return route.fulfill({ status: 204 });
     }
-    if (method === 'GET' && resource === 'events' && !id)
-      return json({ ...this.data, scores: this.listed() });
+    if (method === 'GET' && resource === 'events' && !id) {
+      // As the server does, each event's facts carry staff's tags (L2-392).
+      const known = (this.data as { facts?: Record<string, object> }).facts;
+      const facts = known && { ...known };
+      if (facts)
+        for (const [item, tags] of Object.entries(this.tags))
+          if (item.startsWith('event/') && facts[item.slice(6)])
+            facts[item.slice(6)] = { ...facts[item.slice(6)], tags };
+      return json({ ...this.data, ...(facts ? { facts } : {}), scores: this.listed() });
+    }
     if (resource === 'events' && action === 'score') {
       const score = this.scores.get(id);
       if (!score) return route.fulfill({ status: 404 });

@@ -8,6 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { formatDate, Location } from '@angular/common';
+import { tagParams, tagsAsked } from './tag-address';
 import { EventSearch } from './event-search';
 import { EventSearchTools } from './event-search-tools';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -19,6 +20,7 @@ import {
   Menu,
   PageHeading,
   ScoreBadge,
+  TagList,
   Tabs,
   TextField,
 } from '@oggio/components';
@@ -42,6 +44,7 @@ type Row = ReturnType<typeof eventRow>;
     PageHeading,
     ScoreBadge,
     Tabs,
+    TagList,
     TextField,
     Feedback,
     EventSearchTools,
@@ -93,6 +96,14 @@ export class Events {
     return days;
   });
 
+  /** Each tagged event's tags, by event ID (L2-394). */
+  protected readonly tagsOf = computed(() => {
+    const tags: Record<string, string[]> = {};
+    for (const [id, facts] of Object.entries(this.data()?.facts ?? {}))
+      if (facts.tags?.length) tags[id] = facts.tags;
+    return tags;
+  });
+
   constructor() {
     const location = inject(Location);
     this.list.query.set(this.params.get('q') ?? '');
@@ -102,6 +113,9 @@ export class Events {
       this.search.edit(query);
       this.search.applyFilter(query);
     }
+    // An address that names tags alone, such as a link from the Tags page, becomes tag conditions (L2-394).
+    const asked = tagsAsked(this.params);
+    if (!query && (asked.must.length || asked.not.length)) this.search.setTags(asked);
     effect(() =>
       this.search.today.set(
         this.data()?.today ??
@@ -116,6 +130,7 @@ export class Events {
           show: this.tabs[this.filter()].key || null,
           q: this.list.query() || null,
           query: this.search.applied().text || null,
+          ...tagParams(this.search.tagChoice()),
         },
       });
       location.replaceState(this.router.serializeUrl(view), '', location.getState());
