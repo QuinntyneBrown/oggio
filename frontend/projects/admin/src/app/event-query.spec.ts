@@ -126,6 +126,14 @@ describe('event query', () => {
     expect(query.terms).toEqual(['driveMinutes <= 60']);
     expect(compile('from "K1P"').origin).toBe('K1P');
     expect(compile('price = 0').origin).toBeNull();
+    // An address is read by the postal code it holds (L2-396 criterion 9).
+    expect(compile('driveMinutes <= 15 FROM "301 Front St W, Toronto, ON M5V 2T6"').origin).toBe(
+      'M5V 2T6',
+    );
+    expect(compile('FROM "100 queen st w, toronto on m5h2n2, Canada"').origin).toBe('M5H 2N2');
+    expect(() => compile('FROM "301 Front St W, Toronto"')).toThrow(
+      /Use a postal code, or an address with its postal code.*\(column 6\)$/,
+    );
     for (const q of [
       'FROM Toronto',
       'FROM "12345"',

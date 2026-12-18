@@ -84,6 +84,14 @@ export function postalCode(text: string) {
   if (!/^[A-Z]\d[A-Z](\d[A-Z]\d)?$/.test(code)) return null;
   return code.length > 3 ? code.slice(0, 3) + ' ' + code.slice(3) : code;
 }
+/**
+ * Where drives start: a postal area or code, or an address, which is read by the full postal code it
+ * holds. Oggio looks up no addresses, so an address without its code is not a place it can find.
+ */
+export function originCode(text: string) {
+  const found = text.match(/[A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d/g);
+  return postalCode(text) ?? (found ? postalCode(found[found.length - 1]) : null);
+}
 function read(item: PickedEvent, key: Field, eligible: Eligible): Scalar | string[] {
   const f = item.facts;
   switch (key) {
@@ -306,11 +314,14 @@ export function compile(text: string, scope: SearchScope = 'picker') {
   if (take('FROM')) {
     let code: string | null = null;
     try {
-      code = word().startsWith('"') ? postalCode(JSON.parse(word())) : null;
+      code = word().startsWith('"') ? originCode(JSON.parse(word())) : null;
     } catch {
       // An unclosed quote is reported as a postal code to correct.
     }
-    if (!code) fail('Use a postal code in double quotes, for example "M5V 2T6".');
+    if (!code)
+      fail(
+        'Use a postal code, or an address with its postal code, in double quotes, for example "M5V 2T6".',
+      );
     origin = code;
     cursor++;
   }
