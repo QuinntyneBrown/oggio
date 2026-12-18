@@ -46,6 +46,12 @@ BEGIN
   GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.EventDetails TO [oggio-api]
   GRANT SELECT, DELETE ON dbo.EventDetails TO [oggio-job]
 END
+IF OBJECT_ID('dbo.ItemTags') IS NOT NULL
+BEGIN
+  -- Staff tag events, restaurants and films in Oggio Admin. The daily refresh erases the tags of expired events (L2-391).
+  GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.ItemTags TO [oggio-api]
+  GRANT SELECT, DELETE ON dbo.ItemTags TO [oggio-job]
+END
 IF OBJECT_ID('dbo.EventEmbeddings') IS NOT NULL
 BEGIN
   -- Discovery keeps every event's vector current and deletes those of events that left. The API reads them, and
@@ -106,6 +112,8 @@ IF OBJECT_ID('dbo.CollectionMailings') IS NOT NULL
   GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.CollectionMailings TO [oggio-api]
 IF OBJECT_ID('dbo.Restaurants') IS NOT NULL
   GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.Restaurants TO [oggio-api]
+  -- The daily refresh reads which restaurants exist, to erase the tags of those that are gone (L2-391).
+  GRANT SELECT ON dbo.Restaurants TO [oggio-job]
 IF OBJECT_ID('dbo.RestaurantSlugs') IS NOT NULL
   GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.RestaurantSlugs TO [oggio-api]
 IF OBJECT_ID('dbo.RestaurantPhotos') IS NOT NULL
