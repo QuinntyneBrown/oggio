@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-378, L2-379, L2-380
+// Traces to: L2-378, L2-379, L2-380, L2-381
 // Description: og publishes, unpublishes, closes and removes one restaurant, and lists and shows the restaurants of one database without changing them, filters the list, follows an old link, and checks every flag before it opens a database.
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -345,6 +345,104 @@ public sealed class OgRestaurantsTests : IDisposable
     {
         var result = site.Og("restaurants", "create", "--production", "--input", Input());
         Assert.Equal(3, result.Exit);
+        Assert.DoesNotContain("Target:", result.Error);
+    }
+
+
+    private string Exported()
+    {
+        var path = site.File("restaurants-" + Guid.NewGuid().ToString("N") + ".json");
+        Assert.Equal(0, site.Og("restaurants", "export", "--local", "--output", path).Exit);
+        return path;
+    }
+
+    private static string Edit(string path, string slug, Action<JsonObject> change)
+    {
+        var document = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        change(document["restaurants"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string)x["slug"]! == slug));
+        File.WriteAllText(path, document.ToJsonString());
+        return path;
+    }
+
+    [Fact]
+    public async Task AnExportHoldsEveryRestaurantAndNeverReplacesAFile()
+    {
+        await Seed();
+        var path = Exported();
+        var restaurants = JsonNode.Parse(File.ReadAllText(path))!["restaurants"]!.AsArray();
+        Assert.Equal(["Bangkok Table", "Kanata Kitchen", "Pasta Corner"], restaurants.Select(x => (string)x!["name"]!));
+        var pasta = restaurants[2]!;
+        Assert.Equal("published", (string)pasta["status"]!);
+        Assert.Equal("11:30", (string)pasta["hours"]![0]!["opens"]!);
+        var again = site.Og("restaurants", "export", "--local", "--output", path);
+        Assert.Equal(4, again.Exit);
+        Assert.Equal(restaurants.ToJsonString(), JsonNode.Parse(File.ReadAllText(path))!["restaurants"]!.ToJsonString());
+    }
+
+    [Fact]
+    public async Task AnEditedExportSavesOnlyWhatChangedAndAnUntouchedOneChangesNothing()
+    {
+        await Seed();
+        var untouched = site.Og("restaurants", "update", "--local", "--input", Exported());
+        Assert.Equal(0, untouched.Exit);
+        Assert.Contains("Nothing differs", untouched.Out);
+
+        var path = Edit(Exported(), "pasta-corner", x => { x["cuisine"] = "Italian and pizza"; x["priceRange"] = 3; x["status"] = "closed"; });
+        var preview = site.Og("restaurants", "update", "--local", "--input", path, "--dry-run");
+        Assert.Contains("Would change 1 restaurant.", preview.Out);
+        using (var before = site.Db()) Assert.Equal("Italian", before.Restaurants.Single(x => x.Slug == "pasta-corner").Cuisine);
+
+        var saved = site.Og("restaurants", "update", "--local", "--input", path);
+        Assert.Equal(0, saved.Exit);
+        Assert.Contains("Changed 1 restaurant.", saved.Out);
+        using var db = site.Db();
+        var row = db.Restaurants.Single(x => x.Slug == "pasta-corner");
+        Assert.Equal(("Italian and pizza", 3, "og"), (row.Cuisine, row.PriceRange, row.UpdatedBy));
+        // The status is changed with publish, unpublish or close, never by an edit of the file.
+        Assert.Equal("published", row.Status);
+    }
+
+    [Fact]
+    public async Task ACopyThatIsOutOfDateIsRefusedWholeAndNothingIsOverwritten()
+    {
+        await Seed();
+        var stale = Exported();
+        // Someone else saves the restaurant after the export.
+        Assert.Equal(0, site.Og("restaurants", "update", "--local", "--input", Edit(Exported(), "pasta-corner", x => x["summary"] = "New summary.")).Exit);
+        Edit(stale, "pasta-corner", x => x["summary"] = "My older edit.");
+        Edit(stale, "bangkok-table", x => x["cuisine"] = "Lao");
+        var result = site.Og("restaurants", "update", "--local", "--input", stale);
+        Assert.Equal(2, result.Exit);
+        Assert.Contains("pasta-corner: it changed after you exported it", result.Error);
+        using var db = site.Db();
+        Assert.Equal("New summary.", db.Restaurants.Single(x => x.Slug == "pasta-corner").Summary);
+        Assert.Equal("Thai", db.Restaurants.Single(x => x.Slug == "bangkok-table").Cuisine);
+    }
+
+    [Fact]
+    public async Task ALinkCannotBeChangedAndEveryProblemIsNamed()
+    {
+        await Seed();
+        var renamed = site.Og("restaurants", "update", "--local", "--input", Edit(Exported(), "pasta-corner", x => x["slug"] = "pasta-place-2"));
+        Assert.Equal(2, renamed.Exit);
+        Assert.Contains("a link cannot change here", renamed.Error);
+        var bad = site.Og("restaurants", "update", "--local", "--input", Edit(Exported(), "pasta-corner", x => { x["name"] = ""; x["priceRange"] = 9; }));
+        Assert.Equal(2, bad.Exit);
+        Assert.Contains("Give the restaurant a name.", bad.Error);
+        Assert.Contains("price range", bad.Error);
+        using var db = site.Db();
+        Assert.Equal("Pasta Corner", db.Restaurants.Single(x => x.Slug == "pasta-corner").Name);
+    }
+
+    [Theory]
+    [InlineData("export")]
+    [InlineData("export", "--local", "--output", " ")]
+    [InlineData("update", "--local", "--input", "missing.json")]
+    [InlineData("update", "--local", "--production", "--input", "x.json")]
+    public void AnExportOrUpdateFlagOrFileErrorExitsTwoBeforeADatabaseIsOpened(params string[] args)
+    {
+        var result = site.Og(["restaurants", .. args]);
+        Assert.Equal(2, result.Exit);
         Assert.DoesNotContain("Target:", result.Error);
     }
 

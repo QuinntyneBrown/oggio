@@ -258,7 +258,7 @@ An import publishes events from a local source only when [publication-grants.jso
 | `og events remove` | `oggio_transfer_writer` and `oggio_collection_writer`, because it also takes the events out of hand-picked collections |
 | `og collections events add`, `remove` | `oggio_collection_writer` (`dbo.SaveCollectionEdits`) |
 | `og restaurants list`, `show` | `oggio_restaurant_reader` (`SELECT` on the restaurant tables; L2-378) |
-| `og restaurants create`, `publish`, `unpublish`, `close`, `remove` | `oggio_restaurant_writer` (`dbo.CreateRestaurant`, `dbo.SetRestaurantStatus`, `dbo.RemoveRestaurant`; L2-379, L2-380) |
+| `og restaurants create`, `update`, `publish`, `unpublish`, `close`, `remove` | `oggio_restaurant_writer` (`dbo.CreateRestaurant`, `dbo.UpdateRestaurant`, `dbo.SetRestaurantStatus`, `dbo.RemoveRestaurant`; L2-379 to L2-381) |
 
 A created event is saved as an event of the source `https://www.oggio.ca/` and is published at once, so run it with `--dry-run` first. A removed event must be one that og or an import added: an event that a source publishes comes back at that source's next refresh, so og refuses it.
 
