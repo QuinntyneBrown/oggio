@@ -113,7 +113,7 @@ public sealed class TakenSlugException(string slug) : Exception($"oggio.ca/c/{sl
 /// </summary>
 public sealed class AdminCollections(FamilyDb db, CollectionEvents events, CollectionPages pages, IListings listings, IEventPhotos photos,
     IScores scores, AdminDirectory directory, AdminCatalogue catalogue, CollectionMail mail, CollectionSignups signups, CollectionUpdates updates,
-    ICollectionStore store, TimeProvider clock)
+    ICollectionStore store, TimeProvider clock, IEventTags tags)
 {
     private const int LongestSearch = 100;
     private const int MostCovers = 24;
@@ -127,7 +127,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
     private Task<AdminDocument?> Load(CancellationToken token) =>
         db.AdminDocuments.SingleOrDefaultAsync(doc => doc.Id == CollectionStore.Id, token);
 
-    private Task<CollectionEvents.Open> Open(CancellationToken token) => events.Read(new(listings, photos, scores), token);
+    private Task<CollectionEvents.Open> Open(CancellationToken token) => events.Read(new(listings, photos, scores, tags), token);
 
     private static CollectionBook Book(AdminDocument? row) =>
         row == null ? new() : JsonSerializer.Deserialize<CollectionBook>(row.Data)!;
@@ -155,7 +155,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
         var book = Book(await Load(token));
         var item = book.Collections.Find(item => item.Id == id) ?? throw new KeyNotFoundException();
         var others = CollectionEditor.Others(item, book).ToDictionary(other => other.Id, CollectionEditor.Shown);
-        return (await pages.Preview(item.Draft, others.GetValueOrDefault, PhotoPath, new(listings, photos, scores), mail.Ready,
+        return (await pages.Preview(item.Draft, others.GetValueOrDefault, PhotoPath, new(listings, photos, scores, tags), mail.Ready,
             CollectionPages.Generated(book, item.Draft), token)).Bytes;
     }
 

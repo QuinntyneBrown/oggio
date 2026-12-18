@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-391, L2-392
+// Traces to: L2-391, L2-392, L2-396
 // Description: Staff tag events, restaurants and films through the Admin API and find them by tag. No public answer holds a tag.
 using System.Net;
 using System.Net.Http.Json;
@@ -185,6 +185,12 @@ public sealed class AdminTagTests : IAsyncLifetime
         Assert.Empty(Strings(events.GetProperty("facts").GetProperty(music).GetProperty("tags")));
         var row = (await admin.GetFromJsonAsync<JsonElement>("/api/admin/restaurants")).GetProperty("restaurants").EnumerateArray().Single();
         Assert.Equal(["Hidden gem"], Strings(row.GetProperty("tags")));
+        // L2-396 criterion 4: the event picker of a carousel and of the home page reads the same tags.
+        var picker = (await admin.GetFromJsonAsync<JsonElement>("/api/admin/carousels/events")).EnumerateArray().ToArray();
+        JsonElement Picked(string id) => picker.First(e => e.GetProperty("id").GetString() == id).GetProperty("facts").GetProperty("tags");
+        Assert.Equal(["Date Night"], Strings(Picked(swimming)));
+        // An untagged event carries an empty list.
+        Assert.All(picker.Where(e => e.GetProperty("id").GetString() != swimming), e => Assert.Empty(Strings(e.GetProperty("facts").GetProperty("tags"))));
         var films = await admin.GetFromJsonAsync<JsonElement>("/api/admin/films");
         Assert.Equal(["Rainy day"], Strings(films.GetProperty("tags").GetProperty(Film.ToString())));
     }

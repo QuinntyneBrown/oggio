@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-328, L2-329, L2-330, L2-333, L2-341
+// Traces to: L2-328, L2-329, L2-330, L2-333, L2-341, L2-396
 // Description: An admin chooses events by a rule. The server works them out for the editor, the list and the public page, and new events join by themselves.
 using System.Net;
 using System.Net.Http.Json;
@@ -211,6 +211,33 @@ public sealed class AdminCollectionRuleTests : IAsyncLifetime
         var view = await Ok(await visitor.GetAsync(Page));
         Assert.Equal(2, view.GetProperty("count").GetInt32());
         Assert.Equal(["Family swim", "Night swim"], Titles(view.GetProperty("sections")[0].GetProperty("events")));
+    }
+
+    // L2-396 criteria 3 to 5: a rule reads staff's tags, and the public page shows its events and no tag.
+    [Fact]
+    public async Task ARuleChoosesEventsByTheirTags()
+    {
+        async Task Tag(Listing item, params string[] tags) =>
+            await Ok(await admin.PutAsJsonAsync($"/api/admin/tags/event/{Id(item)}", new { tags }));
+        Assert.Empty((await Matched("tag = \"Date Night\"")).Titles);
+        await Tag(Swim, "Date Night", "Zebra-only-tag");
+        await Tag(East, "date night", "18+");
+        Assert.Equal(["Night swim", "Family swim"], (await Matched("tag = \"Date Night\"")).Titles);
+        Assert.Equal(["Family swim"], (await Matched("tag = \"date night\" AND NOT tag = \"18+\"")).Titles);
+        Assert.Equal(["Story by the fire"], (await Matched("tag = null AND activity = \"Storytime\"")).Titles);
+        Assert.Empty((await Matched("tag = \"Nobody\"")).Titles);
+
+        await Ok(await Publish(1, "rule", "tag = \"Date Night\""));
+        var page = await visitor.GetAsync(Page);
+        var body = await page.Content.ReadAsStringAsync();
+        Assert.Equal(["Night swim", "Family swim"], Titles(JsonDocument.Parse(body).RootElement.GetProperty("sections")[0].GetProperty("events")));
+        Assert.DoesNotContain("Zebra", body);
+        Assert.DoesNotContain("Date Night", body);
+        Assert.DoesNotContain("\"tags\"", body);
+
+        // A tag taken off in Admin leaves the editor's answer at once.
+        await Tag(East);
+        Assert.Equal(["Family swim"], (await Matched("tag = \"Date Night\"")).Titles);
     }
 
     // L2-342 criterion 3: a change to the catalogue reaches the published page.

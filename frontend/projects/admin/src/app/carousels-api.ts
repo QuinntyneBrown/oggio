@@ -90,6 +90,8 @@ export interface EventFacts {
   verified: boolean;
   reason: string | null;
   checkedAt: string;
+  /** The tags staff gave the event (L2-396). Absent means none. Admin only. */
+  tags?: string[];
 }
 
 export interface PickedEvent {

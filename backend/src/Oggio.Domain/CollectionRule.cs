@@ -6,7 +6,11 @@ namespace Oggio.Domain;
 
 /// <summary>The public facts of one event that a collection's rule can read (L2-328). The day and time are those where it is.</summary>
 public sealed record CollectionCandidate(string Id, string Title, string Venue, string Organiser, string City, string[] Activity,
-    string? Category, string Date, string StartTime, double? Price, int MinAge, int MaxAge, int? Score, bool Verified);
+    string? Category, string Date, string StartTime, double? Price, int MinAge, int MaxAge, int? Score, bool Verified)
+{
+    /// <summary>The tags staff gave the event (L2-396). A rule can read them. No public answer ever holds them.</summary>
+    public string[] Tags { get; init; } = [];
+}
 
 /// <summary>Why a rule cannot be read, in the words the browser uses, with the column it starts at.</summary>
 public sealed class RuleProblemException(string message, int offset) : Exception($"{message} (column {offset + 1})");
@@ -34,6 +38,7 @@ public sealed partial class CollectionRule
         ["maxAge"] = Kind.Number,
         ["activity"] = Kind.Text,
         ["category"] = Kind.Text,
+        ["tag"] = Kind.Text,
         ["price"] = Kind.Number,
         ["score"] = Kind.Number,
         ["verified"] = Kind.Flag
@@ -109,6 +114,7 @@ public sealed partial class CollectionRule
         "city" => item.City,
         "activity" => item.Activity,
         "category" => item.Category,
+        "tag" => item.Tags,
         "date" => item.Date,
         "startTime" => item.StartTime,
         "price" => item.Price,
@@ -145,6 +151,8 @@ public sealed partial class CollectionRule
             var fact = Read(item, field);
             // An unknown fact matches only a test for null.
             if (fact == null && !values.Contains(null)) return false;
+            // An item with no tags has none to compare, so only a test for null finds it.
+            if (field == "tag" && fact is string[] { Length: 0 }) return (op == "!=") != values.Contains(null);
             return (op == "!=") != (fact is string[] several ? several.Any(x => One(item, x, today)) : One(item, fact, today));
         };
     }

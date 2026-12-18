@@ -7,7 +7,11 @@ namespace Oggio.Api;
 
 public sealed record EventFacts(string Organiser, string Date, string StartTime, string City,
     double? Distance, int? DriveMinutes, int? MinAge, int? MaxAge, string[] Activity, string? Category,
-    decimal? Price, bool Verified, string? Reason, string CheckedAt);
+    decimal? Price, bool Verified, string? Reason, string CheckedAt)
+{
+    /// <summary>The tags staff gave the event, which a picker's query can read (L2-396). Admin only.</summary>
+    public string[] Tags { get; init; } = [];
+}
 
 public sealed record SampleCheck(int Count, int Total, string CheckedAt, bool OutsideDates)
 {
