@@ -1,5 +1,6 @@
 import type { Pick } from './pick';
 export interface Day {
+  unfilteredCarousels?: boolean;
   films?: FilmRelease[];
   filmSearch?: boolean;
   confidence: string;

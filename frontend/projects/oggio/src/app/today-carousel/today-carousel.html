@@ -9,7 +9,13 @@
       <p role="alert">We couldn’t load these events.</p>
       <og-button variant="secondary" (activated)="source.reload()">Try again</og-button>
     } @else if (row(); as carousel) {
-      <h1 ogPageHeading>{{ carousel.title }}</h1>
+      <h1 ogPageHeading>
+        @if (carousel.collectionSlug; as slug) {
+          <a [ogDestination]="'/c/' + slug">{{ carousel.title }}</a>
+        } @else {
+          {{ carousel.title }}
+        }
+      </h1>
       @if (carousel.note) {
         <p class="note">{{ carousel.note }}</p>
       }
@@ -17,7 +23,12 @@
       <ul>
         @for (item of carousel.events; track item.id) {
           <li>
-            <og-carousel-card [event]="item" [today]="carousel.date" [share]="share(item.id)" />
+            <og-carousel-card
+              [event]="item"
+              [today]="carousel.date"
+              [showDates]="!!carousel.unfiltered"
+              [share]="share(item.id)"
+            />
           </li>
         }
       </ul>

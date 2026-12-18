@@ -2,12 +2,18 @@
 <section [attr.aria-labelledby]="id">
   <div class="head">
     <div class="names">
-      <h3 [id]="id">{{ row.title }}</h3>
+      <h3 [id]="id">
+        @if (row.collectionSlug; as slug) {
+          <a [ogDestination]="'/c/' + slug">{{ row.title }}</a>
+        } @else {
+          {{ row.title }}
+        }
+      </h3>
       @if (row.note) {
         <p>{{ row.note }}</p>
       }
     </div>
-    <div class="tools">
+    <div class="tools" [hidden]="!row.events.length">
       @if (more()) {
         <a class="all" [ogDestination]="page()" (click)="opened.emit()"
           >All {{ row.count }}<span class="sr-only"> in {{ row.title }}</span
@@ -34,10 +40,18 @@
       </span>
     </div>
   </div>
-  <ul #track="ogScrollRow" [ogScrollRow]="row">
+  @if (!row.events.length) {
+    <p>No events yet.</p>
+  }
+  <ul [hidden]="!row.events.length" #track="ogScrollRow" [ogScrollRow]="row">
     @for (item of row.events; track item.id) {
       <li>
-        <og-carousel-card [event]="item" [today]="today()" [share]="share()(item.id)" />
+        <og-carousel-card
+          [event]="item"
+          [showDates]="showDates()"
+          [today]="today()"
+          [share]="share()(item.id)"
+        />
       </li>
     }
     @if (more()) {

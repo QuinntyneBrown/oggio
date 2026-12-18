@@ -31,7 +31,7 @@ import {
 import { Action, AdminApi } from './admin-api';
 import { EventPicker } from './event-picker';
 import { CarouselActions } from './carousel-actions';
-import { CarouselConfirm } from './carousel-confirm';
+import { CarouselConfirm, visibilityMessage } from './carousel-confirm';
 import { CarouselEvent } from './carousel-event';
 import { CarouselOrder } from './carousel-order';
 import { CarouselSide } from './carousel-side';
@@ -95,6 +95,7 @@ export class CarouselEditor {
   readonly suggestion = input<string>();
   private readonly api = inject(CarouselsApi);
   private readonly session = inject(AdminApi).session;
+  protected readonly unfiltered = computed(() => !!this.session()?.unfilteredCarousels);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly feedback = viewChild.required(Feedback);
@@ -312,7 +313,7 @@ export class CarouselEditor {
     if (info === 'draft-created') {
       afterNextRender(() => this.feedback().show('Draft saved.'));
     } else if (info?.published) {
-      const message = `${info.published} is live. Families see it when at least 3 events qualify for their household.`;
+      const message = `${info.published} is live. ${visibilityMessage(this.unfiltered())}`;
       afterNextRender(() => this.feedback().show(message));
     } else if (info?.unpublished) {
       const message = `Draft saved. ${info.unpublished}`;

@@ -1,9 +1,10 @@
 // Acceptance Test
-// Traces to: L2-085, L2-135, L2-136, L2-137, L2-139, L2-244
+// Traces to: L2-368, L2-085, L2-135, L2-136, L2-137, L2-139, L2-244
 // Description: Browse the rows under today's picks: states, layout, cards, scrolling and keyboard.
 import type { Page } from '@playwright/test';
 import type { CarouselDay } from '@oggio/api';
 import { carouselDay, freeToday, manyRows } from '../fixtures/carousels';
+import { collection, collectionSlug } from '../fixtures/collection';
 import { day } from '../fixtures/day';
 import { expect, test as app } from '../fixtures/app';
 import { TodayCarouselsPage } from '../pages/today-carousels';
@@ -275,3 +276,43 @@ for (const state of ['loading', 'failed']) {
     await expect(rows.section).toHaveCount(0);
   });
 }
+
+test('live collection titles open the source on a quiet day, independently of All', async ({
+  page,
+  rows,
+}) => {
+  const [first, second] = carouselDay.carousels;
+  const live = { ...first, title: 'Summer outings', collectionSlug };
+  const result = {
+    unfiltered: true,
+    total: 36,
+    carousels: [live, { ...second, title: 'Rainy days', count: 0, events: [] }],
+  };
+  const quiet = { ...today, picks: [], checkedCount: 3, unfilteredCarousels: true };
+  await serve(page, result, quiet);
+  await page.route('**/api/collections/' + collectionSlug, (route) =>
+    route.fulfill({ json: collection }),
+  );
+  await rows.open();
+  await expect(rows.heading('Browse events')).toBeVisible();
+  await expect(rows.row('Rainy days')).toContainText('No events yet.');
+  await expect(rows.row('Rainy days').getByRole('button')).toHaveCount(0);
+  await expect(rows.row(live.title)).toContainText('Jul 12');
+  await expect(rows.all(live.title)).toHaveAttribute('href', '/today/carousels/this-afternoon');
+  const link = rows.row(live.title).getByRole('link', { name: live.title, exact: true });
+  await expect(link).toHaveAttribute('href', '/c/' + collectionSlug);
+  await link.press('Enter');
+  await expect(page).toHaveURL('/c/' + collectionSlug);
+  await expect(rows.heading(collection.name)).toBeVisible();
+});
+
+test('filtered collection titles still link to their collection', async ({ page, rows }) => {
+  const item = { ...carouselDay.carousels[0], collectionSlug };
+  await serve(page, { total: item.count, carousels: [item] });
+  await page.route('**/api/collections/' + collectionSlug, (route) =>
+    route.fulfill({ json: collection }),
+  );
+  await rows.open();
+  await rows.row(item.title).getByRole('link', { name: item.title, exact: true }).click();
+  await expect(page).toHaveURL('/c/' + collectionSlug);
+});

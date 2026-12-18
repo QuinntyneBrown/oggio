@@ -20,6 +20,7 @@ import { scoreVerdict } from '../score/verdict';
   templateUrl: './carousel-card.html',
 })
 export class CarouselCard {
+  readonly showDates = input(false);
   readonly event = input.required<CarouselEvent>();
   /** The household's date, so an event on another day leads with its weekday. */
   readonly today = input.required<string>();
@@ -44,7 +45,17 @@ export class CarouselCard {
     const clock = `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
     const other = date !== this.today().slice(0, 10);
     const day = (weekday: 'short' | 'long') =>
-      new Intl.DateTimeFormat('en-CA', { weekday, timeZone: 'UTC' }).format(Date.parse(date));
+      new Intl.DateTimeFormat('en-CA', {
+        weekday,
+        timeZone: 'UTC',
+        ...(this.showDates()
+          ? ({
+              month: 'short',
+              day: 'numeric',
+              ...(date.slice(0, 4) !== this.today().slice(0, 4) ? { year: 'numeric' } : {}),
+            } as const)
+          : {}),
+      }).format(Date.parse(date));
     return {
       line: other ? `${day('short')} ${clock}` : clock,
       name: other ? `${day('long')} ${clock}` : clock,

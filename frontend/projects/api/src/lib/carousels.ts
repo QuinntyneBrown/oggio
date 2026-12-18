@@ -14,6 +14,8 @@ export interface CarouselEvent {
 }
 
 export interface TodayCarousel {
+  /** Public slug of the first published source, in selection order. */
+  collectionSlug?: string;
   slug: string;
   title: string;
   note: string;
@@ -28,9 +30,11 @@ export interface CarouselPage extends TodayCarousel {
   /** The household's date. */
   date: string;
   weekend?: boolean;
+  unfiltered?: boolean;
 }
 
 export interface CarouselDay {
+  unfiltered?: boolean;
   carousels: TodayCarousel[];
   total: number;
 }

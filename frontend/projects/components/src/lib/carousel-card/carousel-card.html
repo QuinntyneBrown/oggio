@@ -17,7 +17,7 @@
         <b>{{ item.score ?? 'New' }}</b>
       </span>
     </span>
-    <span class="meta">{{ line() }}</span>
+    <span class="meta" [class.dated]="showDates()">{{ line() }}</span>
     <span class="title">{{ item.title }}</span>
     <span class="where">{{ item.venue }}</span>
   </span>

@@ -16,6 +16,7 @@ export interface Session {
   emailInvites: boolean;
   /** Collections ship behind a switch (L2-325). */
   collections?: boolean;
+  unfilteredCarousels?: boolean;
   /** Whether the server can make pictures with Nano Banana (L2-366). */
   imageGeneration?: boolean;
   deniedEmail?: string;

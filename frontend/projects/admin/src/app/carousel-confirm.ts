@@ -8,6 +8,13 @@ export interface Question {
   row: Pick<CarouselRow, 'kind' | 'title' | 'rule' | 'signal' | 'eventCount' | 'collections'>;
   position: number;
   total: number;
+  unfiltered?: boolean;
+}
+
+export function visibilityMessage(unfiltered?: boolean) {
+  return unfiltered
+    ? 'All published matches appear on Today.'
+    : 'Families see it when at least 3 events qualify for their household.';
 }
 
 @Component({
@@ -69,7 +76,7 @@ export class CarouselConfirm {
           : `${row.eventCount} hand-picked ${chosen}`;
     return (
       `${row.title} joins Today at position ${position} of ${total}, with ${fill}. ` +
-      'Families see it when at least 3 events qualify for their household.'
+      visibilityMessage(question.unfiltered)
     );
   });
 }
