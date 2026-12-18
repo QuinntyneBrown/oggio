@@ -78,6 +78,27 @@ test('shows the other photos under the first, and labels an illustration (L2-386
   await expect(more.last()).toContainText('Illustration');
 });
 
+test('shares the restaurant with the share sheet (L2-386)', async ({ api, page }) => {
+  void api;
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.route('**/api/restaurants/pasta-corner', (route) => route.fulfill({ json: pasta }));
+  await page.goto('/r/pasta-corner');
+  await page.getByRole('button', { name: 'Share' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Share this restaurant' });
+  await expect(sheet.getByLabel('Link')).toHaveValue('oggio.ca/r/pasta-corner');
+  const words = 'Pasta Corner — Italian in Centretown\nhttps://oggio.ca/r/pasta-corner';
+  await expect(sheet.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
+    'href',
+    'https://wa.me/?text=' + encodeURIComponent(words),
+  );
+  await sheet.getByRole('button', { name: 'Copy' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByRole('status').filter({ hasText: 'Link copied' }).first()).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    'https://oggio.ca/r/pasta-corner',
+  );
+});
+
 test.describe('a visitor to an unknown restaurant', () => {
   test.use({ mocked: false });
   test('is told it is not there (L2-386)', async ({ page }) => {
