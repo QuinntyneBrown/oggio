@@ -64,3 +64,21 @@ test.describe('a visitor', () => {
     await expect(page.getByRole('heading', { name: 'No places to eat yet' })).toBeVisible();
   });
 });
+
+test('shows placeholders while the places load, then the list (L2-385)', async ({ api, page }) => {
+  void api;
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/api/restaurants?*', async (route) => {
+    await gate;
+    await route.fulfill({ json: { restaurants: [place('pasta-corner', 'Pasta Corner')] } });
+  });
+  await page.goto('/restaurants');
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Loading places to eat' }),
+  ).toBeAttached();
+  await expect(page.locator('og-skeleton')).toHaveCount(6);
+  release();
+  await expect(page.getByText('Pasta Corner').first()).toBeVisible();
+  await expect(page.locator('og-skeleton')).toHaveCount(0);
+});
