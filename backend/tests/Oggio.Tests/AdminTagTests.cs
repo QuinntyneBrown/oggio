@@ -69,6 +69,23 @@ public sealed class AdminTagTests : IAsyncLifetime
             (x.GetProperty("kind").GetString()!, x.GetProperty("id").GetString()!, x.GetProperty("title").GetString()!))];
     }
 
+    // An installation whose SQL grants are not yet applied cannot read the tags table (docs/deployment.md). Until
+    // the first tag is stored nothing reads it, so every list keeps working.
+    [Fact]
+    public async Task Nothing_reads_the_tags_table_before_the_first_tag_is_stored()
+    {
+        using (var scope = site.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<FamilyDb>().Database.ExecuteSqlRawAsync("ALTER TABLE ItemTags RENAME TO ItemTagsAway");
+        foreach (var path in new[] { "/api/admin/events", "/api/admin/restaurants", Tags, Tags + "/items", $"{Tags}/restaurant/{pasta}" })
+        {
+            var response = await admin.GetAsync(path);
+            Assert.True(response.IsSuccessStatusCode, path + " " + (int)response.StatusCode);
+        }
+        using (var scope = site.Services.CreateScope())
+            Assert.Equal(0, await scope.ServiceProvider.GetRequiredService<ItemTagStore>().Erase(
+                scope.ServiceProvider.GetRequiredService<Oggio.Application.IListings>(), default));
+    }
+
     // L2-391 criteria 1 to 3, L2-392 criteria 1 and 2.
     [Fact]
     public async Task A_tag_is_tidied_kept_in_its_first_spelling_and_counted_by_kind()

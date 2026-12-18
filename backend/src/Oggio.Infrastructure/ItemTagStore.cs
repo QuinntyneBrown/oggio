@@ -15,13 +15,21 @@ public sealed class ItemTagStore(FamilyDb db, TimeProvider clock)
     public async Task<Guid?> Revision(CancellationToken token) =>
         await db.AdminDocuments.AsNoTracking().Where(d => d.Id == RevisionId).Select(d => (Guid?)d.Version).SingleOrDefaultAsync(token);
 
+    /// <summary>
+    /// Whether no tag has ever been stored. The revision row is written with the first tag, so until then nothing
+    /// reads the tags table. An installation whose SQL grants are not yet applied (docs/deployment.md) therefore
+    /// keeps every list and the daily clean-up working, and only saving a tag fails.
+    /// </summary>
+    public async Task<bool> NeverUsed(CancellationToken token) => await Revision(token) == null;
+
     /// <summary>The tags of every item of one kind, by item ID, each in the order it was added.</summary>
     public async Task<IReadOnlyDictionary<string, string[]>> Of(string kind, CancellationToken token) =>
-        (await db.ItemTags.AsNoTracking().Where(row => row.Kind == kind).ToListAsync(token)).GroupBy(row => row.ItemId)
-            .ToDictionary(group => group.Key, Labels, StringComparer.Ordinal);
+        await NeverUsed(token) ? new Dictionary<string, string[]>(StringComparer.Ordinal)
+            : (await db.ItemTags.AsNoTracking().Where(row => row.Kind == kind).ToListAsync(token)).GroupBy(row => row.ItemId)
+                .ToDictionary(group => group.Key, Labels, StringComparer.Ordinal);
 
     public async Task<string[]> Of(string kind, string itemId, CancellationToken token) =>
-        Labels(await db.ItemTags.AsNoTracking().Where(row => row.Kind == kind && row.ItemId == itemId).ToListAsync(token));
+        await NeverUsed(token) ? [] : Labels(await db.ItemTags.AsNoTracking().Where(row => row.Kind == kind && row.ItemId == itemId).ToListAsync(token));
 
     /// <summary>
     /// Makes the item carry exactly these tags, which are already checked. A tag some item already carries keeps
@@ -54,6 +62,7 @@ public sealed class ItemTagStore(FamilyDb db, TimeProvider clock)
     /// <summary>Removes an item's tags with the item (L2-391 criterion 5). The caller saves.</summary>
     public async Task Forget(string kind, string itemId, CancellationToken token)
     {
+        if (await NeverUsed(token)) return;
         var rows = await db.ItemTags.Where(row => row.Kind == kind && row.ItemId == itemId).ToListAsync(token);
         if (rows.Count == 0) return;
         db.RemoveRange(rows);
@@ -66,6 +75,7 @@ public sealed class ItemTagStore(FamilyDb db, TimeProvider clock)
     /// </summary>
     public async Task<int> Erase(Application.IListings listings, CancellationToken token)
     {
+        if (await NeverUsed(token)) return 0;
         var erased = 0;
         var held = await db.ItemTags.AsNoTracking().Where(row => row.Kind == TagRules.Event).Select(row => row.ItemId).Distinct().ToListAsync(token);
         if (held.Count > 0 && await EventDetailStore.Live(db, listings, clock, token) is { } live)

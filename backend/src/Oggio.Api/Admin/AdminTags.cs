@@ -76,6 +76,7 @@ public sealed class AdminTags(FamilyDb db, AdminCatalogue catalogue, ItemTagStor
     /// <summary>Every item that exists now and carries a tag: events by day, restaurants by name, then films by opening day.</summary>
     private async Task<TaggedItem[]> Tagged(CancellationToken token)
     {
+        if (await store.NeverUsed(token)) return [];
         var rows = await db.ItemTags.AsNoTracking().ToListAsync(token);
         if (rows.Count == 0) return [];
         var tags = rows.GroupBy(row => (row.Kind, row.ItemId)).ToDictionary(group => group.Key, group => (string[])
