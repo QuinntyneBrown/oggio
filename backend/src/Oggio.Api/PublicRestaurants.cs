@@ -22,6 +22,9 @@ public sealed record RestaurantPage(string Slug, string Name, string Cuisine, st
     string[] FamilyDetails, string[] DietaryOptions, OpeningDay[] Hours, bool OpenNow)
 {
     public RestaurantPicture[] Photos { get; init; } = [];
+
+    /// <summary>"until 15:00", "Opens today at 11:30", "Closed today"; empty when there is nothing to add (L2-386).</summary>
+    public string Note { get; init; } = "";
 }
 
 /// <summary>L2-375, L2-376: published restaurants for anyone. A draft, an unpublished or a closed restaurant is absent.</summary>
@@ -122,6 +125,7 @@ public sealed class PublicRestaurants(FamilyDb db, TimeProvider clock, IConfigur
             JsonSerializer.Deserialize<string[]>(row.FamilyDetails, Json) ?? [], JsonSerializer.Deserialize<string[]>(row.DietaryOptions, Json) ?? [],
             OpeningHours.Week(hours), Open(row))
         {
+            Note = Say(row),
             Photos = [.. (await db.RestaurantPhotos.AsNoTracking().Where(x => x.RestaurantId == row.Id).ToListAsync(token))
                 .OrderByDescending(x => x.IsCover).ThenBy(x => x.Position).Select(x => Picture(row.Slug, x))]
         };
