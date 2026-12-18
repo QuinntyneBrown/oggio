@@ -20,7 +20,12 @@ test('shows what the rule finds today (L2-328 criteria 1, 2, 7 and 8)', async ({
   collection,
 }) => {
   await collection.openAt();
-  await expect(collection.tabs).toHaveText(['Page', 'Events · 24', 'Email updates']);
+  await expect(collection.tabs).toHaveText([
+    'Page',
+    'Events · 24',
+    'Places to eat · 0',
+    'Email updates',
+  ]);
   await expect(collection.thumbs('Everything in this collection')).toHaveCount(5);
   await collection.showTab(/Events/);
   await expect(collection.how).toContainText('New events that match join by themselves');
