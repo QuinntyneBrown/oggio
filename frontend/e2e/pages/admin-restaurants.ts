@@ -31,7 +31,7 @@ export class AdminRestaurantsPage extends AdminPage {
   describePhoto(n: number, words: string) {
     return this.field('Describe photo ' + n).fill(words);
   }
-  readonly photoNotes = this.page.getByRole('listitem').filter({ has: this.page.getByRole('img') });
+  readonly photoNotes = this.page.locator('fieldset.photos li');
   address() {
     return this.page.url();
   }
