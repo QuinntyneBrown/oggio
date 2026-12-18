@@ -4,7 +4,15 @@ import { Button, Icon, Skeleton } from '@oggio/components';
 @Component({
   selector: 'og-load-state',
   imports: [Button, Icon, Skeleton],
-  template: ` @if (error() && !loading()) {
+  template: ` @if (error() && !loading() && forbidden()) {
+      <div class="empty">
+        <span class="symbol"><og-icon name="wifi-off" /></span>
+        <div role="alert">
+          <h2>You don’t have permission to see {{ label() }}.</h2>
+          <p>Ask an owner to change your role.</p>
+        </div>
+      </div>
+    } @else if (error() && !loading()) {
       <div class="empty">
         <span class="symbol"><og-icon name="wifi-off" /></span>
         <!-- The alert is the words alone, so it doesn't read out the button. -->
@@ -40,6 +48,11 @@ export class LoadState {
   /** The rows that come have a picture and two lines, so the blank ones do too. */
   readonly pictures = input(false);
   readonly retry = output<void>();
+  /** A refused request says so and offers no retry, which cannot help (L2-387). */
+  protected forbidden() {
+    const error = this.error() as { status?: number; cause?: { status?: number } } | null;
+    return (error?.status ?? error?.cause?.status) === 403;
+  }
   private readonly document = inject(DOCUMENT);
   /** The button goes while the list loads again, so focus waits on the page heading. */
   protected again() {
