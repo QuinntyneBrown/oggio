@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-378, L2-379
+// Traces to: L2-378, L2-379, L2-380
 // Description: In production og reads restaurants with the restaurant reader role and changes one only with the restaurant
 // writer role, through the two restaurant procedures. A change without the role leaves everything as it was.
 using Microsoft.EntityFrameworkCore;
@@ -79,6 +79,26 @@ public sealed class OgRestaurantCommandsProductionTests : IDisposable
         Assert.Equal("published", await StatusOf(server, "pasta-corner"));
         Assert.Equal(2, site.Og("restaurants", "publish", "--production", "--restaurant", "thin-place", "--confirm").Exit);
         Assert.Equal("draft", await StatusOf(server, "thin-place"));
+    }
+
+    [Fact]
+    public async Task L2_380_4_OnlyTheRestaurantWriterCreatesARestaurantAndALinkCannotBeTakenTwice()
+    {
+        await using var server = await Production();
+        if (server == null) return;
+        site.Server = server.ConnectionString;
+        var path = site.Write("maple.json", System.Text.Json.Nodes.JsonNode.Parse(
+            "{\"name\":\"Maple Bistro\",\"cuisine\":\"Canadian\",\"summary\":\"Pancakes.\",\"address\":\"5 Bank St\",\"area\":\"Centretown\",\"hours\":[{\"weekday\":6,\"opens\":\"09:00\",\"closes\":\"15:00\"}]}")!);
+        site.User = "looker";
+        Assert.Equal(3, site.Og("restaurants", "create", "--production", "--input", path, "--confirm").Exit);
+        await using (var db = server.Db()) Assert.Equal(2, await db.Restaurants.CountAsync());
+        site.User = "keeper";
+        var created = site.Og("restaurants", "create", "--production", "--input", path, "--publish", "--confirm");
+        Assert.True(created.Exit == 0, created.Error);
+        Assert.Equal("published", await StatusOf(server, "maple-bistro"));
+        await using var after = server.Db();
+        Assert.Equal("maple-bistro", (await after.RestaurantSlugs.SingleAsync(x => x.Slug == "maple-bistro")).Slug);
+        Assert.Equal(0, site.Og("restaurants", "create", "--production", "--input", path, "--confirm").Exit);
     }
 
     [Fact]

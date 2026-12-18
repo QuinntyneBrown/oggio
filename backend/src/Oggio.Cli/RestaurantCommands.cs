@@ -1,6 +1,8 @@
 using System.Data.Common;
 using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using Oggio.Domain;
 using Oggio.Infrastructure.Collections;
 namespace Oggio.Cli;
 
@@ -38,6 +40,7 @@ internal static class RestaurantCommands
         foreach (var name in new[] { "--area", "--cuisine", "--restaurant" })
             if (given.ContainsKey(name) && Flag(name) is { Length: 0 }) return Usage($"{name} needs a value.");
 
+        if (verb == "create") return Create(production, given, Usage, output, error, environment);
         if (verb is "publish" or "unpublish" or "close" or "remove") return Change(verb, production, given, Usage, output, error, environment);
 
         var report = new TransferReport("restaurants " + verb, production ? "production" : "local", json, output, error, environment);
@@ -85,6 +88,122 @@ internal static class RestaurantCommands
     }
 
     private const string Actor = "og";
+    private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web) { UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow };
+
+    /// <summary>L2-380: create one draft from a file that holds its details, and publish it with --publish.</summary>
+    private static int Create(bool production, Dictionary<string, string> given, Func<string, int> usage, TextWriter output, TextWriter error,
+        CliEnvironment environment)
+    {
+        var json = given.ContainsKey("--json");
+        var preview = given.ContainsKey("--dry-run");
+        if (preview && given.ContainsKey("--confirm")) return usage("Use --dry-run or --confirm, not both.");
+        var publish = given.ContainsKey("--publish");
+        RestaurantDetails? details;
+        var path = given["--input"];
+        try { details = JsonSerializer.Deserialize<RestaurantDetails>(File.ReadAllText(path), Web); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or NotSupportedException)
+        {
+            return usage($"og could not read a restaurant from {Path.GetFileName(path)}. It holds one JSON object with the restaurant's details.");
+        }
+        if (details is null) return usage("The file holds no restaurant.");
+        var problems = RestaurantRules.Problems(details);
+        if (publish) problems.AddRange(RestaurantRules.Missing(details).Select(x => $"It cannot be published without its {x}."));
+        if (problems.Count > 0)
+        {
+            foreach (var problem in problems) error.WriteLine(problem);
+            return usage("Nothing was created.");
+        }
+        var slug = string.IsNullOrWhiteSpace(details.Slug) ? RestaurantRules.Slugify(details.Name!) : details.Slug;
+        if (slug.Length == 0) return usage("The name needs letters or digits to make a link from.");
+        var report = new TransferReport("restaurants create", production ? "production" : "local", json, output, error, environment);
+        if (production && !preview && !given.ContainsKey("--confirm"))
+        {
+            error.WriteLine("A production change needs --confirm. Use --dry-run to see the change first.");
+            return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
+        }
+        Target target;
+        try { target = TargetResolver.Open(production, !preview, environment, error, Probe(production)); }
+        catch (TargetException refused)
+        {
+            error.WriteLine(refused.Message);
+            return report.Finish(refused.Exit == ExitCodes.Refused ? "refused" : "failed", refused.Exit, new { }, "Nothing was changed.");
+        }
+        using (target.Connection)
+        {
+            try
+            {
+                if (!preview && (!CollectionEditStore.May(target.Connection, production, "dbo.CreateRestaurant") ||
+                    publish && !CollectionEditStore.May(target.Connection, production, "dbo.SetRestaurantStatus")))
+                {
+                    error.WriteLine("Your sign-in cannot change restaurants. Ask an owner to add you to oggio_restaurant_writer.");
+                    return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
+                }
+                var all = Read(target);
+                var same = all.FirstOrDefault(x => x.Slug == slug) ?? FromOldLink(target, all, slug);
+                if (same is not null)
+                {
+                    // Running it again changes nothing. Another restaurant with that link is a conflict.
+                    if (Same(same.Name, details.Name!) && Same(same.Address, details.Address ?? ""))
+                        return report.Finish("unchanged", ExitCodes.Success, new { restaurant = same.Slug }, $"{same.Name} already exists.");
+                    error.WriteLine("Another restaurant has used the link " + slug + ". Give this one a different \"slug\".");
+                    return report.Finish("invalid", ExitCodes.Usage, new { }, "Nothing was changed.");
+                }
+                var words = $"create {details.Name!.Trim()} at oggio.ca/restaurants/{slug} as a {(publish ? "published restaurant" : "draft")}";
+                if (preview) return report.Finish("dry-run", ExitCodes.Success, new { restaurant = slug, would = "create", publish }, "Would " + words + ".");
+                var ticks = environment.Clock.GetUtcNow().UtcTicks;
+                var id = Guid.NewGuid();
+                if (!Insert(target, id, slug, details, ticks))
+                {
+                    error.WriteLine("Another restaurant has used that link. Run the command again.");
+                    return report.Finish("failed", ExitCodes.Failed, new { }, "Nothing was changed.");
+                }
+                if (publish && !Apply(target, "publish", new(id, slug, details.Name!.Trim(), "", "", null, "draft", "", "", "", "", "", "[]", "", 0, false), "published", ticks))
+                {
+                    error.WriteLine("It was created as a draft, but the database refused to publish it. Check it in Oggio Admin.");
+                    return report.Finish("failed", ExitCodes.Failed, new { restaurant = slug }, "Created as a draft only.");
+                }
+                return report.Finish("completed", ExitCodes.Success, new { restaurant = slug, status = publish ? "published" : "draft" },
+                    $"Created {details.Name!.Trim()} as {(publish ? "published" : "a draft")}.");
+            }
+            catch (OperationCanceledException) { error.WriteLine("Cancelled."); }
+            catch (DbException) { error.WriteLine("og could not create the restaurant. Check it with og restaurants list."); }
+            catch (Exception) { error.WriteLine("og could not complete the command."); }
+            return report.Finish("failed", ExitCodes.Failed, new { }, "Nothing was changed.");
+        }
+    }
+
+    private static bool Insert(Target target, Guid id, string slug, RestaurantDetails d, long ticks)
+    {
+        using var transaction = target.Connection.BeginTransaction();
+        using var command = target.Connection.CreateCommand();
+        command.Transaction = transaction;
+        object Or(object? value) => value ?? DBNull.Value;
+        string Text(string? value) => value?.Trim() ?? "";
+        var values = new (string Name, object Value)[]
+        {
+            ("@Id", target.Production ? id : id.ToString().ToUpperInvariant()), ("@Slug", slug), ("@Name", d.Name!.Trim()), ("@Cuisine", Text(d.Cuisine)),
+            ("@Summary", Text(d.Summary)), ("@Description", Text(d.Description)), ("@Address", Text(d.Address)), ("@Latitude", Or(d.Latitude)),
+            ("@Longitude", Or(d.Longitude)), ("@Area", Text(d.Area)), ("@TimeZone", string.IsNullOrWhiteSpace(d.TimeZone) ? "America/Toronto" : d.TimeZone),
+            ("@PriceRange", Or(d.PriceRange)), ("@Website", Text(d.Website)), ("@Phone", Text(d.Phone)), ("@BookingLink", Text(d.BookingLink)),
+            ("@FamilyDetails", JsonSerializer.Serialize(d.FamilyDetails ?? [], Web)), ("@DietaryOptions", JsonSerializer.Serialize(d.DietaryOptions ?? [], Web)),
+            ("@Hours", JsonSerializer.Serialize(d.Hours ?? [], Web)), ("@UpdatedTicks", ticks), ("@UpdatedBy", Actor)
+        };
+        foreach (var (name, value) in values) Add(command, name, value);
+        if (target.Production)
+        {
+            command.CommandType = System.Data.CommandType.StoredProcedure;
+            command.CommandText = "dbo.CreateRestaurant";
+            var made = Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture) == 1;
+            if (made) transaction.Commit();
+            return made;
+        }
+        command.CommandText = "INSERT INTO Restaurants (Id, Slug, Name, Cuisine, Summary, Description, Address, Latitude, Longitude, Area, TimeZone, PriceRange, Website, Phone, BookingLink, Status, FamilyDetails, DietaryOptions, Hours, UpdatedTicks, UpdatedBy) " +
+            "VALUES (@Id, @Slug, @Name, @Cuisine, @Summary, @Description, @Address, @Latitude, @Longitude, @Area, @TimeZone, @PriceRange, @Website, @Phone, @BookingLink, 'draft', @FamilyDetails, @DietaryOptions, @Hours, @UpdatedTicks, @UpdatedBy); " +
+            "INSERT INTO RestaurantSlugs (Slug, RestaurantId) VALUES (@Slug, @Id)";
+        command.ExecuteNonQuery();
+        transaction.Commit();
+        return true;
+    }
     private static readonly Dictionary<string, string> Statuses = new() { ["publish"] = "published", ["unpublish"] = "draft", ["close"] = "closed" };
 
     /// <summary>L2-379: publish, unpublish, close or remove one restaurant. Production goes through two procedures alone.</summary>
