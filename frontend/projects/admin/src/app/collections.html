@@ -15,6 +15,20 @@
   [error]="source.error()"
   (retry)="source.reload()"
 >
+  @if (live().length && lead.hasValue()) {
+    <label class="lead"
+      >Featured on the Collections page
+      <select (change)="choose($any($event.target).value)">
+        <option value="" [selected]="!lead.value().slug">The newest one</option>
+        @for (row of live(); track row.id) {
+          <option [value]="row.slug" [selected]="row.slug === lead.value().slug">
+            {{ row.name }}
+          </option>
+        }
+      </select>
+    </label>
+    <p role="status">{{ leadNote() }}</p>
+  }
   @if (rows().length) {
     <div class="tools">
       <div class="filters" role="group" aria-label="Show">

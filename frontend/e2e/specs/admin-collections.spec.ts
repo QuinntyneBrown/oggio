@@ -281,3 +281,19 @@ test('stays out of sight while collections are switched off', async ({ api, shel
   ]);
   expect(api.requests).not.toContain('GET /api/admin/collections');
 });
+
+test('chooses which published collection leads the Collections page, and goes back to the newest (L2-384 criterion 8)', async ({
+  api,
+  shell,
+  collections,
+}) => {
+  await shell.open('/collections');
+  const published = sampleCollections().filter((row) => row.status === 'published');
+  await expect(collections.featuredOptions).toHaveCount(published.length + 1);
+  await collections.featuredChoice.selectOption({ label: published[1].name });
+  await expect(collections.featuredNote).toHaveText('Now leads the Collections page.');
+  expect(api.collections.featuredSent).toEqual([published[1].slug]);
+  await collections.featuredChoice.selectOption({ label: 'The newest one' });
+  await expect(collections.featuredNote).toHaveText('The newest collection leads the page.');
+  expect(api.collections.featuredSent).toEqual([published[1].slug, null]);
+});

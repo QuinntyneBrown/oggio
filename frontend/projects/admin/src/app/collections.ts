@@ -38,6 +38,8 @@ export class Collections {
   private readonly router = inject(Router);
   protected readonly dialog = viewChild.required(NewCollection);
   protected readonly source = resource({ loader: () => this.api.list() });
+  protected readonly lead = resource({ loader: () => this.api.featured() });
+  protected readonly leadNote = signal('');
   protected readonly rows = computed(() =>
     this.source.hasValue() ? this.source.value().rows.map(described) : [],
   );
@@ -69,6 +71,21 @@ export class Collections {
     // The editor deletes and comes back here.
     const gone = this.router.currentNavigation()?.extras.info as { deleted?: string } | undefined;
     if (gone?.deleted) afterNextRender(() => this.feedback().show(gone.deleted + ' deleted'));
+  }
+
+  protected readonly live = computed(() => this.rows().filter((row) => row.status === 'published'));
+
+  protected async choose(slug: string) {
+    this.leadNote.set('');
+    try {
+      await this.api.setFeatured(slug || null);
+      this.leadNote.set(
+        slug ? 'Now leads the Collections page.' : 'The newest collection leads the page.',
+      );
+    } catch {
+      this.leadNote.set('Couldn’t save. Nothing was changed. Try again.');
+      this.lead.reload();
+    }
   }
 
   protected open(made: CollectionRow) {
