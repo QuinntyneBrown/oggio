@@ -17,7 +17,9 @@ interface Place {
   selector: 'og-today-eat',
   styles: `
     :host {
-      display: block;
+      display: contents;
+    }
+    section {
       margin-top: var(--space-6);
     }
     ul {
