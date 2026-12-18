@@ -84,7 +84,7 @@ TEAM = [
     ("Ellie Marsh", "ellie@oggio.ca", "Editor", "3 days ago"),
     ("Josh Bennett", "josh@oggio.ca", "Invited", "Invited 1 Jun"),
 ]
-NAV = [("events", "Events", "images"), ("sources", "Sources", "refresh"), ("carousels", "Carousels", "rows"),
+NAV = [("events", "Events", "images"), ("restaurants", "Restaurants", "utensils"), ("sources", "Sources", "refresh"), ("carousels", "Carousels", "rows"),
        ("collections", "Collections", "layers"), ("home-page", "Home page", "home"), ("admins", "Admins", "users")]
 PHONE = ("events", "carousels", "collections", "home-page")  # the rest sit under More below 768 px (L2-325)
 
@@ -151,6 +151,11 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         "undo": '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
         "gauge": '<path d="m12 14 4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
         "rows": '<rect x="2" y="4" width="8" height="6" rx="1.5"/><rect x="14" y="4" width="8" height="6" rx="1.5"/><rect x="2" y="14" width="8" height="6" rx="1.5"/><rect x="14" y="14" width="8" height="6" rx="1.5"/>',
+        "utensils": '<path d="M4 3v7a3 3 0 0 0 3 3v8M7 3v7M10 3v7a3 3 0 0 1-3 3M17 21V3c-2 1-4 4-4 8 0 2 1 3 4 3"/>',
+        "eye-off": '<path d="m2 2 20 20M6.7 6.7C3.8 8.5 2 12 2 12s3.6 7 10 7c2 0 3.700-.6 5.200-1.500M9.900 5.200C10.600 5.100 11.300 5 12 5c6.400 0 10 7 10 7s-.8 1.500-2.200 3"/>',
+        "lock": '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+        "trash": '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+        "eye": '<path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
         "arrow-up": '<path d="m5 12 7-7 7 7M12 19V5"/>',
         "arrow-down": '<path d="m19 12-7 7-7-7M12 5v14"/>',
         "pause": '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
@@ -228,6 +233,8 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
     sources.register(group, shell, skeleton, icon, empty, retry, dialog, lambda text: toast_region(toast("success", text)))
     import add_event
     add_event.register(group, shell)
+    import restaurants_admin
+    restaurants_admin.register(group, shell, skeleton, icon, empty, retry)
     import imports
     imports.register(group, shell, icon, dialog, toast_region, toast)
 
