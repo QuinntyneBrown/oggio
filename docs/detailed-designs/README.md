@@ -2,7 +2,7 @@
 
 Oggio recommends up to two local outings for a household. The browser collects answers and weekly plans. A separate job reads public events from approved sources. The API combines the two inputs at request time. Anyone can also [search every stored event](explore/find-events/README.md) without a household.
 
-The 141 feature designs cover 39 high-level requirements, 379 detailed requirements and 824 mock states across 97 screens. The [Oggio score](recommendations/compute-the-oggio-score/README.md) describes the public event verdict. [Household ranking](recommendations/score-and-rank-candidates/README.md) determines how well an outing fits a particular family.
+The 141 feature designs cover 39 high-level requirements, 380 detailed requirements and 824 mock states across 97 screens. The [Oggio score](recommendations/compute-the-oggio-score/README.md) describes the public event verdict. [Household ranking](recommendations/score-and-rank-candidates/README.md) determines how well an outing fits a particular family.
 
 [High-level requirements](../specs/L1.md) · [Detailed requirements](../specs/L2.md) · [Mock gallery](../mocks/index.html) · [Requirements matrix](#requirements-matrix) · [Mock coverage](#mock-coverage)
 
@@ -230,6 +230,7 @@ The C4 views move from actors and external services to runtime containers and co
 | [L1-039](../specs/L1.md#l1-039-restaurants) | [`L2-377`](../specs/L2.md#l2-377-restaurant-photos) Restaurant photos | Planned | [Restaurant records](restaurants/restaurant-records/README.md#requirements) |
 | [L1-039](../specs/L1.md#l1-039-restaurants) | [`L2-378`](../specs/L2.md#l2-378-list-and-show-restaurants-from-the-command-line) List and show restaurants from the command line | Implemented | [Read restaurants from og](cli/manage-restaurants/README.md#requirements) |
 | [L1-039](../specs/L1.md#l1-039-restaurants) | [`L2-379`](../specs/L2.md#l2-379-change-a-restaurants-status-or-remove-it-from-the-command-line) Change a restaurant's status or remove it from the command line | Implemented | [Read restaurants from og](cli/manage-restaurants/README.md#requirements) |
+| [L1-039](../specs/L1.md#l1-039-restaurants) | [`L2-380`](../specs/L2.md#l2-380-create-a-restaurant-from-the-command-line) Create a restaurant from the command line | Implemented | [Read and change restaurants from og](cli/manage-restaurants/README.md#requirements) |
 | [L1-027](../specs/L1.md#l1-027-today-carousels) | [`L2-140`](../specs/L2.md#l2-140-carousel-eligibility-and-the-carousels-api) Carousel eligibility and the carousels API | Gap | [Fill today's carousels](recommendations/fill-todays-carousels/README.md#requirements) |
 | [L1-027](../specs/L1.md#l1-027-today-carousels) | [`L2-141`](../specs/L2.md#l2-141-how-each-kind-of-carousel-is-filled) How each kind of carousel is filled | Partial | [Fill today's carousels](recommendations/fill-todays-carousels/README.md#requirements) |
 | [L1-027](../specs/L1.md#l1-027-today-carousels) | [`L2-142`](../specs/L2.md#l2-142-personal-carousels-and-household-privacy) Personal carousels and household privacy | Partial | [Fill personal carousels](recommendations/fill-personal-carousels/README.md#requirements) |

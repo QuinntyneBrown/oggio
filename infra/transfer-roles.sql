@@ -38,6 +38,8 @@ IF OBJECT_ID('dbo.RestaurantPhotos') IS NOT NULL
   GRANT SELECT (Id, RestaurantId, Position, IsCover, Alt, Origin, Model, Prompt) ON dbo.RestaurantPhotos TO oggio_restaurant_reader
 IF OBJECT_ID('dbo.SetRestaurantStatus') IS NOT NULL
   GRANT EXECUTE ON dbo.SetRestaurantStatus TO oggio_restaurant_writer
+IF OBJECT_ID('dbo.CreateRestaurant') IS NOT NULL
+  GRANT EXECUTE ON dbo.CreateRestaurant TO oggio_restaurant_writer
 IF OBJECT_ID('dbo.RemoveRestaurant') IS NOT NULL
   GRANT EXECUTE ON dbo.RemoveRestaurant TO oggio_restaurant_writer
 GO

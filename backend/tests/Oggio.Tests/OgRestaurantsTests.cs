@@ -1,7 +1,8 @@
 // Acceptance Test
-// Traces to: L2-378, L2-379
+// Traces to: L2-378, L2-379, L2-380
 // Description: og publishes, unpublishes, closes and removes one restaurant, and lists and shows the restaurants of one database without changing them, filters the list, follows an old link, and checks every flag before it opens a database.
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Oggio.Domain;
 using Oggio.Infrastructure;
 namespace Oggio.Tests;
@@ -234,6 +235,116 @@ public sealed class OgRestaurantsTests : IDisposable
     {
         var result = site.Og(["restaurants", .. args]);
         Assert.Equal(2, result.Exit);
+        Assert.DoesNotContain("Target:", result.Error);
+    }
+
+
+    private string Input(Action<JsonObject>? change = null)
+    {
+        var details = new JsonObject
+        {
+            ["name"] = "Maple Bistro", ["cuisine"] = "Canadian", ["summary"] = "Poutine and pancakes.", ["address"] = "5 Bank St, Ottawa",
+            ["area"] = "Centretown", ["priceRange"] = 2, ["website"] = "https://example.org/maple",
+            ["familyDetails"] = new JsonArray("kidsMenu"), ["hours"] = new JsonArray(new JsonObject { ["weekday"] = 6, ["opens"] = "09:00", ["closes"] = "15:00" })
+        };
+        change?.Invoke(details);
+        return site.Write("restaurant-" + Guid.NewGuid().ToString("N") + ".json", details);
+    }
+
+    [Fact]
+    public void ACreatedRestaurantIsADraftWithItsLinkAndNoOldLinksMissing()
+    {
+        var created = site.Og("restaurants", "create", "--local", "--input", Input());
+        Assert.Equal(0, created.Exit);
+        Assert.Contains("Created Maple Bistro as a draft.", created.Out);
+        using var db = site.Db();
+        var row = db.Restaurants.Single();
+        Assert.Equal(("maple-bistro", "draft", "og", "Canadian", 2), (row.Slug, row.Status, row.UpdatedBy, row.Cuisine, row.PriceRange));
+        Assert.Contains("kidsMenu", row.FamilyDetails);
+        Assert.Equal("maple-bistro", db.RestaurantSlugs.Single().Slug);
+        Assert.Equal("draft", site.Og("restaurants", "show", "--local", "--restaurant", "maple-bistro", "--json").Out.Contains("\"status\":\"draft\"") ? "draft" : "?");
+    }
+
+    [Fact]
+    public void CreateWithPublishMakesItPublic()
+    {
+        Assert.Equal(0, site.Og("restaurants", "create", "--local", "--input", Input(), "--publish").Exit);
+        using var db = site.Db();
+        Assert.Equal("published", db.Restaurants.Single().Status);
+    }
+
+    [Fact]
+    public void APreviewCreatesNothing()
+    {
+        var result = site.Og("restaurants", "create", "--local", "--input", Input(), "--dry-run");
+        Assert.Equal(0, result.Exit);
+        Assert.Contains("Would create Maple Bistro at oggio.ca/restaurants/maple-bistro as a draft.", result.Out);
+        using var db = site.Db();
+        Assert.Empty(db.Restaurants);
+    }
+
+    [Fact]
+    public void RunningItAgainChangesNothingButAnotherRestaurantWithThatLinkIsRefused()
+    {
+        var input = Input();
+        Assert.Equal(0, site.Og("restaurants", "create", "--local", "--input", input).Exit);
+        var again = site.Og("restaurants", "create", "--local", "--input", input);
+        Assert.Equal(0, again.Exit);
+        Assert.Contains("already exists", again.Out);
+        var other = site.Og("restaurants", "create", "--local", "--input", Input(d => d["address"] = "9 Elsewhere Rd"));
+        Assert.Equal(2, other.Exit);
+        Assert.Contains("Another restaurant has used the link maple-bistro", other.Error);
+        using var db = site.Db();
+        Assert.Single(db.Restaurants);
+    }
+
+    [Fact]
+    public void EveryProblemInTheFileIsNamedAndNothingIsCreated()
+    {
+        var result = site.Og("restaurants", "create", "--local", "--input", Input(d => { d["name"] = ""; d["priceRange"] = 7; d["website"] = "ftp://x"; }));
+        Assert.Equal(2, result.Exit);
+        Assert.Contains("Give the restaurant a name.", result.Error);
+        Assert.Contains("price range", result.Error);
+        Assert.Contains("website", result.Error);
+        using var db = site.Db();
+        Assert.Empty(db.Restaurants);
+    }
+
+    [Fact]
+    public void PublishNeedsTheDetailsAFamilySees()
+    {
+        var result = site.Og("restaurants", "create", "--local", "--input", Input(d => { d.Remove("summary"); d["hours"] = new JsonArray(); }), "--publish");
+        Assert.Equal(2, result.Exit);
+        Assert.Contains("cannot be published without its summary", result.Error);
+        using var db = site.Db();
+        Assert.Empty(db.Restaurants);
+    }
+
+    [Theory]
+    [InlineData("create")]
+    [InlineData("create", "--local", "--input", "missing.json")]
+    [InlineData("create", "--local", "--production", "--input", "x.json")]
+    public void ACreateFlagOrFileErrorExitsTwoBeforeADatabaseIsOpened(params string[] args)
+    {
+        var result = site.Og(["restaurants", .. args]);
+        Assert.Equal(2, result.Exit);
+        Assert.DoesNotContain("Target:", result.Error);
+    }
+
+    [Fact]
+    public void AnUnknownFieldInTheFileIsRefused()
+    {
+        var result = site.Og("restaurants", "create", "--local", "--input", Input(d => d["status"] = "published"));
+        Assert.Equal(2, result.Exit);
+        using var db = site.Db();
+        Assert.Empty(db.Restaurants);
+    }
+
+    [Fact]
+    public void AProductionCreateNeedsConfirm()
+    {
+        var result = site.Og("restaurants", "create", "--production", "--input", Input());
+        Assert.Equal(3, result.Exit);
         Assert.DoesNotContain("Target:", result.Error);
     }
 
