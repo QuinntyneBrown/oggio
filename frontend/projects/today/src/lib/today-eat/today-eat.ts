@@ -43,6 +43,11 @@ interface Place {
     .meta {
       color: var(--color-fg-muted);
     }
+    .all {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
     .name {
       font-weight: 700;
     }
@@ -65,6 +70,7 @@ interface Place {
             </li>
           }
         </ul>
+        <a class="all" href="/restaurants">See all places to eat</a>
       </section>
     }
   `,

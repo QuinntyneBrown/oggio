@@ -38,6 +38,10 @@ test('ends with places to eat after the pick, each linking to its page (L2-389 c
     'href',
     '/r/pasta-corner',
   );
+  await expect(section.getByRole('link', { name: 'See all places to eat' })).toHaveAttribute(
+    'href',
+    '/restaurants',
+  );
   await expect(section.getByRole('listitem').first()).toContainText('Open now');
   await expect(section.getByRole('listitem').last()).toContainText('Closed now');
 });
