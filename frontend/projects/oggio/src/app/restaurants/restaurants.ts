@@ -95,7 +95,7 @@ interface Card {
         <ul>
           @for (card of cards(); track card.slug) {
             <li>
-              <a [href]="'/restaurants/' + card.slug">
+              <a [href]="'/r/' + card.slug">
                 @if (card.cover; as cover) {
                   <img [src]="cover.src" [alt]="cover.alt" loading="lazy" />
                 }
