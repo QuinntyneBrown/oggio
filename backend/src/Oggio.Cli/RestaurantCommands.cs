@@ -73,7 +73,15 @@ internal static class RestaurantCommands
             try
             {
                 var all = Read(target);
-                if (verb == "export") return Export(all, given["--output"], report, error);
+                if (verb == "export")
+                {
+                    // A sign-in from before the tag grants cannot read tags. The file then has no `tags`, which an update
+                    // leaves alone, so the export still works until infra/setup.ps1 -PermissionsOnly has run.
+                    List<TagCommands.Tag>? tags = null;
+                    try { tags = TagCommands.Read(target); }
+                    catch (DbException) { error.WriteLine("Tags were left out of the file: this sign-in cannot read them."); }
+                    return Export(all, tags, given["--output"], report, error);
+                }
                 if (verb == "list")
                 {
                     var shown = all.Where(x => Flag("--area") is not { } area || Same(x.Area, area))
@@ -217,13 +225,23 @@ internal static class RestaurantCommands
             d.FamilyDetails ?? [], d.DietaryOptions ?? [], d.Hours ?? [] }, Web);
     }
 
-    private static int Export(Stored[] all, string path, TransferReport report, TextWriter error)
+    private static int Export(Stored[] all, List<TagCommands.Tag>? tags, string path, TransferReport report, TextWriter error)
     {
         try
         {
             using var file = new OutputFile(path);
             using (var writer = new Utf8JsonWriter(file.Stream, new JsonWriterOptions { Indented = true }))
-                new JsonObject { ["restaurants"] = new JsonArray([.. all.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase).Select(x => (JsonNode?)Entry(x))]) }.WriteTo(writer);
+                new JsonObject
+                {
+                    ["restaurants"] = new JsonArray([.. all.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase).Select(x =>
+                    {
+                        var entry = Entry(x);
+                        // Staff's tags travel with the restaurant (L2-397 criterion 5).
+                        if (tags != null)
+                            entry["tags"] = new JsonArray([.. TagCommands.Of(tags, TagRules.Restaurant, x.Id.ToString("D")).Select(tag => (JsonNode?)tag)]);
+                        return (JsonNode?)entry;
+                    })])
+                }.WriteTo(writer);
             file.Publish();
         }
         catch (Exception failure) when (failure is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
@@ -468,6 +486,8 @@ internal static class RestaurantCommands
         if (preview && given.ContainsKey("--confirm")) return usage("Use --dry-run or --confirm, not both.");
         var path = given["--input"];
         var entries = new List<(Guid Id, long Version, RestaurantDetails Details)>();
+        // The tags each entry names. An entry without `tags` leaves that restaurant's tags alone (L2-397 criterion 5).
+        var wanted = new Dictionary<Guid, string[]>();
         var problems = new List<string>();
         try
         {
@@ -480,8 +500,15 @@ internal static class RestaurantCommands
                 entry.Remove("id");
                 entry.Remove("version");
                 entry.Remove("status");
+                var named = entry["tags"]?.AsArray().Select(x => TagRules.Clean((string)x!)).ToArray();
+                entry.Remove("tags");
                 var details = entry.Deserialize<RestaurantDetails>(Web) ?? throw new JsonException();
                 var label = details.Slug ?? details.Name ?? id.ToString();
+                if (named != null)
+                {
+                    problems.AddRange(named.Select(TagRules.Problem).OfType<string>().Distinct().Select(x => label + ": " + x));
+                    wanted[id] = [.. named.DistinctBy(TagRules.Key)];
+                }
                 problems.AddRange(RestaurantRules.Problems(details).Select(x => label + ": " + x));
                 if (string.IsNullOrWhiteSpace(details.Slug)) problems.Add(label + ": the file must keep the restaurant's slug.");
                 if (entries.Any(x => x.Id == id)) problems.Add(label + ": the file names this restaurant twice.");
@@ -515,9 +542,10 @@ internal static class RestaurantCommands
         {
             try
             {
-                if (!preview && !CollectionEditStore.May(target.Connection, production, "dbo.UpdateRestaurant"))
+                if (!preview && !(CollectionEditStore.May(target.Connection, production, "dbo.UpdateRestaurant") &&
+                        (wanted.Count == 0 || CollectionEditStore.May(target.Connection, production, "dbo.SetItemTags"))))
                 {
-                    error.WriteLine("Your sign-in cannot change restaurants. Ask an owner to add you to oggio_restaurant_writer.");
+                    error.WriteLine("Your sign-in cannot change restaurants or their tags. Ask an owner to add you to oggio_restaurant_writer.");
                     return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
                 }
                 var all = Read(target);
@@ -536,17 +564,30 @@ internal static class RestaurantCommands
                     foreach (var line in stale) error.WriteLine(line);
                     return report.Finish("invalid", ExitCodes.Usage, new { stale = stale.Count }, "Nothing was changed. A stale copy is never saved over newer work.");
                 }
+                var retags = new List<(string Slug, string Item, string[] Add, string[] Remove)>();
+                if (wanted.Count > 0)
+                {
+                    var tags = TagCommands.Read(target);
+                    foreach (var (id, named) in wanted)
+                    {
+                        var was = all.First(x => Key(x.Id) == Key(id));
+                        var (add, remove) = TagCommands.Plan(tags, TagRules.Restaurant, was.Id.ToString("D"), named);
+                        if (add.Length + remove.Length > 0) retags.Add((was.Slug, was.Id.ToString("D"), add, remove));
+                    }
+                }
                 foreach (var edit in edits) report.Progress($"{(preview ? "would change" : "changing")} {edit.Was.Slug}");
-                var counts = new { changed = edits.Count, unchanged = entries.Count - edits.Count };
-                if (preview || edits.Count == 0)
+                foreach (var retag in retags) report.Progress($"{(preview ? "would change" : "changing")} the tags of {retag.Slug}");
+                var touched = edits.Select(edit => edit.Was.Slug).Concat(retags.Select(retag => retag.Slug)).Distinct().Count();
+                var counts = new { changed = touched, unchanged = entries.Count - touched };
+                if (preview || touched == 0)
                     return report.Finish(preview ? "dry-run" : "unchanged", ExitCodes.Success, counts,
-                        edits.Count == 0 ? "Nothing differs from the database." : $"Would change {Count(edits.Count, "restaurant", "restaurants")}.");
-                if (!Save(target, edits, environment.Clock.GetUtcNow().UtcTicks))
+                        touched == 0 ? "Nothing differs from the database." : $"Would change {Count(touched, "restaurant", "restaurants")}.");
+                if (!Save(target, edits, retags, environment.Clock.GetUtcNow().UtcTicks))
                 {
                     error.WriteLine("A restaurant changed while og ran. Export again and redo your edit. Nothing was changed.");
                     return report.Finish("failed", ExitCodes.Failed, new { }, "Nothing was changed.");
                 }
-                return report.Finish("completed", ExitCodes.Success, counts, $"Changed {Count(edits.Count, "restaurant", "restaurants")}.");
+                return report.Finish("completed", ExitCodes.Success, counts, $"Changed {Count(touched, "restaurant", "restaurants")}.");
             }
             catch (OperationCanceledException) { error.WriteLine("Cancelled."); }
             catch (DbException) { error.WriteLine("og could not change the restaurants. Nothing was changed."); }
@@ -556,7 +597,7 @@ internal static class RestaurantCommands
     }
 
     // All or none: each change must still find the version the export held.
-    private static bool Save(Target target, List<Edit> edits, long ticks)
+    private static bool Save(Target target, List<Edit> edits, List<(string Slug, string Item, string[] Add, string[] Remove)> retags, long ticks)
     {
         using var transaction = target.Connection.BeginTransaction();
         foreach (var (was, d) in edits)
@@ -597,6 +638,7 @@ internal static class RestaurantCommands
                 return false;
             }
         }
+        foreach (var retag in retags) TagCommands.Set(target, transaction, TagRules.Restaurant, retag.Item, retag.Add, retag.Remove, ticks);
         transaction.Commit();
         return true;
     }

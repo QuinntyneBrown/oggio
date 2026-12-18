@@ -10,6 +10,20 @@ internal static class ExportEvents
         long read = 0;
         try
         {
+            // Staff's tags travel with the events the file holds (L2-397 criterion 6). A sign-in from before the tag
+            // grants cannot read them: the file then has none, which an import leaves alone.
+            var tags = new Dictionary<string, string[]>(StringComparer.Ordinal);
+            try
+            {
+                var all = TagCommands.Read(target);
+                foreach (var id in all.Where(tag => tag.Kind == Oggio.Domain.TagRules.Event).Select(tag => tag.Item).Distinct())
+                    tags[id] = TagCommands.Of(all, Oggio.Domain.TagRules.Event, id);
+            }
+            catch (System.Data.Common.DbException)
+            {
+                error.WriteLine("Tags were left out of the file: this sign-in cannot read them.");
+            }
+            var held = new HashSet<string>(StringComparer.Ordinal);
             using var file = new OutputFile(path);
             using var writer = new TransferWriter(file.Stream);
             using (var transaction = TransferReader.Snapshot(target.Connection, target.Production))
@@ -37,6 +51,9 @@ internal static class ExportEvents
                     {
                         var listings = group.SelectMany(b => b.Listings).ToArray();
                         read += listings.Length;
+                        if (tags.Count > 0)
+                            foreach (var listing in listings)
+                                if (Oggio.Domain.Verification.EventId(listing) is var id && tags.ContainsKey(id)) held.Add(id);
                         writer.Write(new(group.Key.Source, group.Key.CheckedAt, group.Key.GeneratedAt, listings),
                             formats.GetValueOrDefault(group.Key.Source) is { Length: > 0 } format ? format : null);
                         report.Progress($"source {TransferReport.Digest(group.Key.Source)}: {listings.Length} events");
@@ -45,7 +62,7 @@ internal static class ExportEvents
                     }
                 }
             }
-            writer.Finish();
+            writer.Finish([.. tags.Where(pair => held.Contains(pair.Key)).OrderBy(pair => pair.Key, StringComparer.Ordinal)]);
             file.Publish();
             return report.Finish("completed", ExitCodes.Success, new { read, written = writer.Listings },
                 $"{writer.Listings} events from {writer.Feeds} feeds written.");

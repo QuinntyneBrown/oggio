@@ -50,7 +50,7 @@ public sealed class TransferReaderV1
             while (json.Next(out var name) == JsonTokenType.PropertyName)
             {
                 ordinal++;
-                if (name is not ("schemaVersion" or "feeds"))
+                if (name is not ("schemaVersion" or "feeds" or "tags"))
                 {
                     Report("$", $"unknown_member #{ordinal}");
                     json.Value();
@@ -61,6 +61,7 @@ public sealed class TransferReaderV1
                     json.Value();
                 }
                 else if (name == "feeds") Feeds();
+                else if (name == "tags") Tags(json.Value());
                 else if (json.Value() is not { ValueKind: JsonValueKind.Number } version ||
                          !version.TryGetInt32(out var number) || number != 1)
                     Report("$.schemaVersion", "unsupported_version");
@@ -70,6 +71,32 @@ public sealed class TransferReaderV1
         }
         // Anything after the document is a syntax error.
         while (json.Next(out _) != JsonTokenType.None) { }
+    }
+
+    // Staff's tags by event ID (L2-397 criterion 6). Optional, so that a file from before tags is still read.
+    private void Tags(JsonElement list)
+    {
+        if (list.ValueKind != JsonValueKind.Array)
+        {
+            Report("$.tags", "type");
+            return;
+        }
+        var index = -1;
+        foreach (var entry in list.EnumerateArray())
+        {
+            var path = $"$.tags[{++index}]";
+            if (entry.ValueKind != JsonValueKind.Object || entry.EnumerateObject().Count() != 2 ||
+                !entry.TryGetProperty("event", out var id) || id.ValueKind != JsonValueKind.String || id.GetString() is not { Length: > 0 and <= 64 } ||
+                !entry.TryGetProperty("tags", out var tags) || tags.ValueKind != JsonValueKind.Array ||
+                tags.EnumerateArray().Any(tag => tag.ValueKind != JsonValueKind.String))
+            {
+                Report(path, "type");
+                continue;
+            }
+            var named = tags.EnumerateArray().Select(tag => TagRules.Clean(tag.GetString()!)).ToArray();
+            if (named.Any(tag => TagRules.Problem(tag) != null)) Report($"{path}.tags", "tag");
+            else sink?.Tags(id.GetString()!, [.. named.DistinctBy(TagRules.Key)]);
+        }
     }
 
     // Consumes a value of the wrong kind, so reading can continue after it.

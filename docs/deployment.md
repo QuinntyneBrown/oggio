@@ -259,6 +259,10 @@ An import publishes events from a local source only when [publication-grants.jso
 | `og events create` | `oggio_transfer_writer` (`dbo.ApplyEventImport`); with `--image-file` or `--generate-image` also `oggio_image_writer` |
 | `og events remove` | `oggio_transfer_writer` and `oggio_collection_writer`, because it also takes the events out of hand-picked collections |
 | `og collections events add`, `remove` | `oggio_collection_writer` (`dbo.SaveCollectionEdits`) |
+| `og tags list` | `oggio_tag_reader` (`SELECT` on `dbo.ItemTags` and `dbo.TaggableFilms`, and what a transfer and a restaurant reader read, to name an item; L2-397) |
+| `og tags add`, `remove` | `oggio_tag_writer` (`dbo.SetItemTags`) |
+| `og events export`, `og restaurants export` with tags | their usual reader role, which can read `dbo.ItemTags` once `./infra/setup.ps1 -PermissionsOnly` has run after the [tag commands migration](../backend/src/Oggio.Infrastructure/Migrations/20261218132847_TagCommands.cs). Before that the file has no tags and og says so |
+| `og events import`, `og restaurants update` of a file with tags | their usual writer role, which can run `dbo.SetItemTags` after the same step |
 | `og restaurants list`, `show` | `oggio_restaurant_reader` (`SELECT` on the restaurant tables; L2-378) |
 | `og restaurants create`, `update`, `images set`, `images remove`, `publish`, `unpublish`, `close`, `remove` | `oggio_restaurant_writer` (`dbo.CreateRestaurant`, `dbo.UpdateRestaurant`, `dbo.AddRestaurantPhoto`, `dbo.RemoveRestaurantPhoto`, `dbo.SetRestaurantStatus`, `dbo.RemoveRestaurant`; L2-379 to L2-382) |
 

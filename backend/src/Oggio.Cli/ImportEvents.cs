@@ -1,3 +1,4 @@
+using Oggio.Infrastructure.Collections;
 using Oggio.Infrastructure.Transfer;
 namespace Oggio.Cli;
 
@@ -53,12 +54,38 @@ internal static class ImportEvents
                 $"{counts.Older} older, {counts.Conflicts} conflicting, {counts.Rejected} rejected.";
             if (!plan.CanApply)
                 return Finish("conflict", ExitCodes.Usage, summary + " Resolve the conflicts. Nothing was changed.");
+            // The tags the file gives its events are added to those events (L2-397 criterion 6). None is taken off, so
+            // the same file can be imported again, and a file without tags changes none.
+            var retags = new List<(string Event, string[] Add)>();
+            if (staged.Tagged() is { Count: > 0 } tagged)
+            {
+                if (!preview && !CollectionEditStore.May(target.Connection, target.Production, "dbo.SetItemTags"))
+                {
+                    error.WriteLine("The file carries tags and your sign-in cannot store them. Ask an owner to run infra/setup.ps1 -PermissionsOnly, which lets oggio_transfer_writer store tags.");
+                    return Finish("refused", ExitCodes.Refused, "Nothing was changed.");
+                }
+                var stored = TagCommands.Read(target);
+                foreach (var group in tagged.GroupBy(entry => entry.Event, StringComparer.Ordinal))
+                {
+                    var wanted = TagCommands.Of(stored, Oggio.Domain.TagRules.Event, group.Key).Concat(group.SelectMany(entry => entry.Tags))
+                        .DistinctBy(Oggio.Domain.TagRules.Key).ToArray();
+                    if (TagCommands.Plan(stored, Oggio.Domain.TagRules.Event, group.Key, wanted).Add is { Length: > 0 } add) retags.Add((group.Key, add));
+                }
+                if (retags.Count > 0) summary += $" Tags to add to {retags.Count} {(retags.Count == 1 ? "event" : "events")}.";
+            }
             var (outcome, exit) = counts.Rejected > 0 ? ("completedWithExclusions", ExitCodes.Excluded) : ("completed", ExitCodes.Success);
             if (preview) return Finish(outcome, exit, summary + " Preview only. Nothing was changed.");
 
             environment.Fault?.Invoke("import.compared");
             TransferCommitter.Apply(staged, plan, target.Connection, target.Production, environment.Cancel, environment.Fault);
             committed = (counts.Added, counts.Updated);
+            if (retags.Count > 0)
+            {
+                using var transaction = target.Connection.BeginTransaction();
+                var ticks = environment.Clock.GetUtcNow().UtcTicks;
+                foreach (var (id, add) in retags) TagCommands.Set(target, transaction, Oggio.Domain.TagRules.Event, id, add, [], ticks);
+                transaction.Commit();
+            }
             return Finish(outcome, exit, summary + " Committed.");
         }
         catch (ConcurrentChangeException)

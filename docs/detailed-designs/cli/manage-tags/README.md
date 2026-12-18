@@ -1,6 +1,6 @@
 # Manage tags from og
 
-**Status:** Planned in [#724](https://github.com/QuinntyneBrown/oggio/issues/724).
+**Status:** Built. Raised in [#724](https://github.com/QuinntyneBrown/oggio/issues/724).
 
 ## Overview
 
@@ -25,10 +25,10 @@ og tags remove --production --kind restaurant --item pasta-corner --tag "18+" --
 - **The same rules as Admin.** A tag passes through `TagRules.Clean` and `TagRules.Problem`. A tag that breaks a rule exits 2 with the Admin API's message, and nothing is written.
 - **An item must exist.** A restaurant is found by its link or its ID in `Restaurants`, a film by its number in the stored film feed, and an event by its ID among stored listings. An unknown item exits 2.
 - **Safe to repeat.** `add` leaves a tag the item already carries, and `remove` ignores one it does not. The summary counts what changed.
-- **One procedure in production.** `dbo.SetItemTags` (a migration) takes the kind, the item, the tags to add and the tags to remove, writes them in one transaction and bumps the `item-tags` revision, so every replica of the API sees the change within 30 seconds. `oggio_tag_writer` has `EXECUTE` on it, and `oggio_tag_reader` has `SELECT` on `ItemTags`. og checks the role before it changes anything.
+- **One procedure in production.** `dbo.SetItemTags` (a migration) takes the kind, the item, the tags to add and the tags to remove, writes them in one transaction and bumps the `item-tags` revision, so every replica of the API sees the change within 30 seconds. `oggio_tag_writer` has `EXECUTE` on it, and `oggio_tag_reader` has `SELECT` on `ItemTags` and on the view `dbo.TaggableFilms`, which lists film numbers and titles. So that files carry tags, `oggio_transfer_reader` can also read `ItemTags`, and `oggio_transfer_writer` and `oggio_restaurant_writer` can run the procedure. A sign-in whose grants are older exports a file without tags and says so. og checks the role before it changes anything.
 - **List reads only.** It opens the database read-only and accepts no `--dry-run` or `--confirm`.
 - **Restaurant files carry `tags`.** `og restaurants export` adds `tags` to each entry. `og restaurants update` replaces a restaurant's tags when its entry has the member and leaves them when it has not, so a file from before tags never erases them.
-- **Event files carry `tags` at the top.** `og events export` adds a top-level `tags` array of `{ "event": id, "tags": [...] }` for the events in the file that have any. The listings are unchanged, so an older og still reads the feeds. `og events import` and the Admin import add those tags to events the file holds. A file without `tags` changes none.
+- **Event files carry `tags` at the top.** `og events export` adds a top-level `tags` array of `{ "event": id, "tags": [...] }` for the events in the file that have any. The array is left out when no event in the file has a tag, so such a file reads as before. An og from before tags refuses a file that has the array, as it refuses any member it does not know. `og events import` adds those tags to the events and takes none off, so the same file can be imported again. A file without `tags` changes none. The Admin import (L2-265) takes another kind of file, which has no tags, and does not write events yet, so it stores none.
 
 ### Security
 
