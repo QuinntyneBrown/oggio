@@ -191,6 +191,29 @@ public sealed class CollectionPageTests : IAsyncLifetime
         Assert.Equal(["Rainy days", "Summer by the Water"], await Names());
     }
 
+    // L2-384 criterion 8: the team orders the others after the lead.
+    [Fact]
+    public async Task TheOthersFollowTheLeadInTheOrderTheTeamGave()
+    {
+        var book = Book(Draft("Summer by the Water", "summer", Canoe, Splash));
+        var rainy = Draft("Rainy days", "rainy-days", Museum);
+        book.Collections[1] = new(Rainy, rainy) { Live = rainy, PublishedAt = Now.AddHours(-1) };
+        var third = Guid.NewGuid();
+        var snow = Draft("Snow days", "snow-days", Canoe);
+        book.Collections.Add(new(third, snow) { Live = snow, PublishedAt = Now.AddHours(-2) });
+        book.Slugs["snow-days"] = third;
+        await Save(book);
+        async Task<string[]> Slugs() => (await System.Net.Http.Json.HttpClientJsonExtensions.GetFromJsonAsync<JsonElement>(visitor, "/api/collections"))
+            .GetProperty("collections").EnumerateArray().Select(x => x.GetProperty("slug").GetString()!).ToArray();
+
+        Assert.Equal(["rainy-days", "snow-days", "summer"], await Slugs());
+        await using (var db = Database()) await Oggio.Api.FeaturedCollection.Save(db, "summer", default, ["snow-days", "rainy-days"]);
+        Assert.Equal(["summer", "snow-days", "rainy-days"], await Slugs());
+        // A collection the order does not name follows the ones it does.
+        await using (var db = Database()) await Oggio.Api.FeaturedCollection.Save(db, null, default, ["snow-days"]);
+        Assert.Equal(["snow-days", "rainy-days", "summer"], await Slugs());
+    }
+
     // L2-384 criterion 7: nothing published is an empty list, not an error.
     [Fact]
     public async Task NoPublishedCollectionIsAnEmptyListAndATakenDownOneLeaves()

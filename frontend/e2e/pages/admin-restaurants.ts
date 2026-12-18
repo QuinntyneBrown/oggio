@@ -35,6 +35,9 @@ export class AdminRestaurantsPage extends AdminPage {
   address() {
     return this.page.url();
   }
+  coverOf(name: string) {
+    return this.row(name).locator('img.cover');
+  }
   row(name: string) {
     return this.rows.filter({ hasText: name });
   }
