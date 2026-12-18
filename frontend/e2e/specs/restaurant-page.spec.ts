@@ -53,6 +53,31 @@ test.describe('a visitor', () => {
   });
 });
 
+test('shows the other photos under the first, and labels an illustration (L2-386)', async ({
+  api,
+  page,
+}) => {
+  void api;
+  const dot = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  await page.route('**/api/restaurants/pasta-corner', (route) =>
+    route.fulfill({
+      json: {
+        ...pasta,
+        photos: [
+          { src: dot, alt: 'The front window' },
+          { src: dot, alt: 'The patio at lunch' },
+          { src: dot, alt: 'A table set for a family', illustration: true },
+        ],
+      },
+    }),
+  );
+  await page.goto('/r/pasta-corner');
+  const more = page.getByRole('list', { name: 'More photos' }).getByRole('listitem');
+  await expect(more).toHaveCount(2);
+  await expect(more.first().getByRole('img')).toHaveAttribute('alt', 'The patio at lunch');
+  await expect(more.last()).toContainText('Illustration');
+});
+
 test.describe('a visitor to an unknown restaurant', () => {
   test.use({ mocked: false });
   test('is told it is not there (L2-386)', async ({ page }) => {
