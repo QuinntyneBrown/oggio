@@ -86,7 +86,7 @@ export class AdminEventsPage extends AdminPage {
   note(title: string, words: string) {
     return this.row(title).getByText(words).filter({ visible: true });
   }
-  /** When a row's source last listed it, such as "Checked Dec 15" (L2-370). */
+  /** When a row's source last listed it, such as "Checked Dec 15" (L2-390). */
   checked(title: string, words: string) {
     return this.row(title).getByText(words);
   }

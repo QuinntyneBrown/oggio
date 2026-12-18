@@ -77,7 +77,7 @@ export interface Catalogue {
       EventFacts,
       'date' | 'organiser' | 'checkedAt' | 'distance' | 'driveMinutes' | 'reason'
     > & {
-      /** The Toronto day a source last listed the event (L2-370). None for an event from no source. */
+      /** The Toronto day a source last listed the event (L2-390). None for an event from no source. */
       lastChecked?: string | null;
     }
   >;

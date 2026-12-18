@@ -32,14 +32,14 @@ public sealed record NewCollection(string? Name);
 public record CollectionDetails(int Version, string? Name, string? Tagline, string? Intro, string? Slug,
     [property: JsonRequired] HeroImage? Hero, [property: JsonRequired] string[]? EventIds,
     [property: JsonRequired] CollectionSection?[]? Sections, string Mode = "picked", string? Rule = "",
-    EmailChoices? Emails = null);
+    EmailChoices? Emails = null, string[]? RestaurantIds = null);
 
 /// <summary>A save that families see now, or at a time on Toronto's clock such as 2026-06-15T07:00 (L2-330 criterion 3).</summary>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record PublishRequest(int Version, string? Name, string? Tagline, string? Intro, string? Slug, HeroImage? Hero,
     string[]? EventIds, CollectionSection?[]? Sections, string Mode = "picked", string? Rule = "", EmailChoices? Emails = null,
-    DateTime? GoesLiveAt = null)
-    : CollectionDetails(Version, Name, Tagline, Intro, Slug, Hero, EventIds, Sections, Mode, Rule, Emails);
+    DateTime? GoesLiveAt = null, string[]? RestaurantIds = null)
+    : CollectionDetails(Version, Name, Tagline, Intro, Slug, Hero, EventIds, Sections, Mode, Rule, Emails, RestaurantIds);
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record CollectionVersion(int Version);
@@ -89,7 +89,14 @@ public sealed record CollectionChoice(Guid Id, string Name, int Events, string[]
 /// </summary>
 public sealed record CollectionDetail(CollectionRow Row, CollectionWords Draft, CollectionEvent[] Events, string Rule, int NoPicture,
     CollectionSection[] Sections, CollectionEvent[] Featured, CollectionChoice[] Others, EmailChoices Emails,
-    bool EmailsReady, bool Unpublished, int Version, CollectionChange[] History);
+    bool EmailsReady, bool Unpublished, int Version, CollectionChange[] History)
+{
+    /// <summary>The collection's restaurants in order, each with whether families can see it now (L2-383).</summary>
+    public CollectionRestaurant[] Restaurants { get; init; } = [];
+}
+
+/// <summary><c>Status</c> is draft, published, closed or removed. Only a published restaurant shows on the page.</summary>
+public sealed record CollectionRestaurant(string Id, string Slug, string Name, string Cuisine, string Status);
 
 public sealed class StaleCollectionException(CollectionChange last) : Exception($"{last.Actor} changed this collection.")
 {
@@ -169,7 +176,32 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
         return new(Row(item, await signups.Count(clock.GetUtcNow(), token), mine.Events.Length), CollectionEditor.Words(draft), Events(mine), draft.Events.Rule, mine.NoPicture, draft.Sections,
             [.. open.Showing(Featured(draft.Sections)).Select(Event)], [.. choices],
             new(emails.On, emails.Every, emails.Headline, emails.Intro), mail.Ready, item.Live != null && !CollectionEditor.Same(item.Live, draft, used), item.Version,
-            [.. item.History.AsEnumerable().Reverse()]);
+            [.. item.History.AsEnumerable().Reverse()]) { Restaurants = await Restaurants(draft.RestaurantIds, token) };
+    }
+
+    private async Task<CollectionRestaurant[]> Restaurants(string[] ids, CancellationToken token)
+    {
+        if (ids.Length == 0) return [];
+        var found = (await db.Restaurants.AsNoTracking().ToListAsync(token)).ToDictionary(x => x.Id.ToString("N"));
+        return [.. ids.Select(id => found.TryGetValue(id, out var row)
+            ? new CollectionRestaurant(id, row.Slug, row.Name, row.Cuisine, row.Status) : new(id, "", "A restaurant that was removed", "", "removed"))];
+    }
+
+    // Every restaurant must exist. One that closed or was removed since stays in the list until the editor removes it.
+    private async Task<string[]?> CheckedRestaurants(Guid collection, string[]? typed, CancellationToken token)
+    {
+        if (typed == null) return null;
+        var ids = new List<string>();
+        foreach (var text in typed)
+        {
+            if (!Guid.TryParse(text, out var id)) throw new CollectionFieldException("restaurants", "One of these is not a restaurant.");
+            ids.Add(id.ToString("N"));
+        }
+        var known = (await db.Restaurants.AsNoTracking().Select(x => x.Id).ToListAsync(token)).Select(x => x.ToString("N")).ToHashSet();
+        // A restaurant already in the draft may have been removed since. Saving other changes must not fail for it.
+        var kept = Book(await Load(token)).Collections.Find(item => item.Id == collection)?.Draft.RestaurantIds ?? [];
+        if (ids.Any(id => !known.Contains(id) && !kept.Contains(id))) throw new CollectionFieldException("restaurants", "One of these restaurants no longer exists. Remove it or choose another.");
+        return [.. ids];
     }
 
     /// <summary>The Email updates tab's counts, and what the next email would hold (L2-339 criteria 2 and 5).</summary>
@@ -236,7 +268,7 @@ public sealed class AdminCollections(FamilyDb db, CollectionEvents events, Colle
     internal async Task<CollectionDetail> Save(Guid id, CollectionDetails typed, CancellationToken token)
     {
         var edit = new CollectionEdit(typed.Name, typed.Tagline, typed.Intro, typed.Slug, typed.Hero, typed.Mode, typed.Rule,
-            typed.EventIds, typed.Sections);
+            typed.EventIds, typed.Sections, await CheckedRestaurants(id, typed.RestaurantIds, token));
         var next = CollectionEditor.Checked(edit);
         var rule = CollectionEditor.Rule(typed.Mode, typed.Rule);
         var publish = typed as PublishRequest;

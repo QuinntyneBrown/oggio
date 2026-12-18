@@ -114,7 +114,7 @@ public record FamilyAvailability(TravelRule[] Rules, int ArriveEarlyMinutes = 0,
             var item = match.Event;
             // A repeated date and time cannot establish that seats remain.
             // A current download alone also cannot clear a publisher warning.
-            // The check must exist. How long ago it was made decides nothing (L2-370).
+            // The check must exist. How long ago it was made decides nothing (L2-390).
             if (RequireScheduleCheck && (item.VerifiedAt is not { } at || at > now ||
                 item.NeedsAvailabilityCheck(now) || item.StartConflict != null ||
                 item.Facility?.Status is Notice.Alert or Notice.ClosureReported or Notice.SiteNotice)) return null;

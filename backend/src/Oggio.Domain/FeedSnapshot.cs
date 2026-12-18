@@ -35,7 +35,7 @@ public record DetailChecks(Dictionary<string, DateTimeOffset> Attempts, int Fail
 
     public string Key(Uri page) => IncludeQuery ? page.PathAndQuery : page.AbsolutePath;
 
-    /// <summary>The page was checked at some time and its audience limit has not passed. Its age decides nothing (L2-370).</summary>
+    /// <summary>The page was checked at some time and its audience limit has not passed. Its age decides nothing (L2-390).</summary>
     public bool Evidence(Uri page, DateTimeOffset now)
     {
         var key = Key(page);

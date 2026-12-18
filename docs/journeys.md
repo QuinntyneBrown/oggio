@@ -1,10 +1,10 @@
 # Oggio User Journeys
 
-**18 December 2026 · 335 of 369 requirements implemented (91%).** The [L2 register](specs/L2.md) lists **0 gaps** and **27 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**18 December 2026 · 343 of 389 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **35 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
-| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112`, `L2-370` | 81/81 | 0 | 0 | 1 |
+| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112`, `L2-390` | 81/81 | 0 | 0 | 1 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-356`, `L2-360`, `L2-363–L2-367`, `L2-369` | 18/18 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 31/31 | 0 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
@@ -20,7 +20,7 @@
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 3/4 | 1 | 0 | 0 |
 | [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 5/5 | 0 | 0 | 0 |
 | [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 12/12 | 0 | 0 | 0 |
-| [CLI event images](#cli-event-images) | `L2-345–L2-352`, `L2-357–L2-359`, `L2-361`, `L2-362` | 8/13 | 4 | 0 | 0 |
+| [CLI event images](#cli-event-images) | `L2-345–L2-352`, `L2-357–L2-359`, `L2-361`, `L2-362`, `L2-370–L2-372` | 11/16 | 4 | 0 | 0 |
 | [Admin event imports](#admin-event-imports) | `L2-265–L2-276` | 2/12 | 4 | 0 | 0 |
 | [Canadian films](#canadian-films) | `L2-277–L2-280`, `L2-317` | 5/5 | 0 | 0 | 0 |
 | [Find events](#find-events) | `L2-281–L2-284` | 4/4 | 0 | 0 | 0 |
@@ -28,7 +28,8 @@
 | [Event pages](#event-pages) | `L2-293–L2-304` | 9/12 | 3 | 0 | 0 |
 | [Personalisation](#personalisation) | `L2-305–L2-316` | 12/12 | 0 | 0 | 0 |
 | [You may also like](#you-may-also-like) | `L2-318–L2-324`, `L2-344` | 8/8 | 0 | 0 | 0 |
-| [Collections](#collections) | `L2-325–L2-343` | 16/19 | 3 | 0 | 0 |
+| [Collections](#collections) | `L2-325–L2-343`, `L2-384` | 16/20 | 4 | 0 | 0 |
+| [Restaurants](#restaurants) | `L2-373–L2-383`, `L2-385–L2-389` | 5/16 | 7 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -58,7 +59,7 @@ Welcome shows the same editorial pick to every visitor. **Find events** starts h
 | [Sort by price](specs/L2.md#l2-110-order-outings-by-price) | Compare prices in either direction. Listings with an unknown price stay separate from free events. | `L2-110` | 100% |
 | [Sort by occasion](specs/L2.md#l2-111-order-outings-from-memorable-to-casual) | Choose **Memorable** for rarer occasions or **Casual** for everyday activities. | `L2-111` | 100% |
 | [Reach every match](specs/L2.md#l2-112-scroll-through-every-outing) | Scroll or tab through the entire list in order without losing focus or loading another page. | `L2-112` | 100% |
-| [Keep finding an event until it ends](specs/L2.md#l2-370-events-stay-listed-until-they-end) | An outing stays on Today, in Ahead, in carousels and in Oggio Admin when its source has not been read for days. Admin Events says when it was last checked. | `L2-058`, `L2-115`, `L2-370` | 100% |
+| [Keep finding an event until it ends](specs/L2.md#l2-390-events-stay-listed-until-they-end) | An outing stays on Today, in Ahead, in carousels and in Oggio Admin when its source has not been read for days. Admin Events says when it was last checked. | `L2-058`, `L2-115`, `L2-390` | 100% |
 | [Ask on-device AI](test-plans/discovery.md#on-device-model) | Refine a search with an installed model. Results come from loaded listings, and ordinary search works without a model. | `L2-072` | 100% |
 
 **Retired.** Today no longer shows the [Coming up panel (L2-036)](specs/L2.md#l2-036-coming-up-panel). The [Today tests](../frontend/e2e/specs/today.spec.ts) cover its removal. The quiet-day card still previews tomorrow and Ahead has the full forecast.
@@ -203,7 +204,7 @@ The following 29 journeys match the [video series](videos/README.md) in episode 
 
 ### What supports the family journeys
 
-- [Discovery](sources.md#refresh-rules) uses approved feeds, keeps every event until it ends, merges duplicates and tags interests. Only tests can inject fictional listings (`L2-052`, `L2-054–L2-060`, `L2-370`). A large feed, such as Toronto's drop-in programs, gets two minutes to save.
+- [Discovery](sources.md#refresh-rules) uses approved feeds, keeps every event until it ends, merges duplicates and tags interests. Only tests can inject fictional listings (`L2-052`, `L2-054–L2-060`, `L2-390`). A large feed, such as Toronto's drop-in programs, gets two minutes to save.
 - [Listing details](sources.md) identify the source and show an unknown end time as “end unlisted”. Oggio reserves the rest of that day when planning (`L2-061–L2-063`).
 - [Household access](../backend/tests/Oggio.Tests/HouseholdTests.cs) uses a browser cookie. A conflicting save from a second tab preserves the first change (`L2-067–L2-069`).
 
@@ -251,7 +252,7 @@ The original ten journeys total **39.5 estimated days** for code, tests and brow
 |---|---|---|---:|---:|
 | [Browse live carousels](https://github.com/QuinntyneBrown/oggio/issues/665) | Browse every live row by default, including on a day without picks. Follow a collection title to its public page. Turn on visibility rules to restore household filtering. | `L2-368` | 100% |
 | [Browse everything else on today](detailed-designs/today/browse-todays-carousels/README.md) | With rules on, scroll past the picks to “Everything else on today”. See how many more events are within your travel limit, in carousels such as “This afternoon” and “Free today”. The picks stay usable while the carousels load behind blank cards of the same size. A failure says the picks are fine and offers **Try again**. | `L2-135`, `L2-139`, `L2-140`, `L2-141`, `L2-151` | 100% | 8 |
-| [Scroll a carousel](detailed-designs/today/scroll-an-event-carousel/README.md) | Swipe a row of event cards, or use the back and forward buttons on a larger screen. Each card shows a photo, start time, travel time, price or **Free**, and the score when available. A card opens the original listing in a new tab. Nothing moves by itself. | `L2-136`, `L2-137` | 100% | 4 |
+| [Scroll a carousel](detailed-designs/today/scroll-an-event-carousel/README.md) | Swipe a row of event cards, or use the back and forward buttons on a larger screen. Each card shows the cover photo the Oggio team chose (or the listing’s own picture), start time, travel time, price or **Free**, and the score when available. A card opens the original listing in a new tab. Nothing moves by itself. | `L2-136`, `L2-137` | 100% | 4 |
 | [See all of a carousel](detailed-designs/today/see-all-of-a-carousel/README.md) | Choose **All 34** or the last card to see every event of one carousel in a grid. Back restores the scroll position and focus to the count link. A carousel that has ended says “Nothing left here today.” | `L2-138` | 100% | 2 |
 | [Get carousels made for your family](detailed-designs/recommendations/fill-personal-carousels/README.md) | See carousels built from your own answers, such as “Because Leo loves swimming”, “For Leo and Ada together” or one for your faith. Oggio fills them when you open Today and stores none of them. The Oggio team never sees your names or which carousels you got. | `L2-142` | 100% | 3 |
 
@@ -510,7 +511,7 @@ Operators use [`og`](detailed-designs/cli/README.md) to copy events from local S
 
 ## CLI event images
 
-**8 of 13 implemented (62%).** All trace to [L1-038](specs/L1.md#l1-038-event-images-from-the-command-line), tracked in [issue 563](https://github.com/QuinntyneBrown/oggio/issues/563). Generating a collection's hero is tracked in [issue 632](https://github.com/QuinntyneBrown/oggio/issues/632).
+**11 of 16 implemented (69%).** All trace to [L1-038](specs/L1.md#l1-038-event-images-from-the-command-line), tracked in [issue 563](https://github.com/QuinntyneBrown/oggio/issues/563). Generating a collection's hero is tracked in [issue 632](https://github.com/QuinntyneBrown/oggio/issues/632).
 
 Operators use [`og events images`](detailed-designs/cli/attach-event-images/README.md) to give events pictures without opening Oggio Admin, one event at a time or in batches. Each picture passes the checks of Event Images and appears there with where it came from. Choose exactly one target (`--local` or `--production`), preview with `--dry-run` and confirm production changes with `--confirm`. Effort is the estimated days left for one intermediate developer to implement and test each journey.
 
@@ -526,6 +527,9 @@ Operators use [`og events images`](detailed-designs/cli/attach-event-images/READ
 | [Update, publish and schedule collections](detailed-designs/cli/manage-collections/README.md#update) | Edit an export and run `og collections update --input collections.json --dry-run`, then `--confirm`. The editor's own rules and history apply. A stale copy is refused and never overwritten. Add `--publish` or `--schedule <time>` to make it live. | `L2-352`, `L2-359`, `L2-362` | 0% | 4 |
 | [Give a collection pictures](detailed-designs/cli/manage-collections/README.md#pictures) | Set a hero from a file with `og collections hero set`, or fill in the pictures of a collection's events with `og collections images generate --collection <slug> --events --missing-only --limit 20`, or `--all`. The run reports how many events were left out before and after. | `L2-352`, `L2-361`, `L2-362` | 0% | 2 |
 | [Generate a collection's hero](detailed-designs/cli/generate-collection-hero/README.md) | Set `GEMINI_API_KEY`, preview with `og collections hero generate --production --collection <slug> --dry-run` to see the prompt and the cost, then run it with `--confirm`. The hero is made from the collection's name, tagline and description, checked like an upload and saved to the draft with alt text and Keep in view. The team reviews and publishes it in Oggio Admin. | `L2-357` | 100% | 0 |
+| [Create an event](detailed-designs/cli/manage-events/README.md#create) | Write one listing in the import file shape and run `og events create --local --input event.json --dry-run`, then run it again with `--confirm` in production. Add `--image-file poster.jpg --alt "…"` or `--generate-image` to give it a cover. Running it again changes nothing. If the picture fails, og keeps the event and prints the command that adds one. | `L2-370` | 100% | 0 |
+| [Remove an event](detailed-designs/cli/manage-events/README.md#remove) | Run `og events remove --event <id> --dry-run` to see the collections that list it, then `--confirm`. The event leaves Find events, Today, collections and Oggio Admin. An event that only a source publishes is refused, because the source would add it back. | `L2-371` | 100% | 0 |
+| [Add or remove events in a collection](detailed-designs/cli/manage-collections/README.md#membership) | Run `og collections events add --collection <slug> --event <id>,<id>` or `remove`. The editor's rules and history apply, rule-based and scheduled collections are refused, and families see the change once the collection is published. | `L2-372` | 100% | 0 |
 
 ## Admin event imports
 
@@ -576,13 +580,14 @@ A household opens Personalisation from Household or My Account. The preview upda
 
 ## Collections
 
-**16 of 19 implemented (84%).** The Oggio team gathers events into themed collections, such as “Summer by the Water”. Each has a page at its own link that anyone can open and share, an email list that anyone can join, and it can fill carousels on Today. [Detailed designs](detailed-designs/README.md#feature-directory) · [#555](https://github.com/QuinntyneBrown/oggio/issues/555)
+**16 of 20 implemented (80%).** The Oggio team gathers events into themed collections, such as “Summer by the Water”. Each has a page at its own link that anyone can open and share, an email list that anyone can join, and it can fill carousels on Today. [Detailed designs](detailed-designs/README.md#feature-directory) · [#555](https://github.com/QuinntyneBrown/oggio/issues/555)
 
 ### For families and visitors
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
 | [Open a collection](mocks/pages/collection/default.html) | Open oggio.ca/c/summer-by-the-water from a link, a search or an email, with no account and no household. See the hero, why the team made it, its carousels and its pick. A family that uses Oggio gets [**Today**](mocks/pages/collection/member.html) to go back. The page loads quickly on a phone and works by keyboard and screen reader. | `L2-332`, `L2-342`, `L2-343` | 67% |
+| [Browse every collection](mocks/pages/collections-page/default.html) | Open oggio.ca/collections with no account, see the collection the team features and the rest as cards with their events and places to eat, and open one. Staff choose which one leads and the order. [Loading](mocks/pages/collections-page/loading.html), [empty](mocks/pages/collections-page/empty.html) and [error](mocks/pages/collections-page/error.html) states are covered. | `L2-384` | 0% |
 | [Follow any link](mocks/pages/collection/unavailable.html) | An old link still opens the page after the team changes it. A collection that isn’t published says so and points to what’s on near you. | `L2-333` | 100% |
 | [Share it](mocks/dialogs/collection-share/default.html) | Copy the link, or send it by WhatsApp or email. Messaging apps show the hero and the name. | `L2-334` | 100% |
 | [Sign up for updates](mocks/pages/collection/signup-sent.html) | Leave your email in the signup box and [confirm](mocks/pages/collection-confirm/default.html) from your inbox. Nothing else arrives until you do. Oggio keeps only what it needs to send what you asked for. | `L2-335`, `L2-340` | 50% |
@@ -606,3 +611,22 @@ A household opens Personalisation from Household or My Account. The preview upda
 - The design system documents 14 components for them, from the [collection editor](design-system/components/collection-editor.html) and [collection source](design-system/components/source-panel.html) in Oggio Admin to the [collection page](design-system/components/collection-page.html), [signup box](design-system/components/signup-box.html) and [collection email](design-system/components/collection-email.html). Share reuses the event page’s [share sheet](design-system/components/share-sheet.html).
 - Every card on the page opens [the event’s own page](#event-pages), with the organiser’s listing beside it.
 - Emails need the same mail provider, sender and postal address as [sharing](#share-an-event). Ending subscriptions after a bounce or complaint waits for the provider hook that [`L2-194`](specs/L2.md#l2-194-sending-safeguards) also needs.
+
+## Restaurants
+
+**5 of 16 implemented (31%).** Restaurants are a place to eat that Oggio always has to recommend. A restaurant has no date: it is open on a weekly pattern and shows whenever it is published. [Detailed designs](detailed-designs/README.md#feature-directory) · [#670](https://github.com/QuinntyneBrown/oggio/issues/670)
+
+| Journey | What you will be able to do | Requirements | Completion |
+|---|---|---|---:|
+| Keep restaurants | The Oggio team creates, edits, publishes, unpublishes, closes and removes a restaurant with its hours, family details, dietary options and photos. Only editors and owners can write. | `L2-373`, `L2-374` | 0% |
+| Find somewhere to eat | A family sees published restaurants for their area, filters them by cuisine, price range and open now, and opens one at its own link. A closed or unpublished one never shows, and an old link still works after a rename. | `L2-375`, `L2-376` | 0% |
+| See what it looks like | A restaurant’s cover photo and gallery show with alt text, generated pictures are labelled Illustration, and a restaurant with no photo still looks complete. | `L2-377` | 0% |
+| Read restaurants from the command line | An operator lists restaurants by area, cuisine and status and shows one with its hours and photos, in the local or the production database, with `og restaurants list` and `show`. | `L2-378` | 0% |
+| Change a restaurant from the command line | An operator publishes, unpublishes, closes or removes a restaurant with `og restaurants`, previews it first and, in production, confirms it and needs the writer role. | `L2-379` | 0% |
+| Create a restaurant from the command line | An operator writes a restaurant in a JSON file and creates it as a draft, or published, with `og restaurants create`, previews it first, and can run it again safely. | `L2-380` | 0% |
+| Edit restaurants in bulk from the command line | An operator exports every restaurant, edits the file and saves it back with `og restaurants update`, previews it first, and is refused if anyone changed a restaurant after the export. | `L2-381` | 0% |
+| Add photos from the command line | An operator adds a photo from a file with its alt text, chooses the cover, lists a restaurant's photos and removes one with `og restaurants images`. Generating photos is still to come. | `L2-382` | 0% |
+| Put restaurants in a collection | An editor adds restaurants to a collection, puts them in order and removes them. Families see the published ones beside the events. A closed or removed restaurant disappears from the page and the editor is told. | `L2-383` | 0% |
+| [Find somewhere to eat](mocks/pages/restaurants/default.html) | A family opens oggio.ca/restaurants with no account, narrows by cuisine, price, family details and open now, and opens a place. The [restaurant page](mocks/pages/restaurant/default.html) shows its hours, address and what it offers for children. | `L2-385`, `L2-386` | 0% |
+| [Manage restaurants](mocks/pages/admin-restaurants/default.html) | An editor finds a restaurant, publishes, unpublishes, closes or removes it, and [adds or edits](mocks/pages/admin-add-restaurant/default.html) one with hours, family details and photos, seeing what families will see. | `L2-387`, `L2-388` | 0% |
+| Always find somewhere to eat | A family opening Today or an event sees a small row of places to eat for their area, open ones first and different from day to day, even on a day with few events. Staff turn it on and choose how many. | `L2-389` | 0% |

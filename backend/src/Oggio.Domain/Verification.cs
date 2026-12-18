@@ -3,7 +3,7 @@ namespace Oggio.Domain;
 public static class Verification
 {
     /// <summary>
-    /// How long a check counts as recent. It paces the job and names a source stale. It never hides an event (L2-370).
+    /// How long a check counts as recent. It paces the job and names a source stale. It never hides an event (L2-390).
     /// </summary>
     public static readonly TimeSpan MaxAge = TimeSpan.FromHours(48);
     /// <summary>The source an operator answers for when no publisher is approved (L2-261). Nothing fetches it.</summary>
@@ -57,7 +57,7 @@ public static class Verification
     }
 
     /// <summary>
-    /// One copy of every event, whenever its source or its page was checked (L2-370). The job's clock can run
+    /// One copy of every event, whenever its source or its page was checked (L2-390). The job's clock can run
     /// ahead of this one, so a check counts once its time arrives.
     /// </summary>
     public static Listing[] Merge(IEnumerable<FeedSnapshot> feeds, DateTimeOffset now) =>

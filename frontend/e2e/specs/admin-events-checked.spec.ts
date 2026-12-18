@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-115, L2-370
+// Traces to: L2-115, L2-390
 // Description: An Admin Events row says when its source last listed the event, at every width.
 import { expect, test } from '../fixtures/admin';
 import { includeConcert } from '../fixtures/admin-events';

@@ -13,6 +13,10 @@ IF DATABASE_PRINCIPAL_ID('oggio_collection_writer') IS NULL
   CREATE ROLE oggio_collection_writer
 IF DATABASE_PRINCIPAL_ID('oggio_collection_publisher') IS NULL
   CREATE ROLE oggio_collection_publisher
+IF DATABASE_PRINCIPAL_ID('oggio_restaurant_reader') IS NULL
+  CREATE ROLE oggio_restaurant_reader
+IF DATABASE_PRINCIPAL_ID('oggio_restaurant_writer') IS NULL
+  CREATE ROLE oggio_restaurant_writer
 ALTER ROLE oggio_transfer_reader ADD MEMBER oggio_transfer_writer
 -- Finding events reads the same feeds as an export.
 ALTER ROLE oggio_transfer_reader ADD MEMBER oggio_image_writer
@@ -20,6 +24,30 @@ ALTER ROLE oggio_transfer_reader ADD MEMBER oggio_image_writer
 ALTER ROLE oggio_transfer_reader ADD MEMBER oggio_collection_writer
 -- A publisher can do everything a collection writer can.
 ALTER ROLE oggio_collection_writer ADD MEMBER oggio_collection_publisher
+-- og restaurants list and show read the restaurant tables and nothing else (L2-378). The role joins the
+-- transfer reader because og checks every production target by reading the feeds' shape.
+ALTER ROLE oggio_transfer_reader ADD MEMBER oggio_restaurant_reader
+-- A writer changes one restaurant through two procedures (L2-379) and can read what a reader can.
+ALTER ROLE oggio_restaurant_reader ADD MEMBER oggio_restaurant_writer
+GO
+IF OBJECT_ID('dbo.Restaurants') IS NOT NULL
+  GRANT SELECT ON dbo.Restaurants TO oggio_restaurant_reader
+IF OBJECT_ID('dbo.RestaurantSlugs') IS NOT NULL
+  GRANT SELECT ON dbo.RestaurantSlugs TO oggio_restaurant_reader
+IF OBJECT_ID('dbo.RestaurantPhotos') IS NOT NULL
+  GRANT SELECT (Id, RestaurantId, Position, IsCover, Alt, Origin, Model, Prompt) ON dbo.RestaurantPhotos TO oggio_restaurant_reader
+IF OBJECT_ID('dbo.SetRestaurantStatus') IS NOT NULL
+  GRANT EXECUTE ON dbo.SetRestaurantStatus TO oggio_restaurant_writer
+IF OBJECT_ID('dbo.CreateRestaurant') IS NOT NULL
+  GRANT EXECUTE ON dbo.CreateRestaurant TO oggio_restaurant_writer
+IF OBJECT_ID('dbo.UpdateRestaurant') IS NOT NULL
+  GRANT EXECUTE ON dbo.UpdateRestaurant TO oggio_restaurant_writer
+IF OBJECT_ID('dbo.AddRestaurantPhoto') IS NOT NULL
+  GRANT EXECUTE ON dbo.AddRestaurantPhoto TO oggio_restaurant_writer
+IF OBJECT_ID('dbo.RemoveRestaurantPhoto') IS NOT NULL
+  GRANT EXECUTE ON dbo.RemoveRestaurantPhoto TO oggio_restaurant_writer
+IF OBJECT_ID('dbo.RemoveRestaurant') IS NOT NULL
+  GRANT EXECUTE ON dbo.RemoveRestaurant TO oggio_restaurant_writer
 GO
 IF OBJECT_ID('dbo.TransferFeeds') IS NOT NULL
   GRANT SELECT ON dbo.TransferFeeds TO oggio_transfer_reader

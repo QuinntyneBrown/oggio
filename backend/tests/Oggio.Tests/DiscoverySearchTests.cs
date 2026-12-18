@@ -188,7 +188,7 @@ public class DiscoverySearchTests
         var results = await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => cache.Read(Check, Load, default)));
         Assert.All(results, result => Assert.Single(result));
         Assert.Equal(1, reads);
-        // The feed turns 48 hours old. Its event stays, and nothing is loaded again (L2-370).
+        // The feed turns 48 hours old. Its event stays, and nothing is loaded again (L2-390).
         clock.Advance(TimeSpan.FromSeconds(3));
         Assert.Single(await cache.Read(Check, Load, default));
         clock.Advance(TimeSpan.FromDays(3));

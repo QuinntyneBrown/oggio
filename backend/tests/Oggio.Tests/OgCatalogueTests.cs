@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-264, L2-282, L2-370
+// Traces to: L2-264, L2-282, L2-390
 // Description: Imported events reach the catalogue with their own evidence, and a refresh replaces them.
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
@@ -147,7 +147,7 @@ public sealed class OgCatalogueTests : IDisposable
             await db.SaveChangesAsync();
         }
         var index = Index();
-        // Each stays until it ends, whatever its age (L2-370). The replacement shows once, not beside the copy it replaced.
+        // Each stays until it ends, whatever its age (L2-390). The replacement shows once, not beside the copy it replaced.
         Assert.Equal(["Fresh", "Old import", "Replaced"], Titles(await Read(index)));
         clock.Advance(TimeSpan.FromHours(2));
         Assert.Equal(["Fresh", "Old import", "Replaced"], Titles(await Read(index)));

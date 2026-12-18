@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-024, L2-044, L2-370
+// Traces to: L2-024, L2-044, L2-390
 // Description: Verify notice, travel buffers and household availability rules narrow the search at exact local boundaries.
 using System.Text;
 using Oggio.Application.Outings;
@@ -71,7 +71,7 @@ public class FamilyAvailabilityTests
         Assert.NotNull(current.Trip);
         Assert.Equal(checkedEvent.Url, current.Event.Url);
         Assert.Single(Find(plan, checkedEvent with { PublisherUpdatedAt = now - Verification.MaxAge + TimeSpan.FromTicks(1) }));
-        // A schedule check of any age counts (L2-370).
+        // A schedule check of any age counts (L2-390).
         Assert.Single(Find(plan, checkedEvent with { VerifiedAt = now - Verification.MaxAge }));
         Assert.Single(Find(plan, checkedEvent with { VerifiedAt = now.AddDays(-30) }));
         Assert.Empty(Find(plan with { Rules = [new(HomeBy: new(10, 0))] }, checkedEvent));

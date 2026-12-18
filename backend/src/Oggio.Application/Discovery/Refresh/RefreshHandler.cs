@@ -137,7 +137,7 @@ public sealed class RefreshHandler(IFeedStore store, IFetcher fetch, IEnumerable
         }
         var now = clock.GetUtcNow();
         // An old file is no new check, so it cannot verify anything for today. The last good read stays, and
-        // its events stay listed until they end (L2-370).
+        // its events stay listed until they end (L2-390).
         if (generatedAt is { } stamp && (stamp > now.AddMinutes(5) || now - stamp >= Verification.MaxAge))
             throw new InvalidDataException("Outdated publication.");
         // A policy change can force an early download. It cannot count as an

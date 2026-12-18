@@ -123,11 +123,16 @@ The answer keeps the API's `Cache-Control: no-store`, and the admin host already
 | Mock | States |
 |---|---|
 | Collection | [a visitor](../../../mocks/pages/collection/default.html) · [a family](../../../mocks/pages/collection/member.html) · [emails off](../../../mocks/pages/collection/emails-off.html) · [not available](../../../mocks/pages/collection/unavailable.html) · [not available to a family](../../../mocks/pages/collection/unavailable-member.html) · [preview](../../../mocks/pages/collection/preview.html) · [loading](../../../mocks/pages/collection/loading.html) · [nothing coming up](../../../mocks/pages/collection/empty.html) · [failed](../../../mocks/pages/collection/error.html) |
+| Collections | [default](../../../mocks/pages/collections-page/default.html) · [member](../../../mocks/pages/collections-page/member.html) · [loading](../../../mocks/pages/collections-page/loading.html) · [empty](../../../mocks/pages/collections-page/empty.html) · [error](../../../mocks/pages/collections-page/error.html) |
 | Share this collection | [default](../../../mocks/dialogs/collection-share/default.html) · [copied](../../../mocks/dialogs/collection-share/copied.html) · [clipboard blocked](../../../mocks/dialogs/collection-share/blocked.html) |
 
 **Design system** — [Collection page](../../../design-system/components/collection-page.html) · [Collection hero](../../../design-system/components/collection-hero.html) · [Collection carousel](../../../design-system/components/collection-carousel.html) · [Featured pick](../../../design-system/components/featured-pick.html) · [Share sheet](../../../design-system/components/share-sheet.html)
 
 **Implementation references** — [Program.cs](../../../../backend/src/Oggio.Api/Program.cs) · [AdminHost.cs](../../../../backend/src/Oggio.Api/AdminHost.cs) · [EventDocument.cs](../../../../backend/src/Oggio.Api/EventDocument.cs) · [EventLinksController.cs](../../../../backend/src/Oggio.Api/Controllers/EventLinksController.cs) · [EventAddress.cs](../../../../backend/src/Oggio.Domain/EventAddress.cs) · [share-sheet.ts](../../../../frontend/projects/components/src/lib/share-sheet/share-sheet.ts) · [event.html](../../../../frontend/projects/oggio/src/app/event/event.html) · [index.html](../../../../frontend/projects/oggio/src/index.html) · [app.routes.ts](../../../../frontend/projects/oggio/src/app/app.routes.ts) · [family-client.ts](../../../../frontend/projects/api/src/lib/family-client.ts) · [Measure API response times](../../performance/measure-api-response-times/README.md) · [Measure mobile web vitals](../../performance/measure-mobile-web-vitals/README.md)
+
+### The landing page (L2-384)
+
+A public page at `/collections` lists the published collections. It reads the same revision-checked store as the collection page, so a publish shows within a minute, and it sends only each collection's name, tagline, hero, counts and link: a draft or scheduled collection is never sent, not hidden. The featured collection leads and the rest follow by when they were last updated, until Admin can choose the order. The [mocks](../../../mocks/pages/collections-page/default.html) cover default, signed-in, loading, empty and error. `GET /api/collections` is built: a `ListCollections` query reads the published collections from the store, and the controller adds the count of restaurants that are still published. The answer is public and kept for a minute. The page, followers and the featured choice are not built yet.
 
 ## Requirements
 
@@ -137,6 +142,7 @@ The answer keeps the API's `Cache-Control: no-store`, and the admin host already
 | [`L2-333`](../../../specs/L2.md#l2-333-page-states-and-old-links) | `L1-037` | An unavailable collection shall answer 404 and an old slug 301, and the page shall have loading, empty, failed and admin preview states. |
 | [`L2-334`](../../../specs/L2.md#l2-334-share-and-link-previews) | `L1-037` | The page shall be shared by link, WhatsApp, email or the device's share sheet, and its HTML shall carry link preview tags and appear in the sitemap. |
 | [`L2-342`](../../../specs/L2.md#l2-342-collection-performance-and-caching) | `L1-037`, `L1-022` | The public collection endpoint shall be cacheable, answer within 300 ms at the 95th percentile and show changes within the stated times. |
+| [`L2-384`](../../../specs/L2.md#l2-384-collections-landing-page) | `L1-037` | oggio.ca/collections shall list every published collection, the featured one leading, with its events, places to eat and followers, and never a draft or scheduled one. |
 
 <details>
 <summary>L2-332: The collection page · Implemented</summary>

@@ -15,7 +15,7 @@ public sealed record CollectionWords(string Name, string Tagline, string Intro, 
 
 /// <summary>What was typed for one collection, before any of it is checked (L2-326 to L2-329).</summary>
 public sealed record CollectionEdit(string? Name, string? Tagline, string? Intro, string? Slug, HeroImage? Hero,
-    string Mode, string? Rule, string[]? EventIds, CollectionSection?[]? Sections);
+    string Mode, string? Rule, string[]? EventIds, CollectionSection?[]? Sections, string[]? RestaurantIds = null);
 
 /// <summary>
 /// The rules of the collection editor (L2-326 to L2-330). Oggio Admin and og both save through them, so a change the
@@ -27,6 +27,7 @@ public static class CollectionEditor
     public const int LongestTagline = 100;
     public const int LongestIntro = 600;
     public const int LongestAlt = 140;
+    public const int MostRestaurants = 50;
     private static readonly TimeSpan Soonest = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan Latest = TimeSpan.FromDays(365);
     private static readonly TimeZoneInfo Toronto = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
@@ -122,9 +123,13 @@ public static class CollectionEditor
         var choice = typed.Mode == "rule" ? ByRule(rule, item.Draft.Events) : Picked(typed.EventIds!, rule, item.Draft.Events, open.Shows);
         var sections = CollectionSections.Checked(typed.Sections, item.Draft.Sections,
             [.. others.Select(other => other.Id.ToString())], open.Shows);
+        // Leaving the restaurants out of a save keeps them. They are checked against the restaurants that exist before this.
+        string[] restaurants = typed.RestaurantIds is { } given ? [.. given.Distinct()] : item.Draft.RestaurantIds;
+        if (restaurants.Length > MostRestaurants)
+            throw new CollectionFieldException("restaurants", $"A collection can hold {MostRestaurants} restaurants.");
         var sending = item.Draft.Emails.Without(used);
         var kept = emails(sending);
-        var draft = new CollectionDraft(next.Name, next.Tagline, next.Intro, next.Slug, next.Hero, choice, sections) { Emails = kept };
+        var draft = new CollectionDraft(next.Name, next.Tagline, next.Intro, next.Slug, next.Hero, choice, sections) { Emails = kept, RestaurantIds = restaurants };
         // The job publishes the latest saved draft, so nothing may go missing while it waits.
         if (publish || item.GoesLiveAt != null)
         {
@@ -136,7 +141,8 @@ public static class CollectionEditor
                 if ((await open.Of(query, token)).Events.Length > 0) queries.Add(query);
             PublishCheck.Ensure(draft, open.Shows, section => section.Source == "query" ? queries.Contains(section.Query) : filled.Contains(section.Source));
         }
-        var changed = before != next || choice != item.Draft.Events || sections != item.Draft.Sections || kept != sending;
+        var changed = before != next || choice != item.Draft.Events || sections != item.Draft.Sections || kept != sending
+            || !restaurants.SequenceEqual(item.Draft.RestaurantIds);
         var waiting = item.Live == null || !Same(item.Live, draft, used);
         var goesLive = publish && time == null && waiting;
         var goesLiveAt = goesLive || !waiting ? null : time ?? item.GoesLiveAt;
@@ -152,7 +158,7 @@ public static class CollectionEditor
             Draft = draft,
             GoesLiveAt = goesLiveAt,
             History = changed ? [.. item.History, new(Changes(before, next, choice == item.Draft.Events ? null
-                : choice.Mode == "rule" && item.Draft.Events.Mode == "rule" ? "rule" : "events", sections != item.Draft.Sections, kept != sending),
+                : choice.Mode == "rule" && item.Draft.Events.Mode == "rule" ? "rule" : "events", sections != item.Draft.Sections, kept != sending, !restaurants.SequenceEqual(item.Draft.RestaurantIds)),
                 actor, now)] : item.History
         };
         if (goesLive) saved = GoLive(saved, actor, now);
@@ -196,7 +202,7 @@ public static class CollectionEditor
         return item with { UnpublishedSlug = known ? null : slug };
     }
 
-    private static string Changes(CollectionWords before, CollectionWords next, string? events, bool sections, bool emails)
+    private static string Changes(CollectionWords before, CollectionWords next, string? events, bool sections, bool emails, bool restaurants)
     {
         var parts = new List<string>();
         if (before.Name != next.Name) parts.Add("name");
@@ -206,6 +212,7 @@ public static class CollectionEditor
         if (before.Hero != next.Hero) parts.Add("hero image");
         if (events != null) parts.Add(events);
         if (sections) parts.Add("sections");
+        if (restaurants) parts.Add("restaurants");
         if (emails) parts.Add("email updates");
         return "changed the " + (parts.Count == 1 ? parts[0] : string.Join(", ", parts[..^1]) + " and " + parts[^1]);
     }

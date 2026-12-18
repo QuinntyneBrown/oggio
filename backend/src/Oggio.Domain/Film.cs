@@ -68,7 +68,7 @@ public sealed record FilmCatalogue(DateTimeOffset CheckedAt, FilmSettings Settin
     public static bool Interested(Household family) => family.Personal.WantsFilms && (family.Personal.AsksForFilms ||
         family.Answers.Any(a => a.Key.EndsWith("-interests", StringComparison.Ordinal) && a.Value.Contains("Films")));
 
-    // Films stay however long ago they were read (L2-370). A read stamped ahead of this clock waits for its time.
+    // Films stay however long ago they were read (L2-390). A read stamped ahead of this clock waits for its time.
     private bool Read(DateTimeOffset now) => now >= CheckedAt;
 
     public Film[] For(Household family, DateOnly day, DateTimeOffset now) =>

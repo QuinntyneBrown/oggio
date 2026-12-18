@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-051, L2-058, L2-370
+// Traces to: L2-051, L2-058, L2-390
 // Description: Verify detail expiry, empty-read pauses and the 48-hour recheck rule.
 using System.Text.Json;
 using Oggio.Application.Discovery;
@@ -75,7 +75,7 @@ public class DetailCacheTests
         var b = a with { Title = "Two", Url = second.AbsoluteUri };
         var feed = new FeedSnapshot(Board.Url.AbsoluteUri, Now, null, null, [a, b]) { Details = checks };
         var copy = JsonSerializer.Deserialize<FeedSnapshot>(JsonSerializer.Serialize(feed))!;
-        // A page checked 48 hours ago is still evidence (L2-370). The job fetches it again.
+        // A page checked 48 hours ago is still evidence (L2-390). The job fetches it again.
         Assert.Equal(2, Verification.Merge([copy], Now).Length);
         Assert.False(copy.Details!.Fresh(first, Now));
         copy.Details.Attempts.Remove(checks.Key(first));

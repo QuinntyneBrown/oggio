@@ -9,7 +9,7 @@ using Oggio.Infrastructure;
 
 namespace Oggio.Api;
 
-/// <param name="LastChecked">The Toronto day any source last listed the event (L2-370). Null when it comes from no source.</param>
+/// <param name="LastChecked">The Toronto day any source last listed the event (L2-390). Null when it comes from no source.</param>
 public sealed record SearchFacts(string StartTime, string City, int? MinAge, int? MaxAge, string[] Activity,
     string? Category, decimal? Price, bool Verified, string? LastChecked = null);
 
@@ -40,7 +40,7 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
             ? current with { CoverId = edited.CoverId, Images = edited.Images }
             : current;
 
-    // Every event stays until it ends, whenever its source was read (L2-370). An editor's listing does too.
+    // Every event stays until it ends, whenever its source was read (L2-390). An editor's listing does too.
     private async Task<Listing[]> EditorialListings(CancellationToken token)
     {
         var fresh = await listings.Read(token);

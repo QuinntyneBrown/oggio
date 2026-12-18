@@ -11,7 +11,7 @@ public static class ListedFilms
     /// <summary>The film, and whether its run is over. Null when it is not listed.</summary>
     public static async Task<(Film Film, bool Over)?> Find(IListings listings, int id, DateTimeOffset now, CancellationToken token)
     {
-        // A connected feed owns publication even when paused or empty, as on Today. Its age hides nothing (L2-370).
+        // A connected feed owns publication even when paused or empty, as on Today. Its age hides nothing (L2-390).
         var catalogue = await listings.Films(token);
         var films = catalogue == null ? ReviewedFilms.Openings
             : catalogue.Settings.Enabled && catalogue.CheckedAt <= now ? catalogue.Releases : [];

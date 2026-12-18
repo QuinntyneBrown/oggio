@@ -1,0 +1,109 @@
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Oggio.Domain;
+using Oggio.Infrastructure;
+
+namespace Oggio.Api;
+
+/// <summary>What a restaurant card needs (L2-375 criterion 1). No status, editor or draft detail.</summary>
+public sealed record RestaurantCard(string Slug, string Name, string Cuisine, string Summary, string Area, int? PriceRange, bool OpenNow)
+{
+    /// <summary>The cover photo, or absent when the restaurant has none (L2-377 criterion 3).</summary>
+    public RestaurantPicture? Cover { get; init; }
+}
+
+public sealed record RestaurantPicture(string Src, string Alt, [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? Illustration);
+
+public sealed record RestaurantPage(string Slug, string Name, string Cuisine, string Summary, string Description, string Address,
+    double? Latitude, double? Longitude, string Area, string TimeZone, int? PriceRange, string Website, string Phone, string BookingLink,
+    string[] FamilyDetails, string[] DietaryOptions, OpeningDay[] Hours, bool OpenNow)
+{
+    public RestaurantPicture[] Photos { get; init; } = [];
+}
+
+/// <summary>L2-375, L2-376: published restaurants for anyone. A draft, an unpublished or a closed restaurant is absent.</summary>
+public sealed class PublicRestaurants(FamilyDb db, TimeProvider clock)
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    public async Task<RestaurantCard[]> List(string? area, string? cuisine, int? price, bool openNow, CancellationToken token)
+    {
+        var rows = await db.Restaurants.AsNoTracking().Where(x => x.Status == RestaurantRules.Published).ToListAsync(token);
+        var shown = rows.Where(x => string.IsNullOrWhiteSpace(area) || Same(x.Area, area))
+            .Where(x => string.IsNullOrWhiteSpace(cuisine) || Same(x.Cuisine, cuisine))
+            .Where(x => price is null || x.PriceRange == price)
+            .Select(x => (Row: x, Open: Open(x)))
+            .Where(x => !openNow || x.Open)
+            .OrderBy(x => x.Row.Name, StringComparer.OrdinalIgnoreCase);
+        var chosen = shown.ToList();
+        var ids = chosen.Select(x => x.Row.Id).ToList();
+        var covers = (await db.RestaurantPhotos.AsNoTracking().Where(x => x.IsCover && ids.Contains(x.RestaurantId)).ToListAsync(token))
+            .ToDictionary(x => x.RestaurantId);
+        return [.. chosen.Select(x => new RestaurantCard(x.Row.Slug, x.Row.Name, x.Row.Cuisine, x.Row.Summary, x.Row.Area, x.Row.PriceRange, x.Open)
+            { Cover = covers.TryGetValue(x.Row.Id, out var cover) ? Picture(x.Row.Slug, cover) : null })];
+    }
+
+    public const int MostInFeeds = 6;
+
+    /// <summary>
+    /// L2-389: a few places to eat for a feed. Open ones come first, and the choice among them changes each day in Toronto
+    /// (the same day gives the same answer, so a reload never reshuffles). Only published restaurants are read.
+    /// </summary>
+    public async Task<RestaurantCard[]> Feed(string? area, int count, CancellationToken token)
+    {
+        if (count <= 0) return [];
+        var day = TimeZoneInfo.ConvertTime(clock.GetUtcNow(), TimeZoneInfo.FindSystemTimeZoneById("America/Toronto")).ToString("yyyy-MM-dd");
+        var rows = (await db.Restaurants.AsNoTracking().Where(x => x.Status == RestaurantRules.Published).ToListAsync(token))
+            .Where(x => string.IsNullOrWhiteSpace(area) || Same(x.Area, area))
+            .Select(x => (Row: x, Open: Open(x)))
+            .OrderByDescending(x => x.Open)
+            .ThenBy(x => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(day + x.Row.Slug))), StringComparer.Ordinal)
+            .Take(Math.Min(count, MostInFeeds)).ToList();
+        var ids = rows.Select(x => x.Row.Id).ToList();
+        var covers = (await db.RestaurantPhotos.AsNoTracking().Where(x => x.IsCover && ids.Contains(x.RestaurantId)).ToListAsync(token))
+            .ToDictionary(x => x.RestaurantId);
+        return [.. rows.Select(x => new RestaurantCard(x.Row.Slug, x.Row.Name, x.Row.Cuisine, x.Row.Summary, x.Row.Area, x.Row.PriceRange, x.Open)
+            { Cover = covers.TryGetValue(x.Row.Id, out var cover) ? Picture(x.Row.Slug, cover) : null })];
+    }
+
+    public async Task<RestaurantPage?> One(string slug, CancellationToken token)
+    {
+        // An old address belongs to the restaurant that had it and never to a later one (L2-376 criterion 2).
+        var id = await db.RestaurantSlugs.AsNoTracking().Where(x => x.Slug == slug).Select(x => (Guid?)x.RestaurantId).SingleOrDefaultAsync(token);
+        if (id is null) return null;
+        var row = await db.Restaurants.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.Status == RestaurantRules.Published, token);
+        if (row is null) return null;
+        var hours = Hours(row);
+        return new(row.Slug, row.Name, row.Cuisine, row.Summary, row.Description, row.Address, row.Latitude, row.Longitude, row.Area,
+            row.TimeZone, row.PriceRange, row.Website, row.Phone, row.BookingLink,
+            JsonSerializer.Deserialize<string[]>(row.FamilyDetails, Json) ?? [], JsonSerializer.Deserialize<string[]>(row.DietaryOptions, Json) ?? [],
+            OpeningHours.Week(hours), Open(row))
+        {
+            Photos = [.. (await db.RestaurantPhotos.AsNoTracking().Where(x => x.RestaurantId == row.Id).ToListAsync(token))
+                .OrderByDescending(x => x.IsCover).ThenBy(x => x.Position).Select(x => Picture(row.Slug, x))]
+        };
+    }
+
+    /// <summary>L2-377 criterion 4: a photo comes only from Oggio's own address.</summary>
+    public async Task<AdminPhoto?> Photo(string slug, Guid photoId, CancellationToken token)
+    {
+        var page = await One(slug, token);
+        if (page is null) return null;
+        var id = await db.RestaurantSlugs.AsNoTracking().Where(x => x.Slug == slug).Select(x => x.RestaurantId).SingleAsync(token);
+        return await db.RestaurantPhotos.AnyAsync(x => x.Id == photoId && x.RestaurantId == id, token)
+            ? await db.AdminPhotos.AsNoTracking().SingleOrDefaultAsync(x => x.Id == photoId, token) : null;
+    }
+
+    private static RestaurantPicture Picture(string slug, RestaurantPhotoRow photo) =>
+        new($"/api/restaurants/{slug}/photos/{photo.Id:N}", photo.Alt, photo.Origin == "generated" ? true : null);
+
+    private static bool Same(string a, string b) => string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    private static OpeningPeriod[] Hours(RestaurantRow row) => JsonSerializer.Deserialize<OpeningPeriod[]>(row.Hours, Json) ?? [];
+
+    private bool Open(RestaurantRow row)
+    {
+        var zone = TimeZoneInfo.TryFindSystemTimeZoneById(row.TimeZone, out var found) ? found : TimeZoneInfo.Utc;
+        return OpeningHours.IsOpen(Hours(row), TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).DateTime);
+    }
+}

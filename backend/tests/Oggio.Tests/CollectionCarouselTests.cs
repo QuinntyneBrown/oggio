@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-368, L2-331, L2-140, L2-141, L2-144, L2-249
+// Traces to: L2-368, L2-331, L2-140, L2-141, L2-144, L2-249, L2-137
 // Description: A carousel on Today fills itself from published collections, combined as the team chose and checked for each household.
 using System.Net;
 using System.Net.Http.Json;
@@ -167,6 +167,20 @@ public sealed class CollectionCarouselTests : IAsyncLifetime
         var empty = await Page();
         Assert.Empty(EventIds(empty));
         Assert.False(empty.TryGetProperty("collectionSlug", out _));
+    }
+
+    // L2-137 criterion 3: a card shows the cover the team chose, at its public card size. An Admin address never reaches a family.
+    [Fact]
+    public async Task CardsShowTheCoverPhotoTheTeamChose()
+    {
+        using var home = await AdminCarouselPublishTests.Household(site, sample: true);
+        await Live(Water);
+        Rules("false");
+        var cards = (await home.GetFromJsonAsync<JsonElement>(Family + "/summer-days-out")).GetProperty("events").EnumerateArray()
+            .ToDictionary(x => x.GetProperty("id").GetString()!, x => x.GetProperty("imagePath").GetString());
+        Assert.Equal(WaterEvents.Length, cards.Count);
+        foreach (var id in WaterEvents)
+            Assert.Equal($"/api/events/{EventAddress.Short(id)}/photos/{Photo}?w=640", cards[id]);
     }
 
     [Fact]

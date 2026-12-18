@@ -78,7 +78,7 @@ export class Events {
     this.list.source.hasValue() ? this.list.source.value() : undefined,
   );
   protected readonly activities = computed(() => this.data()?.activities ?? []);
-  /** The day each event's source last listed it, such as "Dec 15", with the year when it is not this one (L2-370). */
+  /** The day each event's source last listed it, such as "Dec 15", with the year when it is not this one (L2-390). */
   protected readonly checked = computed(() => {
     const data = this.data();
     const year = data?.today?.slice(0, 4);

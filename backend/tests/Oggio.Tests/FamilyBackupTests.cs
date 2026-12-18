@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-044, L2-051, L2-370
+// Traces to: L2-044, L2-051, L2-390
 // Description: Verify a reachable backup keeps every rank intact and that rechecks must be current.
 using Oggio.Application.Outings;
 using Oggio.Domain;
@@ -39,7 +39,7 @@ public class FamilyBackupTests
     [Fact]
     public void RechecksMustExistAndADifferentNameDoesNotMakeADifferentSite()
     {
-        // A check of any age counts (L2-370).
+        // A check of any age counts (L2-390).
         Assert.NotNull(FamilyBackup.Find(Plans(Trip(Main), Trip(Other with { VerifiedAt = Now - Verification.MaxAge })), Now, 0));
         Assert.NotNull(FamilyBackup.Find(Plans(Trip(Main), Trip(Other with { VerifiedAt = Now.AddDays(-30) })), Now, 0));
         foreach (var rejected in new[]

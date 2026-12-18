@@ -328,7 +328,7 @@ internal static class LinkedSource
         var confirmed = unchanged.Count == 0 ? [] :
             Verification.Check(previous, unchanged, now, catalog, scheduledRecheck: due, revalidated: true);
         // Keep only still-linked, unvisited pages, however long ago they were
-        // read (L2-370). Do not re-verify them merely because the publisher
+        // read (L2-390). Do not re-verify them merely because the publisher
         // index was refreshed.
         var retained = new List<Listing>();
         if (seen != null)

@@ -65,6 +65,10 @@ A hero must be a photo already in the hero library: the current hero, a key of `
 
 `og collections images fetch|generate --events --missing-only` selects collections (one by `--collection`, or `--all` published and scheduled, with `--include-drafts` for drafts), works out each one's events without a described picture, removes duplicates and passes them, soonest first, to `EventImages.Apply` as explicit event requests. Storage, checks, provenance, the Nano Banana key, `--limit` and costs are those of `og events images` (`L2-345` to `L2-350`). Afterwards og counts `NoPicture` again and reports it beside the count before; a dry run counts what would remain if every planned picture were added.
 
+### Membership
+
+`og collections events add|remove --collection <link> --event <id>[,<id>…]` changes which events a hand-picked collection lists without an export file. It builds the edit from the stored draft and applies it with `CollectionEditor.Apply`, saved over the version read, as `update` does. Rule-based and scheduled collections are refused. See [Create and remove events from og](../manage-events/README.md#membership) and `L2-372`.
+
 ### Security
 
 - Production uses the operator's Entra sign-in and `oggio_collection_writer`, which reads `dbo.CollectionBook`, `dbo.ImageCatalogue` and `dbo.CollectionScores` and feeds as a transfer reader, and writes only through `dbo.AddCollectionHero` and `dbo.SaveCollectionEdits`.

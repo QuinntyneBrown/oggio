@@ -6,7 +6,7 @@ Anyone can open Explore, choose an area and press **Find events**. Every upcomin
 
 An **event** is one dated occurrence in the database. A **source** is where Oggio got it. An **area** is a named group of places, such as Greater Toronto. An **area file** is the compressed answer that holds every upcoming event in one area.
 
-Like every other surface since L2-370, Explore keeps every event until it ends. It also says when each one was last checked.
+Like every other surface since L2-390, Explore keeps every event until it ends. It also says when each one was last checked.
 
 ## Description
 
@@ -44,7 +44,7 @@ Both are public facts and need no cookie. They are the only `/api` answers that 
 ### Alternatives considered
 
 - **Search on the server.** Each keystroke would send the visitor's words to Oggio and wait for an answer. One download of at most 1 MB keeps the search private and instant.
-- **Keep the 48-hour limit Today once had.** Imported events are checked once, so they would vanish after two days. Saying when an event was last checked is honest and keeps it findable. Today, Ahead and Oggio Admin dropped that limit too (L2-370).
+- **Keep the 48-hour limit Today once had.** Imported events are checked once, so they would vanish after two days. Saying when an event was last checked is honest and keeps it findable. Today, Ahead and Oggio Admin dropped that limit too (L2-390).
 - **Ask the visitor for a source.** Nobody looking for something to do knows or cares which publisher listed it.
 
 ### Delivery slices

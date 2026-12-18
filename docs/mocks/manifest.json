@@ -903,6 +903,67 @@
       }
     },
     {
+      "id": "admin-restaurants",
+      "kind": "page",
+      "title": "Admin · Restaurants",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error",
+        "forbidden",
+        "filters",
+        "no-results",
+        "menu",
+        "remove"
+      ],
+      "route": "/restaurants",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-387",
+        "L2-119"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "admin-add-restaurant",
+      "kind": "page",
+      "title": "Admin · Add restaurant",
+      "states": [
+        "default",
+        "filled",
+        "edit",
+        "duplicate",
+        "errors",
+        "loading",
+        "error",
+        "saved",
+        "published"
+      ],
+      "route": "/restaurants/new",
+      "opens_from": "admin-restaurants",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-388",
+        "L2-119"
+      ],
+      "not_applicable": {
+        "empty": "The default state is the empty form."
+      }
+    },
+    {
       "id": "admin-import",
       "kind": "page",
       "title": "Admin · Import events",
@@ -2643,6 +2704,67 @@
       "not_applicable": {}
     },
     {
+      "id": "restaurants",
+      "kind": "page",
+      "title": "Restaurants",
+      "states": [
+        "default",
+        "member",
+        "filtered",
+        "loading",
+        "empty",
+        "no-results",
+        "error"
+      ],
+      "route": "/restaurants",
+      "opens_from": "today",
+      "requirements": [
+        "L2-385",
+        "L2-375",
+        "L2-343",
+        "L2-078",
+        "L2-080",
+        "L2-085",
+        "L2-086",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "restaurant",
+      "kind": "page",
+      "title": "Restaurant",
+      "states": [
+        "default",
+        "member",
+        "closed-now",
+        "illustration",
+        "unavailable",
+        "loading",
+        "error"
+      ],
+      "route": "/r/:slug",
+      "opens_from": "restaurants",
+      "requirements": [
+        "L2-386",
+        "L2-376",
+        "L2-367",
+        "L2-343",
+        "L2-078",
+        "L2-080",
+        "L2-085",
+        "L2-086",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {
+        "empty": "A restaurant page shows one restaurant. One that is not published is Unavailable."
+      }
+    },
+    {
       "id": "account",
       "kind": "page",
       "title": "My Account",
@@ -3201,6 +3323,33 @@
         "L2-335",
         "L2-340",
         "L2-342",
+        "L2-343",
+        "L2-367",
+        "L2-078",
+        "L2-080",
+        "L2-085",
+        "L2-086",
+        "L2-087",
+        "L2-088",
+        "L2-089"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "collections-page",
+      "kind": "page",
+      "title": "Collections",
+      "states": [
+        "default",
+        "member",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "route": "/collections",
+      "opens_from": "collection",
+      "requirements": [
+        "L2-384",
         "L2-343",
         "L2-367",
         "L2-078",

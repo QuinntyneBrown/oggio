@@ -118,7 +118,7 @@ public sealed class PublicEventIndex(TimeProvider clock, Registry registry, bool
                     Upcoming = different ? new(() => Upcoming(registry, feeds, changedAt)) : inventory.Upcoming,
                     Ended = different ? new(() => Verification.Ended(feeds, changedAt)) : inventory.Ended
                 };
-                // No check expires (L2-370). The job's clock can run ahead of this one, so a check counts
+                // No check expires (L2-390). The job's clock can run ahead of this one, so a check counts
                 // once that time arrives.
                 nextExpiry = feeds.Select(s => s.CheckedAt)
                     .Concat(feeds.Where(s => s.Details != null).SelectMany(s => s.Details!.Attempts.Values))

@@ -248,6 +248,20 @@ Production always uses the vector engine. Until the grants are applied, event pa
 
 An import publishes events from a local source only when [publication-grants.json](../backend/src/Oggio.Discovery/publication-grants.json) lists that source in the released image.
 
+#### Creating and removing events, and changing a collection's events
+
+`og events create`, `og events remove` and `og collections events add|remove` ([design](detailed-designs/cli/manage-events/README.md), L2-370 to L2-372) add no role, view or procedure. Each needs the roles of the steps it takes. Without one, og exits 3 before it changes anything.
+
+| Command | Roles |
+|---|---|
+| `og events create` | `oggio_transfer_writer` (`dbo.ApplyEventImport`); with `--image-file` or `--generate-image` also `oggio_image_writer` |
+| `og events remove` | `oggio_transfer_writer` and `oggio_collection_writer`, because it also takes the events out of hand-picked collections |
+| `og collections events add`, `remove` | `oggio_collection_writer` (`dbo.SaveCollectionEdits`) |
+| `og restaurants list`, `show` | `oggio_restaurant_reader` (`SELECT` on the restaurant tables; L2-378) |
+| `og restaurants create`, `update`, `images set`, `images remove`, `publish`, `unpublish`, `close`, `remove` | `oggio_restaurant_writer` (`dbo.CreateRestaurant`, `dbo.UpdateRestaurant`, `dbo.AddRestaurantPhoto`, `dbo.RemoveRestaurantPhoto`, `dbo.SetRestaurantStatus`, `dbo.RemoveRestaurant`; L2-379 to L2-382) |
+
+A created event is saved as an event of the source `https://www.oggio.ca/` and is published at once, so run it with `--dry-run` first. A removed event must be one that og or an import added: an event that a source publishes comes back at that source's next refresh, so og refuses it.
+
 ### Rollback and retry
 
 To rehearse a rollback, run the Deploy workflow with **Rehearse a rollback with the live image**. It releases the live image again, moves traffic, reports the final check as failed and confirms that both workloads return to the previous release. Visitors get the same version throughout.

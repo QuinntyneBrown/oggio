@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-058, L2-115, L2-370
+// Traces to: L2-058, L2-115, L2-390
 // Description: An event stays listed until it ends however long ago its source, its page, its schedule or the film feed was checked, and Admin Events says when that was.
 using System.Net.Http.Json;
 using System.Text.Json;
