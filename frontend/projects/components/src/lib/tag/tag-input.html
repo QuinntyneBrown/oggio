@@ -1,0 +1,93 @@
+<div class="tagfield">
+  @if (readOnly()) {
+    <span class="tagfield__label" [id]="id + '-label'"
+      >{{ label() }} <span class="tagfield__lock">Admin only</span></span
+    >
+    <span class="tags tagfield__read" role="list" [attr.aria-labelledby]="id + '-label'">
+      @for (tag of tags(); track tag) {
+        <span role="listitem" class="tag">{{ tag }}</span>
+      } @empty {
+        <span role="listitem" class="tagfield__none">No tags</span>
+      }
+    </span>
+  } @else {
+    <label class="tagfield__label" [for]="id"
+      >{{ label() }} <span class="tagfield__lock">Admin only</span></label
+    >
+    <div class="tagfield__box" [class.tagfield__box--invalid]="!!message()">
+      @for (tag of tags(); track tag) {
+        <span class="tag"
+          >{{ tag
+          }}<button
+            type="button"
+            class="tag__remove"
+            [disabled]="disabled()"
+            [attr.aria-label]="'Remove ' + tag"
+            (click)="remove(tag)"
+          >
+            <og-icon name="x" /></button
+        ></span>
+      }
+      <input
+        class="tagfield__input"
+        type="text"
+        role="combobox"
+        autocomplete="off"
+        aria-autocomplete="list"
+        [id]="id"
+        [value]="text()"
+        [disabled]="disabled()"
+        [placeholder]="tags().length ? 'Add another' : placeholder()"
+        [attr.aria-label]="tags().length ? placeholder() : null"
+        [attr.aria-expanded]="open() && options().length > 0"
+        [attr.aria-controls]="id + '-options'"
+        [attr.aria-activedescendant]="active() >= 0 ? id + '-option-' + active() : null"
+        [attr.aria-invalid]="message() ? 'true' : null"
+        [attr.aria-describedby]="id + '-hint'"
+        (input)="type($any($event.target).value)"
+        (focus)="open.set(true)"
+        (click)="open.set(true)"
+        (blur)="leave()"
+        (keydown)="key($event)"
+      />
+      <ul
+        class="tagfield__options"
+        role="listbox"
+        aria-label="Tags in use"
+        [id]="id + '-options'"
+        [hidden]="!open() || !options().length"
+      >
+        @for (option of options(); track option.tag; let i = $index) {
+          <li
+            role="option"
+            [id]="id + '-option-' + i"
+            [attr.aria-selected]="i === active()"
+            (mousedown)="$event.preventDefault()"
+            (click)="add(option.tag)"
+          >
+            @if (option.total === null) {
+              <span
+                >Create tag <b>“{{ option.tag }}”</b></span
+              >
+            } @else {
+              <span class="tag">{{ option.tag }}</span><small>{{ option.total }} tagged</small>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+    <div class="tagfield__foot">
+      @if (message()) {
+        <small class="tagfield__error" role="alert" [id]="id + '-hint'">{{ message() }}</small>
+      } @else {
+        <small [id]="id + '-hint'">{{ hint() }}</small>
+      }
+      @if (text()) {
+        <small class="tagfield__count" [class.tagfield__error]="typed().length > longest"
+          >{{ typed().length }}/{{ longest }}</small
+        >
+      }
+    </div>
+    <span class="sr-only" role="status">{{ status() }}</span>
+  }
+</div>

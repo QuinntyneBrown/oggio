@@ -158,6 +158,28 @@ export class AdminServer {
     photos?: number;
     cover?: string | null;
   }[] = [];
+  /** Staff's tags by kind and item ID, such as `restaurant/1` (L2-392). */
+  tags: Record<string, string[]> = {};
+  /** Each list of tags a page saved, with the item it was for. */
+  tagsSent: { item: string; tags: string[] }[] = [];
+  /** The next save of tags fails. */
+  tagsFail = false;
+  /** Every tag in use, most used first and then by name, as the server lists them. */
+  tagsInUse() {
+    const counts = new Map<
+      string,
+      { tag: string; events: number; restaurants: number; films: number; total: number }
+    >();
+    for (const [item, tags] of Object.entries(this.tags))
+      for (const tag of tags) {
+        const key = tag.toLowerCase();
+        const count = counts.get(key) ?? { tag, events: 0, restaurants: 0, films: 0, total: 0 };
+        count[(item.split('/')[0] + 's') as 'events' | 'restaurants' | 'films']++;
+        count.total++;
+        counts.set(key, count);
+      }
+    return [...counts.values()].sort((a, b) => b.total - a.total || a.tag.localeCompare(b.tag));
+  }
   /** The pictures each restaurant holds, by id, and every change sent to them (L2-374). */
   readonly restaurantPhotos = new Map<
     string,
@@ -659,6 +681,24 @@ export class AdminServer {
     if (!this.session.me) return route.fulfill({ status: 401 });
     if (method !== 'GET' && request.headers()['x-oggio-admin'] !== '1')
       return this.unexpected(route);
+    if (resource === 'tags') {
+      if (method === 'GET' && !id) return json({ tags: this.tagsInUse() });
+      const item = id + '/' + action;
+      if (method === 'GET') return json({ tags: this.tags[item] ?? [] });
+      if (method !== 'PUT') return this.unexpected(route);
+      const sent = (request.postDataJSON() as { tags: string[] }).tags;
+      if (this.tagsFail) {
+        this.tagsFail = false;
+        return route.fulfill({ status: 500 });
+      }
+      this.tagsSent.push({ item, tags: sent });
+      // A tag already in use keeps the spelling first stored.
+      const known = this.tagsInUse();
+      this.tags[item] = sent.map(
+        (tag) => known.find((one) => one.tag.toLowerCase() === tag.toLowerCase())?.tag ?? tag,
+      );
+      return json({ tags: this.tags[item] });
+    }
     if (resource === 'restaurants' && id === 'listed') {
       const asked = new URL(request.url()).searchParams;
       const same = (a: string, b: string | null) =>

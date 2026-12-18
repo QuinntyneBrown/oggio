@@ -72,6 +72,11 @@ legend {
 .actions og-button {
   flex: 1 1 auto;
 }
+aside {
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+}
 aside .stack {
   gap: 0.75rem;
 }

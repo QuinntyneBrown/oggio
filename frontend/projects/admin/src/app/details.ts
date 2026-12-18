@@ -25,6 +25,7 @@ import {
   Skeleton,
 } from '@oggio/components';
 import { AdminApi } from './admin-api';
+import { ItemTags } from './item-tags';
 import { DetailsField } from './details-field';
 import {
   changedOn,
@@ -52,6 +53,7 @@ import { Feedback } from './feedback';
     Feedback,
     FormField,
     Icon,
+    ItemTags,
     PageHeading,
     RouterLink,
     Select,

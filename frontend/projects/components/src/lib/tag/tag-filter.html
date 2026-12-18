@@ -1,0 +1,120 @@
+<div class="tagfilter" role="group" [attr.aria-labelledby]="id">
+  <p class="tagfilter__head">
+    <span [id]="id">{{ heading() }}</span>
+    @if (chosen()) {
+      <button type="button" class="tagfilter__clear" (click)="clear()">
+        Clear<span class="sr-only"> tags</span>
+      </button>
+    }
+  </p>
+  @if (choice().must.length > 1) {
+    <div class="tagmatch" role="radiogroup" aria-label="Match">
+      <button
+        #allOf
+        type="button"
+        role="radio"
+        [attr.aria-checked]="choice().match === 'all'"
+        [attr.tabindex]="choice().match === 'all' ? 0 : -1"
+        (click)="set('all')"
+        (keydown.arrowRight)="set('any', anyOf)"
+        (keydown.arrowDown)="set('any', anyOf)"
+      >
+        All of them{{ words() ? ' · AND' : '' }}
+      </button>
+      <button
+        #anyOf
+        type="button"
+        role="radio"
+        [attr.aria-checked]="choice().match === 'any'"
+        [attr.tabindex]="choice().match === 'any' ? 0 : -1"
+        (click)="set('any')"
+        (keydown.arrowLeft)="set('all', allOf)"
+        (keydown.arrowUp)="set('all', allOf)"
+      >
+        Any of them{{ words() ? ' · OR' : '' }}
+      </button>
+    </div>
+  }
+  @if (chosen()) {
+    <ul class="tagpicked" aria-label="Chosen tags">
+      @for (tag of choice().must; track tag; let i = $index) {
+        <li>
+          @if (i > 0) {
+            <span class="tagjoin">{{ join() }}</span>
+          }
+          <span class="tag"
+            >{{ tag
+            }}<button
+              type="button"
+              class="tag__remove"
+              [attr.aria-label]="'Remove ' + tag"
+              (click)="drop(tag)"
+            >
+              <og-icon name="x" /></button
+          ></span>
+        </li>
+      }
+      @for (tag of choice().not; track tag) {
+        <li>
+          <span class="tagjoin tagjoin--not">not</span>
+          <span class="tag tag--not"
+            >{{ tag
+            }}<button
+              type="button"
+              class="tag__remove"
+              [attr.aria-label]="'Remove ' + tag"
+              (click)="drop(tag)"
+            >
+              <og-icon name="x" /></button
+          ></span>
+        </li>
+      }
+    </ul>
+  }
+  @if (available().length > most() || find()) {
+    <input
+      class="tagfilter__find"
+      type="search"
+      aria-label="Find a tag"
+      placeholder="Find a tag"
+      [value]="find()"
+      (input)="find.set($any($event.target).value)"
+    />
+  }
+  <ul class="tagfilter__list" [attr.aria-label]="heading() + ' in use'">
+    @for (one of listed(); track one.tag) {
+      <li>
+        <span class="tagfilter__name"
+          ><span class="tag">{{ one.tag }}</span
+          ><small>{{ one.total }}</small></span
+        >
+        <button
+          type="button"
+          class="tagfilter__act"
+          [attr.aria-label]="'Must have ' + one.tag"
+          (click)="need(one.tag)"
+        >
+          <og-icon name="plus" />
+        </button>
+        <button
+          type="button"
+          class="tagfilter__act tagfilter__act--not"
+          [attr.aria-label]="'Leave out ' + one.tag"
+          (click)="leaveOut(one.tag)"
+        >
+          <og-icon name="minus" />
+        </button>
+      </li>
+    }
+  </ul>
+  @if (!available().length) {
+    <p class="tagfilter__none">No tags yet</p>
+  } @else if (!count() && find().trim()) {
+    <p class="tagfilter__none">No tags match</p>
+  }
+  @if (hidden() > 0) {
+    <button type="button" class="tagfilter__clear" (click)="all.set(true)">
+      Show all {{ count() }}
+    </button>
+  }
+</div>

@@ -13,9 +13,10 @@ import {
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import type { FilmRelease } from '@oggio/api';
-import { Button, FilmCredits, Icon, PageHeading, Switch } from '@oggio/components';
+import { Button, FilmCredits, Icon, PageHeading, Switch, TagList } from '@oggio/components';
 import { AdminApi } from '../admin-api';
 import { Feedback } from '../feedback';
+import { ItemTags } from '../item-tags';
 import { ago } from '../source-words';
 
 interface Feed {
@@ -24,11 +25,24 @@ interface Feed {
   failed: boolean;
   films: FilmRelease[];
   settings: { enabled: boolean; search: boolean; ceiling: string; window: string };
+  /** Staff's tags by film number (L2-392). They stay when the feed is refreshed. */
+  tags?: Record<string, string[]>;
 }
 const ratings = ['G', 'PG', '14A', '18A'];
 
 @Component({
-  imports: [Button, DatePipe, Feedback, FilmCredits, Icon, PageHeading, RouterLink, Switch],
+  imports: [
+    Button,
+    DatePipe,
+    Feedback,
+    FilmCredits,
+    Icon,
+    ItemTags,
+    PageHeading,
+    RouterLink,
+    Switch,
+    TagList,
+  ],
   selector: 'og-film-feed',
   styleUrl: './film-feed.scss',
   templateUrl: './film-feed.html',
@@ -40,6 +54,28 @@ export class FilmFeed {
   private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
   protected readonly owner = inject(AdminApi).session()?.me?.role === 'Owner';
   protected readonly feed = signal<Feed | undefined>(undefined);
+  /** The film whose Tags field is open (L2-393). */
+  protected readonly tagging = signal<number | null>(null);
+  /** Tags saved since the feed was read, by film number. */
+  private readonly retagged = signal<Record<string, string[]>>({});
+  protected tagsOf(film: number) {
+    return this.retagged()[film] ?? this.feed()?.tags?.[film] ?? [];
+  }
+  protected retag(film: number, tags: string[]) {
+    this.retagged.update((all) => ({ ...all, [film]: tags }));
+  }
+  protected editTags(film: number, row: HTMLElement) {
+    this.tagging.set(film);
+    afterNextRender(() => row.querySelector<HTMLElement>('[role="combobox"]')?.focus(), {
+      injector: this.injector,
+    });
+  }
+  protected doneTagging(row: HTMLElement) {
+    this.tagging.set(null);
+    afterNextRender(() => row.querySelector<HTMLElement>('.retag')?.focus(), {
+      injector: this.injector,
+    });
+  }
   protected readonly busy = signal('');
   protected readonly error = signal('');
   protected readonly replacing = signal(false);

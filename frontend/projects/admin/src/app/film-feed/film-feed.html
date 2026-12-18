@@ -212,7 +212,7 @@
         @if (preview().length) {
           <ul aria-labelledby="coming">
             @for (film of preview(); track film.id) {
-              <li>
+              <li #row>
                 @if (film.poster) {
                   <img [src]="film.poster" alt="" width="64" height="96" loading="lazy" />
                 } @else {
@@ -223,6 +223,31 @@
                   <h3>{{ film.title }}</h3>
                   <p class="hint">{{ facts(film) }}</p>
                   <p class="where"><og-icon name="globe" />Anywhere</p>
+                  @if (tagging() === film.id) {
+                    <div class="tagging">
+                      <og-item-tags
+                        kind="film"
+                        [item]="'' + film.id"
+                        [known]="tagsOf(film.id)"
+                        (saved)="retag(film.id, $event)"
+                      />
+                      <og-button variant="secondary" size="sm" (activated)="doneTagging(row)"
+                        >Done</og-button
+                      >
+                    </div>
+                  } @else {
+                    <p class="tagged">
+                      <og-tag-list [tags]="tagsOf(film.id)" />
+                      <button
+                        type="button"
+                        class="text-action retag"
+                        (click)="editTags(film.id, row)"
+                      >
+                        {{ tagsOf(film.id).length ? 'Edit tags' : 'Add tags'
+                        }}<span class="sr-only"> for {{ film.title }}</span>
+                      </button>
+                    </p>
+                  }
                 </div>
               </li>
             }
