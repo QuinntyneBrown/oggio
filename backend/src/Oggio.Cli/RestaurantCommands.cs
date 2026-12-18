@@ -53,6 +53,7 @@ internal static class RestaurantCommands
         foreach (var name in new[] { "--area", "--cuisine", "--restaurant" })
             if (given.ContainsKey(name) && Flag(name) is { Length: 0 }) return Usage($"{name} needs a value.");
 
+        if (verb == "images generate") return GenerateImages(production, given, Usage, output, error, environment);
         if (verb is "images set" or "images remove") return Images(verb, production, given, Usage, output, error, environment);
         if (verb == "update") return Update(production, given, Usage, output, error, environment);
         if (verb == "create") return Create(production, given, Usage, output, error, environment);
@@ -313,6 +314,98 @@ internal static class RestaurantCommands
             catch (Exception) { error.WriteLine("og could not complete the command."); }
             return report.Finish("failed", ExitCodes.Failed, new { }, "Nothing was changed.");
         }
+    }
+
+    /// <summary>L2-382 criterion 7: a Nano Banana photo for each restaurant that has none, or for the one named, labelled Illustration to families.</summary>
+    private static int GenerateImages(bool production, Dictionary<string, string> given, Func<string, int> usage, TextWriter output,
+        TextWriter error, CliEnvironment environment)
+    {
+        var preview = given.ContainsKey("--dry-run");
+        if (preview && given.ContainsKey("--confirm")) return usage("Use --dry-run or --confirm, not both.");
+        var only = given.GetValueOrDefault("--restaurant")?.Trim();
+        var missingOnly = given.ContainsKey("--missing-only");
+        if (only is null == !missingOnly) return usage("Choose --restaurant <link> or --missing-only.");
+        var limit = int.MaxValue;
+        if (given.ContainsKey("--limit") && (!int.TryParse(given["--limit"], out limit) || limit < 1)) return usage("--limit is a number of 1 or more.");
+        var report = new TransferReport("restaurants images generate", production ? "production" : "local", given.ContainsKey("--json"), output, error, environment);
+        if (production && !preview)
+        {
+            error.WriteLine("Generated restaurant photos reach production in a later change. Use --dry-run to see the prompts and the cost, or run it with --local.");
+            return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
+        }
+        var key = environment.Configuration(NanoBanana.KeyName);
+        if (!preview && string.IsNullOrWhiteSpace(key))
+        {
+            error.WriteLine($"Generating needs a Nano Banana (Gemini) API key. Create one at aistudio.google.com and set {NanoBanana.KeyName}.");
+            return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
+        }
+        Target target;
+        try { target = TargetResolver.Open(production, !preview, environment, error, Probe(production)); }
+        catch (TargetException refused)
+        {
+            error.WriteLine(refused.Message);
+            return report.Finish(refused.Exit == ExitCodes.Refused ? "refused" : "failed", refused.Exit, new { }, "Nothing was changed.");
+        }
+        using (target.Connection)
+        {
+            var added = 0;
+            try
+            {
+                var all = Read(target);
+                var chosen = (only is null ? all.Where(x => x.Photos == 0) : all.Where(x => x.Slug == only)).Take(limit).ToArray();
+                if (only is not null && chosen.Length == 0)
+                {
+                    error.WriteLine("No restaurant has that link. Copy it from Oggio Admin › Restaurants.");
+                    return report.Finish("invalid", ExitCodes.Usage, new { }, "Nothing was changed.");
+                }
+                foreach (var item in chosen)
+                {
+                    var prompt = NanoBanana.RestaurantPrompt(item.Name, item.Cuisine, item.Area);
+                    report.Progress($"{item.Slug}  {(preview ? "would generate" : "generating")}  prompt: {prompt}");
+                    if (preview) continue;
+                    using var http = environment.Http();
+                    var made = new NanoBanana(http, key!).Generate(prompt, environment.Cancel).GetAwaiter().GetResult();
+                    var photo = PhotoEncoder.Encode(made.Bytes, PhotoEncoder.WebWidth);
+                    var alt = made.Alt ?? $"Illustration for {item.Name}";
+                    if (alt.Length > 300) alt = alt[..299].TrimEnd() + "…";
+                    var photoId = Guid.NewGuid();
+                    AddGenerated(target, item, photoId, photo, alt, prompt, environment.Clock.GetUtcNow().UtcTicks);
+                    added++;
+                }
+                return report.Finish("completed", ExitCodes.Success, new { restaurants = chosen.Length, added },
+                    preview ? $"{chosen.Length} to generate, about ${chosen.Length * NanoBanana.PricePerImage:0.00} at ${NanoBanana.PricePerImage} each. Preview only. Nothing was changed."
+                        : $"{added} generated.");
+            }
+            catch (OperationCanceledException) { error.WriteLine("Cancelled."); }
+            catch (GenerationRefusedException refused) { error.WriteLine(refused.Message); }
+            catch (Exception e) when (e is IOException or ArgumentException) { error.WriteLine(e.Message); }
+            catch (DbException) { error.WriteLine("og could not save the photo. Check it with og restaurants show."); }
+            catch (Exception) { error.WriteLine("og could not complete the command."); }
+            return report.Finish("failed", ExitCodes.Failed, new { added }, added == 0 ? "Nothing was changed." : $"{added} generated before it stopped.");
+        }
+    }
+
+    private static void AddGenerated(Target target, Stored found, Guid photoId, EncodedPhoto photo, string alt, string prompt, long ticks)
+    {
+        using var transaction = target.Connection.BeginTransaction();
+        using var command = target.Connection.CreateCommand();
+        command.Transaction = transaction;
+        Add(command, "@RestaurantId", found.Id.ToString().ToUpperInvariant());
+        Add(command, "@PhotoId", photoId.ToString().ToUpperInvariant());
+        Add(command, "@Bytes", photo.Bytes);
+        Add(command, "@ContentType", photo.ContentType);
+        Add(command, "@Alt", alt);
+        Add(command, "@Model", NanoBanana.Model);
+        Add(command, "@Prompt", prompt);
+        Add(command, "@UpdatedTicks", ticks);
+        Add(command, "@UpdatedBy", Actor);
+        command.CommandText =
+            "INSERT INTO AdminPhotos (Id, Bytes, ContentType) VALUES (@PhotoId, @Bytes, @ContentType); " +
+            "INSERT INTO RestaurantPhotos (Id, RestaurantId, Position, IsCover, Alt, Origin, Model, Prompt) " +
+            "SELECT @PhotoId, @RestaurantId, COALESCE(MAX(Position), -1) + 1, CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END, @Alt, 'generated', @Model, @Prompt FROM RestaurantPhotos WHERE RestaurantId = @RestaurantId; " +
+            "UPDATE Restaurants SET UpdatedTicks = @UpdatedTicks, UpdatedBy = @UpdatedBy WHERE Id = @RestaurantId";
+        command.ExecuteNonQuery();
+        transaction.Commit();
     }
 
     private static bool ChangePhoto(Target target, Stored found, Guid photoId, EncodedPhoto? photo, string alt, bool cover, long ticks)
