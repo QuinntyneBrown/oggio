@@ -41,6 +41,29 @@ public sealed class AdminRestaurantTests : IAsyncLifetime
         return await response.Content.ReadFromJsonAsync<JsonElement>();
     }
 
+    // L2-389 criterion 7: an owner turns restaurants in feeds on or off and sets how many.
+    [Fact]
+    public async Task An_admin_sets_how_many_restaurants_feeds_show_and_it_is_off_until_then()
+    {
+        var made = await Created();
+        var id = made.GetProperty("id").GetGuid();
+        Assert.True((await admin.PostAsync($"{Path}/{id}/publish", null)).IsSuccessStatusCode);
+        using var visitor = site.CreateClient();
+        Assert.Equal(0, (await admin.GetFromJsonAsync<JsonElement>($"{Path}/feed")).GetProperty("count").GetInt32());
+        Assert.False((await visitor.GetFromJsonAsync<JsonElement>("/api/restaurants/feed")).GetProperty("enabled").GetBoolean());
+
+        var saved = await admin.PutAsJsonAsync($"{Path}/feed", new { count = 3 });
+        Assert.True(saved.IsSuccessStatusCode, await saved.Content.ReadAsStringAsync());
+        var on = await visitor.GetFromJsonAsync<JsonElement>("/api/restaurants/feed");
+        Assert.True(on.GetProperty("enabled").GetBoolean());
+        Assert.Single(on.GetProperty("restaurants").EnumerateArray());
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync($"{Path}/feed", new { count = 9 })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync($"{Path}/feed", new { count = 0 })).StatusCode);
+        Assert.False((await visitor.GetFromJsonAsync<JsonElement>("/api/restaurants/feed")).GetProperty("enabled").GetBoolean());
+        Assert.False((await visitor.PutAsJsonAsync($"{Path}/feed", new { count = 2 })).IsSuccessStatusCode);
+    }
+
     [Fact]
     public async Task A_new_restaurant_is_a_draft_with_every_detail_the_admin_gave()
     {

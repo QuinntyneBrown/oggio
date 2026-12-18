@@ -58,6 +58,15 @@ export class RestaurantsApi {
   save(id: string, details: RestaurantDetails) {
     return firstValueFrom(this.http.put<RestaurantRecord>(`${root}/${id}`, details, { headers }));
   }
+  /** How many restaurants feeds show; 0 is off (L2-389). */
+  feed() {
+    return firstValueFrom(this.http.get<{ count: number; most: number }>(`${root}/feed`));
+  }
+  setFeed(count: number) {
+    return firstValueFrom(
+      this.http.put<{ count: number; most: number }>(`${root}/feed`, { count }, { headers }),
+    );
+  }
   publish(id: string) {
     return firstValueFrom(this.http.post<void>(`${root}/${id}/publish`, null, { headers }));
   }

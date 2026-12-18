@@ -156,6 +156,8 @@ export class AdminServer {
     address?: string;
     familyDetails?: string[];
   }[] = [];
+  /** The counts sent for restaurants in feeds (L2-389). */
+  restaurantFeed: number[] = [];
   /** What the restaurant form last sent (L2-388). */
   restaurantSent: Record<string, unknown>[] = [];
   /** The order and statuses version the carousel list was last read at. */
@@ -649,6 +651,14 @@ export class AdminServer {
     if (!this.session.me) return route.fulfill({ status: 401 });
     if (method !== 'GET' && request.headers()['x-oggio-admin'] !== '1')
       return this.unexpected(route);
+    if (resource === 'restaurants' && id === 'feed') {
+      if (method === 'PUT') {
+        const sent = request.postDataJSON() as { count: number };
+        this.restaurantFeed.push(sent.count);
+        return json({ count: sent.count, most: 6 });
+      }
+      return json({ count: this.restaurantFeed.at(-1) ?? 0, most: 6 });
+    }
     if (resource === 'restaurants') {
       if (method === 'GET' && !id) return json({ restaurants: this.restaurants });
       if (method === 'POST' && !id) {

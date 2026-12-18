@@ -131,3 +131,16 @@ test('shows the week and saves a closed day and a split day (L2-388)', async ({
     ],
   });
 });
+
+test('turns restaurants in feeds on, sets how many, and off again (L2-389)', async ({
+  api,
+  restaurants,
+}) => {
+  await restaurants.open('/restaurants');
+  await restaurants.chooseFeed('3');
+  await expect(restaurants.feedNotice).toHaveText('Feeds show up to 3 restaurants.');
+  expect(api.restaurantFeed).toEqual([3]);
+  await restaurants.chooseFeed('0');
+  await expect(restaurants.feedNotice).toHaveText('Restaurants are off in feeds.');
+  expect(api.restaurantFeed).toEqual([3, 0]);
+});
