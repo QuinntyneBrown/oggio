@@ -2,7 +2,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Button, Link, PageHeading, TextField } from '@oggio/components';
-import { RestaurantsApi, type RestaurantDetails, type RestaurantRow } from './restaurants-api';
+import {
+  RestaurantsApi,
+  type RestaurantDetails,
+  type RestaurantPhoto,
+  type RestaurantRow,
+} from './restaurants-api';
 
 const FAMILY = [
   ['kidsMenu', 'Kids’ menu'],
@@ -180,7 +185,41 @@ const blank = (): RestaurantDetails => ({
             </div>
           }
         </fieldset>
-        <p class="muted">Photos are kept as they are.</p>
+        <fieldset class="photos">
+          <legend>Photos</legend>
+          @if (!id) {
+            <p class="muted">Save a draft first, then add photos.</p>
+          } @else {
+            <ul>
+              @for (photo of photos(); track photo.id) {
+                <li>
+                  <img [src]="photo.src" [alt]="photo.alt" width="96" />
+                  <og-text-field
+                    [label]="'Describe photo ' + ($index + 1)"
+                    [value]="photo.alt"
+                    (valueChange)="describe(photo, $event)"
+                  />
+                  <span class="muted"
+                    >{{ photo.cover ? 'Cover' : ''
+                    }}{{ photo.generated ? ' · Illustration' : '' }}</span
+                  >
+                  @if (!photo.cover) {
+                    <og-button variant="ghost" size="sm" (activated)="cover(photo)"
+                      >Make photo {{ $index + 1 }} the cover</og-button
+                    >
+                  }
+                  <og-button variant="ghost" size="sm" (activated)="drop(photo)"
+                    >Remove photo {{ $index + 1 }}</og-button
+                  >
+                </li>
+              }
+            </ul>
+            <label
+              >Add a photo
+              <input type="file" accept="image/jpeg,image/png,image/webp" (change)="add($event)" />
+            </label>
+          }
+        </fieldset>
         <section class="preview" aria-labelledby="preview-title">
           <h2 id="preview-title">Preview</h2>
           <p class="muted">How families will see it in the list.</p>
@@ -261,6 +300,7 @@ export class RestaurantForm {
   protected readonly notice = signal('');
   /** Where families can open it once it is live (L2-388). */
   protected readonly liveAt = signal('');
+  protected readonly photos = signal<RestaurantPhoto[]>([]);
   /** Another restaurant with this name at this address; the admin may carry on (L2-388 criterion 3). */
   protected readonly twin = signal<RestaurantRow | null>(null);
   protected readonly problems = signal<string[]>([]);
@@ -299,6 +339,7 @@ export class RestaurantForm {
     try {
       const found = await this.api.get(id);
       this.kept = found;
+      this.photos.set(found.photos ?? []);
       this.status.set(found.status);
       this.name.set(found.name);
       this.cuisine.set(found.cuisine);
@@ -371,6 +412,39 @@ export class RestaurantForm {
       bookingLink: this.bookingLink(),
       hours: this.periods(),
     };
+  }
+
+  private async photoWork(work: (id: string) => Promise<{ photos?: RestaurantPhoto[] }>) {
+    if (!this.id) return;
+    this.problems.set([]);
+    try {
+      this.photos.set((await work(this.id)).photos ?? []);
+    } catch (error) {
+      const body =
+        error instanceof HttpErrorResponse ? (error.error as Record<string, string[]>) : {};
+      this.problems.set(
+        body?.['problems'] ?? ['Couldn’t change the photos. Nothing was changed. Try again.'],
+      );
+    }
+  }
+
+  protected add(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (file) void this.photoWork((id) => this.api.addPhoto(id, file));
+  }
+
+  protected describe(photo: RestaurantPhoto, alt: string) {
+    void this.photoWork((id) => this.api.changePhoto(id, photo.id, { alt }));
+  }
+
+  protected cover(photo: RestaurantPhoto) {
+    void this.photoWork((id) => this.api.changePhoto(id, photo.id, { cover: true }));
+  }
+
+  protected drop(photo: RestaurantPhoto) {
+    void this.photoWork((id) => this.api.removePhoto(id, photo.id));
   }
 
   protected async save(publish: boolean) {

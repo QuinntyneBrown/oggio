@@ -37,9 +37,19 @@ export interface RestaurantDetails {
   hours: { weekday: number; opens: string; closes: string }[];
 }
 
+/** One picture of a restaurant. The first is the cover; each needs words for people who cannot see it (L2-377). */
+export interface RestaurantPhoto {
+  id: string;
+  src: string;
+  alt: string;
+  cover: boolean;
+  generated: boolean;
+}
+
 export interface RestaurantRecord extends RestaurantDetails {
   id: string;
   status: RestaurantRow['status'];
+  photos?: RestaurantPhoto[];
 }
 
 const root = '/api/admin/restaurants';
@@ -59,6 +69,23 @@ export class RestaurantsApi {
   }
   save(id: string, details: RestaurantDetails) {
     return firstValueFrom(this.http.put<RestaurantRecord>(`${root}/${id}`, details, { headers }));
+  }
+  addPhoto(id: string, file: File) {
+    const data = new FormData();
+    data.append('file', file);
+    return firstValueFrom(
+      this.http.post<RestaurantRecord>(`${root}/${id}/photos`, data, { headers }),
+    );
+  }
+  changePhoto(id: string, photo: string, change: { alt?: string; cover?: boolean }) {
+    return firstValueFrom(
+      this.http.put<RestaurantRecord>(`${root}/${id}/photos/${photo}`, change, { headers }),
+    );
+  }
+  removePhoto(id: string, photo: string) {
+    return firstValueFrom(
+      this.http.delete<RestaurantRecord>(`${root}/${id}/photos/${photo}`, { headers }),
+    );
   }
   /** Another restaurant with this name at this address, if there is one (L2-388). */
   listed(name: string, address: string, except: string | null) {

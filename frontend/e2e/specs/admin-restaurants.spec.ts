@@ -223,3 +223,23 @@ test('previews the family listing as the form is filled (L2-388 criterion 2)', a
   await expect(restaurants.preview).toContainText('Closed now · Brunch · The Glebe');
   await expect(restaurants.preview).toContainText('Pancakes for everyone.');
 });
+
+test('adds photos to a saved restaurant, describes them, chooses the cover and removes one (L2-388 criterion 4)', async ({
+  api,
+  restaurants,
+}) => {
+  await restaurants.open('/restaurants');
+  await restaurants.openRow('Pasta Corner');
+  await restaurants.addPhoto('front.jpg');
+  await restaurants.addPhoto('patio.jpg');
+  await expect(restaurants.photoNotes).toHaveCount(2);
+  await expect(restaurants.photoNotes.first()).toContainText('Cover');
+  await restaurants.describePhoto(1, 'The front window');
+  await expect
+    .poll(() => api.photoChanges.at(-1))
+    .toEqual({ id: 'p1', change: { alt: 'The front window' } });
+  await restaurants.choose('Make photo 2 the cover');
+  await expect(restaurants.photoNotes.last()).toContainText('Cover');
+  await restaurants.choose('Remove photo 1');
+  await expect(restaurants.photoNotes).toHaveCount(1);
+});
