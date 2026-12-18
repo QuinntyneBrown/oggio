@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Oggio.Domain;
 using Oggio.Infrastructure;
+using Oggio.Infrastructure.Images;
 
 namespace Oggio.Api;
 
@@ -9,7 +10,12 @@ public sealed record RestaurantRowView(Guid Id, string Slug, string Name, string
 
 public sealed record RestaurantView(Guid Id, string Slug, string Status, string Name, string Cuisine, string Summary, string Description,
     string Address, double? Latitude, double? Longitude, string Area, string TimeZone, int? PriceRange, string Website, string Phone,
-    string BookingLink, string[] FamilyDetails, string[] DietaryOptions, OpeningPeriod[] Hours, string UpdatedBy, DateTimeOffset UpdatedAt);
+    string BookingLink, string[] FamilyDetails, string[] DietaryOptions, OpeningPeriod[] Hours, string UpdatedBy, DateTimeOffset UpdatedAt)
+{
+    public RestaurantPhotoView[] Photos { get; init; } = [];
+}
+
+public sealed record RestaurantPhotoView(string Id, string Src, string Alt, bool Cover, bool Generated);
 
 /// <summary>Something the editor must fix, one message each (L2-374 criterion 3).</summary>
 public sealed class RestaurantProblems(IReadOnlyList<string> problems) : Exception("The restaurant has problems.")
@@ -36,7 +42,7 @@ public sealed class AdminRestaurants(FamilyDb db, AdminDirectory directory, Time
     }
 
     public async Task<RestaurantView?> Read(Guid id, CancellationToken token) =>
-        await db.Restaurants.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, token) is { } row ? View(row) : null;
+        await db.Restaurants.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, token) is { } row ? await Viewed(row, token) : null;
 
     public async Task<RestaurantView> Create(RestaurantDetails details, CancellationToken token)
     {
@@ -67,7 +73,7 @@ public sealed class AdminRestaurants(FamilyDb db, AdminDirectory directory, Time
         row.Name = details.Name!.Trim();
         Fill(row, details);
         await db.SaveChangesAsync(token);
-        return View(row);
+        return await Viewed(row, token);
     }
 
     /// <summary>Moves a restaurant between draft, published and closed. Only a complete draft is published.</summary>
@@ -78,12 +84,13 @@ public sealed class AdminRestaurants(FamilyDb db, AdminDirectory directory, Time
         if (status == RestaurantRules.Published)
         {
             var missing = RestaurantRules.Missing(Details(row));
+            if (await db.RestaurantPhotos.AnyAsync(x => x.RestaurantId == id && x.Alt == "", token)) missing.Add("photo alt text");
             if (missing.Count > 0) throw new RestaurantIncomplete(missing);
         }
         row.Status = status;
         Stamp(row);
         await db.SaveChangesAsync(token);
-        return View(row);
+        return await Viewed(row, token);
     }
 
     public async Task<bool> Remove(Guid id, CancellationToken token)
@@ -94,6 +101,68 @@ public sealed class AdminRestaurants(FamilyDb db, AdminDirectory directory, Time
         await db.SaveChangesAsync(token);
         return true;
     }
+
+    /// <summary>L2-377 criterion 1: a checked upload joins the gallery. The first photo is the cover.</summary>
+    public Task<RestaurantView?> AddPhoto(Guid id, AdminPhoto photo, CancellationToken token) =>
+        AddPhoto(id, photo, "upload", "", "", "", token);
+
+    /// <summary>A generated draft joins the gallery as an upload does. Its photo is already stored (L2-364).</summary>
+    public async Task<RestaurantView?> AddGenerated(Guid id, GeneratedImages generated, string? imageId, CancellationToken token)
+    {
+        if (!await db.Restaurants.AnyAsync(x => x.Id == id, token)) return null;
+        var draft = await generated.Take(imageId, "event", token);
+        return await AddPhoto(id, null, "generated", draft.Id, draft.Model, draft.Prompt, token, draft.Alt);
+    }
+
+    private async Task<RestaurantView?> AddPhoto(Guid id, AdminPhoto? photo, string origin, string draftId, string model, string prompt,
+        CancellationToken token, string alt = "")
+    {
+        var row = await db.Restaurants.SingleOrDefaultAsync(x => x.Id == id, token);
+        if (row is null) return null;
+        var photos = await db.RestaurantPhotos.Where(x => x.RestaurantId == id).ToListAsync(token);
+        var photoId = photo?.Id ?? Guid.ParseExact(draftId, "N");
+        if (photo is not null) db.AdminPhotos.Add(photo);
+        db.RestaurantPhotos.Add(new() { Id = photoId, RestaurantId = id, Position = photos.Count == 0 ? 0 : photos.Max(x => x.Position) + 1,
+            IsCover = photos.Count == 0, Alt = alt, Origin = origin, Model = model, Prompt = prompt });
+        Stamp(row);
+        await db.SaveChangesAsync(token);
+        return await Viewed(row, token);
+    }
+
+    /// <summary>Alt text and the cover. Choosing a cover makes the others plain photos.</summary>
+    public async Task<RestaurantView?> ChangePhoto(Guid id, Guid photoId, string? alt, bool? cover, CancellationToken token)
+    {
+        var row = await db.Restaurants.SingleOrDefaultAsync(x => x.Id == id, token);
+        var photos = await db.RestaurantPhotos.Where(x => x.RestaurantId == id).ToListAsync(token);
+        if (row is null || photos.SingleOrDefault(x => x.Id == photoId) is not { } photo) return null;
+        if (alt is not null)
+        {
+            if (alt.Length > 300) throw new RestaurantProblems(["Alt text is at most 300 characters."]);
+            photo.Alt = alt.Trim();
+        }
+        if (cover == true) foreach (var other in photos) other.IsCover = other.Id == photoId;
+        Stamp(row);
+        await db.SaveChangesAsync(token);
+        return await Viewed(row, token);
+    }
+
+    public async Task<RestaurantView?> RemovePhoto(Guid id, Guid photoId, CancellationToken token)
+    {
+        var row = await db.Restaurants.SingleOrDefaultAsync(x => x.Id == id, token);
+        var photos = await db.RestaurantPhotos.Where(x => x.RestaurantId == id).OrderBy(x => x.Position).ToListAsync(token);
+        if (row is null || photos.SingleOrDefault(x => x.Id == photoId) is not { } gone) return null;
+        db.RestaurantPhotos.Remove(gone);
+        // The cover passes to the next photo, so a restaurant with photos always has one.
+        if (gone.IsCover && photos.FirstOrDefault(x => x.Id != photoId) is { } next) next.IsCover = true;
+        Stamp(row);
+        await db.SaveChangesAsync(token);
+        return await Viewed(row, token);
+    }
+
+    /// <summary>A restaurant's photo, for the admin preview.</summary>
+    internal async Task<AdminPhoto?> Photo(Guid photoId, CancellationToken token) =>
+        await db.RestaurantPhotos.AnyAsync(x => x.Id == photoId, token)
+            ? await db.AdminPhotos.AsNoTracking().SingleOrDefaultAsync(x => x.Id == photoId, token) : null;
 
     // A derived address takes the next free number. One the editor typed must be free, because another restaurant has used it.
     private async Task<string> Slug(RestaurantDetails details, Guid? own, CancellationToken token)
@@ -138,6 +207,12 @@ public sealed class AdminRestaurants(FamilyDb db, AdminDirectory directory, Time
         row.Address, row.Latitude, row.Longitude, row.Area, row.TimeZone, row.PriceRange, row.Website, row.Phone, row.BookingLink,
         JsonSerializer.Deserialize<string[]>(row.FamilyDetails, Json), JsonSerializer.Deserialize<string[]>(row.DietaryOptions, Json),
         JsonSerializer.Deserialize<OpeningPeriod[]>(row.Hours, Json));
+
+    private async Task<RestaurantView> Viewed(RestaurantRow row, CancellationToken token) => View(row) with
+    {
+        Photos = [.. (await db.RestaurantPhotos.AsNoTracking().Where(x => x.RestaurantId == row.Id).ToListAsync(token))
+            .OrderBy(x => x.Position).Select(x => new RestaurantPhotoView(x.Id.ToString("N"), "/api/admin/photos/" + x.Id.ToString("N"), x.Alt, x.IsCover, x.Origin == "generated"))]
+    };
 
     private static RestaurantView View(RestaurantRow row)
     {

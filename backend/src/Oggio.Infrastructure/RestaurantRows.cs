@@ -35,3 +35,17 @@ public sealed class RestaurantSlugRow
     public required string Slug { get; set; }
     public Guid RestaurantId { get; set; }
 }
+
+/// <summary>L2-377: a restaurant's photo. The bytes are an <see cref="AdminPhoto"/> with the same ID, as an event's are.</summary>
+public sealed class RestaurantPhotoRow
+{
+    public Guid Id { get; set; }
+    public Guid RestaurantId { get; set; }
+    public int Position { get; set; }
+    public bool IsCover { get; set; }
+    public string Alt { get; set; } = "";
+    /// <summary>upload or generated. A generated photo is labelled "Illustration" for families (L2-367).</summary>
+    public required string Origin { get; set; }
+    public string Model { get; set; } = "";
+    public string Prompt { get; set; } = "";
+}

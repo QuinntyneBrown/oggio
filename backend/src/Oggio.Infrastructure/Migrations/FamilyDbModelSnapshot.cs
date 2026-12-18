@@ -809,6 +809,48 @@ namespace Oggio.Infrastructure.Migrations
                     b.ToTable("EventEmbeddings");
                 });
 
+            modelBuilder.Entity("Oggio.Infrastructure.RestaurantPhotoRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Alt")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsCover")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Prompt")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("RestaurantId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RestaurantId", "Position");
+
+                    b.ToTable("RestaurantPhotos");
+                });
+
             modelBuilder.Entity("Oggio.Infrastructure.RestaurantRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1150,6 +1192,15 @@ namespace Oggio.Infrastructure.Migrations
                     b.HasOne("Oggio.Infrastructure.AccountSessionRow", null)
                         .WithMany()
                         .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Oggio.Infrastructure.RestaurantPhotoRow", b =>
+                {
+                    b.HasOne("Oggio.Infrastructure.RestaurantRow", null)
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

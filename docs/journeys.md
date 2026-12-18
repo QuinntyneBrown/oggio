@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**18 December 2026 · 338 of 376 requirements implemented (90%).** The [L2 register](specs/L2.md) lists **0 gaps** and **30 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**18 December 2026 · 338 of 376 requirements implemented (90%).** The [L2 register](specs/L2.md) lists **0 gaps** and **31 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -29,7 +29,7 @@
 | [Personalisation](#personalisation) | `L2-305–L2-316` | 12/12 | 0 | 0 | 0 |
 | [You may also like](#you-may-also-like) | `L2-318–L2-324`, `L2-344` | 8/8 | 0 | 0 | 0 |
 | [Collections](#collections) | `L2-325–L2-343` | 16/19 | 3 | 0 | 0 |
-| [Restaurants](#restaurants) | `L2-373–L2-377` | 1/5 | 3 | 0 | 0 |
+| [Restaurants](#restaurants) | `L2-373–L2-377` | 1/5 | 4 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 

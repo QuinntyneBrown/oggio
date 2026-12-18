@@ -6,11 +6,20 @@ using Oggio.Infrastructure;
 namespace Oggio.Api;
 
 /// <summary>What a restaurant card needs (L2-375 criterion 1). No status, editor or draft detail.</summary>
-public sealed record RestaurantCard(string Slug, string Name, string Cuisine, string Summary, string Area, int? PriceRange, bool OpenNow);
+public sealed record RestaurantCard(string Slug, string Name, string Cuisine, string Summary, string Area, int? PriceRange, bool OpenNow)
+{
+    /// <summary>The cover photo, or absent when the restaurant has none (L2-377 criterion 3).</summary>
+    public RestaurantPicture? Cover { get; init; }
+}
+
+public sealed record RestaurantPicture(string Src, string Alt, [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? Illustration);
 
 public sealed record RestaurantPage(string Slug, string Name, string Cuisine, string Summary, string Description, string Address,
     double? Latitude, double? Longitude, string Area, string TimeZone, int? PriceRange, string Website, string Phone, string BookingLink,
-    string[] FamilyDetails, string[] DietaryOptions, OpeningDay[] Hours, bool OpenNow);
+    string[] FamilyDetails, string[] DietaryOptions, OpeningDay[] Hours, bool OpenNow)
+{
+    public RestaurantPicture[] Photos { get; init; } = [];
+}
 
 /// <summary>L2-375, L2-376: published restaurants for anyone. A draft, an unpublished or a closed restaurant is absent.</summary>
 public sealed class PublicRestaurants(FamilyDb db, TimeProvider clock)
@@ -26,7 +35,12 @@ public sealed class PublicRestaurants(FamilyDb db, TimeProvider clock)
             .Select(x => (Row: x, Open: Open(x)))
             .Where(x => !openNow || x.Open)
             .OrderBy(x => x.Row.Name, StringComparer.OrdinalIgnoreCase);
-        return [.. shown.Select(x => new RestaurantCard(x.Row.Slug, x.Row.Name, x.Row.Cuisine, x.Row.Summary, x.Row.Area, x.Row.PriceRange, x.Open))];
+        var chosen = shown.ToList();
+        var ids = chosen.Select(x => x.Row.Id).ToList();
+        var covers = (await db.RestaurantPhotos.AsNoTracking().Where(x => x.IsCover && ids.Contains(x.RestaurantId)).ToListAsync(token))
+            .ToDictionary(x => x.RestaurantId);
+        return [.. chosen.Select(x => new RestaurantCard(x.Row.Slug, x.Row.Name, x.Row.Cuisine, x.Row.Summary, x.Row.Area, x.Row.PriceRange, x.Open)
+            { Cover = covers.TryGetValue(x.Row.Id, out var cover) ? Picture(x.Row.Slug, cover) : null })];
     }
 
     public async Task<RestaurantPage?> One(string slug, CancellationToken token)
@@ -40,8 +54,25 @@ public sealed class PublicRestaurants(FamilyDb db, TimeProvider clock)
         return new(row.Slug, row.Name, row.Cuisine, row.Summary, row.Description, row.Address, row.Latitude, row.Longitude, row.Area,
             row.TimeZone, row.PriceRange, row.Website, row.Phone, row.BookingLink,
             JsonSerializer.Deserialize<string[]>(row.FamilyDetails, Json) ?? [], JsonSerializer.Deserialize<string[]>(row.DietaryOptions, Json) ?? [],
-            OpeningHours.Week(hours), Open(row));
+            OpeningHours.Week(hours), Open(row))
+        {
+            Photos = [.. (await db.RestaurantPhotos.AsNoTracking().Where(x => x.RestaurantId == row.Id).ToListAsync(token))
+                .OrderByDescending(x => x.IsCover).ThenBy(x => x.Position).Select(x => Picture(row.Slug, x))]
+        };
     }
+
+    /// <summary>L2-377 criterion 4: a photo comes only from Oggio's own address.</summary>
+    public async Task<AdminPhoto?> Photo(string slug, Guid photoId, CancellationToken token)
+    {
+        var page = await One(slug, token);
+        if (page is null) return null;
+        var id = await db.RestaurantSlugs.AsNoTracking().Where(x => x.Slug == slug).Select(x => x.RestaurantId).SingleAsync(token);
+        return await db.RestaurantPhotos.AnyAsync(x => x.Id == photoId && x.RestaurantId == id, token)
+            ? await db.AdminPhotos.AsNoTracking().SingleOrDefaultAsync(x => x.Id == photoId, token) : null;
+    }
+
+    private static RestaurantPicture Picture(string slug, RestaurantPhotoRow photo) =>
+        new($"/api/restaurants/{slug}/photos/{photo.Id:N}", photo.Alt, photo.Origin == "generated" ? true : null);
 
     private static bool Same(string a, string b) => string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
 

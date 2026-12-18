@@ -36,6 +36,31 @@ public sealed class AdminRestaurantsController(AdminRestaurants restaurants) : C
     public async Task<ActionResult> Remove(Guid id, CancellationToken token) =>
         await restaurants.Remove(id, token) ? NoContent() : NotFound();
 
+    public record PhotoChange(string? Alt, bool? Cover);
+    public record UseGenerated(string? ImageId);
+
+    [HttpPost("{id:guid}/photos")]
+    [RequestSizeLimit(PhotoUpload.MaximumBytes + 64 * 1024)]
+    public Task<ActionResult> AddPhoto(Guid id, IFormFile? file, [FromServices] AdminDirectory directory, [FromServices] TimeProvider clock,
+        CancellationToken token) => Answer(async () =>
+    {
+        var (photo, _) = await PhotoUpload.Read(file, directory.Me.Name, clock.GetUtcNow(), token);
+        return await restaurants.AddPhoto(id, photo, token) is { } saved ? Ok(saved) : NotFound();
+    });
+
+    [HttpPost("{id:guid}/photos/generated")]
+    public Task<ActionResult<RestaurantView>> AddGenerated(Guid id, UseGenerated request, [FromServices] GeneratedImages generated,
+        CancellationToken token) => AdminGeneratedImagesController.Answer<RestaurantView>(this, async () =>
+            await restaurants.AddGenerated(id, generated, request.ImageId, token) ?? throw new GenerationProblemException(404, "No such restaurant."));
+
+    [HttpPut("{id:guid}/photos/{photoId:guid}")]
+    public Task<ActionResult> ChangePhoto(Guid id, Guid photoId, PhotoChange change, CancellationToken token) =>
+        Answer(async () => await restaurants.ChangePhoto(id, photoId, change.Alt, change.Cover, token) is { } saved ? Ok(saved) : NotFound());
+
+    [HttpDelete("{id:guid}/photos/{photoId:guid}")]
+    public async Task<ActionResult> RemovePhoto(Guid id, Guid photoId, CancellationToken token) =>
+        await restaurants.RemovePhoto(id, photoId, token) is { } saved ? Ok(saved) : NotFound();
+
     private Task<ActionResult> Move(Guid id, string status, CancellationToken token) =>
         Answer(async () => await restaurants.Change(id, status, token) is { } moved ? Ok(moved) : NotFound());
 
