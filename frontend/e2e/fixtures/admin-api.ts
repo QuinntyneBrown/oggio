@@ -160,6 +160,8 @@ export class AdminServer {
   }[] = [];
   /** Staff's tags by kind and item ID, such as `restaurant/1` (L2-392). */
   tags: Record<string, string[]> = {};
+  /** Each tag's colour and meaning, by key (L2-400). A tag with none is Sand. */
+  tagStyles: Record<string, { colour: string; meaning: string }> = {};
   /** Each list of tags a page saved, with the item it was for. */
   tagsSent: { item: string; tags: string[] }[] = [];
   /** The next save of tags fails. */
@@ -204,12 +206,32 @@ export class AdminServer {
   tagsInUse() {
     const counts = new Map<
       string,
-      { tag: string; events: number; restaurants: number; films: number; total: number }
+      {
+        tag: string;
+        events: number;
+        restaurants: number;
+        films: number;
+        total: number;
+        colour: string;
+        meaning: string;
+        addedBy: string;
+        addedAt: string;
+      }
     >();
     for (const [item, tags] of Object.entries(this.tags))
       for (const tag of tags) {
         const key = tag.toLowerCase();
-        const count = counts.get(key) ?? { tag, events: 0, restaurants: 0, films: 0, total: 0 };
+        const style = this.tagStyles[key] ?? { colour: 'sand', meaning: '' };
+        const count = counts.get(key) ?? {
+          tag,
+          events: 0,
+          restaurants: 0,
+          films: 0,
+          total: 0,
+          ...style,
+          addedBy: 'Priya Shah',
+          addedAt: '2026-05-02T09:00:00Z',
+        };
         count[(item.split('/')[0] + 's') as 'events' | 'restaurants' | 'films']++;
         count.total++;
         counts.set(key, count);

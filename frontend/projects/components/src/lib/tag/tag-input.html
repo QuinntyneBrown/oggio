@@ -5,7 +5,7 @@
     >
     <span class="tags tagfield__read" role="list" [attr.aria-labelledby]="id + '-label'">
       @for (tag of tags(); track tag) {
-        <span role="listitem" class="tag">{{ tag }}</span>
+        <span role="listitem" class="tag" [ogTagTint]="tag">{{ tag }}</span>
       } @empty {
         <span role="listitem" class="tagfield__none">No tags</span>
       }
@@ -16,7 +16,7 @@
     >
     <div class="tagfield__box" [class.tagfield__box--invalid]="!!message()">
       @for (tag of tags(); track tag) {
-        <span class="tag"
+        <span class="tag" [ogTagTint]="tag"
           >{{ tag
           }}<button
             type="button"
@@ -70,7 +70,9 @@
                 >Create tag <b>“{{ option.tag }}”</b></span
               >
             } @else {
-              <span class="tag">{{ option.tag }}</span><small>{{ option.total }} tagged</small>
+              <span class="tag" [ogTagTint]="option.tag">{{ option.tag }}</span><small
+                >{{ option.total }} tagged</small
+              >
             }
           </li>
         }

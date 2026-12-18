@@ -1,5 +1,6 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { Icon } from '../icon/icon';
+import { TagTint } from './tag-tint';
 import { type TagCount, hasTag, tagKey } from './tags';
 
 /** Which tags a list must have and which it leaves out. */
@@ -39,7 +40,7 @@ let next = 0;
 @Component({
   selector: 'og-tag-filter',
   host: { class: 'og-ui' },
-  imports: [Icon],
+  imports: [Icon, TagTint],
   styleUrl: './tag.scss',
   templateUrl: './tag-filter.html',
 })

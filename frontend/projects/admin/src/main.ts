@@ -1,4 +1,6 @@
 import { Component, inject, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { TAG_STYLES } from '@oggio/components';
+import { TagCatalogue } from './app/tag-catalogue';
 import {
   HttpErrorResponse,
   provideHttpClient,
@@ -52,5 +54,14 @@ bootstrapApplication(AdminApp, {
       withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
     ),
     provideHttpClient(withXhr(), withInterceptors([expired])),
+    // Every tag chip shows its colour and meaning, read once for all of Admin (L2-400).
+    {
+      provide: TAG_STYLES,
+      useFactory: () => {
+        const catalogue = inject(TagCatalogue);
+        void catalogue.ensure();
+        return catalogue.styles;
+      },
+    },
   ],
 }).catch((error) => console.error(error));
