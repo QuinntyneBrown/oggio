@@ -8,6 +8,7 @@ from html import escape
 
 from admin import button, flag, path, summary
 from restaurants import DOLLARS, ORDER, RESTAURANTS
+from tags import RESTAURANT_TAGS, tag_field, tag_filter, tag_list
 
 ROWS = [("pancake", "published", "2 hours ago"), ("pasta", "published", "Yesterday"), ("thai", "draft", "Yesterday"),
         ("dumpling", "published", "9 Jun"), ("canal", "closed", "30 May")]
@@ -22,7 +23,7 @@ def register(group, shell, skeleton, icon, empty, retry):
         return (f'<form class="search" role="search" action="{path("restaurants", "no-results")}">{i("search")}'
                 f'<input class="input" type="search" aria-label="Search restaurants" placeholder="Search by name" value="{term}"></form>')
 
-    def row(key, status, edited, *, opened=False):
+    def row(key, status, edited, *, opened=False, marked=()):
         r = RESTAURANTS[key]
         name = escape(r["name"])
         photo = key != "thai"
@@ -41,6 +42,7 @@ def register(group, shell, skeleton, icon, empty, retry):
     <span class="adm-summary">
       <span><b class="adm-crop" title="{name}">{name}</b></span>
       <small class="adm-crop">{r["cuisine"]} · {r["area"]} · {DOLLARS[r["price"]]}</small>
+      {tag_list(RESTAURANT_TAGS.get(key, []), 3, marked)}
       <span class="adm-compact"><span>{STATUS[status]}</span>{issue}</span>
     </span>
   </a>
@@ -56,16 +58,23 @@ def register(group, shell, skeleton, icon, empty, retry):
     def listing(state):
         rows = [] if state == "empty" else ROWS
         term = "sushi" if state == "no-results" else ""
-        shown = [] if term else [r for r in rows if state != "filters" or r[1] != "draft"]
+        need = ("Date Night", "18+") if state == "tags" else ()
+        shown = [] if term else [r for r in rows if (state != "filters" or r[1] != "draft") and all(t in RESTAURANT_TAGS.get(r[0], []) for t in need)]
         needs = sum(k == "thai" for k, _, _ in rows)
         head = summary("Restaurants", "&nbsp;" if state in ("loading", "error", "forbidden") else f"{len(rows)} restaurants · {needs} need a photo")
         head += button("Add restaurant", path("add-restaurant"), "btn btn--accent")
-        head += f'<div class="adm-event-tools">{search(term)}' + button(i("sliders") + "Filters", path("restaurants", "default" if state == "filters" else "filters"), "pick-round") + '</div>'
-        if state == "filters":
+        head += f'<div class="adm-event-tools">{search(term)}' + button(i("sliders") + "Filters", path("restaurants", "default" if state in ("filters", "tags") else "filters"), "pick-round") + '</div>'
+        if state in ("filters", "tags"):
+            carried = {}
+            for k, _, _ in rows:
+                for t in RESTAURANT_TAGS.get(k, []):
+                    carried[t] = carried.get(t, 0) + 1
+            in_use = sorted(carried.items(), key=lambda x: (-x[1], x[0]))
+
             def pills(label, options):
                 return f'<div class="pick-group"><p class="pick-name">{label}</p><div class="pick-pills">' + "".join(
                     button(c, path("restaurants"), "pick-pill") for c in options) + '</div></div>'
-            head += ('<aside class="adm-event-panel" aria-label="Filters">' + pills("Area", ["Any area", "Centretown", "The Glebe", "Westboro", "Chinatown"])
+            head += ('<aside class="adm-event-panel" aria-label="Filters">' + tag_filter(in_use, "restaurants", need=need) + pills("Area", ["Any area", "Centretown", "The Glebe", "Westboro", "Chinatown"])
                      + pills("Cuisine", ["Any cuisine", "Brunch", "Café", "Chinese", "Italian", "Thai"])
                      + pills("Status", ["Any status", "Published", "Draft", "Closed"]) + pills("Photo", ["Any", "Missing a photo"]) + '</aside>')
         counts = {"All": len(rows), "Published": sum(s == "published" for _, s, _ in rows), "Drafts": sum(s == "draft" for _, s, _ in rows),
@@ -89,15 +98,15 @@ def register(group, shell, skeleton, icon, empty, retry):
                          button("Clear search and filters", path("restaurants"), "btn btn--link"), "search")
         else:
             body = ('<div class="adm-row adm-labels" aria-hidden="true"><span>Restaurant</span><span>Photo</span><span>Status</span><span>Last changed</span></div>'
-                    '<ul class="adm-list">' + "".join(row(k, s, e, opened=state == "menu" and k == "pasta") for k, s, e in shown) + "</ul>")
+                    '<ul class="adm-list">' + "".join(row(k, s, e, opened=state == "menu" and k == "pasta", marked=need) for k, s, e in shown) + "</ul>")
         if state == "remove":
             body += ('<section class="card" role="alertdialog" aria-labelledby="rm-title" aria-describedby="rm-text"><h2 id="rm-title">Remove Pasta Corner?</h2>'
                      '<p id="rm-text">Families will no longer see it, and its page stops opening. Collections that hold it drop it. This can’t be undone.</p>'
                      + button("Remove restaurant", path("restaurants"), "btn btn--danger") + button("Cancel", path("restaurants"), "btn") + '</section>')
         return shell("restaurants", head + body)
 
-    group("restaurants", "Restaurants", "L2-387",
-          {st: listing(st) for st in ("default", "loading", "empty", "error", "forbidden", "filters", "no-results", "menu", "remove")}, route="/restaurants")
+    group("restaurants", "Restaurants", "L2-387 L2-394",
+          {st: listing(st) for st in ("default", "loading", "empty", "error", "forbidden", "filters", "tags", "no-results", "menu", "remove")}, route="/restaurants")
 
     def form(state):
         edit = state == "edit"
@@ -144,6 +153,8 @@ def register(group, shell, skeleton, icon, empty, retry):
              + f'<fieldset><legend>Family details</legend>{chips}</fieldset>' + field("Dietary options", "Vegetarian, gluten-free")),
             ("Contact", field("Website", "https://pastacorner.example") + field("Phone", "613-555-0100") + field("Booking link", "https://pastacorner.example/book")),
         ]
+        if edit:
+            sections.append(("Tags", tag_field(RESTAURANT_TAGS["pasta"])))
         for title, content in sections:
             body += f'<section class="card"><h2>{title}</h2>{content}</section>'
         preview = ("Add a name and photo to preview the listing." if not filled else
@@ -153,6 +164,6 @@ def register(group, shell, skeleton, icon, empty, retry):
         footer = f'<footer class="adm-pending"><p>{left}</p><div>' + go("Save draft", "saved") + publish + "</div></footer>"
         return shell("restaurants", body + f'</div><aside class="card" aria-label="Family preview"><h2>Preview</h2>{preview}</aside></div>', footer=footer)
 
-    group("add-restaurant", "Add restaurant", "L2-388", {s: form(s) for s in
+    group("add-restaurant", "Add restaurant", "L2-388 L2-393", {s: form(s) for s in
           ("default", "filled", "edit", "duplicate", "errors", "loading", "error", "saved", "published")},
           route="/restaurants/new", origin="restaurants", na={"empty": "The default state is the empty form."})

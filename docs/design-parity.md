@@ -16,6 +16,10 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 | Design | Oggio | Why |
 |---|---|---|
 | [Events](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=wE29xa2zP5EaRRw46wkpkE) caps category pills at three, counts the whole list and always shows a desktop rail | [Events mocks](mocks/pages/admin-events/activities.html) show searchable activity tags, removable choices and filtered counts. Filters expand on demand. Query, Ask and Saved use the [picker](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=na4EsCdyR8a5HoB6ra2iuQ) language and controls. | [#663](https://github.com/QuinntyneBrown/oggio/issues/663) allows any number of activities and requires counts after filtering. Keeping the full row width preserves the review columns at 992 px. |
+| [Tags](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=pUpGwohfUMDzFSPV66mgPL) writes tag queries as `tags has "X"`, `tags has all (…)`, `has any (…)` and `has none (…)`, in lower-case `and`, `or`, `not` | `tag = "X"`, `tag IN (…)` and `NOT tag IN (…)` with `AND`, `OR`, `NOT` | The event picker's language already has these words and the server reads the same text (L2-250, L2-396). A second spelling would need a second grammar on both sides ([#724](https://github.com/QuinntyneBrown/oggio/issues/724)) |
+| [Tags](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=pUpGwohfUMDzFSPV66mgPL) has "Manage tags" with a colour, a description and an author for each tag, "New tag", rename, merge and delete | A tag is only its text. It exists while an item carries it. No Manage tab, no colours | #724 makes a tag free text with no fixed list, and leaves renaming and merging for later (L2-391) |
+| [Tags](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=pUpGwohfUMDzFSPV66mgPL) offers a `kind` field in its query | The Events, Restaurants and Films buttons narrow the kinds | The language is shared with collection rules, which only read events (L2-395 criterion 7) |
+| Add Event and Add Restaurant show the Tags field on a blank form | The field shows once the item is saved | A tag is stored under the item's ID (L2-393) |
 | A sidebar from 768 pixels | Tabs across the top | The later *Today* design replaced it (L2-236 to L2-243) |
 | Film: "Near" filled in with the home area | Empty, and optional | Private location is never prefilled (L2-279) |
 | Film: a list of cinemas nearby | Left out | Oggio has no cinema data and makes no claim about one |
@@ -238,3 +242,11 @@ Newest last. Each area has its own table, so changes made side by side do not me
 ### Add event (#666)
 
 [Magic Patterns](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=tfYp18QsKz2nVLemcmADwb) and [offline states](mocks/pages/admin-add-event/default.html). Use Canadian dollars, postal codes and catalogue places. Link prefill uses known listings, so the server never fetches an arbitrary URL. Reuse the Event Images generation dialog. The saved, duplicate and failure examples extend the four main design states.
+
+### Tags (#724)
+
+[Magic Patterns](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=pUpGwohfUMDzFSPV66mgPL) and [the mocks](mocks/pages/admin-tags/default.html). The page, the “Tagged with” box, “All of them · AND” and “Any of them · OR”, “Popular”, the kind buttons, the search and each result with “Edit tags” follow the design. The differences are listed under [Kept different on purpose](#kept-different-on-purpose).
+
+| Date | Screens | What changed |
+|---|---|---|
+| 18 Dec 2026 | [Tags](mocks/pages/admin-tags/default.html), [Events](mocks/pages/admin-events/tags.html), [Restaurants](mocks/pages/admin-restaurants/tags.html), [Film feed](mocks/pages/admin-film-feed/tags.html), [Event details](mocks/pages/admin-event-details/default.html), [Edit restaurant](mocks/pages/admin-add-restaurant/edit.html) | Mocks added for the Tags page in 17 states, the Tags group of each list’s filters, tags on each row and the Tags field. Derived here: loading, empty, error, forbidden, read-only, a tag over 60 characters and a failed save. Tags are neutral chips; the design’s six tag colours are not used. |

@@ -1,0 +1,30 @@
+@startuml
+title UML sequence behaviour — Find by tags
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Admin" as u
+box "Frontend" #E0F2FE
+  participant "TagsPage" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminTagsController" as c
+  participant "ItemTagStore" as s
+  participant "Catalogue, restaurants, film feed" as src
+end box
+u -> p : Pick "Date Night" and "18+"
+p -> c : GET /api/admin/tags/items?tag=Date Night&tag=18%2B
+c -> s : Items that carry every key (match=all)
+c -> src : Title, detail and picture of each
+note right of c : An event that has ended is left out (L2-392)
+c --> p : Events, restaurants and films with their tags
+p --> u : "5 things tagged with all of …" (L2-395)
+u -> p : Any of them
+p -> c : GET … &match=any
+c --> p : Items that carry at least one
+u -> p : Switch off Films, type "forno"
+p --> u : Narrowed on the device
+@enduml

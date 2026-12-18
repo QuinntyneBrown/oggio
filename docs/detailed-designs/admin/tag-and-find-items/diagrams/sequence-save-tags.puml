@@ -1,0 +1,36 @@
+@startuml
+title UML sequence behaviour — Save an item's tags
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Editor" as u
+box "Frontend" #E0F2FE
+  participant "ItemTags" as p
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminTagsController" as c
+  participant "TagRules" as k
+  participant "ItemTagStore" as s
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+u -> p : Type "date night", Enter
+p -> c : PUT /api/admin/tags/event/{id} with every tag
+c -> k : Clean and check every tag (L2-391)
+alt a tag is invalid
+  c --> p : 400 with the message
+  p --> u : Tags weren’t saved. Try again.
+else unknown kind or item
+  c --> p : 404
+else all valid
+  c -> s : Replace(kind, id, tags, actor)
+  s -> db : Read rows with the same keys
+  s -> db : Insert new rows with the first label, delete the rest, bump the revision
+  c --> p : 200 with the tags as stored
+  p --> u : Chip "Date Night", Tags saved (L2-393)
+end
+@enduml

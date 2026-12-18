@@ -88,7 +88,8 @@ def ahead(screen, add, page, P, icon):
 
 
 def feed(group, shell, skeleton, icon, toasts):
-    """Admin · Film feed, as film-feed.html draws it (L2-280)."""
+    """Admin · Film feed, as film-feed.html draws it (L2-280). Each film shows its tags (L2-393, L2-394)."""
+    from tags import FILM_TAGS, tag_field, tag_filter, tag_list
     here = lambda state: path("film-feed", state)  # noqa: E731
     # The film, its opening day, its facts and its poster.
     films = [("Harbour Mice", "Sat, Jun 13", "G · 1h 22m · Animation, Family", ""),
@@ -147,16 +148,25 @@ def feed(group, shell, skeleton, icon, toasts):
           <p class="feed-hint">Canadian ratings from TMDB. Films with no rating are left out, and each family’s ages can narrow the list further.</p></section>
           <section><fieldset class="feed-days"{off}><legend><h2>Which days it’s a pick</h2></legend>{days}</fieldset></section>
           <section><h2>Helping families find where to watch</h2>{switch("showtimes", "Link to showtimes near the family", "Opens a search for the film near a place the family enters. Oggio doesn’t list times or check seats.", True, off)}</section>""" if connected else ""
-        shown = [] if state == "empty" else [f for f in films if state != "changed" or f[2].startswith("G ")]
+        shown = [] if state == "empty" else [f for f in films if (state != "changed" or f[2].startswith("G ")) and (state != "tags" or "Rainy day" in FILM_TAGS[f[0]])]
         total = 0 if state == "empty" else len(films)
+
+        def film_tags(title, n):
+            if state == "tags" and n == 0:
+                return f'<div class="adm-tagedit" role="group" aria-label="Tags of {title}">{tag_field(FILM_TAGS[title], fid="film-tags", state="suggestions")}</div>'
+            edit = f'<button type="button" class="feed-text" data-mock-href="{here("tags")}" aria-label="Edit tags of {title}">Edit tags</button>' if owner else ""
+            return f'<p class="feed-tags">{tag_list(FILM_TAGS[title], 3, ("Rainy day",) if state == "tags" else ())}{edit}</p>'
         rows = "".join(f"""<li>{image or f'<span class="feed-blank">{icon("clapperboard")}</span>'}<div><p class="feed-opens">{day} · In theatres</p><h3>{title}</h3>
-          <p class="feed-hint">{facts}</p><p class="feed-where">{small("globe")}Anywhere</p></div></li>""" for title, day, facts, image in shown)
+          <p class="feed-hint">{facts}</p><p class="feed-where">{small("globe")}Anywhere</p>{film_tags(title, n)}</div></li>""" for n, (title, day, facts, image) in enumerate(shown))
         listed = (f'<ul aria-labelledby="coming">{rows}</ul>' if rows else '<p class="feed-none">No films match. Try a higher certificate, or check again after a run.</p>')
         preview = ('<p class="feed-none">Connect TMDB to preview films. Connecting replaces Oggio’s reviewed releases on Today.</p>' if not connected
                    else ('<p class="feed-none">Paused films stay off Today.</p>' if paused else "") + listed)
         count = f'<p class="feed-hint">{len(shown)} of {total} films</p>' if connected else ""
+        narrow = ""
+        if state == "tags":
+            narrow = tag_filter([("Rainy day", 2), ("18+", 1), ("Date Night", 1), ("Toddler-friendly", 1)], "film-feed", need=("Rainy day",))
         body = f"""{head}<div class="feed-layout"><div class="feed-settings"><section><h2>Connection</h2>{connection}</section>{settings}{credit}</div>
-          <aside class="feed-films" aria-labelledby="coming"><div><h2 id="coming">Next 30 days</h2>{count}</div>{preview}</aside></div>"""
+          <aside class="feed-films" aria-labelledby="coming"><div><h2 id="coming">Next 30 days</h2>{count}</div>{narrow}{preview}</aside></div>"""
         return shell("sources", body) + (toasts("Saved. The next run uses these settings.") if state == "saved" else "")
-    group("film-feed", "Film feed", "L2-277 L2-280", {s: view(s) for s in
-          ("default", "loading", "empty", "error", "no-key", "checking", "changed", "saved", "running", "failed", "paused", "read-only")}, route="/jobs/films", origin="sources")
+    group("film-feed", "Film feed", "L2-277 L2-280 L2-393 L2-394", {s: view(s) for s in
+          ("default", "loading", "empty", "error", "no-key", "checking", "changed", "saved", "running", "failed", "paused", "read-only", "tags")}, route="/jobs/films", origin="sources")
