@@ -32,6 +32,7 @@ test('lists restaurants with their status, and filters and finds them (L2-387)',
   await expect(restaurants.rows).toHaveCount(3);
   await expect(restaurants.rows.first()).toContainText('Pasta Corner');
   await expect(restaurants.rows.first()).toContainText('Italian · Centretown · $$ · Published');
+  await expect(restaurants.rows.first()).toContainText(' · Changed ');
   await restaurants.show('Drafts');
   await expect(restaurants.rows).toHaveText([/Bangkok Table/]);
   await restaurants.show('All');
