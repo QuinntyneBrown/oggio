@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { EventsReturn } from './events-return';
 import { fromEvent, map } from 'rxjs';
 import { Alert, Button, Dialog, FormField, Icon, PageHeading, Textarea } from '@oggio/components';
 import { Action, AdminApi, failure } from './admin-api';
@@ -49,6 +50,9 @@ import { Upload } from './upload';
 })
 export class Images {
   readonly id = input.required<string>();
+  private readonly returns = inject(EventsReturn);
+  /** The Events list as it was left, or the plain list (L2-402). */
+  protected readonly back = computed(() => this.returns.link(this.id()));
   private readonly api = inject(AdminApi);
   private readonly injector = inject(Injector);
   private readonly feedback = viewChild.required(Feedback);

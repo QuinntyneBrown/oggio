@@ -41,7 +41,7 @@
       <ul>
         @for (row of visible(); track row.event.id) {
           @let event = row.event;
-          <li>
+          <li [attr.data-event]="event.id">
             <a [routerLink]="['/events', event.id, 'images']">
               <span class="thumbnail">
                 @if (row.cover; as cover) {

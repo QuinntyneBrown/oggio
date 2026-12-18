@@ -1,4 +1,4 @@
-<a class="text-action back" routerLink="/events"><og-icon name="arrow-left" />Events</a>
+<a class="text-action back" [routerLink]="back()"><og-icon name="arrow-left" />Events</a>
 <og-load-state
   [loading]="list.source.isLoading()"
   [error]="list.source.error()"
@@ -200,7 +200,7 @@
   } @else {
     <div class="empty">
       <h1 ogPageHeading>Event unavailable</h1>
-      <a routerLink="/events">Back to events</a>
+      <a [routerLink]="back()">Back to events</a>
     </div>
   }
 </og-load-state>

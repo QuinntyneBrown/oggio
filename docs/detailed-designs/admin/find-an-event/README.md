@@ -43,9 +43,21 @@ From 75rem (1200 px) the score, images and status columns are 130, 150 and 120 p
 
 The row link and "Manage images" open `/events/:id/images`. "Put on the home page" opens the confirmation defined by `L2-117`. The action is disabled for the current pick and for an ineligible event. An ineligible event states its reason.
 
-**Implementation references** — [events.ts](../../../../frontend/projects/admin/src/app/events.ts) · [events.html](../../../../frontend/projects/admin/src/app/events.html) · [events.scss](../../../../frontend/projects/admin/src/app/events.scss) · [catalogue.ts](../../../../frontend/projects/admin/src/app/catalogue.ts) · [models.ts](../../../../frontend/projects/admin/src/app/models.ts) · [AdminEventsController.cs](../../../../backend/src/Oggio.Api/Controllers/AdminEventsController.cs) · [AdminCatalogue.cs](../../../../backend/src/Oggio.Api/Admin/AdminCatalogue.cs)
+### Return to the list
 
-**Acceptance tests** — [admin-events.spec.ts](../../../../frontend/e2e/specs/admin-events.spec.ts) · [admin-events-design.spec.ts](../../../../frontend/e2e/specs/admin-events-design.spec.ts)
+An editor often works through many events one by one, so coming back must not lose their place (`L2-402`). `EventsReturn` (`events-return.ts`) is a root service that holds one place in memory: the list's address, the event that was opened, how many rows "Show more events" had shown and how far the window was scrolled.
+
+`Events` listens to the router. When a navigation starts towards `/events/:id/images`, `/score` or `/details`, from a row link or the actions menu, it calls `leave` with the address the browser shows. That address already holds the search in `q`, the query in `query`, the tab in `show` and any tags, because the list replaces its address as they change.
+
+The back link on Images, Score and Details, and their "Return to Events" and "Back to events" links, ask `link(id)` for their address. When the place names this event they get the list's address; otherwise, after a direct link or a reload, they get the plain `/events`. Moving between an event's views keeps the place, so the way back still works.
+
+When `Events` opens, it calls `find` with its own address. A match means it was reached by "< Events" or by the browser's Back, which returns to the history entry the list replaced. The list then starts with as many rows as were shown, and never fewer than 30. It loads the events again, so a change saved on the event's page shows in its row. After the router's own scroll to the top, and once the rows have rendered, the list scrolls back. If the opened event is still out of view, because rows changed, it is scrolled to the middle of the window. Then the place stops applying, and a new query or tab returns to the first 30 rows as before.
+
+The place is not stored in the browser, so a reload or a new tab opens the list from its address alone, as a shared link does.
+
+(../../../../frontend/projects/admin/src/app/events.ts) · [events.html](../../../../frontend/projects/admin/src/app/events.html) · [events.scss](../../../../frontend/projects/admin/src/app/events.scss) · [catalogue.ts](../../../../frontend/projects/admin/src/app/catalogue.ts) · [models.ts](../../../../frontend/projects/admin/src/app/models.ts) · [AdminEventsController.cs](../../../../backend/src/Oggio.Api/Controllers/AdminEventsController.cs) · [AdminCatalogue.cs](../../../../backend/src/Oggio.Api/Admin/AdminCatalogue.cs)
+
+**Acceptance tests** — [admin-events.spec.ts](../../../../frontend/e2e/specs/admin-events.spec.ts) · [admin-events-return.spec.ts](../../../../frontend/e2e/specs/admin-events-return.spec.ts) · [admin-events-design.spec.ts](../../../../frontend/e2e/specs/admin-events-design.spec.ts)
 
 **Mocks** — [Events](../../../mocks/pages/admin-events/default.html) · [Needs images](../../../mocks/pages/admin-events/needs.html) · [Drafts](../../../mocks/pages/admin-events/drafts.html) · [No results](../../../mocks/pages/admin-events/no-results.html)
 
@@ -54,6 +66,7 @@ The row link and "Manage images" open `/events/:id/images`. "Put on the home pag
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
 | [`L2-115`](../../../specs/L2.md#l2-115-admin-event-list) | `L1-025` | `/events` shall list the original concert, upcoming listings and the selected pick. Each row shall show its title, date, venue, cover state, image count, missing descriptions, publication state and any Home marker at every width from 320 px. Search, query, activities, filters and order shall combine with all four tabs and survive reload. Opening an event shall open its gallery. |
+| [`L2-402`](../../../specs/L2.md#l2-402-return-to-the-events-list-as-it-was-left) | `L1-025` | "< Events" on an event's pages and the browser's Back shall return to the Events list with the same search, filters, tab, tags, order, rows shown and scroll, with the opened event in view. An event opened another way shall return to the plain list. |
 | [`L2-085`](../../../specs/L2.md#l2-085-reflow) | `L1-019` | The event list shall reflow at 320 px without horizontal scrolling. |
 
 ## Diagrams
@@ -93,3 +106,9 @@ Search and filters run in the browser on the loaded catalogue. [Activity selecti
 The row link and the menu reach the same gallery. Publication continues in the `L2-117` confirmation.
 
 ![Behaviour — Open a gallery](diagrams/sequence-open-a-gallery.png)
+
+### Behaviour — Return to the list
+
+"< Events" and the browser's Back both reach the list as it was left. A direct link has no place to return to.
+
+![Behaviour — Return to the list](diagrams/sequence-return-to-the-list.png)
