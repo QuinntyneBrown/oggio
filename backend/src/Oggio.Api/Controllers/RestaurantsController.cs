@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Net.Http.Headers;
 
 namespace Oggio.Api.Controllers;
 
@@ -6,7 +7,40 @@ namespace Oggio.Api.Controllers;
 [ApiController, Route("api/restaurants")]
 public sealed class RestaurantsController(PublicRestaurants restaurants, IConfiguration settings) : ControllerBase
 {
-    [HttpGet]
+    private IActionResult Html((string Html, string Tag) document, TimeSpan keep, int status = StatusCodes.Status200OK)
+    {
+        Response.GetTypedHeaders().CacheControl = new CacheControlHeaderValue { Public = true, MaxAge = keep };
+        Response.StatusCode = status;
+        return File(System.Text.Encoding.UTF8.GetBytes(document.Html), "text/html; charset=utf-8", lastModified: null,
+            entityTag: new EntityTagHeaderValue('"' + document.Tag + '"', isWeak: true));
+    }
+
+    /// <summary>L2-385 criterion 5: the Places to eat page names itself for link previews and search.</summary>
+    [HttpGet("/restaurants"), HttpHead("/restaurants")]
+    public IActionResult ListDocument([FromServices] AppShell shell) =>
+        Html(shell.Write(new("Places to eat · Oggio", "Family-friendly places to eat around the GTA, with hours, family details and how to book.",
+            shell.Site + "/restaurants", shell.Site + "/og-image.png", "Oggio — events in the GTA, picked for your family")), TimeSpan.FromMinutes(1));
+
+    /// <summary>
+    /// L2-386 criteria 3 and 4: a restaurant's page names itself with its cover and name; an unknown, draft or closed one is a 404.
+    /// An old address answers like the current one.
+    /// </summary>
+    [HttpGet("/r/{slug}"), HttpHead("/r/{slug}")]
+    public async Task<IActionResult> Document(string slug, [FromServices] AppShell shell, CancellationToken token)
+    {
+        var page = await restaurants.One(slug, token);
+        if (page is null)
+        {
+            Response.Headers.CacheControl = "no-cache";
+            return Html(shell.Missing(), TimeSpan.Zero, StatusCodes.Status404NotFound);
+        }
+        var cover = page.Photos.FirstOrDefault();
+        var (image, alt) = cover is null ? (shell.Site + "/og-image.png", "Oggio — events in the GTA, picked for your family") : (shell.Site + cover.Src, cover.Alt);
+        var description = string.IsNullOrWhiteSpace(page.Summary) ? $"{page.Cuisine} · {page.Area}" : page.Summary;
+        return Html(shell.Write(new(page.Name + " · Oggio", description, $"{shell.Site}/r/{page.Slug}", image, alt)), TimeSpan.FromMinutes(1));
+    }
+
+    [HttpGet("/api/restaurants")]
     public async Task<object> List(string? area, string? cuisine, int? price, bool openNow, CancellationToken token) =>
         new { restaurants = await restaurants.List(area, cuisine, price, openNow, token) };
 

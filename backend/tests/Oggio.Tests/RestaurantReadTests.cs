@@ -55,6 +55,27 @@ public sealed class RestaurantReadTests : IAsyncLifetime
         return [.. body.GetProperty("restaurants").EnumerateArray().Select(x => x.GetProperty("name").GetString()!)];
     }
 
+    // L2-385 criterion 5, L2-386 criteria 3 and 4.
+    [Fact]
+    public async Task The_pages_name_themselves_and_an_unknown_restaurant_is_a_404()
+    {
+        var list = System.Net.WebUtility.HtmlDecode(await visitor.GetStringAsync("/restaurants"));
+        Assert.Contains("<title>Places to eat · Oggio</title>", list);
+        var page = await visitor.GetAsync("/r/pasta-corner");
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        var html = System.Net.WebUtility.HtmlDecode(await page.Content.ReadAsStringAsync());
+        Assert.Contains("<title>Pasta Corner · Oggio</title>", html);
+        Assert.Contains("""<link rel="canonical" href="https://oggio.ca/r/pasta-corner" />""", html);
+        // An address the restaurant had before answers as the current one.
+        Assert.Contains("<title>Pasta Corner · Oggio</title>", System.Net.WebUtility.HtmlDecode(await visitor.GetStringAsync("/r/pasta-place")));
+        foreach (var hidden in new[] { "hidden-draft", "gone-grill", "nowhere" })
+        {
+            var missing = await visitor.GetAsync("/r/" + hidden);
+            Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+            Assert.Contains("""<meta name="robots" content="noindex" />""", await missing.Content.ReadAsStringAsync());
+        }
+    }
+
     [Fact]
     public async Task An_area_lists_only_its_published_restaurants_by_name()
     {
