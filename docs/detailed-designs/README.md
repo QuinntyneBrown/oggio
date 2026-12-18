@@ -2,7 +2,7 @@
 
 Oggio recommends up to two local outings for a household. The browser collects answers and weekly plans. A separate job reads public events from approved sources. The API combines the two inputs at request time. Anyone can also [search every stored event](explore/find-events/README.md) without a household.
 
-The 143 feature designs cover 40 high-level requirements, 401 detailed requirements and 894 mock states across 103 screens. The [Oggio score](recommendations/compute-the-oggio-score/README.md) describes the public event verdict. [Household ranking](recommendations/score-and-rank-candidates/README.md) determines how well an outing fits a particular family.
+The 143 feature designs cover 40 high-level requirements, 402 detailed requirements and 894 mock states across 103 screens. The [Oggio score](recommendations/compute-the-oggio-score/README.md) describes the public event verdict. [Household ranking](recommendations/score-and-rank-candidates/README.md) determines how well an outing fits a particular family.
 
 [High-level requirements](../specs/L1.md) · [Detailed requirements](../specs/L2.md) · [Mock gallery](../mocks/index.html) · [Requirements matrix](#requirements-matrix) · [Mock coverage](#mock-coverage)
 
@@ -252,6 +252,7 @@ The C4 views move from actors and external services to runtime containers and co
 | [L1-040](../specs/L1.md#l1-040-tags) | [`L2-399`](../specs/L2.md#l2-399-rename-merge-and-delete-a-tag-everywhere) Rename, merge and delete a tag everywhere | Planned | [Tag and find items](admin/tag-and-find-items/README.md#requirements) |
 | [L1-040](../specs/L1.md#l1-040-tags) | [`L2-400`](../specs/L2.md#l2-400-tag-colours-and-what-a-tag-means) Tag colours and what a tag means | Planned | [Tag and find items](admin/tag-and-find-items/README.md#requirements) |
 | [L1-040](../specs/L1.md#l1-040-tags) | [`L2-401`](../specs/L2.md#l2-401-rename-and-delete-a-tag-from-the-command-line) Rename and delete a tag from the command line | Planned | [Manage tags from og](cli/manage-tags/README.md#requirements) |
+| [L1-025](../specs/L1.md#l1-025-oggio-admin) | [`L2-402`](../specs/L2.md#l2-402-scroll-through-every-admin-event) Scroll through every admin event | Implemented | [Find an event](admin/find-an-event/README.md#scrolling) |
 | [L1-027](../specs/L1.md#l1-027-today-carousels) | [`L2-140`](../specs/L2.md#l2-140-carousel-eligibility-and-the-carousels-api) Carousel eligibility and the carousels API | Gap | [Fill today's carousels](recommendations/fill-todays-carousels/README.md#requirements) |
 | [L1-027](../specs/L1.md#l1-027-today-carousels) | [`L2-141`](../specs/L2.md#l2-141-how-each-kind-of-carousel-is-filled) How each kind of carousel is filled | Partial | [Fill today's carousels](recommendations/fill-todays-carousels/README.md#requirements) |
 | [L1-027](../specs/L1.md#l1-027-today-carousels) | [`L2-142`](../specs/L2.md#l2-142-personal-carousels-and-household-privacy) Personal carousels and household privacy | Partial | [Fill personal carousels](recommendations/fill-personal-carousels/README.md#requirements) |

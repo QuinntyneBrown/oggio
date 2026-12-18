@@ -53,9 +53,9 @@ From 75rem (1200 px) the score, images and status columns are 130, 150 and 120 p
 
 The row link and "Manage images" open `/events/:id/images`. "Put on the home page" opens the confirmation defined by `L2-117`. The action is disabled for the current pick and for an ineligible event. An ineligible event states its reason.
 
-**Implementation references** — [events.ts](../../../../frontend/projects/admin/src/app/events.ts) · [events.html](../../../../frontend/projects/admin/src/app/events.html) · [events.scss](../../../../frontend/projects/admin/src/app/events.scss) · [catalogue.ts](../../../../frontend/projects/admin/src/app/catalogue.ts) · [models.ts](../../../../frontend/projects/admin/src/app/models.ts) · [AdminEventsController.cs](../../../../backend/src/Oggio.Api/Controllers/AdminEventsController.cs) · [AdminCatalogue.cs](../../../../backend/src/Oggio.Api/Admin/AdminCatalogue.cs)
+**Implementation references** — [events.ts](../../../../frontend/projects/admin/src/app/events.ts) · [virtual-rows.ts](../../../../frontend/projects/admin/src/app/virtual-rows.ts) · [events.html](../../../../frontend/projects/admin/src/app/events.html) · [events.scss](../../../../frontend/projects/admin/src/app/events.scss) · [catalogue.ts](../../../../frontend/projects/admin/src/app/catalogue.ts) · [models.ts](../../../../frontend/projects/admin/src/app/models.ts) · [AdminEventsController.cs](../../../../backend/src/Oggio.Api/Controllers/AdminEventsController.cs) · [AdminCatalogue.cs](../../../../backend/src/Oggio.Api/Admin/AdminCatalogue.cs)
 
-**Acceptance tests** — [admin-events.spec.ts](../../../../frontend/e2e/specs/admin-events.spec.ts) · [admin-events-design.spec.ts](../../../../frontend/e2e/specs/admin-events-design.spec.ts)
+**Acceptance tests** — [admin-events.spec.ts](../../../../frontend/e2e/specs/admin-events.spec.ts) · [admin-events-scroll.spec.ts](../../../../frontend/e2e/specs/admin-events-scroll.spec.ts) · [admin-events-design.spec.ts](../../../../frontend/e2e/specs/admin-events-design.spec.ts)
 
 **Mocks** — [Events](../../../mocks/pages/admin-events/default.html) · [Needs images](../../../mocks/pages/admin-events/needs.html) · [Drafts](../../../mocks/pages/admin-events/drafts.html) · [No results](../../../mocks/pages/admin-events/no-results.html) · [Scrolled](../../../mocks/pages/admin-events/scrolled.html)
 

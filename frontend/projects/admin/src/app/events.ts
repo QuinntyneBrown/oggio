@@ -1,12 +1,4 @@
-import {
-  Component,
-  computed,
-  effect,
-  inject,
-  linkedSignal,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { formatDate, Location } from '@angular/common';
 import { tagParams, tagsAsked } from './tag-address';
 import { EventSearch } from './event-search';
@@ -28,6 +20,7 @@ import { EventList, eventsFound } from './catalogue';
 import { LoadState } from './load-state';
 import { Feedback } from './feedback';
 import { Publish } from './publish';
+import { VirtualRows } from './virtual-rows';
 import type { eventRow } from './models';
 
 type Row = ReturnType<typeof eventRow>;
@@ -181,11 +174,9 @@ export class Events {
   protected readonly found = computed(() =>
     this.narrowed() ? eventsFound(this.results().length) : '',
   );
-  protected readonly limit = linkedSignal({ source: this.results, computation: () => 30 });
-  protected readonly visible = computed(() => this.results().slice(0, this.limit()));
-  protected more() {
-    this.limit.update((count) => count + 30);
-  }
+  /** Every match in one list, with only the rows near the screen in the page (L2-402). */
+  private readonly rowList = viewChild<ElementRef<HTMLElement>>('rows');
+  protected readonly virtual = new VirtualRows(this.results, (row) => row.event.id, this.rowList);
   private readonly tools = viewChild.required(EventSearchTools);
   protected clear() {
     this.tools().reset();

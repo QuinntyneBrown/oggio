@@ -34,6 +34,8 @@ test('each row from a source says when it was last checked', async ({ events, ap
     await expect(events.row('Family print workshop')).toContainText('Hove Museum · Checked Dec 15');
     await expect(events.row('Lantern parade')).toContainText('Hove Park · Checked Dec 18');
     await expect(events.row('Seashore safari')).toContainText('Checked Dec 30, 2025');
+    // Whole once in view: the words are not cut off at any width.
+    await events.checked('Family print workshop', 'Checked Dec 15').scrollIntoViewIfNeeded();
     await expect(events.checked('Family print workshop', 'Checked Dec 15')).toBeInViewport({
       ratio: 1,
     });
