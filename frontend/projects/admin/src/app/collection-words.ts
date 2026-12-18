@@ -55,6 +55,7 @@ export type Problems = Partial<
     | 'alt'
     | 'focus'
     | 'events'
+    | 'restaurants'
     | 'rule'
     | 'sections'
     | 'every'
