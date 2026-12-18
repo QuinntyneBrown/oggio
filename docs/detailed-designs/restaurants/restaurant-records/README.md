@@ -44,7 +44,7 @@ Thin slices, each starting from a failing backend acceptance test: the record an
 
 ### The public pages (L2-385, L2-386)
 
-The [Restaurants](../../../mocks/pages/restaurants/default.html) and [Restaurant](../../../mocks/pages/restaurant/default.html) mocks follow the Magic Patterns design. They read the public API of L2-375 and L2-376. Neither is built yet.
+The [Restaurants](../../../mocks/pages/restaurants/default.html) and [Restaurant](../../../mocks/pages/restaurant/default.html) mocks follow the Magic Patterns design. They read the public API of L2-375 and L2-376. Neither is built yet. The Admin [list](../../../mocks/pages/admin-restaurants/default.html) and [form](../../../mocks/pages/admin-add-restaurant/default.html) (L2-387, L2-388) follow Events and Add event and are not built yet either.
 
 ## Requirements
 
@@ -57,3 +57,5 @@ The [Restaurants](../../../mocks/pages/restaurants/default.html) and [Restaurant
 | [`L2-377`](../../../specs/L2.md#l2-377-restaurant-photos) | `L1-039` | Photos reuse the event upload, generation and labelling rules. |
 | [`L2-385`](../../../specs/L2.md#l2-385-restaurants-page) | `L1-039` | oggio.ca/restaurants shall list the published restaurants of an area with filters kept in the address, each card leading with open or closed now. |
 | [`L2-386`](../../../specs/L2.md#l2-386-restaurant-page) | `L1-039` | oggio.ca/r/{slug} shall show a restaurant's photos, hours, address, family details and actions, and say so when it is not available. |
+| [`L2-387`](../../../specs/L2.md#l2-387-admin-restaurants-list) | `L1-039` | Oggio Admin shall list restaurants with search, filters, status changes and a confirmed removal. |
+| [`L2-388`](../../../specs/L2.md#l2-388-add-and-edit-a-restaurant-in-oggio-admin) | `L1-039` | Oggio Admin shall add and edit a restaurant with hours, family details, photos and a live preview, and say what is left before publishing. |

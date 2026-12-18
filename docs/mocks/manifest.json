@@ -903,6 +903,67 @@
       }
     },
     {
+      "id": "admin-restaurants",
+      "kind": "page",
+      "title": "Admin · Restaurants",
+      "states": [
+        "default",
+        "loading",
+        "empty",
+        "error",
+        "forbidden",
+        "filters",
+        "no-results",
+        "menu",
+        "remove"
+      ],
+      "route": "/restaurants",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-387",
+        "L2-119"
+      ],
+      "not_applicable": {}
+    },
+    {
+      "id": "admin-add-restaurant",
+      "kind": "page",
+      "title": "Admin · Add restaurant",
+      "states": [
+        "default",
+        "filled",
+        "edit",
+        "duplicate",
+        "errors",
+        "loading",
+        "error",
+        "saved",
+        "published"
+      ],
+      "route": "/restaurants/new",
+      "opens_from": "admin-restaurants",
+      "requirements": [
+        "L2-078",
+        "L2-082",
+        "L2-083",
+        "L2-087",
+        "L2-088",
+        "L2-089",
+        "L2-109",
+        "L2-388",
+        "L2-119"
+      ],
+      "not_applicable": {
+        "empty": "The default state is the empty form."
+      }
+    },
+    {
       "id": "admin-import",
       "kind": "page",
       "title": "Admin · Import events",
