@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System context — Create and remove events from og
+
+Person(operator, "Operator", "Runs og with the transfer, image and collection writer roles")
+Person(family, "Family", "Opens oggio.ca")
+System(og, "og", "Creates and removes events; adds events to collections")
+SystemDb(db, "Oggio database", "Local SQLite or production Azure SQL: feeds, Event Images, the collections document")
+System(oggio, "Oggio", "Public site and Oggio Admin")
+System_Ext(gemini, "Gemini API", "Nano Banana, with GEMINI_API_KEY")
+
+Rel(operator, og, "og events create | remove, og collections events")
+Rel(og, db, "Views and procedures, Entra sign-in", "L2-261, L2-362")
+Rel(og, gemini, "Generated picture", "L2-349")
+Rel(oggio, db, "Reads and saves")
+Rel(family, oggio, "Published events and collections")
+@enduml

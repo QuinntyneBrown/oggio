@@ -15,7 +15,7 @@ public static class CliHost
             return ExitCodes.Success;
         }
         if (args is ["--help"] or ["events", "--help"] or ["events", "images", "--help"] or ["collections", "--help"]
-            or ["collections", "hero", "--help"] or ["collections", "images", "--help"])
+            or ["collections", "hero", "--help"] or ["collections", "images", "--help"] or ["collections", "events", "--help"])
         {
             output.Write(CommandDefinition.Help());
             return ExitCodes.Success;
@@ -24,8 +24,8 @@ public static class CliHost
         var command = CommandDefinition.All.Where(c => c.Name.Split(' ') is var words && args.Length >= words.Length &&
             words.SequenceEqual(args.Take(words.Length))).MaxBy(c => c.Name.Length);
         if (command == null)
-            return Usage(error, "Choose a command: events export, validate or import, events images set, fetch, generate, apply or remove, " +
-                "collections list, show, export or update, collections hero set or generate, or collections images fetch or generate.");
+            return Usage(error, "Choose a command: events export, validate, import, create or remove, events images set, fetch, generate, apply or remove, " +
+                "collections list, show, export or update, collections events add or remove, collections hero set or generate, or collections images fetch or generate.");
         var start = command.Name.Split(' ').Length;
         if (args.Length == start + 1 && args[start] == "--help")
         {
@@ -50,6 +50,7 @@ public static class CliHost
         if (command.Images) return EventImages.Run(command, given, output, error, environment);
         if (command.Hero) return CollectionHero.Run(command, given, output, error, environment);
         if (command.Collections) return CollectionCommands.Run(command, given, output, error, environment);
+        if (command.Create || command.Name == "events remove") return EventCommands.Run(command, given, output, error, environment);
         if (command.Name == "events validate")
             return ValidateEvents.Run(given["--input"], given.ContainsKey("--json"), output, error, environment);
 

@@ -84,6 +84,7 @@ internal static class CollectionCommands
         if (slug is { Length: 0 }) return Usage("--collection needs the collection's link.");
         return verb switch
         {
+            "events add" or "events remove" => Membership(verb == "events add", production, preview, slug!, given, Usage, output, error, environment),
             "update" => Update(production, preview, slug, given, Usage, output, error, environment),
             "images fetch" or "images generate" => Images(verb["images ".Length..], production, preview, slug, given, Usage, output, error, environment),
             _ => Read(verb, production, slug, given, output, error, environment)
@@ -491,6 +492,244 @@ internal static class CollectionCommands
         }
         error.WriteLine("The collections kept changing while og saved. Nothing was changed. Run the command again.");
         return Stop("failed", ExitCodes.Failed);
+    }
+
+    /// <summary>One hand-picked collection that lists events being removed.</summary>
+    internal sealed record Dropped(string Collection, string[] Events, string[] Featured, bool Scheduled);
+
+    /// <summary>
+    /// Finds the hand-picked collections that list any of the events and, unless previewing, saves their drafts without them
+    /// (L2-371). A scheduled collection is left alone, because its schedule publishes the draft it has: the event is gone from
+    /// the catalogue, so families do not see it. Sections that feature an event are named and left as they are.
+    /// </summary>
+    internal static Dropped[] DropEvents(Target target, string[] ids, bool preview, CliEnvironment environment)
+    {
+        for (var attempt = 0; attempt < Attempts; attempt++)
+        {
+            var copy = CollectionHeroStore.Read(target.Connection, target.Production);
+            if (copy == null) return [];
+            var book = copy.Book;
+            var found = new List<Dropped>();
+            var now = environment.Clock.GetUtcNow();
+            foreach (var stored in book.Collections.ToArray())
+            {
+                var draft = stored.Draft;
+                string[] listed = draft.Events.Mode == "rule" ? [] : [.. draft.Events.EventIds.Where(ids.Contains)];
+                string[] featured = [.. draft.Sections.Where(section => section.Kind == "featured" && section.EventId != null && ids.Contains(section.EventId))
+                    .Select(section => section.EventId!)];
+                if (listed.Length == 0 && featured.Length == 0) continue;
+                var scheduled = stored.GoesLiveAt != null;
+                found.Add(new(Link(stored), listed, featured, scheduled && listed.Length > 0));
+                if (listed.Length == 0 || scheduled) continue;
+                book.Collections[book.Collections.FindIndex(item => item.Id == stored.Id)] = stored with
+                {
+                    Version = stored.Version + 1,
+                    Draft = draft with { Events = draft.Events with { EventIds = [.. draft.Events.EventIds.Where(id => !ids.Contains(id))] } },
+                    History = [.. stored.History, new("changed the events", Actor, now)]
+                };
+            }
+            if (preview || !found.Any(drop => drop.Events.Length > 0 && !drop.Scheduled)) return [.. found];
+            if (CollectionEditStore.Save(target.Connection, target.Production, book, copy.Version, false, environment.Cancel)) return [.. found];
+        }
+        throw new InvalidDataException("The collections kept changing while og saved. Nothing was changed. Run the command again.");
+    }
+
+    private sealed record Member(string Event, string Result);
+
+    // events add and remove change which events a hand-picked collection lists, with the editor's own rules (L2-372).
+    private static int Membership(bool adding, bool production, bool preview, string slug, Dictionary<string, string> given,
+        Func<string, int> usage, TextWriter output, TextWriter error, CliEnvironment environment)
+    {
+        string[] ids = [.. given["--event"].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Distinct(StringComparer.Ordinal)];
+        if (ids.Length == 0) return usage("--event needs at least one event ID.");
+        if (ids.Length > CollectionEvents.MostPicked) return usage($"Name at most {CollectionEvents.MostPicked} events.");
+        var report = new TransferReport(adding ? "collections events add" : "collections events remove", production ? "production" : "local",
+            given.ContainsKey("--json"), output, error, environment);
+        if (production && !preview && !given.ContainsKey("--confirm"))
+        {
+            error.WriteLine("A production change needs --confirm. Use --dry-run to see the changes first.");
+            return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
+        }
+        Target target;
+        try
+        {
+            target = TargetResolver.Open(production, !preview, environment, error, Probe(production));
+        }
+        catch (TargetException refused)
+        {
+            error.WriteLine(refused.Message);
+            return report.Finish(refused.Exit == ExitCodes.Refused ? "refused" : "failed", refused.Exit, new { }, "Nothing was changed.");
+        }
+        using (target.Connection)
+        {
+            var results = new List<Member>();
+            object Counts() => new
+            {
+                selected = ids.Length,
+                changed = results.Count(member => member.Result is "added" or "removed"),
+                unchanged = results.Count(member => member.Result == "unchanged"),
+                planned = results.Count(member => member.Result.StartsWith("would", StringComparison.Ordinal)),
+                events = results.Select(member => new { @event = member.Event, result = member.Result })
+            };
+            int Stop(string outcome, int exit)
+            {
+                results.Clear();
+                return report.Finish(outcome, exit, Counts(), "Nothing was changed.");
+            }
+            return Guarded(report, Counts, error, "events that were saved show as unchanged.", () =>
+            {
+                if (!preview && !CollectionEditStore.May(target.Connection, target.Production, "dbo.SaveCollectionEdits"))
+                {
+                    error.WriteLine("Changing a collection's events needs the role oggio_collection_writer.");
+                    return Stop("refused", ExitCodes.Refused);
+                }
+                using var events = new EventReader(environment.Clock);
+                for (var attempt = 0; attempt < Attempts; attempt++)
+                {
+                    results.Clear();
+                    var copy = CollectionHeroStore.Read(target.Connection, target.Production);
+                    var book = copy?.Book ?? new CollectionBook();
+                    if (Find(book, slug) is not { } stored)
+                    {
+                        error.WriteLine(NoSuchLink);
+                        return Stop("invalid", ExitCodes.Usage);
+                    }
+                    var draft = stored.Draft;
+                    if (draft.Events.Mode == "rule")
+                    {
+                        error.WriteLine($"Collection {Link(stored)} chooses its events by a rule. Change the rule in Oggio Admin.");
+                        return Stop("invalid", ExitCodes.Usage);
+                    }
+                    if (stored.GoesLiveAt != null)
+                    {
+                        error.WriteLine($"Collection {Link(stored)} is scheduled to go live, so a change to it would reach families unreviewed. " +
+                            "Unschedule it in Oggio Admin first.");
+                        return Stop("refused", ExitCodes.Refused);
+                    }
+                    var catalogue = ImageStore.Read(target.Connection, null, target.Production).State;
+                    var open = events.Read(target, catalogue, environment);
+                    string[] current = draft.Events.EventIds;
+                    string[] fresh = [.. ids.Where(id => !current.Contains(id))];
+                    string[] next;
+                    if (adding)
+                    {
+                        var lacking = open.Missing(new("picked", fresh), environment.Cancel).GetAwaiter().GetResult()
+                            .Select(missing => missing.Id).ToHashSet();
+                        var unusable = fresh.Where(id => !open.Shows(id)).ToArray();
+                        if (unusable.Length > 0)
+                        {
+                            foreach (var id in unusable)
+                                error.WriteLine(lacking.Contains(id)
+                                    ? $"event {id}  has no described picture, so the collection could not show it. Add one with og events images, then add it here."
+                                    : $"event {id}  is not a published event that has yet to end.");
+                            return Stop("invalid", ExitCodes.Usage);
+                        }
+                        next = [.. current, .. fresh];
+                    }
+                    else next = [.. current.Where(id => !ids.Contains(id))];
+                    foreach (var id in ids)
+                        results.Add(new(id, current.Contains(id) == adding ? "unchanged"
+                            : preview ? (adding ? "would add" : "would remove") : adding ? "added" : "removed"));
+                    void Lines()
+                    {
+                        foreach (var member in results) report.Progress($"event {member.Event}  {member.Result}");
+                    }
+                    if (preview || next.SequenceEqual(current))
+                    {
+                        Lines();
+                        return report.Finish("completed", ExitCodes.Success, Counts(),
+                            $"{Sentence(results)}{(preview ? " Preview only." : "")} Nothing was changed.");
+                    }
+
+                    var now = environment.Clock.GetUtcNow();
+                    StoredCollection? saved;
+                    try
+                    {
+                        if (adding)
+                        {
+                            var edit = new CollectionEdit(draft.Name, draft.Tagline, draft.Intro, draft.Slug, draft.Hero, "picked",
+                                draft.Events.Rule, next, draft.Sections);
+                            saved = CollectionEditor.Apply(stored, book, edit, CollectionEditor.Checked(edit),
+                                CollectionEditor.Rule("picked", draft.Events.Rule), false, null, open, NoneUsed, kept => kept,
+                                _ => Task.FromResult(true), Actor, now, environment.Cancel).GetAwaiter().GetResult();
+                        }
+                        // Removing never needs the editor's checks, and an event that is no longer shown must be removable too.
+                        else saved = stored with
+                        {
+                            Version = stored.Version + 1,
+                            Draft = draft with { Events = draft.Events with { EventIds = next } },
+                            History = [.. stored.History, new("changed the events", Actor, now)]
+                        };
+                    }
+                    catch (CollectionFieldException broken)
+                    {
+                        error.WriteLine($"collection {Link(stored)}  {broken.Field}  {broken.Message}");
+                        return Stop("invalid", ExitCodes.Usage);
+                    }
+                    if (saved == null)
+                    {
+                        for (var at = 0; at < results.Count; at++) results[at] = results[at] with { Result = "unchanged" };
+                        Lines();
+                        return report.Finish("completed", ExitCodes.Success, Counts(), Sentence(results) + " Nothing was changed.");
+                    }
+                    book.Collections[book.Collections.FindIndex(item => item.Id == stored.Id)] = saved;
+                    environment.Fault?.Invoke("collections.prepared");
+                    if (CollectionEditStore.Save(target.Connection, target.Production, book, copy!.Version, false, environment.Cancel))
+                    {
+                        Lines();
+                        report.Progress("Families see this change once the collection is published.");
+                        return report.Finish("completed", ExitCodes.Success, Counts(), Sentence(results) + " Saved.");
+                    }
+                }
+                error.WriteLine("The collections kept changing while og saved. Nothing was changed. Run the command again.");
+                return Stop("failed", ExitCodes.Failed);
+            });
+        }
+    }
+
+    private static string Sentence(List<Member> results)
+    {
+        var parts = new[] { "added", "removed", "would add", "would remove", "unchanged" }
+            .Select(result => (Result: result, Count: results.Count(member => member.Result == result)))
+            .Where(part => part.Count > 0).Select(part => $"{part.Count} {part.Result.Replace("would ", "to ", StringComparison.Ordinal)}");
+        var text = string.Join(", ", parts);
+        return text.Length == 0 ? "No events." : char.ToUpperInvariant(text[0]) + text[1..] + ".";
+    }
+
+    /// <summary>Runs the work on an open database and turns each failure into its message and exit code.</summary>
+    internal static int Guarded(TransferReport report, Func<object> counts, TextWriter error, string unknownHint, Func<int> work)
+    {
+        try
+        {
+            return work();
+        }
+        catch (CommitUnknownException)
+        {
+            error.WriteLine("The connection was lost while saving, so the outcome is unknown. Run the same command with --dry-run:");
+            error.WriteLine(unknownHint);
+            return report.Finish("unknown", ExitCodes.Failed, counts(), "The outcome is unknown.");
+        }
+        catch (OperationCanceledException)
+        {
+            error.WriteLine("Cancelled.");
+        }
+        catch (InvalidDataException failure)
+        {
+            error.WriteLine(failure.Message);
+        }
+        catch (System.Data.Common.DbException failure)
+        {
+            var known = TargetResolver.Failure(failure);
+            error.WriteLine(known.Message);
+            if (known.Exit == ExitCodes.Refused) return report.Finish("refused", known.Exit, counts(), "Nothing was changed.");
+        }
+        // A stack trace could quote stored or input values.
+        catch (Exception)
+        {
+            error.WriteLine("og could not complete the command.");
+        }
+        return report.Finish("failed", ExitCodes.Failed, counts(), "Nothing was changed.");
     }
 
     private static string Sentence(List<Change> changes)

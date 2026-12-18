@@ -1,0 +1,30 @@
+@startuml
+title Create an event — og events create
+actor Operator
+participant "EventCommands" as cmd
+participant "ImportPlanner\n/ TransferCommitter" as import
+participant "EventImages" as images
+participant "Nano Banana" as model
+
+Operator -> cmd : og events create --input event.json [--generate-image] --confirm (L2-370)
+cmd -> cmd : validate one listing (exit 2 with JSON paths)
+cmd -> cmd : EventId = hash(title, start, venue)
+cmd -> import : Compare against https://www.oggio.ca/
+alt unchanged
+  cmd --> Operator : unchanged, nothing written
+else --dry-run
+  cmd --> Operator : id, prompt and cost; nothing written
+else save
+  cmd -> import : Apply (ApplyEventImport in production)
+  opt picture requested
+    cmd -> images : Apply(file or generated request)
+    opt generated
+      images -> model : generate
+    end
+    alt picture fails
+      cmd --> Operator : exit 5, id and the command that adds a picture
+    end
+  end
+  cmd --> Operator : id and picture outcome
+end
+@enduml
