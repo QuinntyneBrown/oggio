@@ -54,6 +54,7 @@ public sealed class AdminRestaurants(FamilyDb db, AdminDirectory directory, Time
             x.Id, x.Slug, x.Name, x.Cuisine, x.Area, x.PriceRange, x.Status, new DateTimeOffset(x.UpdatedTicks, TimeSpan.Zero))
         {
             Photos = photos.GetValueOrDefault(x.Id),
+            Cover = covers.GetValueOrDefault(x.Id),
             Tags = tags.GetValueOrDefault(ItemTagStore.Id(x.Id)) ?? []
         })];
     }
