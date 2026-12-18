@@ -22,7 +22,9 @@ A restaurant is a first-class record beside events and films. It has no start or
 | `Restaurants` | Id, Slug (unique), Name, Cuisine, Summary, Description, Address, Latitude, Longitude, Area, TimeZone, PriceRange, Website, Phone, BookingLink, Status, UpdatedTicks, UpdatedBy, and the JSON lists FamilyDetails, DietaryOptions and Hours |
 | `RestaurantSlugs` | Slug (unique), RestaurantId |
 
-Photos get their own table with the photos slice. The migration adds these tables only. Nothing in `Events`, films, collections or households changes, and an empty `Restaurants` table changes no page.
+| `RestaurantPhotos` | Id (the `AdminPhotos` ID), RestaurantId, Position, IsCover, Alt, Origin (upload or generated), Model, Prompt |
+
+A photo’s bytes are an `AdminPhotos` row, as an event’s are. Uploads use `PhotoUpload` and generated drafts of kind `event` are kept with `GeneratedImages.Take`. The public photo address is `/api/restaurants/{slug}/photos/{id}` and answers only for a published restaurant. A published restaurant needs alt text on every photo. The migration adds these tables only. Nothing in `Events`, films, collections or households changes, and an empty `Restaurants` table changes no page.
 
 ### Admin API
 

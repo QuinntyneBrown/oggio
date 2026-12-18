@@ -108,6 +108,8 @@ IF OBJECT_ID('dbo.Restaurants') IS NOT NULL
   GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.Restaurants TO [oggio-api]
 IF OBJECT_ID('dbo.RestaurantSlugs') IS NOT NULL
   GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.RestaurantSlugs TO [oggio-api]
+IF OBJECT_ID('dbo.RestaurantPhotos') IS NOT NULL
+  GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.RestaurantPhotos TO [oggio-api]
 GO
 -- Limit the worker's cleanup authority to expired discovery history.
 CREATE OR ALTER PROCEDURE dbo.CleanDiscoveryHistory AS

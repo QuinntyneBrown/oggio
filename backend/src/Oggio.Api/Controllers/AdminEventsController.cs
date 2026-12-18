@@ -38,11 +38,11 @@ public sealed class AdminEventsController(AdminCatalogue catalogue, AdminDirecto
 
     [HttpGet("photos/{id:guid}")]
     public async Task<IActionResult> Photo(Guid id, [FromServices] AdminCollections collections,
-        [FromServices] GeneratedImages generated, CancellationToken token)
+        [FromServices] GeneratedImages generated, [FromServices] AdminRestaurants restaurants, CancellationToken token)
     {
         await catalogue.Load(token);
         var photo = await catalogue.Photo(id, false, token) ?? await collections.Photo(id, token)
-            ?? await generated.Photo(id, token);
+            ?? await generated.Photo(id, token) ?? await restaurants.Photo(id, token);
         return photo == null ? NotFound() : File(photo.Bytes, photo.ContentType);
     }
 

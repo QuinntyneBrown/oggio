@@ -36,6 +36,7 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
     public DbSet<CollectionMailingRow> CollectionMailings => Set<CollectionMailingRow>();
     public DbSet<RestaurantRow> Restaurants => Set<RestaurantRow>();
     public DbSet<RestaurantSlugRow> RestaurantSlugs => Set<RestaurantSlugRow>();
+    public DbSet<RestaurantPhotoRow> RestaurantPhotos => Set<RestaurantPhotoRow>();
     public DbSet<Recommendations.EventEmbeddingRow> EventEmbeddings => Set<Recommendations.EventEmbeddingRow>();
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -206,6 +207,13 @@ public sealed class FamilyDb(DbContextOptions<FamilyDb> options) : DbContext(opt
         restaurantSlug.Property(x => x.Slug).HasMaxLength(80);
         restaurantSlug.HasIndex(x => x.RestaurantId);
         restaurantSlug.HasOne<RestaurantRow>().WithMany().HasForeignKey(x => x.RestaurantId).OnDelete(DeleteBehavior.Cascade);
+        var restaurantPhoto = model.Entity<RestaurantPhotoRow>();
+        restaurantPhoto.Property(x => x.Alt).HasMaxLength(300);
+        restaurantPhoto.Property(x => x.Origin).HasMaxLength(10);
+        restaurantPhoto.Property(x => x.Model).HasMaxLength(100);
+        restaurantPhoto.Property(x => x.Prompt).HasMaxLength(2000);
+        restaurantPhoto.HasIndex(x => new { x.RestaurantId, x.Position });
+        restaurantPhoto.HasOne<RestaurantRow>().WithMany().HasForeignKey(x => x.RestaurantId).OnDelete(DeleteBehavior.Cascade);
         var document = model.Entity<AdminDocument>();
         document.Property(x => x.Id).HasMaxLength(64);
         document.Property(x => x.Version).IsConcurrencyToken();
