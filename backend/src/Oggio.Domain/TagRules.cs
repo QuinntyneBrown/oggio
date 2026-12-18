@@ -3,7 +3,7 @@ using System.Text;
 namespace Oggio.Domain;
 
 /// <summary>
-/// A tag is a label in staff's own words on an event, a restaurant or a film (L2-391). It is only ever text.
+/// A tag is a label in staff's own words on an event, a restaurant or a film (L2-391). It is text, with a colour and a meaning kept by its key (L2-400).
 /// </summary>
 public static class TagRules
 {
@@ -14,6 +14,20 @@ public static class TagRules
     public const string Empty = "Enter a tag.";
     public const string TooLong = "Keep a tag to 60 characters.";
     public const string Forbidden = "A tag can’t contain a comma or a line break.";
+
+    /// <summary>A tag's colour (L2-400). Sand is the neutral chip, and the colour of a tag with none chosen.</summary>
+    public const string Sand = "sand";
+    public static readonly string[] Colours = [Sand, "sun", "leaf", "sky", "rose", "ink"];
+    public const int LongestMeaning = 200;
+    public const string UnknownColour = "Choose one of the six colours.";
+    public const string MeaningTooLong = "Keep what it means to 200 characters.";
+
+    /// <summary>What is wrong with a colour and a cleaned meaning, or null.</summary>
+    public static string? StyleProblem(string colour, string meaning) =>
+        !Colours.Contains(colour) ? UnknownColour : meaning.Length > LongestMeaning ? MeaningTooLong : null;
+
+    /// <summary>L2-399 criterion 6: the answer when no item carries the tag a change names.</summary>
+    public static string NobodyUses(string tag) => $"Nobody uses “{tag}” any more.";
 
     /// <summary>The tag as it is stored: no space at either end and one space for each run of spaces.</summary>
     public static string Clean(string? text)

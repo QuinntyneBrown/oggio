@@ -11,6 +11,8 @@ namespace Oggio.Infrastructure;
 public sealed class ItemTagStore(FamilyDb db, TimeProvider clock) : Application.Collections.IEventTags
 {
     public const string RevisionId = "item-tags";
+    /// <summary>Stored with the first colour or meaning. Until then nothing reads or writes TagStyles, whose grants may not be applied yet.</summary>
+    public const string StylesId = "tag-styles";
 
     public async Task<Guid?> Revision(CancellationToken token) =>
         await db.AdminDocuments.AsNoTracking().Where(d => d.Id == RevisionId).Select(d => (Guid?)d.Version).SingleOrDefaultAsync(token);
@@ -102,6 +104,94 @@ public sealed class ItemTagStore(FamilyDb db, TimeProvider clock) : Application.
             await db.SaveChangesAsync(token);
         }
         return erased;
+    }
+
+    /// <summary>The label each tag in use is shown with, by key: the spelling first stored.</summary>
+    public async Task<IReadOnlyDictionary<string, ItemTagRow>> Firsts(CancellationToken token)
+    {
+        if (await NeverUsed(token)) return new Dictionary<string, ItemTagRow>();
+        return (await db.ItemTags.AsNoTracking().ToListAsync(token)).GroupBy(row => row.Key, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.OrderBy(row => row.AddedTicks).ThenBy(row => row.Kind, StringComparer.Ordinal).First(),
+                StringComparer.Ordinal);
+    }
+
+    /// <summary>Every colour and meaning chosen, by key (L2-400).</summary>
+    public async Task<IReadOnlyDictionary<string, TagStyleRow>> Styles(CancellationToken token) =>
+        await Styled(token) ? await db.TagStyles.AsNoTracking().ToDictionaryAsync(row => row.Key, StringComparer.Ordinal, token)
+            : new Dictionary<string, TagStyleRow>();
+
+    private Task<bool> Styled(CancellationToken token) => db.AdminDocuments.AnyAsync(d => d.Id == StylesId, token);
+
+    /// <summary>Whether any item carries the tag.</summary>
+    public async Task<bool> Carried(string tag, CancellationToken token)
+    {
+        if (await NeverUsed(token)) return false;
+        var key = TagRules.Key(tag);
+        return await db.ItemTags.AnyAsync(row => row.Key == key, token);
+    }
+
+    /// <summary>Sets a tag's colour and meaning, which are already checked (L2-400). Sand with no meaning keeps no row.</summary>
+    public async Task SetStyle(string tag, string colour, string meaning, string actor, CancellationToken token)
+    {
+        var key = TagRules.Key(tag);
+        var styled = await Styled(token);
+        var row = styled ? await db.TagStyles.SingleOrDefaultAsync(style => style.Key == key, token) : null;
+        var now = clock.GetUtcNow().UtcTicks;
+        if (!styled) db.Add(new AdminDocument { Id = StylesId, Data = "{}" });
+        if (colour == TagRules.Sand && meaning.Length == 0)
+        {
+            if (row != null) db.Remove(row);
+        }
+        else if (row == null)
+            db.Add(new TagStyleRow { Key = key, Colour = colour, Meaning = meaning, UpdatedBy = actor, UpdatedTicks = now });
+        else
+            (row.Colour, row.Meaning, row.UpdatedBy, row.UpdatedTicks) = (colour, meaning, actor, now);
+        await Touch(new { style = key, actor, at = now }, token);
+        await db.SaveChangesAsync(token);
+    }
+
+    /// <summary>
+    /// L2-399: every item that carries <paramref name="from"/> carries <paramref name="to"/> instead, once each, in one
+    /// save, which is one transaction. When <paramref name="to"/> is in use the two merge in its spelling and its style; otherwise the
+    /// style moves with the tag. Who first added each item's tag, and when, is kept. Returns how many items changed.
+    /// </summary>
+    public async Task<int> Rename(string from, string to, string actor, CancellationToken token)
+    {
+        var (fromKey, toKey) = (TagRules.Key(from), TagRules.Key(to));
+        var moving = await db.ItemTags.Where(row => row.Key == fromKey).ToListAsync(token);
+        if (fromKey == toKey)
+            foreach (var row in moving) row.Label = to;
+        else
+        {
+            var target = await db.ItemTags.AsNoTracking().Where(row => row.Key == toKey).ToListAsync(token);
+            var label = target.MinBy(row => row.AddedTicks)?.Label ?? to;
+            var carried = target.Select(row => (row.Kind, row.ItemId)).ToHashSet();
+            db.RemoveRange(moving);
+            foreach (var row in moving.Where(row => !carried.Contains((row.Kind, row.ItemId))))
+                db.Add(new ItemTagRow { Kind = row.Kind, ItemId = row.ItemId, Key = toKey, Label = label, AddedBy = row.AddedBy, AddedTicks = row.AddedTicks });
+            var styles = await Styled(token) ? await db.TagStyles.Where(style => style.Key == fromKey || style.Key == toKey).ToListAsync(token) : [];
+            if (styles.FirstOrDefault(style => style.Key == fromKey) is { } style)
+            {
+                db.Remove(style);
+                if (target.Count == 0 && styles.All(other => other.Key != toKey))
+                    db.Add(new TagStyleRow { Key = toKey, Colour = style.Colour, Meaning = style.Meaning, UpdatedBy = actor, UpdatedTicks = clock.GetUtcNow().UtcTicks });
+            }
+        }
+        await Touch(new { renamed = fromKey, to = toKey, actor, at = clock.GetUtcNow().UtcTicks }, token);
+        await db.SaveChangesAsync(token);
+        return moving.Count;
+    }
+
+    /// <summary>L2-399 criterion 4: takes the tag off every item and forgets its style, in one save. Returns how many items changed.</summary>
+    public async Task<int> Delete(string tag, string actor, CancellationToken token)
+    {
+        var key = TagRules.Key(tag);
+        var rows = await db.ItemTags.Where(row => row.Key == key).ToListAsync(token);
+        db.RemoveRange(rows);
+        if (await Styled(token)) db.RemoveRange(await db.TagStyles.Where(style => style.Key == key).ToListAsync(token));
+        await Touch(new { deleted = key, actor, at = clock.GetUtcNow().UtcTicks }, token);
+        await db.SaveChangesAsync(token);
+        return rows.Count;
     }
 
     /// <summary>How a restaurant's ID is written as an item ID.</summary>

@@ -7,8 +7,12 @@ using Oggio.Infrastructure.Discovery;
 
 namespace Oggio.Api;
 
-/// <summary>A tag in use and how many items of each kind carry it.</summary>
-public sealed record TagCount(string Tag, int Events, int Restaurants, int Films)
+/// <summary>
+/// A tag in use, how many items of each kind carry it, its colour and meaning (L2-400), and who first added it and
+/// when (L2-398).
+/// </summary>
+public sealed record TagCount(string Tag, int Events, int Restaurants, int Films, string Colour = TagRules.Sand, string Meaning = "",
+    string AddedBy = "", DateTimeOffset? AddedAt = null)
 {
     public int Total => Events + Restaurants + Films;
 }
@@ -53,7 +57,16 @@ public sealed class AdminTags(FamilyDb db, AdminCatalogue catalogue, ItemTagStor
                 if (!counts.TryGetValue(key, out var count)) counts[key] = count = new int[3];
                 count[Array.IndexOf(TagRules.Kinds, item.Kind)]++;
             }
-        return [.. counts.Select(pair => new TagCount(first[pair.Key], pair.Value[0], pair.Value[1], pair.Value[2]))
+        if (counts.Count == 0) return [];
+        var styles = await store.Styles(token);
+        var firsts = await store.Firsts(token);
+        return [.. counts.Select(pair =>
+            {
+                var style = styles.GetValueOrDefault(pair.Key);
+                var added = firsts.GetValueOrDefault(pair.Key);
+                return new TagCount(first[pair.Key], pair.Value[0], pair.Value[1], pair.Value[2], style?.Colour ?? TagRules.Sand, style?.Meaning ?? "",
+                    added?.AddedBy ?? "", added == null ? null : new DateTimeOffset(added.AddedTicks, TimeSpan.Zero));
+            })
             .OrderByDescending(tag => tag.Total).ThenBy(tag => tag.Tag, StringComparer.OrdinalIgnoreCase)];
     }
 
