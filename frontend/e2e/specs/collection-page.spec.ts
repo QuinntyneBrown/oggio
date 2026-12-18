@@ -20,6 +20,33 @@ const address = 'https://oggio.ca/c/' + collectionSlug;
 const box = async (part: Locator) => (await part.boundingBox())!;
 
 test.describe('a visitor', () => {
+  test('sees the places to eat the team added, after the events (L2-383)', async ({
+    collections,
+    page,
+  }) => {
+    await collections.serve();
+    await page.route('**/api/collections/' + collectionSlug + '/restaurants', (route) =>
+      route.fulfill({
+        json: {
+          restaurants: [
+            {
+              slug: 'pasta-corner',
+              name: 'Pasta Corner',
+              cuisine: 'Italian',
+              priceRange: 2,
+              openNow: true,
+            },
+          ],
+        },
+      }),
+    );
+    await collections.visit();
+    const eat = page.getByRole('region', { name: 'Places to eat' });
+    await expect(eat).toContainText('Pasta Corner');
+    await expect(eat).toContainText('Open now · Italian · $$');
+    await expect(eat.getByRole('link')).toHaveAttribute('href', '/r/pasta-corner');
+  });
+
   test('sees the hero, the introduction and the sections in the team’s order (L2-332)', async ({
     collections,
     page,

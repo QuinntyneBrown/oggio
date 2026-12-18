@@ -13,10 +13,43 @@ import {
 } from '@oggio/api';
 import { CollectionPage, eventCount, ShareSheet, Toast, type SignupState } from '@oggio/components';
 
+interface Place {
+  slug: string;
+  name: string;
+  cuisine: string;
+  priceRange: number | null;
+  openNow: boolean;
+}
+
 /** A collection's public page (L2-332 to L2-334). Anyone may open it. */
 @Component({
   selector: 'og-collection',
   imports: [CollectionPage, ShareSheet, Toast],
+  styles: `
+    .eat ul {
+      display: grid;
+      gap: var(--space-3);
+      padding: 0;
+      list-style: none;
+      grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    }
+    .eat a {
+      display: flex;
+      flex-direction: column;
+      min-height: 2.75rem;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-lg);
+      background: var(--color-bg-surface);
+      color: inherit;
+      text-decoration: none;
+    }
+    .eat .name {
+      font-weight: 700;
+    }
+    .eat .meta {
+      color: var(--color-fg-muted);
+    }
+  `,
   template: `
     <og-collection-page
       [content]="content()"
@@ -26,7 +59,26 @@ import { CollectionPage, eventCount, ShareSheet, Toast, type SignupState } from 
       (share)="sharing.set(true)"
       (signUp)="signUp($event)"
       (retry)="source.reload()"
-    />
+    >
+      @if (places().length) {
+        <section restaurants aria-labelledby="eat" class="eat">
+          <h2 id="eat">Places to eat</h2>
+          <ul>
+            @for (place of places(); track place.slug) {
+              <li>
+                <a [href]="'/r/' + place.slug">
+                  <span class="name">{{ place.name }}</span>
+                  <span class="meta"
+                    >{{ place.openNow ? 'Open now' : 'Closed now' }} · {{ place.cuisine
+                    }}{{ place.priceRange ? ' · ' + '$'.repeat(place.priceRange) : '' }}</span
+                  >
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </og-collection-page>
     @if (view(); as page) {
       <og-share-sheet
         [(open)]="sharing"
@@ -55,6 +107,18 @@ export class CollectionRoute {
   }));
   protected readonly view = computed(() =>
     this.source.hasValue() ? this.source.value() : undefined,
+  );
+  /** The published places to eat the team added, after the events (L2-383). Their absence or failure shows nothing. */
+  protected readonly restaurants = httpResource<{ restaurants: Place[] }>(() =>
+    this.view()
+      ? {
+          url: '/api/collections/' + encodeURIComponent(this.view()!.slug) + '/restaurants',
+          credentials: 'omit',
+        }
+      : undefined,
+  );
+  protected readonly places = computed(() =>
+    this.restaurants.hasValue() ? this.restaurants.value().restaurants : [],
   );
   protected readonly missing = computed(() => {
     const error = this.source.error();
