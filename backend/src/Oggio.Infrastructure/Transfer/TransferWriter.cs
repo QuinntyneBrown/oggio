@@ -36,9 +36,24 @@ public sealed class TransferWriter : IDisposable
         Feeds++;
     }
 
-    public void Finish()
+    /// <summary>Ends the file. Staff's tags follow the feeds, by event ID, and are left out when there are none.</summary>
+    public void Finish(IReadOnlyCollection<KeyValuePair<string, string[]>>? tags = null)
     {
         json.WriteEndArray();
+        if (tags is { Count: > 0 })
+        {
+            json.WriteStartArray("tags");
+            foreach (var (id, carried) in tags)
+            {
+                json.WriteStartObject();
+                json.WriteString("event", id);
+                json.WriteStartArray("tags");
+                foreach (var tag in carried) json.WriteStringValue(tag);
+                json.WriteEndArray();
+                json.WriteEndObject();
+            }
+            json.WriteEndArray();
+        }
         json.WriteEndObject();
         json.Flush();
         // The caller closes and publishes the file next.

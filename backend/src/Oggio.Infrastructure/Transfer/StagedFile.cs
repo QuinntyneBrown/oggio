@@ -29,7 +29,8 @@ public sealed class StagedFile : ITransferSink, IDisposable
             "CREATE TABLE listing (feed INTEGER, position INTEGER, data TEXT, PRIMARY KEY (feed, position));" +
             "CREATE TABLE feed (feed INTEGER PRIMARY KEY, source TEXT, checked TEXT, generated TEXT);" +
             "CREATE INDEX feed_source ON feed (source);" +
-            "CREATE TABLE planned (source TEXT PRIMARY KEY, data TEXT);");
+            "CREATE TABLE planned (source TEXT PRIMARY KEY, data TEXT);" +
+            "CREATE TABLE tagged (position INTEGER PRIMARY KEY AUTOINCREMENT, event TEXT, tags TEXT);");
         writing = connection.BeginTransaction();
     }
 
@@ -43,6 +44,19 @@ public sealed class StagedFile : ITransferSink, IDisposable
         // The same absolute form discovery stores.
         Uri.TryCreate(header.Source, UriKind.Absolute, out var url) ? url.AbsoluteUri : header.Source,
         header.CheckedAt.ToString("O"), header.GeneratedAt?.ToString("O"));
+
+    void ITransferSink.Tags(string eventId, string[] tags) =>
+        Run("INSERT INTO tagged (event, tags) VALUES ($a, $b)", eventId, JsonSerializer.Serialize(tags));
+
+    /// <summary>The tags the file gives each event, in input order.</summary>
+    public List<(string Event, string[] Tags)> Tagged()
+    {
+        using var command = Command("SELECT event, tags FROM tagged ORDER BY position");
+        using var reader = command.ExecuteReader();
+        var found = new List<(string, string[])>();
+        while (reader.Read()) found.Add((reader.GetString(0), JsonSerializer.Deserialize<string[]>(reader.GetString(1))!));
+        return found;
+    }
 
     /// <summary>Ends staging once the whole file has proved valid.</summary>
     public void Seal()

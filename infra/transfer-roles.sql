@@ -17,6 +17,10 @@ IF DATABASE_PRINCIPAL_ID('oggio_restaurant_reader') IS NULL
   CREATE ROLE oggio_restaurant_reader
 IF DATABASE_PRINCIPAL_ID('oggio_restaurant_writer') IS NULL
   CREATE ROLE oggio_restaurant_writer
+IF DATABASE_PRINCIPAL_ID('oggio_tag_reader') IS NULL
+  CREATE ROLE oggio_tag_reader
+IF DATABASE_PRINCIPAL_ID('oggio_tag_writer') IS NULL
+  CREATE ROLE oggio_tag_writer
 ALTER ROLE oggio_transfer_reader ADD MEMBER oggio_transfer_writer
 -- Finding events reads the same feeds as an export.
 ALTER ROLE oggio_transfer_reader ADD MEMBER oggio_image_writer
@@ -50,6 +54,31 @@ IF OBJECT_ID('dbo.RemoveRestaurantPhoto') IS NOT NULL
   GRANT EXECUTE ON dbo.RemoveRestaurantPhoto TO oggio_restaurant_writer
 IF OBJECT_ID('dbo.RemoveRestaurant') IS NOT NULL
   GRANT EXECUTE ON dbo.RemoveRestaurant TO oggio_restaurant_writer
+-- og tags list reads staff's tags (L2-397). To name an item it also reads the feeds, the restaurants and the films
+-- of the film feed, through one view that shows that document alone.
+ALTER ROLE oggio_transfer_reader ADD MEMBER oggio_tag_reader
+ALTER ROLE oggio_restaurant_reader ADD MEMBER oggio_tag_reader
+-- A writer changes the tags of one item through one procedure and can read what a reader can.
+ALTER ROLE oggio_tag_reader ADD MEMBER oggio_tag_writer
+IF OBJECT_ID('dbo.ItemTags') IS NOT NULL
+  GRANT SELECT ON dbo.ItemTags TO oggio_tag_reader
+IF OBJECT_ID('dbo.TaggableFilms') IS NOT NULL
+  GRANT SELECT ON dbo.TaggableFilms TO oggio_tag_reader
+IF OBJECT_ID('dbo.SetItemTags') IS NOT NULL
+  GRANT EXECUTE ON dbo.SetItemTags TO oggio_tag_writer
+-- An event file carries the tags of its events (L2-397): an export reads them and an import adds them.
+IF OBJECT_ID('dbo.ItemTags') IS NOT NULL
+  GRANT SELECT ON dbo.ItemTags TO oggio_transfer_reader
+IF OBJECT_ID('dbo.SetItemTags') IS NOT NULL
+  GRANT EXECUTE ON dbo.SetItemTags TO oggio_transfer_writer
+-- Counting a collection whose rule uses `tag` reads the tags of events (L2-396).
+IF OBJECT_ID('dbo.ItemTags') IS NOT NULL
+  GRANT SELECT ON dbo.ItemTags TO oggio_collection_writer
+-- An export of restaurants carries their tags, and an update of them stores tags through the same procedure.
+IF OBJECT_ID('dbo.ItemTags') IS NOT NULL
+  GRANT SELECT ON dbo.ItemTags TO oggio_restaurant_reader
+IF OBJECT_ID('dbo.SetItemTags') IS NOT NULL
+  GRANT EXECUTE ON dbo.SetItemTags TO oggio_restaurant_writer
 GO
 IF OBJECT_ID('dbo.TransferFeeds') IS NOT NULL
   GRANT SELECT ON dbo.TransferFeeds TO oggio_transfer_reader
