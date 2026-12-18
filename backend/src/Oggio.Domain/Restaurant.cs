@@ -98,3 +98,27 @@ public static partial class RestaurantRules
         return missing;
     }
 }
+
+public static class OpeningHours
+{
+    /// <summary>L2-375 criterion 2: open at this local time, counting yesterday's period that runs past midnight.</summary>
+    public static bool IsOpen(IEnumerable<OpeningPeriod> hours, DateTime local)
+    {
+        var day = (int)local.DayOfWeek;
+        var minute = local.Hour * 60 + local.Minute;
+        foreach (var period in hours)
+        {
+            if (!RestaurantRules.TryMinutes(period.Opens, out var start) || !RestaurantRules.TryMinutes(period.Closes, out var end)) continue;
+            if (period.Weekday == day && minute >= start && (end > start ? minute < end : true)) return true;
+            if (end <= start && period.Weekday == (day + 6) % 7 && minute < end) return true;
+        }
+        return false;
+    }
+
+    /// <summary>L2-375 criterion 4: seven days, Sunday first, each with its periods in order.</summary>
+    public static OpeningDay[] Week(IEnumerable<OpeningPeriod> hours) =>
+        [.. Enumerable.Range(0, 7).Select(day => new OpeningDay(day,
+            [.. hours.Where(x => x.Weekday == day).OrderBy(x => x.Opens, StringComparer.Ordinal)]))];
+}
+
+public sealed record OpeningDay(int Weekday, OpeningPeriod[] Periods);
