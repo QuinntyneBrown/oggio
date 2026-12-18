@@ -98,6 +98,7 @@ export class AdminCollectionPage extends AdminPage {
 
   readonly preview = this.page.getByRole('region', { name: 'Page preview' });
   readonly previewBlocks = this.preview.getByRole('listitem');
+  readonly previewEat = this.preview.locator('.eat');
   readonly previewHero = this.preview.locator('.hero img');
 
   readonly announced = this.main.locator('og-announcement [role="status"]');

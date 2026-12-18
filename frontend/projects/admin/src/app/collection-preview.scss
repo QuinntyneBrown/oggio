@@ -136,3 +136,9 @@ li p strong {
   border-radius: 0.375rem;
   background: color-mix(in srgb, currentcolor 15%, transparent);
 }
+
+.eat {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
