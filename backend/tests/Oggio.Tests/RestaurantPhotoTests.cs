@@ -62,6 +62,21 @@ public sealed class RestaurantPhotoTests : IAsyncLifetime
         Assert.Equal(2, await Count());
     }
 
+    // L2-376 criterion 4: a removed restaurant's pictures stay in the image catalogue, as an event's do.
+    [Fact]
+    public async Task Removing_a_restaurant_leaves_its_picture_bytes_in_the_catalogue()
+    {
+        var photo = Guid.Parse(Ids(await Upload())[0]);
+        await using (var scope = site.Services.CreateAsyncScope())
+            Assert.True(scope.ServiceProvider.GetRequiredService<FamilyDb>().AdminPhotos.Any(x => x.Id == photo));
+
+        Assert.True((await admin.DeleteAsync($"{Path}/{restaurant}")).IsSuccessStatusCode);
+        await using var after = site.Services.CreateAsyncScope();
+        var db = after.ServiceProvider.GetRequiredService<FamilyDb>();
+        Assert.False(db.RestaurantPhotos.Any(x => x.Id == photo));
+        Assert.True(db.AdminPhotos.Any(x => x.Id == photo));
+    }
+
     [Fact]
     public async Task The_first_upload_is_the_cover_and_a_later_choice_replaces_it()
     {
