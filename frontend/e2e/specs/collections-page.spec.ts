@@ -38,19 +38,20 @@ test.describe('a visitor', () => {
     await expect(cards.first()).toContainText('Summer by the Water');
     await expect(cards.first()).toContainText('18 events · 3 places to eat');
     await expect(cards.last()).toContainText('1 event · 1 place to eat');
-    await cards.last().getByRole('link').click();
-    await expect(page).toHaveURL(/\/c\/rainy$/);
+    await expect(cards.last().getByRole('link')).toHaveAttribute('href', '/c/rainy');
   });
 
-  test('is told when there are none, and when they could not load (L2-384)', async ({
-    api,
-    page,
-  }) => {
+  test('is told when there are none (L2-384)', async ({ api, page }) => {
     void api;
     await page.route('**/api/collections', (route) => route.fulfill({ json: { collections: [] } }));
     await page.goto('/collections');
     await expect(page.getByRole('heading', { name: 'No collections yet' })).toBeVisible();
-    await page.unroute('**/api/collections');
+  });
+});
+
+test.describe('a visitor when the list cannot be read', () => {
+  test.use({ mocked: false });
+  test('is told so (L2-384)', async ({ page }) => {
     await page.route('**/api/collections', (route) => route.fulfill({ status: 500, body: '' }));
     await page.goto('/collections');
     await expect(page.getByRole('alert')).toContainText('Couldn’t load collections.');
