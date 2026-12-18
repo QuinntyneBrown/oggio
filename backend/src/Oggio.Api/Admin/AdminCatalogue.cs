@@ -11,7 +11,11 @@ namespace Oggio.Api;
 
 /// <param name="LastChecked">The Toronto day any source last listed the event (L2-390). Null when it comes from no source.</param>
 public sealed record SearchFacts(string StartTime, string City, int? MinAge, int? MaxAge, string[] Activity,
-    string? Category, decimal? Price, bool Verified, string? LastChecked = null);
+    string? Category, decimal? Price, bool Verified, string? LastChecked = null)
+{
+    /// <summary>The tags staff gave the event (L2-392 criterion 5). Admin only.</summary>
+    public string[] Tags { get; init; } = [];
+}
 
 public record EventList(AdminEvent[] Events, string DefaultId)
 {
@@ -100,6 +104,14 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
         return inventory = all;
     }
 
+    /// <summary>Every event a source or an editor lists that has not ended. One that left every source is not among them.</summary>
+    internal async Task<AdminEvent[]> Listed(CancellationToken token)
+    {
+        await Load(token);
+        var all = await Events(token);
+        return [.. all.Values.Where(item => byId.ContainsKey(item.Id))];
+    }
+
     internal async Task<AdminEvent> Require(string id, CancellationToken token)
     {
         if (id == state.DefaultId) return Home;
@@ -118,6 +130,7 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
         var cities = new Dictionary<(double, double), string>();
         var checks = (await listings.Upcoming(token)).GroupBy(e => Verification.Key(e.Item))
             .ToDictionary(group => group.Key, group => group.Max(e => e.CheckedAt));
+        var tags = await new ItemTagStore(db, clock).Of(TagRules.Event, token);
         SearchFacts Facts(AdminEvent row)
         {
             var item = byId.GetValueOrDefault(row.Id);
@@ -138,7 +151,10 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
             return new(time, original ? "Toronto" : city, item?.MinAge, item?.MaxAge, item?.Interests ?? [],
                 item?.Category, original ? 16.37m : item?.Price, verified,
                 item != null && checks.TryGetValue(Verification.Key(item), out var read)
-                    ? Local(read).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null);
+                    ? Local(read).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null)
+            {
+                Tags = tags.GetValueOrDefault(row.Id) ?? []
+            };
         }
 
         return new(rows, state.DefaultId)

@@ -6,7 +6,11 @@ using Oggio.Infrastructure.Images;
 
 namespace Oggio.Api;
 
-public sealed record RestaurantRowView(Guid Id, string Slug, string Name, string Cuisine, string Area, int? PriceRange, string Status, DateTimeOffset UpdatedAt);
+public sealed record RestaurantRowView(Guid Id, string Slug, string Name, string Cuisine, string Area, int? PriceRange, string Status, DateTimeOffset UpdatedAt)
+{
+    /// <summary>The tags staff gave the restaurant (L2-392 criterion 5). Admin only.</summary>
+    public string[] Tags { get; init; } = [];
+}
 
 public sealed record RestaurantView(Guid Id, string Slug, string Status, string Name, string Cuisine, string Summary, string Description,
     string Address, double? Latitude, double? Longitude, string Area, string TimeZone, int? PriceRange, string Website, string Phone,
@@ -37,8 +41,12 @@ public sealed class AdminRestaurants(FamilyDb db, AdminDirectory directory, Time
     public async Task<RestaurantRowView[]> List(CancellationToken token)
     {
         var rows = await db.Restaurants.AsNoTracking().ToListAsync(token);
+        var tags = await new ItemTagStore(db, clock).Of(TagRules.Restaurant, token);
         return [.. rows.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase).Select(x => new RestaurantRowView(
-            x.Id, x.Slug, x.Name, x.Cuisine, x.Area, x.PriceRange, x.Status, new DateTimeOffset(x.UpdatedTicks, TimeSpan.Zero)))];
+            x.Id, x.Slug, x.Name, x.Cuisine, x.Area, x.PriceRange, x.Status, new DateTimeOffset(x.UpdatedTicks, TimeSpan.Zero))
+        {
+            Tags = tags.GetValueOrDefault(ItemTagStore.Id(x.Id)) ?? []
+        })];
     }
 
     public async Task<RestaurantView?> Read(Guid id, CancellationToken token) =>
@@ -98,6 +106,8 @@ public sealed class AdminRestaurants(FamilyDb db, AdminDirectory directory, Time
         var row = await db.Restaurants.SingleOrDefaultAsync(x => x.Id == id, token);
         if (row is null) return false;
         db.Restaurants.Remove(row);
+        // L2-391 criterion 5: its tags go with it.
+        await new ItemTagStore(db, clock).Forget(TagRules.Restaurant, ItemTagStore.Id(id), token);
         await db.SaveChangesAsync(token);
         return true;
     }

@@ -82,6 +82,13 @@ public sealed class DiscoveryWorker(IServiceScopeFactory scopes, TimeProvider cl
                         await details.Erase(listings, token);
                 }
                 catch (Exception) when (!token.IsCancellationRequested) { }
+                // L2-391 criterion 5: an event's tags go when its details do.
+                try
+                {
+                    if (services.GetService<ItemTagStore>() is { } tags && services.GetService<IListings>() is { } listed)
+                        await tags.Erase(listed, token);
+                }
+                catch (Exception) when (!token.IsCancellationRequested) { }
             }
             var queued = await history.Queue(new JobRun(Guid.NewGuid().ToString("N"), "Discovery", trigger,
                 includeManaged ? "All" : "Selected", entries.Select(e => e.Id).ToArray(), null, clock.GetUtcNow())

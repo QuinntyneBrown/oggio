@@ -46,6 +46,7 @@ internal static class AdminServices
         services.AddSingleton<Email.CollectionUpdateJob>();
         services.AddScoped<AdminCollections>();
         services.AddScoped<AdminRestaurants>();
+        services.AddScoped<AdminTags>();
         services.AddScoped<PublicRestaurants>();
         services.AddSingleton<CollectionSchedule>();
         services.AddSingleton<Invitations>();
