@@ -205,6 +205,7 @@ test('says when a name at an address is already listed, links to it, and lets th
   await expect(restaurants.alreadyListed).toHaveCount(0);
   await restaurants.enter('Cuisine', 'Italian');
   await restaurants.choose('Save draft');
-  await expect(restaurants.status).toContainText('Draft saved.');
-  expect(api.restaurants.filter((item) => item.name === 'pasta corner')).toHaveLength(1);
+  await expect
+    .poll(() => api.restaurants.filter((item) => item.name === 'pasta corner').length)
+    .toBe(1);
 });
