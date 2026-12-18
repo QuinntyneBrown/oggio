@@ -46,6 +46,10 @@ Thin slices, each starting from a failing backend acceptance test: the record an
 
 The [Restaurants](../../../mocks/pages/restaurants/default.html) and [Restaurant](../../../mocks/pages/restaurant/default.html) mocks follow the Magic Patterns design. They read the public API of L2-375 and L2-376. Neither is built yet. The Admin [list](../../../mocks/pages/admin-restaurants/default.html) and [form](../../../mocks/pages/admin-add-restaurant/default.html) (L2-387, L2-388) follow Events and Add event and are not built yet either.
 
+### Restaurants in feeds (L2-389)
+
+`GET /api/restaurants/feed?area=` reads the published restaurants of the area, puts those open now first and orders the rest by a hash of the Toronto date and the slug, so the choice is steady within a day and changes the next. `Restaurants:Feed:Count` sets how many (0 is off, at most 6). It is a deployment setting for now; the Admin switch, pinning and the household's choice follow, and Today and the event page do not call it yet.
+
 ## Requirements
 
 | L2 ID | Refines (L1) | Requirement |
@@ -59,3 +63,4 @@ The [Restaurants](../../../mocks/pages/restaurants/default.html) and [Restaurant
 | [`L2-386`](../../../specs/L2.md#l2-386-restaurant-page) | `L1-039` | oggio.ca/r/{slug} shall show a restaurant's photos, hours, address, family details and actions, and say so when it is not available. |
 | [`L2-387`](../../../specs/L2.md#l2-387-admin-restaurants-list) | `L1-039` | Oggio Admin shall list restaurants with search, filters, status changes and a confirmed removal. |
 | [`L2-388`](../../../specs/L2.md#l2-388-add-and-edit-a-restaurant-in-oggio-admin) | `L1-039` | Oggio Admin shall add and edit a restaurant with hours, family details, photos and a live preview, and say what is left before publishing. |
+| [`L2-389`](../../../specs/L2.md#l2-389-restaurants-in-feeds) | `L1-039` | A feed may show a small, daily-changing selection of open published restaurants for the visitor's area, off until a setting turns it on. |
