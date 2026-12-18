@@ -25,6 +25,17 @@ export class AdminEventsPage extends AdminPage {
   toggleByKeyboard(name: string) {
     return this.button(name).press('Space');
   }
+  fromAge(age: number) {
+    return this.main.getByRole('combobox', { name: 'From age' }).selectOption(String(age));
+  }
+  raiseScore() {
+    return this.main.getByRole('slider', { name: 'Lowest Oggio score' }).press('ArrowRight');
+  }
+  async addCondition(field: string, value: string) {
+    await this.field.selectOption(field);
+    await this.main.getByRole('textbox', { name: 'Filter value' }).fill(value);
+    await this.act('Add filter');
+  }
   orderBy(label: string) {
     return this.sort.selectOption({ label });
   }

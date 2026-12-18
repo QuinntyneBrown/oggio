@@ -2,6 +2,10 @@
 
 Use the [separate Angular app](../admin.md) to check behaviour. The [offline gallery](../mocks/index.html) includes planned controls for publishing carousels and AI suggestions. These examples use fictional data. The older event and account screenshots predate the fourth navigation link.
 
+### Search Events
+
+In the [desktop view](admin-event-search.png) and [phone view in Dark](admin-event-search-phone.png), Animals, Painting, Books and Swimming match four events. Seashore safari matches two choices and appears once. Use Space to toggle an activity, remove a chip and reopen the URL. The tab counts and the applied query must agree after reload. Choosing All activities restores the lantern parade.
+
 | Carousels in the sidebar | A saved Hand-picked draft |
 | --- | --- |
 | ![The four destinations and five drafts](admin-carousels.jpg) | ![Draft details, preview and history](admin-draft.jpg) |

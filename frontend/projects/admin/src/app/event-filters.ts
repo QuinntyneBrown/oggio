@@ -61,7 +61,7 @@ export class EventFilters {
         const value = this.read(item, field);
         if (value) left.set(value, 0);
       }
-      for (const item of this.search().without(field).run(this.items(), this.eligible())) {
+      for (const item of this.search().without(field).filter(this.items(), this.eligible())) {
         const value = this.read(item, field);
         if (value) left.set(value, left.get(value)! + 1);
       }

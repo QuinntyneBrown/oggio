@@ -19,6 +19,10 @@ export class EventSearchTools {
   readonly activities = input.required<string[]>();
   protected readonly expanded = signal(false);
   protected readonly find = signal('');
+  reset() {
+    this.find.set('');
+    this.search().clear();
+  }
   protected readonly orders = eventOrders.filter(([order]) => order !== 'driveMinutes ASC');
   protected readonly custom = computed(
     () => !this.orders.some(([order]) => order === this.search().applied().order),
@@ -46,7 +50,7 @@ export class EventSearchTools {
   // Count each event once per activity with the other filters and current tab still applied.
   protected readonly counts = computed(() => {
     const counts = new Map<string, number>();
-    const items = this.search().without('activity').run(this.items(), this.eligible);
+    const items = this.search().without('activity').filter(this.items(), this.eligible);
     for (const item of items) {
       for (const key of new Set(item.facts?.activity.map((name) => name.toLowerCase())))
         counts.set(key, (counts.get(key) ?? 0) + 1);

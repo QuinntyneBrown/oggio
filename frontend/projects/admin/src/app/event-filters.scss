@@ -208,6 +208,9 @@ input[type='range'] {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   align-items: start;
+  .pair {
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  }
   .head {
     grid-column: 1/-1;
   }

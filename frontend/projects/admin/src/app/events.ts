@@ -155,8 +155,9 @@ export class Events {
   protected more() {
     this.limit.update((count) => count + 30);
   }
+  private readonly tools = viewChild.required(EventSearchTools);
   protected clear() {
-    this.search.clear();
+    this.tools().reset();
     this.list.query.set('');
     this.filter.set(0);
   }

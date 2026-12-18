@@ -83,7 +83,7 @@
       <button
         type="button"
         [attr.aria-pressed]="!selected().size"
-        (click)="filters.pick('activity', [])"
+        (click)="find.set(''); filters.pick('activity', [])"
       >
         All activities
       </button>
@@ -110,7 +110,7 @@
         chip.label
       }}</og-chip>
     }
-    <og-button size="sm" variant="link" (activated)="filters.clear()">Clear filters</og-button>
+    <og-button size="sm" variant="link" (activated)="reset()">Clear filters</og-button>
   </div>
 }
 @if (expanded()) {

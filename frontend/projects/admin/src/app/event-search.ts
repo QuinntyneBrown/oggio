@@ -210,9 +210,7 @@ export class EventSearch {
   without(field: ListField) {
     const { terms } = this.applied();
     const rest = terms.filter((term) => listedValues(term)?.field !== field);
-    return rest.length === terms.length
-      ? this.applied()
-      : this.validate(this.compose(rest, this.applied().order));
+    return rest.length === terms.length ? this.applied() : this.validate(rest.join(' AND '));
   }
   /** The criteria in use, in plain words where a filter wrote them. */
   readonly chips = computed<Chip[]>(() => {
@@ -358,12 +356,12 @@ export class EventSearch {
     this.draft.set(text);
     this.error.set(null);
   }
-  apply(text = this.draft()) {
+  apply(text = this.draft(), keepQuick = false) {
     try {
       const next = this.validate(text);
       this.applied.set(next);
       this.edit(text);
-      this.quick.set('');
+      if (!keepQuick) this.quick.set('');
       return true;
     } catch (error) {
       if (!(error instanceof QueryError)) throw error;
@@ -450,10 +448,7 @@ export class EventSearch {
   }
   /** Filters change the expression beside the free-text search. A saved query replaces both. */
   applyFilter(text: string) {
-    const quick = this.quick();
-    const ok = this.apply(text);
-    this.quick.set(quick);
-    return ok;
+    return this.apply(text, true);
   }
   clear() {
     if (this.scope === 'events') this.applyFilter('');

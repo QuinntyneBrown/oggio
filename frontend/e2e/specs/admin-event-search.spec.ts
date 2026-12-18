@@ -17,8 +17,8 @@ test.beforeEach(({ api }) => {
         city: 'Toronto',
         category: 'Arts',
         price: i === 2 ? 25 : 0,
-        minAge: i === 3 ? 2 : 18,
-        maxAge: 99,
+        minAge: i >= 3 ? 2 : 18,
+        maxAge: i >= 3 ? 5 : 99,
         verified: i !== 3,
       },
     ]),
@@ -129,6 +129,7 @@ test('ask proposes a query for review and a saved query restores it', async ({
   await events.act('Save search');
   await events.nameSearch('Books');
   await events.act('Save');
+  await expect(events.savedName).toBeHidden();
   await events.escape();
   await events.act('All activities');
   await expect(events.rows).toHaveCount(5);
@@ -145,6 +146,7 @@ for (const appearance of [appearances[0], appearances[2]])
     await expect(events.button('Filters')).toBeVisible();
     await events.act('Filters');
     await events.act('swimming');
+    await events.checkAccessibility();
     for (const width of [320, 390, 768, 1024, 1440]) await events.fit(width);
     await events.checkAccessibility();
   });
@@ -159,6 +161,7 @@ test('saving a search keeps the free text with the filters', async ({ events }) 
   await events.act('Save search');
   await events.nameSearch('Free in Hove');
   await events.act('Save');
+  await expect(events.savedName).toBeHidden();
   await events.escape();
   await events.search('Library');
   await expect(events.rows).toHaveCount(1);
@@ -168,4 +171,37 @@ test('saving a search keeps the free text with the filters', async ({ events }) 
   await events.useSaved('Free in Hove');
   await expect(events.rows).toHaveCount(2);
   await expect(events.rows).toContainText(['Family print workshop', 'Seashore safari']);
+});
+
+test('day, age, price, score and another condition narrow the list together', async ({
+  events,
+}) => {
+  await events.open();
+  await events.act('Filters');
+  await events.act('Today');
+  await events.fromAge(8);
+  await events.act('Up to $20');
+  await expect(events.rows).toHaveCount(2);
+  await events.addCondition('organiser', 'Brighton Museums');
+  await expect(events.rows).toHaveCount(1);
+  await expect(events.rows).toContainText(['Family print workshop']);
+  await events.act('Remove Brighton Museums');
+  await events.raiseScore();
+  await expect(events.rows).toHaveCount(1);
+  await expect(events.rows).toContainText(['Seashore safari']);
+  await events.act('Reset');
+  await expect(events.rows).toHaveCount(5);
+});
+
+test('a search with no matches clears the activity lookup and the selected activity', async ({
+  events,
+}) => {
+  await events.open();
+  await events.findActivity('unused');
+  await events.act('unused');
+  await expect(events.status).toHaveText('No events found');
+  await events.clear();
+  await expect(events.activities).toHaveValue('');
+  await expect(events.button('All activities')).toHaveAttribute('aria-pressed', 'true');
+  await expect(events.rows).toHaveCount(5);
 });
