@@ -4,19 +4,31 @@ import {
   afterNextRender,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   Injector,
   signal,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import type { FilmRelease } from '@oggio/api';
-import { Button, FilmCredits, Icon, PageHeading, Switch, TagList } from '@oggio/components';
+import {
+  Button,
+  FilmCredits,
+  Icon,
+  PageHeading,
+  Switch,
+  TagFilter,
+  TagList,
+  tagsInUse,
+  tagsPass,
+} from '@oggio/components';
 import { AdminApi } from '../admin-api';
 import { Feedback } from '../feedback';
 import { ItemTags } from '../item-tags';
+import { noTags, tagParams, tagsAsked } from '../tag-address';
 import { ago } from '../source-words';
 
 interface Feed {
@@ -41,6 +53,7 @@ const ratings = ['G', 'PG', '14A', '18A'];
     PageHeading,
     RouterLink,
     Switch,
+    TagFilter,
     TagList,
   ],
   selector: 'og-film-feed',
@@ -112,6 +125,20 @@ export class FilmFeed {
         (f) => ratings.indexOf(f.certificate) <= ratings.indexOf(this.ceiling()),
       ) ?? [],
   );
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  protected readonly noTags = noTags;
+  /** The tag filter lives in the address, so a reload or a shared link shows the same films (L2-394). */
+  protected readonly tagChoice = signal(tagsAsked(this.route.snapshot.queryParamMap));
+  protected readonly tagsInUse = computed(() =>
+    tagsInUse(this.preview().map((film) => this.tagsOf(film.id))),
+  );
+  /** The film whose tags are being edited stays, so it does not leave from under the field. */
+  protected readonly tagged = computed(() =>
+    this.preview().filter(
+      (film) => film.id === this.tagging() || tagsPass(this.tagsOf(film.id), this.tagChoice()),
+    ),
+  );
   private readonly settings = computed(() => ({
     enabled: this.enabled(),
     search: this.search(),
@@ -129,6 +156,15 @@ export class FilmFeed {
   });
 
   constructor() {
+    effect(() => {
+      const queryParams = tagParams(this.tagChoice());
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams,
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    });
     void this.request('load');
   }
 

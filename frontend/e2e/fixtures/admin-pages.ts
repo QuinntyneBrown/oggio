@@ -15,6 +15,7 @@ import { AdminDraftPage } from '../pages/admin-draft';
 import { AdminCollectionsPage } from '../pages/admin-collections';
 import { AdminRestaurantsPage } from '../pages/admin-restaurants';
 import { AdminTagFieldPage } from '../pages/admin-tag-field';
+import { AdminTagFilterPage } from '../pages/admin-tag-filter';
 
 export const test = base.extend<{
   signIn: AdminSignInPage;
@@ -32,6 +33,7 @@ export const test = base.extend<{
   collections: AdminCollectionsPage;
   restaurants: AdminRestaurantsPage;
   tagField: AdminTagFieldPage;
+  tagFilter: AdminTagFilterPage;
   draft: AdminDraftPage;
   /** Refuse one publish request before it reaches the API. */
   failNextPublish: () => Promise<void>;
@@ -51,6 +53,7 @@ export const test = base.extend<{
   collections: async ({ page }, use) => use(new AdminCollectionsPage(page)),
   restaurants: async ({ page }, use) => use(new AdminRestaurantsPage(page)),
   tagField: async ({ page }, use) => use(new AdminTagFieldPage(page)),
+  tagFilter: async ({ page }, use) => use(new AdminTagFilterPage(page)),
   draft: async ({ page }, use) => use(new AdminDraftPage(page)),
   failNextPublish: async ({ page }, use) =>
     use(async () => {

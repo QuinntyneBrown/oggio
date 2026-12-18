@@ -69,4 +69,13 @@ export class AdminPage extends Screen {
   expectPath(path: string) {
     return expect(this.page).toHaveURL(adminSite + path);
   }
+
+  /** Nothing is wider than the window. */
+  async fits() {
+    await expect
+      .poll(() =>
+        this.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      )
+      .toBe(true);
+  }
 }

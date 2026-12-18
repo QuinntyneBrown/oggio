@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-250, L2-396
+// Traces to: L2-250, L2-394, L2-396
 // Description: Compile the editor's query once and order a fixed catalogue with explicit unknowns.
 import { describe, it, expect } from 'vitest';
 import { compile } from './event-query';
@@ -212,5 +212,43 @@ describe('event query', () => {
     const words = new EventSearch().words(tagged);
     expect(words.fields.get('tag')).toBe('Tag');
     expect(words.values('tag')).toEqual(['"18+"', '"Date Night"', '"Rainy day"', 'null']);
+  });
+
+  // L2-394 criterion 7: the Tags filter writes tag conditions, so Filters and Query stay interchangeable.
+  it('writes the Tags filter as tag conditions and reads them back', () => {
+    const search = new EventSearch('events');
+    search.apply('price = 0');
+    search.setTags({ must: ['Date Night', '18+'], not: [], match: 'all' });
+    expect(search.applied().terms.join(' AND ')).toBe(
+      'price = 0 AND tag = "Date Night" AND tag = "18+"',
+    );
+    expect(search.tagChoice()).toEqual({ must: ['Date Night', '18+'], not: [], match: 'all' });
+    search.setTags({ must: ['Date Night', '18+'], not: ['Expensive'], match: 'any' });
+    expect(search.applied().terms.join(' AND ')).toBe(
+      'price = 0 AND tag IN ("Date Night", "18+") AND NOT tag IN ("Expensive")',
+    );
+    expect(search.tagChoice()).toEqual({
+      must: ['Date Night', '18+'],
+      not: ['Expensive'],
+      match: 'any',
+    });
+    expect(search.chips().map((chip) => chip.label)).toEqual([
+      'Free',
+      'Tag: Date Night or 18+',
+      'Not tagged: Expensive',
+    ]);
+    // One must-have is the same either way, so it is written as an equality.
+    search.setTags({ must: ['18+'], not: ['Expensive'], match: 'any' });
+    expect(search.applied().terms.join(' AND ')).toBe(
+      'price = 0 AND tag = "18+" AND NOT tag IN ("Expensive")',
+    );
+    expect(search.tagChoice().match).toBe('all');
+    search.chips()[2].remove();
+    expect(search.tagChoice()).toEqual({ must: ['18+'], not: [], match: 'all' });
+    // A query typed by hand is read the same way.
+    search.apply('tag = "a" AND not tag = "b" AND price = 0');
+    expect(search.tagChoice()).toEqual({ must: ['a'], not: ['b'], match: 'all' });
+    search.setTags({ must: [], not: [], match: 'all' });
+    expect(search.applied().terms.join(' AND ')).toBe('price = 0');
   });
 });

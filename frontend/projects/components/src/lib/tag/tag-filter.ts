@@ -9,6 +9,27 @@ export interface TagChoice {
   match: 'all' | 'any';
 }
 
+/** Whether an item with these tags passes: no leave-out tag, and all or any of the must-haves (L2-394). */
+export function tagsPass(tags: readonly string[], { must, not, match }: TagChoice) {
+  if (not.some((tag) => hasTag(tags, tag))) return false;
+  if (!must.length) return true;
+  return match === 'any'
+    ? must.some((tag) => hasTag(tags, tag))
+    : must.every((tag) => hasTag(tags, tag));
+}
+
+/** The tags a list's rows carry, most used first and then A to Z. */
+export function tagsInUse(rows: Iterable<readonly string[]>): TagCount[] {
+  const found = new Map<string, TagCount>();
+  for (const tags of rows)
+    for (const tag of tags) {
+      const one = found.get(tagKey(tag));
+      if (one) one.total++;
+      else found.set(tagKey(tag), { tag, total: 1 });
+    }
+  return [...found.values()].sort((a, b) => b.total - a.total || a.tag.localeCompare(b.tag));
+}
+
 let next = 0;
 
 /**
