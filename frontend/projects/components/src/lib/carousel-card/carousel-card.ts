@@ -35,9 +35,10 @@ export class CarouselCard {
     const { title, venue, id } = this.event();
     return eventLink(title, venue, id) ?? '';
   });
+  /** A picture Oggio hosts, or the event's public photo the team chose (L2-137 criterion 3). */
   protected readonly image = linkedSignal(() => {
     const path = this.event().imagePath;
-    return path?.startsWith('/images/') ? path : null;
+    return path?.startsWith('/images/') || path?.startsWith('/api/events/') ? path : null;
   });
   private readonly when = computed(() => {
     // Read the wall time as written. The browser's own zone plays no part.

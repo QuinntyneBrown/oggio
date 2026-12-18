@@ -4,8 +4,10 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
 using Oggio.Application;
 using Oggio.Application.Collections;
+using Oggio.Application.Events;
 using Oggio.Application.Outings;
 using Oggio.Domain;
+using Oggio.Infrastructure.Images;
 
 namespace Oggio.Api.Controllers;
 
@@ -112,18 +114,22 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
         var standalone = upcoming.Where(e => !filter && e.Listing == null).ToDictionary(e => e.Card.Id);
         var found = await scores.Read(eligible.Keys, token);
         DateTime Local(DateTimeOffset instant) => TimeZoneInfo.ConvertTime(instant, zone).DateTime;
+        // The team's cover, at card size, from the event's public photo address (L2-137 criterion 3).
+        // Admin addresses are private, so an event with no described photo keeps only a picture Oggio hosts.
+        string? Cover(string key) => catalogue.Described(key).FirstOrDefault(image => Guid.TryParse(image.Id, out _)) is { } cover
+            ? $"/api/events/{EventAddress.Short(key)}/photos/{cover.Id}?w={CardPicture.Width}" : null;
         CarouselCard Card(string key)
         {
             if (standalone.TryGetValue(key, out var entry))
             {
+                // A catalogue-only event has no public page, so only a picture Oggio hosts can show.
                 var card = entry.Card;
                 return new(key, card.Title, card.Venue, TimeZoneInfo.ConvertTime(entry.Start, zone), null, mode,
-                    null, card.Photo, "", card.Score, null, card.Cost);
+                    null, EventPages.Hosted(card.Photo), "", card.Score, null, card.Cost);
             }
             var (_, item, minutes, _, _) = eligible[key];
             return new(key, item.Title, item.Venue, TimeZoneInfo.ConvertTime(item.Start, zone), minutes, mode,
-                item.Price, item.ImagePath?.StartsWith("/images/", StringComparison.Ordinal) == true
-                    ? item.ImagePath : null,
+                item.Price, Cover(key) ?? EventPages.Hosted(item.ImagePath),
                 item.Url, found.GetValueOrDefault(key)?.Number, item.Provider);
         }
 
