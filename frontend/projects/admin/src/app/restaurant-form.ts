@@ -13,6 +13,19 @@ const FAMILY = [
   ['strollerSpace', 'Stroller space'],
 ] as const;
 
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** Two lines a day, so a closed day is left empty and a split day (lunch and dinner) fills both. */
+interface Line {
+  opens: string;
+  closes: string;
+}
+const emptyWeek = (): Line[][] =>
+  DAYS.map(() => [
+    { opens: '', closes: '' },
+    { opens: '', closes: '' },
+  ]);
+
 const blank = (): RestaurantDetails => ({
   name: '',
   cuisine: '',
@@ -51,6 +64,18 @@ const blank = (): RestaurantDetails => ({
       flex-wrap: wrap;
       gap: var(--space-3);
       align-items: center;
+    }
+    .day {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      align-items: center;
+    }
+    .day strong {
+      min-width: 6rem;
+    }
+    .day input {
+      min-height: 2.75rem;
     }
     .muted {
       color: var(--color-fg-muted);
@@ -108,7 +133,36 @@ const blank = (): RestaurantDetails => ({
         <og-text-field label="Website" type="url" [(value)]="website" />
         <og-text-field label="Phone" type="tel" [(value)]="phone" />
         <og-text-field label="Booking link" type="url" [(value)]="bookingLink" />
-        <p class="muted">Opening hours and photos are kept as they are.</p>
+        <fieldset>
+          <legend>Opening hours</legend>
+          <p class="muted">
+            Leave a day empty when it is closed. Use the second line for a split day. A closing time
+            before the opening time means after midnight.
+          </p>
+          @for (day of days; track day; let d = $index) {
+            <div class="day">
+              <strong>{{ day }}</strong>
+              @for (line of week()[d]; track $index; let n = $index) {
+                <label
+                  ><span class="sr-only">{{ day }} line {{ n + 1 }} opens</span>
+                  <input
+                    type="time"
+                    [value]="line.opens"
+                    (change)="setTime(d, n, 'opens', $any($event.target).value)"
+                /></label>
+                –
+                <label
+                  ><span class="sr-only">{{ day }} line {{ n + 1 }} closes</span>
+                  <input
+                    type="time"
+                    [value]="line.closes"
+                    (change)="setTime(d, n, 'closes', $any($event.target).value)"
+                /></label>
+              }
+            </div>
+          }
+        </fieldset>
+        <p class="muted">Photos are kept as they are.</p>
         <div class="bar">
           <og-button variant="secondary" [disabled]="busy()" (activated)="save(false)"
             >Save draft</og-button
@@ -126,6 +180,8 @@ export class RestaurantForm {
   private readonly router = inject(Router);
   protected id = inject(ActivatedRoute).snapshot.paramMap.get('id');
   protected readonly family = FAMILY;
+  protected readonly days = DAYS;
+  protected readonly week = signal<Line[][]>(emptyWeek());
   private kept = blank();
   protected readonly loading = signal(!!this.id);
   protected readonly busy = signal(false);
@@ -166,11 +222,37 @@ export class RestaurantForm {
       this.website.set(found.website);
       this.phone.set(found.phone);
       this.bookingLink.set(found.bookingLink);
+      this.week.set(this.toWeek(found.hours));
     } catch {
       this.problems.set(['Couldn’t load this restaurant. Go back and try again.']);
     } finally {
       this.loading.set(false);
     }
+  }
+
+  private toWeek(hours: RestaurantDetails['hours']) {
+    const week = emptyWeek();
+    for (const day of week.keys())
+      hours
+        .filter((period) => period.weekday === day)
+        .slice(0, 2)
+        .forEach((period, n) => (week[day][n] = { opens: period.opens, closes: period.closes }));
+    return week;
+  }
+
+  protected setTime(day: number, line: number, side: 'opens' | 'closes', value: string) {
+    this.week.update((now) =>
+      now.map((lines, d) =>
+        d === day ? lines.map((one, n) => (n === line ? { ...one, [side]: value } : one)) : lines,
+      ),
+    );
+  }
+
+  /** A line with only one time is left out, and the server says what is wrong with the rest. */
+  private periods() {
+    return this.week().flatMap((lines, weekday) =>
+      lines.filter((line) => line.opens && line.closes).map((line) => ({ weekday, ...line })),
+    );
   }
 
   protected toggle(key: string) {
@@ -197,6 +279,7 @@ export class RestaurantForm {
       website: this.website(),
       phone: this.phone(),
       bookingLink: this.bookingLink(),
+      hours: this.periods(),
     };
   }
 

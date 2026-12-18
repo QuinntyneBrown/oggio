@@ -109,3 +109,25 @@ test('edits a restaurant and keeps what the form does not show (L2-388)', async 
     hours: [{ weekday: 1, opens: '11:30', closes: '21:00' }],
   });
 });
+
+test('shows the week and saves a closed day and a split day (L2-388)', async ({
+  api,
+  restaurants,
+}) => {
+  await restaurants.open('/restaurants');
+  await restaurants.openRow('Pasta Corner');
+  await expect(restaurants.hours('Monday', 1, 'opens')).toHaveValue('11:30');
+  await expect(restaurants.hours('Sunday', 1, 'opens')).toHaveValue('');
+  // Monday is closed, and Tuesday is open for lunch and dinner.
+  await restaurants.setHours('Monday', 1, '', '');
+  await restaurants.setHours('Tuesday', 1, '11:30', '14:00');
+  await restaurants.setHours('Tuesday', 2, '17:00', '21:00');
+  await restaurants.choose('Save changes');
+  await expect(restaurants.status).toContainText('Pasta Corner is live.');
+  expect(api.restaurantSent.at(-1)).toMatchObject({
+    hours: [
+      { weekday: 2, opens: '11:30', closes: '14:00' },
+      { weekday: 2, opens: '17:00', closes: '21:00' },
+    ],
+  });
+});
