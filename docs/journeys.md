@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**18 December 2026 · 337 of 371 requirements implemented (91%).** The [L2 register](specs/L2.md) lists **0 gaps** and **27 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**18 December 2026 · 337 of 376 requirements implemented (90%).** The [L2 register](specs/L2.md) lists **0 gaps** and **27 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -29,6 +29,7 @@
 | [Personalisation](#personalisation) | `L2-305–L2-316` | 12/12 | 0 | 0 | 0 |
 | [You may also like](#you-may-also-like) | `L2-318–L2-324`, `L2-344` | 8/8 | 0 | 0 | 0 |
 | [Collections](#collections) | `L2-325–L2-343` | 16/19 | 3 | 0 | 0 |
+| [Restaurants](#restaurants) | `L2-373–L2-377` | 0/5 | 0 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -608,3 +609,13 @@ A household opens Personalisation from Household or My Account. The preview upda
 - The design system documents 14 components for them, from the [collection editor](design-system/components/collection-editor.html) and [collection source](design-system/components/source-panel.html) in Oggio Admin to the [collection page](design-system/components/collection-page.html), [signup box](design-system/components/signup-box.html) and [collection email](design-system/components/collection-email.html). Share reuses the event page’s [share sheet](design-system/components/share-sheet.html).
 - Every card on the page opens [the event’s own page](#event-pages), with the organiser’s listing beside it.
 - Emails need the same mail provider, sender and postal address as [sharing](#share-an-event). Ending subscriptions after a bounce or complaint waits for the provider hook that [`L2-194`](specs/L2.md#l2-194-sending-safeguards) also needs.
+
+## Restaurants
+
+**0 of 5 implemented (0%).** Restaurants are a place to eat that Oggio always has to recommend. A restaurant has no date: it is open on a weekly pattern and shows whenever it is published. [Detailed designs](detailed-designs/README.md#feature-directory) · [#670](https://github.com/QuinntyneBrown/oggio/issues/670)
+
+| Journey | What you will be able to do | Requirements | Completion |
+|---|---|---|---:|
+| Keep restaurants | The Oggio team creates, edits, publishes, unpublishes, closes and removes a restaurant with its hours, family details, dietary options and photos. Only editors and owners can write. | `L2-373`, `L2-374` | 0% |
+| Find somewhere to eat | A family sees published restaurants for their area, filters them by cuisine, price range and open now, and opens one at its own link. A closed or unpublished one never shows, and an old link still works after a rename. | `L2-375`, `L2-376` | 0% |
+| See what it looks like | A restaurant’s cover photo and gallery show with alt text, generated pictures are labelled Illustration, and a restaurant with no photo still looks complete. | `L2-377` | 0% |
