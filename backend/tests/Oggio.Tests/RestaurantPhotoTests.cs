@@ -50,6 +50,18 @@ public sealed class RestaurantPhotoTests : IAsyncLifetime
     private async Task<JsonElement> Change(string photo, object body) =>
         await (await admin.PutAsJsonAsync($"{Path}/{restaurant}/photos/{photo}", body)).Content.ReadFromJsonAsync<JsonElement>();
 
+    // L2-387: the Admin list says how many photos each restaurant has, so one without can be found.
+    [Fact]
+    public async Task The_admin_list_counts_each_restaurants_photos()
+    {
+        async Task<int> Count() => (await admin.GetFromJsonAsync<JsonElement>(Path)).GetProperty("restaurants").EnumerateArray()
+            .Single(x => x.GetProperty("id").GetGuid() == restaurant).GetProperty("photos").GetInt32();
+        Assert.Equal(0, await Count());
+        await Upload();
+        await Upload();
+        Assert.Equal(2, await Count());
+    }
+
     [Fact]
     public async Task The_first_upload_is_the_cover_and_a_later_choice_replaces_it()
     {

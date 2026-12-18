@@ -222,3 +222,18 @@ test('adds restaurants, puts them in order, and saves them with the draft (L2-38
   await collection.submit();
   expect(api.collections.restaurantsSent.at(-1)).toEqual(['r1']);
 });
+
+test('previews the places to eat the page will show, and says how many wait for publishing (L2-383)', async ({
+  api,
+  collection,
+}) => {
+  api.collections.restaurantsHeld = [
+    { id: 'r1', slug: 'r1', name: 'Pasta Corner', cuisine: 'Italian', status: 'published' },
+    { id: 'r2', slug: 'r2', name: 'Bangkok Table', cuisine: 'Thai', status: 'draft' },
+  ];
+  await collection.openAt();
+  await expect(collection.previewEat).toContainText('Places to eat · 1');
+  await expect(collection.previewEat).toContainText('Pasta Corner');
+  await expect(collection.previewEat).not.toContainText('Bangkok Table');
+  await expect(collection.previewEat).toContainText('1 not shown until it is published');
+});

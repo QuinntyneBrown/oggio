@@ -89,6 +89,21 @@ public sealed class NanoBanana(HttpClient client, string key, string model = Nan
             .Replace("{description}", about.Length == 0 ? "" : $": {about.TrimEnd('.')}", StringComparison.Ordinal) + " " + HeroRules;
     }
 
+    public const string RestaurantTemplate =
+        "A warm, natural, photographic picture of the inside or the patio of a family restaurant called \"{name}\"{cuisine}{area}. " +
+        "Show a welcoming table for a family in daylight colours, with no people in close-up.";
+
+    /// <summary>The prompt for a restaurant photo. Only the restaurant's public name, cuisine and area go into it (L2-382).</summary>
+    public static string RestaurantPrompt(string name, string cuisine, string area)
+    {
+        static string Clean(string? value, int longest) => string.Join(' ', (value ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+            .Replace("\"", "'", StringComparison.Ordinal) is var text && text.Length > longest ? text[..longest] : text;
+        var (kind, place) = (Clean(cuisine, 60), Clean(area, 60));
+        return RestaurantTemplate.Replace("{name}", Clean(name, 80), StringComparison.Ordinal)
+            .Replace("{cuisine}", kind.Length == 0 ? "" : $" serving {kind} food", StringComparison.Ordinal)
+            .Replace("{area}", place.Length == 0 ? "" : $" in {place}", StringComparison.Ordinal) + " " + Rules;
+    }
+
     public Task<GeneratedImage> Generate(string prompt, CancellationToken token) => Generate(prompt, null, null, token);
 
     /// <summary>Makes a picture again from itself and an instruction.</summary>
