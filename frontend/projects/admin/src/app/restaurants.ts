@@ -28,6 +28,10 @@ const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as co
       border-radius: var(--radius-lg);
       background: var(--color-bg-surface);
     }
+    .cover {
+      border-radius: var(--radius-md);
+      object-fit: cover;
+    }
     .muted {
       color: var(--color-fg-muted);
     }
@@ -161,6 +165,9 @@ const LABEL = { published: 'Published', draft: 'Draft', closed: 'Closed' } as co
         <ul>
           @for (row of shown(); track row.id) {
             <li>
+              @if (row.cover) {
+                <img class="cover" [src]="row.cover" alt="" width="48" height="48" />
+              }
               <div>
                 <a [routerLink]="['/restaurants', row.id]"
                   ><strong>{{ row.name }}</strong></a

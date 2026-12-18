@@ -89,6 +89,8 @@ public sealed class RestaurantPhotoTests : IAsyncLifetime
         view = await Change(second, new { cover = true });
         Assert.Equal([false, true], view.GetProperty("photos").EnumerateArray().Select(x => x.GetProperty("cover").GetBoolean()));
         Assert.NotEqual(first, second);
+        var row = (await admin.GetFromJsonAsync<JsonElement>("/api/admin/restaurants")).GetProperty("restaurants").EnumerateArray().Single(x => x.GetProperty("id").GetGuid() == restaurant);
+        Assert.Equal("/api/admin/photos/" + second, row.GetProperty("cover").GetString());
     }
 
     [Fact]

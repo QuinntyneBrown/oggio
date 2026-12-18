@@ -176,12 +176,14 @@ test('says which restaurants have no photo and filters to them, kept in the addr
   restaurants,
 }) => {
   api.restaurants = [
-    { ...row('1', 'Pasta Corner', 'published'), photos: 2 },
+    { ...row('1', 'Pasta Corner', 'published'), photos: 2, cover: '/api/admin/photos/g1' },
     { ...row('2', 'Bangkok Table', 'draft'), photos: 0 },
   ];
   await restaurants.open('/restaurants');
   await expect(restaurants.row('Bangkok Table')).toContainText('No photo');
   await expect(restaurants.row('Pasta Corner')).not.toContainText('No photo');
+  await expect(restaurants.coverOf('Pasta Corner')).toHaveAttribute('src', '/api/admin/photos/g1');
+  await expect(restaurants.coverOf('Bangkok Table')).toHaveCount(0);
   await restaurants.tickMissingPhoto();
   await expect(restaurants.rows).toHaveText([/Bangkok Table/]);
   await expect.poll(() => restaurants.address()).toContain('photo=missing');

@@ -156,6 +156,7 @@ export class AdminServer {
     address?: string;
     familyDetails?: string[];
     photos?: number;
+    cover?: string | null;
   }[] = [];
   /** The pictures each restaurant holds, by id, and every change sent to them (L2-374). */
   readonly restaurantPhotos = new Map<
