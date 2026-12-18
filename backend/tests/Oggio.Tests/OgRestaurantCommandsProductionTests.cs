@@ -151,6 +151,10 @@ public sealed class OgRestaurantCommandsProductionTests : IDisposable
             image = photo.Id.ToString("N");
             Assert.Equal("image/jpeg", (await db.AdminPhotos.SingleAsync()).ContentType);
         }
+        var twice = site.Og("restaurants", "images", "set", "--production", "--restaurant", "thin-place", "--file", path, "--alt", "Patio again", "--confirm");
+        Assert.True(twice.Exit == 0, twice.Error);
+        Assert.Contains("already has that photo", twice.Out + twice.Error);
+        await using (var db = server.Db()) Assert.Single(await db.RestaurantPhotos.Where(x => x.RestaurantId == db.Restaurants.Single(r => r.Slug == "thin-place").Id).ToArrayAsync());
         var removed = site.Og("restaurants", "images", "remove", "--production", "--restaurant", "thin-place", "--image", image, "--confirm");
         Assert.True(removed.Exit == 0, removed.Error);
         await using var after = server.Db();
