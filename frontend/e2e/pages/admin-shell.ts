@@ -1,7 +1,8 @@
 import { expect } from '@playwright/test';
 import { AdminPage } from './admin';
 
-type Destination = 'Events' | 'Sources' | 'Carousels' | 'Collections' | 'Home page' | 'Admins';
+type Destination =
+  'Events' | 'Sources' | 'Carousels' | 'Collections' | 'Restaurants' | 'Home page' | 'Admins';
 type Theme = 'Auto' | 'Light' | 'Dark';
 
 export class AdminShell extends AdminPage {

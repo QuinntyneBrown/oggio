@@ -35,7 +35,10 @@ export class Shell {
       { path: '/jobs', label: 'Sources', icon: 'refresh', more: collections },
       { path: '/carousels', label: 'Carousels', icon: 'grid' },
       ...(collections
-        ? [{ path: '/collections', label: 'Collections', icon: 'layers' as const }]
+        ? [
+            { path: '/collections', label: 'Collections', icon: 'layers' as const },
+            { path: '/restaurants', label: 'Restaurants', icon: 'map-pin' as const, more: true },
+          ]
         : []),
       { path: '/home-page', label: 'Home page', icon: 'home' },
       { path: '/admins', label: 'Admins', icon: 'users', more: collections },
