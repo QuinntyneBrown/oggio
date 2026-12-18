@@ -57,7 +57,7 @@ export class AdminRestaurantsPage extends AdminPage {
   }
   readonly feedNotice = this.page
     .getByRole('status')
-    .filter({ hasText: /feeds|Restaurants are off/ });
+    .filter({ hasText: /Feeds show|are off in feeds/ });
   chooseFeed(count: string) {
     return this.page.getByRole('combobox', { name: 'How many' }).selectOption(count);
   }
