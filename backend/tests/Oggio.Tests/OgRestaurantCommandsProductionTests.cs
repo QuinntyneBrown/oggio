@@ -1,0 +1,98 @@
+// Acceptance Test
+// Traces to: L2-378, L2-379
+// Description: In production og reads restaurants with the restaurant reader role and changes one only with the restaurant
+// writer role, through the two restaurant procedures. A change without the role leaves everything as it was.
+using Microsoft.EntityFrameworkCore;
+using Oggio.Domain;
+using Oggio.Infrastructure;
+namespace Oggio.Tests;
+
+public sealed class OgRestaurantCommandsProductionTests : IDisposable
+{
+    private readonly TransferSite site = new();
+    public void Dispose() => site.Dispose();
+
+    // GitHub Actions supplies a disposable SQL Server.
+    private static async Task<TestSqlServer?> Production()
+    {
+        if (Environment.GetEnvironmentVariable("OGGIO_TEST_SQL") is not { Length: > 0 }) return null;
+        var server = await TestSqlServer.Create();
+        await server.Execute(File.ReadAllText(TestSqlServer.Repository("infra/transfer-roles.sql")));
+        await server.Execute("CREATE USER feeds WITHOUT LOGIN; ALTER ROLE oggio_transfer_reader ADD MEMBER feeds;" +
+            "CREATE USER looker WITHOUT LOGIN; ALTER ROLE oggio_restaurant_reader ADD MEMBER looker;" +
+            "CREATE USER keeper WITHOUT LOGIN; ALTER ROLE oggio_restaurant_writer ADD MEMBER keeper;");
+        await using var db = server.Db();
+        var pasta = Row("Pasta Corner", complete: true);
+        var thin = Row("Thin Place", complete: false);
+        db.AddRange(pasta, thin, new RestaurantSlugRow { Slug = pasta.Slug, RestaurantId = pasta.Id },
+            new RestaurantSlugRow { Slug = thin.Slug, RestaurantId = thin.Id },
+            new RestaurantPhotoRow { Id = Guid.NewGuid(), RestaurantId = pasta.Id, IsCover = true, Alt = "Pasta", Origin = "upload" });
+        await db.SaveChangesAsync();
+        return server;
+    }
+
+    private static RestaurantRow Row(string name, bool complete) => new()
+    {
+        Id = Guid.NewGuid(), Slug = RestaurantRules.Slugify(name), Name = name, Status = RestaurantRules.Draft, UpdatedBy = "ada@example.org",
+        Cuisine = complete ? "Italian" : "", Summary = complete ? "Pasta." : "", Address = complete ? "1 Main St" : "", Area = complete ? "Centretown" : "",
+        Hours = complete ? "[{\"weekday\":5,\"opens\":\"11:30\",\"closes\":\"21:00\"}]" : "[]"
+    };
+
+    private static async Task<string> StatusOf(TestSqlServer server, string slug)
+    {
+        await using var db = server.Db();
+        return (await db.Restaurants.SingleAsync(x => x.Slug == slug)).Status;
+    }
+
+    [Fact]
+    public async Task L2_378_5_TheRestaurantReaderListsAndShowsAndOthersAreRefused()
+    {
+        await using var server = await Production();
+        if (server == null) return;
+        site.Server = server.ConnectionString;
+        site.User = "looker";
+        var listed = site.Og("restaurants", "list", "--production");
+        Assert.True(listed.Exit == 0, listed.Error);
+        Assert.Contains("pasta-corner  Pasta Corner  draft  Italian  Centretown", listed.Out);
+        Assert.Equal(0, site.Og("restaurants", "show", "--production", "--restaurant", "pasta-corner").Exit);
+        // The feeds alone do not reach the restaurant tables.
+        site.User = "feeds";
+        Assert.NotEqual(0, site.Og("restaurants", "list", "--production").Exit);
+    }
+
+    [Fact]
+    public async Task L2_379_5_OnlyTheRestaurantWriterChangesARestaurant()
+    {
+        await using var server = await Production();
+        if (server == null) return;
+        site.Server = server.ConnectionString;
+        site.User = "looker";
+        Assert.Equal(3, site.Og("restaurants", "publish", "--production", "--restaurant", "pasta-corner", "--confirm").Exit);
+        Assert.Equal(3, site.Og("restaurants", "remove", "--production", "--restaurant", "pasta-corner", "--confirm").Exit);
+        Assert.Equal("draft", await StatusOf(server, "pasta-corner"));
+
+        site.User = "keeper";
+        Assert.Equal(3, site.Og("restaurants", "publish", "--production", "--restaurant", "pasta-corner").Exit);
+        Assert.Equal("draft", await StatusOf(server, "pasta-corner"));
+        var published = site.Og("restaurants", "publish", "--production", "--restaurant", "pasta-corner", "--confirm");
+        Assert.True(published.Exit == 0, published.Error);
+        Assert.Equal("published", await StatusOf(server, "pasta-corner"));
+        Assert.Equal(2, site.Og("restaurants", "publish", "--production", "--restaurant", "thin-place", "--confirm").Exit);
+        Assert.Equal("draft", await StatusOf(server, "thin-place"));
+    }
+
+    [Fact]
+    public async Task L2_379_6_RemovingARestaurantTakesItsPhotosAndLinks()
+    {
+        await using var server = await Production();
+        if (server == null) return;
+        site.Server = server.ConnectionString;
+        site.User = "keeper";
+        var removed = site.Og("restaurants", "remove", "--production", "--restaurant", "pasta-corner", "--confirm");
+        Assert.True(removed.Exit == 0, removed.Error);
+        await using var db = server.Db();
+        Assert.Equal(["thin-place"], await db.Restaurants.Select(x => x.Slug).ToArrayAsync());
+        Assert.Empty(await db.RestaurantPhotos.ToArrayAsync());
+        Assert.Equal(["thin-place"], await db.RestaurantSlugs.Select(x => x.Slug).ToArrayAsync());
+    }
+}

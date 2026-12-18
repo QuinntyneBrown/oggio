@@ -1,6 +1,6 @@
 // Acceptance Test
-// Traces to: L2-378
-// Description: og lists and shows the restaurants of one database without changing them, filters the list, follows an old link, and checks every flag before it opens a database.
+// Traces to: L2-378, L2-379
+// Description: og publishes, unpublishes, closes and removes one restaurant, and lists and shows the restaurants of one database without changing them, filters the list, follows an old link, and checks every flag before it opens a database.
 using System.Text.Json;
 using Oggio.Domain;
 using Oggio.Infrastructure;
@@ -132,6 +132,105 @@ public sealed class OgRestaurantsTests : IDisposable
     [InlineData("show", "--local")]
     [InlineData("show", "--local", "--restaurant", " ")]
     public void EveryFlagErrorExitsTwoBeforeADatabaseIsOpened(params string[] args)
+    {
+        var result = site.Og(["restaurants", .. args]);
+        Assert.Equal(2, result.Exit);
+        Assert.DoesNotContain("Target:", result.Error);
+    }
+
+
+    private string StatusOf(string slug)
+    {
+        using var db = site.Db();
+        return db.Restaurants.Single(x => x.Slug == slug).Status;
+    }
+
+    [Fact]
+    public async Task APreviewSaysWhatWouldChangeAndChangesNothing()
+    {
+        await Seed();
+        var result = site.Og("restaurants", "publish", "--local", "--restaurant", "bangkok-table", "--dry-run");
+        Assert.Equal(0, result.Exit);
+        Assert.Contains("Would make Bangkok Table published.", result.Out);
+        Assert.Equal("draft", StatusOf("bangkok-table"));
+    }
+
+    [Fact]
+    public async Task ACompleteDraftIsPublishedAndLaterUnpublishedAndClosed()
+    {
+        await Seed();
+        Assert.Equal(0, site.Og("restaurants", "publish", "--local", "--restaurant", "bangkok-table").Exit);
+        Assert.Equal("published", StatusOf("bangkok-table"));
+        using (var db = site.Db())
+            Assert.Equal("og", db.Restaurants.Single(x => x.Slug == "bangkok-table").UpdatedBy);
+        Assert.Equal(0, site.Og("restaurants", "unpublish", "--local", "--restaurant", "bangkok-table").Exit);
+        Assert.Equal("draft", StatusOf("bangkok-table"));
+        Assert.Equal(0, site.Og("restaurants", "close", "--local", "--restaurant", "bangkok-table").Exit);
+        Assert.Equal("closed", StatusOf("bangkok-table"));
+    }
+
+    [Fact]
+    public async Task ARestaurantAlreadyInThatStatusIsReportedUnchanged()
+    {
+        await Seed();
+        var (exit, summary, _) = Json("restaurants", "publish", "--local", "--restaurant", "pasta-corner");
+        Assert.Equal(0, exit);
+        Assert.Equal("unchanged", summary.GetProperty("outcome").GetString());
+    }
+
+    [Fact]
+    public async Task AnIncompleteRestaurantIsNotPublishedAndTheMissingDetailsAreNamed()
+    {
+        var thin = Row("Thin Place", "", "", RestaurantRules.Draft);
+        thin.Summary = "";
+        thin.Hours = "[]";
+        await site.Seed(thin, new RestaurantSlugRow { Slug = thin.Slug, RestaurantId = thin.Id },
+            new RestaurantPhotoRow { Id = Guid.NewGuid(), RestaurantId = thin.Id, IsCover = true, Alt = "", Origin = "upload" });
+        var result = site.Og("restaurants", "publish", "--local", "--restaurant", "thin-place");
+        Assert.Equal(2, result.Exit);
+        Assert.Contains("cuisine, summary, area, hours, photo alt text", result.Error);
+        Assert.Equal("draft", StatusOf("thin-place"));
+    }
+
+    [Fact]
+    public async Task RemovingAPreviewedRestaurantTakesItsPhotosAndLinksToo()
+    {
+        await Seed();
+        Assert.Contains("Would remove Pasta Corner and its 2 photos.", site.Og("restaurants", "remove", "--local", "--restaurant", "pasta-corner", "--dry-run").Out);
+        using (var db = site.Db()) Assert.Equal(3, db.Restaurants.Count());
+        // An old link finds it too.
+        Assert.Equal(0, site.Og("restaurants", "remove", "--local", "--restaurant", "pasta-place").Exit);
+        using var after = site.Db();
+        Assert.Equal(["bangkok-table", "kanata-kitchen"], after.Restaurants.Select(x => x.Slug).OrderBy(x => x));
+        Assert.Empty(after.RestaurantPhotos);
+        Assert.DoesNotContain(after.RestaurantSlugs, x => x.Slug.StartsWith("pasta"));
+    }
+
+    [Fact]
+    public async Task ALinkNoRestaurantHasChangesNothing()
+    {
+        await Seed();
+        var result = site.Og("restaurants", "close", "--local", "--restaurant", "nowhere");
+        Assert.Equal(2, result.Exit);
+        Assert.Contains("No restaurant has that link", result.Error);
+    }
+
+    [Fact]
+    public async Task AProductionChangeNeedsConfirmAndStopsBeforeADatabaseIsOpened()
+    {
+        await Seed();
+        var result = site.Og("restaurants", "remove", "--production", "--restaurant", "pasta-corner");
+        Assert.Equal(3, result.Exit);
+        Assert.Contains("--confirm", result.Error);
+        Assert.DoesNotContain("Target:", result.Error);
+    }
+
+    [Theory]
+    [InlineData("publish")]
+    [InlineData("publish", "--local", "--production", "--restaurant", "x")]
+    [InlineData("close", "--local", "--restaurant", "x", "--dry-run", "--confirm")]
+    [InlineData("remove", "--local", "--restaurant", " ")]
+    public void EveryChangeFlagErrorExitsTwoBeforeADatabaseIsOpened(params string[] args)
     {
         var result = site.Og(["restaurants", .. args]);
         Assert.Equal(2, result.Exit);
