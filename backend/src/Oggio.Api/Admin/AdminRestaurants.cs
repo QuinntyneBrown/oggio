@@ -54,6 +54,16 @@ public sealed class AdminRestaurants(FamilyDb db, AdminDirectory directory, Time
         })];
     }
 
+    /// <summary>L2-388 criterion 3: another restaurant with this name at this address, ignoring case and spaces. The admin may carry on.</summary>
+    public async Task<RestaurantRowView?> Listed(string name, string address, Guid? except, CancellationToken token)
+    {
+        static string Plain(string words) => string.Join(' ', words.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToLowerInvariant();
+        var (n, a) = (Plain(name), Plain(address));
+        if (n.Length == 0 || a.Length == 0) return null;
+        var found = (await db.Restaurants.AsNoTracking().ToListAsync(token)).FirstOrDefault(x => x.Id != except && Plain(x.Name) == n && Plain(x.Address) == a);
+        return found is null ? null : new(found.Id, found.Slug, found.Name, found.Cuisine, found.Area, found.PriceRange, found.Status, new DateTimeOffset(found.UpdatedTicks, TimeSpan.Zero));
+    }
+
     public async Task<RestaurantView?> Read(Guid id, CancellationToken token) =>
         await db.Restaurants.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, token) is { } row ? await Viewed(row, token) : null;
 

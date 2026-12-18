@@ -77,13 +77,16 @@ test('adds a restaurant: refuses to publish what is missing, then saves a draft 
   await restaurants.open('/restaurants');
   await restaurants.openAdd();
   await expect(restaurants.title).toHaveText('Add restaurant');
+  await expect(restaurants.toFinish).toContainText('6 things to finish');
   await restaurants.enter('Name', 'Garden Table');
   await restaurants.enter('Cuisine', 'Brunch');
+  await expect(restaurants.toFinish).toContainText('4 things to finish');
   await restaurants.tick('Kids’ menu');
   await restaurants.choose('Publish');
   await expect(restaurants.alert).toContainText('Add the address.');
   expect(api.restaurants.filter((item) => item.name === 'Garden Table')).toHaveLength(1);
   await restaurants.enter('Address', '1 Main St');
+  await expect(restaurants.toFinish).toContainText('3 things to finish');
   await restaurants.choose('Save draft');
   await expect(restaurants.status).toContainText('Draft saved. Only admins can see it.');
   // The first save made it, so the second changed it and added no other.
@@ -105,6 +108,7 @@ test('edits a restaurant and keeps what the form does not show (L2-388)', async 
   await restaurants.enter('Cuisine', 'Pizza');
   await restaurants.choose('Save changes');
   await expect(restaurants.status).toContainText('Pasta Corner is live.');
+  await expect(restaurants.viewLive).toHaveAttribute('href', 'https://oggio.ca/r/pasta-corner');
   expect(api.restaurantSent.at(-1)).toMatchObject({
     cuisine: 'Pizza',
     hours: [{ weekday: 1, opens: '11:30', closes: '21:00' }],
@@ -184,4 +188,38 @@ test('says which restaurants have no photo and filters to them, kept in the addr
   await restaurants.open('/restaurants?photo=missing');
   await expect(restaurants.missingPhoto).toBeChecked();
   await expect(restaurants.rows).toHaveText([/Bangkok Table/]);
+});
+
+test('says when a name at an address is already listed, links to it, and lets the admin carry on (L2-388)', async ({
+  api,
+  restaurants,
+}) => {
+  await restaurants.open('/restaurants/new');
+  await restaurants.enter('Name', 'pasta corner');
+  await restaurants.enter('Address', '1 Main St');
+  await expect(restaurants.alreadyListed).toContainText(
+    'Pasta Corner at 1 Main St is already listed',
+  );
+  await expect(restaurants.openIt).toHaveAttribute('href', '/restaurants/1');
+  await restaurants.enter('Address', '2 Side St');
+  await expect(restaurants.alreadyListed).toHaveCount(0);
+  await restaurants.enter('Cuisine', 'Italian');
+  await restaurants.choose('Save draft');
+  await expect
+    .poll(() => api.restaurants.filter((item) => item.name === 'pasta corner').length)
+    .toBe(1);
+});
+
+test('previews the family listing as the form is filled (L2-388 criterion 2)', async ({
+  restaurants,
+}) => {
+  await restaurants.open('/restaurants/new');
+  await expect(restaurants.preview).toContainText('Closed now · Cuisine · Area');
+  await restaurants.enter('Name', 'Garden Table');
+  await restaurants.enter('Cuisine', 'Brunch');
+  await restaurants.enter('Area', 'The Glebe');
+  await restaurants.enter('One-line summary', 'Pancakes for everyone.');
+  await expect(restaurants.preview).toContainText('Garden Table');
+  await expect(restaurants.preview).toContainText('Closed now · Brunch · The Glebe');
+  await expect(restaurants.preview).toContainText('Pancakes for everyone.');
 });

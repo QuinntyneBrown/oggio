@@ -15,6 +15,11 @@ export class AdminRestaurantsPage extends AdminPage {
   tickMissingPhoto() {
     return this.missingPhoto.check();
   }
+  readonly toFinish = this.page.getByText(/to finish before it can be published/);
+  readonly viewLive = this.page.getByRole('link', { name: 'View on oggio.ca' });
+  readonly alreadyListed = this.page.getByText(/is already listed/);
+  readonly preview = this.page.getByRole('region', { name: 'Preview' });
+  readonly openIt = this.page.getByRole('link', { name: 'Open it' });
   address() {
     return this.page.url();
   }

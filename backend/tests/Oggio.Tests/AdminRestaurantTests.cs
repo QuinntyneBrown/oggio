@@ -64,6 +64,22 @@ public sealed class AdminRestaurantTests : IAsyncLifetime
         Assert.False((await visitor.PutAsJsonAsync($"{Path}/feed", new { count = 2 })).IsSuccessStatusCode);
     }
 
+    // L2-388 criterion 3: the form can ask whether a name is already listed at an address.
+    [Fact]
+    public async Task A_name_at_an_address_already_listed_is_found_whatever_its_case_and_spacing()
+    {
+        var made = await Created();
+        var id = made.GetProperty("id").GetGuid();
+        async Task<JsonElement> Ask(string name, string address, Guid? except = null) =>
+            (await admin.GetFromJsonAsync<JsonElement>($"{Path}/listed?name={Uri.EscapeDataString(name)}&address={Uri.EscapeDataString(address)}" + (except is null ? "" : $"&except={except}"))).GetProperty("restaurant");
+
+        var found = await Ask("  pasta   CORNER ", "12 elgin st, ottawa");
+        Assert.Equal(id, found.GetProperty("id").GetGuid());
+        Assert.Equal(JsonValueKind.Null, (await Ask("Pasta Corner", "99 Other St")).ValueKind);
+        Assert.Equal(JsonValueKind.Null, (await Ask("Pasta Corner", "12 Elgin St, Ottawa", id)).ValueKind);
+        Assert.Equal(JsonValueKind.Null, (await Ask("", "12 Elgin St, Ottawa")).ValueKind);
+    }
+
     [Fact]
     public async Task A_new_restaurant_is_a_draft_with_every_detail_the_admin_gave()
     {

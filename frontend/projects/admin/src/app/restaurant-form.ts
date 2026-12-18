@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Button, Link, PageHeading, TextField } from '@oggio/components';
-import { RestaurantsApi, type RestaurantDetails } from './restaurants-api';
+import { RestaurantsApi, type RestaurantDetails, type RestaurantRow } from './restaurants-api';
 
 const FAMILY = [
   ['kidsMenu', 'Kids’ menu'],
@@ -59,6 +59,13 @@ const blank = (): RestaurantDetails => ({
       display: grid;
       gap: var(--space-2);
     }
+    .card {
+      display: grid;
+      gap: var(--space-1);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-lg);
+      background: var(--color-bg-surface);
+    }
     .bar {
       display: flex;
       flex-wrap: wrap;
@@ -85,7 +92,18 @@ const blank = (): RestaurantDetails => ({
     <og-link href="/restaurants">Restaurants</og-link>
     <h1 ogPageHeading>{{ id ? 'Edit restaurant' : 'Add restaurant' }}</h1>
     @if (notice()) {
-      <p role="status">{{ notice() }}</p>
+      <p role="status">
+        {{ notice() }}
+        @if (liveAt()) {
+          <a [href]="liveAt()" target="_blank" rel="noopener">View on oggio.ca</a>
+        }
+      </p>
+    }
+    @if (twin(); as other) {
+      <p class="muted">
+        {{ other.name }} at {{ address() }} is already listed.
+        <og-link [href]="'/restaurants/' + other.id">Open it</og-link>. You can still carry on.
+      </p>
     }
     @if (problems().length) {
       <div role="alert">
@@ -163,6 +181,24 @@ const blank = (): RestaurantDetails => ({
           }
         </fieldset>
         <p class="muted">Photos are kept as they are.</p>
+        <section class="preview" aria-labelledby="preview-title">
+          <h2 id="preview-title">Preview</h2>
+          <p class="muted">How families will see it in the list.</p>
+          <div class="card">
+            <strong>{{ name() || 'Name' }}</strong>
+            <span class="muted">
+              {{ openNow() ? 'Open now' : 'Closed now' }} · {{ cuisine() || 'Cuisine' }} ·
+              {{ area() || 'Area' }}{{ price() ? ' · ' + '$'.repeat(+price()) : '' }}
+            </span>
+            <span>{{ summary() }}</span>
+          </div>
+        </section>
+        @if (todo().length) {
+          <p class="muted">
+            {{ todo().length }} {{ todo().length === 1 ? 'thing' : 'things' }} to finish before it
+            can be published: {{ todo().join(', ') }}
+          </p>
+        }
         <div class="bar">
           <og-button variant="secondary" [disabled]="busy()" (activated)="save(false)"
             >Save draft</og-button
@@ -182,11 +218,51 @@ export class RestaurantForm {
   protected readonly family = FAMILY;
   protected readonly days = DAYS;
   protected readonly week = signal<Line[][]>(emptyWeek());
+  /** Whether it is open this minute in Toronto, from the hours as typed, for the preview (L2-388 criterion 2). */
+  protected readonly openNow = computed(() => {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Toronto',
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(now);
+    const at = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+    const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(at('weekday'));
+    const minute = Number(at('hour')) * 60 + Number(at('minute'));
+    const mins = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+    return this.periods().some((p) => {
+      const [start, end] = [mins(p.opens), mins(p.closes)];
+      const today = p.weekday === day && minute >= start && (end > start ? minute < end : true);
+      const carried = end <= start && p.weekday === (day + 6) % 7 && minute < end;
+      return today || carried;
+    });
+  });
+  /** What a draft still needs before it can be published (L2-374 criterion 4). */
+  protected readonly todo = computed(() =>
+    (
+      [
+        ['name', this.name()],
+        ['cuisine', this.cuisine()],
+        ['summary', this.summary()],
+        ['address', this.address()],
+        ['area', this.area()],
+        ['opening hours', this.periods().length ? 'x' : ''],
+      ] as const
+    )
+      .filter(([, value]) => !value.trim())
+      .map(([label]) => label),
+  );
   private kept = blank();
   protected readonly loading = signal(!!this.id);
   protected readonly busy = signal(false);
   protected readonly status = signal('draft');
   protected readonly notice = signal('');
+  /** Where families can open it once it is live (L2-388). */
+  protected readonly liveAt = signal('');
+  /** Another restaurant with this name at this address; the admin may carry on (L2-388 criterion 3). */
+  protected readonly twin = signal<RestaurantRow | null>(null);
   protected readonly problems = signal<string[]>([]);
   protected readonly name = signal('');
   protected readonly cuisine = signal('');
@@ -203,6 +279,20 @@ export class RestaurantForm {
 
   constructor() {
     if (this.id) void this.load(this.id);
+    effect((onCleanup) => {
+      const [name, address] = [this.name().trim(), this.address().trim()];
+      if (!name || !address) {
+        this.twin.set(null);
+        return;
+      }
+      const wait = setTimeout(() => {
+        this.api
+          .listed(name, address, this.id)
+          .then((found) => this.twin.set(found.restaurant))
+          .catch(() => this.twin.set(null));
+      }, 400);
+      onCleanup(() => clearTimeout(wait));
+    });
   }
 
   private async load(id: string) {
@@ -286,6 +376,7 @@ export class RestaurantForm {
   protected async save(publish: boolean) {
     this.busy.set(true);
     this.notice.set('');
+    this.liveAt.set('');
     this.problems.set([]);
     try {
       const saved = this.id
@@ -302,6 +393,7 @@ export class RestaurantForm {
       }
       this.status.set(publish ? 'published' : saved.status);
       this.notice.set(publish ? `${saved.name} is live.` : 'Draft saved. Only admins can see it.');
+      if (publish) this.liveAt.set('https://oggio.ca/r/' + saved.slug);
     } catch (error) {
       const body =
         error instanceof HttpErrorResponse ? (error.error as Record<string, string[]>) : {};
