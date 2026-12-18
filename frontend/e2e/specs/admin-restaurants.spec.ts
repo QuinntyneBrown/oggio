@@ -108,6 +108,7 @@ test('edits a restaurant and keeps what the form does not show (L2-388)', async 
   await restaurants.enter('Cuisine', 'Pizza');
   await restaurants.choose('Save changes');
   await expect(restaurants.status).toContainText('Pasta Corner is live.');
+  await expect(restaurants.viewLive).toHaveAttribute('href', 'https://oggio.ca/r/pasta-corner');
   expect(api.restaurantSent.at(-1)).toMatchObject({
     cuisine: 'Pizza',
     hours: [{ weekday: 1, opens: '11:30', closes: '21:00' }],

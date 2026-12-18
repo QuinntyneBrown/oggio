@@ -85,7 +85,12 @@ const blank = (): RestaurantDetails => ({
     <og-link href="/restaurants">Restaurants</og-link>
     <h1 ogPageHeading>{{ id ? 'Edit restaurant' : 'Add restaurant' }}</h1>
     @if (notice()) {
-      <p role="status">{{ notice() }}</p>
+      <p role="status">
+        {{ notice() }}
+        @if (liveAt()) {
+          <a [href]="liveAt()" target="_blank" rel="noopener">View on oggio.ca</a>
+        }
+      </p>
     }
     @if (problems().length) {
       <div role="alert">
@@ -208,6 +213,8 @@ export class RestaurantForm {
   protected readonly busy = signal(false);
   protected readonly status = signal('draft');
   protected readonly notice = signal('');
+  /** Where families can open it once it is live (L2-388). */
+  protected readonly liveAt = signal('');
   protected readonly problems = signal<string[]>([]);
   protected readonly name = signal('');
   protected readonly cuisine = signal('');
@@ -307,6 +314,7 @@ export class RestaurantForm {
   protected async save(publish: boolean) {
     this.busy.set(true);
     this.notice.set('');
+    this.liveAt.set('');
     this.problems.set([]);
     try {
       const saved = this.id
@@ -323,6 +331,7 @@ export class RestaurantForm {
       }
       this.status.set(publish ? 'published' : saved.status);
       this.notice.set(publish ? `${saved.name} is live.` : 'Draft saved. Only admins can see it.');
+      if (publish) this.liveAt.set('https://oggio.ca/r/' + saved.slug);
     } catch (error) {
       const body =
         error instanceof HttpErrorResponse ? (error.error as Record<string, string[]>) : {};
