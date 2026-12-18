@@ -49,6 +49,12 @@ export class AdminGenerate {
   use(label: string) {
     return this.dialog.getByRole('button', { name: label, exact: true });
   }
+  useIt(label: string) {
+    return this.use(label).click();
+  }
+  newOptions() {
+    return this.again.click();
+  }
   write(prompt: string) {
     return this.prompt.fill(prompt);
   }

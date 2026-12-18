@@ -40,7 +40,7 @@ test('generates two options for an event, waits honestly, and adds the picked on
   await expect(images.main).toContainText(
     'Upload a photo, or generate an illustration from the event details.',
   );
-  await images.generateOne.click();
+  await images.generateFromEmpty();
   await expect(generate.dialog).toBeVisible();
   await expect(generate.prompt).toHaveValue(drafted);
   await expect(generate.field).toContainText('4:3');
@@ -81,7 +81,7 @@ test('generates two options for an event, waits honestly, and adds the picked on
   await expect(generate.option(2)).toHaveAttribute('aria-pressed', 'true');
   await expect(generate.option(1)).toHaveAttribute('aria-pressed', 'false');
   await generate.pick(1);
-  await generate.use('Add to event').click();
+  await generate.useIt('Add to event');
   await expect(generate.dialog).toBeHidden();
   await expect(images.notice).toContainText('Generated image added. Check its alt text.');
   await expect(images.heading('1 image')).toBeVisible();
@@ -102,7 +102,7 @@ test('changes only the picked option, and asks for new ones (L2-363 criteria 5 a
 }) => {
   const { generate } = images;
   await images.visit('seashore');
-  await images.generateButton.click();
+  await images.startGenerating();
   await generate.generate();
   await expect(generate.options).toHaveCount(2);
   await expect(generate.apply).toBeDisabled();
@@ -126,7 +126,7 @@ test('changes only the picked option, and asks for new ones (L2-363 criteria 5 a
   await expect(generate.option(2)).toBeFocused();
   expect(api.generations.at(-1)).toEqual({ id: 'g2', instruction: 'warmer light' });
 
-  await generate.again.click();
+  await generate.newOptions();
   await expect(generate.picture(2)).toHaveAttribute('src', '/api/admin/photos/g2');
   expect(api.generations).toHaveLength(3);
 
@@ -134,7 +134,7 @@ test('changes only the picked option, and asks for new ones (L2-363 criteria 5 a
   await generate.pick(2);
   await generate.change('more children');
   await expect(generate.picture(2)).toHaveAttribute('src', '/api/admin/photos/g3');
-  await generate.use('Add to event').click();
+  await generate.useIt('Add to event');
   await expect(images.heading('4 images')).toBeVisible();
   await expect(images.photo('Lanterns in warmer light — Generated')).toBeVisible();
 });
@@ -142,14 +142,14 @@ test('changes only the picked option, and asks for new ones (L2-363 criteria 5 a
 test('shows one option when only one came back (L2-363 criterion 4)', async ({ api, images }) => {
   api.generated = [api.generated[1]];
   await images.visit('seashore');
-  await images.generateTile.click();
+  await images.generateFromTile();
   await images.generate.generate();
   await expect(images.generate.options).toHaveCount(1);
   await expect(images.generate.status).toHaveText(
     'One option came back. You can change it with a short instruction before using it.',
   );
   // With no sentence from the model, the picture arrives without alt text and is not the cover.
-  await images.generate.use('Add to event').click();
+  await images.generate.useIt('Add to event');
   await expect(images.photo('Image 4 without alt text — Generated — No alt')).toBeVisible();
 });
 
@@ -160,7 +160,7 @@ test('says when the model declines, a limit is reached or the options are gone (
   const { generate } = images;
   await images.visit('seashore');
   await images.startUpload();
-  await images.generateInstead.click();
+  await images.generateFromUpload();
   await expect(images.upload.dialog).toBeHidden();
   await expect(generate.dialog).toBeVisible();
 
@@ -205,7 +205,7 @@ test('says when the model declines, a limit is reached or the options are gone (
     409,
     'These options have expired. Generate again.',
   );
-  await generate.use('Add to event').click();
+  await generate.useIt('Add to event');
   await expect(generate.alert).toHaveText('These options have expired. Generate again.');
   await expect(generate.options).toHaveCount(0);
   await expect(generate.start).toBeVisible();
@@ -218,7 +218,7 @@ test('generates a hero in the Hero image sheet and uses it (L2-365)', async ({ a
   await collection.replaceHero();
   await expect(collection.generateHero).toBeVisible();
   await collection.checkAccessibility();
-  await collection.generateHero.click();
+  await collection.startGeneratingHero();
   await expect(collection.generateSheet).toBeVisible();
   await expect(collection.use).toBeHidden();
   await expect(generate.prompt).toHaveValue(
@@ -229,15 +229,15 @@ test('generates a hero in the Hero image sheet and uses it (L2-365)', async ({ a
   await expect(generate.note).toContainText('Nano Banana Pro (Gemini 3 Pro Image)');
   await expect(generate.note).toContainText('on the collection’s page');
 
-  await collection.backToLibrary.click();
+  await collection.returnToLibrary();
   await expect(collection.sheet).toBeVisible();
-  await collection.generateHero.click();
+  await collection.startGeneratingHero();
   await generate.generate();
   await expect(generate.options).toHaveCount(2);
   expect(api.generations[0].kind).toBe('hero');
   await collection.checkAccessibility();
   await generate.pick(2);
-  await generate.use('Use as hero').click();
+  await generate.useIt('Use as hero');
 
   await expect(collection.sheet).toBeVisible();
   await expect(collection.images).toHaveCount(4);

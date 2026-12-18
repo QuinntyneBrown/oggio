@@ -58,6 +58,18 @@ export class AdminImagesPage extends AdminPage {
   readonly keep = this.confirmation.getByRole('button', { name: 'Keep it' });
   readonly undo = this.button('Undo');
 
+  startGenerating() {
+    return this.generateButton.click();
+  }
+  generateFromEmpty() {
+    return this.generateOne.click();
+  }
+  generateFromTile() {
+    return this.generateTile.click();
+  }
+  generateFromUpload() {
+    return this.generateInstead.click();
+  }
   startUpload() {
     return this.uploadButton.click();
   }

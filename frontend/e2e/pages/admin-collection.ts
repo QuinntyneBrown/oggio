@@ -218,6 +218,12 @@ export class AdminCollectionPage extends AdminPage {
       .getByRole('button', { name: title })
       .click();
   }
+  startGeneratingHero() {
+    return this.generateHero.click();
+  }
+  returnToLibrary() {
+    return this.backToLibrary.click();
+  }
   replaceHero() {
     return this.chooseHero.click();
   }
