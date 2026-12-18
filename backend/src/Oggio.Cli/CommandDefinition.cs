@@ -10,6 +10,7 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
     public bool Images => Name.StartsWith("events images ", StringComparison.Ordinal);
     public bool Collections => Name.StartsWith("collections ", StringComparison.Ordinal);
     public bool Hero => Name.StartsWith("collections hero ", StringComparison.Ordinal);
+    public bool Create => Name == "events create";
     private static readonly string[] Write = ["--local", "--production", "--dry-run", "--confirm", "--json"];
 
     public static readonly CommandDefinition[] All =
@@ -26,6 +27,12 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
             ["og events import --production --input events.json --dry-run",
              "og events import --production --input events.json --confirm",
              "og events import --local --input events.json"]),
+        new("events create", "Create one event from a file that holds its listing, with a picture if you want one.",
+            [.. Write, "--generate-image"], ["--input"],
+            ["og events create --local --input event.json --dry-run",
+             "og events create --production --input event.json --image-file poster.jpg --alt \"Children at a winter market\" --confirm",
+             "og events create --production --input event.json --generate-image --confirm"])
+            { Optional = ["--image-file", "--alt", "--prompt-template"] },
         new("events images set", "Add a picture from a file to one event.",
             [.. Write, "--cover"], ["--event", "--file", "--alt"],
             ["og events images set --production --event <id> --file poster.jpg --alt \"Children at a winter market\" --dry-run"]),
@@ -92,7 +99,9 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
     {
         ["--local"] = "Use the SQLite database on this computer.",
         ["--production"] = "Use the production Azure SQL database with your Microsoft Entra sign-in.",
-        ["--input"] = "The file to read: an event file, an image manifest or a collections file.",
+        ["--input"] = "The file to read: an event file, an image manifest, a collections file or, for create, one listing.",
+        ["--image-file"] = "A landscape JPG or PNG on this computer, for the new event. Needs --alt.",
+        ["--generate-image"] = "Generate the new event's picture with Nano Banana (needs GEMINI_API_KEY).",
         ["--output"] = "The new file to write. An existing file is never replaced.",
         ["--dry-run"] = "Compare and report without writing. Cannot be used with --confirm.",
         ["--confirm"] = "Required for a production write.",
@@ -143,6 +152,13 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
         {
             text.AppendLine("Fetch and generate need exactly one of --event or --missing-only. Generating for more than");
             text.AppendLine("one event needs --limit. A dry run never calls Nano Banana and shows what it would cost.");
+        }
+        if (commands.Any(c => c.Create))
+        {
+            text.AppendLine("create reads one listing, not an event file: Title, Start, End, Venue, Latitude, Longitude, Url, Price,");
+            text.AppendLine("MinAge, MaxAge and Interests, with Start and End carrying an offset such as 2027-01-09T10:00:00-05:00.");
+            text.AppendLine("The event is saved as an event of oggio.ca and is published at once, so preview it with --dry-run first.");
+            text.AppendLine("Running it again changes nothing. If its picture fails the event is kept and og says how to add one.");
         }
         if (commands.Any(c => c.Hero))
         {

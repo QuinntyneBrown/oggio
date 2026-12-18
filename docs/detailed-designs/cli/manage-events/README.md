@@ -28,7 +28,7 @@ og collections events remove --production --collection winter-weekends --event 3
 
 ### Create
 
-1. `TransferReaderV1` and the listing rules check the file. Exactly one listing is required. Problems are printed by JSON path and the run exits 2.
+1. The file holds the listing itself, a JSON object. og wraps it in an event file for the source `https://www.oggio.ca/` and `TransferReaderV1` checks it, so every rule of `og events validate` applies. Problems are printed by JSON path, relative to the listing, and the run exits 2 before a database is opened.
 2. The event's ID is `Verification.EventId(listing)`: a hash of the normalised title, start and venue. An event that exists unchanged is reported "unchanged" and nothing is written. A different venue with the same title on the same day gives a warning on standard error.
 3. `--dry-run` prints the ID and, for `--generate-image`, the prompt from `NanoBanana.Prompt` and the cost. No database write and no model call happens.
 4. Otherwise `TransferCommitter.Apply` saves the listing. A picture then goes through `EventImages.Apply` with an `ImageRequest` for the new ID (`file` or `generated`), so checks, storage, provenance, the "Illustration" label and the cost report are those of `og events images`.
