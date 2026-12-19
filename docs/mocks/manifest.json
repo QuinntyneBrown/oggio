@@ -1282,6 +1282,8 @@
         "activity-search",
         "filters",
         "tags",
+        "row-tags",
+        "row-tags-failed",
         "query",
         "invalid",
         "ask",
@@ -1318,6 +1320,7 @@
         "L2-403",
         "L2-404",
         "L2-405",
+        "L2-406",
         "L2-119"
       ],
       "not_applicable": {}

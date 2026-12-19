@@ -244,13 +244,12 @@ export class AdminEventsPage extends AdminPage {
       .first();
   }
   /** Tab to the next row's link, past the row's actions. */
+  /** Each row has three stops at this width: the event, its actions and its tags (L2-406). */
   async nextRow() {
-    await this.page.keyboard.press('Tab');
-    await this.page.keyboard.press('Tab');
+    for (let stop = 0; stop < 3; stop++) await this.page.keyboard.press('Tab');
   }
   async previousRow() {
-    await this.page.keyboard.press('Shift+Tab');
-    await this.page.keyboard.press('Shift+Tab');
+    for (let stop = 0; stop < 3; stop++) await this.page.keyboard.press('Shift+Tab');
   }
   openFocused() {
     return this.page.keyboard.press('Enter');

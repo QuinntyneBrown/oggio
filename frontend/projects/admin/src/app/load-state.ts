@@ -31,6 +31,8 @@ import { Button, Icon, Skeleton } from '@oggio/components';
             <div class="blank">
               <span class="thumbnail"><og-skeleton shape="rect" height="100%" width="100%" /></span>
               <span><og-skeleton /><og-skeleton /></span>
+              <!-- A row's tags and "Add tags" (L2-406). -->
+              <span class="tags"><og-skeleton shape="rect" height="100%" width="6rem" /></span>
             </div>
           } @else {
             <og-skeleton shape="row" />
@@ -45,7 +47,7 @@ export class LoadState {
   readonly loading = input.required<boolean>();
   readonly error = input.required<unknown>();
   readonly label = input('events');
-  /** The rows that come have a picture and two lines, so the blank ones do too. */
+  /** The rows that come have a picture, two lines and a line of tags, so the blank ones do too. */
   readonly pictures = input(false);
   readonly retry = output<void>();
   /** A refused request says so and offers no retry, which cannot help (L2-387). */

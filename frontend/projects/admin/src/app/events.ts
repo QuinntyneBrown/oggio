@@ -33,6 +33,7 @@ import { LoadState } from './load-state';
 import { Feedback } from './feedback';
 import { Publish } from './publish';
 import { HideSimilar } from './hide-similar';
+import { ItemTags } from './item-tags';
 import { VirtualRows } from './virtual-rows';
 import type { eventRow } from './models';
 
@@ -56,6 +57,7 @@ type Row = ReturnType<typeof eventRow>;
     EventSearchTools,
     Publish,
     HideSimilar,
+    ItemTags,
     RouterLink,
   ],
   templateUrl: './events.html',
@@ -112,8 +114,41 @@ export class Events {
     const tags: Record<string, string[]> = {};
     for (const [id, facts] of Object.entries(this.data()?.facts ?? {}))
       if (facts.tags?.length) tags[id] = facts.tags;
+    for (const [id, saved] of Object.entries(this.retagged()))
+      if (saved.length) tags[id] = saved;
+      else delete tags[id];
     return tags;
   });
+
+  protected readonly none: readonly string[] = [];
+  private readonly injector = inject(Injector);
+  /** The event whose Tags field is open in its row (L2-406). One at a time. */
+  protected readonly tagging = signal<string | null>(null);
+  protected editTags(id: string, item: HTMLElement) {
+    this.tagging.set(id);
+    afterNextRender(() => item.querySelector<HTMLElement>('[role="combobox"]')?.focus(), {
+      injector: this.injector,
+    });
+  }
+  protected doneTagging(item: HTMLElement) {
+    this.tagging.set(null);
+    afterNextRender(() => item.querySelector<HTMLElement>('.retag')?.focus(), {
+      injector: this.injector,
+    });
+  }
+  /**
+   * Keeps the tags as stored in the list itself, so the row, the Tags filter and a query by tag see them at once,
+   * without reading the list again and losing its place (L2-406).
+   */
+  protected retag(id: string, tags: string[]) {
+    this.retagged.update((all) => ({ ...all, [id]: tags }));
+    this.list.source.update((data) => {
+      const facts = data?.facts?.[id];
+      return data && facts ? { ...data, facts: { ...data.facts, [id]: { ...facts, tags } } } : data;
+    });
+  }
+  /** Tags saved from a row, for an event the list holds no facts for. */
+  private readonly retagged = signal<Record<string, string[]>>({});
 
   constructor() {
     const location = inject(Location);

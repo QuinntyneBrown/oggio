@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { AdminPage } from './admin';
+import { TagField } from './admin-tag-field';
 
 /** Text that is exactly this tag. */
 const exactly = (tag: string) => new RegExp(`^${tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
@@ -66,6 +67,43 @@ export class AdminTagFilterPage extends AdminPage {
   address() {
     return decodeURIComponent(new URL(this.page.url()).search);
   }
+  /** How many times the page reads the Events list from now on. */
+  countListReads() {
+    const count = { reads: 0 };
+    this.page.on('request', (request) => {
+      if (new URL(request.url()).pathname === '/api/admin/events') count.reads++;
+    });
+    return count;
+  }
+  scrolled() {
+    return this.page.evaluate(() => scrollY);
+  }
+  /** Scroll to the end of the page, so the virtual list renders its last rows (L2-403). */
+  async scrollToEnd() {
+    await this.page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await this.page.waitForFunction(
+      () => innerHeight + scrollY >= document.documentElement.scrollHeight - 1,
+    );
+  }
+  /** Keys pressed on whatever has focus. */
+  keys(...keys: string[]) {
+    return keys.reduce(
+      (done, key) => done.then(() => this.page.keyboard.press(key)),
+      Promise.resolve(),
+    );
+  }
+  typeKeys(words: string) {
+    return this.page.keyboard.type(words);
+  }
+  /** Words typed in "Search events". */
+  searchFor(words: string) {
+    return this.search.fill(words);
+  }
+  /** The row of the Events list with this title, and its tag controls (L2-406). */
+  event(title: string) {
+    return new RowTags(this.events.filter({ hasText: title }));
+  }
+  readonly search = this.page.getByRole('searchbox', { name: 'Search events' });
   /** The tags a row shows, with the names "+{n}" stands for. */
   shown(row: Locator) {
     return row.locator('og-tag-list');
@@ -85,5 +123,29 @@ export class AdminTagFilterPage extends AdminPage {
   }
   clearFilters() {
     return this.main.getByRole('button', { name: 'Clear filters', exact: true }).click();
+  }
+}
+
+/** The tags of one row of the Events list, added and removed without opening the event (L2-406). */
+export class RowTags {
+  readonly button: Locator;
+  readonly field: TagField;
+  readonly done: Locator;
+  readonly problem: Locator;
+  constructor(readonly row: Locator) {
+    this.button = row.getByRole('button', { name: /^(Add|Edit) tags for / });
+    this.field = new TagField(row.locator('og-tag-input'));
+    this.done = row.getByRole('button', { name: 'Done', exact: true });
+    this.problem = row.getByRole('alert');
+  }
+  open() {
+    return this.button.click();
+  }
+  /** Focus "Add tags" or "Edit tags", as the Tab key would. */
+  reach() {
+    return this.button.focus();
+  }
+  close() {
+    return this.done.click();
   }
 }
