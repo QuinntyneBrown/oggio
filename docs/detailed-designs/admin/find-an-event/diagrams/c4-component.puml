@@ -3,7 +3,8 @@
 LAYOUT_WITH_LEGEND()
 title Component — Find an event
 Container_Boundary(web, "Admin web app") {
-  Component(events, "Events", "Angular", "Rows, tabs, search and\n30-row batches")
+  Component(events, "Events", "Angular", "Rows, tabs and search")
+  Component(virtual, "VirtualRows", "TypeScript", "Renders only the rows\nnear the screen")
   Component(list, "EventList", "TypeScript", "Loads the catalogue and\nmatches the query")
   Component(search, "EventSearch", "TypeScript", "Public event filters, query and sort")
   Component(row, "eventRow", "TypeScript", "Cover, image issue and\navailable actions")
@@ -15,6 +16,7 @@ Container_Boundary(api, "Oggio API") {
   Component(listings, "IListings", "C#", "Reads discovered listings")
 }
 Rel(events, list, "Reads text matches and facts")
+Rel(events, virtual, "Passes the matches in order")
 Rel(events, search, "Applies criteria and restores URL")
 Rel(list, row, "Describes each event")
 Rel(list, client, "Loads events")

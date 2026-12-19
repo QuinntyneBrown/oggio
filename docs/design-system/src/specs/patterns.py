@@ -489,7 +489,10 @@ TABLES = {
                 "selection or pagination.</p>"
                 "<p>The one long list is Find outings, which can hold hundreds of matches. It is a "
                 f"{link('outing-list', 'virtually scrolled outing list')}: one list to the last match, never a Show more button or pages.</p>"
-                "<p>Oggio Admin lists events and members as rows that gain columns on wide screens. Narrow rows keep every field.</p>",
+                "<p>Oggio Admin lists events and members as rows that gain columns on wide screens. Narrow rows keep every field.</p>"
+                "<p>Admin Events can hold thousands of events. It is one virtually scrolled list as well: “412 of 1,240” above it in "
+                "<code>.adm-listhead</code>, only the rows near the screen in the page, and an <code>aria-hidden</code> "
+                "<code>.adm-spacer</code> keeping the height of the rest. See the <a href=\"../../mocks/pages/admin-events/scrolled.html\">scrolled mock</a>.</p>",
     "when": table(["Data", "Use"], [
         ["Weekly plans", f"{link('plan-row', 'Plan rows')}, ordered by day then time"],
         ["The next 7 days", f"{link('day-list', 'Day list')}"],
@@ -497,6 +500,7 @@ TABLES = {
         ["Household answers", f"{link('row-link', 'Row links')}"],
         ["Search results, possibly hundreds", f"{link('outing-list', 'Outing list')}, virtually scrolled"],
         ["Events and members in Oggio Admin", "Admin rows, below"],
+        ["Events in Oggio Admin, possibly thousands", "Admin rows, virtually scrolled, with the count above"],
         ["A comparison across several columns", f"{link('table', 'Table')} (core set, unused)"],
     ]),
     "structure": "<h3>Plan rows</h3>" + ex(ROWS) + "<h3>Day list</h3>" + ex(DAYS)
@@ -512,12 +516,15 @@ TABLES = {
         "Each day is a card: a fixed day column beside the pick on phones, the day above the pick from MD. Confidence and tags wrap.",
         "Admin rows move status and time under the title on narrow screens. Never hide a field that the wide columns show.",
         "A time without its column heading carries a label: “Last signed in: Yesterday”.",
+        "A virtually scrolled list measures its rows again when the width changes, so the reserved height follows the new layout.",
         "The month view puts the chosen day beside the grid from 62rem and below it otherwise.",
     ],
     "accessibility": "<ul><li>Use real lists: <code>ul</code> for plans, <code>ol</code> for days.</li>"
                      "<li>The day and time tile is <code>aria-hidden</code>; the meta line repeats it with the full day name in the mocks "
                      "(shortened to the tile’s day in these examples).</li>"
                      "<li>Each row’s button is named for its row: “Change Ballet”.</li>"
+                     "<li>A virtually scrolled row gives its place with <code>aria-posinset</code> and <code>aria-setsize</code> (“3 of 412”). "
+                     "The row holding keyboard focus, and its neighbours, stay in the page, so Tab and Shift+Tab reach every row in order.</li>"
                      "<li>A truncated value needs its full text somewhere reachable; the mocks use <code>title</code>, which touch and keyboard users cannot open.</li></ul>",
     "content": [
         "Times in rows use the 24-hour clock with an en dash: 16:00 – 17:00.",
@@ -529,7 +536,7 @@ TABLES = {
                + day("Tuesday", "Tue 16", "Lego builders", "likely") + "</ol>"), "Skip days, which reads as missing data."),
     ],
     "sources": ["pages/plans/default", "pages/plans/loading", "pages/plans/limit", "pages/ahead/default", "pages/ahead/month",
-                "pages/household/default", "pages/admin-events/default", "pages/admin-events/review", "pages/admin-admins/default",
+                "pages/household/default", "pages/admin-events/default", "pages/admin-events/review", "pages/admin-events/scrolled", "pages/admin-admins/default",
                 "pages/admin-import/default", "pages/admin-import/errors"],
 }
 

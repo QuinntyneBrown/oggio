@@ -101,28 +101,6 @@ test('distinguishes loading, retry, empty catalogue and a filter with no matches
   await expect(events.homeMarker(first.title)).toBeVisible();
 });
 
-test('loads a second batch of results and resets the limit when the query changes', async ({
-  events,
-  api,
-}) => {
-  api.data.events = Array.from({ length: 31 }, (_, i) => ({
-    ...api.data.events[0],
-    id: String(i),
-    title: 'Event ' + (i + 1),
-  }));
-  await events.open();
-  await expect(events.rows).toHaveCount(30);
-  await events.loadMore();
-  await expect(events.rows).toHaveCount(31);
-  await expect(events.more).toBeHidden();
-  await events.search('Event 31');
-  await expect(events.rows).toHaveCount(1);
-  await expect(events.row('Event 31')).toBeVisible();
-  await events.search('');
-  await expect(events.rows).toHaveCount(30);
-  await expect(events.more).toBeVisible();
-});
-
 test('guards ineligible picks and opens the gallery with the keyboard menu', async ({
   events,
   api,

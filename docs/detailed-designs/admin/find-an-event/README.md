@@ -18,7 +18,19 @@ An **event** is the original Charlie Brown Christmas concert, an upcoming listin
 | An image has no description | `n missing alt text` |
 | No image is the cover | `No cover` |
 
-The tabs apply after the query. "Needs images" keeps rows with an issue and "Drafts" keeps unpublished rows. “Score review” keeps rows with a proposed score. Each count covers the rows that pass the text search and applied query before the tab takes effect. `visible` shows 30 rows. "Show more events" adds 30. A change of query or tab returns to the first 30.
+The tabs apply after the query. "Needs images" keeps rows with an issue and "Drafts" keeps unpublished rows. “Score review” keeps rows with a proposed score. Each count covers the rows that pass the text search and applied query before the tab takes effect. Every match is one continuous list; see [Scrolling](#scrolling).
+
+### Scrolling
+
+Admin Events follows the [Events design](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=wE29xa2zP5EaRRw46wkpkE): one list with "{shown} of {all}" above it, such as "412 of 1,240", and no "Show more events" button (L2-403). `results` holds every match, so a list of thousands would put thousands of rows, pictures and menus in the page. `VirtualRows` (`virtual-rows.ts`) keeps only the rows near the screen, the way Find outings does (L2-112).
+
+`VirtualRows` takes the keys of the matches in order. It measures where the list sits against the window on scroll and resize, at most once per frame, and the height of each row once it renders. A row that has not rendered yet is assumed to be as tall as the first rows measured, or 88 px before any is. From the offsets it renders the rows on screen plus one screen height above and below, at most 60, and one `aria-hidden` spacer before and after them holding the height of the rest. The scrollbar therefore covers the whole list, and the page does not jump as rows come and go.
+
+Each rendered row carries `aria-posinset` and `aria-setsize`, so a screen reader says "3 of 412". Focus inside the list pins the focused row and its neighbours in the page wherever the window is, so Tab and Shift+Tab reach every row in order and the browser scrolls each into view.
+
+A new set of keys, from the search, filters, query, tab or order, discards the measurements. When the list's top is above the screen at that moment, the window scrolls back to it, so the list starts again from the first match. The list sets `overflow-anchor: none`, so the browser never shifts the page to make up for rows that come and go. Returning to the list (`L2-402`) records where the opened row stood in the window, and `reveal` puts it back there, measuring again as rows render until it stands in the same place.
+
+Nothing is fetched while scrolling: `EventList` loaded every event with one request, and its loading and failure states (`LoadState`) are the only ones the list has.
 
 Each row shows the same facts at every width. Its picture is 80 by 56 px, and 96 by 64 px from 48rem (768 px). The layout changes at 62rem (992 px):
 
@@ -45,28 +57,29 @@ The row link and "Manage images" open `/events/:id/images`. "Put on the home pag
 
 ### Return to the list
 
-An editor often works through many events one by one, so coming back must not lose their place (`L2-402`). `EventsReturn` (`events-return.ts`) is a root service that holds one place in memory: the list's address, the event that was opened, how many rows "Show more events" had shown and how far the window was scrolled.
+An editor often works through many events one by one, so coming back must not lose their place (`L2-402`). `EventsReturn` (`events-return.ts`) is a root service that holds one place in memory: the list's address, the event that was opened and how far the window was scrolled.
 
 `Events` listens to the router. When a navigation starts towards `/events/:id/images`, `/score` or `/details`, from a row link or the actions menu, it calls `leave` with the address the browser shows. That address already holds the search in `q`, the query in `query`, the tab in `show` and any tags, because the list replaces its address as they change.
 
 The back link on Images, Score and Details, and their "Return to Events" and "Back to events" links, ask `link(id)` for their address. When the place names this event they get the list's address; otherwise, after a direct link or a reload, they get the plain `/events`. Moving between an event's views keeps the place, so the way back still works.
 
-When `Events` opens, it calls `find` with its own address. A match means it was reached by "< Events" or by the browser's Back, which returns to the history entry the list replaced. The list then starts with as many rows as were shown, and never fewer than 30. It loads the events again, so a change saved on the event's page shows in its row. After the router's own scroll to the top, and once the rows have rendered, the list scrolls back. If the opened event is still out of view, because rows changed, it is scrolled to the middle of the window. Then the place stops applying, and a new query or tab returns to the first 30 rows as before.
+When `Events` opens, it calls `find` with its own address. A match means it was reached by "< Events" or by the browser's Back, which returns to the history entry the list replaced. Every match is in the list again (see [Scrolling](#scrolling)). It loads the events again, so a change saved on the event's page shows in its row. After the router's own scroll to the top, and once the rows have rendered, the list scrolls back. If the opened event is still out of view, because rows changed or were measured again, `VirtualRows.reveal` scrolls it to the middle of the window and so brings it into the page. Then the place stops applying, and a new query or tab starts the list again from the top.
 
 The place is not stored in the browser, so a reload or a new tab opens the list from its address alone, as a shared link does.
 
-(../../../../frontend/projects/admin/src/app/events.ts) · [events.html](../../../../frontend/projects/admin/src/app/events.html) · [events.scss](../../../../frontend/projects/admin/src/app/events.scss) · [catalogue.ts](../../../../frontend/projects/admin/src/app/catalogue.ts) · [models.ts](../../../../frontend/projects/admin/src/app/models.ts) · [AdminEventsController.cs](../../../../backend/src/Oggio.Api/Controllers/AdminEventsController.cs) · [AdminCatalogue.cs](../../../../backend/src/Oggio.Api/Admin/AdminCatalogue.cs)
+**Implementation references** — [events.ts](../../../../frontend/projects/admin/src/app/events.ts) · [virtual-rows.ts](../../../../frontend/projects/admin/src/app/virtual-rows.ts) · [events-return.ts](../../../../frontend/projects/admin/src/app/events-return.ts) · [events.html](../../../../frontend/projects/admin/src/app/events.html) · [events.scss](../../../../frontend/projects/admin/src/app/events.scss) · [catalogue.ts](../../../../frontend/projects/admin/src/app/catalogue.ts) · [models.ts](../../../../frontend/projects/admin/src/app/models.ts) · [AdminEventsController.cs](../../../../backend/src/Oggio.Api/Controllers/AdminEventsController.cs) · [AdminCatalogue.cs](../../../../backend/src/Oggio.Api/Admin/AdminCatalogue.cs)
 
-**Acceptance tests** — [admin-events.spec.ts](../../../../frontend/e2e/specs/admin-events.spec.ts) · [admin-events-return.spec.ts](../../../../frontend/e2e/specs/admin-events-return.spec.ts) · [admin-events-design.spec.ts](../../../../frontend/e2e/specs/admin-events-design.spec.ts)
+**Acceptance tests** — [admin-events.spec.ts](../../../../frontend/e2e/specs/admin-events.spec.ts) · [admin-events-return.spec.ts](../../../../frontend/e2e/specs/admin-events-return.spec.ts) · [admin-events-scroll.spec.ts](../../../../frontend/e2e/specs/admin-events-scroll.spec.ts) · [admin-events-design.spec.ts](../../../../frontend/e2e/specs/admin-events-design.spec.ts)
 
-**Mocks** — [Events](../../../mocks/pages/admin-events/default.html) · [Needs images](../../../mocks/pages/admin-events/needs.html) · [Drafts](../../../mocks/pages/admin-events/drafts.html) · [No results](../../../mocks/pages/admin-events/no-results.html)
+**Mocks** — [Events](../../../mocks/pages/admin-events/default.html) · [Needs images](../../../mocks/pages/admin-events/needs.html) · [Drafts](../../../mocks/pages/admin-events/drafts.html) · [No results](../../../mocks/pages/admin-events/no-results.html) · [Scrolled](../../../mocks/pages/admin-events/scrolled.html)
 
 ## Requirements
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
 | [`L2-115`](../../../specs/L2.md#l2-115-admin-event-list) | `L1-025` | `/events` shall list the original concert, upcoming listings and the selected pick. Each row shall show its title, date, venue, cover state, image count, missing descriptions, publication state and any Home marker at every width from 320 px. Search, query, activities, filters and order shall combine with all four tabs and survive reload. Opening an event shall open its gallery. |
-| [`L2-402`](../../../specs/L2.md#l2-402-return-to-the-events-list-as-it-was-left) | `L1-025` | "< Events" on an event's pages and the browser's Back shall return to the Events list with the same search, filters, tab, tags, order, rows shown and scroll, with the opened event in view. An event opened another way shall return to the plain list. |
+| [`L2-402`](../../../specs/L2.md#l2-402-return-to-the-events-list-as-it-was-left) | `L1-025` | "< Events" on an event's pages and the browser's Back shall return to the Events list with the same search, filters, tab, tags, order and scroll, with the opened event in view. An event opened another way shall return to the plain list. |
+| [`L2-403`](../../../specs/L2.md#l2-403-scroll-through-every-admin-event) | `L1-025` | Admin Events shall list every match in one virtually scrolled list with no "Show more events" button, the count "{shown} of {all}" above it, at most 60 rows in the page, positions for assistive technology and every row reachable by keyboard. |
 | [`L2-085`](../../../specs/L2.md#l2-085-reflow) | `L1-019` | The event list shall reflow at 320 px without horizontal scrolling. |
 
 ## Diagrams
@@ -85,7 +98,7 @@ The admin web app makes one request for the list. The API reads listings and sav
 
 ### Components
 
-`EventList` owns the data and query. `Events` owns the tab and the number of visible rows.
+`EventList` owns the data and query. `Events` owns the tab. `VirtualRows` decides which rows are in the page.
 
 ![Components — Find an event](diagrams/c4-component.png)
 
@@ -106,6 +119,12 @@ Search and filters run in the browser on the loaded catalogue. [Activity selecti
 The row link and the menu reach the same gallery. Publication continues in the `L2-117` confirmation.
 
 ![Behaviour — Open a gallery](diagrams/sequence-open-a-gallery.png)
+
+### Behaviour — Scroll through the events
+
+Scrolling only moves the window of rendered rows. New matches start the list again from the top.
+
+![Behaviour — Scroll through the events](diagrams/sequence-scroll.png)
 
 ### Behaviour — Return to the list
 

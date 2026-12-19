@@ -1,0 +1,23 @@
+@startuml
+title Behaviour — Scroll through the events
+actor Member
+participant "Events" as events
+participant "VirtualRows" as rows
+participant "Browser" as browser
+Member -> browser : Scroll the page
+browser -> rows : scroll event
+rows -> rows : schedule one measurement this frame
+rows -> browser : list top, window height
+rows -> rows : rows on screen ± one screen height, at most 60
+rows --> events : blocks: spacer, rows, spacer
+events -> browser : render rows with aria-posinset and aria-setsize
+browser -> rows : measured row heights
+rows -> rows : adjust the spacers
+Member -> events : Change the search, filters, tab or order
+events -> rows : new keys
+rows -> rows : discard measurements
+alt list top above the screen
+  rows -> browser : scroll back to the list's top
+end
+note over events : No request: EventList already holds every event
+@enduml
