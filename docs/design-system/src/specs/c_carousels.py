@@ -47,9 +47,8 @@ def one(markup, wide=False):
 ALL = "pages/today-carousel/default"
 FREE = part(ALL, "event-card", 0)                       # free, with a score
 PAID = next(c for c in (part(ALL, "event-card", i) for i in range(34)) if "event-card__free" not in c)
-WIDE = part("pages/today/default", "event-card", 0)     # first card of the wide carousel that leads Today
-WEEKEND_ROW = part("pages/today/default", "carousel", 13)  # "Coming up this weekend": the wide row that closes Today
-WEEKEND_CARD = re.search(r"<li>(<a class=\"event-card\".*?</a>)<span class=\"event-card__tools\">", WEEKEND_ROW, re.S).group(1)
+WIDE = part("pages/today-carousel/default", "event-card", 0)     # first card of the wide carousel that leads Today
+WEEKEND_CARD = part("pages/today-carousel/weekend", "event-card", 0)  # a card of "Coming up this weekend", which leads with its weekday
 STATIC_CARD = part("pages/admin-carousel/default", "event-card", 0)  # the admin preview: not a link
 GRID = '<ul class="event-grid">' + "".join(f"<li>{part(ALL, 'event-card', i)}</li>" for i in range(5)) + "</ul>"
 GRID_LOADING = part("pages/today-carousel/loading", "event-grid")

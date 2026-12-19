@@ -7,8 +7,8 @@
 <meta name="mock:kind" content="page">
 <meta name="mock:screen" content="today">
 <meta name="mock:state" content="loading">
-<meta name="mock:requirements" content="L2-412 L2-413 L2-414 L2-368 L2-278 L2-279 L2-244 L2-245 L2-246 L2-247 L2-011 L2-032 L2-033 L2-034 L2-035 L2-036 L2-236 L2-237 L2-240 L2-241 L2-243 L2-037 L2-039 L2-048 L2-052 L2-061 L2-062 L2-073 L2-074 L2-084 L2-125 L2-135 L2-136 L2-137 L2-139 L2-309 L2-311 L2-075 L2-076 L2-238 L2-239 L2-078 L2-079 L2-080 L2-082 L2-083 L2-085 L2-086 L2-089 L2-109 L2-173 L2-174">
-<meta name="description" content="Placeholder blocks shaped like the pick strip while today is checked.">
+<meta name="mock:requirements" content="L2-412 L2-413 L2-414 L2-368 L2-278 L2-279 L2-244 L2-245 L2-246 L2-247 L2-011 L2-032 L2-033 L2-034 L2-035 L2-036 L2-236 L2-237 L2-240 L2-241 L2-243 L2-037 L2-039 L2-048 L2-052 L2-061 L2-062 L2-073 L2-074 L2-084 L2-125 L2-135 L2-136 L2-137 L2-139 L2-309 L2-311 L2-415 L2-416 L2-075 L2-076 L2-238 L2-239 L2-078 L2-079 L2-080 L2-082 L2-083 L2-085 L2-086 L2-089 L2-109 L2-173 L2-174">
+<meta name="description" content="Placeholders shaped like the pick strips, the vibe chips and five posters while today is checked.">
 <link rel="stylesheet" href="../../../design-system/tokens/tokens.css">
 <link rel="stylesheet" href="../../../design-system/assets/components.css">
 <link rel="stylesheet" href="../../assets/mock.css">
@@ -27,11 +27,12 @@
       <div class="page page--wide page--today">
         <h1 class="visually-hidden">Today</h1>
         <section aria-label="Finding today's picks" aria-busy="true">
-      <div class="pick-swiper" aria-hidden="true">
-        <div class="pick-card"><span class="skeleton skeleton--art"></span><div class="pick-card__body"><span class="skeleton skeleton--text" style="width: 50%;"></span><span class="skeleton skeleton--title" style="width: 70%;"></span><span class="skeleton skeleton--text"></span><span class="skeleton skeleton--row"></span></div></div><div class="pick-card"><span class="skeleton skeleton--art"></span><div class="pick-card__body"><span class="skeleton skeleton--text" style="width: 50%;"></span><span class="skeleton skeleton--title" style="width: 70%;"></span><span class="skeleton skeleton--text"></span><span class="skeleton skeleton--row"></span></div></div>
-      </div>
+      <span class="skeleton skeleton--title" style="width: 60%; height: 2.25rem;" aria-hidden="true"></span>
+      <div class="today-picks-loading" aria-hidden="true"><span class="skeleton"></span><span class="skeleton"></span></div>
       <p class="hint" role="status" style="margin-top: var(--space-4);"><svg class="icon spin" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>Checking this morning's listings…</p>
       </section>
+      <div class="vibe"><h2 class="vibe__title">Pick your vibe</h2><div class="chip-row" role="group" aria-label="Vibe"><button class="chip" type="button" aria-pressed="true" data-mock-href="../../pages/today/default.html">All</button><button class="chip" type="button" aria-pressed="false" data-mock-href="../../pages/today/vibe.html">Outdoors</button><button class="chip" type="button" aria-pressed="false" data-mock-href="../../pages/today/default.html">Animals</button><button class="chip" type="button" aria-pressed="false" data-mock-href="../../pages/today/default.html">Creative</button><button class="chip" type="button" aria-pressed="false" data-mock-href="../../pages/today/default.html">Culture</button><button class="chip" type="button" aria-pressed="false" data-mock-href="../../pages/today/default.html">Music</button><button class="chip" type="button" aria-pressed="false" data-mock-href="../../pages/today/default.html">Active</button><button class="chip" type="button" aria-pressed="false" data-mock-href="../../pages/today/default.html">Free</button><button class="chip" type="button" aria-pressed="false" data-mock-href="../../pages/today/default.html">Little ones</button></div></div>
+      <div class="poster-skeletons" aria-hidden="true"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div>
 
       </div>
   </main>
@@ -42,7 +43,7 @@
 <nav class="mock-bar" aria-label="Mock navigation">
   <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">⌂</a>
   <span class="mock-bar__screen">Today</span>
-  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="second.html">second</a></li><li><a href="one.html">one</a></li><li><a href="picks-only.html">picks-only</a></li><li><a href="adding.html">adding</a></li><li><a href="added.html">added</a></li><li><a href="clash.html">clash</a></li><li><a href="add-failed.html">add-failed</a></li><li><a href="carousels-loading.html">carousels-loading</a></li><li><a href="carousels-error.html">carousels-error</a></li><li><a href="empty.html">empty</a></li><li><a href="loading.html" aria-current="page">loading</a></li><li><a href="error.html">error</a></li><li><a href="sample.html">sample</a></li><li><a href="rephrasing.html">rephrasing</a></li><li><a href="rephrased.html">rephrased</a></li><li><a href="edge.html">edge</a></li><li><a href="no-saved.html">no-saved</a></li><li><a href="no-weekend.html">no-weekend</a></li><li><a href="saving.html">saving</a></li><li><a href="saved.html">saved</a></li><li><a href="save-failed.html">save-failed</a></li><li><a href="films.html">films</a></li><li><a href="personalised.html">personalised</a></li><li><a href="live.html">live</a></li><li><a href="mixed.html">mixed</a></li></ul>
+  <ul class="mock-bar__states"><li><a href="default.html">default</a></li><li><a href="menu.html">menu</a></li><li><a href="vibe.html">vibe</a></li><li><a href="no-match.html">no-match</a></li><li><a href="second.html">second</a></li><li><a href="one.html">one</a></li><li><a href="picks-only.html">picks-only</a></li><li><a href="adding.html">adding</a></li><li><a href="added.html">added</a></li><li><a href="clash.html">clash</a></li><li><a href="add-failed.html">add-failed</a></li><li><a href="carousels-loading.html">carousels-loading</a></li><li><a href="carousels-error.html">carousels-error</a></li><li><a href="empty.html">empty</a></li><li><a href="loading.html" aria-current="page">loading</a></li><li><a href="error.html">error</a></li><li><a href="sample.html">sample</a></li><li><a href="rephrasing.html">rephrasing</a></li><li><a href="rephrased.html">rephrased</a></li><li><a href="edge.html">edge</a></li><li><a href="no-saved.html">no-saved</a></li><li><a href="no-weekend.html">no-weekend</a></li><li><a href="saving.html">saving</a></li><li><a href="saved.html">saved</a></li><li><a href="save-failed.html">save-failed</a></li><li><a href="films.html">films</a></li><li><a href="personalised.html">personalised</a></li><li><a href="live.html">live</a></li><li><a href="mixed.html">mixed</a></li></ul>
   <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
   <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
 </nav>

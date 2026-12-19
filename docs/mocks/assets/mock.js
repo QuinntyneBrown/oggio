@@ -68,7 +68,10 @@
     function update() {
       var max = track.scrollWidth - track.clientWidth - 1;
       buttons.forEach(function (button) {
-        button.disabled = button.dataset.carouselScroll === 'back' ? track.scrollLeft <= 0 : track.scrollLeft >= max;
+        var off = button.dataset.carouselScroll === 'back' ? track.scrollLeft <= 0 : track.scrollLeft >= max;
+        // A poster row's edge buttons leave at their end; the older rows disable theirs (L2-136).
+        if (button.classList.contains('carousel__edge')) button.hidden = off;
+        else button.disabled = off;
       });
     }
     buttons.forEach(function (button) {

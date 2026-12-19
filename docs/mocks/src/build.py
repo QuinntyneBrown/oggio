@@ -129,6 +129,9 @@ ICONS = {
     "ban": '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
     "bus": '<path d="M8 6v6M16 6v6M2 12h20M18 18h2a1 1 0 0 0 1-1V7a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v10a1 1 0 0 0 1 1h2M10 18h4"/><circle cx="8" cy="18" r="2"/><circle cx="16" cy="18" r="2"/>',
     "message-circle": '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+    "heart": '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>',
+    "bookmark": '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
+    "calendar-days": '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
     "more-horizontal": '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
 }
 
@@ -910,11 +913,11 @@ add("setup-plans", "error", "A change to a weekly plan fails. Previously saved p
             top=save_failed("Couldn't update your plans. Please try again.", note="Plans already added are saved.", focus=True), **_COMMON))
 
 # ---- Today (L2-032 – L2-039, L2-048, L2-052, L2-061, L2-062, L2-073, L2-074) ----------------------
-screen("today", "page", "Today", ["default", "second", "one", "picks-only", "adding", "added", "clash", "add-failed", "carousels-loading",
+screen("today", "page", "Today", ["default", "menu", "vibe", "no-match", "second", "one", "picks-only", "adding", "added", "clash", "add-failed", "carousels-loading",
                                   "carousels-error", "empty", "loading", "error", "sample", "rephrasing", "rephrased", "edge", "no-saved", "no-weekend",
                                   "saving", "saved", "save-failed", "films", "personalised", "live", "mixed"],
        route="/today", reqs="L2-412 L2-413 L2-414 L2-368 L2-278 L2-279 L2-244 L2-245 L2-246 L2-247 L2-011 L2-032 L2-033 L2-034 L2-035 L2-036 L2-236 L2-237 L2-240 L2-241 L2-243 L2-037 L2-039 L2-048 L2-052 L2-061 L2-062 L2-073 L2-074 L2-084 "
-                            "L2-125 L2-135 L2-136 L2-137 L2-139 L2-309 L2-311 " + R_APP)
+                            "L2-125 L2-135 L2-136 L2-137 L2-139 L2-309 L2-311 L2-415 L2-416 " + R_APP)
 
 
 def meta(p):
@@ -971,34 +974,90 @@ def not_interested(p):
             f'<span class="visually-hidden">: {esc(p["title"])}</span></button>')
 
 
-def pick_card(p, n, *, state="idle", rephrase="idle", why_text=None, why_extra="", sample=False, clash=None, save="idle"):
-    """One card of the swipeable strip (L2-236, L2-237)."""
-    check = (f'<span class="verified verified--sample">{icon("info")}Sample only</span>' if sample else
-             f'<span class="verified">{icon("badge-check")}{p["check"]}</span>')
-    link = ('<p class="text-caption">Samples have no listing page.</p>' if sample else
-            f'<a class="btn btn--link btn--sm" href="{OPL}" target="_blank" rel="noopener noreferrer">See the listing{icon("arrow-up-right")}'
-            f'<span class="visually-hidden"> for {p["title"]} (opens in a new tab)</span></a>')
+def strip_facts(p):
+    return (f'<p class="pick-strip__facts"><span>{icon("clock")}<span class="visually-hidden">When: </span>{p["when"]}</span>'
+            f'<span>{icon("ticket")}<span class="visually-hidden">Price: </span>{p["price"]}</span>'
+            f'<span>{icon("car")}<span class="visually-hidden">Travel: </span>{p["travel"]}</span></p>')
+
+
+def strip_add(p, state="idle", clash=None):
+    """The compact "Add to today’s plans" pill (L2-240): 32 px inside a 44 px target, with every state of the full card."""
+    ttl = f'<span class="visually-hidden">: {p["title"]}</span>'
+    if state == "adding":
+        return f'<button class="pill-button" type="button" aria-busy="true" disabled>{icon("loader")}Adding…{ttl}</button>'
+    if state == "added":
+        return (f'<button class="pill-button" type="button" aria-pressed="true" data-mock-href="{P("today")}">{icon("check")}In today’s plans'
+                f'<span class="visually-hidden">: {p["title"]}. Select to remove it.</span></button>')
+    if state == "clash":
+        return f'<button class="pill-button" type="button" disabled aria-describedby="clash-note">{icon("plus")}Clashes with your plans</button>'
+    if state == "failed":
+        return f'<button class="pill-button" type="button" data-mock-href="{P("today", "adding")}">{icon("refresh")}Try again{ttl}</button>'
+    return f'<button class="pill-button" type="button" data-mock-href="{P("today", "adding")}">{icon("plus")}Add to today’s plans{ttl}</button>'
+
+
+def strip_note(state, clash):
+    if state == "clash":
+        return f'<p class="pick-strip__note" id="clash-note">It overlaps {clash[0]}, {clash[1]}.</p>'
+    if state == "failed":
+        return ('<div class="alert alert--danger add-plan__alert" role="alert">' + icon("alert-circle") +
+                '<div class="alert__body"><p>Couldn’t add it to today’s plans. Please try again.</p></div></div>')
+    return ""
+
+
+def pick_menu(p, n, *, rephrase="idle", why_text=None, why_extra="", sample=False, save="idle"):
+    """What waits behind ⋯ (L2-237): why it fits, the check, then the listing, Share, Save event and Not interested."""
+    check = (f'<p class="pick-menu__check">{icon("info")}Sample only</p>' if sample else
+             f'<p class="pick-menu__check">{icon("badge-check")}{p["check"]}</p>')
     reph = "" if rephrase == "hidden" or sample else rephrase_btn(rephrase)
-    return f'''<article class="pick-card" aria-labelledby="pick-{n}">
-          <div class="pick-card__art">{art("art--pick", "leaf" if n == 2 else "")}</div>
-          <div class="pick-card__body">
-            {meta(p)}
-            <h2 class="pick__title" id="pick-{n}">{p["title"] if sample else events.title_link(globals(), p["title"])}</h2>
-            <p class="pick__where">{p["where"]}</p>
-            {why(why_text or p["why"], why_extra)}
-            <p class="pick-card__facts"><span>{p.get("ages", "All ages")}</span>{check}</p>
-            <div class="pick-card__foot">
-              {add_plan(p, state, clash)}
-              <div class="pick-card__links">{link}{"" if sample else share.button(globals(), p["title"], small=True) + save_event(p, save) + not_interested(p)}{reph}</div>
+    saved = {"idle": "Save event", "saving": "Saving…", "saved": "Saved", "failed": "Retry save"}[save]
+    error = '<p class="pick-menu__why" role="alert">Couldn’t save this event.</p>' if save == "failed" else ""
+    items = "" if sample else (
+        f'<li><a class="pick-menu__item" role="menuitem" href="{OPL}" target="_blank" rel="noopener noreferrer">{icon("arrow-up-right")}See the listing'
+        f'<span class="visually-hidden"> for {p["title"]} (opens in a new tab)</span></a></li>'
+        f'<li><a class="pick-menu__item" role="menuitem" href="{P("share")}">{icon("share")}Share</a></li>'
+        f'<li><button class="pick-menu__item" role="menuitem" type="button"{"" if save in ("saving", "saved") else " data-mock-href=" + chr(34) + P("today", "saving") + chr(34)}>'
+        f'{icon("bookmark")}{saved}</button></li>'
+        f'<li><button class="pick-menu__item" role="menuitem" type="button" data-mock-href="{D("not-interested")}">{icon("eye-off")}Not interested</button></li>')
+    return (f'<div class="pick-menu" role="menu" aria-label="More for {esc(p["title"])}" id="pick-menu-{n}">'
+            f'<p class="pick-menu__why"><span class="visually-hidden">Why it fits: </span>{why_text or p["why"]}{why_extra}</p>{reph}'
+            f'{check}{error}<ul class="pick-menu__items" role="none">{items.replace("<li>", chr(60) + "li role=" + chr(34) + "none" + chr(34) + ">")}</ul></div>')
+
+
+def pick_card(p, n, *, state="idle", rephrase="idle", why_text=None, why_extra="", sample=False, clash=None, save="idle", menu=False):
+    """One of today's picks as a slim strip (L2-033, L2-034). Everything else waits in ⋯ (L2-237)."""
+    open_menu = menu or save != "idle" or rephrase == "busy" or why_extra
+    title = p["title"] if sample else events.title_link(globals(), p["title"])
+    more = (f'<button class="round-button" type="button" aria-label="More for {esc(p["title"])}" aria-haspopup="menu" '
+            f'aria-expanded="{"true" if open_menu else "false"}" aria-controls="pick-menu-{n}" data-mock-href="{P("today", "default" if open_menu else "menu")}">{icon("more-horizontal")}</button>')
+    return f'''<article class="pick-strip" aria-labelledby="pick-{n}" title="{esc(why_text or p["why"])}">
+          <a class="pick-strip__art" href="{P("event")}" aria-label="Open {esc(p["title"])}">{art("art--pick", "leaf" if n == 2 else "")}</a>
+          <div class="pick-strip__body">
+            {strip_facts(p)}
+            <h2 class="pick-strip__title" id="pick-{n}">{title}</h2>
+            <p class="pick-strip__where">{p["where"]}</p>
+            {strip_note(state, clash)}
+            <div class="pick-strip__foot">
+              {strip_add(p, state, clash)}
+              {more}
+              {pick_menu(p, n, rephrase=rephrase, why_text=why_text, why_extra=why_extra, sample=sample, save=save) if open_menu else ""}
             </div>
           </div>
         </article>'''
 
 
+PICKED_FOR = "Picked for Maya, Luca, Leo and Ada · Within 25 min of Ottawa · one car"
+
+
+def picked_line():
+    """Who the picks are for, then Personalisation and the week ahead (L2-236 criterion 3)."""
+    return (f'<p class="today-line"><span>{PICKED_FOR}</span><a href="{P("personalisation")}">Personalisation</a>'
+            f'<a href="{P("ahead")}">The week ahead{icon("arrow-right")}</a></p>')
+
+
 def pick_strip(*cards, scroll_to=None, sample=False):
-    one = " pick-swiper--one" if len(cards) == 1 else ""
-    sc = f' data-mock-scroll-to="{scroll_to}"' if scroll_to else ""
-    return f'<section class="pick-swiper{one}" aria-label="Today’s picks"{sc}>\n        {"".join(cards)}\n      </section>{"" if sample else LICENCE}'
+    one = " today-picks--one" if len(cards) == 1 else ""
+    return (f'<section class="today-picks{one}" aria-label="Today’s picks">\n        {"".join(cards)}\n      </section>'
+            f'{"" if sample else LICENCE}{picked_line()}')
 
 
 def coming_up():
@@ -1157,28 +1216,103 @@ def event_card(key):
             f'<span class="event-card__title">{title}</span><span class="event-card__where">{venue}</span></a>{send}')
 
 
-def carousel(slug, *, preview=False, collection=False):
-    title, sub, wide, keys = CAROUSELS[slug]
-    count = len(keys)
+# Vibes (L2-415 criterion 3), from each event's activities, price and ages. The pool's photo stands in for its activities.
+_VIBE_OF = {"outdoors": ["outdoors"], "swim": ["active"], "hockey": ["active"], "basketball": ["active"], "music": ["music"],
+            "crafts": ["creative"], "food": ["creative"], "museum": ["culture"], "faith": ["culture"], "toddler": ["little"]}
+_ANIMALS = {"farm", "turtle", "birds", "farmday", "bugs"}
+VIBES = [("all", "All"), ("outdoors", "Outdoors"), ("animals", "Animals"), ("creative", "Creative"), ("culture", "Culture"),
+         ("music", "Music"), ("active", "Active"), ("free", "Free"), ("little", "Little ones")]
+WHENS = [("today", "Today"), ("weekend", "This weekend"), ("week", "This week")]
+
+
+def vibes(key):
+    found = list(_VIBE_OF.get(EVERY[key][5], []))
+    if key in _ANIMALS:
+        found = ["animals", "outdoors"]
+    if EVERY[key][4] == "Free":
+        found.append("free")
+    if key in ("dance", "softplay", "yoga", "gardenstory", "picnic"):
+        found.append("little")
+    return found
+
+
+def poster_day(start):
+    if start.startswith("Sun "):
+        return "Sun 14 Jun · " + start[4:]
+    if start.startswith("Sat "):
+        return "Today · " + start[4:]
+    return "Today · " + start
+
+
+def poster_card(key, rank=None, saved=False):
+    """A tall 2:3 poster (L2-137): the image, the title, the day and start, the venue and price. Heart and ⋯ sit outside the link."""
+    title, venue, start, minutes, price, photo, value = EVERY[key]
+    tier = S.tier_of(value or 0, S.MIN_SOURCES if value else 0)
+    heard = "Oggio score: New" if value is None else f"Oggio score {value}, {S.TIERS[tier][0]}"
+    when = poster_day(start)
+    spoken = when.replace("Sun 14 Jun · ", "Sunday 14 June ").replace("Today · ", "Today ")
+    name = esc(f"{f'{rank}. ' if rank else ''}{title}, {spoken}, {minutes}-minute drive, {price}, {venue}, {heard}")
+    new = '<span class="poster__new">New</span>' if value is None else ""
+    numeral = f'<span class="poster__rank" aria-hidden="true">{rank}</span>' if rank else ""
+    heart = (f'<button class="poster__save" type="button" aria-pressed="{"true" if saved else "false"}" '
+             f'aria-label="{"Saved" if saved else "Save"} {esc(title)}">{icon("heart")}</button>')
+    more = (f'<button class="round-button poster__more" type="button" data-mock-href="{D("not-interested")}" '
+            f'aria-label="Not interested in {esc(title)}">{icon("more-horizontal")}</button>')
+    return (f'<div class="poster"><a class="poster__link" href="{P("event")}" aria-label="{name}">'
+            f'<span class="poster__art"><span class="poster__img"><img src="../../assets/carousels/{photo}.jpg" alt="" loading="lazy"></span>{new}{numeral}</span>'
+            f'<span class="poster__text"><span class="poster__title">{title}</span><span class="poster__when">{when}</span>'
+            f'<span class="poster__where">{venue} · <b>{price}</b></span></span></a>'
+            f'<span class="poster__tools">{heart}{more}</span></div>')
+
+
+def poster_row(slug, title, note, cards, *, count=None, link="#", heading=None, see=None, extra=""):
+    see = see or f'See all<span class="visually-hidden"> {count} in {title}</span>'
+    every = f'<a class="carousel__see" href="{link}">{see}</a>' if count else ""
+    return f'''<section class="carousel carousel--poster{extra}" aria-labelledby="c-{slug}">
+          <div class="carousel__head">
+            <div><h2 class="carousel__title" id="c-{slug}">{heading or title}</h2>{f'<p class="carousel__note">{note}</p>' if note else ""}</div>
+            {every}
+          </div>
+          <div class="carousel__body">
+            <ul class="carousel__track">{cards}</ul>
+            <button class="carousel__edge" type="button" data-carousel-scroll="back" aria-label="Back through {title}" hidden>{icon("chevron-left")}</button>
+            <button class="carousel__edge" type="button" data-carousel-scroll="forward" aria-label="More in {title}">{icon("chevron-right")}</button>
+          </div>
+        </section>'''
+
+
+def carousel(slug, *, preview=False, collection=False, keys=None):
+    title, sub, wide, own = CAROUSELS[slug]
+    keys = own if keys is None else keys
+    count = len(own)
     more = count > CAROUSEL_SHOWN
     link = "#" if preview else P("today-carousel", "live" if collection else SEE_ALL.get(slug, "default"))
     heading = f'<a href="{P("collection")}">{title}</a>' if collection else title
-    every = (f'<a class="carousel__all" href="{link}">All {count}<span class="visually-hidden"> in {title}</span>{icon("chevron-right")}</a>'
-             if more else "")
-    cards = "".join(f"<li>{event_card(k)}</li>" for k in keys[:CAROUSEL_SHOWN])
-    if more:
-        cards += (f'<li class="carousel__more"><a href="{link}"><span class="carousel__more-icon">{icon("chevron-right")}</span>'
-                  f'<span>See all {count}<span class="visually-hidden"> in {title}</span></span></a></li>')
-    return f'''<section class="carousel carousel--today{" carousel--wide" if wide else ""}" aria-labelledby="c-{slug}">
-          <div class="carousel__head">
-            <div><h3 class="carousel__title" id="c-{slug}">{heading}</h3>{f'<p class="carousel__note">{sub}</p>' if sub else ""}</div>
-            <div class="carousel__tools">{every}<span class="carousel__nav">
-              <button class="carousel__btn" type="button" data-carousel-scroll="back" aria-label="Scroll {title} back" disabled>{icon("chevron-left")}</button>
-              <button class="carousel__btn" type="button" data-carousel-scroll="forward" aria-label="Scroll {title} forward">{icon("chevron-right")}</button>
-            </span></div>
-          </div>
-          <ul class="carousel__track">{cards}</ul>
-        </section>'''
+    cards = "".join(f"<li>{poster_card(k, saved=(k == 'kite'))}</li>" for k in keys[:CAROUSEL_SHOWN])
+    return poster_row(slug, title, sub, cards, count=count if more else None, link=link, heading=heading)
+
+
+# Top 10 for you this week (L2-416): today's and the weekend's best, today's picks left out, best first.
+TOP = sorted([k for k in POOL if POOL[k][6]] + [k for k in WEEKEND if WEEKEND[k][2].startswith("Sun")],
+             key=lambda k: -EVERY[k][6])[:10]
+
+
+def top_row(vibe="all"):
+    ranked = [(i + 1, k) for i, k in enumerate(TOP) if vibe == "all" or vibe in vibes(k)]
+    cards = "".join(f"<li>{poster_card(k, rank=n)}</li>" for n, k in ranked)
+    return poster_row("top", "Top 10 for you this week", "Ranked for your household", cards, count=10, link=P("ahead"),
+                      see='See all<span class="visually-hidden"> of the week ahead</span>', extra=" carousel--top")
+
+
+def chip_row(label, options, chosen, dated=False):
+    lead = f'<span class="chip-row__label">{icon("calendar-days")}When</span>' if dated else ""
+    chips = "".join(f'<button class="chip" type="button" aria-pressed="{"true" if key == chosen else "false"}"'
+                    f' data-mock-href="{P("today", "vibe" if key == "outdoors" else "default")}">{text}</button>' for key, text in options)
+    return f'<div class="chip-row{" chip-row--when" if dated else ""}" role="group" aria-label="{label}">{lead}{chips}</div>'
+
+
+def vibe_row(vibe="all"):
+    return f'<div class="vibe"><h2 class="vibe__title">Pick your vibe</h2>{chip_row("Vibe", VIBES, vibe)}</div>'
 
 
 def carousel_skeleton(wide=False, n=7):
@@ -1188,39 +1322,58 @@ def carousel_skeleton(wide=False, n=7):
             f'<ul class="carousel__track">{cards}</ul></div>')
 
 
-BROWSE_T = '<h2 class="browse__title" id="browse-title">Everything else on today</h2>'
+def poster_skeletons():
+    return '<div class="poster-skeletons" aria-hidden="true">' + '<span class="skeleton"></span>' * 5 + '</div>'
 
 
-def browse(state="default", omit=()):
+BROWSE_T = '<h2 class="visually-hidden" id="browse-title">Everything else on today</h2>'
+
+
+def browse(state="default", omit=(), vibe="all"):
+    """The rows under the chips (L2-135 to L2-139): no visible heading, count or end line."""
     if state == "loading":
-        return f'''<section class="browse" aria-labelledby="browse-title">
+        return f'''<section class="browse browse--today" aria-labelledby="browse-title">
         {BROWSE_T}
         <div aria-label="Finding more for today" aria-busy="true" role="group">
-          <div class="browse__rows" aria-hidden="true">{carousel_skeleton(True, 5)}{carousel_skeleton()}{carousel_skeleton()}</div>
+          {poster_skeletons()}{poster_skeletons()}
           {status("Finding more for today…", live=False)}
         </div>
       </section>'''
     if state == "error":
-        return f'''<section class="browse" aria-labelledby="browse-title">
+        return f'''<section class="browse browse--today" aria-labelledby="browse-title">
         {BROWSE_T}
-        <div class="empty empty--compact" role="alert">
+        <div class="empty empty--compact" role="alert" style="margin-top: var(--space-10);">
           <span class="empty__icon">{icon("wifi-off")}</span>
           <p class="empty__title">We couldn’t load the rest of today.</p>
           <p class="text-muted">Your picks above are fine.</p>
           <button class="btn" type="button" data-mock-href="{P("today", "carousels-loading")}">{icon("refresh")}Try again</button>
         </div>
       </section>'''
-    rows = "\n        ".join(carousel(slug) for slug in CAROUSELS if slug not in omit)
-    # Distinct events on today only: the weekend carousel's events are not counted (L2-135.2, L2-246.8).
-    return f'''<section class="browse" aria-labelledby="browse-title">
+    rows = []
+    for slug in CAROUSELS:
+        if slug in omit:
+            continue
+        keys = [k for k in CAROUSELS[slug][3] if vibe == "all" or vibe in vibes(k)]
+        if keys:
+            rows.append(carousel(slug, keys=keys))
+    body = "\n        ".join(rows) if state != "no-match" else (
+        f'<p class="today-nomatch">Nothing in our collections matches that yet. '
+        f'<button type="button" data-mock-href="{P("today")}">Clear filters</button></p>')
+    return f'''<section class="browse browse--today" aria-labelledby="browse-title">
         {BROWSE_T}
-        <p class="browse__sub">{len(POOL) + len(ADULTS)} more events within a 25-minute drive</p>
         <div class="browse__rows">
-        {rows}
+        {body}
         </div>
-        <p class="browse__end"><span>That’s today.</span><a href="{P("ahead")}">See the week ahead</a></p>
         {LICENCE}
-      </section>'''
+      </section>
+      <a class="today-all" href="{P("collections-page")}">All collections{icon("arrow-right")}</a>'''
+
+
+def browsing(carousels="default", omit=(), vibe="all", when=None):
+    """Vibe chips, the Top 10, the When chips, then the rows (L2-236 criterion 10)."""
+    top = top_row(vibe) if any(vibe == "all" or vibe in vibes(k) for k in TOP) else ""
+    rows = browse(carousels, omit, vibe) if carousels else ""
+    return vibe_row(vibe) + top + chip_row("When", WHENS, when, dated=True) + rows
 
 
 def coming():
@@ -1236,24 +1389,30 @@ def today_page(title, inner, more=""):
       </div>''', top_right=f'<span class="app__date">{DATE_XS}</span>')
 
 
-TWO_T = f'<h1 class="page-title page-title--today">Two good things<br class="below-lg"><span class="from-lg"> </span>today, {YOU}.</h1>'
-ONE_T = f'<h1 class="page-title page-title--today">One good thing<br class="below-lg"><span class="from-lg"> </span>today, {YOU}.</h1>'
+TWO_T = f'<h1 class="page-title page-title--today page-title--compact">Two good things today, {YOU}.</h1>'
+ONE_T = f'<h1 class="page-title page-title--today page-title--compact">One good thing today, {YOU}.</h1>'
 CLASH = ("Pottery drop-in", "1:00 PM – 2:15 PM")
 
 
-def today_two(carousels="default", *, s1="idle", s2="idle", scroll_to=None, omit=(), **kw):
+def today_two(carousels="default", *, s1="idle", s2="idle", scroll_to=None, omit=(), vibe="all", when=None, **kw):
     return today_page(TWO_T, pick_strip(pick_card(PICK_STORY, 1, state=s1, **kw), pick_card(PICK_DINO, 2, state=s2, clash=CLASH),
-                                        scroll_to=scroll_to) + coming(), browse(carousels, omit) if carousels else "")
+                                        scroll_to=scroll_to) + coming(), browsing(carousels, omit, vibe, when))
 
 
 def today_one(p, carousels="", **kw):
-    return today_page(ONE_T, pick_strip(pick_card(p, 1, **kw)) + coming(), browse(carousels) if carousels else "")
+    return today_page(ONE_T, pick_strip(pick_card(p, 1, **kw)) + coming(), browsing(carousels))
 
 
 TODAY_DEFAULT = today_two()
 add("today", "default", "Two verified picks in a swipeable strip under the top navigation, then “Everything else on today”: fourteen carousels, among them “Because you saved Meet the lambs”, “Just the two of you” and, last, “Coming up this weekend”.",
     TODAY_DEFAULT,
     note("Swipe to bring the second pick into view. Save event is separate from adding a plan. Record a sitter date on Plans (L2-247). Today is Saturday, so “this weekend” holds Sunday only.", "bottom: 6rem; right: 1rem;"))
+add("today", "menu", "⋯ on the first pick is open: why it fits, the check, then See the listing, Share, Save event and Not interested.",
+    today_two(menu=True), note("Escape, a press outside or an item closes it and focus returns to ⋯ (L2-237).", "bottom: 6rem; right: 1rem;"))
+add("today", "vibe", "“Outdoors” is chosen: the Top 10 keeps its ranks for the outdoor events and every row shows only outdoor events; rows with none are hidden.",
+    today_two(vibe="outdoors"), note("The choice lives on this page only. “All” brings everything back (L2-415).", "bottom: 6rem; right: 1rem;"))
+add("today", "no-match", "The chips leave no row: the panel says so and offers Clear filters.",
+    today_two("no-match", vibe="little", when="today"))
 add("today", "saving", "Saving the first pick. A second press has no effect.", today_two("", save="saving"))
 add("today", "saved", "Receipt for this pick only. No saved list is returned.", today_two("", save="saved"))
 add("today", "save-failed", "Retry on the same pick without changing plans.", today_two("", save="failed"))
@@ -1309,14 +1468,15 @@ add("today", "personalised", "Personalisation left out every listing that would 
       </section>
       {coming()}
       </div>'''))
-add("today", "loading", "Placeholder blocks shaped like the pick strip while today is checked.", today_page(
+add("today", "loading", "Placeholders shaped like the pick strips, the vibe chips and five posters while today is checked.", today_page(
     '<h1 class="visually-hidden">Today</h1>',
     f'''<section aria-label="Finding today's picks" aria-busy="true">
-      <div class="pick-swiper" aria-hidden="true">
-        {"".join('<div class="pick-card"><span class="skeleton skeleton--art"></span><div class="pick-card__body"><span class="skeleton skeleton--text" style="width: 50%;"></span><span class="skeleton skeleton--title" style="width: 70%;"></span><span class="skeleton skeleton--text"></span><span class="skeleton skeleton--row"></span></div></div>' for _ in range(2))}
-      </div>
+      <span class="skeleton skeleton--title" style="width: 60%; height: 2.25rem;" aria-hidden="true"></span>
+      <div class="today-picks-loading" aria-hidden="true"><span class="skeleton"></span><span class="skeleton"></span></div>
       {status("Checking this morning's listings…")}
-      </section>'''))
+      </section>
+      {vibe_row()}
+      {poster_skeletons()}'''))
 add("today", "error", "The request failed: the message and Try again, which retries without a reload.", today_page(
     '<h1 class="page-title page-title--today">Today</h1>',
     page_error("We couldn’t check today’s plans.", "Your household is safe. Usually this is a connection blip.",
@@ -1403,29 +1563,18 @@ import films as _films  # noqa: E402
 MIXED = CS.mixed_items(["candle", "gallery", "pottery", "couples", "jazz", "canal"])
 
 
-def mixed_card(kind, key):
+def mixed_card(kind, key, poster=False):
     if kind == "film":
         return CS.film_card(key, href=P("film"))
     if kind == "restaurant":
         return CS.place_card(key, href=P("restaurant"), landscape=landscape())
-    return event_card(key)
+    return poster_card(key) if poster else event_card(key)
 
 
 def mixed_carousel(title="Date night", slug="date-night"):
     count, link = len(MIXED), P("today-carousel", "mixed")
-    cards = "".join(f"<li>{mixed_card(*item)}</li>" for item in MIXED[:CAROUSEL_SHOWN])
-    cards += (f'<li class="carousel__more"><a href="{link}"><span class="carousel__more-icon">{icon("chevron-right")}</span>'
-              f'<span>See all {count}<span class="visually-hidden"> in {title}</span></span></a></li>')
-    return f'''<section class="carousel carousel--today" aria-labelledby="c-{slug}">
-          <div class="carousel__head">
-            <div><h3 class="carousel__title" id="c-{slug}">{title}</h3></div>
-            <div class="carousel__tools"><a class="carousel__all" href="{link}">All {count}<span class="visually-hidden"> in {title}</span>{icon("chevron-right")}</a><span class="carousel__nav">
-              <button class="carousel__btn" type="button" data-carousel-scroll="back" aria-label="Scroll {title} back" disabled>{icon("chevron-left")}</button>
-              <button class="carousel__btn" type="button" data-carousel-scroll="forward" aria-label="Scroll {title} forward">{icon("chevron-right")}</button>
-            </span></div>
-          </div>
-          <ul class="carousel__track">{cards}</ul>
-        </section>'''
+    cards = "".join(f"<li>{mixed_card(*item, poster=True)}</li>" for item in MIXED[:CAROUSEL_SHOWN])
+    return poster_row(slug, title, "", cards, count=count, link=link)
 
 
 add("today", "mixed", "“Date night” holds an event, a film and a restaurant in turn. Each card is the event card’s size; the film and restaurant cards open their own pages.",

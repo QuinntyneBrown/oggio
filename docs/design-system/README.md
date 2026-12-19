@@ -31,6 +31,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Age stepper](components/age-stepper.html) | Inputs | — | — | pages/setup-partner/default, pages/setup-partner/empty, pages/setup-partner/invalid |
 | [Appearance switch](components/appearance-switch.html) | Inputs | Compact | Default, Hover, Focus | pages/household/default, pages/today/default, pages/setup-about/default |
 | [Checkbox](components/checkbox.html) | Inputs | Single, Already checked, Invalid | Default, Hover, Focus, Active, Disabled, Checked, Indeterminate | core set |
+| [Chip row](components/chip-row.html) | Inputs | Chip | Rest, Hover, Chosen | pages/today/default, pages/today/vibe, pages/today/no-match |
 | [Date picker](components/date-picker.html) | Inputs | Day, Selected day, Date input, Invalid date | Default, Hover, Focus, Active, Disabled | pages/ahead/month, dialogs/plan-editor/default, dialogs/plan-editor/invalid |
 | [Form field](components/form-field.html) | Inputs | With help, With error | Default, Hover, Focus, Active, Disabled, Read-only, Invalid | pages/setup-children/default, pages/setup-location/invalid, pages/setup-children/default |
 | [Form layout](components/form-layout.html) | Inputs | Submit | Default, Hover, Focus, Active, Disabled, Submitting | dialogs/plan-editor/default, dialogs/plan-editor/invalid, pages/setup-about/error |
@@ -114,11 +115,12 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Person fields](components/person-fields.html) | Oggio | — | — | pages/setup-partner/default, pages/setup-children/default, pages/household-edit/partner |
 | [Photo gallery](components/photo-gallery.html) | Oggio | Thumbnail, Chosen thumbnail | Default, Hover, Focus | pages/event/default, pages/event/one-photo, pages/event/past |
 | [Pick card](components/pick-card.html) | Oggio | — | — | pages/today/default, pages/today/sample, pages/today/edge |
+| [Pick strip](components/pick-strip.html) | Oggio | — | — | pages/today/default, pages/today/one, pages/today/menu |
 | [Pick summary](components/pick-summary.html) | Oggio | — | — | pages/today/default, pages/welcome/default |
-| [Pick swiper](components/pick-swiper.html) | Oggio | — | — | pages/today/default, pages/today/second, pages/today/one |
 | [Plan fields](components/plan-fields.html) | Oggio | — | — | pages/setup-plans/adding, dialogs/plan-editor/default |
 | [Plan pane](components/plan-pane.html) | Oggio | — | — | pages/setup-plans/adding, pages/setup-plans/editing, pages/setup-plans/invalid |
 | [Plan row](components/plan-row.html) | Oggio | Change | Default, Hover, Focus, Disabled | pages/plans/default, pages/plans/limit, pages/setup-plans/default |
+| [Poster card](components/poster-card.html) | Oggio | — | — | pages/today/default, pages/today/vibe, pages/today/loading |
 | [Preference row](components/pref-row.html) | Oggio | Preference row | Default | pages/account/default, pages/account/email-off, pages/account/push-asking |
 | [Push notification preview](components/push-notification.html) | Oggio | — | — | notifications/push-notification/default, notifications/push-notification/changed |
 | [Reach figure](components/reach-figure.html) | Oggio | — | — | pages/setup-driving/default, pages/setup-driving/walk |
