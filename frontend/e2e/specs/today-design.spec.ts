@@ -59,11 +59,11 @@ for (const width of [390, 768, 1280]) {
       const title = await box(rows.title);
       expect(title.y - header.y - header.height).toBeCloseTo(32, 0);
       const card = rows.pick('Splash morning');
+      // The compact strip: facts at 12, the title at 18 and the place at 14 pixels.
       const sizes = {
-        '.meta': '15px',
-        '.where': '16px',
-        '.why': '16px',
-        '.facts > *': '14px',
+        '.facts': '12px',
+        '.title': '18px',
+        '.where': '14px',
       };
       for (const [part, size] of Object.entries(sizes)) {
         await expect(card.locator(part).first(), part).toHaveCSS('font-size', size);

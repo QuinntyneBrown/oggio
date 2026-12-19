@@ -103,11 +103,11 @@ test('keeps the picks usable and still while rows load, fail and retry', async (
   await rows.open();
   await expect(rows.placeholders).toBeVisible();
   await expect(rows.placeholders.locator('.placeholder')).toHaveCount(3);
-  await expect(rows.listing('Splash morning')).toBeVisible();
+  await expect(rows.more('Splash morning')).toBeVisible();
   const before = await rows.top('Splash morning');
   release();
   await expect(rows.section).toContainText('We couldn’t load the rest of today.');
-  await expect(rows.listing('Splash morning')).toBeVisible();
+  await expect(rows.more('Splash morning')).toBeVisible();
   await rows.retry();
   await expect(rows.row('Free today')).toBeVisible();
   expect(await rows.top('Splash morning')).toBe(before);

@@ -201,7 +201,7 @@ for (const empty of [false, true]) {
         await today.open();
         const action = empty
           ? today.tomorrow
-          : page.getByRole('link', { name: /See the listing/ }).first();
+          : page.getByRole('button', { name: /^More for / }).first();
         await expect(action).toBeVisible();
         await expect(today.preview).toHaveCount(0);
         await expectSpaceRules(page, {
@@ -232,11 +232,12 @@ for (const state of ['default', 'one', 'empty'] as const) {
       }
       const first = (await today.picks.first().boundingBox())!;
       expect(first.x).toBeCloseTo(main.x, 0);
-      if (state === 'one') {
-        expect(first.width).toBeCloseTo(Math.min(main.width, width < 992 ? 576 : 768), 0);
-      } else {
+      // Full width below 992px; from there two equal columns, and one pick takes the first (L2-236).
+      const column = width < 992 ? main.width : (main.width - 12) / 2;
+      expect(first.width).toBeCloseTo(column, 0);
+      if (state === 'default') {
         const second = (await today.alternative.boundingBox())!;
-        expect(first.width).toBeCloseTo((main.width - 16) / 2, 0);
+        expect(second.width).toBeCloseTo(column, 0);
         expect(second.x + second.width).toBeCloseTo(main.x + main.width, 0);
       }
     }

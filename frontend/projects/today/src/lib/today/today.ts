@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { from } from 'rxjs';
 import { FAMILY, Notices, OutingsClient } from '@oggio/api';
@@ -25,6 +26,7 @@ import { REASONS } from '../reasons';
 @Component({
   selector: 'og-today',
   imports: [
+    NgTemplateOutlet,
     Destination,
     FilmCredits,
     FilmSummary,
@@ -105,6 +107,35 @@ export class Today {
       timeZone,
     }).format(date ? Date.parse(date) : Date.now());
   });
+  /** L2-236 criterion 3: who the picks are for and how far they reach. */
+  protected readonly pickedFor = computed(() => {
+    const state = this.household();
+    if (!state || !this.day.hasValue()) return '';
+    const value = (key: string) => this.answer(key) ?? '';
+    const home = value('home');
+    const names = [value('name')];
+    // Older households have no answer for who is at home: name everyone they gave.
+    if (!home || /partner|family/i.test(home)) names.push(value('partner-name'));
+    if (!home || /kids|family/i.test(home))
+      for (let i = 1; value('child' + i + '-name'); i++) names.push(value('child' + i + '-name'));
+    const who = names.filter(Boolean);
+    const limit = this.day.value().travelLimit ?? state.travelLimit ?? value('travel');
+    const cars = value('cars');
+    const travel =
+      cars === 'None' ? 'on foot' : cars === 'One' ? 'one car' : cars ? 'two or more cars' : '';
+    const reach = limit
+      ? 'Within ' + limit + ' min' + (state.placeName ? ' of ' + state.placeName : '')
+      : '';
+    return [
+      who.length
+        ? 'Picked for ' + new Intl.ListFormat('en-CA').format(who)
+        : 'Picked for your household',
+      reach,
+      travel,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  });
   protected readonly personalised = computed(
     () => this.day.hasValue() && !!this.day.value().personalisationFilteredDay,
   );
@@ -125,13 +156,5 @@ export class Today {
   protected announce(notice?: PickNotice) {
     this.message.set(undefined);
     this.notifications.set(notice ? [notice] : []);
-  }
-
-  protected reveal(row: HTMLElement, event: FocusEvent) {
-    const card = event.currentTarget;
-    if (!(card instanceof HTMLElement) || row.scrollWidth <= row.clientWidth) return;
-    const inset = parseFloat(getComputedStyle(row).paddingLeft);
-    const offset = card.getBoundingClientRect().left - row.getBoundingClientRect().left;
-    row.scrollTo({ left: row.scrollLeft + offset - inset, behavior: 'instant' });
   }
 }

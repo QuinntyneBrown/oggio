@@ -54,13 +54,21 @@ test('links a pick’s title to its event page and keeps the listing (L2-300 cri
   const title = today.pick(pick.title).getByRole('link', { name: pick.title, exact: true });
   await expect(title).toHaveAttribute('href', page0);
   await expect(title).not.toHaveAttribute('target');
+  await today.openMenu(pick.title);
   await expect(today.listing(pick.title)).toHaveAttribute('href', fullEvent.url);
   await expect(today.listing(pick.title)).toHaveAttribute('target', '_blank');
+  await page.keyboard.press('Escape');
 
-  // With no listing, the event's page is the card's only link.
+  // With no listing, the image and the title, the strip's only links, open the event's page.
   const links = today.pick('Forest walk').getByRole('link');
-  await expect(links).toHaveCount(1);
-  await expect(links).toHaveAttribute('href', '/e/forest-walk-trailhead-' + 'b'.repeat(16));
+  await expect(links).toHaveCount(2);
+  for (const link of await links.all())
+    await expect(link).toHaveAttribute('href', '/e/forest-walk-trailhead-' + 'b'.repeat(16));
+  await today.openMenu('Forest walk');
+  await expect(
+    today.menu('Forest walk').getByRole('menuitem', { name: /See the listing/ }),
+  ).toHaveCount(0);
+  await page.keyboard.press('Escape');
 
   await title.click();
   await expect(page).toHaveURL(page0);
@@ -78,7 +86,9 @@ test('gives a card with no event ID, such as a sample, no event page link (L2-30
   await serveToday(page, [sample]);
   await today.open();
   await expect(today.heading(pick.title)).toBeVisible();
-  await expect(today.pick(pick.title).getByRole('link')).toHaveCount(1);
+  // Neither the image nor the title is a link; the listing waits behind ⋯.
+  await expect(today.pick(pick.title).getByRole('link')).toHaveCount(0);
+  await today.openMenu(pick.title);
   await expect(today.listing(pick.title)).toBeVisible();
 });
 

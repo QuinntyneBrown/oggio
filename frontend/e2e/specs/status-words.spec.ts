@@ -38,6 +38,8 @@ test('Today says in words whether a listing was checked and whether it is free',
   page,
 }) => {
   await openToday(page, 'one');
+  // Whether the listing was checked is in the ⋯ menu of a pick strip.
+  await today.openMenu('Animal tales storytime');
   await expect(today.text('Verified today')).toBeVisible();
   await expect(today.main.getByText(/Free$/)).toBeVisible();
   await page.unrouteAll();
@@ -53,6 +55,7 @@ test('Today says in words whether a listing was checked and whether it is free',
   );
   await page.route('**/api/forecast**', (route) => route.fulfill({ json: [] }));
   await today.open();
+  await today.openMenu('Splash morning');
   await expect(today.text('Check source')).toBeVisible();
   await expect(today.text('Verified today')).toHaveCount(0);
 });

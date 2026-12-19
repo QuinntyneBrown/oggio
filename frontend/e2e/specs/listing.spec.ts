@@ -36,6 +36,7 @@ test('links to each publisher without sending the referring page', async ({
   ).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');
   expect(visits).toEqual([]);
   for (const { title, url } of picks) {
+    await today.openMenu(title);
     const link = today.listing(title);
     await expect(link).toHaveAttribute('href', url);
     await expect(link).toHaveAttribute('target', '_blank');

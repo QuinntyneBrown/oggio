@@ -1,10 +1,10 @@
 # Oggio User Journeys
 
-**18 December 2026 · 366 of 415 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **42 partial requirements**. The planned requirements cover [the Today refresh](#today-carousels), [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**18 December 2026 · 370 of 415 requirements implemented (89%).** The [L2 register](specs/L2.md) lists **0 gaps** and **38 partial requirements**. The planned requirements cover [the Today refresh](#today-carousels), [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
-| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112`, `L2-390` | 77/81 | 4 | 0 | 1 |
+| [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112`, `L2-390` | 79/81 | 2 | 0 | 1 |
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-356`, `L2-360`, `L2-363–L2-367`, `L2-369`, `L2-402`, `L2-403`, `L2-404`, `L2-405`, `L2-407`, `L2-409–L2-411` | 26/26 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 31/31 | 0 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
@@ -16,7 +16,7 @@
 | [Data export and account deletion](#data-export-and-account-deletion) | `L2-210–L2-223` | 9/14 | 5 | 0 | 0 |
 | [Grouped onboarding](#grouped-onboarding) | `L2-224–L2-231` | 8/8 | 0 | 0 | 0 |
 | [Inline plan editor](#inline-plan-editor) | `L2-232–L2-235` | 4/4 | 0 | 0 | 0 |
-| [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 5/8 | 3 | 0 | 0 |
+| [Swipeable picks, top navigation and today's plans](#swipeable-picks-top-navigation-and-todays-plans) | `L2-236–L2-243` | 7/8 | 1 | 0 | 0 |
 | [Saved-event, sitter and weekend carousels](#saved-event-sitter-and-weekend-carousels) | `L2-244–L2-247` | 2/4 | 2 | 0 | 0 |
 | [Shared event picker](#shared-event-picker) | `L2-248–L2-252` | 5/5 | 0 | 0 | 0 |
 | [CLI event transfers](#cli-event-transfers) | `L2-253–L2-264` | 12/12 | 0 | 0 | 0 |
@@ -48,7 +48,7 @@ Completion counts only fully implemented requirements. A journey at 0% can alrea
 
 ## Welcome and event discovery
 
-**77 of 81 implemented (95%).** This total covers discovery and [family journeys](#family-journeys) together.
+**79 of 81 implemented (98%).** This total covers discovery and [family journeys](#family-journeys) together.
 
 Welcome shows the same editorial pick to every visitor. **Find events** starts household setup. **Browse public events** opens [Explore](#find-events) without creating a household. After setup, **Today** and **Ahead** use the family's answers and plans.
 
@@ -170,7 +170,7 @@ The [Events](../frontend/e2e/specs/admin-events.spec.ts) and [Admins](../fronten
 
 ## Family journeys
 
-**77 of 81 implemented (95%).** This total includes [Welcome and discovery](#welcome-and-event-discovery).
+**79 of 81 implemented (98%).** This total includes [Welcome and discovery](#welcome-and-event-discovery).
 
 | Journey | What you can do | Requirements | Completion |
 |---|---|---|---:|
@@ -183,7 +183,7 @@ The following 29 journeys match the [video series](videos/README.md) in episode 
 
 | Journey | Description | Requirements | Completion | Effort (days) |
 |---|---|---|---:|---:|
-| [See today's picks](test-plans/see-todays-picks.md) | See one or two verified outings that fit your family’s day. Swipe or tab to the second pick on a phone. Each card explains why it fits and links to its original listing. | L2-032–L2-034, L2-037, L2-044, L2-045, L2-047, L2-050, L2-051 | 56% | 12 |
+| [See today's picks](test-plans/see-todays-picks.md) | See one or two verified outings that fit your family’s day. Swipe or tab to the second pick on a phone. Each card explains why it fits and links to its original listing. | L2-032–L2-034, L2-037, L2-044, L2-045, L2-047, L2-050, L2-051 | 78% | 12 |
 | [Picks adjust](test-plans/picks-adjust.md) | Get outings that leave time for weekly plans, round-trip travel and a buffer around each plan. | L2-044, L2-049 | 100% | 3 |
 | [Go to the event](test-plans/go-to-the-event.md) | Open the original listing to confirm details before leaving. | L2-039, L2-061 | 100% | 0.5 |
 | [See why it fits](test-plans/see-why-it-fits.md) | See who each outing suits, how long the trip takes and which plan it follows. | L2-048 | 100% | 1.5 |
@@ -267,7 +267,7 @@ The original ten journeys total **39.5 estimated days** for code, tests and brow
 | [See all of a carousel](detailed-designs/today/see-all-of-a-carousel/README.md) | Choose **All 34** or the last card to see every event of one carousel in a grid. Back restores the scroll position and focus to the count link. A carousel that has ended says “Nothing left here today.” | `L2-138` | 100% | 2 |
 | [Get carousels made for your family](detailed-designs/recommendations/fill-personal-carousels/README.md) | See carousels built from your own answers, such as “Because Leo loves swimming”, “For Leo and Ada together” or one for your faith. Oggio fills them when you open Today and stores none of them. The Oggio team never sees your names or which carousels you got. | `L2-142` | 100% | 3 |
 | [Browse events, films and places to eat in one carousel](detailed-designs/recommendations/fill-carousels-from-tags-and-queries/README.md) | Scroll a carousel such as “Date night” that holds an event, then a film, then a restaurant in turn. A film card opens the film’s page and a restaurant card the restaurant’s. The carousel’s own page lists them all. | `L2-414` | 0% | 3 |
-| [Narrow Today by vibe and day](https://github.com/QuinntyneBrown/oggio/issues/797) | Under compact pick strips, choose a vibe such as **Outdoors** or **Little ones**, see your household’s **Top 10 for you this week** with large ranks, then choose **Today**, **This weekend** or **This week** for the rows below. Every row has tall poster cards with a heart to save and **⋯** for Not interested, **See all** beside its title, and arrows at its edges on wider screens. **Clear filters** brings everything back. | `L2-033`, `L2-034`, `L2-037`, `L2-135`–`L2-137`, `L2-139`, `L2-236`, `L2-237`, `L2-240`, `L2-244`, `L2-415`, `L2-416` | 0% | 6 |
+| [Narrow Today by vibe and day](https://github.com/QuinntyneBrown/oggio/issues/797) | Under compact pick strips, whose **⋯** holds why each fits, the source check, Share, Save and Not interested, and a line saying who they were picked for, choose a vibe such as **Outdoors** or **Little ones**, see your household’s **Top 10 for you this week** with large ranks, then choose **Today**, **This weekend** or **This week** for the rows below. Every row has tall poster cards with a heart to save and **⋯** for Not interested, **See all** beside its title, and arrows at its edges on wider screens. **Clear filters** brings everything back. | `L2-033`, `L2-034`, `L2-037`, `L2-135`–`L2-137`, `L2-139`, `L2-236`, `L2-237`, `L2-240`, `L2-244`, `L2-415`, `L2-416` | 33% | 6 |
 
 ### In Oggio Admin
 
@@ -448,13 +448,13 @@ The seven journeys total **17.5 estimated days** for code, tests and browser che
 
 ## Swipeable picks, top navigation and today's plans
 
-**5 of 8 implemented (63%).** [Today](../frontend/projects/today/src/lib/today/today.html) uses a [swipeable strip](design-system/components/pick-swiper.html) with the same full card for the [second pick (L2-034)](specs/L2.md#l2-034-second-pick). Today also shows the date, and [Plans lists today's one-off outings](../frontend/e2e/specs/today-plans.spec.ts). Every family page moves the tabs into the header from 768 px and puts the household line and appearance switch in the footer ([checks](../frontend/e2e/specs/header-tabs.spec.ts)). The [one-off plan rules and feedback](specs/L2.md#l2-240-add-to-todays-plans-button) are proposed behaviour.
+**7 of 8 implemented (88%).** [Today](../frontend/projects/today/src/lib/today/today.html) uses a [swipeable strip](design-system/components/pick-swiper.html) with the same full card for the [second pick (L2-034)](specs/L2.md#l2-034-second-pick). Today also shows the date, and [Plans lists today's one-off outings](../frontend/e2e/specs/today-plans.spec.ts). Every family page moves the tabs into the header from 768 px and puts the household line and appearance switch in the footer ([checks](../frontend/e2e/specs/header-tabs.spec.ts)). The [one-off plan rules and feedback](specs/L2.md#l2-240-add-to-todays-plans-button) are proposed behaviour.
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
-| [Swipe through today's picks](detailed-designs/today/swipe-through-todays-picks/README.md) | Below 576 px, swipe or tab to the [second full card](mocks/pages/today/second.html). From 576 px see both side by side. Keep the reason, verification and original listing on each card. A single pick needs no scrolling. | `L2-032`, `L2-033`, `L2-236`, `L2-237` | 0% |
+| [Swipe through today's picks](detailed-designs/today/swipe-through-todays-picks/README.md) | Below 576 px, swipe or tab to the [second full card](mocks/pages/today/second.html). From 576 px see both side by side. Keep the reason, verification and original listing on each card. A single pick needs no scrolling. | `L2-032`, `L2-033`, `L2-236`, `L2-237` | 50% |
 | [Move between the tabs in the top bar](detailed-designs/experience/navigate-with-the-top-bar/README.md) | Keep four bottom tabs below 768 px and move them into the header from 768 px. Show the date on Today and the [signed-in avatar](mocks/pages/today/signed-in.html) at the right. Move appearance to the footer on larger screens. Admin keeps its sidebar. | `L2-075`, `L2-080`, `L2-082–L2-084`, `L2-238`, `L2-239` | 100% |
-| [Add an outing to today's plans](detailed-designs/plans/add-an-outing-to-todays-plans/README.md) | Choose **Add to today’s plans** on a pick. [Undo an addition](mocks/pages/today/added.html), see [which plan clashes](mocks/pages/today/clash.html) or [retry a failure](mocks/pages/today/add-failed.html). On reload keep the planned pick and exclude overlaps, including travel and buffers, from other picks and carousels. | `L2-044`, `L2-240`, `L2-241`, `L2-243` | 75% |
+| [Add an outing to today's plans](detailed-designs/plans/add-an-outing-to-todays-plans/README.md) | Choose **Add to today’s plans** on a pick. [Undo an addition](mocks/pages/today/added.html), see [which plan clashes](mocks/pages/today/clash.html) or [retry a failure](mocks/pages/today/add-failed.html). On reload keep the planned pick and exclude overlaps, including travel and buffers, from other picks and carousels. | `L2-044`, `L2-240`, `L2-241`, `L2-243` | 100% |
 | [See and remove today's plans](detailed-designs/plans/add-an-outing-to-todays-plans/README.md) | Find up to five [Today only outings](mocks/pages/plans/today-plan.html) above weekly plans. Remove immediately and undo within eight seconds. One-off plans expire at local midnight and stay out of Ahead and the weekly limit. | `L2-242` | 100% |
 
 ## Saved-event, sitter and weekend carousels

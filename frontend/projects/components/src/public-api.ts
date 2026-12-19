@@ -62,6 +62,7 @@ export * from './lib/option-card/option-card';
 export * from './lib/pagination/pagination';
 export * from './lib/panel/panel';
 export * from './lib/pick-card/pick-card';
+export * from './lib/pick-strip/pick-strip';
 export * from './lib/pick-summary/pick-summary';
 export * from './lib/plan-form/plan-form';
 export * from './lib/plan-form/weekdays';

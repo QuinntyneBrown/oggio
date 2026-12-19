@@ -9,6 +9,7 @@ import { expectMessage } from '../fixtures/messages';
 import { SignInPage } from '../pages/sign-in';
 
 const violet = { light: 'rgb(101, 25, 201)', dark: 'rgb(232, 207, 255)' };
+const red = { light: 'rgb(179, 38, 30)', dark: 'rgb(255, 140, 140)' };
 
 for (const theme of ['light', 'dark'] as const)
   test.describe(theme, () => {
@@ -52,10 +53,7 @@ for (const theme of ['light', 'dark'] as const)
       // These answers are refusals, which the browser logs.
       test.use({ mocked: false });
 
-      test('a failure stands above the button, and a clash below it in violet', async ({
-        page,
-        today,
-      }) => {
+      test('a failure and a clash are each a line under the add pill', async ({ page, today }) => {
         const picks = [
           { ...day.picks[0], id: 'a' },
           { ...day.picks[0], id: 'b', title: 'Outdoor games' },
@@ -76,6 +74,7 @@ for (const theme of ['light', 'dark'] as const)
         );
         await today.open();
 
+        // On a slim strip both are one line under the add pill (L2-240).
         const clashes = today.planToggle('Splash morning');
         await clashes.click();
         const overlap = today
@@ -83,18 +82,19 @@ for (const theme of ['light', 'dark'] as const)
           .getByText('It overlaps Lunch, 11:30 AM – 12:30 PM.');
         await expect(overlap).toHaveCSS('color', violet[theme]);
         const icon = overlap.locator('xpath=..').locator('svg');
-        await expect(icon).toHaveCSS('width', '16px');
+        await expect(icon).toHaveCSS('width', '14px');
         await expect(icon).toHaveCSS('stroke', violet[theme]);
         const note = (await overlap.boundingBox())!;
         const button = (await clashes.boundingBox())!;
-        expect(note.y - (button.y + button.height)).toBeCloseTo(12, 0);
+        expect(note.y).toBeGreaterThanOrEqual(button.y + button.height);
 
         const again = today.planToggle('Outdoor games');
         await again.click();
         const failure = today.pick('Outdoor games').getByRole('alert');
-        await expectMessage(failure, 'line', 'danger', theme);
-        const [box, below] = [(await failure.boundingBox())!, (await again.boundingBox())!];
-        expect(below.y - (box.y + box.height)).toBeCloseTo(12, 0);
+        await expect(failure).toHaveText('Couldn’t add it to today’s plans. Please try again.');
+        await expect(failure).toHaveCSS('color', red[theme]);
+        const [box, above] = [(await failure.boundingBox())!, (await again.boundingBox())!];
+        expect(box.y).toBeGreaterThanOrEqual(above.y + above.height);
       });
     });
   });

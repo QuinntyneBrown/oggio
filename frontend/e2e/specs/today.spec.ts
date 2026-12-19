@@ -10,9 +10,10 @@ test('sees the verified pick with a source and personal reason', async ({ today 
   await expect(today.heading('One good thing today, Ada.')).toBeVisible();
   await expect(today.text('Saturday 11 July')).toBeVisible();
   await expect(today.heading('Splash morning')).toBeVisible();
+  // The reason, the check and the listing wait behind ⋯ (L2-237).
+  await today.openMenu('Splash morning');
   await expect(today.text('Verified today')).toBeVisible();
   await expect(today.page.getByText('Why it fits: Mia loves swimming.')).toBeVisible();
-  await expect(today.art).toHaveCSS('aspect-ratio', '4 / 3');
   await expect(today.listing('Splash morning')).toHaveAttribute('href', 'https://example.org/pool');
   expect(await today.accessibilityIssues()).toEqual([]);
 });
@@ -28,7 +29,10 @@ test.describe('quiet days', () => {
   });
 });
 
-test('places a full second card beside the first at every size', async ({ today, page }) => {
+test('stacks the second strip under the first, and beside it from 992px', async ({
+  today,
+  page,
+}) => {
   const second = {
     ...day.picks[0],
     title: 'Forest walk',
@@ -48,13 +52,16 @@ test('places a full second card beside the first at every size', async ({ today,
   await expect(alternative.getByRole('heading', { name: 'Forest walk' })).toBeVisible();
   for (const detail of ['11:00 AM – 12:00 PM', '12 min walk', '$6'])
     await expect(alternative.getByText(detail)).toBeVisible();
-  const link = alternative.getByRole('link', { name: /See the listing for Forest walk/ });
+  await today.openMenu('Forest walk');
+  const link = today.listing('Forest walk');
   await expect(link).toHaveAttribute('href', second.url);
   await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   await expect(link).toHaveAttribute('target', '_blank');
-  await expect(lead.locator('og-pick-art')).toHaveCSS('aspect-ratio', '4 / 3');
-  expect((await alternative.boundingBox())!.y).toBe((await lead.boundingBox())!.y);
+  await page.keyboard.press('Escape');
+  const box = (await lead.boundingBox())!;
+  expect((await alternative.boundingBox())!.y).toBeGreaterThan(box.y + box.height);
   await page.setViewportSize({ width: 1024, height: 800 });
+  expect((await alternative.boundingBox())!.y).toBe((await lead.boundingBox())!.y);
   expect((await alternative.boundingBox())!.x).toBeGreaterThan((await lead.boundingBox())!.x);
   expect(await today.accessibilityIssues()).toEqual([]);
 });

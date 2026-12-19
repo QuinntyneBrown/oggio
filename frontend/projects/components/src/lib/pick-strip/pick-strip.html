@@ -1,0 +1,128 @@
+@let item = pick();
+<article class="strip" [attr.aria-labelledby]="id" [title]="reason()">
+  @if (page(); as href) {
+    <a class="art" [ogDestination]="href" [attr.aria-label]="'Open ' + item.title"
+      ><og-pick-art [imagePath]="item.imagePath"
+    /></a>
+  } @else {
+    <span class="art"><og-pick-art [imagePath]="item.imagePath" /></span>
+  }
+  <div class="body">
+    <p class="facts">
+      <span><og-icon name="clock" /><span class="sr-only">When: </span>{{ item.when }}</span
+      ><span><og-icon name="ticket" /><span class="sr-only">Price: </span>{{ item.price }}</span
+      ><span
+        ><og-icon [name]="item.travel === 'walk' ? 'walk' : 'car'" /><span class="sr-only"
+          >Travel: </span
+        >{{ item.minutes }} min {{ item.travel }}</span
+      >
+    </p>
+    <div class="titled">
+      <h2 class="title" [id]="id" [attr.title]="page() ? null : item.title">
+        @if (page(); as href) {
+          <a class="event-link" [ogDestination]="href" [title]="item.title">{{ item.title }}</a>
+        } @else {
+          {{ item.title }}
+        }
+      </h2>
+      @if (item.score; as score) {
+        <og-event-score [score]="score" [eventId]="item.id" [word]="true" [reviewed]="false" />
+      }
+    </div>
+    <p class="where" [title]="item.venue">{{ item.venue }}</p>
+    <div class="foot">
+      <ng-content select="[add]" />
+      <button
+        #more
+        type="button"
+        class="more"
+        aria-haspopup="menu"
+        [attr.aria-expanded]="open()"
+        [attr.aria-controls]="open() ? menuId : null"
+        [attr.aria-label]="'More for ' + item.title"
+        (click)="toggle()"
+      >
+        <og-icon name="more" />
+      </button>
+      @if (open()) {
+        <div #menu class="menu" (keydown)="navigate($event)">
+          <p class="why" aria-live="polite">
+            <span class="sr-only">Why it fits: </span>{{ reason() }}
+            @if (reworded()) {
+              <span class="note">Reworded on this device</span>
+            }
+          </p>
+          @if (item.score?.reason; as reviewed) {
+            <og-score-reason class="reviewed" [reason]="reviewed" />
+          }
+          <p class="check" [class.unverified]="!item.verifiedToday">
+            <og-icon [name]="item.verifiedToday ? 'badge-check' : 'info'" />{{
+              item.verifiedToday ? 'Verified today' : 'Check source'
+            }}
+          </p>
+          <ul class="items" role="menu" [id]="menuId" [attr.aria-label]="'More for ' + item.title">
+            @if (canRephrase()) {
+              <li role="none" class="lead">
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="rephrase"
+                  [attr.aria-busy]="rephrasing() || null"
+                  [disabled]="rephrasing()"
+                  (click)="rephrase.emit()"
+                >
+                  <og-icon [name]="rephrasing() ? 'loader' : 'sparkles'" />Rephrase on this device
+                </button>
+              </li>
+              <li role="separator" class="divider"></li>
+            }
+            @if (listing(); as source) {
+              <li role="none">
+                <a
+                  class="item"
+                  role="menuitem"
+                  [href]="source.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  (click)="close()"
+                  ><og-icon name="arrow-up-right" />See the listing<span class="sr-only">
+                    for {{ item.title }} (opens in a new tab)</span
+                  ></a
+                >
+              </li>
+            }
+            @if (share()) {
+              <li role="none">
+                <a class="item" role="menuitem" [ogDestination]="share()"
+                  ><og-icon name="share" />Share<span class="sr-only"> {{ item.title }}</span></a
+                >
+              </li>
+            }
+            @if (item.id) {
+              <li role="none">
+                <button
+                  type="button"
+                  class="item"
+                  role="menuitem"
+                  [attr.aria-busy]="saveState() === 'pending' || null"
+                  [attr.aria-disabled]="saveState() === 'saved' || null"
+                  (click)="chooseSave()"
+                >
+                  <og-icon name="bookmark" />{{ saveLabel() }}
+                </button>
+              </li>
+              @if (opener) {
+                <li role="none">
+                  <button type="button" class="item" role="menuitem" (click)="hide()">
+                    <og-icon name="eye-off" />Not interested
+                  </button>
+                </li>
+              }
+            }
+          </ul>
+        </div>
+      }
+    </div>
+    <ng-content />
+  </div>
+</article>
