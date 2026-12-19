@@ -231,6 +231,7 @@ li.spacer {
 }
 .views label {
   position: relative;
+  border-radius: var(--pill);
   cursor: pointer;
 }
 .views input {
@@ -256,7 +257,8 @@ li.spacer {
   background: var(--ink);
   color: var(--on-action);
 }
-.views input:focus-visible + span {
+// The radio is invisible, so its segment shows the focus ring.
+.views label:has(input:focus-visible) {
   outline: var(--ring) solid var(--focus);
   outline-offset: 2px;
 }
