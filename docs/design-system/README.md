@@ -155,6 +155,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Import progress](components/import-progress.html) | Oggio Admin | — | — | pages/admin-import/uploading, pages/admin-import/checking, pages/admin-import/preview |
 | [Import stats](components/import-stats.html) | Oggio Admin | — | — | pages/admin-import/success, pages/admin-import/live-success, pages/admin-import/clean |
 | [Import table](components/import-table.html) | Oggio Admin | — | — | pages/admin-import/default, pages/admin-import/long, pages/admin-import/filtered |
+| [Inline image control](components/inline-image.html) | Oggio Admin | Generate image, Save image, Discard | Default, Hover, Focus, Disabled | pages/admin-events/needs, pages/admin-events/image-generating, pages/admin-events/image-preview |
 | [Member row](components/member-row.html) | Oggio Admin | Remove | Default, Hover, Focus | pages/admin-admins/default, pages/admin-admins/read-only, pages/admin-admins/single |
 | [More tab](components/more-tab.html) | Oggio Admin | More | Default, Hover, Focus | pages/admin-collections/default, pages/admin-collections/more, pages/admin-sources/default |
 | [Page preview](components/page-preview.html) | Oggio Admin | — | — | pages/admin-collection/default, pages/admin-collection/new, pages/admin-collection/emails-off |
@@ -171,9 +172,11 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Source wizard](components/source-wizard.html) | Oggio Admin | — | — | pages/admin-add-source/default, pages/admin-add-source/preview, pages/admin-add-source/mapping |
 | [Status flag](components/status-flag.html) | Oggio Admin | — | — | pages/admin-import/default, pages/admin-admins/default, pages/admin-sign-in/denied |
 | [Suggestion card](components/suggestion-card.html) | Oggio Admin | — | — | pages/admin-carousels/suggested, pages/admin-carousels/suggesting, pages/admin-carousel/suggested |
+| [Swipe deck](components/swipe-deck.html) | Oggio Admin | Toggle, Toggle, pressed, Skip, Tag, Undo last swipe | Default, Hover, Focus, Disabled | pages/admin-events/swipe, pages/admin-events/swipe-tags, pages/admin-events/swipe-new-tag |
 | [Tag](components/tag.html) | Oggio Admin | — | — | pages/admin-tags/default, pages/admin-tags/leave-out, pages/admin-tags/manage |
 | [Tag field](components/tag-field.html) | Oggio Admin | — | — | pages/admin-event-details/default, pages/admin-tags/editing, pages/admin-tags/creating |
 | [Tag filter](components/tag-filter.html) | Oggio Admin | — | — | pages/admin-restaurants/tags, pages/admin-events/tags, pages/admin-events/filters |
+| [View switch](components/view-switch.html) | Oggio Admin | Not chosen, Chosen | Default, Hover, Focus | pages/admin-events/default, pages/admin-events/swipe, pages/admin-events/loading |
 
 ## Patterns
 
@@ -239,6 +242,13 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 **18 December 2026: hide similar.** No token changed value and no page moved (L2-404).
 
 - `assets/admin.css` gained the `adm-hide` section: titles to tick with their counts, and the condition they add. The dialog itself is [Dialog](components/dialog.html) with [Checkbox](components/checkbox.html); no component was added.
+
+**18 December 2026: the Swipe view of Admin Events.** No token was added or changed value and no page moved (L2-407 to L2-411).
+
+- Three components added for Oggio Admin: [View switch](components/view-switch.html), the “List” and “Swipe” radio group in the Events heading; [Swipe deck](components/swipe-deck.html), the tag bar, the progress line, the card with its stamps, the message, “Skip”, “Undo last swipe” and “Tag”, and the end of the round; and [Inline image control](components/inline-image.html), “Generate image” on a row and on the card with its preview, “Save image”, “Discard” and its alerts.
+- `assets/admin.css` gained the `view-switch`, `swipe-deck` and `inline-image` sections. Every toggle and button in them is 44px high around a 32px pill; “Skip” and “Tag” are 56px.
+- The deck’s glow is one custom property, `--swipe-glow`, set from existing colour tokens by `data-glow` on the stage. The plain CSS drawing is what is documented; the graphics of L2-411 read the same tokens.
+- One contrast pair added: the tag rule message on the tag bar (`--color-danger-fg` on `--color-bg-subtle`).
 
 **18 December 2026: tag colours.** Twelve tokens added and no page moved (L2-398 to L2-400).
 

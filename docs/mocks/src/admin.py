@@ -127,6 +127,8 @@ def summary(title, desc, action="", badges=""):
 def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_region, toast):
     import collection
     icons.update(collection.ICONS)
+    import swipe
+    icons.update(swipe.ICONS)
     icons.update({
         "images": '<rect x="6" y="2" width="16" height="16" rx="3"/><path d="M2 7v13a2 2 0 0 0 2 2h13M6 16l4-4 2 2 6-6 4 4"/><circle cx="11" cy="7" r="1"/>',
         "image-off": '<path d="m2 2 20 20M8 3h10a3 3 0 0 1 3 3v10M3 6v12a3 3 0 0 0 3 3h12M3 17l5-5 4 4 2-2M17 11l4 4"/>',
@@ -305,11 +307,13 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
 
     def event_row(event, state, live):
         is_live = event == live
+        # The image control of L2-410: its line under the row, and the row's picture while it works.
+        picture, image_line, now = row_image(event, state)
         score, compact = score_cell(event)
         status = "Draft" if event.draft else "Published"
-        issue = f'<span class="adm-issue">{i("alert-triangle")}{event.issue}</span>' if event.issue else ""
+        issue = f'<span class="adm-issue">{i("alert-triangle")}{now.issue}</span>' if now.issue else ""
         name = escape(event.title)
-        count = len(event.images)
+        count = len(now.images)
         opened = state == "menu-" + event.key
         put = modal("set-home", "from-events" if event == DINO else event.key) if not event.blocked and not is_live else ""
         go = i("chevron-right")
@@ -324,7 +328,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         checked = "" if event == CONCERT else " · Checked " + ("Jun 11" if event.draft else "Jun 14")
         return f'''<li class="adm-row">
   <a href="{images_link(event)}" class="adm-open">
-    <span class="adm-thumb">{thumb(event)}</span>
+    {row_thumb(event, picture, thumb(event))}
     <span class="adm-summary">
       <span><b class="adm-crop" title="{name}">{name}</b>{flag(i("home")+"Home") if is_live else ""}</span>
       <small class="adm-crop" title="{escape(event.venue)}">{event.day} · {escape(event.venue)}{checked}</small>
@@ -338,10 +342,12 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
     <summary aria-label="Actions for {name}" title="Actions for {name}">{icon("more")}</summary>
     <div class="adm-menu">{actions}</div>
   </details>
+  {image_line}
   {row_tags(event, state)}
 </li>'''
 
     from tags import EVENT_TAGS, tag_field, tag_filter, tag_list
+    view_switch, row_image, row_thumb, deck, deck_loading = swipe.build(i, icon)
 
     # Tags added and removed right in the row (L2-406). "row-tags" opens the Lego club's field, "row-tags-failed" shows a failed save.
     def row_tags(event, state):
@@ -358,6 +364,10 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
                          path("events", "row-tags"), "adm-rowtags__edit") + '</div>')
 
     def events(state, live=LIVE):
+        # A Swipe state or an image state (L2-407 to L2-411) stands on one of the list's own: its tab, or loading, error, empty, no-results.
+        view, asked = swipe.view_of(state), state
+        if state in swipe.STATES:
+            state = swipe.body_of(state) or swipe.tab_of(state) or "default"
         base = [] if state == "empty" else [CONCERT, *EVENTS] if state == "original" else EVENTS
         if state == "original":
             live = CONCERT
@@ -373,7 +383,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         review = [e for e in matches if S.SCORES[e.key]["swing"] and not S.SCORES[e.key]["override"]]
         shown = needs if state == "needs" else review if state == "review" else drafts if state in ("drafts", "menu-lanterns", "menu-lego") else matches
         head = summary("Events", "&nbsp;" if state in ("loading", "error") else f"{len(matches)} events · {len(needs)} need image work")
-        head += button("Add event", path("add-event"), "btn btn--accent")
+        head += '<div class="adm-viewbar">' + view_switch(view) + button("Add event", path("add-event"), "btn btn--accent") + '</div>'
         def tool(label, target, symbol):
             return button(i(symbol) + label, path("events", "default" if state in (target, "tags") and target == "filters" or state == target else target), "pick-round")
         head += ('<div class="adm-event-tools">' + search("Search events, venues, organisers", path("events", "results"), query)
@@ -445,10 +455,11 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
                               ("review", "Score review", len(review)), ("drafts", "Drafts", len(drafts))]:
             current = "drafts" if shown is drafts else "needs" if shown is needs else "review" if shown is review else "default"
             selected = ' aria-current="page"' if key == current else ""
-            filters.append(f'<a href="{path("events", key)}"{selected}>{label}{"" if state in ("loading", "error") else f"<span>{n}</span>"}</a>')
+            there = {"default": "swipe", "needs": "swipe-needs"}.get(key, "swipe") if view == "swipe" else key
+            filters.append(f'<a href="{path("events", there)}"{selected}>{label}{"" if state in ("loading", "error") else f"<span>{n}</span>"}</a>')
         head += f'<nav class="adm-filters" aria-label="Filter">{"".join(filters)}</nav>'
         if state == "loading":
-            body = skeleton()
+            body = deck_loading() if view == "swipe" else skeleton()
         elif state == "error":
             body = retry("events", "events")
         elif state == "empty":
@@ -456,13 +467,16 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         elif state == "no-results":
             body = empty("No events match “skating”", "Try a venue or organiser name instead.",
                          button("Clear search and filters", path("events"), "btn btn--link"), "search")
+        elif view == "swipe":
+            # The count of the list stays above the deck, which takes the place of the rows (L2-407).
+            body = f'<p class="adm-listhead"><b>{len(shown):,}</b> of {len(base):,}</p>' + deck(asked, shown)
         else:
             # One continuous list (L2-403). "scrolled" stands 412 rows down a list of 1,240: only the rows
             # near the screen are in the page, and spacers keep the height of the rest.
             scrolled = state == "scrolled"
             total, all_ = (1240, 1240) if scrolled else (len(shown), len(base))
             first = 412 if scrolled else 1
-            rows = "".join(event_row(e, state, live).replace('<li class="adm-row">',
+            rows = "".join(event_row(e, asked, live).replace('<li class="adm-row">',
                            f'<li class="adm-row" aria-posinset="{first + n}" aria-setsize="{total}">', 1)
                            for n, e in enumerate(shown))
             if scrolled:
@@ -504,10 +518,11 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
           na={"loading": "The titles are worked out from the list already loaded.", "error": "Nothing is fetched or saved.", "busy": "Hiding filters the loaded list at once; there is nothing to wait for.",
               "invalid": "Ticking titles cannot make an invalid choice; none ticked disables the button."})
 
-    group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117 L2-120 L2-128 L2-394 L2-403 L2-404 L2-405 L2-406",
-          {st: events(st) for st in ("default", "loading", "empty", "error", "results", "no-results", "needs", "review", "drafts",
+    group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117 L2-120 L2-128 L2-394 L2-403 L2-404 L2-405 L2-406 L2-407 L2-408 L2-409 L2-410 L2-411",
+          {st: (events(st), swipe.notes(st)) for st in ("default", "loading", "empty", "error", "results", "no-results", "needs", "review", "drafts",
                                      "activities", "activity-search", "filters", "tags", "row-tags", "row-tags-failed", "query", "invalid", "ask", "ask-suggested", "ask-copied", "ask-nothing", "saved",
-                                     "menu-dino", "menu-lanterns", "menu-lego", "menu-seashore", "account", "original", "scrolled", "hidden")}, route="/events")
+                                     "menu-dino", "menu-lanterns", "menu-lego", "menu-seashore", "account", "original", "scrolled", "hidden",
+                                     *swipe.STATES)}, route="/events")
 
     def preview(event, phone):
         cover = event.images[0]

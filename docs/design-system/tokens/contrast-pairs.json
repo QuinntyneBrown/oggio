@@ -498,6 +498,12 @@
       "bg": "--color-tag-ink-bg",
       "min": 4.5,
       "note": "tag text on a ink tag (L2-400)"
+    },
+    {
+      "fg": "--color-danger-fg",
+      "bg": "--color-bg-subtle",
+      "min": 4.5,
+      "note": "tag rule message on the Swipe tag bar (L2-408)"
     }
   ]
 }

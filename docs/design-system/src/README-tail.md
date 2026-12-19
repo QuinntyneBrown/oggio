@@ -48,6 +48,13 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 - `assets/admin.css` gained the `adm-hide` section: titles to tick with their counts, and the condition they add. The dialog itself is [Dialog](components/dialog.html) with [Checkbox](components/checkbox.html); no component was added.
 
+**18 December 2026: the Swipe view of Admin Events.** No token was added or changed value and no page moved (L2-407 to L2-411).
+
+- Three components added for Oggio Admin: [View switch](components/view-switch.html), the “List” and “Swipe” radio group in the Events heading; [Swipe deck](components/swipe-deck.html), the tag bar, the progress line, the card with its stamps, the message, “Skip”, “Undo last swipe” and “Tag”, and the end of the round; and [Inline image control](components/inline-image.html), “Generate image” on a row and on the card with its preview, “Save image”, “Discard” and its alerts.
+- `assets/admin.css` gained the `view-switch`, `swipe-deck` and `inline-image` sections. Every toggle and button in them is 44px high around a 32px pill; “Skip” and “Tag” are 56px.
+- The deck’s glow is one custom property, `--swipe-glow`, set from existing colour tokens by `data-glow` on the stage. The plain CSS drawing is what is documented; the graphics of L2-411 read the same tokens.
+- One contrast pair added: the tag rule message on the tag bar (`--color-danger-fg` on `--color-bg-subtle`).
+
 **18 December 2026: tag colours.** Twelve tokens added and no page moved (L2-398 to L2-400).
 
 - `--color-tag-{sand,sun,leaf,sky,rose,ink}-bg` and `-fg`, in the light and the dark theme, each pair 4.5:1 or more. [Tag](components/tag.html) gained the Colours variant.
