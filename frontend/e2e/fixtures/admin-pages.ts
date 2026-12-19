@@ -16,6 +16,7 @@ import { AdminCollectionsPage } from '../pages/admin-collections';
 import { AdminRestaurantsPage } from '../pages/admin-restaurants';
 import { AdminTagFieldPage } from '../pages/admin-tag-field';
 import { AdminTagFilterPage } from '../pages/admin-tag-filter';
+import { AdminSwipePage } from '../pages/admin-swipe';
 import { AdminTagsPage } from '../pages/admin-tags';
 import { AdminManageTagsPage } from '../pages/admin-manage-tags';
 
@@ -36,6 +37,7 @@ export const test = base.extend<{
   restaurants: AdminRestaurantsPage;
   tagField: AdminTagFieldPage;
   tagFilter: AdminTagFilterPage;
+  swipe: AdminSwipePage;
   tagsPage: AdminTagsPage;
   manageTags: AdminManageTagsPage;
   draft: AdminDraftPage;
@@ -58,6 +60,7 @@ export const test = base.extend<{
   restaurants: async ({ page }, use) => use(new AdminRestaurantsPage(page)),
   tagField: async ({ page }, use) => use(new AdminTagFieldPage(page)),
   tagFilter: async ({ page }, use) => use(new AdminTagFilterPage(page)),
+  swipe: async ({ page }, use) => use(new AdminSwipePage(page)),
   tagsPage: async ({ page }, use) => use(new AdminTagsPage(page)),
   manageTags: async ({ page }, use) => use(new AdminManageTagsPage(page)),
   draft: async ({ page }, use) => use(new AdminDraftPage(page)),

@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  ChangeDetectorRef,
   Component,
   computed,
   effect,
@@ -7,6 +8,7 @@ import {
   inject,
   Injector,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -34,8 +36,11 @@ import { Feedback } from './feedback';
 import { Publish } from './publish';
 import { HideSimilar } from './hide-similar';
 import { ItemTags } from './item-tags';
+import { TagsApi } from './tags-api';
+import { SwipeView } from './swipe/swipe-view';
+import type { SwipeItem } from './swipe/swipe-item';
 import { VirtualRows } from './virtual-rows';
-import type { eventRow } from './models';
+import { imagePrompt, type eventRow } from './models';
 
 type Row = ReturnType<typeof eventRow>;
 
@@ -59,6 +64,7 @@ type Row = ReturnType<typeof eventRow>;
     HideSimilar,
     ItemTags,
     RouterLink,
+    SwipeView,
   ],
   templateUrl: './events.html',
   styleUrl: './events.scss',
@@ -76,6 +82,17 @@ export class Events {
     this.run ? { run: this.run, ...(this.source ? { source: this.source } : {}) } : {},
   );
   protected readonly pending = signal<Row | null>(null);
+  /** The list, or one event at a time as a card (L2-407). */
+  protected readonly view = signal<'list' | 'swipe'>(
+    this.params.get('view') === 'swipe' ? 'swipe' : 'list',
+  );
+  /** The tags a right swipe adds. They stay while the page is open, in both views (L2-408). */
+  protected readonly swipeTags = signal<readonly string[]>([]);
+  /** The card Swipe starts on, when coming back from that event's page (L2-402). */
+  protected readonly swipeFrom = this.restoring?.event ?? null;
+  private readonly tagsApi = inject(TagsApi);
+  protected readonly saveTags = (id: string, tags: readonly string[]) =>
+    this.tagsApi.save('event', id, tags);
   protected readonly search = new EventSearch('events', this.list.query);
   private readonly tabs = [
     { label: 'All', key: '', has: () => true },
@@ -175,6 +192,7 @@ export class Events {
         queryParamsHandling: 'merge',
         queryParams: {
           show: this.tabs[this.filter()].key || null,
+          view: this.view() === 'swipe' ? 'swipe' : null,
           q: this.list.query() || null,
           query: this.search.applied().text || null,
           ...tagParams(this.search.tagChoice()),
@@ -215,7 +233,7 @@ export class Events {
           this.restoring = null;
           window.scrollTo({ top: place.scroll, behavior: 'instant' });
           // Rows are measured again as they render, so the event may sit elsewhere: bring it into view.
-          this.virtual.reveal(place.event, place.top);
+          if (this.view() === 'list') this.virtual.reveal(place.event, place.top);
         },
         { injector },
       );
@@ -268,6 +286,61 @@ export class Events {
   protected readonly found = computed(() =>
     this.narrowed() ? eventsFound(this.results().length) : '',
   );
+  private readonly loaded = computed(() => this.list.source.hasValue());
+  /**
+   * What the list is narrowed by, and how many events it holds. A change deals a new deck; a saved
+   * tag or image does not (L2-407).
+   */
+  private readonly deckKey = computed(() =>
+    JSON.stringify([
+      this.list.query(),
+      this.filter(),
+      this.search.applied().text,
+      this.list.rows().length,
+    ]),
+  );
+  /** The deck as dealt: the matches when the search, the filters or the tab last changed. */
+  protected readonly deckIds = computed(() => {
+    this.deckKey();
+    return this.loaded() ? untracked(() => this.results().map((row) => row.event.id)) : [];
+  });
+  /** Every event as a card, as it is now. */
+  protected readonly swipeItems = computed(() => {
+    const tags = this.tagsOf();
+    return new Map(
+      this.list.rows().map((row): [string, SwipeItem] => {
+        const event = row.event;
+        return [
+          event.id,
+          {
+            id: event.id,
+            title: event.title,
+            image: row.cover ? { src: row.cover.src, alt: row.cover.alt } : null,
+            lines: [
+              { icon: 'calendar', text: `${event.day} ${event.date} · ${event.time}` },
+              { icon: 'map-pin', text: event.venue },
+            ],
+            tags: tags[event.id] ?? this.none,
+            status: { label: event.published ? 'Published' : 'Draft', on: event.published },
+            details: ['/events', event.id, 'details'],
+            prompt: imagePrompt(event),
+          },
+        ];
+      }),
+    );
+  });
+  /** List and Swipe change places with a fade where the browser can, and at once with reduced motion (L2-411). */
+  protected show(view: 'list' | 'swipe') {
+    if (view === this.view()) return;
+    const page = document as Document & { startViewTransition?: (change: () => void) => unknown };
+    if (page.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      page.startViewTransition(() => {
+        this.view.set(view);
+        this.changes.detectChanges();
+      });
+    else this.view.set(view);
+  }
+  private readonly changes = inject(ChangeDetectorRef);
   /** Every match in one list, with only the rows near the screen in the page (L2-403). */
   private readonly rowList = viewChild<ElementRef<HTMLElement>>('rows');
   protected readonly virtual = new VirtualRows(this.results, (row) => row.event.id, this.rowList);

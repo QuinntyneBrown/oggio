@@ -1,0 +1,366 @@
+// The Swipe view of a list (L2-407): tag bar, progress, the stage with its card, and the buttons.
+.swipe {
+  margin-top: 0.75rem;
+}
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.375rem;
+  border-radius: 0.375rem;
+  background: var(--paper);
+  color: var(--muted);
+  font:
+    0.75rem / 1 ui-monospace,
+    monospace;
+}
+.bar {
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: var(--paper);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.bar--nudged {
+  background: var(--soft);
+  animation: shake 0.28s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+.bar__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  min-height: 2.75rem;
+}
+.bar__say {
+  margin: 0;
+  font: var(--secondary);
+  font-weight: 600;
+}
+.bar__say strong {
+  color: var(--admin-accent);
+}
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+}
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: var(--admin-line);
+  border-radius: var(--pill);
+  background: var(--color-bg-surface);
+  color: var(--muted);
+  font: var(--caption);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  --dot: var(--color-fg-subtle);
+  --icon-size: 0.875rem;
+}
+.pick:hover {
+  color: var(--color-fg-default);
+}
+.pick .dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--dot);
+}
+.pick[aria-pressed='true'] {
+  border-color: var(--color-fg-default);
+  box-shadow: inset 0 0 0 1px var(--color-fg-default);
+  background: var(--color-bg-subtle);
+  color: var(--color-fg-default);
+}
+@each $colour in sun, leaf, sky, rose, ink {
+  .pick.tag--#{$colour} {
+    --dot: var(--color-tag-#{$colour}-fg);
+  }
+  .pick.tag--#{$colour}[aria-pressed='true'] {
+    background: var(--color-tag-#{$colour}-bg);
+    color: var(--color-tag-#{$colour}-fg);
+  }
+}
+.bar__new {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 22rem;
+  margin-top: 0.5rem;
+}
+.bar__new og-text-field {
+  flex: 1;
+  min-width: 0;
+}
+.bar__new og-button {
+  flex: none;
+}
+.bar__problem,
+.failed {
+  margin: 0.375rem 0 0;
+  font: var(--caption);
+  font-weight: 600;
+  color: var(--color-danger-fg);
+}
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  font: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+.progress p {
+  flex: none;
+  margin: 0;
+  color: var(--muted);
+}
+.progress strong {
+  color: var(--color-fg-default);
+}
+.progress__tally {
+  font: var(--caption);
+}
+.progress__bar {
+  flex: 1;
+  height: 0.25rem;
+  overflow: hidden;
+  border-radius: var(--pill);
+  background: var(--line);
+}
+.progress__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-fg-default);
+  transition: width 0.2s ease-out;
+}
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 33.75rem;
+  margin-top: 0.75rem;
+  padding-top: 2rem;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: var(--paper);
+}
+.slot {
+  position: relative;
+  width: min(23.75rem, 100% - 2.5rem);
+  height: 28.75rem;
+}
+// Each card behind is 5% smaller and sits 12px higher than the one in front.
+.behind {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: var(--admin-line);
+  border-radius: 1.5rem;
+  background: var(--color-bg-surface);
+  transform: translateY(calc(-2.5% - 12px)) scale(0.95);
+  transition: transform 0.22s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.behind--far {
+  transform: translateY(calc(-5% - 24px)) scale(0.9);
+}
+.behind img {
+  display: block;
+  width: 100%;
+  height: 56%;
+  object-fit: cover;
+}
+.said {
+  position: absolute;
+  top: 0.75rem;
+  left: 50%;
+  z-index: 3;
+  display: none;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.25rem 0.375rem 0.25rem 1rem;
+  border-radius: var(--pill);
+  background: var(--ink);
+  color: var(--on-action);
+  font: var(--secondary);
+  font-weight: 600;
+  translate: -50%;
+}
+.said--shown {
+  display: flex;
+}
+.said p {
+  min-height: 2rem;
+  margin: 0;
+  padding-right: 0.625rem;
+  overflow: hidden;
+  line-height: 2rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.said button {
+  flex: none;
+  min-height: 2.75rem;
+  margin: -0.375rem 0;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: var(--pill);
+  background: rgb(255 255 255 / 18%);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.failed {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 50%;
+  z-index: 3;
+  width: max-content;
+  max-width: calc(100% - 1.5rem);
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-radius: 1rem;
+  background: var(--danger-wash);
+  translate: -50%;
+}
+.end {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0 1.5rem 2rem;
+  text-align: center;
+}
+.end h2 {
+  margin: 1rem 0 0;
+  font: 600 1.5rem / 1.2 var(--brand);
+}
+.end p {
+  margin: 0;
+  color: var(--muted);
+}
+.end .symbol {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: var(--admin-line);
+  border-radius: 1rem;
+  background: var(--color-bg-surface);
+  color: var(--success);
+}
+.end__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 0;
+  height: 3.5rem;
+  padding: 0 0.75rem 0 1rem;
+  border: var(--admin-line);
+  border-radius: var(--pill);
+  background: var(--color-bg-surface);
+  font: var(--secondary);
+  font-weight: 600;
+  cursor: pointer;
+}
+.controls span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.controls .skip {
+  color: var(--color-danger-fg);
+}
+.controls .go {
+  max-width: 55%;
+  border-color: transparent;
+  background: var(--success);
+  color: var(--on-action);
+}
+.controls .go kbd {
+  background: rgb(255 255 255 / 20%);
+  color: inherit;
+}
+.controls .undo {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--muted);
+}
+.controls .undo:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.keys {
+  margin: 0.75rem 0 0;
+  text-align: center;
+  font: var(--caption);
+  color: var(--muted);
+}
+.keys kbd {
+  min-width: 1.25rem;
+  height: 1.25rem;
+  margin: 0 0.125rem;
+  border: var(--admin-line);
+}
+@media (min-width: 36rem) {
+  .stage {
+    height: 37.5rem;
+  }
+  .slot {
+    height: 31.25rem;
+  }
+}
+// No keyboard, so nothing to explain (L2-409 criterion 6).
+@media (hover: none) {
+  .keys {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar--nudged {
+    animation: none;
+  }
+  .behind,
+  .progress__bar span {
+    transition: none;
+  }
+}

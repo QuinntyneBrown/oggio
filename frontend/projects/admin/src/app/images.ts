@@ -24,7 +24,7 @@ import { EventList } from './catalogue';
 import { Feedback } from './feedback';
 import { LoadState } from './load-state';
 import { GenerateImage } from './generate-image';
-import type { AdminEvent, GeneratedOption } from './models';
+import { imagePrompt, type AdminEvent, type GeneratedOption } from './models';
 import { Upload } from './upload';
 
 @Component({
@@ -89,7 +89,7 @@ export class Images {
   protected readonly canGenerate = computed(() => !!this.api.session()?.imageGeneration);
   /** The first prompt, for the admin to change (L2-364 criterion 2). */
   protected draft(event: AdminEvent) {
-    return `Natural photograph of families at “${event.title}”, at ${event.venue}, children in the foreground, soft daylight, documentary style`;
+    return imagePrompt(event);
   }
   protected readonly addGenerated = async (option: GeneratedOption) => {
     this.list.update(await this.api.addGenerated(this.id(), option.id));
