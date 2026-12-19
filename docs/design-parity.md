@@ -154,6 +154,12 @@ The design's grid is 4 columns on a phone, 8 from 768 pixels and 12 from 992, wi
 | Generate an image: images "are marked “Illustration” to families" | "on the event’s page" or "on the collection’s page" | Cards, link previews and emails carry no label (L2-367) |
 | Event Images: an empty gallery says a picture is needed to be "published or shown on the home page" | "shown on the home page" | An event is published without a picture (L2-116) |
 | Hero image: a generated picture has alt text from its prompt | The model's sentence, or empty | As for an event |
+| [Carousel](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=rMB1xWR1kqq3tauV77TsJw): one home-page carousel with a four-way "Source" switch | Six kinds, chosen on `/carousels/new` and kept after the first save ([new](mocks/pages/admin-carousel/new.html)) | Each kind keeps its own fields, and a carousel's kind cannot change (L2-144, L2-412, L2-413) |
+| [Carousel](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=rMB1xWR1kqq3tauV77TsJw): the query writes `tags has any (…)` and `area` | The event picker's language: `tag IN (…)` and `city` ([query](mocks/pages/admin-carousel/query.html)) | One query language in Oggio Admin (L2-413, L2-250) |
+| [Carousel](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=rMB1xWR1kqq3tauV77TsJw): Tags and Show in two columns inside the panel | One column in the editor's form, with "As families see it" beside it | The editor already has two columns: the form and the preview |
+| [Carousel](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=rMB1xWR1kqq3tauV77TsJw) and [Today, live carousels](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=hBCdjW6DT6gjc4aJn23Vs3): UK places, pounds and certificates | Canadian ones: Toronto and Mississauga, dollar signs, G and PG | Oggio serves families in Canada |
+| [Carousel](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=rMB1xWR1kqq3tauV77TsJw): the preview's restaurant pill reads "Restaurant" | Kept in the Admin preview. The family card reads "Place to eat", as in [Today, live carousels](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=hBCdjW6DT6gjc4aJn23Vs3) | Staff name the kind; families read what it is for ([mixed](mocks/pages/today/mixed.html)) |
+| [Today, live carousels](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=hBCdjW6DT6gjc4aJn23Vs3): "All 8" on a carousel of eight | "All {n}" only when there are more than the 10 cards a row shows | L2-138, as for every carousel |
 
 ## Still to match
 

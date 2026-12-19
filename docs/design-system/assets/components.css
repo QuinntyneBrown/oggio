@@ -1295,7 +1295,7 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .carousel--wide .event-card__art { aspect-ratio: var(--art-ratio); }
 .event-card__art img, .event-card__art .art { width: 100%; height: 100%; object-fit: cover; border-radius: 0; transition: scale var(--duration-base) var(--ease-standard); }
 .event-card:hover .event-card__art img, .event-card[data-state="hover"] .event-card__art img { scale: 1.03; }
-.event-card__free, .event-card__score { position: absolute; top: var(--space-2); left: var(--space-2); padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-full); background: var(--color-bg-surface); color: var(--color-fg-default); font: var(--text-overline); }
+.event-card__free, .event-card__kind, .event-card__score { position: absolute; top: var(--space-2); left: var(--space-2); padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-full); background: var(--color-bg-surface); color: var(--color-fg-default); font: var(--text-overline); }
 .event-card__score { left: auto; right: var(--space-2); display: inline-flex; padding-inline: var(--space-1-5); }
 .event-card__score .score-badge { gap: var(--space-1); }
 .event-card__score .score-badge b { font-size: var(--font-size-xs); }
@@ -1311,6 +1311,12 @@ body:has(.bottom-nav) .toast-region { bottom: calc(var(--layout-toast-offset-xs)
 .event-card__share { display: grid; place-items: center; width: var(--target-comfortable); height: var(--target-comfortable); border-radius: var(--radius-full); color: var(--color-fg-default); pointer-events: auto; }
 .event-card__share .icon { box-sizing: content-box; width: var(--icon-size-sm); height: var(--icon-size-sm); padding: var(--space-2); border-radius: var(--radius-full); background: var(--color-bg-surface); box-shadow: var(--shadow-1); }
 .event-card__share:hover .icon { background: var(--color-bg-subtle-hover); }
+/* == component: carousel-film == a film in a carousel "From tags" or "From a query" (L2-414): the event card's box, a "Film" pill, opening, title, rating and runtime */
+.carousel-film .event-card__art img { object-position: center top; }
+
+/* == component: carousel-place == a restaurant in such a carousel (L2-414): the event card's box, a "Place to eat" pill, open now, name, cuisine and price */
+.carousel-place .event-card__art .art { display: grid; place-items: end center; }
+
 /* See all (L2-138): the same cards in a grid. */
 .event-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-3); margin: var(--space-6) 0 0; padding: 0; list-style: none; }
 @media (min-width: 36rem) { .event-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8) var(--space-4); } }

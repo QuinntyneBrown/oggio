@@ -1500,6 +1500,17 @@ button.adm-back { padding: 0; border: 0; background: none; cursor: pointer; }
 .adm-source__row .adm-tools { flex-wrap: nowrap; margin-left: auto; padding: 0; }
 .adm-order-list .adm-order { flex: none; min-width: var(--space-6); font-weight: var(--font-weight-semibold); text-align: center; }
 
+/* == component: tag-source == a carousel "From tags" or "From a query": the chosen tags, the tags in use to add, Match, Show and Show up to (L2-412, L2-413) */
+.adm-tagchosen { display: flex; flex-wrap: wrap; gap: var(--space-1-5); margin: 0; padding: 0; list-style: none; }
+.adm .adm-tagpick { margin: 0; padding: 0; list-style: none; border-top: var(--admin-line); }
+.adm-tagpick li { display: flex; align-items: center; gap: var(--space-2); min-height: var(--target-comfortable); border-bottom: var(--admin-line); }
+.adm-tagpick li > small { margin-left: auto; font: var(--text-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.adm-tagpick__add { display: grid; flex: none; place-items: center; width: var(--target-comfortable); height: var(--target-comfortable); padding: 0; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-fg-muted); cursor: pointer; }
+.adm-tagpick__add:hover { background: var(--color-bg-subtle-hover); color: var(--color-fg-default); }
+.adm-show label { align-items: center; }
+.adm-querysource .adm-query { margin-top: var(--space-1); }
+.adm-previewcount { margin-top: var(--space-3); font: var(--text-body-sm); color: var(--color-fg-default); }
+
 /* == component: email-settings == the signup switch, the counts, how often and the next email (L2-339) */
 .adm-switchrow { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); border: var(--admin-line); border-radius: var(--radius-lg); background: var(--color-bg-surface); }
 .adm-switchrow .switch { flex-direction: row-reverse; justify-content: space-between; font: var(--text-label); font-weight: var(--font-weight-semibold); }

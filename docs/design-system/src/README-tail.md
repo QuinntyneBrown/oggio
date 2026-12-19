@@ -39,6 +39,12 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**19 December 2026: carousels from tags and queries.** No token changed value and no contrast pair was added (L2-412 to L2-414).
+
+- New [Carousel film card](components/carousel-film.html) and [Carousel restaurant card](components/carousel-place.html), built as `og-carousel-film` and `og-carousel-place`. Both are the event card's box, sizes, focus ring and tokens; their pill is the event card's Free label, now also named `.event-card__kind`.
+- New [Tag and query source](components/tag-source.html): the editor parts of a carousel "From tags" or "From a query". `assets/admin.css` gained `.adm-tagchosen`, `.adm-tagpick`, `.adm-show`, `.adm-querysource` and `.adm-previewcount`.
+- [Event carousel](components/event-carousel.html) can hold an event, a film and a restaurant in turn. [Carousel row](components/carousel-row.html) names the new kinds and the "Needs a tag" flag.
+
 **19 December 2026: query suggestion.** No token changed value (L2-405).
 
 - New [Query suggestion](components/query-suggestion.html): Ask in plain words, Write query, the suggested query in code type, Copy and Use query.

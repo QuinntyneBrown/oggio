@@ -98,6 +98,14 @@ The row is left out when it holds nothing, whatever the rules, and with the rule
 
 **Design elements** — the kinds `tags` and `query`, `CarouselDraft.Tags`, `Match`, `Query`, `Shows` and `SourceRule`, `CarouselSources`, `CarouselTurns`, `CollectionCandidate.Categories` and `Lacks`, `CollectionRule.Matches`, `FilmSettings.Allows`, `CarouselFilm`, `PreviewItem`, `TagSource`, `QuerySource`, `og-carousel-film` and `og-carousel-place`.
 
+| Mock | States |
+|---|---|
+| Carousel editor | [from tags](../../../mocks/pages/admin-carousel/tags.html) · [a tag not in use](../../../mocks/pages/admin-carousel/tags-unused.html) · [nothing chosen](../../../mocks/pages/admin-carousel/tags-invalid.html) · [from a query](../../../mocks/pages/admin-carousel/query.html) · [a query mistake](../../../mocks/pages/admin-carousel/query-error.html) · [the six kinds](../../../mocks/pages/admin-carousel/new.html) |
+| Carousels | [the rows](../../../mocks/pages/admin-carousels/default.html) |
+| Today | [a mixed carousel](../../../mocks/pages/today/mixed.html) · [its own page](../../../mocks/pages/today-carousel/mixed.html) |
+
+**Design system** — [Carousel film card](../../../design-system/components/carousel-film.html) · [Carousel place card](../../../design-system/components/carousel-place.html) · [Tag source](../../../design-system/components/tag-source.html) · [Event carousel](../../../design-system/components/event-carousel.html) · [Carousel row](../../../design-system/components/carousel-row.html)
+
 **Implementation references** — [CarouselDraft.cs](../../../../backend/src/Oggio.Api/Admin/CarouselDraft.cs) · [CarouselSources.cs](../../../../backend/src/Oggio.Api/Admin/CarouselSources.cs) · [CarouselPreview.cs](../../../../backend/src/Oggio.Api/Admin/CarouselPreview.cs) · [AdminCarousels.cs](../../../../backend/src/Oggio.Api/Admin/AdminCarousels.cs) · [TodayCarouselsController.cs](../../../../backend/src/Oggio.Api/Controllers/TodayCarouselsController.cs) · [CarouselTurns.cs](../../../../backend/src/Oggio.Domain/CarouselTurns.cs) · [CollectionRule.cs](../../../../backend/src/Oggio.Domain/CollectionRule.cs) · [CarouselSourceTests.cs](../../../../backend/tests/Oggio.Tests/CarouselSourceTests.cs)
 
 ## Requirements

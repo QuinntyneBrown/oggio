@@ -912,8 +912,8 @@ add("setup-plans", "error", "A change to a weekly plan fails. Previously saved p
 # ---- Today (L2-032 – L2-039, L2-048, L2-052, L2-061, L2-062, L2-073, L2-074) ----------------------
 screen("today", "page", "Today", ["default", "second", "one", "picks-only", "adding", "added", "clash", "add-failed", "carousels-loading",
                                   "carousels-error", "empty", "loading", "error", "sample", "rephrasing", "rephrased", "edge", "no-saved", "no-weekend",
-                                  "saving", "saved", "save-failed", "films", "personalised", "live"],
-       route="/today", reqs="L2-368 L2-278 L2-279 L2-244 L2-245 L2-246 L2-247 L2-011 L2-032 L2-033 L2-034 L2-035 L2-036 L2-236 L2-237 L2-240 L2-241 L2-243 L2-037 L2-039 L2-048 L2-052 L2-061 L2-062 L2-073 L2-074 L2-084 "
+                                  "saving", "saved", "save-failed", "films", "personalised", "live", "mixed"],
+       route="/today", reqs="L2-412 L2-413 L2-414 L2-368 L2-278 L2-279 L2-244 L2-245 L2-246 L2-247 L2-011 L2-032 L2-033 L2-034 L2-035 L2-036 L2-236 L2-237 L2-240 L2-241 L2-243 L2-037 L2-039 L2-048 L2-052 L2-061 L2-062 L2-073 L2-074 L2-084 "
                             "L2-125 L2-135 L2-136 L2-137 L2-139 L2-309 L2-311 " + R_APP)
 
 
@@ -1340,8 +1340,8 @@ add("today", "edge", "A long title and venue, an unlisted end time, an unknown p
     today_one(EDGE), note("An unlisted end blocks the rest of the day for planning (L2-062).", "top: 5rem; right: 1rem;"))
 
 # ---- See all of a carousel (L2-138) -------------------------------------------------------------
-screen("today-carousel", "page", "Today · See all", [*SEE_ALL.values(), "live", "weekend-both", "loading", "empty", "error"],
-       route="/today/carousels/:slug", opens_from="today", reqs="L2-368 L2-244 L2-245 L2-246 L2-247 L2-011 L2-061 L2-125 L2-137 L2-138 L2-140 " + R_APP)
+screen("today-carousel", "page", "Today · See all", [*SEE_ALL.values(), "live", "mixed", "weekend-both", "loading", "empty", "error"],
+       route="/today/carousels/:slug", opens_from="today", reqs="L2-412 L2-413 L2-414 L2-368 L2-244 L2-245 L2-246 L2-247 L2-011 L2-061 L2-125 L2-137 L2-138 L2-140 " + R_APP)
 BACK_TODAY = f'<a class="back-link" href="{P("today")}">{icon("arrow-left")}Today</a>'
 
 
@@ -1395,6 +1395,53 @@ add("today-carousel", "error", "The request failed: the message and Try again, w
     "this-afternoon", page_error("We couldn’t load these events.", "Usually this is a connection blip.",
                                  f'<button class="btn btn--primary" type="button" data-mock-href="{P("today-carousel", "loading")}">{icon("refresh")}Try again</button>'
                                  f'<a class="btn" href="{P("today")}">Back to Today</a>'), count=False))
+
+# ---- A carousel of events, films and restaurants in turn (L2-412 to L2-414) ----------------------
+# "Date night" is filled from tags or a query; families never learn which. Film and restaurant cards have no Share and no Not interested.
+import carousel_sources as CS  # noqa: E402
+import films as _films  # noqa: E402
+MIXED = CS.mixed_items(["candle", "gallery", "pottery", "couples", "jazz", "canal"])
+
+
+def mixed_card(kind, key):
+    if kind == "film":
+        return CS.film_card(key, href=P("film"))
+    if kind == "restaurant":
+        return CS.place_card(key, href=P("restaurant"), landscape=landscape())
+    return event_card(key)
+
+
+def mixed_carousel(title="Date night", slug="date-night"):
+    count, link = len(MIXED), P("today-carousel", "mixed")
+    cards = "".join(f"<li>{mixed_card(*item)}</li>" for item in MIXED[:CAROUSEL_SHOWN])
+    cards += (f'<li class="carousel__more"><a href="{link}"><span class="carousel__more-icon">{icon("chevron-right")}</span>'
+              f'<span>See all {count}<span class="visually-hidden"> in {title}</span></span></a></li>')
+    return f'''<section class="carousel carousel--today" aria-labelledby="c-{slug}">
+          <div class="carousel__head">
+            <div><h3 class="carousel__title" id="c-{slug}">{title}</h3></div>
+            <div class="carousel__tools"><a class="carousel__all" href="{link}">All {count}<span class="visually-hidden"> in {title}</span>{icon("chevron-right")}</a><span class="carousel__nav">
+              <button class="carousel__btn" type="button" data-carousel-scroll="back" aria-label="Scroll {title} back" disabled>{icon("chevron-left")}</button>
+              <button class="carousel__btn" type="button" data-carousel-scroll="forward" aria-label="Scroll {title} forward">{icon("chevron-right")}</button>
+            </span></div>
+          </div>
+          <ul class="carousel__track">{cards}</ul>
+        </section>'''
+
+
+add("today", "mixed", "“Date night” holds an event, a film and a restaurant in turn. Each card is the event card’s size; the film and restaurant cards open their own pages.",
+    today_two().replace('<div class="browse__rows">', '<div class="browse__rows">\n        ' + mixed_carousel(), 1),
+    note("A film card shows “Film”, when it opens or “In theatres”, its title, rating and runtime. A restaurant card shows “Place to eat”, "
+         "open or closed now, its name, cuisine and price. Neither has Share or Not interested (L2-414).", "bottom: 6rem; right: 1rem;"))
+add("today-carousel", "mixed", "Every card of “Date night” in the carousel’s order, counted as things to browse rather than events.",
+    app("today", f'''      <div class="page page--wide">
+        {BACK_TODAY}
+        <h1 class="page-title">Date night</h1>
+        <p class="page-sub">{len(MIXED)} to browse</p>
+        <ul class="event-grid">{"".join(f"<li>{mixed_card(*item)}</li>" for item in MIXED)}</ul>
+        {LICENCE}
+        {_films.credit}
+      </div>'''))
+
 
 # ---- Ahead (L2-041 – L2-043, L2-050, L2-053) -------------------------------------------------
 screen("ahead", "page", "Ahead", ["default", "month", "outings", "outings-scrolled", "loading", "error", "empty"], route="/ahead",
