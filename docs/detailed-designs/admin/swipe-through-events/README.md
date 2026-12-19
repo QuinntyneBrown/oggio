@@ -33,7 +33,7 @@ The same view and the same image control serve Restaurants ([issue 775](https://
 
 ### The deck
 
-`Events.view` is `list` or `swipe`. It is read from `view` in the address and written back with the search, as `show`, `q` and `query` are. The switch is `og-segmented-control`, a radio group. Both views sit inside the same `og-tabs` and `og-load-state`, so loading, a failed load and "No events match" are the list's own states in either view. While the list loads in Swipe, `og-load-state` shows one blank card.
+`Events.view` is `list` or `swipe`. It is read from `view` in the address and written back with the search, as `show`, `q` and `query` are. The switch is two native radio buttons in a `radiogroup` named "View", so the arrow keys move between them; `og-segmented-control` is a tab list and would say the wrong thing. Below 992 px each shows its icon alone and keeps its name. Both views sit inside the same `og-tabs` and `og-load-state`, so loading, a failed load and "No events match" are the list's own states in either view. While the list loads in Swipe, `og-load-state` shows one blank card.
 
 `Events.deckKey` is a string made of the search words, the tab, the applied query and the tag filter. `SwipeView` deals `Deck` from the IDs of `results` when the key changes and when the list first has rows, and not when `results` changes for any other reason. A tag saved by a swipe may take an event out of `results`, for example under `NOT tag = "Date Night"`; the deck keeps it. Each card is looked up by ID in every row of the list, so a card shows the tags and the cover as they are now.
 

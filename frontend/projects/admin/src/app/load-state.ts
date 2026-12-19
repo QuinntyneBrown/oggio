@@ -25,20 +25,29 @@ import { Button, Icon, Skeleton } from '@oggio/components';
     } @else if (loading()) {
       <!-- A busy region holds its message back until it is no longer busy, so this one is not. -->
       <p class="sr-only" role="status">Loading {{ label() }}</p>
-      <div [class.stack]="!pictures()" aria-hidden="true">
-        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-          @if (pictures()) {
-            <div class="blank">
-              <span class="thumbnail"><og-skeleton shape="rect" height="100%" width="100%" /></span>
-              <span><og-skeleton /><og-skeleton /></span>
-              <!-- A row's tags and "Add tags" (L2-406). -->
-              <span class="tags"><og-skeleton shape="rect" height="100%" width="6rem" /></span>
-            </div>
-          } @else {
-            <og-skeleton shape="row" />
+      @if (card()) {
+        <div class="blank-card" aria-hidden="true">
+          <og-skeleton shape="rect" height="56%" width="100%" />
+          <span><og-skeleton /><og-skeleton /></span>
+        </div>
+      } @else {
+        <div [class.stack]="!pictures()" aria-hidden="true">
+          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+            @if (pictures()) {
+              <div class="blank">
+                <span class="thumbnail"
+                  ><og-skeleton shape="rect" height="100%" width="100%"
+                /></span>
+                <span><og-skeleton /><og-skeleton /></span>
+                <!-- A row's tags and "Add tags" (L2-406). -->
+                <span class="tags"><og-skeleton shape="rect" height="100%" width="6rem" /></span>
+              </div>
+            } @else {
+              <og-skeleton shape="row" />
+            }
           }
-        }
-      </div>
+        </div>
+      }
     } @else {
       <ng-content />
     }`,
@@ -49,6 +58,8 @@ export class LoadState {
   readonly label = input('events');
   /** The rows that come have a picture, two lines and a line of tags, so the blank ones do too. */
   readonly pictures = input(false);
+  /** One blank card stands in for the Swipe view (L2-407 criterion 7). */
+  readonly card = input(false);
   readonly retry = output<void>();
   /** A refused request says so and offers no retry, which cannot help (L2-387). */
   protected forbidden() {

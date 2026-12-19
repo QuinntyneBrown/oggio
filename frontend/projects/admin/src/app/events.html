@@ -12,9 +12,31 @@
       <p aria-hidden="true">&nbsp;</p>
     }
   </div>
-  <og-link variant="accent" href="/events/new" [arrow]="false"
-    ><og-icon name="plus" />Add event</og-link
-  >
+  <div class="heading-actions">
+    <!-- The same events as a list, or one at a time as a card (L2-407). Each radio is named on the
+         input, because its word is not shown in a narrow window. -->
+    <div class="views" role="radiogroup" aria-label="View">
+      @for (choice of ['list', 'swipe']; track choice) {
+        <label>
+          <input
+            type="radio"
+            name="events-view"
+            [attr.aria-label]="$index ? 'Swipe' : 'List'"
+            [checked]="view() === choice"
+            (change)="show($index ? 'swipe' : 'list')"
+          />
+          <span
+            ><og-icon [name]="$index ? 'layers' : 'grid'" /><span class="views__word">{{
+              $index ? 'Swipe' : 'List'
+            }}</span></span
+          >
+        </label>
+      }
+    </div>
+    <og-link variant="accent" href="/events/new" [arrow]="false"
+      ><og-icon name="plus" />Add event</og-link
+    >
+  </div>
 </div>
 <og-event-search-tools
   [search]="search"
@@ -35,11 +57,23 @@
   <og-load-state
     [loading]="list.source.isLoading()"
     [pictures]="true"
+    [card]="view() === 'swipe'"
     [error]="list.source.error()"
     (retry)="list.source.reload()"
   >
     <og-announcement [message]="found()" />
-    @if (results().length) {
+    @if (view() === 'swipe' && deckIds().length) {
+      <og-swipe-view
+        noun="events"
+        [ids]="deckIds()"
+        [lookup]="swipeItems()"
+        [startAt]="swipeFrom"
+        [save]="saveTags"
+        [(picked)]="swipeTags"
+        (saved)="retag($event.id, $event.tags)"
+        (exit)="show('list')"
+      />
+    } @else if (view() === 'list' && results().length) {
       <p class="shown">
         <strong>{{ results().length.toLocaleString('en-CA') }}</strong> of
         {{ list.rows().length.toLocaleString('en-CA') }}

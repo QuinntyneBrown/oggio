@@ -1,0 +1,157 @@
+<section class="swipe" aria-label="Swipe through {{ noun() }}">
+  <!-- Which tags a right swipe adds (L2-408). -->
+  <div class="bar" [class.bar--nudged]="nudged()">
+    <div class="bar__top">
+      <p class="bar__say">
+        @if (picked().length) {
+          Swipe right adds <strong>{{ pickedList() }}</strong>
+        } @else if (nudged()) {
+          <strong>Pick tags first. A right swipe only moves on.</strong>
+        } @else {
+          Pick tags to add with a right swipe
+        }
+      </p>
+      @if (picked().length) {
+        <button type="button" class="text-action" (click)="clear()">Clear tags</button>
+      }
+    </div>
+    <div class="picks" role="group" aria-label="Tags to add">
+      @for (tag of offered(); track tag) {
+        @let on = isPicked(tag);
+        <button
+          type="button"
+          class="pick"
+          [ogTagTint]="tag"
+          [attr.aria-pressed]="on"
+          (click)="toggle(tag)"
+        >
+          @if (on) {
+            <og-icon name="check" />
+          } @else {
+            <span class="dot"></span>
+          }
+          {{ tag }}
+        </button>
+      }
+    </div>
+    <form class="bar__new" (submit)="add($event)">
+      <og-text-field
+        label="New tag"
+        placeholder="New tag"
+        size="sm"
+        autocomplete="off"
+        [maxLength]="60"
+        [(value)]="typed"
+      />
+      <og-button variant="secondary" size="sm" [submit]="true">Add</og-button>
+    </form>
+    @if (problem()) {
+      <p class="bar__problem" role="alert">{{ problem() }}</p>
+    }
+  </div>
+
+  <div class="progress">
+    <p class="progress__count">
+      <strong>{{ deck.number() }}</strong> of {{ total() }}
+    </p>
+    <div
+      class="progress__bar"
+      role="progressbar"
+      aria-label="Progress through the {{ noun() }}"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuenow]="percent()"
+    >
+      <span [style.width.%]="percent()"></span>
+    </div>
+    <p class="progress__tally">{{ deck.tagged() }} tagged · {{ deck.skipped() }} skipped</p>
+  </div>
+
+  <div class="stage" data-renderer="css">
+    @if (deck.done()) {
+      <div class="end">
+        <span class="symbol"><og-icon name="check" /></span>
+        <h2>That’s all {{ total() }} {{ total() === 1 ? one() : noun() }}</h2>
+        <p>You tagged {{ deck.tagged() }} and skipped {{ deck.skipped() }} this round.</p>
+        <div class="end__actions">
+          <og-button (activated)="restart()"><og-icon name="rotate-ccw" /> Start again</og-button>
+          <og-button variant="secondary" (activated)="undo()"
+            ><og-icon name="undo" /> Undo last</og-button
+          >
+          <og-button variant="ghost" (activated)="exit.emit()">Back to list</og-button>
+        </div>
+      </div>
+    } @else {
+      <div class="slot">
+        <!-- The next two, drawn back to front. They are decoration (L2-407 criterion 4). -->
+        @for (item of behind().slice().reverse(); track item.id; let last = $last) {
+          <div
+            class="behind"
+            [class.behind--far]="behind().length === 2 && !last"
+            aria-hidden="true"
+          >
+            @if (item.image; as image) {
+              <img [src]="image.src" alt="" draggable="false" />
+            }
+          </div>
+        }
+        @if (top(); as item) {
+          @for (key of [item.id + ':' + deck.history().length]; track key) {
+            <og-swipe-card
+              [item]="item"
+              [stamp]="stamp()"
+              [enter]="enter()"
+              (released)="swipe($event)"
+            />
+          }
+        }
+      </div>
+    }
+    <div class="said" [class.said--shown]="said()">
+      <p class="said__text" role="status">{{ said()?.text }}</p>
+      @if (said()?.undo) {
+        <button type="button" (click)="undo()">Undo</button>
+      }
+    </div>
+    @if (failed()) {
+      <p class="failed" role="alert">{{ failed() }}</p>
+    }
+  </div>
+
+  @if (!deck.done()) {
+    @let item = top();
+    <div class="controls">
+      <button
+        type="button"
+        class="skip"
+        [attr.aria-label]="'Skip ' + (item?.title ?? '')"
+        (click)="swipe('left')"
+      >
+        <og-icon name="x" /><span>Skip</span><kbd aria-hidden="true">&lt;</kbd>
+      </button>
+      <button
+        type="button"
+        class="undo"
+        aria-label="Undo last swipe"
+        title="Undo (U)"
+        [disabled]="!deck.history().length"
+        (click)="undo()"
+      >
+        <og-icon name="undo" />
+      </button>
+      <button
+        type="button"
+        class="go"
+        [attr.aria-label]="goName(item?.title ?? '')"
+        (click)="swipe('right')"
+      >
+        <og-icon name="check" /><span>{{ go() }}</span
+        ><kbd aria-hidden="true">&gt;</kbd>
+      </button>
+    </div>
+    <p class="keys">
+      Drag the card, or press <kbd>&lt;</kbd> to skip and <kbd>&gt;</kbd> to
+      {{ picked().length ? 'tag' : 'move on' }} · <kbd>U</kbd> undoes
+    </p>
+  }
+</section>

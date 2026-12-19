@@ -162,3 +162,8 @@ export function eventRow(event: AdminEvent, liveId: string, score: ListedScore =
     ] as const,
   };
 }
+
+/** The first prompt for an event's picture (L2-364 criterion 2). The image control sends it as it is (L2-410). */
+export function imagePrompt(event: Pick<AdminEvent, 'title' | 'venue'>) {
+  return `Natural photograph of families at “${event.title}”, at ${event.venue}, children in the foreground, soft daylight, documentary style`;
+}

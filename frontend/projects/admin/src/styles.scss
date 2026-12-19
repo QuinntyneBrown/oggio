@@ -322,6 +322,24 @@ h2 .chip {
     padding-inline-start: 7rem;
   }
 }
+// One card that stands in for the Swipe view while its list loads (L2-407).
+.blank-card {
+  display: grid;
+  grid-template-rows: 56% 1fr;
+  width: min(23.75rem, 100% - 2.5rem);
+  height: 28.75rem;
+  margin: 8rem auto 2rem;
+  overflow: hidden;
+  border: var(--admin-line);
+  border-radius: 1.5rem;
+  background: var(--color-bg-surface);
+}
+.blank-card > span {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 1.25rem;
+}
 // An event's picture in a list. 80 by 56, and 96 by 64 beside a sidebar.
 .thumbnail {
   width: 5rem;

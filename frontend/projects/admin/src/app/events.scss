@@ -210,3 +210,71 @@ li.spacer {
   padding: 0;
   border: 0;
 }
+
+// List or Swipe, beside "Add event" (L2-407).
+.page-heading > .heading-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+// Room for the switch on the heading's line beside a sidebar.
+.page-heading > div:first-child {
+  flex-basis: 11rem;
+}
+.views {
+  display: flex;
+  padding: 0.125rem;
+  border: var(--admin-line);
+  border-radius: var(--pill);
+  background: var(--color-bg-surface);
+}
+.views label {
+  position: relative;
+  border-radius: var(--pill);
+  cursor: pointer;
+}
+.views input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.views label > span {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border-radius: var(--pill);
+  font: var(--secondary);
+  font-weight: 600;
+  color: var(--muted);
+  --icon-size: 1rem;
+}
+.views input:checked + span {
+  background: var(--ink);
+  color: var(--on-action);
+}
+// The radio is invisible, so its segment shows the focus ring.
+.views label:has(input:focus-visible) {
+  outline: var(--ring) solid var(--focus);
+  outline-offset: 2px;
+}
+// Below a wide window the switch shows its icons alone, so it shares a line with "Add event".
+@media (width < 62rem) {
+  .views label > span {
+    justify-content: center;
+    min-width: 2.75rem;
+    padding: 0;
+  }
+  .views__word {
+    display: none;
+  }
+}
+@media (width < 36rem) {
+  .views {
+    padding: 0;
+  }
+}
