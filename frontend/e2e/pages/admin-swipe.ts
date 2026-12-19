@@ -14,6 +14,7 @@ export class AdminSwipePage extends AdminTagFilterPage {
   readonly noTags = this.card.getByText('No tags yet');
   readonly standing = this.card.locator('.standing');
   readonly details = this.card.getByRole('link', { name: /^Details/ });
+  readonly site = this.card.getByRole('link', { name: /^Organiser site/ });
   readonly behind = this.deck.locator('.behind');
   readonly stamps = this.card.locator('.stamp');
   readonly progress = this.deck.locator('.progress__count');
@@ -39,6 +40,12 @@ export class AdminSwipePage extends AdminTagFilterPage {
 
   viewChoice(name: 'List' | 'Swipe') {
     return this.viewSwitch.getByRole('radio', { name, exact: true });
+  }
+  /** Opens the organiser's site from the card, in its new tab, and closes that tab. */
+  async openSite() {
+    const opened = this.page.context().waitForEvent('page');
+    await this.site.click();
+    await (await opened).close();
   }
   /** Chooses a view. */
   show(name: 'List' | 'Swipe') {

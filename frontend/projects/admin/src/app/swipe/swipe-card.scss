@@ -197,6 +197,13 @@ h2 {
 .foot a {
   margin-left: auto;
 }
+/* The organiser's site sits right before Details (L2-407 criterion 11). */
+.foot .site {
+  color: var(--muted);
+}
+.foot .site + a {
+  margin-left: 0;
+}
 @media (prefers-reduced-motion: reduce) {
   article {
     transition: none;

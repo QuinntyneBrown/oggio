@@ -4,8 +4,12 @@
 import { expect, test } from '../fixtures/admin-films';
 import { appearances } from '../fixtures/reflow';
 
+const SITE = 'https://sealife.example/rock-pools';
+
 test.beforeEach(({ api }) => {
   const [first, , , story] = api.data.events;
+  // The first event's listing gives the organiser's site; the others give none (L2-407).
+  first.url = SITE;
   Object.assign(api.data, {
     today: '2026-06-13',
     activities: [],
@@ -387,6 +391,30 @@ test('comes back from an event’s details to the same card (L2-407)', async ({ 
   await expect(swipe.viewChoice('Swipe')).toBeChecked();
   await expect(swipe.cardTitle).toHaveText(print.title);
   await expect(swipe.progress).toHaveText('2 of 5');
+});
+
+test('the card links to the organiser’s site when the event has one (L2-407)', async ({
+  api,
+  swipe,
+}) => {
+  const [first, print] = api.data.events;
+  await swipe.open('/events?view=swipe');
+  await expect(swipe.cardTitle).toHaveText(first.title);
+  await expect(swipe.site).toHaveAccessibleName(
+    `Organiser site for ${first.title} (opens in a new tab)`,
+  );
+  await expect(swipe.site).toHaveAttribute('href', SITE);
+  await expect(swipe.site).toHaveAttribute('target', '_blank');
+  await expect(swipe.site).toHaveAttribute('rel', 'noopener noreferrer');
+  // A press on the link is the link's: the card stays where it is.
+  await swipe.openSite();
+  await expect(swipe.cardTitle).toHaveText(first.title);
+  await expect(swipe.progress).toHaveText('1 of 5');
+  // An event with no link shows none.
+  await swipe.key('<');
+  await expect(swipe.cardTitle).toHaveText(print.title);
+  await expect(swipe.site).toHaveCount(0);
+  await expect(swipe.details).toBeVisible();
 });
 
 test('shows the list’s own states in Swipe (L2-407)', async ({ api, swipe }) => {

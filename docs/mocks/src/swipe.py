@@ -198,6 +198,9 @@ def build(i, icon):
         picked = d.get("picked", [])
         stamp = "Next" if not picked else "+ " + escape(picked[0]) if len(picked) == 1 else f"+ {len(picked)} tags"
         drag = f' data-drag="{d["drag"]}"' if d.get("drag") else ""
+        # The organiser's listing, when the event came from one; an editor's draft has none (L2-407 criterion 11).
+        site = ("" if event.draft else f'<a class="adm-swipe__site" href="https://example.org/{event.key}" target="_blank" rel="noopener">'
+                f'Organiser site{i("external-link")}<span class="sr-only"> for {name} (opens in a new tab)</span></a>')
         return f'''<article class="adm-swipe__card" aria-labelledby="swipe-title"{drag}>
   <div class="adm-swipe__photo">{picture}{veil}{image_control(event, phase, "card")}</div>
   <span class="adm-swipe__stamp adm-swipe__stamp--tag" aria-hidden="true">{stamp}</span>
@@ -208,7 +211,7 @@ def build(i, icon):
     <p class="adm-swipe__line">{i("map-pin")}<span>{escape(event.venue)}</span></p>
     {tags}
     <div class="adm-swipe__foot"><span class="adm-status {"" if event.draft else "adm-published"}">{status}</span>
-      <a class="adm-swipe__details" href="{path("event-details")}">Details{i("arrow-up-right")}<span class="sr-only"> of {name}</span></a></div>
+      {site}<a class="adm-swipe__details" href="{path("event-details")}">Details{i("arrow-up-right")}<span class="sr-only"> of {name}</span></a></div>
   </div>
 </article>'''
 

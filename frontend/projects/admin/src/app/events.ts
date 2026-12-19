@@ -336,6 +336,7 @@ export class Events {
             ],
             tags: tags[event.id] ?? this.none,
             status: { label: event.published ? 'Published' : 'Draft', on: event.published },
+            site: /^https?:\/\//i.test(event.url ?? '') ? event.url! : null,
             details: ['/events', event.id, 'details'],
             prompt: imagePrompt(event),
           },

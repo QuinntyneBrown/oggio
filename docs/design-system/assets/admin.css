@@ -1879,6 +1879,10 @@ button.adm-back { padding: 0; border: 0; background: none; cursor: pointer; }
 .adm-swipe__details { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--target-comfortable); color: var(--color-fg-accent); font-weight: var(--font-weight-semibold); text-decoration: none; }
 .adm-swipe__details:hover { text-decoration: underline; }
 .adm-swipe__details .icon { width: 0.875rem; height: 0.875rem; }
+/* The organiser's listing, beside Details, when the event has one (L2-407 criterion 11). */
+.adm-swipe__site { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--target-comfortable); margin-left: auto; color: var(--color-fg-muted); font-weight: var(--font-weight-semibold); text-decoration: none; }
+.adm-swipe__site:hover { color: var(--color-fg-accent); text-decoration: underline; }
+.adm-swipe__site .icon { width: 0.875rem; height: 0.875rem; }
 /* The message of the last swipe or undo, and a failure, above the card. */
 .adm-swipe__message { position: absolute; inset: var(--space-3) 0 auto; z-index: var(--z-raised); display: flex; align-items: center; gap: var(--space-2); width: fit-content; max-width: calc(100% - var(--space-6)); min-height: var(--target-comfortable); margin-inline: auto; padding: 0 var(--space-4); border-radius: var(--radius-full); background: var(--color-bg-inverse); color: var(--color-fg-inverse); font: var(--text-label); font-weight: var(--font-weight-semibold); box-shadow: var(--shadow-3); }
 .adm-swipe__message[hidden] { display: none; }

@@ -20,6 +20,8 @@ public sealed record AdminEvent(string Id, string Title, string Venue, string Da
     // imported timestamps may use UTC or an explicit offset.
     private static readonly TimeZoneInfo Zone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
     public EventImage? Cover => Images.FirstOrDefault(image => image.Id == CoverId && image.Alt.Length > 0);
+    /// <summary>The organiser's listing, from the source that listed the event (L2-407 criterion 11). None for the sample event.</summary>
+    public string? Url { get; init; }
 
     public static readonly DateTimeOffset OriginalStart = new(2026, 12, 19, 14, 0, 0, TimeSpan.FromHours(-5));
     public static readonly AdminEvent Original = new("charlie-brown-christmas", "Charlie Brown Christmas",
@@ -45,7 +47,10 @@ public sealed record AdminEvent(string Id, string Title, string Venue, string Da
         };
         return new(id, item.Title, item.Venue, local.ToString("ddd", format),
             local.ToString("d MMM", format), local.ToString("yyyy-MM-dd", format), clock,
-            item.Provider ?? new Uri(item.Url).Host, cost, item.VerifiedAt != null && item.StartConflict == null, null, []);
+            item.Provider ?? new Uri(item.Url).Host, cost, item.VerifiedAt != null && item.StartConflict == null, null, [])
+        {
+            Url = item.Url
+        };
     }
 }
 
