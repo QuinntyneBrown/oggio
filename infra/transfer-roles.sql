@@ -68,6 +68,11 @@ IF OBJECT_ID('dbo.TaggableFilms') IS NOT NULL
   GRANT SELECT ON dbo.TaggableFilms TO oggio_tag_reader
 IF OBJECT_ID('dbo.SetItemTags') IS NOT NULL
   GRANT EXECUTE ON dbo.SetItemTags TO oggio_tag_writer
+-- It renames or deletes a tag on every item through one procedure each (L2-401).
+IF OBJECT_ID('dbo.RenameItemTag') IS NOT NULL
+  GRANT EXECUTE ON dbo.RenameItemTag TO oggio_tag_writer
+IF OBJECT_ID('dbo.DeleteItemTag') IS NOT NULL
+  GRANT EXECUTE ON dbo.DeleteItemTag TO oggio_tag_writer
 -- An event file carries the tags of its events (L2-397): an export reads them and an import adds them.
 IF OBJECT_ID('dbo.ItemTags') IS NOT NULL
   GRANT SELECT ON dbo.ItemTags TO oggio_transfer_reader
