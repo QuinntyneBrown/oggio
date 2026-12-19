@@ -20,5 +20,9 @@ public sealed class StoredListings(params Listing[] stored) : FakeListings(store
         Upcoming = new(() => [.. stored.Select(item => new KnownEvent(item, item.VerifiedAt ?? item.Start))])
     };
 
+    /// <summary>The film feed, for a test that needs one. None is connected until it is set.</summary>
+    public FilmCatalogue? FilmFeed { get; set; }
+
+    public Task<FilmCatalogue?> Films(CancellationToken token) => Task.FromResult(FilmFeed);
     public Task<EventInventory> ReadInventory(CancellationToken token) => Task.FromResult(inventory);
 }

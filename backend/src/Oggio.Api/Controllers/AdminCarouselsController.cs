@@ -8,7 +8,7 @@ namespace Oggio.Api.Controllers;
 
 [ApiController, Authorize, AdminWrites, Route("api/admin/carousels")]
 public sealed class AdminCarouselsController(AdminCarousels carousels, AdminCatalogue catalogue,
-    TimeProvider clock, Catalog catalog, ITravel travel, CollectionPages collections, CollectionSources sources, CarouselVisibility visibility) : ControllerBase
+    TimeProvider clock, Catalog catalog, ITravel travel, CollectionPages collections, CollectionSources sources, CarouselVisibility visibility, CarouselSources chosen) : ControllerBase
 {
     [HttpGet]
     public Task<CarouselList> List(CancellationToken token) => carousels.List(token);
@@ -90,15 +90,31 @@ public sealed class AdminCarouselsController(AdminCarousels carousels, AdminCata
     {
         // A preview is also requested while a field is incomplete. No draft or household data is written.
         draft = draft.Normalized();
-        if (draft.Kind is not ("editorial" or "automatic" or "personal" or "collections") || draft.Collections?.Length > 5 ||
+        if (draft.Kind is not ("editorial" or "automatic" or "personal" or "collections" or "tags" or "query") || draft.Collections?.Length > 5 ||
+            draft.Tags?.Length > CarouselDraft.MostTags || draft.Shows?.Length > 3 || draft.Query?.Length > CollectionRule.Longest ||
             draft.EventIds.Length > 30 || draft.EventIds.Any(string.IsNullOrWhiteSpace))
             throw new ArgumentException("Check the carousel kind and chosen events.");
         var filter = visibility.Filter;
-        var events = await catalogue.Upcoming(token, checkSample: filter && draft.Kind is "editorial" or "collections",
+        var events = await catalogue.Upcoming(token, checkSample: filter && draft.Kind is "editorial" or "collections" or "tags" or "query",
             includeUnderway: !filter);
+        if (draft.Sourced) return await Sourced(draft, events, filter, token);
         if (draft.Kind == "collections")
             return CarouselPreview.Combined(draft, events,
                 await collections.Events(draft.Collections!, sources, token, unlimited: !filter), filter);
         return CarouselPreview.Build(draft, events, clock.GetUtcNow(), catalog, travel, filter);
+    }
+
+    // The sample household's children are 5 and 8, so with the visibility rules on a film above PG is left out.
+    private static readonly Household Sample = new(new Dictionary<string, string[]> { ["child1-age"] = ["8"], ["child2-age"] = ["5"] });
+    private static readonly TimeZoneInfo Toronto = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
+
+    private async Task<CarouselPreview> Sourced(CarouselDraft draft, IReadOnlyList<CarouselEvent> events, bool filter, CancellationToken token)
+    {
+        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), Toronto).DateTime);
+        CarouselSources.Found? found = null;
+        if (draft.Kind == "query" ? draft.Query is { Length: > 0 } : draft.Tags is { Length: > 0 })
+            try { found = await chosen.Read(draft, (film, settings) => !filter || settings.Allows(film, Sample), token); }
+            catch (RuleProblemException) { }
+        return CarouselPreview.Sourced(draft, events, found, today, filter);
     }
 }

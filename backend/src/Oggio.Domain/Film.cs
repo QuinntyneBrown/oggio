@@ -49,6 +49,10 @@ public sealed record FilmSettings(string Ceiling = "14A", string Window = "relea
             .OrderBy(f => f.Release).ThenBy(f => f.Title, StringComparer.Ordinal)];
     }
 
+    /// <summary>Whether a film has a Canadian rating that this household's ages allow (L2-414 criterion 2).</summary>
+    public bool Allows(Film film, Household family) =>
+        Film.Rank(film.Certificate) is var rank && rank >= 0 && rank <= CeilingFor(family, out _);
+
     private int CeilingFor(Household family, out int youngest)
     {
         youngest = family.Answers.Where(a => a.Key.StartsWith("child", StringComparison.Ordinal)

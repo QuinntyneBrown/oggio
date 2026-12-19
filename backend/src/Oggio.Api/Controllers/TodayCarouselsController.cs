@@ -16,25 +16,44 @@ public sealed record CarouselCard(string Id, string Title, string Venue, DateTim
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Cost = null);
 public sealed record TodayCarousel(string Slug, string Title, string Note, string Size, int Count,
     CarouselCard[] Events,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CollectionSlug);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CollectionSlug,
+    // Only a carousel from tags or from a query holds films and restaurants, and only when it has some (L2-414 criterion 5).
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CarouselFilm[]? Films = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RestaurantCard[]? Restaurants = null);
 public sealed record TodayCarousels(TodayCarousel[] Carousels, int Total,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Unfiltered);
 public sealed record CarouselPageView(string Slug, string Title, string Note, string Size, int Count,
     CarouselCard[] Events, DateOnly Date, bool Weekend,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CollectionSlug,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Unfiltered);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Unfiltered,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CarouselFilm[]? Films = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RestaurantCard[]? Restaurants = null);
 
 // The family read of published rows (L2-140). It names no kind, admin or editorial detail.
 [ApiController, Route("api/today/carousels")]
 public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCatalogue catalogue, IMediator bus,
     IHouseholds homes, IListings listings, ITravel travel, TimeProvider clock, Catalog catalog, IScores scores,
     IConfiguration config, IRecommendationEngine engine, CarouselVisibility visibility,
-    CollectionPages collections, CollectionSources sources) : ControllerBase
+    CollectionPages collections, CollectionSources sources, CarouselSources chosen) : ControllerBase
 {
     private const int Fewest = 3, Shown = 10, Rows = 15, PageLimit = 200;
     private const string WeekendSlug = "this-weekend";
 
-    private sealed record Row(string Slug, string Title, string Note, string Size, bool Weekend, string[] Chosen, string? CollectionSlug = null);
+    private sealed record Row(string Slug, string Title, string Note, string Size, bool Weekend, string[] Chosen, string? CollectionSlug = null)
+    {
+        // A carousel from tags or from a query also holds these (L2-414).
+        public Film[] Films { get; init; } = [];
+        public CarouselSources.Place[] Places { get; init; } = [];
+        public int Count => Chosen.Length + Films.Length + Places.Length;
+
+        // The first of the combined order, an event, a film and a restaurant in turn (L2-414 criterion 4).
+        public (string[] Events, CarouselFilm[]? Films, RestaurantCard[]? Restaurants) First(int limit)
+        {
+            var kept = CarouselSources.Take(new(Chosen, Films, Places), limit);
+            return (kept.Events, kept.Films.Length == 0 ? null : [.. kept.Films.Select(CarouselFilm.From)],
+                kept.Restaurants.Length == 0 ? null : [.. kept.Restaurants.Select(x => x.Card)]);
+        }
+    }
 
     [HttpGet]
     public async Task<TodayCarousels> Read(CancellationToken token)
@@ -42,8 +61,12 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
         var (rows, _, card) = await Qualifying(token);
         var shown = visibility.Filter ? rows.Take(Rows).ToArray() : rows;
         // Only the filtered heading excludes weekend events from its count (L2-246).
-        return new([.. shown.Select(x => new TodayCarousel(x.Slug, x.Title, x.Note, x.Size, x.Chosen.Length,
-            [.. x.Chosen.Take(Shown).Select(card)], x.CollectionSlug))],
+        TodayCarousel Carousel(Row x)
+        {
+            var (events, films, places) = x.First(Shown);
+            return new(x.Slug, x.Title, x.Note, x.Size, x.Count, [.. events.Select(card)], x.CollectionSlug, films, places);
+        }
+        return new([.. shown.Select(Carousel)],
             shown.Where(x => !visibility.Filter || !x.Weekend).SelectMany(x => x.Chosen).Distinct().Count(), !visibility.Filter);
     }
 
@@ -54,9 +77,9 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
         var (rows, date, card) = await Qualifying(token);
         var found = rows.FirstOrDefault(x => x.Slug == slug);
         if (found == null) return NotFound();
-        return new CarouselPageView(slug, found.Title, found.Note, found.Size, found.Chosen.Length,
-            [.. found.Chosen.Take(visibility.Filter ? PageLimit : found.Chosen.Length).Select(card)], date, found.Weekend,
-            found.CollectionSlug, !visibility.Filter);
+        var (events, films, places) = found.First(visibility.Filter ? PageLimit : found.Count);
+        return new CarouselPageView(slug, found.Title, found.Note, found.Size, found.Count,
+            [.. events.Select(card)], date, found.Weekend, found.CollectionSlug, !visibility.Filter, films, places);
     }
 
     private async Task<(Row[] Rows, DateOnly Date,
@@ -169,6 +192,26 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
                 item.Draft.Combine!, filter ? item.Draft.Limit!.Value : int.MaxValue).Select(x => x.Id)], lists.FirstOrDefault()?.Slug);
         }
 
+        // Events, films and restaurants that tags or a query choose (L2-414). Events are those the household could see.
+        var sourced = new Dictionary<Guid, Row>();
+        foreach (var item in live.Where(item => item.Draft.Sourced))
+        {
+            CarouselSources.Found hit;
+            try
+            {
+                hit = await chosen.Read(item.Draft, (film, settings) => family.Personal.WantsFilms && !family.Personal.HidesFilm(film.Id) &&
+                    (!filter || settings.Allows(film, family)), token);
+            }
+            // A stored query is checked when it is saved, so this is only a rule the language no longer reads.
+            catch (RuleProblemException) { hit = CarouselSources.Found.None; }
+            hit = hit with { Events = [.. hit.Events.Where(id => filter ? sourceIds.Contains(id) : eligible.ContainsKey(id) || standalone.ContainsKey(id))] };
+            if (filter) hit = CarouselSources.Take(hit, item.Draft.Limit!.Value);
+            sourced[item.Id] = new(item.Slug, item.Draft.Title, item.Draft.Note, item.Draft.Size, false, hit.Events)
+            {
+                Films = hit.Films, Places = hit.Restaurants
+            };
+        }
+
         // Each definition's rows, in the team's order. Nothing filled here is ever stored (L2-142).
         IEnumerable<Row> Fill(AdminCarousels.StoredCarousel item)
         {
@@ -187,6 +230,8 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
             {
                 "editorial" => [Make(draft.Title, draft.Note, [.. draft.EventIds.Where(id => sourceIds.Contains(id) || standalone.ContainsKey(id))])],
                 "collections" => [Make(draft.Title, draft.Note, gathered[item.Id].Ids) with { CollectionSlug = gathered[item.Id].Slug }],
+                // One with nothing to show is left out, whatever the visibility rules (L2-412 criterion 7).
+                "tags" or "query" => sourced[item.Id].Count == 0 ? [] : [sourced[item.Id]],
                 "automatic" when draft.Rule != "thisWeekend" => [Make(draft.Title, draft.Note, Automatic(draft.Rule!))],
                 // A position names the row in an address, never the person or their interest.
                 "personal" when draft.Signal is not ("somethingYouSaved" or "aNightOut") =>
@@ -196,10 +241,10 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
                 _ => []
             };
             // A template without a matching signal must not expose raw placeholders.
-            return filter ? filled : filled.DefaultIfEmpty(Make(draft.Title.Contains('{') ? "For your family" : draft.Title, "", []));
+            return filter || draft.Sourced ? filled : filled.DefaultIfEmpty(Make(draft.Title.Contains('{') ? "For your family" : draft.Title, "", []));
         }
 
-        var rows = live.SelectMany(Fill).Where(x => !filter || x.Chosen.Length >= Fewest).ToArray();
+        var rows = live.SelectMany(Fill).Where(x => !filter || x.Count >= Fewest).ToArray();
         return (rows, today.Date, Card);
     }
 
