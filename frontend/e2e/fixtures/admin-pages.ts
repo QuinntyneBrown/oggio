@@ -17,6 +17,7 @@ import { AdminRestaurantsPage } from '../pages/admin-restaurants';
 import { AdminTagFieldPage } from '../pages/admin-tag-field';
 import { AdminTagFilterPage } from '../pages/admin-tag-filter';
 import { AdminSwipePage } from '../pages/admin-swipe';
+import { AdminSwipeStagePage } from '../pages/admin-swipe-stage';
 import { AdminInlineImagePage } from '../pages/admin-inline-image';
 import { AdminTagsPage } from '../pages/admin-tags';
 import { AdminManageTagsPage } from '../pages/admin-manage-tags';
@@ -39,6 +40,7 @@ export const test = base.extend<{
   tagField: AdminTagFieldPage;
   tagFilter: AdminTagFilterPage;
   swipe: AdminSwipePage;
+  stage: AdminSwipeStagePage;
   inline: AdminInlineImagePage;
   tagsPage: AdminTagsPage;
   manageTags: AdminManageTagsPage;
@@ -63,6 +65,7 @@ export const test = base.extend<{
   tagField: async ({ page }, use) => use(new AdminTagFieldPage(page)),
   tagFilter: async ({ page }, use) => use(new AdminTagFilterPage(page)),
   swipe: async ({ page }, use) => use(new AdminSwipePage(page)),
+  stage: async ({ page }, use) => use(new AdminSwipeStagePage(page)),
   inline: async ({ page }, use) => use(new AdminInlineImagePage(page)),
   tagsPage: async ({ page }, use) => use(new AdminTagsPage(page)),
   manageTags: async ({ page }, use) => use(new AdminManageTagsPage(page)),
