@@ -53,8 +53,9 @@ article.held {
 }
 .photo {
   position: relative;
-  flex: none;
-  height: 56%;
+  /* The picture gives up height before the words do, so a long title is never cut. */
+  flex: 0 1 56%;
+  min-height: 6rem;
   overflow: hidden;
   background: var(--paper);
 }
@@ -102,13 +103,13 @@ article.held {
 }
 .body {
   display: flex;
-  flex: 1;
+  flex: 1 0 auto;
   flex-direction: column;
-  min-height: 0;
   padding: 1.25rem;
 }
 h2 {
   display: -webkit-box;
+  flex: none;
   overflow: hidden;
   margin: 0;
   font: 600 1.375rem / 1.2 var(--brand);
@@ -117,6 +118,7 @@ h2 {
 }
 .lines {
   display: grid;
+  flex: none;
   gap: 0.25rem;
   margin-top: 0.5rem;
 }
