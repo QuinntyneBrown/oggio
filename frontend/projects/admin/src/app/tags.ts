@@ -13,6 +13,7 @@ import {
   Button,
   Icon,
   PageHeading,
+  Tabs,
   TagFilter,
   TagList,
   TextField,
@@ -27,6 +28,8 @@ import { QueryField } from './query-field';
 import type { QueryWords } from './query-words';
 import { ItemTags } from './item-tags';
 import { LoadState } from './load-state';
+import { ManageTags } from './manage-tags';
+import { TagCatalogue } from './tag-catalogue';
 import { tagParams, tagsAsked } from './tag-address';
 import { TagsApi, type TaggedItem, type TagKind } from './tags-api';
 
@@ -55,8 +58,10 @@ export function tagExpression({ must, not, match }: TagChoice) {
     ItemTags,
     LoadState,
     PageHeading,
+    ManageTags,
     QueryField,
     RouterLink,
+    Tabs,
     TagFilter,
     TagList,
     TextField,
@@ -69,8 +74,12 @@ export class Tags {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly injector = inject(Injector);
+  private readonly catalogue = inject(TagCatalogue);
   private readonly asked = this.route.snapshot.queryParamMap;
   protected readonly kinds = kinds;
+  protected readonly tabs = [{ label: 'Find by tag' }, { label: 'Manage tags' }];
+  /** "Find by tag" or "Manage tags", kept in the address as `tab=manage` (L2-398 criterion 1). */
+  protected readonly tab = signal(this.asked.get('tab') === 'manage' ? 1 : 0);
 
   /** Every tagged item. The page narrows them on the device, so a change shows at once. */
   protected readonly source = resource({ loader: () => this.api.items([], [], 'all') });
@@ -201,9 +210,22 @@ export class Tags {
         hide: this.hidden().join(',') || null,
         q: this.words().trim() || null,
         query: this.query(),
+        tab: this.tab() === 1 ? 'manage' : null,
       };
       void this.router.navigate([], { relativeTo: this.route, queryParams, replaceUrl: true });
     });
+  }
+
+  protected choose(tab: number) {
+    // Counts may have changed on Find by tag, so Manage tags reads them again.
+    if (tab === 1) void this.catalogue.reload();
+    this.tab.set(tab);
+  }
+  /** A tag chosen on Manage tags: Find by tag shows what carries it (L2-398 criterion 4). */
+  protected findTag(tag: string) {
+    this.query.set(null);
+    this.choice.set({ must: [tag], not: [], match: 'all' });
+    this.tab.set(0);
   }
 
   protected link(item: TaggedItem) {

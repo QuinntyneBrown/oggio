@@ -36,6 +36,8 @@ export type IconName =
   | 'repeat'
   | 'users'
   | 'arrow-left'
+  | 'arrow-right'
+  | 'merge'
   | 'arrow-up'
   | 'arrow-down'
   | 'arrow-up-right'
