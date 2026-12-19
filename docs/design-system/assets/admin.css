@@ -1741,7 +1741,7 @@ button.adm-back { padding: 0; border: 0; background: none; cursor: pointer; }
 .adm-tagpreview { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--color-bg-subtle); }
 .adm-tagpreview .text-caption { margin-left: auto; color: var(--color-fg-muted); }
 .adm-tagmerge { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; }
-/* Hide similar (L2-402): titles to tick, each with how many events carry it, and the condition it adds. */
+/* Hide similar (L2-404): titles to tick, each with how many events carry it, and the condition it adds. */
 .adm-hide { margin: var(--space-4) 0 0; padding: 0; border: 0; }
 .adm-hide ul { margin: 0; padding: 0; list-style: none; border-block: var(--admin-line); }
 .adm-hide li + li { border-top: var(--admin-line); }

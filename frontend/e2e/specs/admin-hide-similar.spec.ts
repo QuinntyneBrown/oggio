@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-402
+// Traces to: L2-404
 // Description: An editor hides an event and others of its kind from Admin Events in one action, reviews the titles first, and gets them back by removing one query condition.
 import { expect, test } from '../fixtures/admin';
 
@@ -36,7 +36,7 @@ test.beforeEach(({ api }) => {
   Object.assign(api.data, { events, facts, today: '2026-06-13' });
 });
 
-test('hides Leisure Swim and the drop-ins like it, and brings them back (L2-402)', async ({
+test('hides Leisure Swim and the drop-ins like it, and brings them back (L2-404)', async ({
   events,
   api,
 }) => {
@@ -136,7 +136,7 @@ test('hides Leisure Swim and the drop-ins like it, and brings them back (L2-402)
   expect(api.requests.slice(before).filter((request) => !request.startsWith('GET '))).toEqual([]);
 });
 
-test('Cancel and Escape change nothing, and the action works by keyboard (L2-402)', async ({
+test('Cancel and Escape change nothing, and the action works by keyboard (L2-404)', async ({
   events,
 }) => {
   const { hiding } = events;

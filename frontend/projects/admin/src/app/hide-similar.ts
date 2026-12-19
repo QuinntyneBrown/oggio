@@ -6,7 +6,7 @@ import { similarTitles } from './similar-titles';
 
 /**
  * "Hide similar" on a row of Events: the event's title and others of its kind, each ticked, to leave
- * out of the list as one query condition (L2-402). It changes no event and asks the server nothing.
+ * out of the list as one query condition (L2-404). It changes no event and asks the server nothing.
  */
 @Component({
   selector: 'og-hide-similar',

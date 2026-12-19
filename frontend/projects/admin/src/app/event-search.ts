@@ -69,7 +69,7 @@ function tagTerm(term: string): { kind: 'must' | 'any' | 'not'; tags: string[] }
   }
 }
 
-/** The one condition "Hide similar" owns: titles to leave out (L2-402). */
+/** The one condition "Hide similar" owns: titles to leave out (L2-404). */
 const titlesOut = /^NOT\s+title\s+IN\s*\((.*)\)$/is;
 function hiddenIn(term: string) {
   const list = titlesOut.exec(term)?.[1];
@@ -225,11 +225,11 @@ export class EventSearch {
     const on = this.times();
     this.setTimes(on.includes(name) ? on.filter((item) => item !== name) : [...on, name]);
   }
-  /** The titles "Hide similar" leaves out of the list (L2-402). */
+  /** The titles "Hide similar" leaves out of the list (L2-404). */
   readonly hiddenTitles = computed(() =>
     this.applied().terms.flatMap((term) => hiddenIn(term) ?? []),
   );
-  /** Leave these titles out too, in the one condition that holds them all (L2-402 criterion 6). */
+  /** Leave these titles out too, in the one condition that holds them all (L2-404 criterion 6). */
   hideTitles(titles: string[]) {
     const known = new Set(this.hiddenTitles().map((title) => title.toLowerCase()));
     return this.setHiddenTitles([

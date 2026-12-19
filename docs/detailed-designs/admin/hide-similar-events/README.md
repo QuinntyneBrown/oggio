@@ -18,7 +18,7 @@ The query language and its validator are described in [Choose events](../choose-
 
 The issue leaves open whether a model in the browser, a backend function or plain rules decide what is similar. **Plain rules in the browser** were chosen:
 
-- The list already holds every loaded event with its title, category and activities, so no request is needed and the action works offline (L2-402 criterion 8).
+- The list already holds every loaded event with its title, category and activities, so no request is needed and the action works offline (L2-404 criterion 8).
 - The same row always proposes the same titles, so the acceptance tests can name them and an editor learns what to expect.
 - Oggio already has the vocabulary: `classify` in `@oggio/api` maps text to topics such as Sports, and `occasionScore` knows drop-in words such as "leisure", "open gym" and "class" and occasion words such as "festival" and "concert". Both are reused, so "similar" means the same thing here as it does for "Most memorable".
 - On-device AI is not available in every browser Admin supports, and a fallback would still be needed. A model can be added later behind the same function without changing the dialog or the query.
@@ -31,7 +31,7 @@ The issue leaves open whether a model in the browser, a backend function or plai
 | Recurring | 2 or more events carry the title, or its text reads as a drop-in, class or session (`isRoutine`). |
 | Not an occasion | Its text has none of the occasion words (`isOccasion`). |
 
-The event's own title always comes first. The others are ordered by how many events carry them, then by title, and at most 20 are proposed so the dialog stays readable on a list of thousands. When no other title qualifies, the dialog lists the one title and says so (L2-402 criterion 9).
+The event's own title always comes first. The others are ordered by how many events carry them, then by title, and at most 20 are proposed so the dialog stays readable on a list of thousands. When no other title qualifies, the dialog lists the one title and says so (L2-404 criterion 9).
 
 Only the events still shown are searched, so a title hidden earlier is not proposed again.
 
@@ -45,7 +45,7 @@ Only the events still shown are searched, so a title hidden earlier is not propo
 
 `EventSearch.hiddenTitles` reads the owned term back from the applied query, so a typed or saved query with the same shape is recognised. Its chip reads "Not {first title}, {second title}" and "+{n}" for the rest, and every title is in its accessible name. Removing it drops the term.
 
-The page writes the applied query to the address as it already does (`query=`), so scrolling, opening an event and coming back, or reloading keep it (L2-402 criterion 7).
+The page writes the applied query to the address as it already does (`query=`), so scrolling, opening an event and coming back, or reloading keep it (L2-404 criterion 7).
 
 ### Announcing
 
@@ -55,7 +55,7 @@ After applying, the page's `og-feedback` reads "Hid {n} titles. Remove the chip 
 
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
-| [`L2-402`](../../../specs/L2.md#l2-402-hide-an-event-and-similar-ones-from-admin-events) | `L1-025` | An editor shall hide an event and others of its kind from Admin Events in one action, as a query condition they can review, edit and remove. |
+| [`L2-404`](../../../specs/L2.md#l2-404-hide-an-event-and-similar-ones-from-admin-events) | `L1-025` | An editor shall hide an event and others of its kind from Admin Events in one action, as a query condition they can review, edit and remove. |
 
 ## Diagrams
 

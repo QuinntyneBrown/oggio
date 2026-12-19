@@ -120,7 +120,7 @@ export class AdminEventsPage extends AdminPage {
   openMenu(title: string) {
     return this.actions(title).click();
   }
-  /** Open "Hide similar" from the first row titled `title` (L2-402). */
+  /** Open "Hide similar" from the first row titled `title` (L2-404). */
   async hideSimilar(title: string) {
     await this.actions(title).first().click();
     await this.menu.getByRole('menuitem', { name: 'Hide similar' }).click();

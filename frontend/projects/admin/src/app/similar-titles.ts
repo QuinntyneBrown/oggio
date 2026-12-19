@@ -25,7 +25,7 @@ interface Group {
 
 /**
  * The titles of the loaded events that are of the same kind as `event`, worked out by fixed rules
- * (L2-402 criterion 2): a shared category or topic, recurring, and not a one-off occasion.
+ * (L2-404 criterion 2): a shared category or topic, recurring, and not a one-off occasion.
  */
 export function similarTitles(
   event: PickedEvent,

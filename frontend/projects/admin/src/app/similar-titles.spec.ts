@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-402
+// Traces to: L2-404
 // Description: Similar titles are worked out by fixed rules over the loaded list.
 import { describe, expect, it } from 'vitest';
 import { similarTitles } from './similar-titles';
@@ -18,7 +18,7 @@ const event = (id: string, title: string, category: string | null, activity: str
     facts: { category, activity } as PickedEvent['facts'],
   }) as PickedEvent;
 
-describe('similarTitles (L2-402)', () => {
+describe('similarTitles (L2-404)', () => {
   const list = [
     event('s1', 'Leisure Swim', 'Sport', ['Swimming']),
     event('s2', 'leisure swim', 'Sport', ['Swimming']),

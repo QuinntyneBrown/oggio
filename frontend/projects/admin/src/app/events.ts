@@ -167,7 +167,7 @@ export class Events {
   /** The events every condition lets through, on any tab. */
   protected readonly shown = computed(() => this.search.applied().run(this.items(), () => false));
   private readonly matches = computed(() => this.shown().map((item) => item.row));
-  /** The event whose kind "Hide similar" is hiding (L2-402). */
+  /** The event whose kind "Hide similar" is hiding (L2-404). */
   protected readonly hiding = signal<Row | null>(null);
   protected readonly hidingItem = computed(
     () => this.items().find((item) => item.row === this.hiding()) ?? null,

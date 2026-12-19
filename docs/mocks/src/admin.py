@@ -435,7 +435,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
             body += toast_region(toast("info", f"Hid {len(HIDDEN)} titles. Remove the chip to bring them back.", "Undo", path("events")))
         return shell("events", head + body, opened=state == "account")
 
-    # "Hide similar" on a recurring drop-in, as in issue 771 (L2-402). The titles are the issue's own.
+    # "Hide similar" on a recurring drop-in, as in issue 771 (L2-404). The titles are the issue's own.
     HIDDEN = ["Leisure Swim", "Basketball", "Leisure Skate", "Track", "Open Gym"]
     SIMILAR = [("Leisure Swim", 42), ("Leisure Skate", 18), ("Open Gym", 15), ("Basketball", 12), ("Volleyball", 9), ("Track", 6)]
 
@@ -459,12 +459,12 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
         return dialog(f"Hide events like “{escape(title)}”", body, controls, under=events("original" if lone else "default"),
                       close_href=path("events"), desc=about)
 
-    group("hide-similar", "Hide similar", "L2-115 L2-402",
+    group("hide-similar", "Hide similar", "L2-115 L2-404",
           {st: hide_similar(st) for st in ("default", "kept", "none-ticked", "none-found")}, origin="events", kind="dialog",
           na={"loading": "The titles are worked out from the list already loaded.", "error": "Nothing is fetched or saved.", "busy": "Hiding filters the loaded list at once; there is nothing to wait for.",
               "invalid": "Ticking titles cannot make an invalid choice; none ticked disables the button."})
 
-    group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117 L2-120 L2-128 L2-394 L2-402",
+    group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117 L2-120 L2-128 L2-394 L2-404",
           {st: events(st) for st in ("default", "loading", "empty", "error", "results", "no-results", "needs", "review", "drafts",
                                      "activities", "activity-search", "filters", "tags", "query", "invalid", "ask", "saved",
                                      "menu-dino", "menu-lanterns", "menu-lego", "menu-seashore", "account", "original", "paged", "hidden")}, route="/events")

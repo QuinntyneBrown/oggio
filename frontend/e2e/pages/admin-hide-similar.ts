@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-/** "Hide similar" on a row of Events (L2-402). */
+/** "Hide similar" on a row of Events (L2-404). */
 export class HideSimilarDialog {
   constructor(readonly page: Page) {}
   /** The dialog opened from the event titled `title`. */

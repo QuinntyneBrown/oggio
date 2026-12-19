@@ -5,7 +5,7 @@
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
 | [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112`, `L2-390` | 81/81 | 0 | 0 | 1 |
-| [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-356`, `L2-360`, `L2-363–L2-367`, `L2-369`, `L2-402` | 19/19 | 0 | 0 | 0 |
+| [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-356`, `L2-360`, `L2-363–L2-367`, `L2-369`, `L2-404` | 19/19 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 31/31 | 0 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151`, `L2-368` | 18/18 | 0 | 0 | 0 |
@@ -140,7 +140,7 @@ Editors and owners manage events, photos and [carousel drafts](#in-oggio-admin).
 
 | Tidy the Events list | What you can do | Requirement | Completion |
 |---|---|---|---:|
-| [Hide an event and similar ones](detailed-designs/admin/hide-similar-events/README.md) | Choose "Hide similar" on a "Leisure Swim" row, untick any proposed title to keep, and hide Leisure Swim, Leisure Skate, Basketball and the other drop-ins with one `NOT title IN (…)` condition. Remove the chip to bring them back. | [L2-402](specs/L2.md#l2-402-hide-an-event-and-similar-ones-from-admin-events) | 100% |
+| [Hide an event and similar ones](detailed-designs/admin/hide-similar-events/README.md) | Choose "Hide similar" on a "Leisure Swim" row, untick any proposed title to keep, and hide Leisure Swim, Leisure Skate, Basketball and the other drop-ins with one `NOT title IN (…)` condition. Remove the chip to bring them back. | [L2-404](specs/L2.md#l2-404-hide-an-event-and-similar-ones-from-admin-events) | 100% |
 
 | Sources | What you can do | Requirement | Completion |
 |---|---|---|---:|
