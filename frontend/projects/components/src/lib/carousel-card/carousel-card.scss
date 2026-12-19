@@ -170,3 +170,94 @@ og-landscape {
     font-size: 5.5rem;
   }
 }
+
+// The poster card of the Today refresh (L2-137): title, then "{day} · {start}", then "{venue} · {price}".
+.art {
+  border-radius: 1rem;
+}
+.title {
+  min-height: 2.5em;
+  margin-top: 0.625rem;
+  font: var(--font-weight-semibold) 0.9375rem / 1.25 var(--font-family-sans);
+}
+.when,
+.where {
+  display: block;
+  overflow: hidden;
+  margin-top: var(--space-1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--text-caption);
+  color: var(--color-fg-muted);
+}
+.where b {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-fg-default);
+}
+.card:hover .title {
+  text-decoration: underline;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .art img {
+    transition: scale 300ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+.new {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  color: var(--color-fg-default);
+  box-shadow: var(--shadow-1);
+  font: var(--font-weight-semibold) 0.6875rem / 1.4 var(--font-family-sans);
+}
+// A 36 px heart in a 44 px target on the picture's top-right corner, outside the link (criterion 6).
+.save {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: var(--space-1);
+}
+.heart {
+  display: grid;
+  place-items: center;
+  width: var(--target-comfortable);
+  height: var(--target-comfortable);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-fg-default);
+  cursor: pointer;
+}
+.heart .icon {
+  box-sizing: content-box;
+  width: 1.125rem;
+  height: 1.125rem;
+  padding: 0.5625rem;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-1);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.heart:hover .icon {
+  background: var(--color-bg-subtle-hover);
+}
+.heart[aria-pressed='true'] .icon {
+  fill: var(--sun);
+  stroke: var(--sun);
+}
+.heart[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.6;
+}
+.heart:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+}

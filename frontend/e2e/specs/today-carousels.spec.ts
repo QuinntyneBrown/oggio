@@ -63,7 +63,7 @@ test('cuts a long saved title to one line and still names it in full', async ({ 
   await page.setViewportSize({ width: 390, height: 800 });
   await rows.open();
   expect(await rows.titleIsCut(title)).toBe(true);
-  await expect(rows.all(title)).toHaveAccessibleName('All 22 in ' + title);
+  await expect(rows.all(title)).toHaveAccessibleName('See all 22 in ' + title);
 });
 
 test('shows nothing when no row qualifies or there is nothing to do', async ({ page, rows }) => {
@@ -123,7 +123,9 @@ test('draws each card as one link with its time, travel, price and score', async
   const cards = rows.cards('This afternoon');
   await expect(cards).toHaveCount(10);
   const picnic = cards.first();
-  await expect(picnic).toContainText('4:00 PM · 12 min · $6');
+  // The poster's lines: the title, "{day} · {start}", then "{venue} · {price}" (L2-137 criterion 1).
+  await expect(picnic).toContainText('Today · 4:00 PM');
+  await expect(picnic).toContainText('Main Library · $6');
   await expect(picnic).toHaveAccessibleName(
     'Storytelling picnic in the park with the Ottawa Public Library, 4:00 PM, 12-minute drive, $6, Main Library, Oggio score 90, Family favourite',
   );
@@ -139,16 +141,18 @@ test('draws each card as one link with its time, travel, price and score', async
   await expect(listing).toHaveAttribute('rel', 'noopener noreferrer');
   await expect(picnic.locator('img')).toHaveAttribute('alt', '');
   await expect(picnic.locator('img')).toHaveAttribute('loading', 'lazy');
-  await expect(cards.nth(1)).toContainText('1:30 PM · 12 min · Check price');
+  await expect(cards.nth(1)).toContainText('Today · 1:30 PM');
+  await expect(cards.nth(1)).toContainText('Main Library · Check price');
   await expect(cards.nth(1)).toHaveAccessibleName(/12-minute walk.*New: not enough to score yet/);
   await expect(cards.nth(1)).toContainText('New');
   // A broken listing image gives way to the illustration.
   await expect(cards.nth(1).locator('og-landscape')).toBeAttached();
-  await expect(cards.nth(2)).toContainText('Sun 9:00 AM · 12 min · $35');
+  await expect(cards.nth(2)).toContainText('Tomorrow · 9:00 AM');
+  await expect(cards.nth(2)).toContainText('Main Library · $35');
   await expect(cards.nth(2)).toHaveAccessibleName(/Sunday 9:00 AM/);
-  await expect(cards.nth(3)).toContainText('Free');
-  await expect(cards.nth(3)).toContainText('1:30 PM · 12 min');
-  await expect(cards.nth(3)).not.toContainText('min · Free');
+  await expect(cards.nth(3)).toContainText('Main Library · Free');
+  // A scored event shows no score on its card: it stays in the name (criterion 2).
+  await expect(cards.nth(3)).not.toContainText('New');
 });
 
 test('shows the cover photo the team chose for an event', async ({ page, rows }) => {
@@ -172,46 +176,36 @@ test('shows the cover photo the team chose for an event', async ({ page, rows })
 test('offers the whole carousel only when there is more to show', async ({ page, rows }) => {
   await serve(page);
   await rows.open();
-  await expect(rows.all('Free today')).toHaveAccessibleName('All 22 in Free today');
-  await expect(rows.seeAll('Free today')).toHaveText('See all 22');
-  await expect(rows.seeAll('Free today').locator('og-icon')).toBeVisible();
-  const accent = await page.evaluate(() => {
-    const probe = document.body.appendChild(document.createElement('i'));
-    probe.style.color = 'var(--color-fg-accent)';
-    const { color } = getComputedStyle(probe);
-    probe.remove();
-    return color;
-  });
-  await expect(rows.all('Free today')).toHaveCSS('color', accent);
+  await expect(rows.all('Free today')).toHaveAccessibleName('See all 22 in Free today');
+  await expect(rows.all('Free today')).toHaveText('See all');
+  await expect(rows.all('Free today')).toHaveCSS('text-decoration-line', 'underline');
   await expect(rows.all('Because Leo loves swimming')).toHaveCount(0);
-  await expect(rows.seeAll('Because Leo loves swimming')).toHaveCount(0);
   await expect(rows.items('Because Leo loves swimming')).toHaveCount(3);
   await rows.all('Free today').click();
   await expect(page).toHaveURL('/today/carousels/free-today');
   await expect(rows.title).toHaveText('Free today');
 });
 
-test('sizes standard and wide cards and moves by the buttons', async ({ page, rows }) => {
+test('sizes every row alike as posters and moves by the buttons', async ({ page, rows }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await serve(page);
   await rows.open();
-  expect(await rows.cardWidth('Free today')).toBe(172);
-  expect(await rows.cardWidth('This afternoon')).toBe(280);
-  await expect(rows.arrow('Free today', 'back')).toBeDisabled();
+  // Standard and wide rows look the same on Today (L2-136).
+  expect(await rows.cardWidth('This afternoon')).toBe(await rows.cardWidth('Free today'));
+  await expect(rows.arrow('Free today', 'back')).toBeHidden();
   await expect(rows.list('Free today')).toHaveCSS('scroll-snap-type', 'x mandatory');
-  await expect(rows.list('Free today')).toHaveCSS('column-gap', '12px');
+  await expect(rows.list('Free today')).toHaveCSS('column-gap', '20px');
   await expect(rows.items('Free today').first()).toHaveCSS('scroll-snap-align', 'start');
-  await expect(rows.cardArt('Free today')).toHaveCSS('aspect-ratio', '4 / 3');
-  await expect(rows.cardArt('This afternoon')).toHaveCSS('aspect-ratio', '16 / 10');
+  await expect(rows.cardArt('Free today')).toHaveCSS('aspect-ratio', '2 / 3');
+  await expect(rows.cardArt('This afternoon')).toHaveCSS('aspect-ratio', '2 / 3');
   await rows.scrollRow('Free today', 'forward');
   await expect.poll(() => rows.position('Free today')).toBeGreaterThan(300);
-  await expect(rows.arrow('Free today', 'back')).toBeEnabled();
+  await expect(rows.arrow('Free today', 'back')).toBeVisible();
   await rows.rowToEnd('Free today');
-  await expect(rows.arrow('Free today', 'forward')).toBeDisabled();
+  await expect(rows.arrow('Free today', 'forward')).toBeHidden();
   await page.setViewportSize({ width: 390, height: 800 });
   await expect(rows.arrow('Free today', 'back')).toBeHidden();
-  expect(await rows.cardWidth('Free today')).toBe(148);
-  expect(await rows.cardWidth('This afternoon')).toBe(248);
+  await expect(rows.list('Free today')).toHaveCSS('column-gap', '12px');
   // The row runs to the screen's edges and its first card keeps to the page margin.
   expect(await rows.edges('Because Leo loves swimming')).toEqual({
     list: [0, 390],
@@ -224,8 +218,6 @@ test('takes the keyboard through a row and brings each card into view', async ({
   await rows.open();
   await rows.all('Free today').focus();
   await page.keyboard.press('Tab');
-  await expect(rows.arrow('Free today', 'forward')).toBeFocused();
-  await page.keyboard.press('Tab');
   await expect(rows.cards('Free today').first()).toBeFocused();
   await rows.focusCard('Free today', 9);
   await expect(rows.cards('Free today').nth(9)).toBeInViewport({ ratio: 1 });
@@ -237,6 +229,9 @@ test('takes the keyboard through a row and brings each card into view', async ({
       .nth(9)
       .getByRole('link', { name: /on the organiser’s site/ }),
   ).toBeFocused();
+  // Then its heart (L2-137 criterion 7).
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Save Outing f9', exact: true })).toBeFocused();
   // Each card is followed by its "Not interested" button (L2-311).
   await page.keyboard.press('Tab');
   const hide = rows
@@ -245,9 +240,6 @@ test('takes the keyboard through a row and brings each card into view', async ({
     .getByRole('button', { name: /^Not interested: / });
   await expect(hide).toBeFocused();
   await expect(hide).toBeInViewport({ ratio: 1 });
-  await page.keyboard.press('Tab');
-  await expect(rows.seeAll('Free today')).toBeFocused();
-  await expect(rows.seeAll('Free today')).toBeInViewport({ ratio: 1 });
 });
 
 for (const appearance of appearances) {
@@ -260,7 +252,8 @@ for (const appearance of appearances) {
     await rows.expectNoSidewaysScroll();
     // A part of the next card shows that there is more.
     await rows.showRow('A carousel with quite a long title, number 0');
-    const next = rows.cards('A carousel with quite a long title, number 0').nth(1);
+    // 2.2 posters across: the third peeks in (L2-136 criterion 3).
+    const next = rows.cards('A carousel with quite a long title, number 0').nth(2);
     await expect(next).toBeInViewport();
     await expect(next).not.toBeInViewport({ ratio: 1 });
     await setView(page, { width: 640, height: 400 }, appearance);

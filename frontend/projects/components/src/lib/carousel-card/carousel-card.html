@@ -9,20 +9,18 @@
       } @else {
         <og-landscape />
       }
-      @if (free()) {
-        <span class="label">Free</span>
+      @if (item.score === null) {
+        <span class="new">New</span>
       }
-      <span class="label score">
-        <og-score-mark size="sm" [score]="item.score" />
-        <b>{{ item.score ?? 'New' }}</b>
-      </span>
       @if (rank(); as place) {
         <span class="rank">{{ place }}</span>
       }
     </span>
-    <span class="meta" [class.dated]="showDates()">{{ line() }}</span>
     <span class="title">{{ item.title }}</span>
-    <span class="where">{{ item.venue }}</span>
+    <span class="when">{{ day() }}</span>
+    <span class="where"
+      >{{ item.venue }} · <b>{{ cost() }}</b></span
+    >
   </span>
 </ng-template>
 @if (item.minutes === null) {
@@ -43,6 +41,24 @@
         </svg>
       </a>
     </span>
+  }
+  <!-- The heart sits over the picture but outside the card's link, so each is its own stop (L2-137). -->
+  @if (canSave) {
+    <span class="save"
+      ><button
+        type="button"
+        class="heart"
+        [attr.aria-pressed]="saving() === 'saved'"
+        [attr.aria-busy]="saving() === 'busy' || null"
+        [attr.aria-label]="(saving() === 'saved' ? 'Saved ' : 'Save ') + item.title"
+        (click)="save()"
+      >
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path
+            d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+          />
+        </svg></button
+    ></span>
   }
   <!-- It sits over the picture but outside the card's link, so each is its own stop (L2-285). -->
   @if (share(); as address) {

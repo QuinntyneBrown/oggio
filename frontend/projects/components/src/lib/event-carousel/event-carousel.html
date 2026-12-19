@@ -15,68 +15,62 @@
     </div>
     <div class="tools" [hidden]="!items().length">
       @if (seeAll(); as link) {
-        <a class="all" [ogDestination]="link.href" [attr.aria-label]="link.name"
-          >See all<og-icon name="chevron-right"
-        /></a>
-      }
-      @if (more()) {
-        <a class="all" [ogDestination]="page()" (click)="opened.emit()"
-          >All {{ row.count }}<span class="sr-only"> in {{ row.title }}</span
-          ><og-icon name="chevron-right"
-        /></a>
-      }
-      <span class="nav">
-        <button
-          type="button"
-          [disabled]="track.atStart()"
-          [attr.aria-label]="'Scroll ' + row.title + ' back'"
-          (click)="track.move(-1)"
+        <a class="all" [ogDestination]="link.href" [attr.aria-label]="link.name">See all</a>
+      } @else if (more()) {
+        <a
+          class="all"
+          [ogDestination]="page()"
+          [attr.aria-label]="'See all ' + row.count + ' in ' + row.title"
+          (click)="opened.emit()"
+          >See all</a
         >
-          <og-icon class="back" name="chevron-right" />
-        </button>
-        <button
-          type="button"
-          [disabled]="track.atEnd()"
-          [attr.aria-label]="'Scroll ' + row.title + ' forward'"
-          (click)="track.move(1)"
-        >
-          <og-icon name="chevron-right" />
-        </button>
-      </span>
+      }
     </div>
   </div>
   @if (!items().length) {
     <p>No events yet.</p>
   }
-  <ul [hidden]="!items().length" #track="ogScrollRow" [ogScrollRow]="row">
-    @for (item of items(); track key(item)) {
-      <li>
-        @switch (item.kind) {
-          @case ('film') {
-            <og-carousel-film [film]="item.film" [today]="today()" [carousel]="row.slug" />
+  <div class="body" [hidden]="!items().length">
+    <button
+      type="button"
+      class="edge back"
+      [hidden]="track.atStart()"
+      [attr.aria-label]="'Back through ' + row.title"
+      (click)="track.move(-1)"
+    >
+      <og-icon name="chevron-right" />
+    </button>
+    <ul #track="ogScrollRow" [ogScrollRow]="row">
+      @for (item of items(); track key(item)) {
+        <li>
+          @switch (item.kind) {
+            @case ('film') {
+              <og-carousel-film [film]="item.film" [today]="today()" [carousel]="row.slug" />
+            }
+            @case ('restaurant') {
+              <og-carousel-place [restaurant]="item.restaurant" />
+            }
+            @default {
+              <og-carousel-card
+                [event]="item.event"
+                [rank]="ranks()?.get(item.event.id) ?? null"
+                [showDates]="showDates()"
+                [today]="today()"
+                [share]="share()(item.event.id)"
+              />
+            }
           }
-          @case ('restaurant') {
-            <og-carousel-place [restaurant]="item.restaurant" />
-          }
-          @default {
-            <og-carousel-card
-              [event]="item.event"
-              [rank]="ranks()?.get(item.event.id) ?? null"
-              [showDates]="showDates()"
-              [today]="today()"
-              [share]="share()(item.event.id)"
-            />
-          }
-        }
-      </li>
-    }
-    @if (more()) {
-      <li class="more">
-        <a [ogDestination]="page()" (click)="opened.emit()"
-          ><span class="more__icon"><og-icon name="chevron-right" /></span>See all
-          {{ row.count }}</a
-        >
-      </li>
-    }
-  </ul>
+        </li>
+      }
+    </ul>
+    <button
+      type="button"
+      class="edge forward"
+      [hidden]="track.atEnd()"
+      [attr.aria-label]="'More in ' + row.title"
+      (click)="track.move(1)"
+    >
+      <og-icon name="chevron-right" />
+    </button>
+  </div>
 </section>

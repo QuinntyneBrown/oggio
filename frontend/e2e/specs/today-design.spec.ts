@@ -23,10 +23,6 @@ const today = {
   travelMode: 'drive',
 };
 const box = async (part: Locator) => (await part.boundingBox())!;
-const middle = async (part: Locator) => {
-  const { y, height } = await box(part);
-  return y + height / 2;
-};
 
 /** Answer Today at once and its rows only when the returned function is called. */
 async function serve(page: Page, rows: object | number = carouselDay) {
@@ -74,40 +70,47 @@ for (const width of [390, 768, 1280]) {
       }
     });
 
-    test('sets "All" and the scroll buttons level with the title', async ({ page, rows }) => {
+    test('sets See all by the title and the edge buttons over the posters', async ({
+      page,
+      rows,
+    }) => {
       (await serve(page))();
       await rows.open();
       for (const name of ['This afternoon', 'Free today']) {
         const title = rows.row(name).getByRole('heading', { level: 3 });
-        await expect(title).toHaveCSS('font-size', '19px');
-        expect(Math.abs((await middle(title)) - (await middle(rows.all(name))))).toBeLessThan(2);
+        await expect(title).toHaveCSS('font-size', wide ? '24px' : '20px');
+        const see = await box(rows.all(name));
+        const heading = await box(title);
+        // "See all" sits at the right of the title's line (L2-136 criterion 2).
+        expect(see.y).toBeLessThan(heading.y + heading.height);
+        expect(see.x).toBeGreaterThan(heading.x + heading.width);
+        const forward = rows.arrow(name, 'forward');
         if (wide) {
-          const forward = rows.arrow(name, 'forward');
-          expect(Math.abs((await middle(title)) - (await middle(forward)))).toBeLessThan(2);
           const { width: across, height } = await box(forward);
-          expect([across, height]).toEqual([44, 44]);
-        }
-      }
-      // A row with nothing more to show has no "All", and its buttons sit no lower.
-      const last = 'Because Leo loves swimming';
-      if (wide) {
-        const title = rows.row(last).getByRole('heading', { level: 3 });
-        const back = await middle(rows.arrow(last, 'back'));
-        expect(Math.abs((await middle(title)) - back)).toBeLessThan(2);
+          expect([across, height]).toEqual([40, 40]);
+          // Its middle is 38% down the cards (criterion 6).
+          const cards = await box(rows.list(name).locator('..'));
+          const { y } = await box(forward);
+          expect((y + 20 - cards.y) / cards.height).toBeCloseTo(0.38, 1);
+        } else await expect(forward).toBeHidden();
       }
     });
 
-    test('ends a row with a tile that keeps to its own place', async ({ page, rows }) => {
+    test('gives each poster its share of the row', async ({ page, rows }) => {
       (await serve(page))();
       await rows.open();
-      const tiles = { 'Free today': [120, 90], 'This afternoon': wide ? [140, 87.5] : [120, 90] };
-      for (const [name, [across, down]] of Object.entries(tiles)) {
-        const tile = await box(rows.seeAll(name));
-        expect(tile.width, name).toBeCloseTo(across, 0);
-        expect(tile.height, name).toBeCloseTo(down, 0);
-        const place = await box(rows.items(name).last());
-        expect(tile.width, name).toBeLessThanOrEqual(place.width);
-      }
+      const [across, gap] = width >= 992 ? [5.25, 20] : width >= 576 ? [3.25, 16] : [2.2, 12];
+      const name = 'Free today';
+      const first = await box(rows.items(name).nth(0));
+      const second = await box(rows.items(name).nth(1));
+      expect(second.x - first.x - first.width).toBeCloseTo(gap, 0);
+      const list = rows.list(name);
+      const inner = await list.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      });
+      const gaps = across === 2.2 ? gap : across === 3.25 ? 2 * gap : 4 * gap;
+      expect(first.width).toBeCloseTo((inner - gaps) / across, 0);
     });
 
     test('holds the place of the rows while they load', async ({ page, rows }) => {

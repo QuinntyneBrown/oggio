@@ -31,14 +31,13 @@ export class TodayCarouselsPage extends TodayPage {
       .getByRole('heading', { level: 3 })
       .evaluate((heading) => heading.scrollWidth > heading.clientWidth);
   }
+  /** "See all" by the row's title (L2-136 criterion 2). */
   all(title: string) {
-    return this.row(title).getByRole('link', { name: /^All \d+ in / });
+    return this.row(title).getByRole('link', { name: /^See all \d+ in / });
   }
-  seeAll(title: string) {
-    return this.row(title).getByRole('link', { name: /^See all \d+$/ });
-  }
+  /** The round buttons over the row's edges, absent at either end (L2-136 criterion 6). */
   arrow(title: string, direction: 'back' | 'forward') {
-    return this.button(`Scroll ${title} ${direction}`);
+    return this.button(direction === 'back' ? `Back through ${title}` : `More in ${title}`);
   }
   scrollRow(title: string, direction: 'back' | 'forward') {
     return this.arrow(title, direction).click();
@@ -46,8 +45,8 @@ export class TodayCarouselsPage extends TodayPage {
   async rowToEnd(title: string) {
     const forward = this.arrow(title, 'forward');
     await expect(async () => {
-      if (await forward.isEnabled()) await forward.click({ timeout: 500 });
-      await expect(forward).toBeDisabled({ timeout: 500 });
+      if (await forward.isVisible()) await forward.click({ timeout: 500 });
+      await expect(forward).toBeHidden({ timeout: 500 });
     }).toPass();
   }
   list(title: string) {

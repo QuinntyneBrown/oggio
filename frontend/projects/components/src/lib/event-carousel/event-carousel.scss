@@ -189,3 +189,97 @@ li {
     height: var(--space-8);
   }
 }
+
+// The Today refresh draws every carousel alike: tall 2:3 posters, so a part of the next one shows (L2-136).
+:host,
+:host(.wide) {
+  --card-ratio: 2 / 3;
+  --title-size: 0.9375rem;
+  --poster-gap: var(--space-3);
+  --poster-across: 2.2;
+  --poster-gaps: var(--poster-gap);
+}
+h3 {
+  font: var(--font-weight-semibold) 1.25rem / var(--line-height-tight) var(--font-family-brand);
+}
+.head {
+  align-items: flex-end;
+}
+.tools {
+  height: auto;
+}
+.all {
+  min-height: var(--target-comfortable);
+  font: var(--font-weight-semibold) var(--font-size-sm) / 1 var(--font-family-sans);
+  color: var(--color-fg-default);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.all:hover {
+  text-decoration-thickness: 2px;
+}
+.body {
+  position: relative;
+  margin-top: var(--space-4);
+}
+.body ul {
+  gap: var(--poster-gap);
+  margin-top: 0;
+}
+// A share of the list's content box, which already leaves out the page margin it runs into.
+.body li {
+  width: calc((100% - var(--poster-gaps)) / var(--poster-across));
+}
+// 40 px round buttons over the row's edges, 38% down the cards, from MD only (criterion 6).
+.edge {
+  position: absolute;
+  top: 38%;
+  z-index: var(--z-raised, 1);
+  display: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  translate: 0 -50%;
+  border: var(--border-width-hairline) solid var(--color-border-default);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-2);
+}
+.edge::before {
+  display: none;
+}
+.edge:hover {
+  background: var(--color-bg-subtle-hover);
+}
+.edge.back {
+  left: calc(-1 * var(--space-4));
+}
+.edge.back og-icon {
+  rotate: 180deg;
+}
+.edge.forward {
+  right: calc(-1 * var(--space-4));
+}
+@media (min-width: 36rem) {
+  :host,
+  :host(.wide) {
+    --poster-gap: var(--space-4);
+    --poster-across: 3.25;
+    --poster-gaps: calc(2 * var(--poster-gap));
+  }
+}
+@media (min-width: 48rem) {
+  h3 {
+    font-size: 1.5rem;
+  }
+  .edge:not([hidden]) {
+    display: grid;
+  }
+}
+@media (min-width: 62rem) {
+  :host,
+  :host(.wide) {
+    --poster-gap: var(--space-5);
+    --poster-across: 5.25;
+    --poster-gaps: calc(4 * var(--poster-gap));
+  }
+}
