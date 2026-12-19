@@ -2,6 +2,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -18,6 +19,7 @@ import {
   cleanTag,
   hasTag,
   Icon,
+  TAG_STYLES,
   tagKey,
   tagProblem,
   TagTint,
@@ -30,6 +32,7 @@ import { InlineImages, type InlineSource } from './inline-images';
 import { SwipeCard } from './swipe-card';
 import type { SwipeItem } from './swipe-item';
 import { swipeKey } from './swipe-keys';
+import type { Stage } from './stage';
 
 const list = (tags: readonly string[]) => tags.join(', ');
 
@@ -120,8 +123,68 @@ export class SwipeView {
   private clock?: ReturnType<typeof setTimeout>;
   private dealt = false;
 
+  /** What draws the stack and the glow: Three.js on WebGPU or WebGL, or the page's own CSS (L2-411). */
+  protected readonly renderer = signal<'css' | 'webgpu' | 'webgl'>('css');
+  /** The graphics have started, or have failed to and CSS stays. */
+  protected readonly settled = signal(false);
+  protected readonly graphics = signal<Stage | null>(null);
+  protected readonly bursts = signal(0);
+  private readonly stageBox = viewChild<ElementRef<HTMLElement>>('stage');
+  private readonly slotBox = viewChild<ElementRef<HTMLElement>>('slot');
+  private readonly styles = inject(TAG_STYLES);
+  /** How far the top card has been dragged. */
+  private readonly dragged = signal(0);
+  /** The token a right swipe glows in: the first picked tag's colour, or green with none picked. */
+  protected readonly goToken = computed(() => {
+    const [first] = this.picked();
+    return first === undefined ? '--color-success-fg' : this.tagToken(first);
+  });
+  /** The token the glow takes now, or nothing while the card rests. */
+  protected readonly glowing = computed(() =>
+    this.dragged() > 4 ? this.goToken() : this.dragged() < -4 ? '--color-danger-fg' : null,
+  );
+  private gone = false;
+
   constructor() {
     void this.catalogue.ensure();
+    afterNextRender(() => void this.startGraphics());
+    inject(DestroyRef).onDestroy(() => {
+      this.gone = true;
+      this.graphics()?.dispose();
+    });
+    // The graphics draw the cards behind the top one, with the pictures they have now.
+    effect(() => {
+      const stage = this.graphics();
+      if (!stage) return;
+      const behind = this.deck.done() ? [] : this.behind();
+      stage.setStack(
+        behind.map((item) => ({ id: item.id, src: item.image?.src ?? null })),
+        this.deck.done() ? null : (this.top()?.id ?? null),
+      );
+    });
+    // They are told where the card is, and again whenever the stage or the card changes size.
+    effect((onCleanup) => {
+      const stage = this.graphics();
+      const box = this.stageBox()?.nativeElement;
+      const slot = this.slotBox()?.nativeElement;
+      if (!stage || !box || !slot) return;
+      const measure = () => {
+        const [outer, card] = [box.getBoundingClientRect(), slot.getBoundingClientRect()];
+        stage.layout(
+          outer.width,
+          outer.height,
+          card.width,
+          card.height,
+          card.left + card.width / 2 - (outer.left + outer.width / 2),
+          card.top + card.height / 2 - (outer.top + outer.height / 2),
+        );
+      };
+      const watch = new ResizeObserver(measure);
+      watch.observe(box);
+      watch.observe(slot);
+      measure();
+      onCleanup(() => watch.disconnect());
+    });
     effect(() => {
       const ids = this.ids();
       untracked(() => {
@@ -132,6 +195,52 @@ export class SwipeView {
         this.failed.set('');
       });
     });
+  }
+
+  /**
+   * Three.js is fetched here, the first time Swipe opens. When neither WebGPU nor WebGL starts, or
+   * starting takes too long, the CSS stack and glow stay.
+   */
+  private async startGraphics() {
+    const box = this.stageBox()?.nativeElement;
+    try {
+      if (!box) return;
+      const { createStage } = await import('./stage');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const stage = await createStage(box, { reduced, lost: () => this.endGraphics() });
+      if (this.gone) return stage.dispose();
+      this.graphics.set(stage);
+      this.renderer.set(stage.backend);
+    } catch {
+      // Nothing to say: the page already draws the cards itself.
+    } finally {
+      this.settled.set(true);
+    }
+  }
+  /** The browser took the graphics away. The page draws the stack and the glow again. */
+  private endGraphics() {
+    this.graphics()?.dispose();
+    this.graphics.set(null);
+    this.renderer.set('css');
+  }
+  private tagToken(tag: string) {
+    const colour = this.styles().get(tagKey(tag))?.colour ?? 'sand';
+    // Ink's chip is light words on ink, so its ground is the colour that shows.
+    return `--color-tag-${colour}-${colour === 'ink' ? 'bg' : 'fg'}`;
+  }
+  protected moved({ x, degrees }: { x: number; degrees: number }) {
+    this.dragged.set(x);
+    this.graphics()?.setDrag(x, degrees, this.glowing() ?? this.goToken());
+  }
+  /** The cards behind shift a little with the pointer. */
+  protected point(event: PointerEvent) {
+    const stage = this.graphics();
+    if (!stage) return;
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    stage.setPointer(
+      ((event.clientX - box.left) / box.width) * 2 - 1,
+      ((event.clientY - box.top) / box.height) * 2 - 1,
+    );
   }
 
   private item(id: string | null | undefined) {
@@ -212,6 +321,10 @@ export class SwipeView {
       } else await gone;
       this.enter.set('stack');
       this.deck.step(direction, added);
+      this.moved({ x: 0, degrees: 0 });
+      // A burst in the colours of the tags just added.
+      if (added.length && this.graphics()?.burst(added.map((tag) => this.tagToken(tag))))
+        this.bursts.update((count) => count + 1);
       // A preview not saved, or a picture still being made, leaves with its card (L2-410).
       this.images.drop(item.id);
       this.passed.emit(item.id);
@@ -244,6 +357,7 @@ export class SwipeView {
       const ended = this.deck.done();
       this.enter.set(step.direction);
       this.deck.back();
+      this.moved({ x: 0, degrees: 0 });
       this.nudged.set(false);
       this.say(step.added.length ? { text: 'Removed ' + list(step.added), undo: false } : null);
       if (ended) this.focus('.controls .go');

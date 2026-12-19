@@ -1,11 +1,11 @@
 # Oggio User Journeys
 
-**18 December 2026 · 375 of 410 requirements implemented (91%).** The [L2 register](specs/L2.md) lists **0 gaps** and **27 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**18 December 2026 · 376 of 410 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **27 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
 | [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112`, `L2-390` | 81/81 | 0 | 0 | 1 |
-| [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-356`, `L2-360`, `L2-363–L2-367`, `L2-369`, `L2-402`, `L2-403`, `L2-404`, `L2-405`, `L2-407`, `L2-409–L2-411` | 25/26 | 0 | 0 | 0 |
+| [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-356`, `L2-360`, `L2-363–L2-367`, `L2-369`, `L2-402`, `L2-403`, `L2-404`, `L2-405`, `L2-407`, `L2-409–L2-411` | 26/26 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 31/31 | 0 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151`, `L2-368` | 18/18 | 0 | 0 | 0 |
@@ -123,7 +123,7 @@ Live on oggio.ca since 17 December 2026: production answers `vector-events-v2` f
 
 ## Oggio Admin
 
-**25 of 26 implemented (96%).** This includes the separate Admin application and host.
+**26 of 26 implemented (100%).** This includes the separate Admin application and host.
 
 Editors and owners manage events, photos and [carousel drafts](#in-oggio-admin). Only owners manage access. The [admin walkthrough](admin.md), [offline mocks](mocks/README.md#oggio-admin) and [browser checks](test-plans/admin.md#automated-browser-coverage) cover the workflow from sign-in to the public Welcome screen. [Score review](#review-scores-in-oggio-admin) is planned.
 
@@ -145,7 +145,7 @@ Editors and owners manage events, photos and [carousel drafts](#in-oggio-admin).
 | [Hide an event and similar ones](detailed-designs/admin/hide-similar-events/README.md) | Choose "Hide similar" on a "Leisure Swim" row, untick any proposed title to keep, and hide Leisure Swim, Leisure Skate, Basketball and the other drop-ins with one `NOT title IN (…)` condition. Remove the chip to bring them back. | [L2-404](specs/L2.md#l2-404-hide-an-event-and-similar-ones-from-admin-events) | 100% |
 | [Swipe through events](detailed-designs/admin/swipe-through-events/README.md) | Switch Events from **List** to **Swipe** and go through the same events one large card at a time, by dragging, with **Skip** and **Tag**, or with `<`, `>` and `U`. "12 of 84" says how far you are, and the last card ends the round. | `L2-407`, `L2-409` | 100% |
 | [Fix an image in place](detailed-designs/admin/swipe-through-events/README.md#an-image-in-place) | Press **Generate image** on a row or on the Swipe card, see the picture in place, then **Save image** or **Discard**, without opening the event. | `L2-410` | 100% |
-| [See the cards move](detailed-designs/admin/swipe-through-events/README.md#graphics) | Drag a card to see it tilt over a glow in the tag’s colour, drawn with WebGPU, WebGL or plain CSS, whichever the browser has. With reduced motion the cards change at once. | `L2-411` | 0% |
+| [See the cards move](detailed-designs/admin/swipe-through-events/README.md#graphics) | Drag a card to see it tilt over a glow in the tag’s colour, drawn with WebGPU, WebGL or plain CSS, whichever the browser has. With reduced motion the cards change at once. | `L2-411` | 100% |
 
 | Sources | What you can do | Requirement | Completion |
 |---|---|---|---:|
