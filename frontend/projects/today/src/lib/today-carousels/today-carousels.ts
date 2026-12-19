@@ -7,12 +7,14 @@ import {
   inject,
   Injector,
   input,
+  signal,
   untracked,
 } from '@angular/core';
 import { OutingsClient, SharingClient, type Day, type Pick } from '@oggio/api';
 import {
   Announcement,
   Button,
+  ChipRow,
   Destination,
   EmptyState,
   EventCarousel,
@@ -23,6 +25,7 @@ import {
   Skeleton,
 } from '@oggio/components';
 import { TodayReturn } from '../today-return';
+import { fitsVibe, narrow, VIBES, WHENS } from './today-filters';
 
 /** Everything else on today: the rows under the picks, loaded after them. */
 @Component({
@@ -30,6 +33,7 @@ import { TodayReturn } from '../today-return';
   imports: [
     Announcement,
     Button,
+    ChipRow,
     Destination,
     EmptyState,
     EventCarousel,
@@ -53,7 +57,59 @@ export class TodayCarousels {
   protected readonly value = computed(() =>
     this.source.hasValue() ? this.source.value() : this.left?.day,
   );
-  protected readonly rows = computed(() => this.value()?.carousels ?? []);
+  /** Every row the server sent, before the chips narrow them. */
+  protected readonly allRows = computed(() => this.value()?.carousels ?? []);
+  protected readonly vibes = VIBES;
+  protected readonly whens = WHENS;
+  /** Chosen on this page only and never saved (L2-415 criterion 4). */
+  protected readonly vibe = signal<string | null>('all');
+  protected readonly when = signal<string | null>(null);
+  private readonly chosenVibe = computed(() => this.vibe() ?? 'all');
+  protected readonly filtered = computed(() => this.chosenVibe() !== 'all' || !!this.when());
+  /** The rows the chips keep. A row left with nothing is hidden. */
+  protected readonly rows = computed(() =>
+    this.filtered()
+      ? this.allRows()
+          .map((row) => narrow(row, this.chosenVibe(), this.when(), this.day().date))
+          .filter((row) => row.count > 0)
+      : this.allRows(),
+  );
+  // Asked only once rows have come, and never for the unfiltered browse mode.
+  protected readonly topSource = inject(OutingsClient).top(
+    () => !!this.allRows().length && !this.unfiltered(),
+  );
+  /** Top 10 for you this week: ranks come from the full list, then the vibe narrows it (L2-416). */
+  private readonly topEvents = computed(() =>
+    this.topSource.hasValue() && !this.unfiltered() ? this.topSource.value().events : [],
+  );
+  protected readonly ranks = computed(
+    () => new Map(this.topEvents().map((event, index) => [event.id, index + 1])),
+  );
+  protected readonly top = computed(() => {
+    const events = this.topEvents().filter((event) => fitsVibe(event.vibes, this.chosenVibe()));
+    return events.length
+      ? {
+          slug: 'top',
+          title: 'Top 10 for you this week',
+          note: 'Ranked for your household',
+          size: 'standard' as const,
+          count: events.length,
+          events,
+        }
+      : null;
+  });
+  protected readonly weekAhead = { href: '/ahead', name: 'See all of the week ahead' };
+  /** Said once when the chips change what shows (L2-415 criterion 8). */
+  protected readonly matches = computed(() => {
+    if (!this.filtered()) return '';
+    const count = new Set(this.rows().flatMap((row) => row.events.map((event) => event.id))).size;
+    return `${count} ${count === 1 ? 'event matches' : 'events match'}`;
+  });
+
+  protected clear() {
+    this.vibe.set('all');
+    this.when.set(null);
+  }
   protected readonly unfiltered = computed(
     () => this.value()?.unfiltered ?? this.day().unfilteredCarousels ?? false,
   );
@@ -70,7 +126,7 @@ export class TodayCarousels {
   });
   /** One line for each source that asks for credit, however many rows use it. */
   protected readonly licences = computed(() =>
-    licenceSources(this.rows().flatMap((row) => row.events)).map(
+    licenceSources(this.allRows().flatMap((row) => row.events)).map(
       (item) => ({ ...item, verifiedToday: false }) as unknown as Pick,
     ),
   );
@@ -96,7 +152,7 @@ export class TodayCarousels {
             () => {
               if (!this.source.hasValue()) return;
               watch.destroy();
-              if (!this.rows().some((row) => row.slug === slug))
+              if (!this.allRows().some((row) => row.slug === slug))
                 afterNextRender(() => this.focus(slug), { injector });
             },
             { injector },
@@ -116,6 +172,6 @@ export class TodayCarousels {
 
   private focus(slug: string) {
     const link = this.host.querySelector<HTMLElement>(`[data-slug="${CSS.escape(slug)}"] .all`);
-    (link ?? this.host.querySelector<HTMLElement>('h2'))?.focus({ preventScroll: true });
+    (link ?? this.host.querySelector<HTMLElement>('#browse-title'))?.focus({ preventScroll: true });
   }
 }

@@ -27,6 +27,7 @@ export * from './lib/event-carousel/in-turn';
 export * from './lib/checkbox/checkbox';
 export * from './lib/chip/chip';
 export * from './lib/chip-group/chip-group';
+export * from './lib/chip-row/chip-row';
 export * from './lib/coming-up/coming-up';
 export * from './lib/confidence-meter/confidence-meter';
 export * from './lib/container-grid-stack/container-grid-stack';

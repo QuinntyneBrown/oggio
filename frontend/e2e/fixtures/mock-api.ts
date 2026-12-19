@@ -105,6 +105,8 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
       if (call === 'GET /api/today/plans') return route.fulfill({ json: [] });
       if (call === 'GET /api/today/carousels')
         return route.fulfill({ json: { carousels: [], total: 0 } });
+      // Fewer than three events give no Top 10 row (L2-416).
+      if (call === 'GET /api/today/top') return route.fulfill({ json: { events: [] } });
       if (call === 'POST /api/commitments') {
         const item: Commitment = {
           ...req.postDataJSON(),

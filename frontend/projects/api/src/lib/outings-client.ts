@@ -110,9 +110,9 @@ export class OutingsClient {
     this.followPersonalisation(() => resource.reload());
     return resource;
   }
-  /** Top 10 for you this week (L2-416): up to ten ranked cards, or none. Ask only once the picks are on screen. */
-  top() {
-    const resource = httpResource<TodayTop>(() => '/api/today/top', {
+  /** Top 10 for you this week (L2-416): up to ten ranked cards, or none. Nothing is asked while `wanted` is false. */
+  top(wanted: () => boolean = () => true) {
+    const resource = httpResource<TodayTop>(() => (wanted() ? '/api/today/top' : undefined), {
       parse: (response) => {
         const top = response as TodayTop;
         if (!Array.isArray(top?.events)) throw new Error('Incomplete Top 10 response');

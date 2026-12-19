@@ -147,3 +147,26 @@ og-landscape {
     pointer-events: auto;
   }
 }
+
+// The place in a ranked row, over the picture's bottom-left corner (L2-416 criterion 4).
+.rank {
+  position: absolute;
+  // The picture clips its corners, so the numeral sits just inside them.
+  bottom: calc(-1 * var(--space-1));
+  left: var(--space-1);
+  color: var(--color-fg-default);
+  font: var(--font-weight-semibold) 4rem / 1 var(--font-family-brand);
+  -webkit-text-stroke: 4px var(--color-bg-canvas);
+  paint-order: stroke fill;
+  pointer-events: none;
+}
+@media (min-width: 36rem) {
+  .rank {
+    font-size: 4.75rem;
+  }
+}
+@media (min-width: 62rem) {
+  .rank {
+    font-size: 5.5rem;
+  }
+}

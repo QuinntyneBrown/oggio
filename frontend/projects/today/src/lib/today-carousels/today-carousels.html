@@ -37,11 +37,43 @@
       >Finding more for today…</og-inline-message
     >
   </section>
-} @else if (rows().length) {
+} @else if (allRows().length) {
+  @if (!unfiltered()) {
+    <section class="vibe" aria-labelledby="vibe-title">
+      <h2 id="vibe-title">Pick your vibe</h2>
+      <og-chip-row label="Vibe" [options]="vibes" [(value)]="vibe" />
+    </section>
+    @if (top(); as row) {
+      <og-event-carousel
+        class="top"
+        [carousel]="row"
+        [ranks]="ranks()"
+        [seeAll]="weekAhead"
+        [showDates]="true"
+        [today]="day().date"
+        [share]="share"
+      />
+    }
+    <og-chip-row
+      class="when"
+      label="When"
+      lead="When"
+      icon="calendar"
+      [clearable]="true"
+      [options]="whens"
+      [(value)]="when"
+    />
+  }
   <section aria-labelledby="browse-title">
     <h2 id="browse-title" tabindex="-1">{{ heading() }}</h2>
     @if (summary(); as line) {
       <p class="summary">{{ line }}</p>
+    }
+    @if (!rows().length) {
+      <div class="nomatch">
+        <p>Nothing in our collections matches that yet.</p>
+        <og-button variant="secondary" (activated)="clear()">Clear filters</og-button>
+      </div>
     }
     <div class="rows">
       @for (row of rows(); track row.slug) {
@@ -67,3 +99,4 @@
   </section>
 }
 <og-announcement [message]="summary()" />
+<og-announcement [message]="matches()" />
