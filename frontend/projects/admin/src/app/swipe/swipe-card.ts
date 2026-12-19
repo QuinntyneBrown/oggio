@@ -32,7 +32,7 @@ const REST = 100;
       (pointerup)="up($event)"
       (pointercancel)="cancel()"
     >
-      <div class="photo">
+      <div class="photo" [class.veiled]="veiled()">
         @if (shown(); as picture) {
           <img [src]="picture.src" [alt]="picture.alt" draggable="false" />
         } @else {
@@ -82,6 +82,8 @@ export class SwipeCard {
   readonly item = input.required<SwipeItem>();
   /** A picture shown in the cover's place, such as an unsaved preview (L2-410). */
   readonly preview = input<{ src: string; alt: string } | null>(null);
+  /** A picture is being made for this card, so the one it shows is veiled (L2-410). */
+  readonly veiled = input(false);
   /** The words of the right stamp: "+ Date Night", "+ 2 tags" or "Next". */
   readonly stamp = input.required<string>();
   /** Where the card comes from: the stack, or the side it left by when a swipe is undone. */

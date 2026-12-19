@@ -79,14 +79,14 @@ The line that explains the keys is hidden with `@media (hover: none)`.
 | `idle` | "Generate image" or "Regenerate image" |
 | `generating` | "Generating…", disabled, and a veil over the picture |
 | `preview` | The picture in place, "Save image" and "Discard" |
-| `saving` | "Saving…", both buttons disabled |
-| `saved` | "Image saved" for 2 seconds, then `idle` |
+| `saving` | "Save image" shows it is working and "Discard" is disabled |
+| `saved` | "Image saved" for 2.5 seconds beside the generate button, then `idle` |
 
 Any phase may carry an `error`, shown as an alert under the buttons until the next press.
 
-`generate(item)` posts the item's `prompt` to `POST /api/admin/generated-images` with `kind: "event"` and `count: 1`, and keeps the one option as the preview. `save(item)` posts the option to `POST /api/admin/events/{id}/images/generated` with `cover: true`; the answer is the event, which `EventList.update` puts in the list without reading it again. `discard(item)` forgets the preview. `drop(id)` forgets an item's preview and ignores a picture still on its way; `SwipeView` calls it when a card is swiped away. `clear()` drops every preview; `Events` calls it when the view changes. Leaving the page destroys the store.
+The store knows nothing of events. The page gives the control an `InlineSource` with two functions. `Events.imageSource.make(prompt)` posts the prompt to `POST /api/admin/generated-images` with `kind: "event"` and `count: 1` and answers the one option. `keep(id, picture)` posts it to `POST /api/admin/events/{id}/images/generated` with `cover: true`; the answer is the event, which `EventList.update` puts in the list without reading it again. `generate(id, make)` keeps what `make` answers as the preview, and `save(id, keep)` keeps the preview. `drop(id)` forgets an item's preview and ignores a picture still on its way: "Discard" calls it, and `SwipeView` calls it when a card is swiped away. Each piece of work is numbered, so an answer to work that was dropped changes nothing. `clear()` drops every preview; `Events` calls it when the view changes. Leaving the page destroys the store.
 
-`InlineImage` shows the buttons for one item and carries `data-no-swipe-keys`. It stops `pointerdown` and `click` from reaching the card. It moves focus to "Save image" when the preview arrives and to the generate button after a save or a discard. The row and the card read the same state to draw the veil and the preview in the picture's place.
+`InlineImage` shows the buttons for one item and carries `data-no-swipe-keys`. `SwipeCard` starts no drag from a press inside it. While it works, the generate button is marked `aria-disabled` and not disabled, so it keeps the focus. It moves focus to "Save image" when the preview arrives and to the generate button after a save or a discard. The row and the card read the same state to draw the veil and the preview in the picture's place.
 
 The control shows only when the session reports `imageGeneration` (L2-366 criterion 1).
 

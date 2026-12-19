@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-363, L2-364, L2-365, L2-366, L2-367, L2-369
+// Traces to: L2-363, L2-364, L2-365, L2-366, L2-367, L2-369, L2-410
 // Description: An admin generates two pictures, changes one, and adds it to an event or uses it as a hero.
 using System.Net;
 using System.Net.Http.Json;
@@ -211,6 +211,71 @@ public sealed class AdminGeneratedImagesTests : IAsyncLifetime
         var item = (await (await admin.PostAsJsonAsync(await Gallery() + "/generated", new { imageId = Id(option) })).Content.ReadFromJsonAsync<AdminEvent>())!;
         Assert.Equal("", item.Images[0].Alt);
         Assert.Null(item.CoverId);
+    }
+
+    [Fact]
+    public async Task One_picture_is_asked_for_with_a_count_of_one_and_counts_once()
+    {
+        for (var asked = 1; asked <= 3; asked++)
+        {
+            var response = await admin.PostAsJsonAsync(Generate, new { kind = "event", prompt = "Families at a pool", count = 1 });
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Single((await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("options").EnumerateArray());
+            // One request to the model for each press, not two.
+            Assert.Equal(asked, gemini.Calls.Count);
+        }
+        var over = await admin.PostAsJsonAsync(Generate, new { kind = "event", prompt = "Families at a pool", count = 1 });
+        Assert.Equal(HttpStatusCode.TooManyRequests, over.StatusCode);
+        Assert.Equal(3, gemini.Calls.Count);
+    }
+
+    [Theory]
+    [InlineData(0), InlineData(3), InlineData(-1)]
+    public async Task A_count_other_than_one_or_two_is_refused_and_calls_no_model(int count)
+    {
+        var response = await admin.PostAsJsonAsync(Generate, new { kind = "event", prompt = "Families at a pool", count });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("Ask for one picture or two.", await Detail(response));
+        Assert.Empty(gemini.Calls);
+        // A count of two is what leaving it out means.
+        var two = await admin.PostAsJsonAsync(Generate, new { kind = "event", prompt = "Families at a pool", count = 2 });
+        Assert.Equal(2, (await two.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("options").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task A_picture_saved_as_the_cover_takes_the_covers_place_and_keeps_the_earlier_images()
+    {
+        var gallery = await Gallery();
+        var first = Id((await Options())[0]);
+        (await admin.PostAsJsonAsync(gallery + "/generated", new { imageId = first })).EnsureSuccessStatusCode();
+        var second = Id((await Options())[0]);
+
+        var response = await admin.PostAsJsonAsync(gallery + "/generated", new { imageId = second, cover = true });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var item = (await response.Content.ReadFromJsonAsync<AdminEvent>())!;
+        Assert.Equal([first, second], item.Images.Select(image => image.Id));
+        Assert.Equal(second, item.CoverId);
+        Assert.Equal(Sentence, item.Images[1].Alt);
+        Assert.Equal("generated", item.Images[1].Origin);
+        // Without `cover`, a later picture joins the gallery and the cover stays.
+        var third = Id((await Options())[0]);
+        var plain = (await (await admin.PostAsJsonAsync(gallery + "/generated", new { imageId = third })).Content.ReadFromJsonAsync<AdminEvent>())!;
+        Assert.Equal(second, plain.CoverId);
+    }
+
+    [Fact]
+    public async Task A_cover_whose_sentence_does_not_fit_is_described_by_the_events_title()
+    {
+        gemini.Instead = _ => Gemini.Answer(AdminApiTests.Picture(1184, 864), new string('a', 141));
+        var option = (await Options())[0];
+
+        var response = await admin.PostAsJsonAsync(await Gallery() + "/generated", new { imageId = Id(option), cover = true });
+
+        var item = (await response.Content.ReadFromJsonAsync<AdminEvent>())!;
+        Assert.Equal("Illustration for Swimming", item.Images[0].Alt);
+        Assert.Equal(Id(option), item.CoverId);
     }
 
     [Fact]

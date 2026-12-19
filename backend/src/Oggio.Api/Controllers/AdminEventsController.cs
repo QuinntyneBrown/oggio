@@ -55,7 +55,8 @@ public sealed class AdminEventsController(AdminCatalogue catalogue, AdminDirecto
         return await catalogue.Add(item, photo, image, token);
     }
 
-    public record UseGenerated(string? ImageId);
+    /// <summary><c>Cover</c> makes the picture the event's cover, described if need be by its title (L2-410).</summary>
+    public record UseGenerated(string? ImageId, bool? Cover = null);
 
     /// <summary>A generated draft joins the gallery as an upload does. Its photo is already stored (L2-364).</summary>
     [HttpPost("events/{eventId}/images/generated")]
@@ -65,7 +66,13 @@ public sealed class AdminEventsController(AdminCatalogue catalogue, AdminDirecto
         {
             var item = await Event(eventId, token);
             var image = generated.Image(await generated.Take(request.ImageId, "event", token));
-            var cover = item.CoverId ?? (image.Alt.Length > 0 ? image.Id : null);
+            // A cover needs alt text. Where the model's sentence did not fit, the title stands in.
+            if (request.Cover == true && image.Alt.Length == 0)
+            {
+                var alt = "Illustration for " + item.Title;
+                image = image with { Alt = alt.Length > 140 ? alt[..140].TrimEnd() : alt };
+            }
+            var cover = request.Cover == true ? image.Id : item.CoverId ?? (image.Alt.Length > 0 ? image.Id : null);
             return await catalogue.Save(item with { Images = [.. item.Images, image], CoverId = cover }, token);
         });
 

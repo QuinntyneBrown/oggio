@@ -8,12 +8,13 @@ namespace Oggio.Api.Controllers;
 [ApiController, Authorize, AdminWrites, Route("api/admin/generated-images")]
 public sealed class AdminGeneratedImagesController(GeneratedImages images) : ControllerBase
 {
-    public record Asked(string? Kind, string? Prompt);
+    /// <summary><c>Count</c> is how many pictures to make: two when it is left out, or one (L2-410).</summary>
+    public record Asked(string? Kind, string? Prompt, int? Count = null);
     public record Instructed(string? Instruction);
 
     [HttpPost]
     public Task<ActionResult<GeneratedOptions>> Generate(Asked request, CancellationToken token) =>
-        Answer(this, () => images.Generate(request.Kind, request.Prompt, token));
+        Answer(this, () => images.Generate(request.Kind, request.Prompt, request.Count ?? 2, token));
 
     [HttpPost("{id:guid}/change")]
     public Task<ActionResult<GeneratedOption>> Change(Guid id, Instructed request, CancellationToken token) =>

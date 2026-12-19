@@ -25,6 +25,8 @@ import {
 } from '@oggio/components';
 import { TagCatalogue } from '../tag-catalogue';
 import { Deck, type Direction } from './deck';
+import { InlineImage } from './inline-image';
+import { InlineImages, type InlineSource } from './inline-images';
 import { SwipeCard } from './swipe-card';
 import type { SwipeItem } from './swipe-item';
 import { swipeKey } from './swipe-keys';
@@ -37,7 +39,7 @@ const list = (tags: readonly string[]) => tags.join(', ');
  */
 @Component({
   selector: 'og-swipe-view',
-  imports: [Button, Icon, SwipeCard, TagTint, TextField],
+  imports: [Button, Icon, InlineImage, SwipeCard, TagTint, TextField],
   templateUrl: './swipe-view.html',
   styleUrl: './swipe-view.scss',
   host: { '(document:keydown)': 'key($event)' },
@@ -55,6 +57,8 @@ export class SwipeView {
   readonly noun = input('items');
   /** Makes an item carry exactly these tags and answers with them as stored. */
   readonly save = input.required<(id: string, tags: readonly string[]) => Promise<string[]>>();
+  /** How the page makes and keeps a picture for an item. Without it no card offers one (L2-410). */
+  readonly imageSource = input<InlineSource | null>(null);
   /** An item's tags as stored, after a swipe or an undo saved them. */
   readonly saved = output<{ id: string; tags: string[] }>();
   /** A card was swiped away. */
@@ -62,6 +66,7 @@ export class SwipeView {
   readonly exit = output<void>();
 
   private readonly catalogue = inject(TagCatalogue);
+  protected readonly images = inject(InlineImages);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly card = viewChild(SwipeCard);
@@ -207,6 +212,8 @@ export class SwipeView {
       } else await gone;
       this.enter.set('stack');
       this.deck.step(direction, added);
+      // A preview not saved, or a picture still being made, leaves with its card (L2-410).
+      this.images.drop(item.id);
       this.passed.emit(item.id);
       this.nudged.set(direction === 'right' && !picked.length);
       if (direction === 'left' || !picked.length) this.say(null);

@@ -83,12 +83,15 @@ export class AdminApi {
     if (!response.body) throw new Error('Missing event');
     return response.body;
   }
-  /** Two pictures for a prompt, or one when the model made only one (L2-366 criterion 3). */
-  async generate(kind: 'event' | 'hero', prompt: string) {
+  /**
+   * Two pictures for a prompt, or one when the model made only one (L2-366 criterion 3). With a
+   * `count` of 1 only one is asked for, where the page shows only one (L2-410).
+   */
+  async generate(kind: 'event' | 'hero', prompt: string, count?: 1 | 2) {
     const made = await firstValueFrom(
       this.http.post<{ options: GeneratedOption[] }>(
         root + '/generated-images',
-        { kind, prompt },
+        count ? { kind, prompt, count } : { kind, prompt },
         { headers },
       ),
     );
@@ -104,11 +107,12 @@ export class AdminApi {
       ),
     );
   }
-  addGenerated(event: string, imageId: string) {
+  /** A generated draft joins an event's gallery. With `cover` it becomes the cover too (L2-410). */
+  addGenerated(event: string, imageId: string, cover = false) {
     return firstValueFrom(
       this.http.post<AdminEvent>(
         root + '/events/' + encodeURIComponent(event) + '/images/generated',
-        { imageId },
+        cover ? { imageId, cover } : { imageId },
         { headers },
       ),
     );

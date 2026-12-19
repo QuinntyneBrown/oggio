@@ -49,17 +49,22 @@ public sealed class GeneratedImages(FamilyDb db, AdminDirectory directory, IConf
     private NanoBanana Model(string kind) => kind == "hero" ? NanoBanana.ForHero(http, config[KeyName]!)
         : new(http, config[KeyName]!, NanoBanana.Model, "4:3");
 
-    /// <summary>Two pictures for one prompt. One is enough to answer.</summary>
-    internal async Task<GeneratedOptions> Generate(string? kind, string? typed, CancellationToken token)
+    /// <summary>
+    /// Two pictures for one prompt, or one where the page shows only one (L2-410). One is enough to answer.
+    /// Either way the request counts once towards the limits.
+    /// </summary>
+    internal async Task<GeneratedOptions> Generate(string? kind, string? typed, int count, CancellationToken token)
     {
         if (!Available(config)) throw new GenerationProblemException(503, "Image generation isn’t set up.");
         if (kind is not ("event" or "hero")) throw new ArgumentException("Choose an event image or a hero.");
         var prompt = typed?.Trim() ?? "";
         if (prompt.Length is < 1 or > 1000) throw new ArgumentException("Describe the image in 1 to 1,000 characters.");
+        if (count is not (1 or 2)) throw new ArgumentException("Ask for one picture or two.");
         await Enter(token);
         var model = Model(kind);
         var full = prompt + " " + (kind == "hero" ? NanoBanana.HeroRules : NanoBanana.AdminRules);
-        var made = await Ask([model.Generate, model.Generate], full, kind, token);
+        Func<string, CancellationToken, Task<GeneratedImage>> one = model.Generate;
+        var made = await Ask([.. Enumerable.Repeat(one, count)], full, kind, token);
         var drafts = await Keep(kind, prompt, made, null, token);
         return new([.. drafts.Select(Option)]);
     }
