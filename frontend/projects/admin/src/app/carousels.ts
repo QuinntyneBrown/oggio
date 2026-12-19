@@ -17,6 +17,7 @@ import { CarouselConfirm } from './carousel-confirm';
 import {
   CarouselsApi,
   fromCollections,
+  fromTags,
   kinds,
   rules,
   signals,
@@ -215,5 +216,7 @@ function filledBy(row: CarouselRow) {
   if (row.rule) return 'Rule: ' + rules[row.rule];
   if (row.signal) return 'Signal: ' + signals[row.signal];
   if (row.kind === 'collections') return fromCollections(row.collections ?? 0);
+  if (row.kind === 'tags') return fromTags(row.tags ?? []);
+  if (row.kind === 'query') return 'Query';
   return row.eventCount === 1 ? '1 event' : row.eventCount + ' events';
 }

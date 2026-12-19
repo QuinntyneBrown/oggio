@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   afterNextRender,
@@ -33,10 +34,12 @@ import { EventPicker } from './event-picker';
 import { CarouselActions } from './carousel-actions';
 import { CarouselConfirm, visibilityMessage } from './carousel-confirm';
 import { CarouselEvent } from './carousel-event';
+import { CarouselMixOrder } from './carousel-mix-order';
 import { CarouselOrder } from './carousel-order';
-import { CarouselSide } from './carousel-side';
+import { CarouselSide, type SideCard } from './carousel-side';
 import {
   kindHints,
+  queryMistake,
   ruleHints,
   signalHint,
   topUps,
@@ -52,8 +55,13 @@ import {
   type CarouselList,
   type CarouselPreview,
   type PickedEvent,
+  type Shown,
+  type TagMatch,
 } from './carousels-api';
 import { CollectionSource } from './collection-source';
+import { QuerySource } from './query-source';
+import { ShowChoice } from './show-choice';
+import { TagSource } from './tag-source';
 import { Feedback } from './feedback';
 import { LoadState } from './load-state';
 
@@ -68,15 +76,20 @@ const choices = (items: Record<string, string>) =>
     Button,
     CarouselConfirm,
     CarouselEvent,
+    CarouselMixOrder,
     CarouselOrder,
     CarouselSide,
     CollectionSource,
+    QuerySource,
+    ShowChoice,
+    TagSource,
     DatePicker,
     Dialog,
     Feedback,
     FormField,
     Icon,
     LoadState,
+    NgTemplateOutlet,
     PageHeading,
     RadioGroup,
     RouterLink,
@@ -102,6 +115,9 @@ export class CarouselEditor {
   private readonly summary = viewChild<ElementRef<HTMLElement>>('summary');
   private readonly picker = viewChild(EventPicker);
   protected readonly collectionSource = viewChild(CollectionSource);
+  protected readonly tagSource = viewChild(TagSource);
+  protected readonly querySource = viewChild(QuerySource);
+  protected readonly showChoice = viewChild(ShowChoice);
   private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
   protected readonly kinds = kinds;
   protected readonly kindHints = kindHints;
@@ -119,6 +135,10 @@ export class CarouselEditor {
   protected readonly sizes = [
     { value: 'standard', label: 'Standard', hint: 'Small cards. Best for most carousels.' },
     { value: 'wide', label: 'Wide', hint: 'Large cards. Use for one or two that lead.' },
+  ];
+  protected readonly matches = [
+    { value: 'any', label: 'Any of them', hint: 'Carries at least one of the tags' },
+    { value: 'all', label: 'All of them', hint: 'Carries every tag' },
   ];
   protected readonly combines = [
     { value: 'mix', label: 'Mix them', hint: 'One from each in turn' },
@@ -170,7 +190,17 @@ export class CarouselEditor {
       collections: saved?.collections ?? [],
       combine: saved?.combine ?? 'mix',
       limit: saved?.limit ?? 20,
+      tags: saved?.tags ?? [],
+      match: saved?.match ?? ('any' as TagMatch),
+      query: saved?.query ?? '',
+      // Null until chosen: a new carousel starts from its kind's own (L2-412 criterion 4, L2-413 criterion 5).
+      shows: saved?.shows ?? (null as Shown[] | null),
     };
+  });
+  /** What a carousel from tags or from a query shows, its kind's default until chosen. */
+  protected readonly shows = computed<Shown[]>(() => {
+    const { kind, shows } = this.values();
+    return shows ?? (kind === 'query' ? ['events'] : ['events', 'films', 'restaurants']);
   });
   protected readonly values = linkedSignal(this.initial);
   protected readonly fields = form(this.values, ({ limit }) => {
@@ -232,8 +262,18 @@ export class CarouselEditor {
     ),
   }));
   private readonly draft = computed<CarouselDraft>(() => {
-    const { kind, size, title, note, showFrom, showUntil, rule, signal, topUp, ...source } =
-      this.values();
+    const { kind, size, title, note, showFrom, showUntil, rule, signal, topUp } = this.values();
+    const { collections, combine, limit, tags, match, query } = this.values();
+    const shows = this.shows();
+    // Each kind sends only its own fields: the server refuses another kind's (L2-150).
+    const source =
+      kind === 'collections'
+        ? { collections, combine, limit }
+        : kind === 'tags'
+          ? { tags, match, shows, limit }
+          : kind === 'query'
+            ? { query: query.trim(), shows, limit }
+            : {};
     return {
       kind,
       size,
@@ -246,12 +286,12 @@ export class CarouselEditor {
       eventIds: kind === 'editorial' ? this.picks().map((item) => item.id) : [],
       version: this.detail()?.draft.version ?? 0,
       topUp: kind === 'editorial' ? topUp : null,
-      ...(kind === 'collections' ? source : {}),
+      ...source,
     };
   });
   private readonly attempted = linkedSignal({ source: this.detail, computation: () => false });
   protected readonly errors = computed<ReturnType<typeof validateCarousel>>(() =>
-    this.attempted() ? validateCarousel(this.values()) : {},
+    this.attempted() ? validateCarousel({ ...this.values(), shows: this.shows() }) : {},
   );
   protected readonly count = computed(() => Object.keys(this.errors()).length);
   protected readonly task = new Action();
@@ -271,6 +311,19 @@ export class CarouselEditor {
     loader: async ({ params, abortSignal }) => {
       await new Promise((ready) => setTimeout(ready, 400));
       abortSignal.throwIfAborted();
+      // Nothing to ask the server for yet (L2-412 criterion 8, L2-413 criterion 4).
+      const waiting =
+        params.kind === 'tags' && !params.tags?.length
+          ? 'Choose a tag to see the carousel.'
+          : params.kind === 'query' && !params.query
+            ? 'Enter a query to see the carousel.'
+            : params.kind === 'query' && queryMistake(params.query!)
+              ? 'Fix the query to see the carousel.'
+              : '';
+      if (waiting) {
+        const { title, note } = params;
+        return { title, note, coverage: waiting, events: [], items: [] } as CarouselPreview;
+      }
       return this.api.preview(params);
     },
   });
@@ -290,6 +343,27 @@ export class CarouselEditor {
         ? this.picks()
         : [],
   );
+
+  /** The cards of a carousel from tags or from a query, each event with its own card. */
+  protected readonly mixed = computed<SideCard[] | null>(() => {
+    const kind = this.values().kind;
+    if (kind !== 'tags' && kind !== 'query') return null;
+    const preview = this.preview.hasValue() ? this.preview.value() : undefined;
+    return (preview?.items ?? []).map((item) => {
+      if (item.kind !== 'event') return item;
+      const event = preview?.events.find((one) => one.id === item.id) ?? {
+        id: item.id,
+        title: item.title,
+        day: item.line,
+        time: '',
+        venue: '',
+        photo: item.picture,
+        score: null,
+        cost: '',
+      };
+      return { ...item, event };
+    });
+  });
 
   /** What stands under the preview: how it was filled, or what is still missing. */
   protected readonly caption = computed(() => {
@@ -346,6 +420,15 @@ export class CarouselEditor {
   protected chooseCollections(collections: string[]) {
     this.values.update((values) => ({ ...values, collections }));
   }
+  protected chooseTags(tags: string[]) {
+    this.values.update((values) => ({ ...values, tags }));
+  }
+  protected chooseShows(shows: Shown[]) {
+    this.values.update((values) => ({ ...values, shows }));
+  }
+  protected setQuery(query: string) {
+    this.values.update((values) => ({ ...values, query }));
+  }
   private valid() {
     if (this.stale()) return false;
     this.attempted.set(true);
@@ -374,6 +457,7 @@ export class CarouselEditor {
         status: this.status(),
         eventCount: draft.eventIds.length,
         collections: draft.collections?.length,
+        tags: draft.tags,
         issue: null,
         toReview: 0,
       };

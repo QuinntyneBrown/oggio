@@ -5,7 +5,10 @@ import { fromCollections, rules, signals, type CarouselRow } from './carousels-a
 /** What the admin is about to publish or delete, as the list holds it now. */
 export interface Question {
   action: 'publish' | 'delete';
-  row: Pick<CarouselRow, 'kind' | 'title' | 'rule' | 'signal' | 'eventCount' | 'collections'>;
+  row: Pick<
+    CarouselRow,
+    'kind' | 'title' | 'rule' | 'signal' | 'eventCount' | 'collections' | 'tags'
+  >;
   position: number;
   total: number;
   unfiltered?: boolean;
@@ -73,7 +76,13 @@ export class CarouselConfirm {
         ? `the signal “${signals[row.signal]}”`
         : row.kind === 'collections'
           ? 'events ' + fromCollections(row.collections ?? 0).toLowerCase()
-          : `${row.eventCount} hand-picked ${chosen}`;
+          : row.kind === 'tags'
+            ? row.tags?.length === 1
+              ? `what carries the tag “${row.tags[0]}”`
+              : `what carries its ${row.tags?.length ?? 0} tags`
+            : row.kind === 'query'
+              ? 'what its query finds'
+              : `${row.eventCount} hand-picked ${chosen}`;
     return (
       `${row.title} joins Today at position ${position} of ${total}, with ${fill}. ` +
       visibilityMessage(question.unfiltered)

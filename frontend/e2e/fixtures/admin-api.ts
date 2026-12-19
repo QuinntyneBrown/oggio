@@ -373,9 +373,89 @@ export class AdminServer {
             ? 'Needs 3 events'
             : draft.kind === 'collections' && !this.ready(draft.collections!)
               ? 'Needs a collection'
-              : null,
+              : draft.kind === 'tags' && !this.carrying(draft.tags!, 'any').length
+                ? 'Needs a tag'
+                : null,
       })),
     };
+  }
+
+  /** The tagged items that carry any or all of these tags, whatever their letter case. */
+  private carrying(tags: readonly string[], match: 'any' | 'all') {
+    const wanted = tags.map((tag) => tag.toLowerCase());
+    return this.taggedItems().filter((item) => {
+      const has = (tag: string) => item.tags.some((one) => one.toLowerCase() === tag);
+      return wanted.length > 0 && (match === 'all' ? wanted.every(has) : wanted.some(has));
+    });
+  }
+
+  /** What a carousel from tags or from a query shows: one of each kind in turn (L2-414). */
+  private mixed(draft: CarouselDraft) {
+    const shows = draft.shows ?? [];
+    const published = this.data.events.filter((event) => event.published);
+    const found =
+      draft.kind === 'tags'
+        ? this.carrying(draft.tags ?? [], draft.match ?? 'any').filter(
+            (item) => item.kind !== 'event' || published.some((event) => event.id === item.id),
+          )
+        : [
+            ...published.map((event) => ({
+              kind: 'event',
+              id: event.id,
+              title: event.title,
+              line: `${event.day} ${event.date} · ${event.venue}`,
+              picture: null,
+            })),
+            ...Object.entries(this.filmTitles).map(([id, title]) => ({
+              kind: 'film',
+              id,
+              title,
+              line: 'G · 1h 28m',
+              picture: null,
+            })),
+            ...this.restaurants.map((row) => ({
+              kind: 'restaurant',
+              id: row.id,
+              title: row.name,
+              line: `${row.cuisine} · ${row.area}`,
+              picture: null,
+            })),
+          ];
+    const lists = (['event', 'film', 'restaurant'] as const)
+      .filter((kind) => shows.includes(`${kind}s` as 'events'))
+      .map((kind) => found.filter((item) => item.kind === kind));
+    const items: { kind: string; id: string; title: string; line: string; picture: null }[] = [];
+    for (let turn = 0; lists.some((list) => list[turn]); turn++)
+      for (const list of lists) if (list[turn]) items.push(list[turn]);
+    const shown = items
+      .slice(0, draft.limit ?? 20)
+      .map(({ kind, id, title, line, picture }) => ({ kind, id, title, line, picture }));
+    const count = (kind: string, one: string, many: string) => {
+      const n = shown.filter((item) => item.kind === kind).length;
+      return n ? `${n} ${n === 1 ? one : many}` : '';
+    };
+    const parts = [
+      count('event', 'event', 'events'),
+      count('film', 'film', 'films'),
+      count('restaurant', 'restaurant', 'restaurants'),
+    ].filter(Boolean);
+    const said =
+      parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1) : parts[0];
+    const empty =
+      draft.kind === 'tags'
+        ? 'Choose a tag to see the carousel.'
+        : 'Enter a query to see the carousel.';
+    const coverage = !said
+      ? draft.kind === 'tags' && draft.tags?.length
+        ? 'Nothing carries these tags.'
+        : empty
+      : draft.kind === 'tags'
+        ? `${said} carry these tags.`
+        : `${said} match.`;
+    const events = shown
+      .filter((item) => item.kind === 'event')
+      .map((item) => this.card(published.find((event) => event.id === item.id)!));
+    return { title: draft.title, note: draft.note, coverage, events, items: shown };
   }
 
   /** Publish, pause, reorder, delete and restore. Returns false for any other request. */
@@ -611,6 +691,8 @@ export class AdminServer {
         from: Object.fromEntries(shown.map((event, n) => [event.id, names[n % names.length]])),
       });
     }
+    if (id === 'preview' && (draft.kind === 'tags' || draft.kind === 'query'))
+      return json(this.mixed(draft));
     if (id === 'preview')
       return json({
         title: draft.title,

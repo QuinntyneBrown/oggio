@@ -68,6 +68,21 @@
                   >{{ problem }}</a
                 >
               }
+              @if (errors().tags; as problem) {
+                <a href="#tags-title" (click)="$event.preventDefault(); tagSource()?.focus()">{{
+                  problem
+                }}</a>
+              }
+              @if (errors().query; as problem) {
+                <a href="#query-title" (click)="$event.preventDefault(); querySource()?.focus()">{{
+                  problem
+                }}</a>
+              }
+              @if (errors().shows; as problem) {
+                <a href="#show-error" (click)="$event.preventDefault(); showChoice()?.focus()">{{
+                  problem
+                }}</a>
+              }
               @if (errors().showUntil) {
                 <a
                   [href]="'#' + untilField.controlId"
@@ -180,6 +195,36 @@
                     [from]="filled.from ?? {}"
                   />
                 }
+              }
+              @case ('tags') {
+                <og-tag-source
+                  [tags]="data.tags"
+                  (tagsChange)="chooseTags($event)"
+                  [error]="errors().tags ?? ''"
+                />
+                @if (data.tags.length > 1) {
+                  <og-radio-group
+                    label="Match"
+                    [options]="matches"
+                    boxed="row"
+                    [formField]="fields.match"
+                  />
+                }
+                <ng-container
+                  [ngTemplateOutlet]="mix"
+                  [ngTemplateOutletContext]="{ from: 'from tags' }"
+                />
+              }
+              @case ('query') {
+                <og-query-source
+                  [query]="data.query"
+                  (queryChange)="setQuery($event)"
+                  [error]="errors().query ?? ''"
+                />
+                <ng-container
+                  [ngTemplateOutlet]="mix"
+                  [ngTemplateOutletContext]="{ from: 'from a query' }"
+                />
               }
               @case ('editorial') {
                 <div class="spread">
@@ -352,6 +397,29 @@
                 }
               }
             }
+            <ng-template #mix let-from="from">
+              <og-show-choice
+                [shows]="shows()"
+                (showsChange)="chooseShows($event)"
+                [error]="errors().shows ?? ''"
+              />
+              <div>
+                <og-slider
+                  label="Show up to"
+                  accessibleUnit=" items"
+                  hintId="limit-hint"
+                  [formField]="fields.limit"
+                />
+                <p id="limit-hint" class="small muted">
+                  Counts events, films and restaurants together.
+                </p>
+              </div>
+              @if (order()?.items; as items) {
+                @if (items.length) {
+                  <og-carousel-mix-order [items]="items" [limit]="data.limit" [from]="from" />
+                }
+              }
+            </ng-template>
             @if (unfiltered()) {
               <p class="small muted">
                 Visibility rules are off. Display dates apply only when rules are on.
@@ -417,6 +485,7 @@
           [note]="result?.note ?? data.note"
           [wide]="data.size === 'wide'"
           [cards]="cards()"
+          [items]="mixed()"
           [caption]="caption()"
           [sample]="unfiltered() && data.kind === 'collections' ? '' : (samples[data.kind] ?? '')"
           [failed]="!!preview.error()"

@@ -38,6 +38,30 @@ describe('carousel draft', () => {
     expect(validateCarousel({ ...filled, collections: ['c1'] })).toEqual({});
   });
 
+  it('needs 1 to 10 tags and something to show when tags fill it (L2-412)', () => {
+    const tags = { ...draft, kind: 'tags', tags: ['Date Night'], shows: ['events'] };
+    expect(validateCarousel(tags)).toEqual({});
+    expect(validateCarousel({ ...tags, tags: [], shows: [] })).toEqual({
+      tags: 'Choose 1 to 10 tags.',
+      shows: 'Choose at least one of events, films and restaurants.',
+    });
+    const eleven = Array.from({ length: 11 }, (_, n) => 'Tag ' + n);
+    expect(validateCarousel({ ...tags, tags: eleven }).tags).toBe('Choose 1 to 10 tags.');
+  });
+
+  it('needs a query that can be read when a query fills it (L2-413)', () => {
+    const query = { ...draft, kind: 'query', query: 'startTime >= 17:00', shows: ['events'] };
+    expect(validateCarousel(query)).toEqual({});
+    expect(validateCarousel({ ...query, query: '  ' }).query).toBe('Enter a query.');
+    expect(validateCarousel({ ...query, query: 'titel = "Fox"' }).query).toMatch(/\(column 1\)$/);
+    expect(validateCarousel({ ...query, query: 'eligible = true' }).query).toMatch(
+      /needs a household/,
+    );
+    expect(validateCarousel({ ...query, shows: [] }).shows).toBe(
+      'Choose at least one of events, films and restaurants.',
+    );
+  });
+
   it('reports all the fields that need correcting', () => {
     const errors = validateCarousel({
       ...draft,
