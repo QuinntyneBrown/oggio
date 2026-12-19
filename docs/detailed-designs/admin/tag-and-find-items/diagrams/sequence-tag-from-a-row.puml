@@ -1,0 +1,34 @@
+@startuml
+title UML sequence behaviour — Tag an event from its row
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Editor" as u
+box "Frontend" #E0F2FE
+  participant "Events" as e
+  participant "ItemTags" as p
+  participant "EventList" as l
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminTagsController" as c
+end box
+u -> e : "Add tags for Feeding time"
+e -> p : Open under the row with the tags the list holds
+e --> u : Focus in "Add a tag"
+u -> p : Pick "Rainy day", or type a new tag and Enter
+p -> c : PUT /api/admin/tags/event/{id} with every tag
+alt saved
+  c --> p : 200 with the tags as stored
+  p --> e : saved(tags)
+  e -> l : Put the tags in the event's facts (no new read)
+  e --> u : Tags saved. The row, the Tags filter and a tag query see them at once (L2-406)
+else failed
+  c --> p : 4xx or 5xx
+  p --> u : Tags as stored, "Tags weren’t saved. Try again."
+end
+u -> e : Done
+e --> u : Field closes, focus back on "Edit tags". Search, tab, filters and scroll are unchanged
+@enduml

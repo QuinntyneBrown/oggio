@@ -1027,6 +1027,14 @@ button.adm-back { padding: 0; border: 0; background: none; cursor: pointer; }
 .feed-code { font: 0.875rem/1.5 ui-monospace, monospace; }
 .feed-text { min-height: var(--target-comfortable); padding: 0; border: 0; background: none; color: var(--color-fg-accent); font: var(--font-weight-semibold) var(--font-size-compact)/1.4 var(--font-family-sans); cursor: pointer; }
 .feed-text:hover { text-decoration: underline; }
+/* A row's tags and "Add tags" or "Edit tags", under the event across every column; the Tags field opens in its place, in an .adm-tagedit panel (L2-405). */
+.adm-rowtags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-width: 0; margin-top: calc(-1 * var(--space-2)); padding-inline-start: calc(var(--space-20) + var(--space-4)); }
+.adm-rowtags__edit { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--space-6); padding: 0; border: 0; background: none; color: var(--color-fg-muted); font: var(--font-weight-semibold) var(--font-size-sm)/1.4 var(--font-family-sans); cursor: pointer; }
+.adm-rowtags__edit:hover { color: var(--color-fg-default); }
+.adm-rowtags__edit svg { width: 1rem; height: 1rem; }
+.adm-rowtags > .adm-tagedit { flex: 1; min-width: 0; }
+@media (min-width: 48rem) { .adm-rowtags { padding-inline-start: calc(var(--space-24) + var(--space-4)); } }
+@media (width < 24rem) { .adm-rowtags { padding-inline-start: 0; } }
 .feed-token { display: grid; gap: var(--space-1-5); justify-items: start; }
 .feed-token > label, .feed-rating legend { font: var(--text-label); }
 .feed-token .btn { margin-top: var(--space-2); }

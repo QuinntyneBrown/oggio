@@ -95,6 +95,16 @@ Drive time from a place is not new. `driveMinutes <= 15 FROM "M5H 2N2"` works in
 
 Admin wraps it in `ItemTags`, which saves each change with `PUT` and puts the stored list back when a save fails. It is used on the event's details page, the restaurant form, each film of Film feed and each result of Tags. Add event and Add restaurant show the field once the item exists, because a tag needs an ID.
 
+### Tag from a row
+
+Each row of the Events list has a line under the event with its first tags (`og-tag-list`) and a button "Add tags" or "Edit tags", named "… for {title}" and kept outside the row's link (L2-406). `Events.tagging` holds the one event whose field is open. Choosing the button opens `ItemTags` in that row with the tags the list already holds, so nothing is read, and puts the focus in its box; "Done" closes it and puts the focus back on the button.
+
+When `ItemTags` emits `saved`, `Events.retag` writes the stored tags into that event's facts in `EventList.source` with `resource.update`. The list is not read again, so the search, tab, filters, query, sort, shown rows and scroll position stay, and the row, the counts of the Tags filter and any `tag` query see the new tags at once. A failed save is handled by `ItemTags` as everywhere else. The blank rows of `og-load-state` carry a line for tags, so the list does not jump when it loads.
+
+Tagging several chosen events in one step is left out: the field in each row covers tagging one event after another in a single pass.
+
+**Mocks** — [Field open in a row](../../../mocks/pages/admin-events/row-tags.html) · [Failed save](../../../mocks/pages/admin-events/row-tags-failed.html)
+
 ### Colours
 
 The six colours are tokens of the design system, `--color-tag-{sand,sun,leaf,sky,rose,ink}-bg` and `-fg`, checked at 4.5:1 in both themes. `og-tag-list`, `og-tag-input` and `og-tag-filter` draw a tag through one `og-tag` chip that reads its colour and meaning from the `TAG_STYLES` injection token of `@oggio/components`. By default it holds nothing, so every tag is Sand. Admin provides it from `TagCatalogue`, which reads `GET /api/admin/tags` once and again after every change, so no component asks for a style per tag and no call site changes. A meaning becomes the chip's `title`.
@@ -133,6 +143,7 @@ There is no "New tag" and no unused count: a tag exists while an item carries it
 | [`L2-398`](../../../specs/L2.md#l2-398-manage-tags) | `L1-040` | One tab shall list every tag with how many events, restaurants and films carry it and who first added it. |
 | [`L2-399`](../../../specs/L2.md#l2-399-rename-merge-and-delete-a-tag-everywhere) | `L1-040` | Staff shall rename, merge and delete a tag on every item at once. |
 | [`L2-400`](../../../specs/L2.md#l2-400-tag-colours-and-what-a-tag-means) | `L1-040` | A tag shall have a colour and a meaning, shown wherever Admin shows it. |
+| [`L2-406`](../../../specs/L2.md#l2-406-tag-events-from-the-events-list) | `L1-040` | Staff shall add and remove an event's tags from its row of the Events list, keeping the list as it was. |
 
 ## Diagrams
 
@@ -171,3 +182,9 @@ The rule sees an event's tags. The public page does not.
 A rename moves every row in one transaction, merges into a tag in use and keeps the style.
 
 ![Behaviour — Rename a tag everywhere](diagrams/sequence-rename-tag.png)
+
+### Behaviour — Tag an event from its row
+
+An editor tags one event after another from the Events list. The saved tags go into the list the page already holds, so nothing is read again and the list keeps its place.
+
+![Behaviour — Tag an event from its row](diagrams/sequence-tag-from-a-row.png)

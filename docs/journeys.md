@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**18 December 2026 · 369 of 403 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **27 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**18 December 2026 · 370 of 404 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **27 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -30,7 +30,7 @@
 | [You may also like](#you-may-also-like) | `L2-318–L2-324`, `L2-344` | 8/8 | 0 | 0 | 0 |
 | [Collections](#collections) | `L2-325–L2-343`, `L2-384` | 17/20 | 3 | 0 | 0 |
 | [Restaurants](#restaurants) | `L2-373–L2-383`, `L2-385–L2-389` | 16/16 | 0 | 0 | 0 |
-| [Tags](#tags) | `L2-391–L2-401` | 11/11 | 0 | 0 | 0 |
+| [Tags](#tags) | `L2-391–L2-401`, `L2-406` | 12/12 | 0 | 0 | 0 |
 
 The counts and percentages come from the register. `./ci` fails when they differ, and `node tools/tracker.mjs --write` corrects them.
 
@@ -639,7 +639,7 @@ A household opens Personalisation from Household or My Account. The preview upda
 
 ## Tags
 
-**11 of 11 implemented (100%).** Staff label events, restaurants and films in their own words and find things by those labels. Tags are for the team only and never show to families. [Detailed designs](detailed-designs/README.md#feature-directory) · [#724](https://github.com/QuinntyneBrown/oggio/issues/724) · [#756](https://github.com/QuinntyneBrown/oggio/issues/756)
+**12 of 12 implemented (100%).** Staff label events, restaurants and films in their own words and find things by those labels. Tags are for the team only and never show to families. [Detailed designs](detailed-designs/README.md#feature-directory) · [#724](https://github.com/QuinntyneBrown/oggio/issues/724) · [#756](https://github.com/QuinntyneBrown/oggio/issues/756) · [#768](https://github.com/QuinntyneBrown/oggio/issues/768)
 
 | Journey | What you will be able to do | Requirements | Completion |
 |---|---|---|---:|
@@ -651,3 +651,4 @@ A household opens Personalisation from Household or My Account. The preview upda
 | Keep tags tidy | An editor opens Manage tags, sees how many events, restaurants and films carry each tag, renames “Date night” to “Date Night”, merges a duplicate into it and deletes a tag nobody needs. | `L2-398`, `L2-399` | 100% |
 | See tags by colour | An editor gives “18+” the Rose colour and a line on what it means, and sees it in Rose on every list and field in Admin. | `L2-400` | 100% |
 | Rename and delete tags from the command line | An operator renames or deletes a tag everywhere with `og tags rename` and `og tags delete`, previewing first. | `L2-401` | 100% |
+| Tag events from the list | An editor goes down the Events list, presses “Add tags” on a row, picks “Family day out” or types a new tag, and moves on to the next row without losing the search or the place. | `L2-406` | 100% |
