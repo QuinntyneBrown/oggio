@@ -26,6 +26,10 @@ export class EventCarousel {
   readonly today = input.required<string>();
   /** Where each event's Share button goes. */
   readonly share = input<(id: string) => string | null>(() => null);
+  /** Each event's place in a ranked row, by event ID (L2-416). */
+  readonly ranks = input<ReadonlyMap<string, number> | null>(null);
+  /** A "See all" link of the row's own, in place of its carousel page, such as the week ahead. */
+  readonly seeAll = input<{ readonly href: string; readonly name: string } | null>(null);
   /** Its own page is being opened. */
   readonly opened = output<void>();
   protected readonly id = uniqueId();
@@ -35,6 +39,8 @@ export class EventCarousel {
     return inTurn(events, films, restaurants);
   });
   protected readonly key = carouselKey;
-  protected readonly more = computed(() => this.carousel().count > this.items().length);
+  protected readonly more = computed(
+    () => !this.seeAll() && this.carousel().count > this.items().length,
+  );
   protected readonly page = computed(() => '/today/carousels/' + this.carousel().slug);
 }

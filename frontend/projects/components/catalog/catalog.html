@@ -139,6 +139,25 @@
               [tiles]="true"
               [value]="['art']"
             />
+            <og-chip-row
+              label="Vibe"
+              [options]="[
+                { value: 'all', label: 'All' },
+                { value: 'outdoors', label: 'Outdoors' },
+                { value: 'little', label: 'Little ones' },
+              ]"
+              value="outdoors"
+            />
+            <og-chip-row
+              label="When"
+              lead="When"
+              icon="calendar"
+              [clearable]="true"
+              [options]="[
+                { value: 'today', label: 'Today' },
+                { value: 'weekend', label: 'This weekend' },
+              ]"
+            />
             <og-location-field />
             <og-location-field [locating]="true" />
             <og-location-field found="Ottawa" />

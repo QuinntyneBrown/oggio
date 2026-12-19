@@ -16,6 +16,9 @@
         <og-score-mark size="sm" [score]="item.score" />
         <b>{{ item.score ?? 'New' }}</b>
       </span>
+      @if (rank(); as place) {
+        <span class="rank">{{ place }}</span>
+      }
     </span>
     <span class="meta" [class.dated]="showDates()">{{ line() }}</span>
     <span class="title">{{ item.title }}</span>

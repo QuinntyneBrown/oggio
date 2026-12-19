@@ -23,6 +23,8 @@ import { scoreVerdict } from '../score/verdict';
 export class CarouselCard {
   readonly showDates = input(false);
   readonly event = input.required<CarouselEvent>();
+  /** Its place in a ranked row such as Top 10 for you this week (L2-416 criterion 4). */
+  readonly rank = input<number | null>(null);
   /** The household's date, so an event on another day leads with its weekday. */
   readonly today = input.required<string>();
   protected readonly hideable = !!inject(NOT_INTERESTED, { optional: true });
@@ -87,6 +89,7 @@ export class CarouselCard {
         ? 'New: not enough to score yet'
         : `Oggio score ${score}, ${scoreVerdict(score).verdict}`;
     const travel = minutes === null ? '' : `${minutes}-minute ${mode}, `;
-    return `${title}, ${this.when().name}, ${travel}${this.price()}, ${venue}, ${rated}`;
+    const place = this.rank() === null ? '' : `${this.rank()}. `;
+    return `${place}${title}, ${this.when().name}, ${travel}${this.price()}, ${venue}, ${rated}`;
   });
 }

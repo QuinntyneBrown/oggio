@@ -14,6 +14,11 @@
       }
     </div>
     <div class="tools" [hidden]="!items().length">
+      @if (seeAll(); as link) {
+        <a class="all" [ogDestination]="link.href" [attr.aria-label]="link.name"
+          >See all<og-icon name="chevron-right"
+        /></a>
+      }
       @if (more()) {
         <a class="all" [ogDestination]="page()" (click)="opened.emit()"
           >All {{ row.count }}<span class="sr-only"> in {{ row.title }}</span
@@ -56,6 +61,7 @@
           @default {
             <og-carousel-card
               [event]="item.event"
+              [rank]="ranks()?.get(item.event.id) ?? null"
               [showDates]="showDates()"
               [today]="today()"
               [share]="share()(item.event.id)"

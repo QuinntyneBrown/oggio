@@ -90,3 +90,32 @@ og-inline-message {
     padding-inline: 0;
   }
 }
+
+// The vibe chips, the Top 10 and the When chips sit above the rows (L2-415, L2-416).
+.vibe {
+  padding-top: 0;
+  border-top: 0;
+}
+.vibe og-chip-row {
+  margin-top: var(--space-3);
+}
+og-event-carousel.top,
+og-chip-row.when {
+  display: block;
+  margin-top: var(--space-10);
+}
+.nomatch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+}
+.nomatch p {
+  margin: 0;
+  max-width: none;
+}
