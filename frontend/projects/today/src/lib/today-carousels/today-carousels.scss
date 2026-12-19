@@ -119,3 +119,35 @@ og-chip-row.when {
   margin: 0;
   max-width: none;
 }
+
+// While rows load, each blank keeps the place of a poster (L2-136 criterion 3, L2-137).
+.placeholder,
+.placeholder.wide {
+  --card-ratio: 2 / 3;
+  --card-radius: 1rem;
+  --poster-gap: var(--space-3);
+  --poster-across: 2.2;
+  --poster-gaps: var(--poster-gap);
+}
+.cards {
+  gap: var(--poster-gap);
+}
+.cards > div {
+  width: calc((100% - var(--poster-gaps)) / var(--poster-across));
+}
+@media (min-width: 36rem) {
+  .placeholder,
+  .placeholder.wide {
+    --poster-gap: var(--space-4);
+    --poster-across: 3.25;
+    --poster-gaps: calc(2 * var(--poster-gap));
+  }
+}
+@media (min-width: 62rem) {
+  .placeholder,
+  .placeholder.wide {
+    --poster-gap: var(--space-5);
+    --poster-across: 5.25;
+    --poster-gaps: calc(4 * var(--poster-gap));
+  }
+}

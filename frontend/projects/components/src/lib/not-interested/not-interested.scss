@@ -14,11 +14,12 @@
   color: var(--color-fg-muted);
   cursor: pointer;
 }
+// Beside a poster's last line, inside the card so the end of a row never clips it (L2-137 criterion 7).
 :host(.menu) .dots {
   inline-size: 36px;
   block-size: 36px;
   position: absolute;
-  right: calc(-1 * var(--space-2));
+  right: 0;
   bottom: calc(-1 * var(--space-2));
 }
 // Over a photo: a 36 px circle inside the same 44 px target.

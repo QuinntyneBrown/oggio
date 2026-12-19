@@ -42,10 +42,10 @@ export class ScrollRow {
   }
 
   protected reveal(event: FocusEvent) {
-    (event.target as Element).closest('li')?.scrollIntoView({
-      block: 'nearest',
-      inline: 'nearest',
-      behavior: 'instant',
-    });
+    const target = event.target as Element;
+    const options = { block: 'nearest', inline: 'nearest', behavior: 'instant' } as const;
+    target.closest('li')?.scrollIntoView(options);
+    // A tall poster's link can reach past its item, so the focused control itself comes into view too.
+    target.scrollIntoView(options);
   }
 }

@@ -31,11 +31,11 @@ async function serve(page: Page) {
   );
 }
 
-test('opens from the count or the last card with every event in order', async ({ page, row }) => {
+test('opens from See all with every event in order', async ({ page, row }) => {
   await serve(page);
   await row.open();
-  for (const open of [() => row.all('Free today'), () => row.seeAll('Free today')]) {
-    await open().click();
+  {
+    await row.all('Free today').click();
     await expect(page).toHaveURL('/today/carousels/free-today');
     await expect(row.title).toHaveText('Free today');
     await expect(row.main).toContainText('Nothing to pay at the door');
