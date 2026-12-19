@@ -55,11 +55,35 @@ When `Events` opens, it calls `find` with its own address. A match means it was 
 
 The place is not stored in the browser, so a reload or a new tab opens the list from its address alone, as a shared link does.
 
-(../../../../frontend/projects/admin/src/app/events.ts) · [events.html](../../../../frontend/projects/admin/src/app/events.html) · [events.scss](../../../../frontend/projects/admin/src/app/events.scss) · [catalogue.ts](../../../../frontend/projects/admin/src/app/catalogue.ts) · [models.ts](../../../../frontend/projects/admin/src/app/models.ts) · [AdminEventsController.cs](../../../../backend/src/Oggio.Api/Controllers/AdminEventsController.cs) · [AdminCatalogue.cs](../../../../backend/src/Oggio.Api/Admin/AdminCatalogue.cs)
+### Write a query from plain words
 
-**Acceptance tests** — [admin-events.spec.ts](../../../../frontend/e2e/specs/admin-events.spec.ts) · [admin-events-return.spec.ts](../../../../frontend/e2e/specs/admin-events-return.spec.ts) · [admin-events-design.spec.ts](../../../../frontend/e2e/specs/admin-events-design.spec.ts)
+An editor should not need to know the fields, the date format or every city of a region to search (`L2-405`). Ask on Events holds `AskInWords` (`ask-in-words.ts`), which turns words such as "events happening in the GTA tomorrow" into a query of the Events language, shows it, and offers **Copy** and **Use query**.
 
-**Mocks** — [Events](../../../mocks/pages/admin-events/default.html) · [Needs images](../../../mocks/pages/admin-events/needs.html) · [Drafts](../../../mocks/pages/admin-events/drafts.html) · [No results](../../../mocks/pages/admin-events/no-results.html)
+The words are read in the browser by `writeQuery` (`plain-query.ts`), a pure function with no model and no request. It is given the words, today in Toronto, the areas and their cities, and the activities, categories and cities of the loaded events. It reads the words from left to right, longest phrase first, and keeps a term for each thing it recognises:
+
+| Words | Term |
+|---|---|
+| today, tonight, tomorrow, this weekend, next 7 days, next week, a day of the week | `date >= "…" AND date <= "…"` from `datePresets`, so a day is counted as the Date filter counts it. Tonight adds the Evening time. |
+| An area's name or another name for it, such as "GTA" | The area's cities that events are in, merged with any city named into one `city IN (…)` |
+| A city that events are in | `city IN (…)` |
+| free, under $20, up to $20 | `price = 0`, `price < 20`, `price <= 20` |
+| morning, afternoon, evening, after 4 pm, before noon | The Filters times, or `startTime >= "16:00"`, `startTime < "12:00"` |
+| 5 year olds, age 5, adults | `age = 5`, `minAge >= 18` |
+| verified | `verified = true` |
+| An activity or a category that events have | `activity IN (…)`, `category IN (…)` |
+| cheapest first, best rated, soonest first, latest first | `ORDER BY …` from the sort choices |
+
+Words such as "write", "a", "query", "find", "events" and "happening" are passed over. Any other word is listed under the suggestion as not used, so the editor sees what was left out. With no term, nothing is suggested.
+
+A region is never a fixed list in the browser. `AdminCatalogue.List` adds `areas` to `GET /api/admin/events`: each area of the catalogue with its name, the other names in `also` and the places of the area that rows of this list are in, as `NearestCity` names them. "GTA" is another name of Greater Toronto in `catalog.json`. An area with no such city is left out, so a region with no events makes no condition.
+
+`AskInWords` checks the query with the Events scope's `validate` before it is shown. Copy writes the exact text with `navigator.clipboard.writeText` and announces "Query copied." in a status region. A refusal names the fallback. Use query switches the search to Query with the text and applies it, as Apply does. The on-device Prompt API of `L2-252` stays in the shared picker; Events no longer offers it, so nothing on Events depends on Chrome.
+
+(../../../../frontend/projects/admin/src/app/events.ts) · [events.html](../../../../frontend/projects/admin/src/app/events.html) · [events.scss](../../../../frontend/projects/admin/src/app/events.scss) · [catalogue.ts](../../../../frontend/projects/admin/src/app/catalogue.ts) · [models.ts](../../../../frontend/projects/admin/src/app/models.ts) · [AdminEventsController.cs](../../../../backend/src/Oggio.Api/Controllers/AdminEventsController.cs) · [AdminCatalogue.cs](../../../../backend/src/Oggio.Api/Admin/AdminCatalogue.cs) · [plain-query.ts](../../../../frontend/projects/admin/src/app/plain-query.ts) · [ask-in-words.ts](../../../../frontend/projects/admin/src/app/ask-in-words.ts)
+
+**Acceptance tests** — [admin-events.spec.ts](../../../../frontend/e2e/specs/admin-events.spec.ts) · [admin-events-return.spec.ts](../../../../frontend/e2e/specs/admin-events-return.spec.ts) · [admin-events-ask.spec.ts](../../../../frontend/e2e/specs/admin-events-ask.spec.ts) · [admin-events-design.spec.ts](../../../../frontend/e2e/specs/admin-events-design.spec.ts)
+
+**Mocks** — [Events](../../../mocks/pages/admin-events/default.html) · [Needs images](../../../mocks/pages/admin-events/needs.html) · [Drafts](../../../mocks/pages/admin-events/drafts.html) · [No results](../../../mocks/pages/admin-events/no-results.html) · [Ask](../../../mocks/pages/admin-events/ask.html) · [Suggested query](../../../mocks/pages/admin-events/ask-suggested.html) · [Copied](../../../mocks/pages/admin-events/ask-copied.html) · [Nothing to suggest](../../../mocks/pages/admin-events/ask-nothing.html)
 
 ## Requirements
 
@@ -67,6 +91,7 @@ The place is not stored in the browser, so a reload or a new tab opens the list 
 |---|---|---|
 | [`L2-115`](../../../specs/L2.md#l2-115-admin-event-list) | `L1-025` | `/events` shall list the original concert, upcoming listings and the selected pick. Each row shall show its title, date, venue, cover state, image count, missing descriptions, publication state and any Home marker at every width from 320 px. Search, query, activities, filters and order shall combine with all four tabs and survive reload. Opening an event shall open its gallery. |
 | [`L2-402`](../../../specs/L2.md#l2-402-return-to-the-events-list-as-it-was-left) | `L1-025` | "< Events" on an event's pages and the browser's Back shall return to the Events list with the same search, filters, tab, tags, order, rows shown and scroll, with the opened event in view. An event opened another way shall return to the plain list. |
+| [`L2-405`](../../../specs/L2.md#l2-405-write-an-events-query-from-plain-words) | `L1-025` | Ask on Events shall turn plain words into a valid Events query in the browser, with relative days as dates and a region as the cities that events are in, and offer Copy and Use query. Words that make no valid query shall suggest nothing. |
 | [`L2-085`](../../../specs/L2.md#l2-085-reflow) | `L1-019` | The event list shall reflow at 320 px without horizontal scrolling. |
 
 ## Diagrams
@@ -112,3 +137,9 @@ The row link and the menu reach the same gallery. Publication continues in the `
 "< Events" and the browser's Back both reach the list as it was left. A direct link has no place to return to.
 
 ![Behaviour — Return to the list](diagrams/sequence-return-to-the-list.png)
+
+### Behaviour — Write a query from plain words
+
+The list brings the areas with the events. The words become a query in the browser, which the validator checks before it is shown.
+
+![Behaviour — Write a query from plain words](diagrams/sequence-write-a-query.png)

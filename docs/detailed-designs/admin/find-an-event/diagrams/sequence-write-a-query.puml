@@ -1,0 +1,39 @@
+@startuml
+title UML sequence behaviour — Write a query from plain words
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Editor or owner" as u
+box "Frontend — Admin Angular" #E0F2FE
+  participant "AskInWords" as a
+  participant "writeQuery\n(plain-query.ts)" as w
+  participant "EventSearch" as s
+  participant "Clipboard" as c
+end box
+box "Backend — Oggio.Api" #DCFCE7
+  participant "AdminCatalogue.List" as l
+end box
+== Loading Events ==
+s -> l : GET /api/admin/events
+l --> s : rows, today, activities, facts,\nareas (name, also, cities with events)
+== L2-405 ==
+u -> a : "events happening in the GTA tomorrow", Write query
+a -> w : words, today, areas, cities, activities, categories
+w --> a : terms, what each word was read as, words not used
+a -> s : validate(query)
+alt valid
+  s --> a : compiled
+  a --> u : Suggested query, "Tomorrow is …", "GTA: n cities with events"
+else no terms or invalid
+  a --> u : "Couldn’t write a query from those words. …"
+end
+u -> a : Copy query
+a -> c : writeText(query)
+a --> u : "Query copied."
+u -> a : Use query
+a -> s : switch('Query'), applyFilter(query)
+s --> u : the events the query finds
+@enduml

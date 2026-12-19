@@ -159,6 +159,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [More tab](components/more-tab.html) | Oggio Admin | More | Default, Hover, Focus | pages/admin-collections/default, pages/admin-collections/more, pages/admin-sources/default |
 | [Page preview](components/page-preview.html) | Oggio Admin | — | — | pages/admin-collection/default, pages/admin-collection/new, pages/admin-collection/emails-off |
 | [Publish bar](components/publish-bar.html) | Oggio Admin | — | — | pages/admin-home-page/printmaking, pages/admin-home-page/dino, dialogs/admin-set-home/default |
+| [Query suggestion](components/query-suggestion.html) | Oggio Admin | Copy | Default, Hover, Focus | pages/admin-events/ask, pages/admin-events/ask-suggested, pages/admin-events/ask-copied |
 | [Role choice](components/role-choice.html) | Oggio Admin | — | — | dialogs/admin-invite/default |
 | [Run report](components/run-report.html) | Oggio Admin | — | — | pages/admin-run/default, pages/admin-run/running, pages/admin-run/completed |
 | [Score factors](components/score-factors.html) | Oggio Admin | — | — | pages/admin-event-score/default, pages/admin-event-score/seashore, pages/admin-event-score/overridden |
@@ -229,6 +230,11 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | none | The two dark blocks differed: the system-preference block missed brand, solid-status and shadow overrides. | Identical blocks. |
 
 ## Changelog
+
+**19 December 2026: query suggestion.** No token changed value (L2-405).
+
+- New [Query suggestion](components/query-suggestion.html): Ask in plain words, Write query, the suggested query in code type, Copy and Use query.
+- `assets/admin.css` gained `.pick-ask-panel`, `.pick-ask-go`, `.pick-suggestion`, `.pick-code` and `.pick-done`. The icon set gained `copy` in the mocks and in `og-icon`. One contrast pair added: success text on the subtle background, 4.61:1 in light.
 
 **18 December 2026: tag colours.** Twelve tokens added and no page moved (L2-398 to L2-400).
 
