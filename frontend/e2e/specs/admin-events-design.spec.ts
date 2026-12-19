@@ -112,7 +112,7 @@ test.describe('the row menu', () => {
     expect((await events.box(events.menu)).width).toBe(256);
     for (const item of [events.manage, events.feature])
       await expect(item).toHaveCSS('font-weight', '600');
-    expect(new Set(await events.menuPictures()).size).toBe(4);
+    expect(new Set(await events.menuPictures()).size).toBe(5);
     // An arrow ends each action that opens something. The last one here is switched off.
     const item = await events.box(events.manage);
     const arrow = await events.box(events.menuIcons(events.manage).last());

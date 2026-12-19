@@ -1,12 +1,14 @@
-import type { Locator } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 import { AdminPage } from './admin';
 import { QueryField } from './query-field';
 import { PublishDialog } from './admin-publish';
+import { HideSimilarDialog } from './admin-hide-similar';
 
 type Filter = 'All' | 'Needs images' | 'Score review' | 'Drafts';
 
 export class AdminEventsPage extends AdminPage {
   readonly publish = new PublishDialog(this.confirmation);
+  readonly hiding = new HideSimilarDialog(this.page);
   readonly rows = this.main.getByRole('tabpanel').getByRole('listitem');
   readonly columns = this.main.locator('.columns');
   readonly searchBox = this.main.getByRole('searchbox', { name: 'Search events' });
@@ -145,6 +147,55 @@ export class AdminEventsPage extends AdminPage {
   }
   openMenu(title: string) {
     return this.actions(title).click();
+  }
+  /** Scroll down until a row titled `title` is in the page: only rows near the screen are (L2-403). */
+  async reach(title: string) {
+    const row = this.actions(title).first();
+    await this.page.evaluate(() => scrollTo(0, 0));
+    await expect(async () => {
+      if (!(await row.count())) await this.page.evaluate(() => scrollBy(0, innerHeight / 2));
+      expect(await row.count()).toBeGreaterThan(0);
+    }).toPass();
+    return row;
+  }
+  /** Open the menu of a row that may be further down the list. */
+  async openMenuOf(title: string) {
+    await (await this.reach(title)).click();
+  }
+  /** Open "Hide similar" from the first row titled `title` (L2-404). */
+  async hideSimilar(title: string) {
+    await (await this.reach(title)).click();
+    await this.menu.getByRole('menuitem', { name: 'Hide similar' }).click();
+    return this.hiding.for(title);
+  }
+  /** The same, with the keyboard alone. */
+  async hideSimilarByKeyboard(title: string) {
+    await (await this.reach(title)).focus();
+    await this.page.keyboard.press('Enter');
+    await this.menu.getByRole('menuitem', { name: 'Hide similar' }).focus();
+    await this.page.keyboard.press('Enter');
+    return this.hiding.for(title);
+  }
+  readonly menuItems = this.menu.getByRole('menuitem');
+  /** Open the event of the first row titled `title`. */
+  openEvent(title: string) {
+    return this.row(title).first().getByRole('link').first().click();
+  }
+  expectAddress(address: RegExp) {
+    return expect(this.page).toHaveURL(address);
+  }
+  pressEscape() {
+    return this.page.keyboard.press('Escape');
+  }
+  /** Words anywhere in the page, such as a notice. */
+  words(text: string | RegExp) {
+    return this.page.getByText(text);
+  }
+  chip(name: string | RegExp) {
+    return this.page.getByRole('button', { name });
+  }
+  removeChip(name: string | RegExp) {
+    return this.chip(name).click();
   }
   tab(name: Filter) {
     return this.main.getByRole('tab', { name: new RegExp('^' + name + '\\b') });

@@ -1,0 +1,31 @@
+@startuml
+title UML sequence behaviour — Hide Leisure Swim and similar
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Editor" as u
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "Events" as p
+  participant "HideSimilar" as d
+  participant "similarTitles" as r
+  participant "EventSearch" as s
+end box
+u -> p : Actions for Leisure Swim → Hide similar
+p -> d : Open with the row and the events shown
+d -> r : similarTitles(Leisure Swim, events)
+r --> d : Leisure Swim 42, Open Gym 15, Leisure Skate 18, Basketball 12 … (L2-404 criterion 2)
+d --> u : "Hide events like “Leisure Swim”", every title ticked
+u -> d : Untick Volleyball, Hide 5 titles
+d -> p : applied(["Leisure Swim", …])
+p -> s : hideTitles(titles)
+s -> s : swap the owned term for NOT title IN (…), validate (L2-250 criterion 4)
+s --> p : applied query changes
+p --> u : List, counts and address follow; "Hid 5 titles…" announced
+note right of p : No request to the server, no event changed (L2-404 criterion 8)
+u -> p : Remove the chip "Not Leisure Swim +4"
+p -> s : drop the term
+p --> u : The events come back
+@enduml

@@ -32,6 +32,7 @@ import { EventList, eventsFound } from './catalogue';
 import { LoadState } from './load-state';
 import { Feedback } from './feedback';
 import { Publish } from './publish';
+import { HideSimilar } from './hide-similar';
 import { ItemTags } from './item-tags';
 import { VirtualRows } from './virtual-rows';
 import type { eventRow } from './models';
@@ -55,6 +56,7 @@ type Row = ReturnType<typeof eventRow>;
     Feedback,
     EventSearchTools,
     Publish,
+    HideSimilar,
     ItemTags,
     RouterLink,
   ],
@@ -245,11 +247,13 @@ export class Events {
   protected readonly tabItems = computed(() =>
     this.items().filter((item) => this.tabs[this.filter()].has(item.row)),
   );
-  private readonly matches = computed(() =>
-    this.search
-      .applied()
-      .run(this.items(), () => false)
-      .map((item) => item.row),
+  /** The events every condition lets through, on any tab. */
+  protected readonly shown = computed(() => this.search.applied().run(this.items(), () => false));
+  private readonly matches = computed(() => this.shown().map((item) => item.row));
+  /** The event whose kind "Hide similar" is hiding (L2-404). */
+  protected readonly hiding = signal<Row | null>(null);
+  protected readonly hidingItem = computed(
+    () => this.items().find((item) => item.row === this.hiding()) ?? null,
   );
   protected readonly filters = computed(() =>
     this.tabs.map((tab) => ({
@@ -276,7 +280,19 @@ export class Events {
   protected choose(row: Row, action: number) {
     const view = (['images', 'score', 'details'] as const)[action];
     if (view) void this.router.navigate(['/events', row.event.id, view]);
+    else if (action === 3) this.hiding.set(row);
     else this.pending.set(row);
+  }
+  protected hide(titles: string[]) {
+    this.hiding.set(null);
+    const before = this.search.hiddenTitles();
+    this.search.hideTitles(titles);
+    const n = titles.length;
+    this.feedback().show(
+      `Hid ${n} ${n === 1 ? 'title' : 'titles'}. Remove the chip to bring them back.`,
+      'Undo',
+      () => this.search.setHiddenTitles(before),
+    );
   }
   protected updated() {
     this.feedback().show(

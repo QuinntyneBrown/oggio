@@ -69,6 +69,21 @@ function tagTerm(term: string): { kind: 'must' | 'any' | 'not'; tags: string[] }
   }
 }
 
+/** The one condition "Hide similar" owns: titles to leave out (L2-404). */
+const titlesOut = /^NOT\s+title\s+IN\s*\((.*)\)$/is;
+function hiddenIn(term: string) {
+  const list = titlesOut.exec(term)?.[1];
+  if (list === undefined) return null;
+  try {
+    const titles: unknown = JSON.parse('[' + list + ']');
+    if (!Array.isArray(titles) || !titles.length || titles.some((t) => typeof t !== 'string'))
+      return null;
+    return titles as string[];
+  } catch {
+    return null;
+  }
+}
+
 const day = (from: string, add: number) => {
   const date = new Date(from + 'T00:00:00Z');
   date.setUTCDate(date.getUTCDate() + add);
@@ -92,6 +107,8 @@ export function datePresets(today: string) {
 /** One removable criterion: what it says, and the search without it. */
 export interface Chip {
   label: string;
+  /** What a screen reader hears when the label is cut short. */
+  name?: string;
   remove: () => void;
 }
 
@@ -208,6 +225,25 @@ export class EventSearch {
     const on = this.times();
     this.setTimes(on.includes(name) ? on.filter((item) => item !== name) : [...on, name]);
   }
+  /** The titles "Hide similar" leaves out of the list (L2-404). */
+  readonly hiddenTitles = computed(() =>
+    this.applied().terms.flatMap((term) => hiddenIn(term) ?? []),
+  );
+  /** Leave these titles out too, in the one condition that holds them all (L2-404 criterion 6). */
+  hideTitles(titles: string[]) {
+    const known = new Set(this.hiddenTitles().map((title) => title.toLowerCase()));
+    return this.setHiddenTitles([
+      ...this.hiddenTitles(),
+      ...titles.filter((title) => !known.has(title.toLowerCase())),
+    ]);
+  }
+  /** Leave out exactly these titles. None removes the condition. */
+  setHiddenTitles(all: string[]) {
+    return this.swap(
+      (term) => !!hiddenIn(term),
+      all.length ? 'NOT ' + condition('title', 'IN', all) : '',
+    );
+  }
   /** What the Tags filter shows: the tag conditions of the query (L2-394 criterion 7). */
   readonly tagChoice = computed<TagChoice>(() => {
     const found = this.applied().terms.flatMap((term) => tagTerm(term) ?? []);
@@ -298,6 +334,16 @@ export class EventSearch {
                 ? { ...choice, not: rest(choice.not) }
                 : { ...choice, must: rest(choice.must) },
             ),
+        });
+      } else if (hiddenIn(term)) {
+        const titles = hiddenIn(term)!;
+        chips.push({
+          label:
+            'Not ' +
+            titles.slice(0, 2).join(', ') +
+            (titles.length > 2 ? ' +' + (titles.length - 2) : ''),
+          name: 'Not ' + titles.join(', '),
+          remove: () => this.swap((own) => own === term),
         });
       } else if (list)
         for (const value of list.values)

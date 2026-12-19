@@ -106,7 +106,7 @@
 @if (filters.chips().length) {
   <div class="choices">
     @for (chip of filters.chips(); track chip.label + $index) {
-      <og-chip mode="remove" [label]="chip.label" (removed)="chip.remove()">{{
+      <og-chip mode="remove" [label]="chip.name ?? chip.label" (removed)="chip.remove()">{{
         chip.label
       }}</og-chip>
     }
