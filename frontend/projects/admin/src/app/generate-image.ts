@@ -114,9 +114,7 @@ const failed = 'Couldn’t generate an image. Try again.';
     }
     <p class="note">
       Made by
-      {{
-        hero() ? 'Nano Banana Pro (Gemini 3 Pro Image)' : 'Nano Banana (Gemini 2.5 Flash Image)'
-      }}
+      {{ hero() ? 'Nano Banana Pro (Gemini 3 Pro Image)' : 'Nano Banana (Gemini 2.5 Flash Image)' }}
       through Oggio’s server. Images carry Google’s SynthID watermark and are marked “Illustration”
       on {{ hero() ? 'the collection’s' : (page() ?? 'the event’s') }} page.
     </p>

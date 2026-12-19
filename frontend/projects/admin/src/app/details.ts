@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { disabled, FormField as BindField, form, readonly } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
+import { EventsReturn } from './events-return';
 import {
   Alert,
   Button,
@@ -65,6 +66,9 @@ import { Feedback } from './feedback';
 })
 export class Details {
   readonly id = input.required<string>();
+  private readonly returns = inject(EventsReturn);
+  /** The Events list as it was left, or the plain list (L2-402). */
+  protected readonly back = computed(() => this.returns.link(this.id()));
   private readonly api = inject(AdminApi);
   private readonly injector = inject(Injector);
   private readonly feedback = viewChild.required(Feedback);

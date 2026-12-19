@@ -1,4 +1,4 @@
-<a class="text-action back" routerLink="/events"><og-icon name="arrow-left" />Events</a>
+<a class="text-action back" [routerLink]="back()"><og-icon name="arrow-left" />Events</a>
 @if (page(); as info) {
   <div class="page-heading">
     <div>
@@ -139,7 +139,7 @@
     <h1 ogPageHeading>Event unavailable</h1>
     <h2>This event is no longer available</h2>
     <p>Choose another event to add its details.</p>
-    <a class="text-action" routerLink="/events">Return to Events</a>
+    <a class="text-action" [routerLink]="back()">Return to Events</a>
   </div>
 } @else if (source.error() && !source.isLoading()) {
   <div class="empty">

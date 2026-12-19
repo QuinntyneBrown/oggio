@@ -152,7 +152,11 @@ ul + og-button {
   }
 }
 
-// Room kept for the rows that are not in the page (L2-402).
+// Rows come and go as the page scrolls; the browser must not move the page to make up for them.
+ul.rows {
+  overflow-anchor: none;
+}
+// Room kept for the rows that are not in the page (L2-403).
 li.spacer {
   display: block;
   padding: 0;

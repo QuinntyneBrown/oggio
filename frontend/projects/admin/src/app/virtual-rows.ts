@@ -13,7 +13,7 @@ import {
 
 /** A first guess at a row's height in pixels, used until a row has been measured. */
 const estimate = 88;
-/** The most rows in the page at once, so a very tall screen can't render everything (L2-402 3). */
+/** The most rows in the page at once, so a very tall screen can't render everything (L2-403 3). */
 const most = 60;
 
 /** One row to render, with its place in the list counting from 1. */
@@ -31,7 +31,7 @@ export interface VirtualSpacer {
 export type VirtualBlock<T> = VirtualRow<T> | VirtualSpacer;
 
 /**
- * A list virtually scrolled against the page (L2-402), the way Find outings is (L2-112).
+ * A list virtually scrolled against the page (L2-403), the way Find outings is (L2-112).
  * Only the rows on screen and one screen height above and below are rendered, with a spacer
  * for the height of the rest. The row holding keyboard focus and its neighbours stay rendered,
  * so Tab and Shift+Tab reach every row. Create it in an injection context; the list element
@@ -53,6 +53,8 @@ export class VirtualRows<T> {
   private readonly focused = signal<string | null>(null);
   private frame = 0;
   private shown: string[] | null = null;
+  /** A row to bring into view once the rows around it have been measured. */
+  private revealing: { key: string; top: number | null; tries: number } | null = null;
 
   /** The keys in order. An edit to one item keeps them, so the list stays where it is. */
   private readonly keys = computed(() => this.items().map(this.keyOf), {
@@ -156,11 +158,59 @@ export class VirtualRows<T> {
     if (!next || !list?.contains(next)) this.focused.set(null);
   }
 
-  /** New items start again from the first: bring the list's top back into view (L2-402 6). */
+  /** Where a row stands against the window, or null when it is not in the page. */
+  top(key: string) {
+    const row = this.list()?.nativeElement.querySelector<HTMLElement>(
+      `:scope > li[data-key="${CSS.escape(key)}"]`,
+    );
+    return row ? row.getBoundingClientRect().top : null;
+  }
+
+  /**
+   * Bring a row into view, where it stood before or else centred, whether or not it is in the page yet (L2-402 3). Its place
+   * comes from the measured or assumed heights, which change as rows render, so each measurement
+   * that follows checks again until the row is in view.
+   */
+  reveal(key: string, top: number | null = null) {
+    this.revealing = { key, top, tries: 0 };
+    this.bringIntoView();
+  }
+
+  private bringIntoView() {
+    const pending = this.revealing;
+    const list = this.list()?.nativeElement;
+    const view = this.document.defaultView;
+    const index = pending ? this.keys().indexOf(pending.key) : -1;
+    if (!pending || !list || !view || index < 0 || pending.tries++ > 10) {
+      this.revealing = null;
+      return;
+    }
+    const row = list.querySelector<HTMLElement>(
+      `:scope > li[data-key="${CSS.escape(pending.key)}"]`,
+    );
+    const box = row?.getBoundingClientRect();
+    const wanted = pending.top;
+    const placed = wanted === null || (box !== undefined && Math.abs(box.top - wanted) < 1);
+    if (box && box.top >= 0 && box.bottom <= view.innerHeight && placed) {
+      this.revealing = null;
+      return;
+    }
+    // Where the row is now, against the window, and where it should be: where it was, or centred.
+    const offsets = this.offsets();
+    const height = box?.height ?? offsets[index + 1] - offsets[index];
+    const now = box ? box.top : list.getBoundingClientRect().top + offsets[index];
+    const goal = wanted ?? (view.innerHeight - height) / 2;
+    view.scrollTo({ top: Math.max(0, view.scrollY + now - goal), behavior: 'instant' });
+  }
+
+  /**
+   * New matches start again from the first: bring the list's top back into view (L2-403 6).
+   * The first matches to arrive leave the window alone, so a restored place is kept.
+   */
   private restart(list: HTMLElement | null) {
     const keys = this.keys();
     if (keys === this.shown) return;
-    const first = this.shown === null;
+    const first = !this.shown?.length;
     this.shown = keys;
     if (first || !list) return;
     const top = list.getBoundingClientRect().top;
@@ -202,6 +252,7 @@ export class VirtualRows<T> {
     const current = this.viewport();
     if (Math.abs(current.top - top) > 0.5 || current.height !== height)
       this.viewport.set({ top, height });
+    if (this.revealing && !changed) this.bringIntoView();
   }
 }
 

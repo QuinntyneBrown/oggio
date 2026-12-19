@@ -1,9 +1,21 @@
-import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { formatDate, Location } from '@angular/common';
 import { tagParams, tagsAsked } from './tag-address';
 import { EventSearch } from './event-search';
 import { EventSearchTools } from './event-search-tools';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, NavigationStart, Router, RouterLink, Scroll } from '@angular/router';
+import { EventsReturn } from './events-return';
 import {
   Announcement,
   Button,
@@ -51,6 +63,9 @@ export class Events {
   private readonly router = inject(Router);
   private readonly feedback = viewChild.required(Feedback);
   private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
+  private readonly returns = inject(EventsReturn);
+  /** The place this list was left at, while it is being restored (L2-402). */
+  private restoring = this.returns.find(inject(Location).path());
   protected readonly run = this.params.get('run');
   protected readonly source = this.params.get('source');
   protected readonly list = new EventList(
@@ -115,6 +130,7 @@ export class Events {
           new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' }),
       ),
     );
+    this.remember(location);
     // Keep focus and scroll position while typing. A router navigation would scroll to the top.
     effect(() => {
       const view = this.router.createUrlTree(['/events'], {
@@ -127,6 +143,44 @@ export class Events {
         },
       });
       location.replaceState(this.router.serializeUrl(view), '', location.getState());
+    });
+  }
+
+  /**
+   * Remember the list as it is when one of its events opens, and put it back when the list opens
+   * at the same address again, by "< Events" or the browser's Back (L2-402).
+   */
+  private remember(location: Location) {
+    const injector = inject(Injector);
+    const settled = signal(false);
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      // The router scrolls to the top once the list has opened.
+      if (event instanceof Scroll) settled.set(true);
+      const opened =
+        event instanceof NavigationStart &&
+        /^\/events\/([^/?#]+)\/(?:images|score|details)\b/.exec(event.url);
+      if (opened) {
+        const event = decodeURIComponent(opened[1]);
+        this.returns.leave({
+          url: location.path(),
+          event,
+          scroll: window.scrollY,
+          top: this.virtual.top(event),
+        });
+      }
+    });
+    effect(() => {
+      const place = this.restoring;
+      if (!place || !settled() || !this.list.source.hasValue()) return;
+      afterNextRender(
+        () => {
+          this.restoring = null;
+          window.scrollTo({ top: place.scroll, behavior: 'instant' });
+          // Rows are measured again as they render, so the event may sit elsewhere: bring it into view.
+          this.virtual.reveal(place.event, place.top);
+        },
+        { injector },
+      );
     });
   }
 
@@ -174,7 +228,7 @@ export class Events {
   protected readonly found = computed(() =>
     this.narrowed() ? eventsFound(this.results().length) : '',
   );
-  /** Every match in one list, with only the rows near the screen in the page (L2-402). */
+  /** Every match in one list, with only the rows near the screen in the page (L2-403). */
   private readonly rowList = viewChild<ElementRef<HTMLElement>>('rows');
   protected readonly virtual = new VirtualRows(this.results, (row) => row.event.id, this.rowList);
   private readonly tools = viewChild.required(EventSearchTools);

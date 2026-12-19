@@ -56,7 +56,7 @@ export class AdminEventsPage extends AdminPage {
   readonly blanks = this.main.locator('.blank');
   readonly blankPicture = this.blanks.first().locator('.thumbnail');
   readonly heads = this.columns.locator('span');
-  /** "{shown} of {all}" above the list (L2-402). */
+  /** "{shown} of {all}" above the list (L2-403). */
   readonly shown = this.main.locator('.shown');
   readonly empty = this.heading('No events yet');
   readonly manage = this.page.getByRole('menuitem', { name: 'Manage images' });
@@ -141,7 +141,7 @@ export class AdminEventsPage extends AdminPage {
   refresh() {
     return this.button('Check again').click();
   }
-  /** The row at a place in the list, counting from 1 (L2-402). */
+  /** The row at a place in the list, counting from 1 (L2-403). */
   position(place: number) {
     return this.rows.and(this.page.locator(`[aria-posinset="${place}"]`));
   }
@@ -216,6 +216,18 @@ export class AdminEventsPage extends AdminPage {
   async review(title: string) {
     await this.actions(title).click();
     await this.feature.click();
+  }
+  /** Bring a row into view, and say how far the window is scrolled (L2-402). */
+  async scrollTo(title: string) {
+    await this.row(title).scrollIntoViewIfNeeded();
+    return this.scrolled();
+  }
+  scrolled() {
+    return this.page.evaluate(() => window.scrollY);
+  }
+  /** The browser's own Back button. */
+  back() {
+    return this.page.goBack();
   }
   viewLive() {
     return this.button('View').click();

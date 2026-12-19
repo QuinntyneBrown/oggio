@@ -1,6 +1,9 @@
 import type { Locator } from '@playwright/test';
 import { AdminPage } from './admin';
 
+/** Text that is exactly this tag. */
+const exactly = (tag: string) => new RegExp(`^${tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+
 /** One "Tags" field (L2-393). */
 export class TagField {
   readonly label: Locator;
@@ -22,6 +25,14 @@ export class TagField {
     this.problem = root.getByRole('alert');
     this.said = root.getByRole('status');
     this.count = root.locator('.tagfield__count');
+  }
+  /** A tag's chip in the field (L2-400). */
+  chip(tag: string) {
+    return this.chips.filter({ hasText: exactly(tag) });
+  }
+  /** A suggestion's chip in the list. */
+  option(tag: string) {
+    return this.options.locator('.tag').filter({ hasText: exactly(tag) });
   }
   type(words: string) {
     return this.box.fill(words);

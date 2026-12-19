@@ -420,7 +420,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
             body = empty("No events match “skating”", "Try a venue or organiser name instead.",
                          button("Clear search and filters", path("events"), "btn btn--link"), "search")
         else:
-            # One continuous list (L2-402). "scrolled" stands 412 rows down a list of 1,240: only the rows
+            # One continuous list (L2-403). "scrolled" stands 412 rows down a list of 1,240: only the rows
             # near the screen are in the page, and spacers keep the height of the rest.
             scrolled = state == "scrolled"
             total, all_ = (1240, 1240) if scrolled else (len(shown), len(base))
@@ -436,7 +436,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
                     '<ul class="adm-list">' + rows + "</ul>")
         return shell("events", head + body, opened=state == "account")
 
-    group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117 L2-120 L2-128 L2-394 L2-402",
+    group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117 L2-120 L2-128 L2-394 L2-403",
           {st: events(st) for st in ("default", "loading", "empty", "error", "results", "no-results", "needs", "review", "drafts",
                                      "activities", "activity-search", "filters", "tags", "query", "invalid", "ask", "saved",
                                      "menu-dino", "menu-lanterns", "menu-lego", "menu-seashore", "account", "original", "scrolled")}, route="/events")

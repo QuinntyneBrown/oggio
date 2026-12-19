@@ -1,0 +1,42 @@
+@startuml
+title UML sequence behaviour — Return to the list
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+skinparam rectangle {
+  BorderColor #344054
+  FontColor #101828
+}
+actor "Editor or owner" as u
+box "Frontend — Admin Angular" #E0F2FE
+  participant "Events" as e
+  participant "EventsReturn" as k
+  participant "Router" as r
+  participant "Event page\n(Images, Score, Details)" as p
+end box
+u -> e : Open an event from a row or its menu
+r -> e : NavigationStart /events/:id/…
+e -> k : L2-402 leave(address, event, rows shown, scroll)
+r -> p : Open the event's page
+alt "< Events" on the event's page
+p -> k : link(id)
+alt the event was opened from the list
+k --> p : The list's address with q, query, show and tags
+else a direct link or a reload
+k --> p : /events
+end
+u -> p : Press "< Events"
+p -> r : Navigate to that address
+else browser Back
+u -> r : Back to the list's history entry
+end
+r -> e : Open the list
+e -> k : L2-402 find(address)
+k --> e : The place, when the address matches
+e -> e : Show as many rows, load the events again
+r -> e : Scroll to the top
+e -> u : Scroll back, the opened event in view
+@enduml

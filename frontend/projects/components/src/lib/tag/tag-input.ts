@@ -1,5 +1,6 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { Icon } from '../icon/icon';
+import { TagTint } from './tag-tint';
 import { TAG_LONGEST, type TagCount, cleanTag, hasTag, tagKey, tagProblem } from './tags';
 
 let next = 0;
@@ -16,7 +17,7 @@ interface Option {
 @Component({
   selector: 'og-tag-input',
   host: { class: 'og-ui' },
-  imports: [Icon],
+  imports: [Icon, TagTint],
   styleUrl: './tag.scss',
   templateUrl: './tag-input.html',
 })
