@@ -22,6 +22,8 @@ test('shows the original concert, upcoming listings, image health and publicatio
     await expect(events.row('Feeding time')).toContainText('1 missing alt text', {
       useInnerText: true,
     });
+    // Rows grew with their tags (L2-406), so the row may start below the fold on a phone.
+    await events.scrollTo('Seashore safari');
     await expect(events.actions('Seashore safari')).toBeInViewport({ ratio: 1 });
   }
   await events.checkAccessibility();
