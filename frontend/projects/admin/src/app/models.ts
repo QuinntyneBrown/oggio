@@ -71,6 +71,8 @@ export interface Catalogue {
   scores?: Record<string, ListedScore>;
   today?: string;
   activities?: string[];
+  /** Each area with the cities its listed events are in (L2-405). */
+  areas?: { name: string; also: string[]; cities: string[] }[];
   facts?: Record<
     string,
     Omit<

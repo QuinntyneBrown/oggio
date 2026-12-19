@@ -49,11 +49,11 @@
   />
 } @else {
   @if (filters.mode() === 'Ask') {
-    <og-ask-events
+    <og-ask-in-words
       #ask
-      [instructions]="instructions()"
+      [context]="context()"
       [validate]="filters.validate"
-      (proposed)="propose($event)"
+      (used)="run($event)"
     />
     <div class="choices">
       <strong>Try asking</strong>

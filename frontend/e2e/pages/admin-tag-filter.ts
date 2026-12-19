@@ -1,6 +1,9 @@
 import type { Locator } from '@playwright/test';
 import { AdminPage } from './admin';
 
+/** Text that is exactly this tag. */
+const exactly = (tag: string) => new RegExp(`^${tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+
 /** The "Tags" group that narrows a list (L2-394). */
 export class TagFilterGroup {
   readonly inUse: Locator;
@@ -14,6 +17,14 @@ export class TagFilterGroup {
     this.match = root.getByRole('radiogroup', { name: 'Match' });
     this.finder = root.getByRole('searchbox', { name: 'Find a tag' });
     this.none = root.getByText('No tags match');
+  }
+  /** A tag's chip among the tags in use. */
+  chip(tag: string) {
+    return this.inUse.locator('.tag').filter({ hasText: exactly(tag) });
+  }
+  /** A chosen tag's chip, must-have or left out. */
+  chosenChip(tag: string) {
+    return this.chosen.locator('.tag').filter({ hasText: exactly(tag) });
   }
   need(tag: string) {
     return this.root.getByRole('button', { name: 'Must have ' + tag, exact: true }).click();
@@ -58,6 +69,10 @@ export class AdminTagFilterPage extends AdminPage {
   /** The tags a row shows, with the names "+{n}" stands for. */
   shown(row: Locator) {
     return row.locator('og-tag-list');
+  }
+  /** One tag's chip on a row, in its colour (L2-400). */
+  chip(row: Locator, tag: string) {
+    return row.locator('og-tag-list .tag').filter({ hasText: exactly(tag) });
   }
   more(row: Locator) {
     return row.locator('og-tag-list .tags__more');

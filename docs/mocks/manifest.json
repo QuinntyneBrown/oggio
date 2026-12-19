@@ -1285,6 +1285,9 @@
         "query",
         "invalid",
         "ask",
+        "ask-suggested",
+        "ask-copied",
+        "ask-nothing",
         "saved",
         "menu-dino",
         "menu-lanterns",
@@ -1292,7 +1295,7 @@
         "menu-seashore",
         "account",
         "original",
-        "paged",
+        "scrolled",
         "hidden"
       ],
       "route": "/events",
@@ -1312,7 +1315,9 @@
         "L2-120",
         "L2-128",
         "L2-394",
+        "L2-403",
         "L2-404",
+        "L2-405",
         "L2-119"
       ],
       "not_applicable": {}

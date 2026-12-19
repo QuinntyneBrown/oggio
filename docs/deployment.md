@@ -263,6 +263,7 @@ An import publishes events from a local source only when [publication-grants.jso
 | `og collections events add`, `remove` | `oggio_collection_writer` (`dbo.SaveCollectionEdits`) |
 | `og tags list` | `oggio_tag_reader` (`SELECT` on `dbo.ItemTags` and `dbo.TaggableFilms`, and what a transfer and a restaurant reader read, to name an item; L2-397) |
 | `og tags add`, `remove` | `oggio_tag_writer` (`dbo.SetItemTags`) |
+| `og tags rename`, `delete` | `oggio_tag_writer` (`dbo.RenameItemTag`, `dbo.DeleteItemTag`; L2-401) once `./infra/setup.ps1 -PermissionsOnly` has run after the [tag rename migration](../backend/src/Oggio.Infrastructure/Migrations/20261218203654_TagRenameProcedures.cs) |
 | `og events export`, `og restaurants export` with tags | their usual reader role, which can read `dbo.ItemTags` once `./infra/setup.ps1 -PermissionsOnly` has run after the [tag commands migration](../backend/src/Oggio.Infrastructure/Migrations/20261218132847_TagCommands.cs). Before that the file has no tags and og says so |
 | `og events import`, `og restaurants update` of a file with tags | their usual writer role, which can run `dbo.SetItemTags` after the same step |
 | `og restaurants list`, `show` | `oggio_restaurant_reader` (`SELECT` on the restaurant tables; L2-378) |

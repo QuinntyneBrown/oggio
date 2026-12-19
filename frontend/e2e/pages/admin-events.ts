@@ -19,7 +19,34 @@ export class AdminEventsPage extends AdminPage {
   );
   readonly sort = this.main.getByRole('combobox', { name: 'Sort' });
   readonly field = this.main.getByRole('combobox', { name: 'Filter field' });
-  readonly prompt = this.main.getByRole('textbox', { name: 'Ask on this device' });
+  /** Ask in plain words (L2-405). */
+  readonly prompt = this.main.getByRole('textbox', { name: 'What are you looking for?' });
+  readonly ask = this.main.getByRole('region', { name: 'Ask in plain words' });
+  readonly suggestion = this.ask.locator('code');
+  readonly copy = this.button('Copy query');
+  /** Plain words become a query, written and shown under Ask. */
+  async askFor(words: string) {
+    await this.prompt.fill(words);
+    await this.button('Write query').click();
+  }
+  clipboard() {
+    return this.page.evaluate(() => navigator.clipboard.readText());
+  }
+  allowClipboard() {
+    return this.page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  }
+  /** The browser refuses to write to the clipboard. Call before opening a page. */
+  refuseClipboard() {
+    return this.page.addInitScript(() =>
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: () => Promise.reject(new DOMException('Denied', 'NotAllowedError')) },
+      }),
+    );
+  }
+  async copyByKeyboard() {
+    await this.copy.focus();
+    await this.copy.press('Enter');
+  }
   readonly savedName = this.page.getByRole('textbox', { name: 'Name', exact: true });
   act(name: string) {
     return this.button(name).click();
@@ -58,7 +85,8 @@ export class AdminEventsPage extends AdminPage {
   readonly blanks = this.main.locator('.blank');
   readonly blankPicture = this.blanks.first().locator('.thumbnail');
   readonly heads = this.columns.locator('span');
-  readonly more = this.button('Show more events');
+  /** "{shown} of {all}" above the list (L2-403). */
+  readonly shown = this.main.locator('.shown');
   readonly empty = this.heading('No events yet');
   readonly manage = this.page.getByRole('menuitem', { name: 'Manage images' });
   readonly feature = this.page.getByRole('menuitem', { name: /home page/ });
@@ -180,8 +208,49 @@ export class AdminEventsPage extends AdminPage {
   refresh() {
     return this.button('Check again').click();
   }
-  loadMore() {
-    return this.more.click();
+  /** The row at a place in the list, counting from 1 (L2-403). */
+  position(place: number) {
+    return this.rows.and(this.page.locator(`[aria-posinset="${place}"]`));
+  }
+  /** The places of the rows in the page, in order. */
+  positions() {
+    return this.rows.evaluateAll((rows) => rows.map((row) => Number(row.ariaPosInSet)));
+  }
+  /** The height of the whole list, rows and the room kept for the rest. */
+  listHeight() {
+    return this.main.locator('ul.rows').evaluate((list) => list.getBoundingClientRect().height);
+  }
+  scrollToEnd() {
+    return this.page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  }
+  scrollBy(pixels: number) {
+    return this.page.evaluate((by) => scrollBy(0, by), pixels);
+  }
+  /** The link that opens a row's event. */
+  openLink(title: string) {
+    return this.row(title)
+      .getByRole('link', { name: new RegExp('^' + title + '\\b') })
+      .first();
+  }
+  /** Tab to the next row's link, past the row's actions. */
+  async nextRow() {
+    await this.page.keyboard.press('Tab');
+    await this.page.keyboard.press('Tab');
+  }
+  async previousRow() {
+    await this.page.keyboard.press('Shift+Tab');
+    await this.page.keyboard.press('Shift+Tab');
+  }
+  openFocused() {
+    return this.page.keyboard.press('Enter');
+  }
+  /** The API calls the page makes from now on. */
+  watchApi() {
+    const calls: string[] = [];
+    this.page.on('request', (request) => {
+      if (new URL(request.url()).pathname.startsWith('/api/')) calls.push(request.url());
+    });
+    return calls;
   }
   scoreLink(title: string) {
     return this.row(title).locator('a.score');
@@ -214,6 +283,18 @@ export class AdminEventsPage extends AdminPage {
   async review(title: string) {
     await this.actions(title).click();
     await this.feature.click();
+  }
+  /** Bring a row into view, and say how far the window is scrolled (L2-402). */
+  async scrollTo(title: string) {
+    await this.row(title).scrollIntoViewIfNeeded();
+    return this.scrolled();
+  }
+  scrolled() {
+    return this.page.evaluate(() => window.scrollY);
+  }
+  /** The browser's own Back button. */
+  back() {
+    return this.page.goBack();
   }
   viewLive() {
     return this.button('View').click();

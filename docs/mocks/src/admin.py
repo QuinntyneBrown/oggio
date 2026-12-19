@@ -373,10 +373,28 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
                                 "Unknown field. Try price. (column 1)" if wrong else "")
         elif state == "saved":
             head += '<section class="pick-group" aria-label="Saved searches"><h2 class="pick-name">Saved searches</h2>' + tool("Weekend ideas", "query", "bookmark") + '</section>'
-        elif state == "ask":
-            head += ('<label class="pick-ask">Ask on this device<textarea rows="2" class="pick-query">Free events in Toronto</textarea></label>'
-                     '<p class="pick-small">Chrome processes your words on this device and may download its model. Review and apply the query yourself.</p>'
-                     + button("Suggest query", path("events", "query")) + '<p class="pick-name">Try asking</p>' + tool("Evening events for older children", "ask", "sparkles"))
+        elif state.startswith("ask"):
+            # L2-405: plain words become a checked query, written in the browser.
+            asked = state != "ask"
+            words = "Write a query to find events happening in the GTA tomorrow" if asked else ""
+            written = 'date >= "2026-06-14" AND date <= "2026-06-14" AND city IN ("Toronto", "Mississauga")'
+            head += ('<section class="pick-group pick-ask-panel" aria-labelledby="ask-title">'
+                     f'<h2 class="pick-name" id="ask-title">{i("sparkles")}Ask in plain words</h2>'
+                     f'<label class="pick-ask"><span class="sr-only">What are you looking for?</span><textarea rows="2" class="pick-query" placeholder="Events happening in the GTA tomorrow">{words}</textarea></label>'
+                     '<div class="pick-ask-go">' + button("Write query", path("events", "ask-nothing" if state == "ask-nothing" else "ask-suggested"))
+                     + '<p class="pick-small">Days count from today. Regions become the cities your events are in.</p></div>')
+            if state == "ask-nothing":
+                head += '<p class="pick-small" role="status">Couldn’t write a query from those words. Try a day, a place, a price or an activity.</p>'
+            elif asked:
+                copied = state == "ask-copied"
+                head += ('<div class="pick-suggestion"><p class="pick-name">Suggested query</p>'
+                         f'<code class="pick-code">{escape(written)}</code>'
+                         '<p class="pick-small">Tomorrow is Sunday 14 June. GTA: 2 cities with events.</p>'
+                         '<div class="pick-suggestion__actions">'
+                         + button(i("check" if copied else "copy") + 'Copy<span class="sr-only"> query</span>', path("events", "ask-copied"), "btn btn--secondary btn--sm")
+                         + button(i("play") + "Use query", path("events", "query"), "btn btn--primary btn--sm")
+                         + f'</div><p class="pick-small pick-done" role="status">{"Query copied." if copied else ""}</p></div>')
+            head += '</section>'
         head += ('<section class="pick-group" aria-label="Activities"><h2 class="pick-name">Activities</h2>'
                  + search("Search activities", path("events", "activities"), "din" if state == "activity-search" else ""))
         if selected:
@@ -425,12 +443,20 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
             body = empty("No events match “skating”", "Try a venue or organiser name instead.",
                          button("Clear search and filters", path("events"), "btn btn--link"), "search")
         else:
-            if state == "paged":
-                shown = shown[:5]
-            body = ('<div class="adm-row adm-labels" aria-hidden="true"><span>Event</span><span>Oggio score</span><span>Images</span><span>Status</span></div>'
-                    '<ul class="adm-list">' + "".join(event_row(e, state, live) for e in shown) + "</ul>")
-            if state == "paged":
-                body += button("Show more events", path("events"), "btn btn--block")
+            # One continuous list (L2-403). "scrolled" stands 412 rows down a list of 1,240: only the rows
+            # near the screen are in the page, and spacers keep the height of the rest.
+            scrolled = state == "scrolled"
+            total, all_ = (1240, 1240) if scrolled else (len(shown), len(base))
+            first = 412 if scrolled else 1
+            rows = "".join(event_row(e, state, live).replace('<li class="adm-row">',
+                           f'<li class="adm-row" aria-posinset="{first + n}" aria-setsize="{total}">', 1)
+                           for n, e in enumerate(shown))
+            if scrolled:
+                rows = (f'<li class="adm-spacer" aria-hidden="true" style="height: {(first - 1) * 88}px"></li>' + rows
+                        + f'<li class="adm-spacer" aria-hidden="true" style="height: {(total - first - len(shown) + 1) * 88}px"></li>')
+            body = (f'<p class="adm-listhead"><b>{total:,}</b> of {all_:,}</p>'
+                    '<div class="adm-row adm-labels" aria-hidden="true"><span>Event</span><span>Oggio score</span><span>Images</span><span>Status</span></div>'
+                    '<ul class="adm-list">' + rows + "</ul>")
         if state == "hidden":
             body += toast_region(toast("info", f"Hid {len(HIDDEN)} titles. Remove the chip to bring them back.", "Undo", path("events")))
         return shell("events", head + body, opened=state == "account")
@@ -464,10 +490,10 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
           na={"loading": "The titles are worked out from the list already loaded.", "error": "Nothing is fetched or saved.", "busy": "Hiding filters the loaded list at once; there is nothing to wait for.",
               "invalid": "Ticking titles cannot make an invalid choice; none ticked disables the button."})
 
-    group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117 L2-120 L2-128 L2-394 L2-404",
+    group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117 L2-120 L2-128 L2-394 L2-403 L2-404 L2-405",
           {st: events(st) for st in ("default", "loading", "empty", "error", "results", "no-results", "needs", "review", "drafts",
-                                     "activities", "activity-search", "filters", "tags", "query", "invalid", "ask", "saved",
-                                     "menu-dino", "menu-lanterns", "menu-lego", "menu-seashore", "account", "original", "paged", "hidden")}, route="/events")
+                                     "activities", "activity-search", "filters", "tags", "query", "invalid", "ask", "ask-suggested", "ask-copied", "ask-nothing", "saved",
+                                     "menu-dino", "menu-lanterns", "menu-lego", "menu-seashore", "account", "original", "scrolled", "hidden")}, route="/events")
 
     def preview(event, phone):
         cover = event.images[0]

@@ -39,6 +39,11 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 
 ## Changelog
 
+**19 December 2026: query suggestion.** No token changed value (L2-405).
+
+- New [Query suggestion](components/query-suggestion.html): Ask in plain words, Write query, the suggested query in code type, Copy and Use query.
+- `assets/admin.css` gained `.pick-ask-panel`, `.pick-ask-go`, `.pick-suggestion`, `.pick-code` and `.pick-done`. The icon set gained `copy` in the mocks and in `og-icon`. One contrast pair added: success text on the subtle background, 4.61:1 in light.
+
 **18 December 2026: hide similar.** No token changed value and no page moved (L2-404).
 
 - `assets/admin.css` gained the `adm-hide` section: titles to tick with their counts, and the condition they add. The dialog itself is [Dialog](components/dialog.html) with [Checkbox](components/checkbox.html); no component was added.

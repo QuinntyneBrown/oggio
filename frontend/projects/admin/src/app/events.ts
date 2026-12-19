@@ -1,17 +1,21 @@
 import {
+  afterNextRender,
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
-  linkedSignal,
+  Injector,
   signal,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { formatDate, Location } from '@angular/common';
 import { tagParams, tagsAsked } from './tag-address';
 import { EventSearch } from './event-search';
 import { EventSearchTools } from './event-search-tools';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, NavigationStart, Router, RouterLink, Scroll } from '@angular/router';
+import { EventsReturn } from './events-return';
 import {
   Announcement,
   Button,
@@ -29,6 +33,7 @@ import { LoadState } from './load-state';
 import { Feedback } from './feedback';
 import { Publish } from './publish';
 import { HideSimilar } from './hide-similar';
+import { VirtualRows } from './virtual-rows';
 import type { eventRow } from './models';
 
 type Row = ReturnType<typeof eventRow>;
@@ -60,6 +65,9 @@ export class Events {
   private readonly router = inject(Router);
   private readonly feedback = viewChild.required(Feedback);
   private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
+  private readonly returns = inject(EventsReturn);
+  /** The place this list was left at, while it is being restored (L2-402). */
+  private restoring = this.returns.find(inject(Location).path());
   protected readonly run = this.params.get('run');
   protected readonly source = this.params.get('source');
   protected readonly list = new EventList(
@@ -83,6 +91,7 @@ export class Events {
     this.list.source.hasValue() ? this.list.source.value() : undefined,
   );
   protected readonly activities = computed(() => this.data()?.activities ?? []);
+  protected readonly areas = computed(() => this.data()?.areas ?? []);
   /** The day each event's source last listed it, such as "Dec 15", with the year when it is not this one (L2-390). */
   protected readonly checked = computed(() => {
     const data = this.data();
@@ -124,6 +133,7 @@ export class Events {
           new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' }),
       ),
     );
+    this.remember(location);
     // Keep focus and scroll position while typing. A router navigation would scroll to the top.
     effect(() => {
       const view = this.router.createUrlTree(['/events'], {
@@ -136,6 +146,44 @@ export class Events {
         },
       });
       location.replaceState(this.router.serializeUrl(view), '', location.getState());
+    });
+  }
+
+  /**
+   * Remember the list as it is when one of its events opens, and put it back when the list opens
+   * at the same address again, by "< Events" or the browser's Back (L2-402).
+   */
+  private remember(location: Location) {
+    const injector = inject(Injector);
+    const settled = signal(false);
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      // The router scrolls to the top once the list has opened.
+      if (event instanceof Scroll) settled.set(true);
+      const opened =
+        event instanceof NavigationStart &&
+        /^\/events\/([^/?#]+)\/(?:images|score|details)\b/.exec(event.url);
+      if (opened) {
+        const event = decodeURIComponent(opened[1]);
+        this.returns.leave({
+          url: location.path(),
+          event,
+          scroll: window.scrollY,
+          top: this.virtual.top(event),
+        });
+      }
+    });
+    effect(() => {
+      const place = this.restoring;
+      if (!place || !settled() || !this.list.source.hasValue()) return;
+      afterNextRender(
+        () => {
+          this.restoring = null;
+          window.scrollTo({ top: place.scroll, behavior: 'instant' });
+          // Rows are measured again as they render, so the event may sit elsewhere: bring it into view.
+          this.virtual.reveal(place.event, place.top);
+        },
+        { injector },
+      );
     });
   }
 
@@ -185,11 +233,9 @@ export class Events {
   protected readonly found = computed(() =>
     this.narrowed() ? eventsFound(this.results().length) : '',
   );
-  protected readonly limit = linkedSignal({ source: this.results, computation: () => 30 });
-  protected readonly visible = computed(() => this.results().slice(0, this.limit()));
-  protected more() {
-    this.limit.update((count) => count + 30);
-  }
+  /** Every match in one list, with only the rows near the screen in the page (L2-403). */
+  private readonly rowList = viewChild<ElementRef<HTMLElement>>('rows');
+  protected readonly virtual = new VirtualRows(this.results, (row) => row.event.id, this.rowList);
   private readonly tools = viewChild.required(EventSearchTools);
   protected clear() {
     this.tools().reset();
