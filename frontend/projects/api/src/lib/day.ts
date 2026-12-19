@@ -30,4 +30,6 @@ export interface FilmRelease {
   genres: string;
   /** Canada has no date yet, so this is the United States one. */
   expected?: boolean;
+  /** In a Today carousel, always `['culture']` for the vibe chips (L2-415). */
+  vibes?: string[];
 }

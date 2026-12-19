@@ -52,7 +52,7 @@ public class AdminCarouselPublishTests
     private static async Task<string> Create(HttpClient browser, string title, params Listing[] events) =>
         (await Read(browser.PostAsJsonAsync(Admin, Draft(title, events)))).GetProperty("id").GetString()!;
 
-    private static async Task<JsonElement> Act(HttpClient browser, string id, string action) =>
+    internal static async Task<JsonElement> Act(HttpClient browser, string id, string action) =>
         await Read(browser.PostAsJsonAsync($"{Admin}/{id}/{action}", new { version = Version(await List(browser)) }));
 
     internal static async Task<HttpClient> Household(AdminApiTests.Site site, bool sample = false)

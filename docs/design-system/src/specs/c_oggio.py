@@ -667,7 +667,7 @@ pick_card = {
     "group": "Oggio",
     "lead": "One of today's picks: picture, facts, why it fits, an add button and the listing.",
     "native": "<code>&lt;article&gt;</code>",
-    "overview": "<p>Use it for each of today\'s picks, inside the <a href=\"pick-swiper.html\">pick swiper</a>. It answers what, where, what it costs, why this family and how sure, and ends with the <a href=\"add-to-plans-button.html\">add button</a>, a listing link and the separate Save event button. Saving for suggestions never reserves time. "
+    "overview": "<p>Use it for each of today\'s picks, in the Today design before the <a href=\"pick-strip.html\">pick strip</a>. It answers what, where, what it costs, why this family and how sure, and ends with the <a href=\"add-to-plans-button.html\">add button</a>, a listing link and the separate Save event button. Saving for suggestions never reserves time. "
                 "<b>Today design adopted:</b> the 4:3 rounded picture, the ages line and the add button are new; the card is the same for both picks, and the compact <a href=\"pick-summary.html\">pick summary</a> is no longer used on Today. The markup below is the earlier lead pick; the strip above is current (<code>.pick-card</code>).</p>",
     "anatomy": {
         "figure": PICK,
@@ -714,7 +714,7 @@ pick_card = {
                 (".today-grid / .side-col", "Today layout.")],
     "sources": ["pages/today/default", "pages/today/sample", "pages/today/edge"],
 }
-pick_card["variants"].insert(0, {"title": "In the strip (current)", "html": f'<div class="ds-block ds-force" style="max-width: 26rem">{part("pages/today/default", "pick-card", 0)}</div>', "caption": "The 4:3 picture, details, reason, ages, add button, listing link and Save event. The quiet save button keeps focus through Saving…, Event saved and Retry save. Include the event title in its accessible name."})
+pick_card["variants"].insert(0, {"title": "In the strip (current)", "html": f'<div class="ds-block ds-force" style="max-width: 26rem">{part("pages/today/default", "pick-strip", 0)}</div>', "caption": "The 4:3 picture, details, reason, ages, add button, listing link and Save event. The quiet save button keeps focus through Saving…, Event saved and Retry save. Include the event title in its accessible name."})
 
 
 # ------------------------------------------------------------ pick summary ----
@@ -1476,10 +1476,10 @@ def ecarousel(title, sub="", wide=False, count=0, cards=ECARDS, n="{n}"):
 CAROUSEL = ecarousel("This afternoon", "Starts between noon and 5", count=23)
 CAROUSEL_WIDE = ecarousel("This afternoon", "Starts between noon and 5", wide=True, count=23, cards=ECARDS[:3])
 CAROUSEL_SHORT = ecarousel("Because Leo loves swimming", cards=[ECARDS[1], ECARDS[0], ECARDS[4]])
-ROW_SAVED = block(part("pages/today/default", "carousel", 9), " ds-force")
-ROW_SITTER = block(part("pages/today/default", "carousel", 10), " ds-force")
-ROW_WEEKEND = block(part("pages/today/default", "carousel", 13), " ds-force")
-ROW_MIXED = block(part("pages/today/mixed", "carousel", 0), " ds-force")  # "Date night": an event, a film and a restaurant in turn
+ROW_SAVED = block(part("pages/today/default", "carousel", 10), " ds-force")
+ROW_SITTER = block(part("pages/today/default", "carousel", 11), " ds-force")
+ROW_WEEKEND = block(part("pages/today/default", "carousel", 14), " ds-force")
+ROW_MIXED = block(part("pages/today/mixed", "carousel", 1), " ds-force")  # "Date night": an event, a film and a restaurant in turn
 CAROUSEL_CODE = ('<section class="carousel carousel--today" aria-labelledby="c-free">\n  <div class="carousel__head">\n'
                  '    <div><h3 class="carousel__title" id="c-free">Free today</h3><p class="carousel__note">…</p></div>\n'
                  '    <div class="carousel__tools">\n      <a class="carousel__all" href="/today/carousels/free">All 19</a>\n'

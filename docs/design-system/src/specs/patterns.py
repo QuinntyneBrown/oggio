@@ -640,10 +640,9 @@ CONTENT = {
 from mockparts import part  # noqa: E402  specimens lifted from the built mocks
 
 _T = "pages/today/default"
-_BROWSE_HEAD = ('<section class="browse" aria-labelledby="browse-title-{n}" style="margin-top: 0; padding-top: 0; border-top: 0">'
-                '<h2 class="browse__title" id="browse-title-{n}">Everything else on today</h2>')
-_BROWSE = (_BROWSE_HEAD + '<p class="browse__sub">38 more events within a 25-minute drive</p><div class="browse__rows">'
-           + part(_T, "carousel", 0) + part(_T, "carousel", 1) + "</div>" + part(_T, "browse__end") + "</section>")
+_BROWSE = (part(_T, "vibe") + part(_T, "carousel", 0) + part(_T, "chip-row", 1)
+           + '<section class="browse browse--today" aria-label="Everything else on today"><div class="browse__rows">'
+           + part(_T, "carousel", 1) + part(_T, "carousel", 2) + "</div></section>" + part(_T, "today-all"))
 _GRID = '<ul class="event-grid">' + "".join(f"<li>{part('pages/today-carousel/default', 'event-card', i)}</li>" for i in range(5)) + "</ul>"
 _SEE_ALL = (part("pages/today-carousel/default", "back-link") + '<p class="page-title">This afternoon</p>'
             '<p class="page-sub">Starts between noon and 5 · 34 events today</p>' + _GRID)
@@ -656,20 +655,22 @@ BROWSING = {
                 "second to load, and it never competes with the picks: no reasons, no confidence, no primary button. The Oggio team decides the "
                 "carousels and their order in Admin; nothing on Today says how a carousel was made.</p>",
     "when": table(["Need", "Use"], [
-        ["One or two considered choices", f"{link('pick-card', 'Pick card')}"],
-        ["A themed handful to scan", f"{link('event-carousel', 'Event carousel')} of {link('event-card', 'event cards')}"],
+        ["One or two considered choices", f"{link('pick-strip', 'Pick strip')}"],
+        ["A themed handful to scan", f"{link('event-carousel', 'Event carousel')} of {link('poster-card', 'poster cards')}"],
+        ["The household's best of the week", f"The Top 10 row of ranked {link('poster-card', 'poster cards')}"],
+        ["A vibe or a time of the week", f"{link('chip-row', 'Chip row')}"],
         ["Every event of one theme", "See all: the same cards in a grid"],
         ["A week or a month to plan", f"{link('outing-list', 'Outing list')} on Ahead"],
     ]),
-    "structure": "<p>A heading, one line with the real number of events and the household's travel limit, the carousels in the team's order, "
-                 "then a closing line that leads to Ahead. Source credit shows once, under the section.</p>"
+    "structure": "<p>Under the picks and the line that names who they are for: \u201cPick your vibe\u201d and its chips, the Top 10 for the week, the \u201cWhen\u201d chips, "
+                 "then the carousels in the team's order with no visible heading, count or closing line, then \u201cAll collections\u201d. Source credit shows once, under the carousels.</p>"
                  + "<h3>Films in theatres</h3><p>Place a date-only film row between the picks and carousels. It can stand alone. "
                    "Use a 48 × 72 decorative poster, wrapping title, Canadian certificate, runtime and opening date. "
                    "Keep one focusable link per row with a visible ring. Enter opens Film. Never imply travel, a showtime or a reservation. "
                    "Use Oggio title art and a provincial rating credit for reviewed releases. Link to the advisory from Film. Hide the group when no releases fit. The optional external search starts with an empty place.</p>"
                  + ex(part("pages/today/films", "film-list"), "A Canadian theatrical opening. The family picks the cinema.")
-                 + ex(_BROWSE, "The section on Today. One or two wide carousels lead; the rest are standard.")
-                 + "<h3>See all</h3><p>“All 34” and the last card open the carousel's page. Today stays the current tab. The back link "
+                 + ex(_BROWSE, "Browsing on Today: vibe, Top 10, When, then the carousels as poster rows.")
+                 + "<h3>See all</h3><p>“See all” opens the carousel's page. Today stays the current tab. The back link "
                    "returns to the same place on Today, with focus on the link that was used.</p>"
                  + ex(_SEE_ALL, "Every event of one carousel, in its order."),
     "states": "<h3>Loading</h3><p>The picks are already on screen and usable. Placeholders hold the height of three carousels.</p>"
@@ -684,24 +685,24 @@ BROWSING = {
               + ex(part("pages/today-carousel/empty", "empty"), "A carousel that was paused, or has fewer than three events left."),
     "responsive": [
         "The section spans the full page width at every breakpoint, below the picks.",
-        "Below 768px each track runs to both screen edges and the next card peeks in; there are no scroll buttons.",
-        "From 768px tracks stay inside the page and each carousel gets back and forward buttons.",
+        "Below 768px each track runs to both screen edges and about 2.2 posters show; there are no scroll buttons. 3.25 show from 576px and 5.25 from 992px.",
+        "From 768px round chevrons sit over the edges that have more to scroll.",
         "See all: 2 columns, 3 from 576px, 4 from 992px, 5 from 1200px.",
         "With fifteen carousels at 320px and at 200% zoom nothing overlaps and only tracks scroll sideways.",
     ],
-    "accessibility": "<ul><li>The section is a region named by its heading; each carousel is a region named by its own <code>h3</code>.</li>"
+    "accessibility": "<ul><li>The section keeps a heading for screen readers only; each carousel is a region named by its own <code>h2</code>.</li>"
                      "<li>While loading, the placeholders are hidden and the group is labelled “Finding more for today” with <code>aria-busy</code>.</li>"
-                     "<li>When the carousels arrive the count line is announced once, politely. The picks above do not move.</li>"
+                     "<li>When the carousels arrive their count is announced once, politely. The picks above do not move.</li>"
                      "<li>The failure is <code>role=\"alert\"</code> and its button is the next stop after the picks.</li>"
                      "<li>No carousel moves by itself. Scroll buttons jump without animation when reduced motion is asked for.</li>"
-                     "<li>Returning from See all restores the scroll position and puts focus on the “All {n}” link.</li></ul>",
+                     "<li>Returning from See all restores the scroll position and puts focus on the “See all” link.</li></ul>",
     "content": [
-        "Heading: “Everything else on today”.",
-        "Count: “38 more events within a 25-minute drive”, “1 more event within a 20-minute walk”. An event in two carousels counts once.",
-        "End: “That’s today.” with “See the week ahead”.",
+        "Hidden heading: “Everything else on today”. Vibe heading: “Pick your vibe”. Top 10: “Top 10 for you this week”, “Ranked for your household”.",
+        "Announced count: “38 more events within a 25-minute drive”, “1 more event within a 20-minute walk”. An event in two carousels counts once.",
+        "Nothing left after the chips: “Nothing in our collections matches that yet.” with “Clear filters”.",
         "Loading label: “Finding more for today”. Failure: “We couldn’t load the rest of today.” and “Your picks above are fine.”",
         "See all: “34 events today”, “11 events this weekend” on the weekend row; when it is gone, “Nothing left here today.”",
-        "Rows from the household’s own records: “Because you saved {event}”, “Just the two of you” with “Because you booked a sitter last Friday”. No control that saves an event or books a sitter is drawn, so none is documented.",
+        "Rows from the household’s own records: “Because you saved {event}”, “Just the two of you” with “Because you booked a sitter last Friday”. The heart on a poster saves an event.",
         "“Coming up this weekend” is the one row about other days: Saturday and Sunday, never today, left out on Sundays. Ahead keeps the forecast of one outing a day with its confidence.",
     ],
     "dos": [
@@ -709,10 +710,10 @@ BROWSING = {
          block('<div class="page-error" role="alert"><p class="page-error__title">Something went wrong.</p>'
                '<p>We couldn’t load Today.</p>' + btn("Try again", "btn--primary") + "</div>"),
          "A full-page error for a secondary request hides picks that loaded fine."),
-        (block(part(_T, "browse__end")), "End the section and point to Ahead.",
-         block('<p class="browse__end"><span>Loading more…</span></p>'), "The section has an end. It does not scroll forever."),
+        (block(part("pages/today/no-match", "today-nomatch")), "Say when the chips leave nothing, and offer Clear filters.",
+         block('<p class="browse__end"><span>Loading more…</span></p>'), "An empty space after a chip reads as broken."),
     ],
-    "sources": ["pages/today/films", "pages/film/default", "pages/admin-film-feed/default", "pages/today/default", "pages/today/one", "pages/today/picks-only", "pages/today/carousels-loading", "pages/today/carousels-error",
+    "sources": ["pages/today/films", "pages/film/default", "pages/admin-film-feed/default", "pages/today/default", "pages/today/one", "pages/today/picks-only", "pages/today/carousels-loading", "pages/today/carousels-error", "pages/today/vibe", "pages/today/no-match",
                 "pages/today-carousel/default", "pages/today-carousel/loading", "pages/today-carousel/error", "pages/today-carousel/empty"],
 }
 

@@ -56,7 +56,7 @@ While `GET /api/today` is pending, `TodayStatus` shows a heading-sized block, tw
 
 | Mock | States |
 |---|---|
-| Today | [default](../../../mocks/pages/today/default.html) · [one](../../../mocks/pages/today/one.html) · [empty](../../../mocks/pages/today/empty.html) · [loading](../../../mocks/pages/today/loading.html) · [carousels-loading](../../../mocks/pages/today/carousels-loading.html) · [films](../../../mocks/pages/today/films.html) |
+| Today | [default](../../../mocks/pages/today/default.html) · [menu](../../../mocks/pages/today/menu.html) · [vibe](../../../mocks/pages/today/vibe.html) · [no-match](../../../mocks/pages/today/no-match.html) · [one](../../../mocks/pages/today/one.html) · [empty](../../../mocks/pages/today/empty.html) · [loading](../../../mocks/pages/today/loading.html) · [carousels-loading](../../../mocks/pages/today/carousels-loading.html) · [films](../../../mocks/pages/today/films.html) |
 
 **Implementation references** — [today.html](../../../../frontend/projects/today/src/lib/today/today.html) · [today-carousels.ts](../../../../frontend/projects/today/src/lib/today-carousels/today-carousels.ts) · [event-carousel.ts](../../../../frontend/projects/components/src/lib/event-carousel/event-carousel.ts) · [carousel-card.ts](../../../../frontend/projects/components/src/lib/carousel-card/carousel-card.ts) · [TodayCarouselsController.cs](../../../../backend/src/Oggio.Api/Controllers/TodayCarouselsController.cs) · [Personalisation.cs](../../../../backend/src/Oggio.Domain/Personalisation.cs) · [design parity](../../../design-parity.md)
 

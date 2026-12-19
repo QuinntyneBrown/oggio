@@ -185,6 +185,9 @@
       "states": [
         "default",
         "signed-in",
+        "menu",
+        "vibe",
+        "no-match",
         "second",
         "one",
         "picks-only",
@@ -250,6 +253,8 @@
         "L2-139",
         "L2-309",
         "L2-311",
+        "L2-415",
+        "L2-416",
         "L2-075",
         "L2-076",
         "L2-238",
