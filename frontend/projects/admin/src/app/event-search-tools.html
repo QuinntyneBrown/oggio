@@ -53,6 +53,8 @@
       #ask
       [context]="context()"
       [validate]="filters.validate"
+      [start]="start()"
+      [(words)]="filters.asked"
       (used)="run($event)"
     />
     <div class="choices">

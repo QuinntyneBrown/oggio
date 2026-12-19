@@ -22,12 +22,18 @@ export class AdminEventsPage extends AdminPage {
   /** Ask in plain words (L2-405). */
   readonly prompt = this.main.getByRole('textbox', { name: 'What are you looking for?' });
   readonly ask = this.main.getByRole('region', { name: 'Ask in plain words' });
-  readonly suggestion = this.ask.locator('code');
+  readonly suggestion = this.ask.locator('.suggestion code');
+  /** The query Ask builds on, shown above the words (L2-405 criterion 6). */
+  readonly starting = this.ask.locator('.start code');
   readonly copy = this.button('Copy query');
   /** Plain words become a query, written and shown under Ask. */
   async askFor(words: string) {
-    await this.prompt.fill(words);
+    await this.typeWords(words);
     await this.button('Write query').click();
+  }
+  /** Type plain words in Ask without writing a query. */
+  typeWords(words: string) {
+    return this.prompt.fill(words);
   }
   clipboard() {
     return this.page.evaluate(() => navigator.clipboard.readText());

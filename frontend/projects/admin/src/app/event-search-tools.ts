@@ -45,6 +45,16 @@ export class EventSearchTools {
       categories: names((item) => item.facts?.category),
     };
   });
+  /** The query filled in, where Ask starts (issue 787). One that does not compile is left in Query. */
+  protected readonly start = computed(() => {
+    const text = this.search().draft().trim();
+    try {
+      if (text) this.search().validate(text);
+      return text;
+    } catch {
+      return '';
+    }
+  });
   protected readonly examples = [
     'Free events tomorrow',
     'Evening events in the GTA this weekend',

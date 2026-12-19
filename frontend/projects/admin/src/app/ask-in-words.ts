@@ -1,11 +1,21 @@
-import { Component, type ElementRef, input, output, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  type ElementRef,
+  input,
+  model,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Button, Icon } from '@oggio/components';
 import { QueryError } from './event-query';
-import { type PlainContext, type Written, writeQuery } from './plain-query';
+import { type PlainContext, refine, type Written, writeQuery } from './plain-query';
 
 /**
  * Ask on Events: plain words in, a checked query out, to copy or to use at once (L2-405). The words
  * are read in the browser by `writeQuery`. Nothing is sent and nothing runs until Use query.
+ * A query already filled in is where Ask starts, until the editor chooses Start fresh (issue 787).
  */
 @Component({
   selector: 'og-ask-in-words',
@@ -13,21 +23,33 @@ import { type PlainContext, type Written, writeQuery } from './plain-query';
   template: `
     <section aria-labelledby="ask-title">
       <h2 id="ask-title"><og-icon name="sparkles" />Ask in plain words</h2>
+      @if (from(); as query) {
+        <div class="start">
+          <p class="name">Starting from your query</p>
+          <code>{{ query }}</code>
+          <div class="go">
+            <og-button size="sm" variant="secondary" (activated)="fresh()"
+              ><og-icon name="x" />Start fresh</og-button
+            >
+            <p class="small">Your words add to this query.</p>
+          </div>
+        </div>
+      }
       <label
         ><span class="sr-only">What are you looking for?</span>
         <textarea
-          #words
+          #field
           rows="2"
           maxlength="1000"
           autocomplete="off"
           placeholder="Events happening in the GTA tomorrow"
-          [value]="prompt()"
-          (input)="prompt.set(words.value)"
+          [value]="words()"
+          (input)="words.set(field.value)"
           (keydown.enter)="enter($event)"
         ></textarea>
       </label>
       <div class="go">
-        <og-button size="sm" [disabled]="!prompt().trim()" (activated)="write()"
+        <og-button size="sm" [disabled]="!words().trim()" (activated)="write()"
           >Write query</og-button
         >
         <p class="small">Days count from today. Regions become the cities your events are in.</p>
@@ -107,6 +129,7 @@ import { type PlainContext, type Written, writeQuery } from './plain-query';
       font-weight: var(--font-weight-semibold);
       font-size: var(--font-size-sm);
     }
+    .start,
     .suggestion {
       display: grid;
       gap: var(--space-2);
@@ -135,31 +158,49 @@ import { type PlainContext, type Written, writeQuery } from './plain-query';
 export class AskInWords {
   readonly context = input.required<PlainContext>();
   readonly validate = input.required<(text: string) => unknown>();
+  /** The query already filled in, which the words add to. Empty for none. */
+  readonly start = input('');
+  /** The words typed, kept by the search so they outlast a switch to Query and back. */
+  readonly words = model('');
   /** The query to run, when the editor presses Use query. */
   readonly used = output<string>();
-  protected readonly prompt = signal('');
+  /** Start fresh sets the query aside. It stays in Query until Use query replaces it. */
+  private readonly aside = signal(false);
+  protected readonly from = computed(() => (this.aside() ? '' : this.start().trim()));
   protected readonly written = signal<Written | null>(null);
   protected readonly copied = signal(false);
   protected readonly said = signal('');
-  private readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('words');
+  private readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
 
   /** Put an example in the field, ready to change or write. */
   use(words: string) {
-    this.prompt.set(words);
+    this.words.set(words);
+    this.field().nativeElement.focus();
+  }
+
+  /** Write the next query from the words alone. */
+  protected fresh() {
+    this.aside.set(true);
+    this.words.set('');
+    this.written.set(null);
+    this.copied.set(false);
+    this.said.set('Starting fresh. Your query is still in Query.');
     this.field().nativeElement.focus();
   }
 
   protected enter(event: Event) {
     if ((event as KeyboardEvent).shiftKey || (event as KeyboardEvent).isComposing) return;
     event.preventDefault();
-    if (this.prompt().trim()) this.write();
+    if (this.words().trim()) this.write();
   }
 
   protected write() {
     this.copied.set(false);
-    const found = writeQuery(this.prompt(), this.context());
+    const words = writeQuery(this.words(), this.context());
     try {
-      if (!found) throw new QueryError('Nothing to write', 0);
+      if (!words) throw new QueryError('Nothing to write', 0);
+      const start = this.from();
+      const found = start ? { ...words, query: refine(start, words.query) } : words;
       // Only a query the Events validator accepts is shown (L2-405 criterion 3).
       this.validate()(found.query);
       this.written.set(found);

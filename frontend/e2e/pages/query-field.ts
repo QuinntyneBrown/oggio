@@ -7,6 +7,7 @@ export class QueryField {
   readonly options: Locator;
   readonly active: Locator;
   readonly clear: Locator;
+  readonly run: Locator;
   constructor(
     root: Locator,
     readonly input: Locator,
@@ -16,6 +17,7 @@ export class QueryField {
     this.options = this.list.getByRole('option');
     this.active = this.list.getByRole('option', { selected: true });
     this.clear = root.getByRole('button', { name: 'Clear query' });
+    this.run = root.getByRole('button', { name: 'Apply', exact: true });
   }
   option(name: string) {
     // A field's hint is part of its name.
@@ -41,6 +43,11 @@ export class QueryField {
   }
   write(text: string) {
     return this.input.fill(text);
+  }
+  /** Write a query and run it with Apply. */
+  async apply(text: string) {
+    await this.input.fill(text);
+    await this.run.click();
   }
   key(key: string) {
     return this.input.press(key);

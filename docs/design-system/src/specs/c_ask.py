@@ -21,6 +21,7 @@ PANEL = part(PAGE + "ask-suggested", "pick-ask-panel")
 COPIED = part(PAGE + "ask-copied", "pick-ask-panel")
 NOTHING = part(PAGE + "ask-nothing", "pick-ask-panel")
 EMPTY = part(PAGE + "ask", "pick-ask-panel")
+FROM_QUERY = part(PAGE + "ask-from-query", "pick-ask-panel")
 CARD = part(PAGE + "ask-suggested", "pick-suggestion")
 COPY_BUTTON = part(PAGE + "ask-suggested", "btn--secondary")
 CODE = """<section class="pick-group pick-ask-panel" aria-labelledby="ask-title">
@@ -56,7 +57,9 @@ query_suggestion = {
     "variants": [{"title": "Waiting for words", "html": adm(EMPTY), "caption": "Write query is the only action."},
                  {"title": "Suggested", "html": adm(PANEL), "caption": "A checked query to copy or use.", "code": CODE},
                  {"title": "Copied", "html": adm(COPIED), "caption": "The tick and the status say it worked."},
-                 {"title": "Nothing to suggest", "html": adm(NOTHING), "caption": "No query, and how to ask again."}],
+                 {"title": "Nothing to suggest", "html": adm(NOTHING), "caption": "No query, and how to ask again."},
+                 {"title": "Starting from your query", "html": adm(FROM_QUERY),
+                  "caption": "A query already in Query is where Ask starts. The words add to it, and Start fresh sets it aside (issue 787)."}],
     "sizes": {"na": "One size; the query wraps."},
     "states": {"note": "Forced with <code>data-state</code>.", "columns": [DEF, HOVER, FOCUS], "rows": [("Copy", adm(COPY_BUTTON.replace("<button ", "<button {s} ", 1)))]},
     "responsive": ["The query wraps anywhere, so a long city list never scrolls sideways.", "Below 576px the hint under Write query drops to its own line."],
