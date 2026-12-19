@@ -24,6 +24,26 @@ export class AdminSwipeStagePage extends AdminSwipePage {
       Object.defineProperty(navigator, 'gpu', { get: () => undefined }),
     );
   }
+  /** A browser whose WebGPU never answers. Call before the page opens. */
+  stalledGraphics() {
+    return this.page.addInitScript(() =>
+      Object.defineProperty(navigator, 'gpu', {
+        get: () => ({
+          requestAdapter: () => new Promise(() => undefined),
+          getPreferredCanvasFormat: () => 'bgra8unorm',
+        }),
+      }),
+    );
+  }
+  /** The browser takes the graphics away, as it does when the GPU resets. */
+  loseGraphics() {
+    return this.canvas.evaluate((canvas) =>
+      (canvas as HTMLCanvasElement)
+        .getContext('webgl2')
+        ?.getExtension('WEBGL_lose_context')
+        ?.loseContext(),
+    );
+  }
   /** A screen three times as dense as its CSS pixels. Call before the page opens. */
   denseScreen() {
     return this.page.addInitScript(() =>

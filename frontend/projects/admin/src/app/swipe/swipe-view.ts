@@ -207,7 +207,7 @@ export class SwipeView {
       if (!box) return;
       const { createStage } = await import('./stage');
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const stage = await createStage(box, { reduced });
+      const stage = await createStage(box, { reduced, lost: () => this.endGraphics() });
       if (this.gone) return stage.dispose();
       this.graphics.set(stage);
       this.renderer.set(stage.backend);
@@ -216,6 +216,12 @@ export class SwipeView {
     } finally {
       this.settled.set(true);
     }
+  }
+  /** The browser took the graphics away. The page draws the stack and the glow again. */
+  private endGraphics() {
+    this.graphics()?.dispose();
+    this.graphics.set(null);
+    this.renderer.set('css');
   }
   private tagToken(tag: string) {
     const colour = this.styles().get(tagKey(tag))?.colour ?? 'sand';

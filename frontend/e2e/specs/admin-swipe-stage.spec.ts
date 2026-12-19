@@ -48,6 +48,35 @@ test('with neither WebGPU nor WebGL, CSS draws the stack and the glow', async ({
   expect(await stage.bursts()).toBe(0);
 });
 
+test('graphics that take over 5 seconds to start leave the CSS, and Swipe works meanwhile', async ({
+  stage,
+}) => {
+  await stage.stalledGraphics();
+  await stage.open('/events?view=swipe');
+  // Nothing waits for the graphics.
+  await stage.choose('Date Night');
+  await stage.swipeRight();
+  await expect(stage.cardTitle).toHaveText('Family print workshop');
+  await expect(stage.settled).toBeHidden();
+  await expect(stage.settled).toBeVisible({ timeout: 8000 });
+  expect(await stage.renderer()).toBe('css');
+  await expect(stage.canvas).toHaveCount(0);
+  await expect(stage.behind.first()).toBeVisible();
+});
+
+test('graphics the browser takes away after they start hand back to CSS', async ({ stage }) => {
+  test.skip(!(await stage.can()).webgl, 'This browser has no WebGL 2.');
+  await stage.noWebGpu();
+  await stage.open('/events?view=swipe');
+  await expect(stage.settled).toBeVisible();
+  expect(await stage.renderer()).toBe('webgl');
+  await stage.loseGraphics();
+  await expect.poll(() => stage.renderer()).toBe('css');
+  await expect(stage.canvas).toHaveCount(0);
+  await expect(stage.behind.first()).toBeVisible();
+  await tagsAndUndoes(stage);
+});
+
 test('with WebGL and no WebGPU, Three.js draws on WebGL behind an ordinary card', async ({
   stage,
 }) => {

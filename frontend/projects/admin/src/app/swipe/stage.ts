@@ -60,14 +60,20 @@ const tokens = {
   paper: '--color-bg-subtle',
 };
 
-export function createStage(host: HTMLElement, options: { reduced: boolean }): Promise<Stage> {
+export interface StageOptions {
+  reduced: boolean;
+  /** Called when the browser takes the graphics away after they have started. */
+  lost?: () => void;
+}
+
+export function createStage(host: HTMLElement, options: StageOptions): Promise<Stage> {
   return new Promise<Stage>((resolve, reject) => {
     let late = false;
     const timer = setTimeout(() => {
       late = true;
       reject(new Error('The graphics took too long to start.'));
     }, PATIENCE);
-    build(host, options.reduced).then(
+    build(host, options).then(
       (stage) => {
         clearTimeout(timer);
         // Too late to be used: free it, so nothing draws behind a view that gave up on it.
@@ -97,7 +103,7 @@ interface StackCard {
   removeAt: number | null;
 }
 
-async function build(host: HTMLElement, reduced: boolean): Promise<Stage> {
+async function build(host: HTMLElement, { reduced, lost }: StageOptions): Promise<Stage> {
   const THREE = await import('three/webgpu');
   const { uniform, uv, float, length, smoothstep } = await import('three/tsl');
 
@@ -119,6 +125,17 @@ async function build(host: HTMLElement, reduced: boolean): Promise<Stage> {
     pointerEvents: 'none',
   });
   host.prepend(canvas);
+  // A lost context or device draws nothing more. The view takes its CSS back.
+  let ended = false;
+  const gone = () => {
+    if (!ended) lost?.();
+  };
+  canvas.addEventListener('webglcontextlost', gone);
+  void (
+    renderer.backend as { device?: { lost?: Promise<{ reason?: string }> } }
+  ).device?.lost?.then((why) => {
+    if (why.reason !== 'destroyed') gone();
+  });
   const backend = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend
     ? 'webgpu'
     : 'webgl';
@@ -255,6 +272,12 @@ async function build(host: HTMLElement, reduced: boolean): Promise<Stage> {
     scene.remove(card.group);
     for (const material of [card.baseMaterial, card.borderMaterial, card.photoMaterial])
       material.dispose();
+    cards.delete(card.id);
+    // A long pass must not keep every picture it has shown.
+    const src = card.src;
+    if (!src || [...cards.values()].some((other) => other.src === src)) return;
+    textures.get(src)?.dispose();
+    textures.delete(src);
   };
 
   // The theme can change under an open page. The colours are read again when it does.
@@ -268,7 +291,7 @@ async function build(host: HTMLElement, reduced: boolean): Promise<Stage> {
     }
   };
   const theme = new MutationObserver(recolour);
-  theme.observe(document.documentElement, { attributes: true });
+  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   const scheme = matchMedia('(prefers-color-scheme: dark)');
   scheme.addEventListener('change', recolour);
 
@@ -304,6 +327,8 @@ async function build(host: HTMLElement, reduced: boolean): Promise<Stage> {
   let cameraX = 0;
   let cameraY = 0;
   let strength = 0.2;
+  // No card on the stage, at the end of a round, so nothing to glow behind.
+  let empty = false;
   const blend = new THREE.Color();
   let last = performance.now();
 
@@ -331,7 +356,7 @@ async function build(host: HTMLElement, reduced: boolean): Promise<Stage> {
     const ease = reduced ? 1 : 1 - Math.exp(-elapsed * 14);
 
     const pull = Math.min(1, Math.abs(dragX) / 150);
-    strength += (0.22 + pull * 0.78 - strength) * ease;
+    strength += ((empty ? 0 : 0.22 + pull * 0.78) - strength) * ease;
     glowStrength.value = strength;
     blend.copy(colour(tokens.idle)).lerp(colour(dragToken), pull);
     glowColour.value.lerp(blend, ease);
@@ -342,10 +367,7 @@ async function build(host: HTMLElement, reduced: boolean): Promise<Stage> {
     for (const card of cards.values()) {
       card.place += (card.target - card.place) * ease;
       put(card);
-      if (card.removeAt !== null && now > card.removeAt) {
-        free(card);
-        cards.delete(card.id);
-      }
+      if (card.removeAt !== null && now > card.removeAt) free(card);
     }
 
     // The camera leans with the pointer, so the deeper cards shift most.
@@ -430,6 +452,7 @@ async function build(host: HTMLElement, reduced: boolean): Promise<Stage> {
         card.removeAt ??= performance.now() + (reduced ? 0 : 340);
       }
       lastTop = top;
+      empty = top === null;
     },
     burst(names) {
       if (reduced) return false;
@@ -454,12 +477,14 @@ async function build(host: HTMLElement, reduced: boolean): Promise<Stage> {
       return thrown > 0;
     },
     dispose() {
+      ended = true;
+      canvas.removeEventListener('webglcontextlost', gone);
       void renderer.setAnimationLoop(null);
       theme.disconnect();
       scheme.removeEventListener('change', recolour);
-      cards.forEach(free);
-      cards.clear();
+      [...cards.values()].forEach(free);
       textures.forEach((texture) => texture.dispose());
+      textures.clear();
       for (const shape of [baseShape, borderShape, photoShape, disc, glow.geometry])
         shape.dispose();
       glowMaterial.dispose();
