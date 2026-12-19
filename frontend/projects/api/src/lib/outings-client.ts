@@ -1,7 +1,7 @@
 import { computed, effect, inject, Service, signal, untracked } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import type { CarouselDay, CarouselPage } from './carousels';
+import type { CarouselDay, CarouselPage, TodayTop } from './carousels';
 import type { Day, FilmRelease } from './day';
 import { readDiscovery } from './discovery';
 import type { TodayPlan } from './today-plan';
@@ -105,6 +105,18 @@ export class OutingsClient {
         if (!Array.isArray(day?.carousels) || !Number.isFinite(day.total))
           throw new Error('Incomplete carousel response');
         return day;
+      },
+    });
+    this.followPersonalisation(() => resource.reload());
+    return resource;
+  }
+  /** Top 10 for you this week (L2-416): up to ten ranked cards, or none. Ask only once the picks are on screen. */
+  top() {
+    const resource = httpResource<TodayTop>(() => '/api/today/top', {
+      parse: (response) => {
+        const top = response as TodayTop;
+        if (!Array.isArray(top?.events)) throw new Error('Incomplete Top 10 response');
+        return top;
       },
     });
     this.followPersonalisation(() => resource.reload());

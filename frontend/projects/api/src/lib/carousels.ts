@@ -57,6 +57,11 @@ export interface CarouselPage extends TodayCarousel {
   unfiltered?: boolean;
 }
 
+/** Top 10 for you this week (L2-416), ranked. Empty when fewer than three events qualify. */
+export interface TodayTop {
+  events: CarouselEvent[];
+}
+
 export interface CarouselDay {
   unfiltered?: boolean;
   carousels: TodayCarousel[];
