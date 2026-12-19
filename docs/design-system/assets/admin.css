@@ -1761,3 +1761,14 @@ button.adm-back { padding: 0; border: 0; background: none; cursor: pointer; }
 .adm-tagpreview { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--color-bg-subtle); }
 .adm-tagpreview .text-caption { margin-left: auto; color: var(--color-fg-muted); }
 .adm-tagmerge { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; }
+/* Hide similar (L2-404): titles to tick, each with how many events carry it, and the condition it adds. */
+.adm-hide { margin: var(--space-4) 0 0; padding: 0; border: 0; }
+.adm-hide ul { margin: 0; padding: 0; list-style: none; border-block: var(--admin-line); }
+.adm-hide li + li { border-top: var(--admin-line); }
+.adm-hide__title { display: flex; align-items: center; gap: var(--space-3); min-height: var(--target-comfortable); padding-block: var(--space-2); cursor: pointer; }
+.adm-hide__title input { flex: none; width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--color-accent); }
+.adm-hide__title span { flex: 1; min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.adm-hide__title input:not(:checked) + span { color: var(--color-fg-muted); }
+.adm-hide__title small { flex: none; color: var(--color-fg-muted); font: var(--text-body-sm); font-variant-numeric: tabular-nums; }
+.adm-hide__adds { margin: var(--space-4) 0 var(--space-1); color: var(--color-fg-muted); font: var(--text-caption); font-weight: 600; }
+.adm-hide__query { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--color-bg-subtle); font-family: var(--font-family-mono, ui-monospace, monospace); font-size: 0.75rem; line-height: 1.6; overflow-wrap: anywhere; }

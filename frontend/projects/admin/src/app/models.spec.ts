@@ -39,7 +39,7 @@ describe('event list', () => {
       'current',
     );
     expect(row.issue).toBe('1 missing alt text');
-    expect(row.actions[3].disabled).toBe(false);
+    expect(row.actions[4].disabled).toBe(false);
   });
   it.each([
     [event, 'festival', 'Already on the home page'],
@@ -49,8 +49,8 @@ describe('event list', () => {
     [{ ...event, images: [{ ...photo, alt: '  ' }] }, 'other', 'Cover needs alt text'],
   ] as const)('disables invalid publication %#', (data, id, message) => {
     const row = eventRow(data, id);
-    expect(row.actions[3].disabled).toBe(true);
-    expect(row.live ? row.actions[3].label : row.reason).toBe(message);
+    expect(row.actions[4].disabled).toBe(true);
+    expect(row.live ? row.actions[4].label : row.reason).toBe(message);
     expect(row.actions[0].label).toBe('Manage images');
   });
 });

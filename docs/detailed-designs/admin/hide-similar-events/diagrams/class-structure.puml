@@ -1,0 +1,57 @@
+@startuml
+title UML class structure — Hide similar events
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam roundcorner 12
+package "admin (Angular)" {
+  class Events {
+    #hiding: Row | null
+    #hide(row: Row)
+    #hidden(titles: string[])
+  }
+  class HideSimilar {
+    +event: input<Row | null>
+    +events: input<PickedEvent[]>
+    +applied: output<string[]>
+    #proposal: SimilarTitles
+    #ticked: Set<string>
+    #preview(): string
+  }
+  class EventSearch {
+    +hiddenTitles: computed<string[]>
+    +hideTitles(titles: string[])
+    +chips: computed<Chip[]>
+    -swap(owned, ...clauses)
+  }
+  class "similar-titles" as rules <<module>> {
+    +similarTitles(event, events, limit = 20): SimilarTitles
+  }
+  class "event-query" as eq <<module>> {
+    +condition(key, op, value): string
+    +compile(text, scope): Query
+  }
+  class SimilarTitles <<interface>> {
+    +titles: { title: string; count: number }[]
+    +found: boolean
+  }
+}
+package "@oggio/api" {
+  class topics <<module>> {
+    +fold(text): string
+    +classify(text): Topic[]
+  }
+  class occasion <<module>> {
+    +isRoutine(text): boolean
+    +isOccasion(text): boolean
+  }
+}
+Events *-- HideSimilar
+Events --> EventSearch : hideTitles
+HideSimilar ..> rules
+rules ..> SimilarTitles
+rules ..> topics
+rules ..> occasion
+EventSearch ..> eq : condition, compile
+@enduml
