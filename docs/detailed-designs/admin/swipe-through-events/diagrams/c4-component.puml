@@ -1,0 +1,41 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Swipe through events
+Person(editor, "Editor", "Reviews and tags events")
+Container_Boundary(admin, "Oggio Admin app") {
+  Component(events, "Events", "Angular component", "List, View switch, deck key")
+  Component(view, "SwipeView", "Angular component", "Tag bar, progress, card, buttons, messages")
+  Component(deck, "Deck", "TypeScript", "Order, position, history, tallies")
+  Component(card, "SwipeCard", "Angular component", "Drag, stamps, fly-off")
+  Component(keys, "swipeKey", "TypeScript", "Key and focus to a swipe")
+  Component(images, "InlineImages", "TypeScript", "Image state per item")
+  Component(control, "InlineImage", "Angular component", "Generate, Save image, Discard")
+  Component(stage, "stage.ts", "Three.js, lazy chunk", "Stack, glow and burst on WebGPU or WebGL")
+  Component(list, "EventList", "TypeScript", "Every event, read once")
+  Component(tags, "TagsApi", "Angular service", "Saves an item's tags")
+  Component(api, "AdminApi", "Angular service", "Generates and adds images")
+}
+Container_Boundary(server, "Oggio API") {
+  Component(tagctl, "AdminTagsController", "ASP.NET Core controller", "Replaces an item's tags")
+  Component(genctl, "AdminGeneratedImagesController", "ASP.NET Core controller", "One or two pictures")
+  Component(evctl, "AdminEventsController", "ASP.NET Core controller", "Adds a draft as the cover")
+}
+System_Ext(model, "Nano Banana", "Gemini image model")
+Rel(editor, events, "Chooses Swipe")
+Rel(events, view, "Rows, deck key, picked tags")
+Rel(events, list, "Writes saved tags and images")
+Rel(view, deck, "Deals, steps, goes back")
+Rel(view, card, "Fly, return")
+Rel(view, keys, "Each key press")
+Rel(view, stage, "Loads on first opening")
+Rel(view, tags, "Saves on a right swipe and an undo")
+Rel(view, control, "On the card")
+Rel(events, control, "On each row")
+Rel(control, images, "Generate, save, discard")
+Rel(images, api, "Requests")
+Rel(tags, tagctl, "PUT tags", "HTTPS, admin host")
+Rel(api, genctl, "POST count 1", "HTTPS, admin host")
+Rel(api, evctl, "POST cover true", "HTTPS, admin host")
+Rel(genctl, model, "Asks for a picture", "HTTPS")
+@enduml

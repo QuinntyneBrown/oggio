@@ -1,0 +1,43 @@
+@startuml
+title UML sequence behaviour — Swipe right to tag
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Editor" as u
+box "Frontend" #E0F2FE
+  participant "SwipeView" as v
+  participant "SwipeCard" as c
+  participant "Deck" as d
+  participant "Events" as e
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminTagsController" as t
+end box
+u -> v : Drag right, "Tag 2 tags", or ">" (L2-409)
+v -> v : added = picked tags the event lacks
+alt nothing picked
+  v -> d : step(right, [])
+  v --> u : Next card. "Pick tags first. A right swipe only moves on." (L2-408)
+else all carried already
+  v -> c : fly(right)
+  v -> d : step(right, [])
+  v --> u : "Already tagged Date Night, Rainy day"
+else tags to add
+  v -> c : fly(right)
+  v -> t : PUT /api/admin/tags/event/{id} with the event's tags and added
+  alt saved
+    t --> v : 200 with the tags as stored
+    v -> e : retag(id, tags)
+    e -> e : Put the tags in the event's facts (no new read)
+    v -> d : step(right, added)
+    v --> u : "Tagged Date Night, Rainy day" with Undo. Next card (L2-408)
+  else failed
+    t --> v : 4xx or 5xx
+    v -> c : back()
+    v --> u : Same card. "Tags weren’t saved. Try again."
+  end
+end
+@enduml

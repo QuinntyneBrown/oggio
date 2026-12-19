@@ -1,0 +1,47 @@
+@startuml
+title UML sequence behaviour — Generate an image in place
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Editor" as u
+box "Frontend" #E0F2FE
+  participant "InlineImage" as b
+  participant "InlineImages" as s
+  participant "EventList" as l
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminGeneratedImagesController" as g
+  participant "AdminEventsController" as c
+end box
+u -> b : "Generate image for Leisure Swim" (L2-410)
+b -> s : generate(item)
+s --> u : "Generating…" and a veil on that row or card only
+s -> g : POST /api/admin/generated-images { kind: event, prompt, count: 1 }
+alt one picture
+  g --> s : 200 with one option
+  s --> u : Preview in place, "Save image", "Discard". Focus on "Save image"
+else declined, limited or failed
+  g --> s : 422, 429 or 503
+  s --> u : Earlier picture stays. Alert says why
+end
+alt Save image
+  u -> b : "Save image"
+  b -> s : save(item)
+  s -> c : POST /api/admin/events/{id}/images/generated { imageId, cover: true }
+  alt saved
+    c --> s : 200 with the event
+    s -> l : update(event), no new read
+    s --> u : "Image saved". Row, card and stack show the new cover
+  else expired or failed
+    c --> s : 409 or another failure
+    s --> u : "This preview has expired. Generate again." or "Image wasn’t saved. Try again."
+  end
+else Discard, swipe away or change of view
+  u -> b : "Discard"
+  b -> s : discard(id)
+  s --> u : Earlier picture or the empty place. Nothing stored
+end
+@enduml

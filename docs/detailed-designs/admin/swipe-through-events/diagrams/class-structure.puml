@@ -1,0 +1,100 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Swipe through events
+class SwipeItem <<interface>> {
+  +id: string
+  +title: string
+  +image: Picture | null
+  +lines: Line[]
+  +tags: string[]
+  +status: Status
+  +prompt: string
+}
+class Step {
+  +id: string
+  +direction: left | right
+  +added: string[]
+}
+class Deck {
+  +order: Signal<string[]>
+  +at: Signal<number>
+  +history: Signal<Step[]>
+  +tagged: Signal<number>
+  +skipped: Signal<number>
+  +done: Signal<boolean>
+  +deal(ids, startAt?): void
+  +step(direction, added): void
+  +back(): Step | undefined
+  +restart(): void
+}
+class SwipeView {
+  +items: SwipeItem[]
+  +lookup: Map<string, SwipeItem>
+  +deckKey: string
+  +picked: string[]
+  +save: (id, tags) => Promise<string[]>
+  +swipe(direction): Promise<void>
+  +undo(): Promise<void>
+}
+class SwipeCard {
+  +item: SwipeItem
+  +fly(direction): Promise<void>
+  +back(): void
+  +released: Output<direction>
+  +moved: Output<Drag>
+}
+class InlineImages {
+  +of(id): ImageWork
+  +generate(item): Promise<void>
+  +save(item): Promise<void>
+  +discard(id): void
+  +drop(id): void
+  +clear(): void
+}
+class ImageWork {
+  +phase: idle | generating | preview | saving | saved
+  +preview: GeneratedOption | null
+  +error: string
+}
+class InlineImage {
+  +item: SwipeItem
+  +hasImage: boolean
+}
+class Stage <<interface>> {
+  +backend: webgpu | webgl
+  +layout(stage, card): void
+  +setDrag(x, degrees, colour): void
+  +setPointer(x, y): void
+  +setStack(cards, top): void
+  +burst(colours): void
+  +dispose(): void
+}
+class Asked <<record>> {
+  +Kind: string
+  +Prompt: string
+  +Count: int?
+}
+class UseGenerated <<record>> {
+  +ImageId: string
+  +Cover: bool
+}
+SwipeView *-- Deck
+Deck o-- Step
+SwipeView --> SwipeCard : top card
+SwipeView --> Stage : after import()
+SwipeView ..> SwipeItem
+SwipeCard --> InlineImage
+InlineImage --> InlineImages
+InlineImages o-- ImageWork
+InlineImages ..> Asked : POST generated-images
+InlineImages ..> UseGenerated : POST images/generated
+@enduml

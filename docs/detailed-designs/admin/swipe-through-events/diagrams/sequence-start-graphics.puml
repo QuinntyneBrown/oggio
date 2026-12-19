@@ -1,0 +1,34 @@
+@startuml
+title UML sequence behaviour — Start the graphics
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Editor" as u
+box "Frontend" #E0F2FE
+  participant "Events" as e
+  participant "SwipeView" as v
+  participant "stage.ts" as s
+  participant "Browser" as b
+end box
+u -> e : View: Swipe
+e -> v : Render with the rows and the deck key
+v --> u : Card, stack and glow in CSS (data-renderer="css")
+v -> s : import() and createStage(host, { reduced }) (L2-411)
+s -> b : navigator.gpu?
+alt WebGPU
+  s -> b : WebGPURenderer.init()
+  s --> v : Stage, backend webgpu
+else WebGL 2 only
+  s -> b : WebGPURenderer({ forceWebGL }).init()
+  s --> v : Stage, backend webgl
+else neither starts, or 5 s pass
+  s --> v : Rejects
+  v --> u : CSS stays
+end
+v -> s : layout, setStack, setDrag as the card moves
+u -> e : View: List, or leave the page
+v -> s : dispose()
+@enduml
