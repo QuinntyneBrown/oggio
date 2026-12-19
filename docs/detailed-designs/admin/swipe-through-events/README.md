@@ -43,6 +43,8 @@ Only the top card and the two after it are rendered. Nothing is requested while 
 
 "Details" on the card opens the event's details page. `Events.remember` already records the opened event (L2-402). On return with `view=swipe`, `SwipeView` starts the deck at that event.
 
+When the event came from a listing, `AdminEvent.Url` carries the organiser's link from `Listing.Url`, and the list gives it as `url`. `Events.swipeItems` passes it on as `SwipeItem.site` when it is an `http` or `https` address, and `SwipeCard` shows "Organiser site" before "Details", opening it in a new tab with `rel="noopener noreferrer"`. The sample event and an editor's event without a link have none, and no link shows. As with "Details", a press on the link is the link's and never starts a drag (L2-407 criterion 11, [issue 795](https://github.com/QuinntyneBrown/oggio/issues/795)).
+
 ### Tagging
 
 The tag bar lists `TagCatalogue.tags`, the tags in use, most used first, as toggle buttons with `aria-pressed`. A pressed tag takes its colour from `og-tag`. `Events.swipeTags` holds the picked tags, so they survive a change of view. "New tag" runs `cleanTag` and `tagProblem` from `@oggio/components`: valid text joins the bar pressed, text that matches a tag in use presses that tag, and invalid text shows the rule it broke.

@@ -53,6 +53,8 @@ export interface AdminEvent {
   time: string;
   cost: string;
   organiser: string;
+  /** The organiser's listing, when a source listed the event (L2-407 criterion 11). */
+  url?: string | null;
   published: boolean;
   coverId: string | null;
   images: readonly EventImage[];

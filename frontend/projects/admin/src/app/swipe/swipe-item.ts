@@ -10,6 +10,8 @@ export interface SwipeItem {
   tags: readonly string[];
   /** A dot and a word, such as "Published" or "Draft". */
   status: { label: string; on: boolean } | null;
+  /** The organiser's page, opened in a new tab, when the event has one (L2-407 criterion 11). */
+  site: string | null;
   /** Where "Details" goes, as router commands. */
   details: readonly string[] | null;
   /** What the image generator is asked for (L2-410). */

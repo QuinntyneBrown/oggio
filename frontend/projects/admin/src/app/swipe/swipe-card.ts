@@ -67,6 +67,12 @@ const REST = 100;
               ><span class="dot"></span>{{ status.label }}</span
             >
           }
+          @if (item.site; as site) {
+            <a class="text-action site" [href]="site" target="_blank" rel="noopener noreferrer"
+              >Organiser site<span class="sr-only"> for {{ item.title }} (opens in a new tab)</span
+              ><og-icon name="external-link"
+            /></a>
+          }
           @if (item.details; as details) {
             <a class="text-action" [routerLink]="details"
               >Details<span class="sr-only"> of {{ item.title }}</span

@@ -190,7 +190,7 @@ DECK_CODE = """<section class="adm-swipe" aria-label="Swipe through events">
           <p class="adm-swipe__line">… <span>Sat 14 Jun · 11:00 – 12:30</span></p>
           <p class="adm-swipe__line">… <span>Hove Lagoon</span></p>
           <span class="adm-tags" role="list" aria-label="Tags">… up to four tags, then +1 …</span>
-          <div class="adm-swipe__foot"><span class="adm-status adm-published">Published</span><a class="adm-swipe__details" href="…">Details</a></div>
+          <div class="adm-swipe__foot"><span class="adm-status adm-published">Published</span><a class="adm-swipe__site" href="…" target="_blank" rel="noopener">Organiser site</a><a class="adm-swipe__details" href="…">Details</a></div>
         </div>
       </article>
     </div>
@@ -296,7 +296,7 @@ swipe_deck = {
                 (".adm-swipe__glow", "The glow behind the card."), (".adm-swipe__stack", "Holds the three cards."), (".adm-swipe__behind / --1 --2", "The next two cards."),
                 (".adm-swipe__card / --loading", "The top card, and the blank card while loading. <code>data-drag</code> is right or left while it is held."),
                 (".adm-swipe__photo / __nophoto", "The picture, or “No image yet”."), (".adm-swipe__stamp / --tag --skip", "The two stamps."),
-                (".adm-swipe__text / __title / __line / __none / __foot / __details", "The card’s text."), (".adm-swipe__message / --alert", "The message, and a failure."),
+                (".adm-swipe__text / __title / __line / __none / __foot / __site / __details", "The card’s text, the organiser’s site and Details."), (".adm-swipe__message / --alert", "The message, and a failure."),
                 (".adm-swipe__undolink", "“Undo” in the message."), (".adm-swipe__controls", "The three buttons."), (".adm-swipe__skip / __undo / __go", "“Skip”, “Undo last swipe” and “Tag”."),
                 (".adm-swipe__keys", "The keys line."), (".adm-swipe__end / __endmark / __endactions", "The end of the round.")],
     "sources": [PAGE + st for st in ("swipe", "swipe-tags", "swipe-new-tag", "swipe-new-tag-invalid", "swipe-nudge", "swipe-tagged", "swipe-already", "swipe-undone", "swipe-save-failed",

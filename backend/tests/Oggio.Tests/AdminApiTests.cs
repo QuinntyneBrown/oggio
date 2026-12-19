@@ -31,6 +31,23 @@ public class AdminApiTests
     private const string Home = "/api/admin/home";
 
     [Fact]
+    public async Task EventsCarryTheOrganisersLinkFromTheirListing()
+    {
+        // The Swipe card links to the organiser's site (L2-407 criterion 11). The sample event has no listing.
+        await using var site = new Site();
+        using var browser = site.Browser();
+        await site.SignIn(browser, Owner);
+        var list = await browser.GetFromJsonAsync<JsonElement>(Events);
+        var events = list.GetProperty("events").EnumerateArray().ToArray();
+        static string? Url(JsonElement item) =>
+            item.TryGetProperty("url", out var url) && url.ValueKind == JsonValueKind.String ? url.GetString() : null;
+        Assert.Null(Url(events.Single(item => item.GetProperty("id").GetString() == "charlie-brown-christmas")));
+        var listed = events.Where(item => item.GetProperty("id").GetString() != "charlie-brown-christmas").ToArray();
+        Assert.NotEmpty(listed);
+        Assert.All(listed, item => Assert.StartsWith("http", Url(item)));
+    }
+
+    [Fact]
     public async Task EventsIncludePublicSearchFactsForDraftsAndTheFullActivityVocabulary()
     {
         await using var site = new Site();
