@@ -13,7 +13,7 @@
         <p>{{ row.note }}</p>
       }
     </div>
-    <div class="tools" [hidden]="!row.events.length">
+    <div class="tools" [hidden]="!items().length">
       @if (more()) {
         <a class="all" [ogDestination]="page()" (click)="opened.emit()"
           >All {{ row.count }}<span class="sr-only"> in {{ row.title }}</span
@@ -40,18 +40,28 @@
       </span>
     </div>
   </div>
-  @if (!row.events.length) {
+  @if (!items().length) {
     <p>No events yet.</p>
   }
-  <ul [hidden]="!row.events.length" #track="ogScrollRow" [ogScrollRow]="row">
-    @for (item of row.events; track item.id) {
+  <ul [hidden]="!items().length" #track="ogScrollRow" [ogScrollRow]="row">
+    @for (item of items(); track key(item)) {
       <li>
-        <og-carousel-card
-          [event]="item"
-          [showDates]="showDates()"
-          [today]="today()"
-          [share]="share()(item.id)"
-        />
+        @switch (item.kind) {
+          @case ('film') {
+            <og-carousel-film [film]="item.film" [today]="today()" [carousel]="row.slug" />
+          }
+          @case ('restaurant') {
+            <og-carousel-place [restaurant]="item.restaurant" />
+          }
+          @default {
+            <og-carousel-card
+              [event]="item.event"
+              [showDates]="showDates()"
+              [today]="today()"
+              [share]="share()(item.event.id)"
+            />
+          }
+        }
       </li>
     }
     @if (more()) {

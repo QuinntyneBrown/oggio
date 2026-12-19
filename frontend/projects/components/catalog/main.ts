@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import type { NotInterestedReasons } from '@oggio/api';
+import type { NotInterestedReasons, TodayCarousel } from '@oggio/api';
 import { form, FormField as BindField } from '@angular/forms/signals';
 import {
   Accordion,
@@ -39,6 +39,7 @@ import {
   Divider,
   EmptyState,
   ErrorPage,
+  EventCarousel,
   Footer,
   FormField,
   FormLayout,
@@ -154,6 +155,7 @@ class CatalogPrivacy {}
     Divider,
     EmptyState,
     ErrorPage,
+    EventCarousel,
     Footer,
     FormField,
     FormLayout,
@@ -281,6 +283,65 @@ class Catalog {
     cost: 'Free · ages 2–6',
     photo: i % 2 ? '/images/charlie-brown-christmas.jpg' : undefined,
   }));
+  /** A "From tags" carousel: events, films and places to eat in turn (L2-414). */
+  readonly mixed: TodayCarousel = {
+    slug: 'date-night',
+    title: 'Date night',
+    note: 'Films, dinner and a show',
+    size: 'standard',
+    count: 6,
+    events: ['Jazz on the patio', 'Candlelight quartet', 'Comedy night'].map((title, i) => ({
+      id: 'night-' + i,
+      title,
+      venue: 'Mooney’s Bay Beach',
+      start: '2026-06-13T19:30:00-04:00',
+      minutes: 12,
+      mode: 'drive',
+      price: i ? 25 : 0,
+      imagePath: null,
+      url: 'https://example.org/' + i,
+      score: 80 + i,
+    })),
+    films: [
+      {
+        id: 101,
+        title: 'Winter Lights',
+        certificate: 'PG',
+        runtime: 112,
+        release: '2026-12-25',
+        poster: '',
+        genres: 'Family, Animation',
+        overview: 'Two sisters light up their street.',
+      },
+    ],
+    restaurants: [
+      {
+        slug: 'luigis-trattoria',
+        name: 'Luigi’s Trattoria',
+        cuisine: 'Italian',
+        summary: 'Handmade pasta and a kids’ menu.',
+        area: 'Little Italy',
+        priceRange: 2,
+        openNow: true,
+      },
+      {
+        slug: 'bangkok-garden',
+        name: 'Bangkok Garden',
+        cuisine: 'Thai',
+        summary: 'Curries and noodles.',
+        area: 'Centretown',
+        priceRange: 0,
+        openNow: false,
+      },
+    ],
+  };
+  readonly mixedWide: TodayCarousel = {
+    ...this.mixed,
+    slug: 'out-tonight',
+    title: 'Out tonight',
+    size: 'wide',
+    films: [{ ...this.mixed.films![0], id: 102, title: 'The Long Night', release: '2026-06-01' }],
+  };
   private readonly outings: CollectionEvent[] = Array.from({ length: 8 }, (_, i) => ({
     id: 'outing-' + i,
     href: '#outing-' + i,

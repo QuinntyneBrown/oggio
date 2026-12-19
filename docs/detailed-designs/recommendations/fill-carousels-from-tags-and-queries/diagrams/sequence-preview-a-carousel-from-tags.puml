@@ -1,0 +1,37 @@
+@startuml
+title UML sequence behaviour — Preview a carousel from tags or a query
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Oggio team member" as a
+box "Frontend — Oggio Admin" #E0F2FE
+  participant "TagSource or QuerySource" as src
+  participant "CarouselEditor" as e
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminCarouselsController" as c
+  participant "CarouselSources" as s
+  participant "CarouselPreview" as p
+  participant "AdminCarousels" as st
+end box
+a -> src : Adds a tag, or types a query
+src -> e : Draft changed
+e -> c : POST api/admin/carousels/preview
+alt no tag, or a query mistake
+  c --> e : "Choose a tag to see the carousel." or "Fix the query to see the carousel."
+else
+  c -> s : Read(draft, sample household's films)
+  c -> p : Sourced(draft, catalogue, found)
+  p --> e : Items in turn and "4 events, 1 film and 2 restaurants carry these tags." (L2-412 criterion 8)
+end
+e --> a : As families see it, and Order
+a -> e : Save draft
+e -> c : POST or PUT api/admin/carousels
+c -> st : Save
+st -> st : Validate: 1 to 10 tags, match, shows, limit, query (L2-412 criterion 6, L2-413 criterion 6)
+st -> st : A newly added tag must be carried by some item
+st --> e : The carousel, or 400 with the field's message
+@enduml

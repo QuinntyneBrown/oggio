@@ -1,0 +1,43 @@
+@startuml
+title UML sequence behaviour — Fill a carousel from tags or a query on Today
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Family" as f
+box "Frontend — Family web app" #E0F2FE
+  participant "Today" as t
+  participant "EventCarousel" as ec
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "TodayCarouselsController" as c
+  participant "CarouselSources" as s
+  participant "CollectionRule" as r
+  participant "CarouselTurns" as m
+end box
+box "Backend — Oggio Infrastructure" #FFF4E5
+  database "Oggio database" as db
+end box
+f -> t : Opens Today
+t -> c : GET api/today/carousels
+c -> db : Live definitions, household
+c -> s : Read(draft, film allowed for the household)
+s -> r : Parse(query, or tags joined by OR or AND)
+s -> db : Published events, item tags, restaurants, film feed
+s -> r : Matches each event, film and restaurant by the facts it has (L2-413 criterion 8)
+s --> c : Events in rule order, films soonest first, restaurants by name
+c -> c : Keep events the household could see; with rules on, today's eligible only (L2-414 criterion 1)
+alt visibility rules on
+  c -> m : Share(events, films, restaurants, Show up to)
+end
+alt nothing, or fewer than 3 with rules on
+  c -> c : Leave the carousel out (L2-412 criterion 7, L2-414 criterion 7)
+else
+  c -> m : Share(..., 10)
+  c --> t : events, films and restaurants, count of all three; no tag, query or kind (L2-414 criterion 5)
+end
+t -> ec : Cards in turn: event, film, restaurant
+ec --> f : The carousel with All {n}
+@enduml

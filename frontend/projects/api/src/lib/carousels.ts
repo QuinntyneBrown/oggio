@@ -1,3 +1,5 @@
+import type { FilmRelease } from './day';
+
 /** One event in a carousel. `start` is already in the household's zone, with its offset. */
 export interface CarouselEvent {
   id: string;
@@ -25,6 +27,24 @@ export interface TodayCarousel {
   /** Every qualifying event, of which `events` may hold only the first ten. */
   count: number;
   events: CarouselEvent[];
+  /** Films of a "From tags" or "From a query" carousel, soonest first, as `GET /api/films` gives them (L2-414). Absent when none. */
+  films?: FilmRelease[];
+  /** Places to eat of a "From tags" or "From a query" carousel, by name (L2-414). Absent when none. */
+  restaurants?: CarouselRestaurant[];
+}
+
+/** A place to eat in a carousel, as a card of `GET /api/restaurants` gives it (L2-375). */
+export interface CarouselRestaurant {
+  slug: string;
+  name: string;
+  cuisine: string;
+  summary: string;
+  area: string;
+  /** 1 to 4; 0 or null is unknown. */
+  priceRange: number | null;
+  openNow: boolean;
+  note?: string;
+  cover?: { src: string; alt: string; illustration?: boolean };
 }
 
 /** One carousel on its own page. */

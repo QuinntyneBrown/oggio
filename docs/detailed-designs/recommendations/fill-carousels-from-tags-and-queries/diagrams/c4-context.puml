@@ -1,0 +1,12 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title Context — Fill carousels from tags and queries
+Person(admin, "Oggio team member", "Chooses tags or writes a query for a carousel")
+Person(family, "Family", "Reads Today")
+System(og, "Oggio", "Fills each carousel with events, films and restaurants for each household")
+System_Ext(tmdb, "Film feed", "Canadian film releases (L2-277)")
+Rel(admin, og, "Defines a carousel from tags or a query", "HTTPS")
+Rel(family, og, "Opens Today and a carousel's page", "HTTPS")
+Rel(og, tmdb, "Reads releases", "HTTPS")
+@enduml

@@ -292,6 +292,9 @@
             >It ran on Sat 13 June.</og-status-banner
           >
           <og-similar-events [events]="similar" [personal]="true" />
+          <h2>Carousels</h2>
+          <og-event-carousel [carousel]="mixed" today="2026-06-13" />
+          <og-event-carousel [carousel]="mixedWide" today="2026-06-13" />
           <og-action-bar [fixed]="false" (share)="sharing.set(true)"
             ><og-link variant="accent" href="https://example.org" [block]="true"
               >See the listing</og-link
