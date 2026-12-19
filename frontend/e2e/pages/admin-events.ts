@@ -17,7 +17,34 @@ export class AdminEventsPage extends AdminPage {
   );
   readonly sort = this.main.getByRole('combobox', { name: 'Sort' });
   readonly field = this.main.getByRole('combobox', { name: 'Filter field' });
-  readonly prompt = this.main.getByRole('textbox', { name: 'Ask on this device' });
+  /** Ask in plain words (L2-405). */
+  readonly prompt = this.main.getByRole('textbox', { name: 'What are you looking for?' });
+  readonly ask = this.main.getByRole('region', { name: 'Ask in plain words' });
+  readonly suggestion = this.ask.locator('code');
+  readonly copy = this.button('Copy query');
+  /** Plain words become a query, written and shown under Ask. */
+  async askFor(words: string) {
+    await this.prompt.fill(words);
+    await this.button('Write query').click();
+  }
+  clipboard() {
+    return this.page.evaluate(() => navigator.clipboard.readText());
+  }
+  allowClipboard() {
+    return this.page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  }
+  /** The browser refuses to write to the clipboard. Call before opening a page. */
+  refuseClipboard() {
+    return this.page.addInitScript(() =>
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: () => Promise.reject(new DOMException('Denied', 'NotAllowedError')) },
+      }),
+    );
+  }
+  async copyByKeyboard() {
+    await this.copy.focus();
+    await this.copy.press('Enter');
+  }
   readonly savedName = this.page.getByRole('textbox', { name: 'Name', exact: true });
   act(name: string) {
     return this.button(name).click();

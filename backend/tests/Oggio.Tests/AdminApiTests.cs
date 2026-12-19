@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-104, L2-113, L2-115, L2-116, L2-117, L2-118, L2-119, L2-168
+// Traces to: L2-104, L2-113, L2-115, L2-116, L2-117, L2-118, L2-119, L2-168, L2-405
 // Description: Verify Google sign-in, invitations, access revocation, event photos and the family landing page selection.
 using System.Net;
 using System.Net.Http.Json;
@@ -58,6 +58,28 @@ public class AdminApiTests
         var scoped = await browser.GetFromJsonAsync<JsonElement>(Events + "?run=absent");
         Assert.Empty(scoped.GetProperty("facts").EnumerateObject());
         Assert.Equal(list.GetProperty("activities").GetRawText(), scoped.GetProperty("activities").GetRawText());
+    }
+
+    [Fact]
+    public async Task EventsNameEachAreaWithTheCitiesItsEventsAreIn()
+    {
+        // L2-405: "GTA" becomes the Greater Toronto cities that events in the database are in, not a fixed list.
+        await using var site = new Site();
+        using var browser = site.Browser();
+        await site.SignIn(browser, Owner);
+        var list = await browser.GetFromJsonAsync<JsonElement>(Events);
+        var cities = list.GetProperty("facts").EnumerateObject().Select(row => row.Value.GetProperty("city").GetString()).ToHashSet();
+        var areas = list.GetProperty("areas").EnumerateArray().ToArray();
+        Assert.NotEmpty(areas);
+        var toronto = Assert.Single(areas, area => area.GetProperty("name").GetString() == "Greater Toronto");
+        Assert.Contains("GTA", toronto.GetProperty("also").EnumerateArray().Select(name => name.GetString()));
+        Assert.Contains("Toronto", toronto.GetProperty("cities").EnumerateArray().Select(city => city.GetString()));
+        foreach (var area in areas)
+        {
+            var named = area.GetProperty("cities").EnumerateArray().Select(city => city.GetString()).ToArray();
+            Assert.NotEmpty(named);
+            Assert.All(named, city => Assert.Contains(city, cities));
+        }
     }
 
     [Fact]

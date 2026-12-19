@@ -100,11 +100,11 @@
     "Films"
   ],
   "Areas": [
-    {"Key": "greater-toronto", "Name": "Greater Toronto", "Zone": "America/Toronto", "Places": ["Toronto", "Etobicoke", "North York", "Scarborough", "Mississauga", "Brampton", "Oakville", "Markham", "Vaughan", "Richmond Hill", "Pickering", "Ajax", "Whitby", "Oshawa"]},
+    {"Key": "greater-toronto", "Name": "Greater Toronto", "Zone": "America/Toronto", "Places": ["Toronto", "Etobicoke", "North York", "Scarborough", "Mississauga", "Brampton", "Oakville", "Markham", "Vaughan", "Richmond Hill", "Pickering", "Ajax", "Whitby", "Oshawa"], "Also": ["GTA", "Greater Toronto Area", "Toronto area"]},
     {"Key": "hamilton-burlington", "Name": "Hamilton & Burlington", "Zone": "America/Toronto", "Places": ["Burlington", "Hamilton", "Dundas", "Ancaster", "Oakville", "Milton"]},
-    {"Key": "ottawa-gatineau", "Name": "Ottawa & Gatineau", "Zone": "America/Toronto", "Places": ["Ottawa", "Gatineau", "Orléans", "Kanata", "Nepean", "Chelsea", "Aylmer"]},
-    {"Key": "montreal-laval", "Name": "Montréal & Laval", "Zone": "America/Toronto", "Places": ["Montréal", "Laval", "Longueuil", "Brossard", "Repentigny", "Saint-Lambert", "Terrebonne", "Dorval"]},
-    {"Key": "vancouver-lower-mainland", "Name": "Vancouver & Lower Mainland", "Zone": "America/Vancouver", "Places": ["Vancouver", "North Vancouver", "West Vancouver", "Richmond", "New Westminster", "Burnaby", "Coquitlam", "Surrey", "Abbotsford", "Chilliwack"]},
+    {"Key": "ottawa-gatineau", "Name": "Ottawa & Gatineau", "Zone": "America/Toronto", "Places": ["Ottawa", "Gatineau", "Orléans", "Kanata", "Nepean", "Chelsea", "Aylmer"], "Also": ["NCR", "National Capital Region"]},
+    {"Key": "montreal-laval", "Name": "Montréal & Laval", "Zone": "America/Toronto", "Places": ["Montréal", "Laval", "Longueuil", "Brossard", "Repentigny", "Saint-Lambert", "Terrebonne", "Dorval"], "Also": ["Greater Montréal", "Greater Montreal"]},
+    {"Key": "vancouver-lower-mainland", "Name": "Vancouver & Lower Mainland", "Zone": "America/Vancouver", "Places": ["Vancouver", "North Vancouver", "West Vancouver", "Richmond", "New Westminster", "Burnaby", "Coquitlam", "Surrey", "Abbotsford", "Chilliwack"], "Also": ["Metro Vancouver", "Lower Mainland"]},
     {"Key": "calgary", "Name": "Calgary", "Zone": "America/Edmonton", "Places": ["Calgary", "Airdrie", "Cochrane", "Okotoks"]},
     {"Key": "charlottetown", "Name": "Charlottetown", "Zone": "America/Halifax", "Places": ["Charlottetown", "Summerside"]},
     {"Key": "edmonton", "Name": "Edmonton", "Zone": "America/Edmonton", "Places": ["Edmonton", "St. Albert", "Sherwood Park"]},

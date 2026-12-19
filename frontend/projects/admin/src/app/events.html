@@ -16,7 +16,12 @@
     ><og-icon name="plus" />Add event</og-link
   >
 </div>
-<og-event-search-tools [search]="search" [items]="tabItems()" [activities]="activities()">
+<og-event-search-tools
+  [search]="search"
+  [items]="tabItems()"
+  [activities]="activities()"
+  [areas]="areas()"
+>
   <og-text-field
     type="search"
     icon="search"

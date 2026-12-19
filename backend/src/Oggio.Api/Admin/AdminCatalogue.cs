@@ -23,7 +23,12 @@ public record EventList(AdminEvent[] Events, string DefaultId)
     public string[] Activities { get; init; } = [];
     public IReadOnlyDictionary<string, SearchFacts> Facts { get; init; } = new Dictionary<string, SearchFacts>();
     public IReadOnlyDictionary<string, ListedScore> Scores { get; init; } = new Dictionary<string, ListedScore>();
+    /// <summary>Each area with the cities that rows of this list are in (L2-405). An area with none is left out.</summary>
+    public ListedArea[] Areas { get; init; } = [];
 }
+
+/// <summary>An area as Ask reads it: its name, the other names people use and the cities its listed events are in.</summary>
+public sealed record ListedArea(string Name, string[] Also, string[] Cities);
 public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider clock, IScores scores, Catalog catalog, ITravel travel)
 {
     private AdminDocument row = null!;
@@ -161,13 +166,17 @@ public sealed class AdminCatalogue(FamilyDb db, IListings listings, TimeProvider
             };
         }
 
+        var facts = rows.ToDictionary(row => row.Id, Facts);
+        var present = facts.Values.Select(fact => fact.City).Where(city => city.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase);
         return new(rows, state.DefaultId)
         {
+            Areas = [.. catalog.Areas.Select(area => new ListedArea(area.Name, area.Also, [.. area.Places.Where(present.Contains)]))
+                .Where(area => area.Cities.Length > 0)],
             Today = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             Activities = [.. catalog.Interests.Concat(catalog.ActivityKeywords.Keys).Concat(catalog.SearchKeywords.Keys)
                 .Concat(snapshot.SelectMany(item => item.Interests)).Where(name => !string.IsNullOrWhiteSpace(name))
                 .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)],
-            Facts = rows.ToDictionary(row => row.Id, Facts)
+            Facts = facts
         };
     }
 

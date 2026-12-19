@@ -1,14 +1,15 @@
 import { Component, computed, input, signal } from '@angular/core';
 import { Button, Chip, Icon, TextField } from '@oggio/components';
-import { AskEvents } from './ask-events';
+import { AskInWords } from './ask-in-words';
 import type { PickedEvent } from './carousels-api';
 import { EventFilters } from './event-filters';
 import { eventOrders, type EventSearch } from './event-search';
+import type { PlainArea, PlainContext } from './plain-query';
 import { QueryField } from './query-field';
 import { SavedQueries } from './saved-queries';
 
 @Component({
-  imports: [AskEvents, Button, Chip, EventFilters, Icon, QueryField, SavedQueries, TextField],
+  imports: [AskInWords, Button, Chip, EventFilters, Icon, QueryField, SavedQueries, TextField],
   selector: 'og-event-search-tools',
   styleUrl: './event-search-tools.scss',
   templateUrl: './event-search-tools.html',
@@ -17,6 +18,8 @@ export class EventSearchTools {
   readonly search = input.required<EventSearch>();
   readonly items = input.required<PickedEvent[]>();
   readonly activities = input.required<string[]>();
+  /** The areas and the cities their events are in, from the server (L2-405). */
+  readonly areas = input<PlainArea[]>([]);
   protected readonly expanded = signal(false);
   protected readonly find = signal('');
   reset() {
@@ -28,15 +31,23 @@ export class EventSearchTools {
     () => !this.orders.some(([order]) => order === this.search().applied().order),
   );
   protected readonly words = computed(() => this.search().words(this.items(), this.activities()));
-  protected readonly instructions = computed(
-    () =>
-      'Translate the request into JSON with one query string. Use only these event fields: ' +
-      this.search().keys.join(', ') +
-      '. Use comparisons, ~ for contains, IN ("one", "two"), AND, OR, NOT, parentheses and optional ORDER BY field ASC or DESC. Quote text, ISO dates and HH:mm times. Use unquoted today. Free means price = 0.',
-  );
+  /** What Ask reads plain words against: today and the names the events use (L2-405). */
+  protected readonly context = computed<PlainContext>(() => {
+    const names = (read: (item: PickedEvent) => string | null | undefined) =>
+      [...new Set(this.items().flatMap((item) => read(item) || []))].sort((a, b) =>
+        a.localeCompare(b),
+      );
+    return {
+      today: this.search().today(),
+      areas: this.areas(),
+      cities: names((item) => item.facts?.city),
+      activities: this.activities(),
+      categories: names((item) => item.facts?.category),
+    };
+  });
   protected readonly examples = [
-    'Free events today',
-    'Evening events for older children',
+    'Free events tomorrow',
+    'Evening events in the GTA this weekend',
     'Best-rated events in Toronto',
   ];
   protected readonly selected = computed(
@@ -73,8 +84,9 @@ export class EventSearchTools {
     const search = this.search();
     search.switch(search.mode() === mode ? 'Filters' : mode);
   }
-  protected propose(text: string) {
+  /** Use query runs the suggestion as Apply does (L2-405 criterion 5). */
+  protected run(text: string) {
     this.search().switch('Query');
-    this.search().edit(text);
+    this.search().applyFilter(text);
   }
 }
