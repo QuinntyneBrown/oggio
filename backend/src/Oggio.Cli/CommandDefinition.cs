@@ -69,6 +69,12 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
         new("tags remove", "Take tags off one event, restaurant or film.",
             Write, ["--kind", "--item", "--tag"],
             ["og tags remove --production --kind restaurant --item pasta-corner --tag \"18+\" --confirm"]),
+        new("tags rename", "Rename a tag on every event, restaurant and film. A name already in use merges the two.",
+            Write, ["--from", "--to"],
+            ["og tags rename --production --from \"Date night\" --to \"Date Night\" --dry-run"]),
+        new("tags delete", "Take a tag off every event, restaurant and film, and forget its colour and meaning.",
+            Write, ["--tag"],
+            ["og tags delete --local --tag \"Expensive\""]),
         new("restaurants list", "List restaurants with their status, cuisine, area, price range and photos.",
             ["--local", "--production", "--json"], [],
             ["og restaurants list --production",
@@ -200,6 +206,8 @@ public sealed record CommandDefinition(string Name, string Summary, string[] Swi
         ["--restaurant"] = "The restaurant's link, as Oggio Admin shows it: oggio.ca/restaurants/<link>. An old link works too.",
         ["--kind"] = "What the item is: event, restaurant or film.",
         ["--item"] = "The event's ID, the restaurant's link or ID, or the film's number.",
+        ["--from"] = "The tag to rename, in any letter case.",
+        ["--to"] = "The new name, 1 to 60 characters of plain text. A tag already in use merges the two.",
         ["--tag"] = "One tag, or several separated by commas. Each is 1 to 60 characters of plain text."
     };
 

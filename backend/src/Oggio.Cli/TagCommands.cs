@@ -9,13 +9,16 @@ using Oggio.Infrastructure.Transfer;
 namespace Oggio.Cli;
 
 /// <summary>
-/// og tags: lists the tags staff put on events, restaurants and films, and adds or removes them on one item (L2-397).
-/// Reading needs <c>oggio_tag_reader</c> in production and changing needs <c>oggio_tag_writer</c>.
+/// og tags: lists the tags staff put on events, restaurants and films, adds or removes them on one item (L2-397), and
+/// renames or deletes a tag on every item (L2-401). Reading needs <c>oggio_tag_reader</c> in production and changing
+/// needs <c>oggio_tag_writer</c>.
 /// </summary>
 internal static class TagCommands
 {
     private const string Actor = "og";
     private const string Procedure = "dbo.SetItemTags";
+    private const string RenameProcedure = "dbo.RenameItemTag";
+    private const string DeleteProcedure = "dbo.DeleteItemTag";
     /// <summary>The revision row every replica of the API reads to learn that tags changed.</summary>
     private const string Revision = "item-tags";
 
@@ -41,6 +44,7 @@ internal static class TagCommands
         var production = given.ContainsKey("--production");
         if (production == given.ContainsKey("--local")) return Usage("Choose exactly one of --local or --production.");
         var json = given.ContainsKey("--json");
+        if (verb is "rename" or "delete") return Everywhere(verb, production, json, given, output, error, environment, Usage);
         var kind = given.GetValueOrDefault("--kind")?.Trim();
         var named = given.GetValueOrDefault("--item")?.Trim();
         if (given.ContainsKey("--kind") != given.ContainsKey("--item")) return Usage("Name one item with both --kind and --item.");
@@ -118,6 +122,147 @@ internal static class TagCommands
             return report.Finish("failed", ExitCodes.Failed, new { }, "Nothing was changed.");
         }
     }
+
+    /// <summary>L2-401: renames, merges or deletes a tag on every item, as Manage tags does in Admin.</summary>
+    private static int Everywhere(string verb, bool production, bool json, Dictionary<string, string> given, TextWriter output,
+        TextWriter error, CliEnvironment environment, Func<string, int> usage)
+    {
+        var preview = given.ContainsKey("--dry-run");
+        if (preview && given.ContainsKey("--confirm")) return usage("Use --dry-run or --confirm, not both.");
+        var rename = verb == "rename";
+        var from = TagRules.Clean(given[rename ? "--from" : "--tag"]);
+        var to = rename ? TagRules.Clean(given["--to"]) : "";
+        // The same rules as the Admin API (L2-391 criterion 1), checked before a database opens.
+        if (rename && TagRules.Problem(to) is { } problem) return usage(problem);
+        var report = new TransferReport("tags " + verb, production ? "production" : "local", json, output, error, environment);
+        if (production && !preview && !given.ContainsKey("--confirm"))
+        {
+            error.WriteLine("A production change needs --confirm. Use --dry-run to see the change first.");
+            return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
+        }
+        Target target;
+        try { target = TargetResolver.Open(production, !preview, environment, error, Probe(production)); }
+        catch (TargetException refused)
+        {
+            error.WriteLine(refused.Message);
+            return report.Finish(refused.Exit == ExitCodes.Refused ? "refused" : "failed", refused.Exit, new { }, "Nothing was changed.");
+        }
+        using (target.Connection)
+        {
+            try
+            {
+                if (!preview && !CollectionEditStore.May(target.Connection, production, rename ? RenameProcedure : DeleteProcedure))
+                {
+                    error.WriteLine("Your sign-in cannot change tags. Ask an owner to add you to oggio_tag_writer.");
+                    return report.Finish("refused", ExitCodes.Refused, new { }, "Nothing was changed.");
+                }
+                var all = Read(target);
+                var (fromKey, toKey) = (TagRules.Key(from), TagRules.Key(to));
+                var carried = all.Where(tag => tag.Key == fromKey).OrderBy(tag => tag.Ticks).ToList();
+                if (carried.Count == 0)
+                {
+                    error.WriteLine(TagRules.NobodyUses(from));
+                    return report.Finish("invalid", ExitCodes.Usage, new { }, "Nothing was changed.");
+                }
+                var label = carried[0].Label;
+                var items = Count(carried.Count, "item");
+                // A name in use keeps the spelling first stored, and renaming to it merges the two.
+                var existing = rename && toKey != fromKey ? all.Where(tag => tag.Key == toKey).OrderBy(tag => tag.Ticks).FirstOrDefault() : null;
+                var into = existing?.Label ?? to;
+                var counts = rename ? (object)new { from = label, to = into, merged = existing != null, items = carried.Count } : new { tag = label, items = carried.Count };
+                var said = !rename ? $"“{label}” from {items}" : existing != null ? $"“{label}” into “{into}” on {items}" : $"“{label}” to “{into}” on {items}";
+                if (preview)
+                    return report.Finish("dry-run", ExitCodes.Success, counts, $"Would {(existing != null ? "merge" : verb)} {said}.");
+                using (var transaction = target.Connection.BeginTransaction())
+                {
+                    if (rename) Rename(target, transaction, fromKey, toKey, into);
+                    else Delete(target, transaction, fromKey);
+                    transaction.Commit();
+                }
+                return report.Finish("completed", ExitCodes.Success, counts,
+                    $"{(!rename ? "Deleted" : existing != null ? "Merged" : "Renamed")} {said}.");
+            }
+            catch (OperationCanceledException) { error.WriteLine("Cancelled."); }
+            catch (DbException) { error.WriteLine("og could not change the tags. Check them with og tags list."); }
+            // A stack trace could quote stored values.
+            catch (Exception) { error.WriteLine("og could not complete the command."); }
+            return report.Finish("failed", ExitCodes.Failed, new { }, "Nothing was changed.");
+        }
+    }
+
+    /// <summary>
+    /// Moves every row of <paramref name="fromKey"/> to <paramref name="toKey"/>, once per item, in the spelling
+    /// <paramref name="label"/>. The style moves with it unless the new key is in use, whose style is kept.
+    /// </summary>
+    private static void Rename(Target target, DbTransaction transaction, string fromKey, string toKey, string label)
+    {
+        if (target.Production)
+        {
+            Run(target, transaction, RenameProcedure, ("@From", fromKey), ("@To", toKey), ("@Label", label), ("@By", Actor));
+            return;
+        }
+        var inUse = Scalar(target, transaction, "SELECT COUNT(*) FROM ItemTags WHERE Key = @To", ("@To", toKey)) > 0 && fromKey != toKey;
+        Execute(target, transaction, "DELETE FROM ItemTags WHERE Key = @From AND @From <> @To AND EXISTS (SELECT 1 FROM ItemTags t " +
+            "WHERE t.Kind = ItemTags.Kind AND t.ItemId = ItemTags.ItemId AND t.Key = @To)", ("@From", fromKey), ("@To", toKey));
+        Execute(target, transaction, "UPDATE ItemTags SET Key = @To, Label = @Label WHERE Key = @From", ("@From", fromKey), ("@To", toKey), ("@Label", label));
+        if (fromKey != toKey)
+        {
+            if (!inUse)
+                Execute(target, transaction, "UPDATE TagStyles SET Key = @To, UpdatedBy = @By WHERE Key = @From " +
+                    "AND NOT EXISTS (SELECT 1 FROM TagStyles WHERE Key = @To)", ("@From", fromKey), ("@To", toKey), ("@By", Actor));
+            Execute(target, transaction, "DELETE FROM TagStyles WHERE Key = @From", ("@From", fromKey));
+        }
+        Touch(target, transaction, new JsonObject { ["renamed"] = fromKey, ["to"] = toKey, ["actor"] = Actor });
+    }
+
+    /// <summary>Takes a tag off every item and forgets its style.</summary>
+    private static void Delete(Target target, DbTransaction transaction, string key)
+    {
+        if (target.Production)
+        {
+            Run(target, transaction, DeleteProcedure, ("@Key", key), ("@By", Actor));
+            return;
+        }
+        Execute(target, transaction, "DELETE FROM ItemTags WHERE Key = @Key", ("@Key", key));
+        Execute(target, transaction, "DELETE FROM TagStyles WHERE Key = @Key", ("@Key", key));
+        Touch(target, transaction, new JsonObject { ["deleted"] = key, ["actor"] = Actor });
+    }
+
+    private static void Run(Target target, DbTransaction transaction, string procedure, params (string Name, object Value)[] values)
+    {
+        using var command = target.Connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandType = System.Data.CommandType.StoredProcedure;
+        command.CommandText = procedure;
+        foreach (var (name, value) in values) Add(command, name, value);
+        command.ExecuteNonQuery();
+    }
+
+    private static void Execute(Target target, DbTransaction transaction, string sql, params (string Name, object Value)[] values)
+    {
+        using var command = target.Connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        foreach (var (name, value) in values) Add(command, name, value);
+        command.ExecuteNonQuery();
+    }
+
+    private static long Scalar(Target target, DbTransaction transaction, string sql, params (string Name, object Value)[] values)
+    {
+        using var command = target.Connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        foreach (var (name, value) in values) Add(command, name, value);
+        return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>Changes the revision row, which is how every replica of the API learns that tags changed.</summary>
+    private static void Touch(Target target, DbTransaction transaction, JsonObject what) =>
+        Execute(target, transaction, "INSERT INTO AdminDocuments (Id, Data, Version) VALUES (@Id, @Data, @Version) " +
+            "ON CONFLICT(Id) DO UPDATE SET Data = excluded.Data, Version = excluded.Version",
+            ("@Id", Revision), ("@Data", what.ToJsonString()),
+            // SQLite holds a Guid as upper-case text, which is how the API reads it back.
+            ("@Version", Guid.NewGuid().ToString().ToUpperInvariant()));
 
     private static int List(bool production, bool json, string? kind, string? named, TextWriter output, TextWriter error, CliEnvironment environment)
     {
