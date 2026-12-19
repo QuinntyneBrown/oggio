@@ -15,6 +15,8 @@ export interface CarouselEvent {
   url: string;
   score: number | null;
   provider?: string | null;
+  /** What Today's vibe chips filter by (L2-415): outdoors, animals, creative, culture, music, active, free, little. */
+  vibes?: string[];
 }
 
 export interface TodayCarousel {

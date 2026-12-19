@@ -13,7 +13,11 @@ namespace Oggio.Api.Controllers;
 
 public sealed record CarouselCard(string Id, string Title, string Venue, DateTimeOffset Start, int? Minutes,
     string Mode, decimal? Price, string? ImagePath, string Url, int? Score, string? Provider,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Cost = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Cost = null)
+{
+    // What Today's vibe chips filter by (L2-415). A catalogue-only event knows only whether it is free.
+    public string[] Vibes { get; init; } = [];
+}
 public sealed record TodayCarousel(string Slug, string Title, string Note, string Size, int Count,
     CarouselCard[] Events,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CollectionSlug,
@@ -148,12 +152,13 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
                 // A catalogue-only event has no public page, so only a picture Oggio hosts can show.
                 var card = entry.Card;
                 return new(key, card.Title, card.Venue, TimeZoneInfo.ConvertTime(entry.Start, zone), null, mode,
-                    null, EventPages.Hosted(card.Photo), "", card.Score, null, card.Cost);
+                    null, EventPages.Hosted(card.Photo), "", card.Score, null, card.Cost)
+                { Vibes = string.Equals(card.Cost, "Free", StringComparison.OrdinalIgnoreCase) ? ["free"] : [] };
             }
             var (_, item, minutes, _, _) = eligible[key];
             return new(key, item.Title, item.Venue, TimeZoneInfo.ConvertTime(item.Start, zone), minutes, mode,
                 item.Price, Cover(key) ?? EventPages.Hosted(item.ImagePath),
-                item.Url, found.GetValueOrDefault(key)?.Number, item.Provider);
+                item.Url, found.GetValueOrDefault(key)?.Number, item.Provider) { Vibes = Oggio.Domain.Vibes.Of(item) };
         }
 
         var ranked = candidates.Where(x => sourceIds.Contains(Verification.EventId(x.Event)))

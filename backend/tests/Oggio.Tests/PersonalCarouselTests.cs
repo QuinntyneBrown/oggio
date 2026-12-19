@@ -172,7 +172,7 @@ public class PersonalCarouselTests
             .Select(e => e.GetProperty("id").GetString()).Distinct().Count(), day.GetProperty("total").GetInt32());
         Assert.Equal(["count", "events", "note", "size", "slug", "title"],
             rows[0].EnumerateObject().Select(p => p.Name).Order());
-        Assert.Equal(["id", "imagePath", "minutes", "mode", "price", "provider", "score", "start", "title", "url", "venue"],
+        Assert.Equal(["id", "imagePath", "minutes", "mode", "price", "provider", "score", "start", "title", "url", "venue", "vibes"],
             rows[0].GetProperty("events")[0].EnumerateObject().Select(p => p.Name).Order());
         var page = await home.GetFromJsonAsync<JsonElement>(Family + "/" + rows[0].GetProperty("slug").GetString());
         Assert.Equal("Because Leo loves swimming", page.GetProperty("title").GetString());

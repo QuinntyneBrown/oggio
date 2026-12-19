@@ -249,7 +249,9 @@ public sealed class CarouselSourceTests : IAsyncLifetime
         Assert.Equal(4, list.GetProperty("total").GetInt32());
 
         var film = carousel.GetProperty("films")[1];
-        Assert.Equal(["certificate", "genres", "id", "overview", "poster", "release", "runtime", "title"], film.EnumerateObject().Select(x => x.Name).Order());
+        Assert.Equal(["certificate", "genres", "id", "overview", "poster", "release", "runtime", "title", "vibes"], film.EnumerateObject().Select(x => x.Name).Order());
+        // A film always carries Culture for Today's vibe chips (L2-415 criterion 3).
+        Assert.Equal(["culture"], film.GetProperty("vibes").EnumerateArray().Select(v => v.GetString()));
         Assert.Equal((4101, "G", 88, "2026-12-23", "/api/films/4101/poster"), (film.GetProperty("id").GetInt32(), film.GetProperty("certificate").GetString(),
             film.GetProperty("runtime").GetInt32(), film.GetProperty("release").GetString(), film.GetProperty("poster").GetString()));
         var place = carousel.GetProperty("restaurants")[1];

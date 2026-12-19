@@ -10,6 +10,9 @@ namespace Oggio.Api;
 /// <summary>A film in a carousel: what <c>GET /api/films</c> gives for it, and nothing staff-only (L2-414 criterion 6).</summary>
 public sealed record CarouselFilm(int Id, string Title, string Certificate, int Runtime, DateOnly Release, string Poster, string Genres, string Overview)
 {
+    // A film is always Culture for Today's vibe chips (L2-415 criterion 3).
+    public string[] Vibes => ["culture"];
+
     internal static CarouselFilm From(Film film) =>
         new(film.Id, film.Title, film.Certificate, film.Runtime, film.Release, film.Poster, film.Genres, film.Overview);
 }
