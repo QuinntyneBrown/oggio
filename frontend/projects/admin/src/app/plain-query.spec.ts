@@ -1,6 +1,9 @@
+// Acceptance Test
+// Traces to: L2-405
+// Description: Plain words that name a tag in use become a tag condition, past a small spelling mistake.
+import { describe, expect, it } from 'vitest';
 import { type PlainContext, writeQuery } from './plain-query';
 
-// L2-405 criteria 6 and 7: tags in plain words (issue 790).
 describe('writeQuery with tags', () => {
   const context: PlainContext = {
     today: '2026-06-12',
