@@ -1,0 +1,35 @@
+@startuml
+title UML sequence behaviour — Undo a swipe
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Editor" as u
+box "Frontend" #E0F2FE
+  participant "SwipeView" as v
+  participant "Deck" as d
+  participant "Events" as e
+end box
+box "Backend — Oggio API" #D1FADF
+  participant "AdminTagsController" as t
+end box
+u -> v : "Undo", "Undo last swipe" or "U"
+v -> d : Read the last step
+alt the step added tags
+  v -> t : PUT /api/admin/tags/event/{id} without the added tags
+  alt saved
+    t --> v : 200 with the tags as stored
+    v -> e : retag(id, tags)
+    v -> d : back()
+    v --> u : Previous card on top. "Removed Date Night, Rainy day" (L2-408)
+  else failed
+    t --> v : 4xx or 5xx
+    v --> u : Deck stays. "Couldn’t undo. Try again."
+  end
+else a skip, or nothing was added
+  v -> d : back()
+  v --> u : Previous card on top
+end
+@enduml
