@@ -47,6 +47,8 @@ export interface Stage {
   dispose(): void;
 }
 
+/** Renderers that draw with the processor. */
+const SOFTWARE = /swiftshader|llvmpipe|software/i;
 const DEPTH = 90;
 const RADIUS = 24;
 const PARTICLES = 140;
@@ -88,6 +90,30 @@ export function createStage(host: HTMLElement, options: StageOptions): Promise<S
   });
 }
 
+interface Adapter {
+  isFallbackAdapter?: boolean;
+  info?: { isFallbackAdapter?: boolean };
+}
+
+/**
+ * What this browser can draw the stage with. Graphics drawn by the processor in place of a graphics
+ * card are refused: they make the page slow, and the CSS looks nearly the same.
+ */
+export async function capable(): Promise<'webgpu' | 'webgl' | null> {
+  const gpu = (navigator as unknown as { gpu?: { requestAdapter(): Promise<Adapter | null> } }).gpu;
+  const adapter = await gpu?.requestAdapter().catch(() => null);
+  if (adapter && !adapter.isFallbackAdapter && !adapter.info?.isFallbackAdapter) return 'webgpu';
+  const context = document
+    .createElement('canvas')
+    .getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+  if (!context) return null;
+  // Some browsers hand out a processor-drawn context all the same. Its name gives it away.
+  const names = context.getExtension('WEBGL_debug_renderer_info');
+  const name = names ? String(context.getParameter(names.UNMASKED_RENDERER_WEBGL)) : '';
+  context.getExtension('WEBGL_lose_context')?.loseContext();
+  return SOFTWARE.test(name) ? null : 'webgl';
+}
+
 interface StackCard {
   id: string;
   group: Group;
@@ -104,11 +130,17 @@ interface StackCard {
 }
 
 async function build(host: HTMLElement, { reduced, lost }: StageOptions): Promise<Stage> {
+  // Asked before Three.js is fetched, so a browser that cannot draw it never downloads it.
+  const kind = await capable();
+  if (!kind) throw new Error('This browser has no fast graphics.');
   const THREE = await import('three/webgpu');
   const { uniform, uv, float, length, smoothstep } = await import('three/tsl');
 
-  const gpu = !!(navigator as Navigator & { gpu?: unknown }).gpu;
-  const renderer = new THREE.WebGPURenderer({ antialias: true, alpha: true, forceWebGL: !gpu });
+  const renderer = new THREE.WebGPURenderer({
+    antialias: true,
+    alpha: true,
+    forceWebGL: kind === 'webgl',
+  });
   await renderer.init();
   // No more than twice the screen's base density, however dense the screen.
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -331,6 +363,8 @@ async function build(host: HTMLElement, { reduced, lost }: StageOptions): Promis
   let empty = false;
   const blend = new THREE.Color();
   let last = performance.now();
+  // Frames that keep arriving late mean the graphics cost more than they give.
+  let late = 0;
 
   const put = (card: StackCard) => {
     const at = slot(Math.max(0, card.place), cardHeight);
@@ -350,8 +384,13 @@ async function build(host: HTMLElement, { reduced, lost }: StageOptions): Promis
 
   void renderer.setAnimationLoop(() => {
     const now = performance.now();
-    const elapsed = Math.min(0.05, (now - last) / 1000);
+    const gap = now - last;
+    const elapsed = Math.min(0.05, gap / 1000);
     last = now;
+    // Under about 20 frames a second for two seconds running, or a few frames that each take most of
+    // a second: the view takes its CSS back. One long gap is a tab that was hidden, and passes.
+    late = gap > 50 ? late + Math.min(20, Math.floor(gap / 50)) : Math.max(0, late - 1);
+    if (late > 40) return gone();
     // With reduced motion nothing eases: each thing is where it belongs at once.
     const ease = reduced ? 1 : 1 - Math.exp(-elapsed * 14);
 

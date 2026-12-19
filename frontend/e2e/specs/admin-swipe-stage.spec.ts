@@ -1,6 +1,9 @@
 // Acceptance Test
 // Traces to: L2-411
 // Description: The Swipe card's stack, glow and burst are drawn with Three.js on WebGPU or WebGL, or with CSS when neither starts, and Swipe works the same in all three.
+// The WebGL and WebGPU checks need a browser with a graphics card, and skip without one. A headless
+// browser draws with the processor, which the stage refuses. To run them on a Mac, start Chromium
+// with --use-angle=metal --enable-unsafe-webgpu --enable-features=WebGPU.
 import { expect, test } from '../fixtures/admin-films';
 import { appearances } from '../fixtures/reflow';
 
@@ -46,6 +49,22 @@ test('with neither WebGPU nor WebGL, CSS draws the stack and the glow', async ({
   await expect(stage.behind.first()).toBeVisible();
   await tagsAndUndoes(stage);
   expect(await stage.bursts()).toBe(0);
+});
+
+test('graphics drawn by the processor are refused, and Three.js is not fetched for them', async ({
+  stage,
+}) => {
+  await stage.softwareGraphics();
+  await stage.open('/events');
+  await expect(stage.events).toHaveCount(5);
+  const asked = stage.scripts();
+  await stage.show('Swipe');
+  await expect(stage.settled).toBeVisible();
+  expect(await stage.renderer()).toBe('css');
+  await expect(stage.canvas).toHaveCount(0);
+  // Only the small part that asks what the browser can draw.
+  expect(asked.size).toBe(1);
+  await tagsAndUndoes(stage);
 });
 
 test('graphics that take over 5 seconds to start leave the CSS, and Swipe works meanwhile', async ({
@@ -123,7 +142,9 @@ test('Three.js is fetched the first time Swipe opens, and not before', async ({ 
   await stage.show('Swipe');
   await expect(stage.settled).toBeVisible();
   const fetched = [...asked].filter((script) => !before.has(script));
+  // The part that asks what the browser can draw, and Three.js itself where it can.
   expect(fetched.length).toBeGreaterThan(0);
+  if ((await stage.renderer()) !== 'css') expect(fetched.length).toBeGreaterThan(1);
   // Back and forth fetches nothing more.
   const after = new Set(asked);
   await stage.show('List');

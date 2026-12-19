@@ -24,6 +24,22 @@ export class AdminSwipeStagePage extends AdminSwipePage {
       Object.defineProperty(navigator, 'gpu', { get: () => undefined }),
     );
   }
+  /** A browser that draws WebGL with the processor, as one with no graphics card does. Call before the page opens. */
+  softwareGraphics() {
+    return this.page.addInitScript(() => {
+      Object.defineProperty(navigator, 'gpu', { get: () => undefined });
+      const original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (
+        this: HTMLCanvasElement,
+        kind: string,
+        options?: { failIfMajorPerformanceCaveat?: boolean },
+      ) {
+        return /webgl/.test(kind) && options?.failIfMajorPerformanceCaveat
+          ? null
+          : (original as (...all: unknown[]) => unknown).apply(this, [kind, options]);
+      } as typeof original;
+    });
+  }
   /** A browser whose WebGPU never answers. Call before the page opens. */
   stalledGraphics() {
     return this.page.addInitScript(() =>
@@ -70,14 +86,27 @@ export class AdminSwipeStagePage extends AdminSwipePage {
   canAnimateViews() {
     return this.page.evaluate(() => 'startViewTransition' in document);
   }
-  /** What this browser can draw with, asked on a blank page so nothing of the app is in the way. */
+  /** What this browser can draw with, asked on a page with nothing of the app in the way. */
   async can() {
-    await this.page.goto('about:blank');
+    // A file of the site, not a blank page: WebGPU is offered to a secure origin only.
+    await this.open('/appearance.js');
     return this.page.evaluate(async () => {
-      const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
+      interface Adapter {
+        isFallbackAdapter?: boolean;
+        info?: { isFallbackAdapter?: boolean };
+      }
+      const gpu = (navigator as unknown as { gpu?: { requestAdapter(): Promise<Adapter | null> } })
+        .gpu;
+      const adapter = await gpu?.requestAdapter().catch(() => null);
+      const context = document
+        .createElement('canvas')
+        .getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+      const names = context?.getExtension('WEBGL_debug_renderer_info');
+      const name = names ? String(context!.getParameter(names.UNMASKED_RENDERER_WEBGL)) : '';
       return {
-        webgl: !!document.createElement('canvas').getContext('webgl2'),
-        webgpu: !!(await gpu?.requestAdapter().catch(() => null)),
+        // Graphics drawn by the processor do not count: the stage refuses them.
+        webgl: !!context && !/swiftshader|llvmpipe|software/i.test(name),
+        webgpu: !!adapter && !adapter.isFallbackAdapter && !adapter.info?.isFallbackAdapter,
       };
     });
   }
