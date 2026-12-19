@@ -327,7 +327,6 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
     <span class="adm-summary">
       <span><b class="adm-crop" title="{name}">{name}</b>{flag(i("home")+"Home") if is_live else ""}</span>
       <small class="adm-crop" title="{escape(event.venue)}">{event.day} · {escape(event.venue)}{checked}</small>
-      {tag_list(EVENT_TAGS.get(event.key, []), 3, ("Date Night",) if state == "tags" else ())}
       <span class="adm-compact">{compact}<span class="adm-issue adm-count">{i("images")}{count}</span>{issue}<span>{status}</span></span>
     </span>
   </a>
@@ -338,9 +337,24 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
     <summary aria-label="Actions for {name}" title="Actions for {name}">{icon("more")}</summary>
     <div class="adm-menu">{actions}</div>
   </details>
+  {row_tags(event, state)}
 </li>'''
 
-    from tags import EVENT_TAGS, tag_filter, tag_list
+    from tags import EVENT_TAGS, tag_field, tag_filter, tag_list
+
+    # Tags added and removed right in the row (L2-405). "row-tags" opens the Lego club's field, "row-tags-failed" shows a failed save.
+    def row_tags(event, state):
+        labels = EVENT_TAGS.get(event.key, [])
+        name = escape(event.title)
+        if state in ("row-tags", "row-tags-failed") and event.key == "lego":
+            field = tag_field(labels, fid="row-tags", typed="" if state == "row-tags-failed" else "Fam",
+                              state="failed" if state == "row-tags-failed" else "create")
+            return (f'<div class="adm-rowtags"><div class="adm-tagedit" role="group" aria-label="Tags of {name}">{field}'
+                    + button("Done", path("events"), "btn btn--secondary btn--sm") + '</div></div>')
+        edit = "Edit tags" if labels else "Add tags"
+        return ('<div class="adm-rowtags">' + tag_list(labels, 3, ("Date Night",) if state == "tags" else ())
+                + button(i("pencil" if labels else "plus") + edit + f'<span class="sr-only"> for {name}</span>',
+                         path("events", "row-tags"), "adm-rowtags__edit") + '</div>')
 
     def events(state, live=LIVE):
         base = [] if state == "empty" else [CONCERT, *EVENTS] if state == "original" else EVENTS
@@ -428,9 +442,9 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
                 body += button("Show more events", path("events"), "btn btn--block")
         return shell("events", head + body, opened=state == "account")
 
-    group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117 L2-120 L2-128 L2-394",
+    group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117 L2-120 L2-128 L2-394 L2-405",
           {st: events(st) for st in ("default", "loading", "empty", "error", "results", "no-results", "needs", "review", "drafts",
-                                     "activities", "activity-search", "filters", "tags", "query", "invalid", "ask", "saved",
+                                     "activities", "activity-search", "filters", "tags", "row-tags", "row-tags-failed", "query", "invalid", "ask", "saved",
                                      "menu-dino", "menu-lanterns", "menu-lego", "menu-seashore", "account", "original", "paged")}, route="/events")
 
     def preview(event, phone):

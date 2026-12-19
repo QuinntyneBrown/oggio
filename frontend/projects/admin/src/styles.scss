@@ -305,9 +305,21 @@ h2 .chip {
   height: 0.75rem;
   min-height: 0;
 }
+// Under the text, as a row's tags are (L2-405).
+.blank > .tags {
+  grid-column: 1 / -1;
+  height: 2.5rem;
+  margin-top: -0.5rem;
+  padding-inline-start: 6rem;
+}
 @media (min-width: 36rem) {
   .blank {
     padding-inline: 0.75rem;
+  }
+}
+@media (min-width: 48rem) {
+  .blank > .tags {
+    padding-inline-start: 7rem;
   }
 }
 // An event's picture in a list. 80 by 56, and 96 by 64 beside a sidebar.

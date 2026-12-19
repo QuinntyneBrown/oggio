@@ -118,6 +118,10 @@ def tall(markup):
     return adm(f'<div style="padding-bottom: 15rem">{markup}</div>', "28rem")
 
 
+# A row of the Events list with its field open (L2-405).
+ROW_OPEN = part("pages/admin-events/row-tags", "adm-rowtags", 4)
+
+
 tag_field = {
     "slug": "tag-field",
     "name": "Tag field",
@@ -125,7 +129,7 @@ tag_field = {
     "admin": True,
     "lead": "Add and remove the tags of one event, restaurant or film, picking from tags already in use.",
     "native": "<code>&lt;input role=\"combobox\"&gt;</code> with a <code>role=\"listbox\"</code>",
-    "overview": "<p>Use wherever staff edit one item: an event’s details, the restaurant form, a film on Film feed and a result on Tags. "
+    "overview": "<p>Use wherever staff edit one item: an event’s details, the restaurant form, a film on Film feed, a result on Tags and a row of the Events list, where “Add tags” or “Edit tags” opens it under the row and “Done” closes it. "
                 "It suggests tags already in use, most used first, so one idea is not spelled several ways, and offers to create a tag when nothing matches. "
                 "Each change saves by itself; there is no Save button. A viewer sees the tags and no box.</p>",
     "anatomy": {"figure": tall(OPEN), "parts": [("Label", "“Tags”, with “Admin only” beside it."), ("Tags", "One removable <a href=\"tag.html\">tag</a> each."), ("Box", "Where a tag is typed."),
@@ -137,6 +141,7 @@ tag_field = {
         {"title": "Create", "html": tall(CREATE), "caption": "Text that matches no tag offers to create it."},
         {"title": "Invalid", "html": adm(INVALID, "28rem"), "caption": "Over 60 characters: the message replaces the hint and the tag is not added."},
         {"title": "Save failed", "html": adm(FAILED, "28rem"), "caption": "The tags return to what is stored."},
+        {"title": "In a row", "html": adm(ROW_OPEN), "caption": "On the Events list, under the event, with “Done”. One row at a time."},
     ],
     "sizes": {"na": "One size. The box is at least 44px tall and grows as tags wrap."},
     "states": {"na": "Rest, open, invalid and failed are shown above. Focus puts the focus ring on the whole box."},
@@ -160,8 +165,8 @@ tag_field = {
     ],
     "code": FIELD_CODE,
     "classes": [(".adm-tagfield", "The field."), (".adm-tagfield__box / --invalid", "The box that holds the tags and the input."), (".adm-tagfield__input", "The text box."),
-                (".adm-tagfield__options", "The suggestions."), (".adm-tagfield__read", "The tags of a viewer."), (".adm-tagedit", "The panel that holds the field under a row.")],
-    "sources": ["pages/admin-event-details/default", PAGE + "editing", PAGE + "creating", PAGE + "tag-invalid", PAGE + "save-failed", "pages/admin-add-restaurant/edit", "pages/admin-film-feed/tags"],
+                (".adm-tagfield__options", "The suggestions."), (".adm-tagfield__read", "The tags of a viewer."), (".adm-tagedit", "The panel that holds the field under a row."), (".adm-rowtags / __edit", "A row’s tags and its “Add tags” or “Edit tags” button, under the event on the Events list.")],
+    "sources": ["pages/admin-event-details/default", PAGE + "editing", PAGE + "creating", PAGE + "tag-invalid", PAGE + "save-failed", "pages/admin-add-restaurant/edit", "pages/admin-film-feed/tags", "pages/admin-events/row-tags", "pages/admin-events/row-tags-failed"],
     "drift": "none.",
 }
 
