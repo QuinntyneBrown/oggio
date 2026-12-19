@@ -104,8 +104,10 @@ for (const back of ['the page', 'the browser'])
     const card = row.getByRole('listitem').nth(6);
     const link = card.getByRole('link', { name: 'Share Outing a3', exact: true });
     const track = row.getByRole('list');
-    // Its own stop, after the card and outside its link.
+    // Its own stop, after the card and its heart, outside its link.
     await card.getByRole('link', { name: /new tab/ }).focus();
+    await page.keyboard.press('Tab');
+    await expect(card.getByRole('button', { name: 'Save Outing a3' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(link).toBeFocused();
     expect(await link.evaluate((x) => !!x.parentElement!.closest('a'))).toBe(false);
