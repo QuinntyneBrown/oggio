@@ -43,7 +43,7 @@ The API sends the Oggio score as `score: number | null` and `scoreNew: boolean`;
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
 | [`L2-136`](../../../specs/L2.md#l2-136-carousel-layout-and-scrolling) | `L1-027` | A carousel shall be a labelled region whose list scrolls sideways in one of two sizes, with scroll buttons from MD, snapping, keyboard reach and no motion of its own. |
-| [`L2-137`](../../../specs/L2.md#l2-137-carousel-event-card) | `L1-027` | An event card shall show the image, time, travel, price, title, venue, Free label and score inside one link to the original listing. |
+| [`L2-137`](../../../specs/L2.md#l2-137-carousel-poster-card) | `L1-027` | An event card shall show the image, time, travel, price, title, venue, Free label and score inside one link to the original listing. |
 
 <details>
 <summary>L2-136: Carousel layout and scrolling · Gap in the spec baseline</summary>

@@ -1,0 +1,33 @@
+@startuml
+title UML sequence behaviour — Narrow Today by vibe and day
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+actor "Household member" as m
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "ChipRow (Vibe)" as v
+  participant "TodayFilters" as f
+  participant "TodayTop" as t
+  participant "TodayCarousels" as c
+  participant "Announcement" as a
+end box
+m -> v : Choose "Outdoors"
+v -> f : vibe.set('outdoors')
+f --> t : shown() recomputes
+t --> m : L2-416 Only outdoor cards, ranks kept
+f --> c : rows() recomputes
+c --> m : L2-415 Rows with no card hidden
+c -> a : "12 events match"
+m -> c : Choose "This weekend" (When)
+c -> f : when.set('weekend')
+f --> c : rows() keeps weekend starts
+alt No row left
+  c --> m : "Nothing in our collections matches that yet." + Clear filters
+  m -> c : Clear filters
+  c -> f : clear()
+  f --> c : All rows return
+end
+@enduml

@@ -34,7 +34,7 @@ This journey covers 28 acceptance criteria. The last column pairs each numbered 
 | Requirement | Detailed design | Criterion → scene |
 |---|---|---|
 | [L2-032 · Today heading and pick count](../../specs/L2.md#l2-032-today-heading-and-pick-count) | [Display daily picks](../../detailed-designs/today/display-daily-picks/README.md#requirements) | 1 → [03](slides.html#3) · 2 → [04](slides.html#4) · 3 → [11](slides.html#11) · 4 → [03](slides.html#3) |
-| [L2-033 · Lead pick card](../../specs/L2.md#l2-033-lead-pick-card) | [Display daily picks](../../detailed-designs/today/display-daily-picks/README.md#requirements) | 1 → [05](slides.html#5) |
+| [L2-033 · Pick strip](../../specs/L2.md#l2-033-pick-strip) | [Display daily picks](../../detailed-designs/today/display-daily-picks/README.md#requirements) | 1 → [05](slides.html#5) |
 | [L2-034 · Second pick](../../specs/L2.md#l2-034-second-pick) | [Display daily picks](../../detailed-designs/today/display-daily-picks/README.md#requirements) | 1 → [04](slides.html#4) |
 | [L2-037 · Today loading and error](../../specs/L2.md#l2-037-today-loading-and-error) | [Handle quiet days and retries](../../detailed-designs/today/handle-quiet-days-and-retries/README.md#requirements) | 1 → [10](slides.html#10) · 2 → [10](slides.html#10) |
 | [L2-044 · Exclusion rules](../../specs/L2.md#l2-044-exclusion-rules) | [Filter unsuitable activities](../../detailed-designs/recommendations/filter-unsuitable-activities/README.md#requirements) | 1 → [09](slides.html#9) · 2 → [09](slides.html#9) · 3 → [09](slides.html#9) · 4 → [12](slides.html#12) · 5 → [09](slides.html#9) · 6 → [09](slides.html#9) · 7 → [08](slides.html#8) |

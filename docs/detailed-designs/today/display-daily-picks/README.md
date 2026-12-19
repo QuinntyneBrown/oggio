@@ -24,7 +24,7 @@ A pick is a verified outing that fits the household today. Oggio presents the be
 | L2 ID | Refines (L1) | Requirement |
 |---|---|---|
 | [`L2-032`](../../../specs/L2.md#l2-032-today-heading-and-pick-count) | `L1-008` | Given two picks for Maya's household, when Today renders, then the heading is "Two good things today, Maya." |
-| [`L2-033`](../../../specs/L2.md#l2-033-lead-pick-card) | `L1-008` | Lead pick card (superseded for layout by L2-236 and L2-237) |
+| [`L2-033`](../../../specs/L2.md#l2-033-pick-strip) | `L1-008` | Lead pick card (superseded for layout by L2-236 and L2-237) |
 | [`L2-034`](../../../specs/L2.md#l2-034-second-pick) | `L1-008` | Superseded by L2-236: given two picks, when Today renders, then the second is the second pick card of the strip, and "Also good today" is not shown. |
 | [`L2-038`](../../../specs/L2.md#l2-038-today-messages) | `L1-008` | Given setup just completed, when Today first renders, then the success message "You're all set, {name}. Here's today." appears with "OK" and does not reappear on reload. |
 

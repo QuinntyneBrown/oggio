@@ -1,0 +1,75 @@
+@startuml
+title UML class structure — Refresh Today
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+package "Oggio.Domain" {
+  class Vibes <<static>> {
+    +All : string[]
+    +Of(item : Listing) : string[]
+    +Film : string[]
+  }
+}
+package "Oggio.Api" {
+  class CarouselCard <<record>> {
+    +Id : string
+    +Title : string
+    +Venue : string
+    +Start : DateTimeOffset
+    +Minutes : int?
+    +Mode : string
+    +Price : decimal?
+    +ImagePath : string?
+    +Url : string
+    +Score : int?
+    +Provider : string?
+    +Vibes : string[]
+  }
+  class TodayTop <<record>> {
+    +Events : CarouselCard[]
+  }
+  class TodayTopController {
+    -Fewest : int = 3
+    -Shown : int = 10
+    +Read(token) : Task<TodayTop>
+  }
+}
+package "@oggio/today" {
+  class TodayFilters <<service>> {
+    +vibe : WritableSignal<Vibe>
+    +when : WritableSignal<When | null>
+    +keeps(event, today) : boolean
+    +clear() : void
+  }
+  class TodayTop as TopRow <<component>> {
+    #source : HttpResourceRef<TodayTop>
+    #shown : Signal<RankedEvent[]>
+  }
+}
+package "@oggio/components" {
+  class PosterCard <<component>> {
+    +event : CarouselEvent
+    +today : string
+    +rank : number | undefined
+    #saved : Signal<'idle' | 'saving' | 'saved'>
+    #save() : Promise<void>
+  }
+  class PickStrip <<component>> {
+    +pick : Pick
+    #menu : WritableSignal<boolean>
+  }
+  class ChipRow <<component>> {
+    +label : string
+    +options : Chip[]
+    +value : ModelSignal<string | null>
+    +clearable : boolean
+    +dated : boolean
+  }
+}
+TodayTopController --> TodayTop
+TodayTop "1" *-- "0..10" CarouselCard
+CarouselCard ..> Vibes
+TopRow --> TodayFilters
+TopRow --> PosterCard
+@enduml
