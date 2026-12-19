@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-115, L2-250, L2-251, L2-252
+// Traces to: L2-115, L2-250, L2-251, L2-252, L2-405
 // Description: Editors can share a filtered event inventory including drafts.
 import { expect, test } from '../fixtures/admin';
 import { score } from '../fixtures/admin-scores';
@@ -111,20 +111,17 @@ test('a household query cannot replace the last valid results', async ({ events 
   }
 });
 
-test('ask proposes a query for review and a saved query restores it', async ({
-  events,
-  picker,
-}) => {
-  await picker.model('activity IN ("reading")');
+test('ask writes a query from plain words and a saved query restores it', async ({ events }) => {
   await events.open();
   await expect(events.button('Ask')).toBeVisible();
   await events.act('Ask');
-  await events.act('Free events today');
-  await expect(events.prompt).toHaveValue('Free events today');
-  await events.act('Suggest query');
-  await expect(events.query.input).toHaveValue('activity IN ("reading")');
+  await events.act('Free events tomorrow');
+  await expect(events.prompt).toHaveValue('Free events tomorrow');
+  await events.askFor('Reading');
+  await expect(events.suggestion).toHaveText('activity IN ("reading")');
   await expect(events.rows).toHaveCount(5);
-  await events.act('Apply');
+  await events.act('Use query');
+  await expect(events.query.input).toHaveValue('activity IN ("reading")');
   await expect(events.rows).toHaveCount(1);
   await events.act('Save search');
   await events.nameSearch('Books');

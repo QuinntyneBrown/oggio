@@ -576,6 +576,16 @@ button.adm-back { padding: 0; border: 0; background: none; cursor: pointer; }
 .pick-query { display: block; width: 100%; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg); background: var(--color-bg-surface); color: inherit; font: var(--font-size-sm) / 1.5 ui-monospace, monospace; resize: vertical; }
 .pick-ask { display: grid; gap: var(--space-2); }
 .pick-ask .pick-query { font-family: var(--font-family-sans); font-size: var(--font-size-md); }
+/* Ask in plain words (L2-405): the words, then a checked query to copy or use. */
+.pick-ask-panel { gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--color-border-default); border-radius: var(--radius-xl); background: var(--color-bg-surface); }
+.pick-ask-panel > .pick-name { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-2); margin: 0; }
+.pick-ask-go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.pick-ask-go .btn { width: auto; }
+.pick-suggestion { display: grid; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--color-border-default); border-radius: var(--radius-lg); background: var(--color-bg-subtle); }
+.pick-suggestion > .pick-name { margin: 0; }
+.pick-code { display: block; font: var(--text-code); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--color-fg-default); }
+.pick-suggestion__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pick-suggestion .pick-done { min-height: 1lh; color: var(--color-success-fg); font-weight: var(--font-weight-semibold); }
 .pick-ways .pick-small { margin-block: var(--space-2); }
 .pick-ways:has(.pick-ask) .btn { width: auto; }
 .pick-bar, .pick-order, .pick-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }

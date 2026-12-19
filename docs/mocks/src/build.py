@@ -67,6 +67,8 @@ ICONS = {
     "arrow-left": '<path d="m12 19-7-7 7-7M19 12H5"/>',
     "arrow-up-right": '<path d="M7 7h10v10M7 17 17 7"/>',
     "check": '<path d="M20 6 9 17l-5-5"/>',
+    "copy": '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/>',
+    "play": '<path d="M6 3.5v17L20 12z"/>',
     "x": '<path d="M18 6 6 18M6 6l12 12"/>',
     "clock": '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     "car": '<path d="M19 17h2a1 1 0 0 0 1-1v-3a2 2 0 0 0-1.5-1.9L16 10l-2.2-2.3A2.5 2.5 0 0 0 12 7H5a1.5 1.5 0 0 0-1.4.9L2.2 10.8A3.7 3.7 0 0 0 2 12v4a1 1 0 0 0 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
