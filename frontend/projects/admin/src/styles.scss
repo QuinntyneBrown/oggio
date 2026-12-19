@@ -308,8 +308,8 @@ h2 .chip {
 // Under the text, as a row's tags are (L2-405).
 .blank > .tags {
   grid-column: 1 / -1;
-  height: 2.5rem;
-  margin-top: -0.5rem;
+  height: 2.75rem;
+  margin-top: -0.25rem;
   padding-inline-start: 6rem;
 }
 @media (min-width: 36rem) {
