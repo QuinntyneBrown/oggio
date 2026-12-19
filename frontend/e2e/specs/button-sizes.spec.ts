@@ -27,9 +27,11 @@ for (const width of [320, 390, 1280]) {
     expect([...audit.kinds]).toEqual(expect.arrayContaining(['accent', 'primary']));
   });
 
-  pages(`sizes the listing links on Today at ${width}px`, async ({ page, today }) => {
+  // A pick strip keeps its listing link in the ⋯ menu and uses the compact add pill (L2-237),
+  // so Today's buttons are those of a day that could not be checked.
+  pages(`sizes the buttons on Today at ${width}px`, async ({ page, today }) => {
     await page.setViewportSize({ width, height: 900 });
-    await openToday(page, 'default');
+    await openToday(page, 'error');
     await new ButtonAudit().measure(today, 'Today');
   });
 

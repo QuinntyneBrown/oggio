@@ -36,7 +36,12 @@ test.describe('the way in', () => {
       route.fulfill({ json: { ...day, picks: [{ ...pick, id: 'cd34'.repeat(16) }, pick] } }),
     );
     await today.open();
-    const link = page.getByRole('link', { name: 'Share ' + story.title }).last();
+    // Share is an item in the ⋯ menu of a pick strip.
+    await page
+      .getByRole('button', { name: 'More for ' + story.title })
+      .last()
+      .click();
+    const link = page.getByRole('menuitem', { name: 'Share ' + story.title }).last();
     await link.press('Enter');
     await expect(page).toHaveURL('/share/event/' + storyId);
     await expect(share.title).toHaveText('Share this');
