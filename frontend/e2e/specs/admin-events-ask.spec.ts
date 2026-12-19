@@ -116,6 +116,66 @@ test('Ask passes the accessibility checks with a suggestion shown', async ({ eve
   await events.checkAccessibility();
 });
 
+const free = 'price = 0 ORDER BY title ASC';
+
+test('Ask starts from the query already filled in and adds to it (criteria 8 and 9)', async ({
+  events,
+}) => {
+  await events.open();
+  await events.act('Query');
+  await events.query.apply(free);
+  await events.act('Ask');
+  await expect(events.starting).toHaveText(free);
+  await events.askFor('in the GTA tomorrow');
+  await expect(events.suggestion).toHaveText(
+    'price = 0 AND date >= "2026-06-13" AND date <= "2026-06-13" AND city IN ("Toronto", "Mississauga", "Brampton") ORDER BY title ASC',
+  );
+  await events.act('Query');
+  await expect(events.query.input).toHaveValue(free);
+});
+
+test('new words replace the conditions on a field the query already has (criterion 9)', async ({
+  events,
+}) => {
+  await events.open();
+  await events.act('Query');
+  await events.query.apply('price = 0 AND city IN ("Ottawa")');
+  await events.act('Ask');
+  await events.askFor('in Toronto, cheapest first');
+  await expect(events.suggestion).toHaveText(
+    'price = 0 AND city IN ("Toronto") ORDER BY price ASC',
+  );
+});
+
+test('Start fresh writes a new query from the words alone and keeps Query until Use query (criterion 10)', async ({
+  events,
+}) => {
+  await events.open();
+  await events.act('Query');
+  await events.query.apply(free);
+  await events.act('Ask');
+  await events.typeWords('free events tomorrow');
+  await events.act('Start fresh');
+  await expect(events.starting).toHaveCount(0);
+  await expect(events.prompt).toHaveValue('');
+  await expect(events.prompt).toBeFocused();
+  await events.askFor('in Toronto');
+  await expect(events.suggestion).toHaveText('city IN ("Toronto")');
+  await events.act('Query');
+  await expect(events.query.input).toHaveValue(free);
+});
+
+test('the words typed in Ask are kept when switching to Query and back (criterion 11)', async ({
+  events,
+}) => {
+  await events.open();
+  await events.act('Ask');
+  await events.typeWords('free events tomorrow');
+  await events.act('Query');
+  await events.act('Ask');
+  await expect(events.prompt).toHaveValue('free events tomorrow');
+});
+
 // Issue 790: "Family Day Out" is a tag, not the category "Family".
 test.describe('tags', () => {
   test.beforeEach(({ api }) => {

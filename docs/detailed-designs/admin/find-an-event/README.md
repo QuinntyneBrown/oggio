@@ -120,10 +120,19 @@ A region is never a fixed list in the browser. `AdminCatalogue.List` adds `areas
 | [`L2-115`](../../../specs/L2.md#l2-115-admin-event-list) | `L1-025` | `/events` shall list the original concert, upcoming listings and the selected pick. Each row shall show its title, date, venue, cover state, image count, missing descriptions, publication state and any Home marker at every width from 320 px. Search, query, activities, filters and order shall combine with all four tabs and survive reload. Opening an event shall open its gallery. |
 | [`L2-402`](../../../specs/L2.md#l2-402-return-to-the-events-list-as-it-was-left) | `L1-025` | "< Events" on an event's pages and the browser's Back shall return to the Events list with the same search, filters, tab, tags, order and scroll, with the opened event in view. An event opened another way shall return to the plain list. |
 | [`L2-403`](../../../specs/L2.md#l2-403-scroll-through-every-admin-event) | `L1-025` | Admin Events shall list every match in one virtually scrolled list with no "Show more events" button, the count "{shown} of {all}" above it, at most 60 rows in the page, positions for assistive technology and every row reachable by keyboard. |
-| [`L2-405`](../../../specs/L2.md#l2-405-write-an-events-query-from-plain-words) | `L1-025` | Ask on Events shall turn plain words into a valid Events query in the browser, with relative days as dates, a region as the cities that events are in and a tag in use as a `tag` condition, past a small spelling mistake, and offer Copy and Use query. Words that make no valid query shall suggest nothing. |
+| [`L2-405`](../../../specs/L2.md#l2-405-write-an-events-query-from-plain-words) | `L1-025` | Ask on Events shall turn plain words into a valid Events query in the browser, with relative days as dates, a region as the cities that events are in and a tag in use as a `tag` condition, past a small spelling mistake, and offer Copy and Use query. Words that make no valid query shall suggest nothing. A query already filled in is where Ask starts, until Start fresh. |
 | [`L2-085`](../../../specs/L2.md#l2-085-reflow) | `L1-019` | The event list shall reflow at 320 px without horizontal scrolling. |
 
 ## Diagrams
+
+
+#### Start from the query already filled in
+
+Ask builds on what the editor has, so a query is never lost by pressing Ask (criteria 8 to 11, [issue 787](https://github.com/QuinntyneBrown/oggio/issues/787)). `EventSearchTools` passes the Query field's text to `AskInWords` as `start` when the validator accepts it. A query with a mistake stays in Query and Ask starts empty. Ask shows the start above the words, with **Start fresh**.
+
+On **Write query**, `refine` (`plain-query.ts`) joins the start and the written query. It compiles both to their top-level terms, drops the start's terms on any field the words name, adds the new terms with `AND`, keeps the start's `FROM`, and keeps the start's `ORDER BY` unless the words give one. A top-level `OR` is bracketed first. The validator checks the result as before.
+
+**Start fresh** sets the start aside inside `AskInWords` only: Query keeps its text until **Use query** replaces it. The words live in `EventSearch.asked`, bound to `AskInWords.words` as a model, so they outlast a switch to Query or Filters, which removes `AskInWords` from the page.
 
 ### System context
 

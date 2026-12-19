@@ -398,11 +398,22 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
             head += '<section class="pick-group" aria-label="Saved searches"><h2 class="pick-name">Saved searches</h2>' + tool("Weekend ideas", "query", "bookmark") + '</section>'
         elif state.startswith("ask"):
             # L2-405: plain words become a checked query, written in the browser.
+            # Issue 787: a query already filled in is where Ask starts, until Start fresh.
+            built = state == "ask-from-query"
+            start = "price = 0 ORDER BY title ASC"
             asked = state != "ask"
-            words = "Write a query to find events happening in the GTA tomorrow" if asked else ""
+            words = ("in the GTA tomorrow" if built else "Write a query to find events happening in the GTA tomorrow") if asked else ""
             written = 'date >= "2026-06-14" AND date <= "2026-06-14" AND city IN ("Toronto", "Mississauga")'
+            if built:
+                written = "price = 0 AND " + written + " ORDER BY title ASC"
             head += ('<section class="pick-group pick-ask-panel" aria-labelledby="ask-title">'
-                     f'<h2 class="pick-name" id="ask-title">{i("sparkles")}Ask in plain words</h2>'
+                     f'<h2 class="pick-name" id="ask-title">{i("sparkles")}Ask in plain words</h2>')
+            if built:
+                head += ('<div class="pick-suggestion"><p class="pick-name">Starting from your query</p>'
+                         f'<code class="pick-code">{escape(start)}</code>'
+                         '<div class="pick-ask-go">' + button(i("x") + "Start fresh", path("events", "ask"), "btn btn--secondary btn--sm")
+                         + '<p class="pick-small">Your words add to this query.</p></div></div>')
+            head += (
                      f'<label class="pick-ask"><span class="sr-only">What are you looking for?</span><textarea rows="2" class="pick-query" placeholder="Events happening in the GTA tomorrow">{words}</textarea></label>'
                      '<div class="pick-ask-go">' + button("Write query", path("events", "ask-nothing" if state == "ask-nothing" else "ask-suggested"))
                      + '<p class="pick-small">Days count from today. Regions become the cities your events are in.</p></div>')
@@ -519,7 +530,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
 
     group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117 L2-120 L2-128 L2-394 L2-403 L2-404 L2-405 L2-406 L2-407 L2-408 L2-409 L2-410 L2-411",
           {st: (events(st), swipe.notes(st)) for st in ("default", "loading", "empty", "error", "results", "no-results", "needs", "review", "drafts",
-                                     "activities", "activity-search", "filters", "tags", "row-tags", "row-tags-failed", "query", "invalid", "ask", "ask-suggested", "ask-copied", "ask-nothing", "saved",
+                                     "activities", "activity-search", "filters", "tags", "row-tags", "row-tags-failed", "query", "invalid", "ask", "ask-suggested", "ask-copied", "ask-nothing", "ask-from-query", "saved",
                                      "menu-dino", "menu-lanterns", "menu-lego", "menu-seashore", "account", "original", "scrolled", "hidden",
                                      *swipe.STATES)}, route="/events")
 

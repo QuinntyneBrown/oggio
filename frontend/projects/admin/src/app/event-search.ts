@@ -136,6 +136,8 @@ export class EventSearch {
   readonly modes = ['Filters', 'Query', 'Ask'] as const;
   readonly mode = signal<'Filters' | 'Query' | 'Ask'>('Filters');
   readonly draft = signal('');
+  /** The plain words typed in Ask, kept while the editor switches to Query and back. */
+  readonly asked = signal('');
   readonly applied = signal(compile(''));
   readonly field = signal<Field>('date');
   readonly op = signal('=');

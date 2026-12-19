@@ -1290,6 +1290,7 @@
         "ask-suggested",
         "ask-copied",
         "ask-nothing",
+        "ask-from-query",
         "saved",
         "menu-dino",
         "menu-lanterns",

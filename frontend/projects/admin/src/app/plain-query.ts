@@ -1,3 +1,4 @@
+import { compile } from './event-query';
 import { datePresets, eventOrders, times } from './event-search';
 
 /** An area as the Events list names it: its name, other names, and the cities its events are in (L2-405). */
@@ -488,4 +489,32 @@ export function writeQuery(text: string, context: PlainContext): Written | null 
   // The order on its own is a search of every event, so it is still a query.
   const sorted = order && eventOrders.some(([by]) => by === order) ? ' ORDER BY ' + order : '';
   return { query: (terms.join(' AND ') + sorted).trim(), read, unused: [...new Set(left)] };
+}
+
+// The field a condition is on, `NOT` aside. A bracketed group has none.
+const fieldOf = (term: string) => /^(?:NOT\s+)?([a-z]+)/i.exec(term)?.[1].toLowerCase();
+// Whether the query names its own order, outside any quoted value.
+const ordered = (text: string) => /\bORDER\s+BY\b/i.test(text.replace(/"(?:[^"\\]|\\.)*"/g, '""'));
+
+/**
+ * Add the conditions written from plain words to the query the editor already has (L2-405
+ * criterion 9). A field the words name replaces that field's conditions. The query's other
+ * conditions, its FROM and its order stay, unless the words name an order.
+ */
+export function refine(start: string, written: string): string {
+  const from = compile(start);
+  const next = compile(written);
+  const grouped = (query: typeof from) =>
+    query.disjunction ? query.terms.map((term) => '(' + term + ')') : query.terms;
+  const named = new Set(next.disjunction ? [] : next.terms.map(fieldOf).filter(Boolean));
+  const kept = from.disjunction
+    ? grouped(from)
+    : from.terms.filter((term) => !named.has(fieldOf(term)));
+  const terms = [...kept, ...grouped(next).filter((term) => !kept.includes(term))];
+  const order = ordered(written) ? next.order : ordered(start) ? from.order : '';
+  return (
+    terms.join(' AND ') +
+    (from.origin ? ' FROM "' + from.origin + '"' : '') +
+    (order ? ' ORDER BY ' + order : '')
+  ).trim();
 }
