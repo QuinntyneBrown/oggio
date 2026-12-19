@@ -1,65 +1,54 @@
 @let item = pick();
-<og-pick-card [pick]="item" [strip]="true" [reworded]="reworded()">
-  <div plan class="og-ui plan">
-    @if (error()) {
-      <og-alert tone="danger">{{ error() }}</og-alert>
-    }
-    @if (item.id) {
-      <button
-        type="button"
-        class="btn add-plan"
-        [class.added]="planId()"
-        [attr.aria-pressed]="!!planId()"
-        [attr.aria-label]="
-          label() +
-          ': ' +
-          item.title +
-          (planId() && !busy() && !error() ? '. Select to remove it.' : '')
-        "
-        [attr.aria-busy]="busy() || null"
-        [attr.aria-disabled]="busy() || null"
-        [disabled]="!!clash()"
-        [attr.aria-describedby]="clash() ? 'clash-' + item.id : null"
-        (click)="toggle()"
-      >
-        @if (busy()) {
-          <span class="spin"><og-icon name="loader" /></span>
-        } @else {
-          <og-icon [name]="error() ? 'refresh' : planId() ? 'check' : 'plus'" />
-        }
-        {{ label() }}
-      </button>
-    }
-    @if (clash(); as conflict) {
-      <p class="clash" [id]="'clash-' + item.id">
-        <og-icon name="alert-triangle" />
-        <span>It overlaps {{ conflict.title }}, {{ conflict.start }} – {{ conflict.end }}.</span>
-      </p>
-    }
-  </div>
-  @if (share(); as address) {
-    <og-share-link [href]="address" [title]="item.title" />
-  }
+<og-pick-strip
+  [pick]="item"
+  [reworded]="reworded()"
+  [share]="share() ?? ''"
+  [saveState]="saveState()"
+  [canRephrase]="canRephrase()"
+  [rephrasing]="rephrasing()"
+  (save)="saveEvent()"
+  (rephrase)="rephrase()"
+>
   @if (item.id) {
-    @if (saveState() === 'failed') {
-      <p role="alert">Couldn’t save this event.</p>
-    }
-    <og-button
-      variant="ghost"
-      size="sm"
-      [label]="saveLabel() + ' for ' + item.title"
-      [attr.aria-disabled]="saveState() === 'pending' || saveState() === 'saved' || null"
-      [attr.aria-busy]="saveState() === 'pending' || null"
-      (activated)="saveEvent()"
-      >{{ saveLabel() }}</og-button
+    <button
+      add
+      type="button"
+      class="add-plan"
+      [class.added]="planId()"
+      [attr.aria-pressed]="!!planId()"
+      [attr.aria-label]="
+        label() +
+        ': ' +
+        item.title +
+        (planId() && !busy() && !error() ? '. Select to remove it.' : '')
+      "
+      [attr.aria-busy]="busy() || null"
+      [attr.aria-disabled]="busy() || null"
+      [disabled]="!!clash()"
+      [attr.aria-describedby]="clash() ? 'clash-' + item.id : error() ? 'error-' + item.id : null"
+      (click)="toggle()"
     >
-    <span class="sr-only" role="status">{{ saveState() === 'saved' ? 'Event saved' : '' }}</span>
-    <og-not-interested variant="label" [eventId]="item.id" [title]="item.title" />
+      @if (busy()) {
+        <span class="spin"><og-icon name="loader" /></span>
+      } @else {
+        <og-icon [name]="error() ? 'refresh' : planId() ? 'check' : 'plus'" />
+      }
+      {{ label() }}
+    </button>
   }
+  @if (error()) {
+    <p class="note error" role="alert" [id]="'error-' + item.id">{{ error() }}</p>
+  }
+  @if (clash(); as conflict) {
+    <p class="note clash" [id]="'clash-' + item.id">
+      <og-icon name="alert-triangle" />
+      <span>It overlaps {{ conflict.title }}, {{ conflict.start }} – {{ conflict.end }}.</span>
+    </p>
+  }
+  <p class="sr-only" role="status">
+    {{ saveState() === 'saved' ? 'Event saved' : '' }}
+  </p>
   @if (canRephrase()) {
     <p class="sr-only" role="status">{{ rephrasing() ? 'Rephrasing…' : '' }}</p>
-    <og-button variant="ghost" size="sm" [loading]="rephrasing()" (activated)="rephrase()"
-      ><og-icon name="sparkles" />Rephrase on this device</og-button
-    >
   }
-</og-pick-card>
+</og-pick-strip>

@@ -18,6 +18,8 @@ export class EventScore {
   readonly eventId = input<string>();
   /** Show the short word and, for a number the team set, its reason. */
   readonly word = input(false);
+  /** With the word, also say who reviewed it and why. A pick strip keeps that behind its ⋯ (L2-237). */
+  readonly reviewed = input(true);
   /** A white pill on a photo. The page puts the reason, if there is one, under the event's facts. */
   readonly pill = input(false);
   /** The breakdown loads on first use, then stays so closing returns focus here. */

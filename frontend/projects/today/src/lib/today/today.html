@@ -1,3 +1,10 @@
+<ng-template #line>
+  <p class="today-line">
+    <span>{{ pickedFor() }}</span>
+    <a ogDestination="/personalisation">Personalisation</a>
+    <a ogDestination="/ahead">The week ahead<og-icon name="arrow-right" /></a>
+  </p>
+</ng-template>
 <main class="today">
   @if (schedule.refreshPending()) {
     <h1 ogPageHeading>Today</h1>
@@ -19,24 +26,15 @@
           >{{ ' ' }}</span
         >today{{ name() ? ', ' + name() : '' }}.
       </h1>
-      <section
-        #row
-        class="picks"
-        aria-label="Today's picks"
-        [class.single]="result.picks.length === 1"
-      >
+      <section class="picks" aria-label="Today's picks" [class.single]="result.picks.length === 1">
         @for (item of result.picks; track item) {
-          <og-today-pick
-            [pick]="item"
-            [canRephrase]="canRephrase()"
-            (notice)="announce($event)"
-            (focusin)="reveal(row, $event)"
-          />
+          <og-today-pick [pick]="item" [canRephrase]="canRephrase()" (notice)="announce($event)" />
         }
       </section>
       @for (item of licences(); track item) {
         <og-listing-source [pick]="item" mode="licence" />
       }
+      <ng-container *ngTemplateOutlet="line" />
     } @else if (result.films?.length) {
       <h1 ogPageHeading>Today in theatres</h1>
     }
@@ -86,6 +84,7 @@
           <a class="change" ogDestination="/personalisation">Change personalisation</a>
         </og-empty-state>
       </div>
+      <ng-container *ngTemplateOutlet="line" />
     }
     <a class="coming" ogDestination="/films">See what’s coming to theatres</a>
     @if (result.picks.length || result.unfilteredCarousels) {

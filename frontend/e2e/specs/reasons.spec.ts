@@ -46,14 +46,16 @@ for (const width of [320, 1280]) {
 
     await today.open();
     for (const pick of daily.picks) {
+      // The strip's tooltip is the reason, and its ⋯ menu leads with it (L2-237).
       const card = today.pick(pick.title);
-      const why = card.locator('.why');
-      await expect(why).toHaveText('Why it fits: ' + pick.reason);
-      await expect(why.locator('svg')).toHaveAttribute('aria-hidden', 'true');
-      const spoken = await card.ariaSnapshot();
+      await expect(card).toHaveAttribute('title', pick.reason);
+      const menu = await today.openMenu(pick.title);
+      await expect(menu.locator('.why')).toHaveText('Why it fits: ' + pick.reason);
+      const spoken = await menu.ariaSnapshot();
       expect(spoken).toContain('Why it fits: ' + pick.reason);
       expect(spoken.indexOf(pick.reason)).toBeLessThan(spoken.indexOf('Verified today'));
-      await expect(card.getByRole('link', { name: /See the listing/ })).toBeVisible();
+      await expect(today.listing(pick.title)).toBeVisible();
+      await page.keyboard.press('Escape');
     }
     await today.nav.tab('Ahead').click();
     await expect(ahead.days.first()).toContainText('After Ballet');

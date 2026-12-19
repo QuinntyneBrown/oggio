@@ -43,7 +43,11 @@ for (const width of [320, 390, 768, 1280]) {
     pages('Today and its message', async ({ today, page }) => {
       await openToday(page, 'default');
       await expect(today.heading('Dinosaur dig and Lego build')).toBeVisible();
-      await expectFullTargets(today, 'Today', ['Rephrase on this device']);
+      await expectFullTargets(today, 'Today', ['More for Animal tales storytime']);
+      // The pick's menu holds the rest of its controls (L2-237).
+      await today.openMenu('Animal tales storytime');
+      await expectFullTargets(today, 'Today menu', ['Rephrase on this device', 'Save event']);
+      await page.keyboard.press('Escape');
       await openToday(page, 'success');
       await expect(today.status.first()).toBeVisible();
       // Keyboard use adds room to scroll the last links clear of the message.

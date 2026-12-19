@@ -33,36 +33,40 @@ for (const layout of ['phone', 'desktop']) {
             '11:00 AM – 11:45 AM',
             '6 min drive',
             'Free',
+          ])
+            await expect(lead.getByText(detail)).toBeVisible();
+          // The reason, the check and the listing wait behind ⋯ (L2-237).
+          const menu = await today.openMenu('Animal tales storytime');
+          for (const detail of [
             "Why it fits: Ada loves animals, a 6-minute drive away. It starts after Ada's Ballet.",
             'Verified today',
           ])
-            await expect(lead.getByText(detail)).toBeVisible();
-          await expect(
-            lead.getByRole('link', { name: /See the listing for Animal/ }),
-          ).toBeVisible();
+            await expect(menu.getByText(detail)).toBeVisible();
+          await expect(today.listing('Animal tales storytime')).toBeVisible();
+          await page.keyboard.press('Escape');
         }
         if (state === 'default') {
           await expect(second.locator('og-pick-art svg')).toBeVisible();
           await expect(
             second.getByRole('heading', { name: 'Dinosaur dig and Lego build' }),
           ).toBeVisible();
-          for (const detail of [
-            '2:00 PM – 3:30 PM',
-            '14 min drive',
-            'Free',
-            'Leo loves dinosaurs',
-            'Verified today',
-          ])
+          for (const detail of ['2:00 PM – 3:30 PM', '14 min drive', 'Free'])
             await expect(second.getByText(detail)).toBeVisible();
-          await expect(
-            second.getByRole('link', { name: /See the listing for Dinosaur/ }),
-          ).toBeVisible();
+          const menu = await today.openMenu('Dinosaur dig and Lego build');
+          for (const detail of ['Leo loves dinosaurs', 'Verified today'])
+            await expect(menu.getByText(detail)).toBeVisible();
+          await expect(today.listing('Dinosaur dig and Lego build')).toBeVisible();
+          await page.keyboard.press('Escape');
+          // Stacked on a phone, side by side on a desktop (L2-236).
           const firstCard = (await lead.boundingBox())!,
             otherCard = (await second.boundingBox())!;
-          expect(otherCard.y).toBe(firstCard.y);
           expect(otherCard.width).toBe(firstCard.width);
-          expect(otherCard.x - firstCard.x - firstCard.width).toBeCloseTo(16, 1);
-          expect(otherCard.x + otherCard.width > page.viewportSize()!.width).toBe(phone);
+          if (phone) expect(otherCard.y - firstCard.y - firstCard.height).toBeCloseTo(12, 1);
+          else {
+            expect(otherCard.y).toBe(firstCard.y);
+            expect(otherCard.x - firstCard.x - firstCard.width).toBeCloseTo(12, 1);
+          }
+          expect(otherCard.x + otherCard.width).toBeLessThanOrEqual(page.viewportSize()!.width);
           for (const card of [lead, second]) {
             await expect(card.getByRole('button', { name: /Add to today’s plans:/ })).toBeVisible();
           }
@@ -74,12 +78,11 @@ for (const layout of ['phone', 'desktop']) {
           await expect(heading).toHaveText('One good thing today, Maya.');
           await expect(page.getByText('10:30 AM · end unlisted')).toBeVisible();
           await expect(page.getByText('Check price')).toBeVisible();
+          // A long title stays on one line, cut with an ellipsis, and is whole in its name (L2-033).
           const title = page.getByRole('heading', { name: /Saturday drop-in/ });
           expect(
             await title.evaluate(
-              (t: HTMLElement) =>
-                t.scrollWidth <= t.clientWidth &&
-                t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight),
+              (t: HTMLElement) => t.offsetHeight < 1.5 * parseFloat(getComputedStyle(t).lineHeight),
             ),
           ).toBeTruthy();
         }

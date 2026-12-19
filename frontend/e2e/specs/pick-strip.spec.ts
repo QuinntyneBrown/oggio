@@ -16,54 +16,31 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-test('the strip snaps on phones and fits two equal cards from 576px', async ({ page, today }) => {
+test('stacks the two equal strips, side by side from 992px, with nothing sideways', async ({
+  page,
+  today,
+}) => {
   await today.open();
   const strip = page.getByRole('region', { name: "Today's picks" });
   await expect(strip.getByRole('article')).toHaveCount(2);
   await expect(page.getByText('Also good today')).toHaveCount(0);
   await expect(today.preview).toHaveCount(0);
-  const first = today.pick('Splash morning');
-  const second = today.pick('Outdoor games');
-  await expect(first.getByText('Ages 4+')).toBeVisible();
-  await expect(second.getByText('All ages')).toBeVisible();
   for (const width of [320, 360, 575, 576, 768, 991, 992, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await expect(page.getByRole('banner').getByText('Saturday 11 July')).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveCSS(
-      'font-size',
-      width < 768 ? '32px' : width < 1200 ? '42px' : '52px',
-    );
-    // The actions start at the card's text, also on a new line (L2-237).
-    const starts = await first.locator('.links').evaluate((links) => {
-      const row = links.getBoundingClientRect().left;
-      const lines = new Map<number, number>();
-      for (const item of links.querySelectorAll('a, button')) {
-        const { left, top } = item.getBoundingClientRect();
-        lines.set(Math.round(top), Math.min(lines.get(Math.round(top)) ?? Infinity, left - row));
-      }
-      return [...lines.values()].map(Math.round);
-    });
-    expect(new Set(starts)).toEqual(new Set([0]));
     const [one, two] = await strip
       .getByRole('article')
       .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
     expect(one.width).toBeCloseTo(two.width, 1);
     expect(one.height).toEqual(two.height);
-    expect(one.y).toEqual(two.y);
-    expect(two.x - one.right).toBeCloseTo(16, 1);
-    if (width < 576) {
-      expect(one.x).toBe(20);
-      expect(two.x).toBeLessThan(width);
-      await expect(strip).toHaveCSS('scroll-snap-type', 'x mandatory');
+    if (width < 992) {
+      expect(two.x).toEqual(one.x);
+      expect(two.y - one.bottom).toBeCloseTo(12, 1);
     } else {
-      expect(two.right).toBeLessThanOrEqual(width);
+      expect(two.y).toEqual(one.y);
+      expect(two.x - one.right).toBeCloseTo(12, 1);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    for (const card of [first, second]) {
-      const art = (await card.locator('og-pick-art').boundingBox())!;
-      expect(art.width / art.height).toBeCloseTo(4 / 3, 2);
-      if (width >= 992) expect(art.width / one.width).toBeCloseTo(0.42, 1);
-    }
   }
 });
 
@@ -85,38 +62,6 @@ test('a long date leaves all four tablet tabs on one row and the full wordmark v
   expect(new Set(rows).size).toBe(1);
   await expect(today.nav.brand.locator('svg')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(768);
-});
-
-test('tabbing scrolls each card into view and can return to the first', async ({ page, today }) => {
-  await page.setViewportSize({ width: 360, height: 780 });
-  await today.open();
-  const add = page.getByRole('button', { name: /Add to today’s plans:/ });
-  await expect(add).toHaveCount(2);
-  await add.first().focus();
-  await page.keyboard.press('Tab');
-  await expect(today.listing('Splash morning')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(today.saveEvent('Splash morning')).toBeFocused();
-  await page.keyboard.press('Tab');
-  const hide = page.getByRole('button', { name: 'Not interested: Splash morning' });
-  await expect(hide).toBeFocused();
-  // Each title opens the event's page, so it is the card's first stop (L2-300).
-  await page.keyboard.press('Tab');
-  await expect(today.link('Outdoor games')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(add.last()).toBeFocused();
-  await expect
-    .poll(async () => (await today.pick('Outdoor games').boundingBox())!.x)
-    .toBeCloseTo(20, 0);
-  await page.keyboard.press('Tab');
-  await expect(today.listing('Outdoor games')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(today.saveEvent('Outdoor games')).toBeFocused();
-  for (let i = 0; i < 4; i++) await page.keyboard.press('Shift+Tab');
-  await expect(hide).toBeFocused();
-  await expect
-    .poll(async () => (await today.pick('Splash morning').boundingBox())!.x)
-    .toBeCloseTo(20, 0);
 });
 
 test('the second pick supports retry, add, remove and Undo without changing the strip', async ({
@@ -257,19 +202,4 @@ test('a full day explains the plan conflict and still reports how many outings w
   await expect(today.main).toContainText('We checked 2 listings');
   await expect(today.main).toContainText('Your plans for today leave no room for more.');
   await expect(today.picks).toHaveCount(0);
-});
-
-test('a horizontal swipe reveals the second pick without moving the document', async ({
-  page,
-  today,
-}) => {
-  await page.setViewportSize({ width: 360, height: 780 });
-  await today.open();
-  await expect(today.picks).toHaveCount(2);
-  await page.mouse.move(250, 250);
-  await page.mouse.wheel(240, 0);
-  await expect.poll(async () => (await today.alternative.boundingBox())!.x).toBeCloseTo(20, 0);
-  expect(await page.evaluate(() => window.scrollX)).toBe(0);
-  await page.mouse.wheel(-240, 0);
-  await expect.poll(async () => (await today.picks.first().boundingBox())!.x).toBeCloseTo(20, 0);
 });

@@ -7,7 +7,7 @@ import {
   SharingClient,
   type Pick,
 } from '@oggio/api';
-import { Alert, Button, Icon, NotInterestedButton, PickCard, ShareLink } from '@oggio/components';
+import { Icon, PickStrip } from '@oggio/components';
 import { REASONS } from '../reasons';
 
 export interface PickNotice {
@@ -24,7 +24,7 @@ interface Clash {
 
 @Component({
   selector: 'og-today-pick',
-  imports: [Alert, Button, Icon, NotInterestedButton, PickCard, ShareLink],
+  imports: [Icon, PickStrip],
   templateUrl: './today-pick.html',
   styleUrl: './today-pick.scss',
 })
@@ -38,12 +38,6 @@ export class TodayPick {
   /** L2-285: where Share goes, once the server says sharing is on. */
   protected readonly share = computed(() => this.sharing.address('event', this.pick().id));
   protected readonly saveState = signal<'idle' | 'pending' | 'saved' | 'failed'>('idle');
-  protected readonly saveLabel = computed(
-    () =>
-      ({ idle: 'Save event', pending: 'Saving…', saved: 'Event saved', failed: 'Retry save' })[
-        this.saveState()
-      ],
-  );
   private readonly reasons = inject(REASONS);
   protected readonly reworded = signal<string | undefined>(undefined);
   protected readonly rephrasing = signal(false);
@@ -71,6 +65,7 @@ export class TodayPick {
       this.saveState.set('saved');
     } catch {
       this.saveState.set('failed');
+      this.notice.emit({ tone: 'danger', text: 'Couldn’t save this event.' });
     }
   }
 

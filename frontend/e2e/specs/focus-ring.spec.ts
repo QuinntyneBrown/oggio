@@ -4,7 +4,7 @@
 import { signedIn } from '../fixtures/account';
 import { expect, test } from '../fixtures/app';
 import { openResults } from '../fixtures/events';
-import { expectClearFocus } from '../fixtures/focus-ring';
+import { expectClearFocus, expectClearRing } from '../fixtures/focus-ring';
 import { resumeSetup } from '../fixtures/household';
 import { test as pages } from '../fixtures/pages';
 import { openToday } from '../fixtures/today';
@@ -56,7 +56,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
       pages('Today with two picks', async ({ today, page }) => {
         await openToday(page, 'default');
         await expect(today.heading('Dinosaur dig and Lego build')).toBeVisible();
-        await expectClearFocus(page, 'Today', ['Rephrase on this device']);
+        await expectClearFocus(page, 'Today', ['More for Animal tales storytime']);
+        // The pick's menu holds the rest of its controls (L2-237).
+        // Opened from the keyboard, the menu shows where focus is.
+        await today.more('Animal tales storytime').focus();
+        await page.keyboard.press('Enter');
+        const items = today.menu('Animal tales storytime').getByRole('menuitem');
+        await expect(items.first()).toBeFocused();
+        for (let i = 0; i < (await items.count()); i++) {
+          await expect(items.nth(i)).toBeFocused();
+          await expectClearRing(page, 'Today menu item ' + (i + 1));
+          await page.keyboard.press('ArrowDown');
+        }
       });
 
       pages('sign-up, a message and the no-account choice', async ({ page }) => {
