@@ -38,6 +38,8 @@ import { HideSimilar } from './hide-similar';
 import { ItemTags } from './item-tags';
 import { TagsApi } from './tags-api';
 import { SwipeView } from './swipe/swipe-view';
+import { InlineImage } from './swipe/inline-image';
+import { InlineImages, type InlineSource } from './swipe/inline-images';
 import type { SwipeItem } from './swipe/swipe-item';
 import { VirtualRows } from './virtual-rows';
 import { imagePrompt, type eventRow } from './models';
@@ -64,8 +66,11 @@ type Row = ReturnType<typeof eventRow>;
     HideSimilar,
     ItemTags,
     RouterLink,
+    InlineImage,
     SwipeView,
   ],
+  // Each event's unsaved picture lives with the page, in both views (L2-410).
+  providers: [InlineImages],
   templateUrl: './events.html',
   styleUrl: './events.scss',
 })
@@ -91,6 +96,15 @@ export class Events {
   /** The card Swipe starts on, when coming back from that event's page (L2-402). */
   protected readonly swipeFrom = this.restoring?.event ?? null;
   private readonly tagsApi = inject(TagsApi);
+  protected readonly inline = inject(InlineImages);
+  /** Whether the server can make pictures. Without it no row or card offers one (L2-410). */
+  protected readonly canGenerate = computed(() => !!this.list.api.session()?.imageGeneration);
+  /** One picture from the event's drafted prompt, kept as the event's cover. The list is not read again. */
+  protected readonly imageSource: InlineSource = {
+    make: async (prompt) => (await this.list.api.generate('event', prompt, 1))[0],
+    keep: async (id, picture) =>
+      this.list.update(await this.list.api.addGenerated(id, picture.id, true)),
+  };
   protected readonly saveTags = (id: string, tags: readonly string[]) =>
     this.tagsApi.save('event', id, tags);
   protected readonly search = new EventSearch('events', this.list.query);
@@ -329,9 +343,12 @@ export class Events {
       }),
     );
   });
+  protected readonly prompt = imagePrompt;
   /** List and Swipe change places with a fade where the browser can, and at once with reduced motion (L2-411). */
   protected show(view: 'list' | 'swipe') {
     if (view === this.view()) return;
+    // An unsaved preview does not follow into the other view (L2-410 criterion 7).
+    this.inline.clear();
     const page = document as Document & { startViewTransition?: (change: () => void) => unknown };
     if (page.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       page.startViewTransition(() => {

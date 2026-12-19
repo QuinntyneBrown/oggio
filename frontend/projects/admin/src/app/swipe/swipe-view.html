@@ -97,12 +97,26 @@
         }
         @if (top(); as item) {
           @for (key of [item.id + ':' + deck.history().length]; track key) {
+            @let picture = images.of(item.id);
             <og-swipe-card
               [item]="item"
               [stamp]="stamp()"
               [enter]="enter()"
+              [preview]="picture.preview"
+              [veiled]="picture.phase === 'generating'"
               (released)="swipe($event)"
-            />
+            >
+              @if (imageSource(); as source) {
+                <og-inline-image
+                  variant="card"
+                  [id]="item.id"
+                  [title]="item.title"
+                  [has]="!!item.image"
+                  [prompt]="item.prompt"
+                  [source]="source"
+                />
+              }
+            </og-swipe-card>
           }
         }
       </div>

@@ -132,8 +132,13 @@ export class AdminServer {
   readonly session: Session = { me: this.members[0], configured: true, emailInvites: true };
   googleAccount = this.members[0];
   /** What was asked of Nano Banana: each prompt, and each instruction with the option it changes. */
-  readonly generations: { kind?: string; prompt?: string; id?: string; instruction?: string }[] =
-    [];
+  readonly generations: {
+    kind?: string;
+    prompt?: string;
+    count?: number;
+    id?: string;
+    instruction?: string;
+  }[] = [];
   /** The pictures the next generation returns. One or two, as the model sends them. */
   generated = [
     { id: 'g1', src: '/api/admin/photos/g1', alt: 'Families carrying paper lanterns at dusk' },
@@ -909,10 +914,12 @@ export class AdminServer {
       const asked = request.postDataJSON() as {
         kind?: string;
         prompt?: string;
+        count?: number;
         instruction?: string;
       };
       this.generations.push(id ? { id, instruction: asked.instruction } : asked);
-      if (!id) return json({ options: this.generated });
+      // One picture where the page shows only one (L2-410 criterion 14).
+      if (!id) return json({ options: this.generated.slice(0, asked.count ?? 2) });
       return json({ id: 'g3', src: '/api/admin/photos/g3', alt: 'Lanterns in warmer light' });
     }
     if (resource === 'carousels') return this.carousels(route, id, action, imageId);
@@ -1029,22 +1036,26 @@ export class AdminServer {
     if (resource !== 'events' || action !== 'images' || !event) return this.unexpected(route);
     const image = event.images.find((item) => item.id === imageId);
     if (method === 'POST' && imageId === 'generated') {
-      const key = (request.postDataJSON() as { imageId: string }).imageId;
+      const sent = request.postDataJSON() as { imageId: string; cover?: boolean };
+      const key = sent.imageId;
       const option = [...this.generated, { id: 'g3', alt: 'Lanterns in warmer light' }].find(
         (item) => item.id === key,
       );
       if (!option) return this.unexpected(route);
-      const asked = this.generations.find((item) => item.prompt);
+      const asked = [...this.generations].reverse().find((item) => item.prompt);
+      // A cover with no sentence of its own is described by the event's title (L2-410 criterion 4).
+      const alt = option.alt || (sent.cover ? 'Illustration for ' + event.title : '');
       event.images = [
-        ...event.images,
+        ...event.images.filter((item) => item.id !== key),
         {
-          ...photo(key, option.alt),
+          ...photo(key, alt),
           origin: 'generated',
           model: 'gemini-2.5-flash-image',
           prompt: asked?.prompt,
         },
       ];
-      if (option.alt) event.coverId ??= key;
+      if (sent.cover) event.coverId = key;
+      else if (option.alt) event.coverId ??= key;
     } else if (
       method === 'POST' &&
       !imageId &&

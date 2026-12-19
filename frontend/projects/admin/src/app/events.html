@@ -69,6 +69,7 @@
         [lookup]="swipeItems()"
         [startAt]="swipeFrom"
         [save]="saveTags"
+        [imageSource]="canGenerate() ? imageSource : null"
         [(picked)]="swipeTags"
         (saved)="retag($event.id, $event.tags)"
         (exit)="show('list')"
@@ -101,8 +102,9 @@
               [attr.aria-setsize]="results().length"
             >
               <a [routerLink]="['/events', event.id, 'images']">
-                <span class="thumbnail">
-                  @if (row.cover; as cover) {
+                @let picture = inline.of(event.id);
+                <span class="thumbnail" [class.veiled]="picture.phase === 'generating'">
+                  @if (picture.preview ?? row.cover; as cover) {
                     <img [src]="cover.src" loading="lazy" alt="" />
                   } @else {
                     <og-icon name="image-off" />
@@ -204,6 +206,15 @@
                       tagsOf()[event.id] ? 'Edit tags' : 'Add tags'
                     }}<span class="sr-only"> for {{ event.title }}</span>
                   </button>
+                  @if (canGenerate()) {
+                    <og-inline-image
+                      [id]="event.id"
+                      [title]="event.title"
+                      [has]="!!row.cover"
+                      [prompt]="prompt(event)"
+                      [source]="imageSource"
+                    />
+                  }
                 }
               </div>
             </li>

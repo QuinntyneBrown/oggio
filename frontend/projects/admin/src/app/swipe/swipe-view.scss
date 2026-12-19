@@ -108,11 +108,14 @@ kbd {
   max-width: 22rem;
   margin-top: 0.5rem;
 }
+// Both hosts are `display: contents` until told otherwise.
 .bar__new og-text-field {
+  display: block;
   flex: 1;
   min-width: 0;
 }
 .bar__new og-button {
+  display: block;
   flex: none;
 }
 .bar__problem,

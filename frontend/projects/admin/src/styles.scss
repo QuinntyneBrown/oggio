@@ -322,6 +322,29 @@ h2 .chip {
     padding-inline-start: 7rem;
   }
 }
+// A picture being made again is veiled until the new one comes (L2-410).
+.veiled {
+  position: relative;
+}
+.veiled::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-bg-surface);
+  opacity: 0.7;
+  animation: veil 0.9s ease-in-out infinite alternate;
+}
+@keyframes veil {
+  to {
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .veiled::after {
+    animation: none;
+  }
+}
 // One card that stands in for the Swipe view while its list loads (L2-407).
 .blank-card {
   display: grid;

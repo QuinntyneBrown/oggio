@@ -1,0 +1,90 @@
+// "Generate image" on a row or on the Swipe card (L2-410).
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  min-width: 0;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: var(--secondary);
+  font-weight: 600;
+  cursor: pointer;
+  --icon-size: 1rem;
+}
+button:hover {
+  color: var(--ink);
+}
+.make[aria-disabled='true'] {
+  cursor: progress;
+}
+.make[aria-disabled='true'] og-icon {
+  animation: turn 0.9s linear infinite;
+}
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+.drop:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.status {
+  font: var(--caption);
+  font-weight: 600;
+  color: var(--muted);
+}
+.problem {
+  flex-basis: 100%;
+  margin: 0;
+  font: var(--caption);
+  font-weight: 600;
+  color: var(--color-danger-fg);
+}
+// On a row it ends the line of tags.
+:host(.on-row) {
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+:host(.on-row) .problem {
+  text-align: end;
+}
+// On the card it sits on the picture, so each part has its own ground.
+:host(.on-card) {
+  position: absolute;
+  inset: auto 0.75rem 0.75rem;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+:host(.on-card) button,
+:host(.on-card) .status:not(.sr-only),
+:host(.on-card) .problem {
+  padding: 0 0.875rem;
+  border: var(--admin-line);
+  border-radius: var(--pill);
+  background: var(--color-bg-surface);
+  color: var(--color-fg-default);
+}
+:host(.on-card) .status:not(.sr-only) {
+  margin-inline-end: auto;
+  line-height: 2rem;
+}
+:host(.on-card) .problem {
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.75rem;
+  color: var(--color-danger-fg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .make[aria-disabled='true'] og-icon {
+    animation: none;
+  }
+}

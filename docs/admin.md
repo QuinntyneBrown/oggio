@@ -67,6 +67,24 @@ Travel and eligibility depend on a household and are unavailable here.
 The four tabs count matches. **Save search** keeps the search and order in
 this browser. Bookmark or share the URL with another admin to include the tab.
 
+### Going through events one at a time
+
+Choose **Swipe** in the heading to see the same events as one large card each.
+Pick the tags to add in the bar above the card, or type a new one. Swipe the
+card right, press `>` or choose **Tag** to add those tags and move on. Swipe
+left, press `<` or choose **Skip** to leave the event as it is. `U` undoes the
+last swipe and takes off the tags it added. **List** brings the rows back.
+
+### Fixing an image without opening the event
+
+When the server has a [Gemini API key](deployment.md#generated-images), each
+row and the Swipe card offer **Generate image**, or **Regenerate image** when
+the event has a cover. One press makes one picture from the event’s title and
+venue. It is a preview until you choose **Save image**, which makes it the
+cover and keeps the earlier images in the gallery. **Discard** drops it. A
+preview is also dropped when you swipe its card away, change the view or leave
+the page.
+
 ## Finding events for a carousel or Welcome
 
 Choose **Add events** in a hand-picked carousel or **Open picker** on Home page.
