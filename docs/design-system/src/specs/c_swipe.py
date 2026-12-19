@@ -67,11 +67,12 @@ def rows(*items):
 LIST = part(PAGE + "default", "adm-view")
 SWIPE = part(PAGE + "swipe", "adm-view")
 HEADING = part(PAGE + "default", "adm-viewbar")
+LAYERS = '<svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>'
 CHOICE = ('<div class="adm-view" role="radiogroup" aria-label="View {n}">'
-          '<button type="button" role="radio" aria-checked="%s" {s}><span>%s</span></button></div>')
+          '<button type="button" role="radio" aria-label="%s" aria-checked="%s" {s}><span>' + LAYERS + '<span class="adm-view__word">%s</span></span></button></div>')
 VIEW_CODE = """<div class="adm-view" role="radiogroup" aria-label="View">
-  <button type="button" role="radio" aria-checked="true"><span><svg class="icon icon--sm" aria-hidden="true">…</svg>List</span></button>
-  <button type="button" role="radio" aria-checked="false" tabindex="-1"><span><svg class="icon icon--sm" aria-hidden="true">…</svg>Swipe</span></button>
+  <button type="button" role="radio" aria-label="List" aria-checked="true"><span><svg class="icon icon--sm" aria-hidden="true">…</svg><span class="adm-view__word">List</span></span></button>
+  <button type="button" role="radio" aria-label="Swipe" aria-checked="false" tabindex="-1"><span><svg class="icon icon--sm" aria-hidden="true">…</svg><span class="adm-view__word">Swipe</span></span></button>
 </div>"""
 
 view_switch = {
@@ -85,40 +86,42 @@ view_switch = {
                 "the heading, the search, the tools, the tabs and the counts stay. The address gains <code>view=swipe</code>, so a reload or a shared link opens the same view.</p>"
                 "<p>It is a radio group, not tabs and not links: both views show the same events, and the choice is a setting of the page. "
                 "For two pages use the <a href=\"segmented-control.html\">segmented control</a>.</p>",
-    "anatomy": {"figure": adm(LIST, "auto"), "parts": [("Track", "A surface pill with a hairline, 44px high."), ("Chosen view", "An ink pill, 36px high, with its icon."),
-                                                       ("Other view", "Muted icon and label. The whole height of the track takes the press.")]},
+    "anatomy": {"figure": adm(LIST, "auto"), "parts": [("Track", "A surface pill with a hairline, 44px high."), ("Chosen view", "An ink pill, 36px high, with its icon and, from 992px, its word."),
+                                                       ("Other view", "Muted icon and word. The whole height of the track takes the press.")]},
     "variants": [
         {"title": "List chosen", "html": adm(LIST, "auto"), "caption": "The default.", "code": VIEW_CODE},
         {"title": "Swipe chosen", "html": adm(SWIPE, "auto")},
-        {"title": "In the heading", "html": adm(HEADING), "caption": "Before “Add event”. The pair wraps under the title on a phone."},
+        {"title": "In the heading", "html": adm(HEADING), "caption": "Before “Add event”. Below 992px the two views show their icons alone, so the pair fits one line on a phone."},
     ],
-    "sizes": {"na": "One size. Each choice is 44px high around a 36px pill."},
+    "sizes": {"na": "One size. Each choice is 44px high around a 36px pill. Below 992px it is a 44px square with the icon in the middle."},
     "states": {"note": "There is no disabled style: both views always work, even while the list loads.",
                "columns": [DEF, HOVER, FOCUS],
-               "rows": [("Not chosen", CHOICE % ("false", "Swipe")), ("Chosen", CHOICE % ("true", "Swipe"))]},
-    "responsive": ["The switch is as wide as its two labels at every width and never wraps inside.", "Below 768px it stays on one line with “Add event”."],
+               "rows": [("Not chosen", CHOICE % ("Swipe", "false", "Swipe")), ("Chosen", CHOICE % ("Swipe", "true", "Swipe"))]},
+    "responsive": ["From 992px each view shows its icon and its word.",
+                   "Below 992px the two show their icons alone and keep their names: each radio is named with <code>aria-label</code>, the word is not rendered (<code>display: none</code>), and the view is a 44px square with the icon in the middle.",
+                   "The switch never wraps inside, and it stays on one line with “Add event” at every width."],
     "theming": "The track is <code>--color-bg-surface</code> with the control border. The chosen pill is <code>--color-accent</code> with <code>--color-fg-on-accent</code>, so it is light on dark in the light theme and dark on light in the dark theme.",
     "themes": adm(SWIPE, "auto"),
     "a11y": a11y("A radio group named “View” with two radios. Only the chosen one is in the Tab order.",
-                 "The group is named “View”; each radio is named by its label. The icons are hidden from screen readers.",
+                 "The group is named “View”; each radio is named “List” or “Swipe” with <code>aria-label</code>, so the name holds when the word is not shown. The icons are hidden from screen readers.",
                  [ON_INK, MUTED_SURFACE],
                  keys=[("<kbd>Tab</kbd>", "Moves to the chosen view, then on."), ("<kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>", "Choose the other view and move focus to it."),
                        ("<kbd>Space</kbd>", "Chooses the focused view.")],
                  focus=RING, motion="The pill’s colour fades over <code>--duration-fast</code>. The change between List and Swipe is animated where the browser can; reduced motion shows it at once.",
                  touch="Each choice is 44px high."),
-    "content": ["One word each: “List”, “Swipe”.", "The group’s name is “View”. It is not shown."],
+    "content": ["One word each: “List”, “Swipe”. The same word is the radio’s name.", "The group’s name is “View”. It is not shown."],
     "dos": [
         (adm(HEADING), "Put it before the main action, so the view is chosen first.",
          adm(changed(HEADING, 'aria-checked="true"', 'aria-checked="false"'), "100%"), "With neither chosen, nothing says which view the page is in."),
         (adm(LIST, "auto"), "Two views of the same events.",
-         adm(changed(LIST, "Swipe</span></button>", "Swipe</span></button><button type=\"button\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\"><span>Add event</span></button>"), "auto"),
+         adm(changed(LIST, "Swipe</span></span></button>", "Swipe</span></span></button><button type=\"button\" role=\"radio\" aria-label=\"Add event\" aria-checked=\"false\" tabindex=\"-1\"><span>" + LAYERS + "<span class=\"adm-view__word\">Add event</span></span></button>"), "auto"),
          "An action is not a view. Keep “Add event” a button."),
     ],
     "code": VIEW_CODE,
-    "classes": [(".adm-view", "The track and radio group."), (".adm-view button", "One view; its inner <code>span</code> is the pill."), ('aria-checked="true"', "The chosen view."),
+    "classes": [(".adm-view", "The track and radio group."), (".adm-view button", "One view; its inner <code>span</code> is the pill."), (".adm-view__word", "The view’s word, shown from 992px."), ('aria-checked="true"', "The chosen view."),
                 (".adm-viewbar", "The switch and “Add event” on one line.")],
     "sources": [PAGE + "default", PAGE + "swipe", PAGE + "loading", PAGE + "swipe-loading"],
-    "drift": "The design draws the switch at the right of the heading on wide screens. The mocks keep it with “Add event” under the title, where the button already was.",
+    "drift": "The design draws the switch at the right of the heading on wide screens and shows both words at every width. The mocks keep it with “Add event” under the title, where the button already was, and show the icons alone below 992px.",
 }
 
 # -------------------------------------------------------------- swipe deck ----
@@ -195,7 +198,7 @@ DECK_CODE = """<section class="adm-swipe" aria-label="Swipe through events">
   <div class="adm-swipe__controls">
     <button type="button" class="adm-swipe__skip" aria-label="Skip Seashore safari with the Sea Life Trust" aria-keyshortcuts="&lt;">… <span>Skip</span><kbd aria-hidden="true">&lt;</kbd></button>
     <button type="button" class="adm-swipe__undo" aria-label="Undo last swipe" disabled>…</button>
-    <button type="button" class="adm-swipe__go" aria-label="Tag Seashore safari with the Sea Life Trust with Date Night, Rainy day" aria-keyshortcuts="&gt;">… <span>Tag 2 tags</span><kbd aria-hidden="true">&gt;</kbd></button>
+    <button type="button" class="adm-swipe__go" aria-label="Tag 2 tags on Seashore safari with the Sea Life Trust: Date Night, Rainy day" aria-keyshortcuts="&gt;">… <span>Tag 2 tags</span><kbd aria-hidden="true">&gt;</kbd></button>
   </div>
   <p class="adm-swipe__keys">Drag the card, or press <kbd>&lt;</kbd> to skip and <kbd>&gt;</kbd> to tag · <kbd>U</kbd> undoes</p>
 </section>"""
@@ -260,7 +263,7 @@ swipe_deck = {
                "<code>--color-success-solid</code> with nothing picked and <code>--color-danger-solid</code> on a left drag. The graphics read the same tokens, so the dark theme follows.",
     "themes": adm(STAGE_RIGHT),
     "a11y": a11y("A section named “Swipe through events”. The tag bar is a group of toggle buttons. The card is an article named by its title, a level-two heading. The cards behind, the stamps, the glow and the graphics are hidden from screen readers.",
-                 "“Skip” and “Tag” name the event: “Skip Seashore safari…”, “Tag Seashore safari… with Date Night, Rainy day”, or “Next event”. The message is announced once, politely; a failure is an alert. "
+                 "“Skip” and “Tag” name the event, and each name starts with the words on the button: “Skip Seashore safari…”, “Tag Rainy day on Seashore safari…”, “Tag 2 tags on Seashore safari…: Date Night, Rainy day”, or “Next event”. The message is announced once, politely; a failure is an alert. "
                  "The bar’s sentence is a status, so a change of picked tags is announced.",
                  [ON_SURFACE, MUTED_SURFACE, ON_BAR, BAD_ON_BAR, ON_GREEN, BAD, GOOD, ON_INK, MUTED, *TINTS],
                  keys=BUTTON_KEYS + [("<kbd>&lt;</kbd>, <kbd>,</kbd> or <kbd>←</kbd>", "Skip the top card."), ("<kbd>&gt;</kbd>, <kbd>.</kbd> or <kbd>→</kbd>", "Swipe it right."),
@@ -310,9 +313,14 @@ ROW_REST = part(PAGE + "needs", "adm-row", 3)
 CARD = {st: part(PAGE + "swipe-image-" + st, "adm-swipe__stage") for st in ("generating", "preview", "saved", "save-failed")}
 CARD_REST = part(PAGE + "swipe-needs", "adm-swipe__stage")
 PILL = '<button type="button" class="adm-genimg__btn%s" {s}><span>%s</span></button>'
-IMAGE_CODE = """<!-- On a row: after the link that opens the event, never inside it. -->
-<div class="adm-genimg adm-genimg--row" data-no-swipe-keys>
-  <button type="button" class="adm-genimg__btn" aria-label="Generate image for Midsummer lantern parade"><span>… Generate image</span></button>
+PAD = '<div style="padding-block: 0.75rem">%s</div>'  # a row's control gives up its own height to the tags line
+IMAGE_CODE = """<!-- On a row: the last item of the row's tags line, after the link that opens the event and never inside it. -->
+<div class="adm-rowtags">
+  <span class="adm-tags" role="list" aria-label="Tags">…</span>
+  <button type="button" class="adm-rowtags__edit">… Edit tags</button>
+  <div class="adm-genimg adm-genimg--row" data-no-swipe-keys>
+    <button type="button" class="adm-genimg__btn" aria-label="Generate image for Midsummer lantern parade"><span>… Generate image</span></button>
+  </div>
 </div>
 
 <!-- A preview that is not saved yet. -->
@@ -350,9 +358,9 @@ inline_image = {
         ("Save image", "A violet pill. Focus moves here when the preview arrives."), ("Discard", "A quiet text button."),
         ("Note", "“Preview. Not saved yet.” on a row; a “Not saved” chip on the card."), ("Alert", "One line, in the danger colour, under the buttons.")]},
     "variants": [
-        {"title": "Generate", "html": adm(ROW_GENERATE), "caption": "The event has no cover.", "code": IMAGE_CODE},
-        {"title": "Regenerate", "html": adm(ROW_REGENERATE), "caption": "The event has a cover."},
-        {"title": "Row: at rest", "html": rows(ROW_REST), "caption": "The control has its own line under the row, in line with the title and before the tags. The row’s columns and menu are left out of these specimens."},
+        {"title": "Generate", "html": adm(PAD % ROW_GENERATE), "caption": "The event has no cover.", "code": IMAGE_CODE},
+        {"title": "Regenerate", "html": adm(PAD % ROW_REGENERATE), "caption": "The event has a cover."},
+        {"title": "Row: at rest", "html": rows(ROW_REST), "caption": "The control is the last item of the row’s tags line, at its end on a wide screen, so the row is no taller than without it. The row’s columns and menu are left out of these specimens."},
         {"title": "Row: generating", "html": rows(ROW["generating"]), "caption": "The button reads “Generating…” and is disabled. Only this row’s picture is veiled."},
         {"title": "Row: preview", "html": rows(ROW["preview"]), "caption": "The picture shows in the thumbnail with an accent ring."},
         {"title": "Row: saving", "html": rows(ROW["saving"])},
@@ -373,9 +381,10 @@ inline_image = {
                "columns": [DEF, HOVER, FOCUS, DISABLED],
                "rows": [("Generate image", adm(PILL % ("", "Generate image"), "auto")), ("Save image", adm(PILL % (" adm-genimg__btn--save", "Save image"), "auto")),
                         ("Discard", adm(PILL % (" adm-genimg__btn--discard", "Discard"), "auto"))]},
-    "responsive": ["On a row the line starts under the title at every width from 384px; below that it starts at the row’s edge.",
-                   "The buttons, the note and the alert wrap; the alert always takes a line of its own.",
-                   "A row’s height changes only by the height of this line. Nothing moves in the rows above or below."],
+    "responsive": ["At 1280px the control shares the line of the row’s tags, pushed to its end, and the row’s height does not change. A preview stays on that line.",
+                   "At 390px the control follows “Edit tags” and wraps when there is no room. A preview takes at most two lines of its own under the tags: “Save image” and “Discard”, then the note.",
+                   "An alert takes a full line under the buttons at every width.",
+                   "On a row each button keeps its 44px target but takes only the height of the tags line, so nothing moves in the rows above or below."],
     "theming": "The main button is <code>--color-fg-accent</code> on <code>--color-accent-subtle</code>; on the card it sits on <code>--color-bg-surface</code> with <code>--shadow-2</code>. "
                "“Save image” is the brand accent. The veil is the surface colour at 62%, so it lightens the picture in the light theme and darkens it in the dark theme.",
     "themes": rows(ROW["save-failed"]),
@@ -398,13 +407,13 @@ inline_image = {
          rows(changed(ROW["refused"], "Nano Banana wouldn’t make this one. Open the event to write your own prompt.", "Error.")), "“Error.” gives the editor nothing to try."),
     ],
     "code": IMAGE_CODE,
-    "classes": [(".adm-genimg", "The control."), (".adm-genimg--row", "On a row: a line of its own across the row."), (".adm-genimg--card", "On the Swipe card: over the foot of the picture."),
+    "classes": [(".adm-genimg", "The control."), (".adm-genimg--row", "On a row: the last item of <code>.adm-rowtags</code>, at the end of the line from 768px."), (".adm-genimg--card", "On the Swipe card: over the foot of the picture."),
                 (".adm-genimg__btn", "A button; its inner <code>span</code> is the pill."), (".adm-genimg__btn--save / --discard", "“Save image” and “Discard”."),
                 (".adm-genimg__done", "“Image saved”."), (".adm-genimg__note", "“Preview. Not saved yet.”"), (".adm-genimg__unsaved", "The “Not saved” chip on the card."),
                 (".adm-genimg__alert", "The alert line."), (".adm-veil", "The veil and spinner over a picture."), (".adm-thumb--busy / --preview", "A row’s thumbnail while generating, and with a preview.")],
     "sources": [PAGE + "needs", *(PAGE + "image-" + st for st in ("generating", "preview", "saving", "saved", "refused", "limit", "failed", "expired", "save-failed", "several", "unavailable")),
                 PAGE + "swipe-needs", *(PAGE + "swipe-image-" + st for st in ("generating", "preview", "saving", "saved", "refused", "limit", "failed", "expired", "save-failed"))],
-    "drift": "The design’s pills are 32px high with no larger target; here each button is 44px around the same pill. On a row the note comes before the alert, so the two never share a line.",
+    "drift": "The design’s pills are 32px high with no larger target; here each button is 44px around the same pill. The design gives the control a line of its own under the row; here it shares the tags line. On a row the note comes before the alert, so the two never share a line.",
 }
 
 COMPONENTS = [view_switch, swipe_deck, inline_image]

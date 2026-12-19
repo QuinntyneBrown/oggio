@@ -307,7 +307,7 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
 
     def event_row(event, state, live):
         is_live = event == live
-        # The image control of L2-410: its line under the row, and the row's picture while it works.
+        # The image control of L2-410: the last item of the row's tags line, and the row's picture while it works.
         picture, image_line, now = row_image(event, state)
         score, compact = score_cell(event)
         status = "Draft" if event.draft else "Published"
@@ -342,26 +342,25 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
     <summary aria-label="Actions for {name}" title="Actions for {name}">{icon("more")}</summary>
     <div class="adm-menu">{actions}</div>
   </details>
-  {image_line}
-  {row_tags(event, state)}
+  {row_tags(event, state, image_line)}
 </li>'''
 
     from tags import EVENT_TAGS, tag_field, tag_filter, tag_list
     view_switch, row_image, row_thumb, deck, deck_loading = swipe.build(i, icon)
 
     # Tags added and removed right in the row (L2-406). "row-tags" opens the Lego club's field, "row-tags-failed" shows a failed save.
-    def row_tags(event, state):
+    def row_tags(event, state, image=""):
         labels = EVENT_TAGS.get(event.key, [])
         name = escape(event.title)
         if state in ("row-tags", "row-tags-failed") and event.key == "lego":
             field = tag_field(labels, fid="row-tags", typed="" if state == "row-tags-failed" else "Fam",
                               state="failed" if state == "row-tags-failed" else "create")
             return (f'<div class="adm-rowtags"><div class="adm-tagedit" role="group" aria-label="Tags of {name}">{field}'
-                    + button("Done", path("events"), "btn btn--secondary btn--sm") + '</div></div>')
+                    + button("Done", path("events"), "btn btn--secondary btn--sm") + '</div>' + image + '</div>')
         edit = "Edit tags" if labels else "Add tags"
         return ('<div class="adm-rowtags">' + tag_list(labels, 3, ("Date Night",) if state == "tags" else ())
                 + button(i("pencil" if labels else "plus") + edit + f'<span class="sr-only"> for {name}</span>',
-                         path("events", "row-tags"), "adm-rowtags__edit") + '</div>')
+                         path("events", "row-tags"), "adm-rowtags__edit") + image + '</div>')
 
     def events(state, live=LIVE):
         # A Swipe state or an image state (L2-407 to L2-411) stands on one of the list's own: its tab, or loading, error, empty, no-results.

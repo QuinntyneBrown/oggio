@@ -167,7 +167,7 @@ The options are photos already in [assets/admin](assets/admin/) and [assets/coll
 
 ## Swipe through events and an image in place
 
-Admin Events has a second view, Swipe, that shows the same events one at a time as a large card, and every row and the card can make their own picture (L1-025, L1-040, L2-407 to L2-411). The screens follow the [Events](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=wE29xa2zP5EaRRw46wkpkE) screen of the Magic Patterns design “Oggio Admin” with its `view`, `swipeTags`, `swipeFault` and `imageFault` controls. Every Events mock now has the “View” switch before “Add event”, and “Generate image” or “Regenerate image” under each row.
+Admin Events has a second view, Swipe, that shows the same events one at a time as a large card, and every row and the card can make their own picture (L1-025, L1-040, L2-407 to L2-411). The screens follow the [Events](https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=wE29xa2zP5EaRRw46wkpkE) screen of the Magic Patterns design “Oggio Admin” with its `view`, `swipeTags`, `swipeFault` and `imageFault` controls. Every Events mock now has the “View” switch before “Add event”, and “Generate image” or “Regenerate image” at the end of each row’s tags line. Below 992 px the switch shows its two icons alone.
 
 The Swipe states are points in one story. Priya picks “Date Night” and “Rainy day”, adds the new tag “Sitter needed”, and works through the nine events. The image states use the three events of the “Needs images” tab.
 
@@ -183,7 +183,7 @@ The Swipe states are points in one story. Priya picks “Date Night” and “Ra
 
 The deck, the tag bar and the image control are in [swipe.py](src/swipe.py), which [admin.py](src/admin.py) calls for the Events page. Their styles are in [admin.css](../design-system/assets/admin.css) (`view-switch`, `swipe-deck` and `inline-image`). The pictures the model “makes” are photos and one illustration already in [assets](assets/), so no new image was added.
 
-**Different from the design on purpose:** the mocks show the plain CSS drawing, the one a browser with no WebGPU and no WebGL gets (L2-411), so the tilt, the parallax and the burst are not drawn. Every toggle and button is 44 px high around a 32 px pill. The nudge reads “Pick tags first. A right swipe only moves on.” and a row’s note “Preview. Not saved yet.”
+**Different from the design on purpose:** the mocks show the plain CSS drawing, the one a browser with no WebGPU and no WebGL gets (L2-411), so the tilt, the parallax and the burst are not drawn. Every toggle and button is 44 px high around a 32 px pill. On a row the image control shares the line of the row’s tags, where the design gives it a line of its own, so a row at rest is no taller than before. The nudge reads “Pick tags first. A right swipe only moves on.” and a row’s note “Preview. Not saved yet.”
 
 ## My Account and the avatar entry
 

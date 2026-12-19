@@ -4,7 +4,8 @@ They follow the Events screen of the Magic Patterns project "Oggio Admin"
 (https://www.magicpatterns.com/os/sVeAehcvAd9E5jdqb96DGt?file=wE29xa2zP5EaRRw46wkpkE) with its `view`, `swipeTags`, `swipeFault` and
 `imageFault` controls. Kept different on purpose (docs/design-parity.md): the mocks show the plain CSS drawing of L2-411, the one a
 browser with no WebGPU and no WebGL gets, so the tilt, the parallax and the burst are not drawn. Every button and toggle is at least
-44 px high around a 32 px pill, the card's foot reads only "Published" or "Draft", and the cast is the mocks' own.
+44 px high around a 32 px pill, the card's foot reads only "Published" or "Draft", and the cast is the mocks' own. On a row the
+image control is the last item of the tags line, not a line of its own, and below 992 px the "View" switch shows its icons alone.
 Derived here: a card held mid-drag as a still picture, a round started again, and Swipe with no events at all.
 
 A Swipe state is a point in one story. Priya picks "Date Night" and "Rainy day", adds the new tag "Sitter needed", and works through
@@ -86,8 +87,9 @@ def build(i, icon):
     def view_switch(view):
         def choice(key, label, symbol, target):
             on = key == view
-            return (f'<button type="button" role="radio" aria-checked="{str(on).lower()}"{"" if on else " tabindex=" + chr(34) + "-1" + chr(34)}'
-                    f' data-mock-href="{target}"><span>{i(symbol)}{label}</span></button>')
+            # Below 992 px the word is not rendered and the icon stands alone, so the name is on the button (L2-407).
+            return (f'<button type="button" role="radio" aria-label="{label}" aria-checked="{str(on).lower()}"{"" if on else " tabindex=" + chr(34) + "-1" + chr(34)}'
+                    f' data-mock-href="{target}"><span>{i(symbol)}<span class="adm-view__word">{label}</span></span></button>')
         return ('<div class="adm-view" role="radiogroup" aria-label="View">' + choice("list", "List", "list", path("events"))
                 + choice("swipe", "Swipe", "layers", path("events", "swipe")) + '</div>')
 
@@ -120,7 +122,7 @@ def build(i, icon):
         return f'<div class="adm-genimg adm-genimg--{where}" data-no-swipe-keys>{inside}</div>'
 
     def row_image(event, state):
-        """A row's thumb and its image line. Returns (thumb or None to keep the row's own, the line, the event as the row shows it)."""
+        """A row's thumb and its image control. Returns (thumb or None to keep the row's own, the control, the event as the row shows it)."""
         if state == "image-unavailable":
             return None, "", event
         phase = ROWS.get(state, {}).get(event.key, "")
@@ -214,7 +216,9 @@ def build(i, icon):
         name = escape(event.title)
         picked = d.get("picked", [])
         label = "Next" if not picked else "Tag " + escape(picked[0]) if len(picked) == 1 else f"Tag {len(picked)} tags"
-        named = f"Tag {name} with {escape(said(picked))}" if picked else "Next event"
+        # The name starts with the words on the button (L2-409): "Tag Rainy day on {title}", "Tag 2 tags on {title}: Date Night, Rainy day".
+        named = ("Next event" if not picked else f"Tag {escape(picked[0])} on {name}" if len(picked) == 1
+                 else f"Tag {len(picked)} tags on {name}: {escape(said(picked))}")
         after = "swipe-tagged" if picked else "swipe-nudge"
         undo = button(i("undo"), path("events", "swipe-undone") if d.get("swiped") else "", "adm-swipe__undo",
                       ' aria-label="Undo last swipe" title="Undo last swipe"')
