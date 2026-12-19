@@ -118,6 +118,10 @@ kbd {
   display: block;
   flex: none;
 }
+// A pill's label may wrap, and here it may break inside a word. "Add" stays whole on one line.
+.bar__new og-button ::ng-deep .btn {
+  white-space: nowrap;
+}
 .bar__problem,
 .failed {
   margin: 0.375rem 0 0;
