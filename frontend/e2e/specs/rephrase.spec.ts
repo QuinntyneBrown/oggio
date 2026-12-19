@@ -46,6 +46,7 @@ test('the local model receives the pick reason without the signed-in profile', a
   const identified = page.waitForResponse('**/api/account');
   await today.open();
   expect(await (await identified).json()).toEqual(profile);
+  await today.openMenu('Splash morning');
   await today.rephrase.click();
   await expect.poll(() => prompts.length).toBe(1);
   expect(prompts[0]).not.toContain(profile.pictureUrl);
@@ -76,6 +77,7 @@ for (const state of ['insecure', 'missing']) {
     const loaded = watchScripts(page);
     await today.open();
     await expect(today.heading('Splash morning')).toBeVisible();
+    await today.openMenu('Splash morning');
     await expect(today.rephrase).toHaveCount(0);
     expect(await loaded()).toBe(false);
   });
@@ -109,6 +111,7 @@ for (const state of ['downloading', 'downloadable']) {
         });
       }, state);
       await today.open();
+      await today.openMenu('Splash morning');
       await today.rephrase.click();
       await expect(today.status).toContainText(warning);
       await expect(page.getByText('Why it fits: Mia loves swimming.')).toBeVisible();
@@ -146,6 +149,7 @@ test.describe(() => {
       }
       return route.continue();
     });
+    await today.openMenu('Animal tales storytime');
     await today.rephrase.click();
     await expect(page.getByText('Reworded on this device')).toBeVisible();
     await expect(page.getByText(/Ada gets an animal storytime/)).toBeVisible();

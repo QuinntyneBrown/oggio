@@ -14,7 +14,7 @@
     <span class="word" aria-hidden="true">{{ verdict().word }}</span>
   }
 </span>
-@if (word() && !pill()) {
+@if (word() && !pill() && reviewed()) {
   @if (score().reason; as reason) {
     <og-score-reason [reason]="reason" />
   }

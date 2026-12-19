@@ -181,9 +181,12 @@ export async function openToday(page: Page, state: TodayState) {
     return expect(page.getByText("Checking this morning's listings…")).toBeVisible();
   if (state === 'error') return expect(page.getByRole('alert')).toBeVisible();
   if (state === 'empty') return expect(page.getByText('Tomorrow looks good')).toBeVisible();
-  const rephrase = page.getByRole('button', { name: 'Rephrase on this device' }).first();
-  await expect(rephrase).toBeVisible();
+  // The reason and Rephrase wait behind each strip's ⋯ (L2-237).
+  const more = page.getByRole('button', { name: /^More for / }).first();
+  await expect(more).toBeVisible();
   if (state === 'rephrasing' || state === 'rephrased' || state === 'warning') {
+    await more.click();
+    const rephrase = page.getByRole('menuitem', { name: 'Rephrase on this device' });
     await rephrase.click();
     if (state === 'rephrasing') await expect(rephrase).toBeDisabled();
     else if (state === 'warning')

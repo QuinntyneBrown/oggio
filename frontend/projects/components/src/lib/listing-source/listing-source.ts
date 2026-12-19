@@ -3,7 +3,7 @@ import type { Pick as OutingPick } from '@oggio/api';
 type Source = Pick<OutingPick, 'title' | 'url' | 'audience' | 'provider' | 'ages'> &
   Partial<Pick<OutingPick, 'verifiedToday'>>;
 
-function sourceLink(url: string) {
+export function sourceLink(url: string) {
   if (!/^https?:\/\//i.test(url)) return null;
   const parsed = URL.parse(url);
   if (!parsed || parsed.username || parsed.password) return null;

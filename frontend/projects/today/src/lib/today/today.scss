@@ -39,39 +39,42 @@ h1 {
   }
 }
 .picks {
-  position: relative;
-  display: flex;
-  gap: var(--space-4);
-  margin: var(--space-6) calc(-1 * var(--layout-margin)) 0;
-  padding-inline: var(--layout-margin);
-  // Leave room for the bottom edge of the final control's keyboard ring.
-  padding-bottom: var(--space-2);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--layout-margin);
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-
-  @media (prefers-reduced-motion: no-preference) {
-    scroll-behavior: smooth;
-  }
-  @media (width < 36rem) {
-    // Room for the final card to snap to the same leading inset as the first.
-    &:not(.single)::after {
-      content: '';
-      flex: 0 0 calc(14% - var(--space-4));
-    }
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  @media (min-width: 62rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   og-today-pick:nth-child(2) {
     --art-start: var(--color-illo-sky-2);
   }
-  &.single og-today-pick {
-    width: 100%;
-    @media (min-width: 36rem) {
-      max-width: 36rem;
-    }
-    @media (min-width: 62rem) {
-      max-width: 48rem;
+}
+// The licence line under the strips leaves room for a focus ring above its links.
+og-listing-source {
+  display: block;
+  margin-top: var(--space-3);
+}
+// L2-236 criterion 3: who the picks are for, then Personalisation and the week ahead.
+.today-line {
+  display: flex;
+  max-width: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  margin-top: var(--space-2);
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--target-comfortable);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-fg-accent);
+    text-decoration: none;
+    --icon-size: 0.875rem;
+    &:hover {
+      text-decoration: underline;
     }
   }
 }

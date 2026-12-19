@@ -53,6 +53,9 @@ it('keeps the template until requested and falls back if local wording fails', a
   await f.whenStable();
   http.expectNone('/api/forecast?days=7');
   const host: HTMLElement = f.nativeElement;
+  // The reason and Rephrase wait behind the strip's ⋯ (L2-237).
+  host.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')!.click();
+  await f.whenStable();
   expect(host.textContent).toContain('A short walk.');
   expect(explain).not.toHaveBeenCalled();
   const button = Array.from(host.querySelectorAll('button')).find((control) =>

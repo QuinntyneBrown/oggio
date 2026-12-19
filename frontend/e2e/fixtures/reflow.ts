@@ -49,6 +49,12 @@ function clippedText(page: Page) {
       if (owner.closest('.sr-only, .visually-hidden, .skip-link, [aria-hidden=true]')) continue;
       // Beside an edit a summary ends in "…" on purpose. Its row opens the whole answer (L2-229).
       if (owner.closest('.row-link--compact')) continue;
+      // A pick strip cuts a long title or venue with "…" on purpose, and its tooltip holds it whole (L2-033).
+      if (
+        getComputedStyle(owner).textOverflow === 'ellipsis' &&
+        owner.getAttribute('title')?.includes(words)
+      )
+        continue;
       // Inspect every line of both cards at its snap position, including the one left offscreen
       // after the last keyboard action. An unreachable card still fails the same clipping check.
       const card = owner.closest('og-today-pick, .cards > li');

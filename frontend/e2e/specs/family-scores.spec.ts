@@ -57,8 +57,11 @@ test.describe('scores on Today', () => {
     const score = scores.score(story, 'Oggio score 91, Family favourite');
     await expect(score).toHaveText('91');
     await expect(story.getByText('Favourite', { exact: true })).toBeVisible();
-    await expect(story.getByText('Reviewed by Oggio', { exact: true })).toBeVisible();
-    await expect(story.getByText(`“${reason}”`, { exact: true })).toBeVisible();
+    // Who reviewed it, and why, wait behind the strip's ⋯ (L2-237).
+    const menu = await today.openMenu('Animal tales storytime');
+    await expect(menu.getByText('Reviewed by Oggio', { exact: true })).toBeVisible();
+    await expect(menu.getByText(`“${reason}”`, { exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
     const dig = today.pick('Dinosaur dig and Lego build');
     await expect(scores.score(dig, 'New: not enough to score yet')).toHaveText('New');
     const box = (await score.boundingBox())!;
@@ -177,7 +180,9 @@ test('shows markup in a reason as words', async ({ page }) => {
   await page.reload();
   const scores = new EventScorePage(page);
   const story = new TodayPage(page).pick('Animal tales storytime');
+  await new TodayPage(page).openMenu('Animal tales storytime');
   await expect(story).toContainText(unsafe);
+  await page.keyboard.press('Escape');
   await scores.open(scores.score(story, 'Oggio score 91, Family favourite'));
   await expect(scores.text(unsafe)).toHaveCount(2);
   // Only the factor's bar is an image. The reason added none.

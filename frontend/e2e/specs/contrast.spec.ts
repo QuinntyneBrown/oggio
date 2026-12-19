@@ -66,6 +66,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
         ] as const) {
           await page.unrouteAll();
           await openToday(page, state);
+          // The check waits behind the first strip's ⋯ (L2-237).
+          if (state === 'default') await today.openMenu('Animal tales storytime');
           await expect(today.page.getByText(named[0]).first()).toBeVisible();
           await expectContrast(today, 'Today ' + state, [...named]);
         }

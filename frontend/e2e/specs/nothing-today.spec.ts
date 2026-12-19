@@ -23,7 +23,7 @@ for (const layout of ['phone', 'desktop']) {
       await ahead.nav.tab('Today').click();
       const main = today.main;
       await expect(today.heading(heading)).toBeFocused();
-      await expect(main.locator('p')).toHaveText(
+      await expect(main.locator('p').first()).toHaveText(
         'We checked 14 listings within a 25-minute drive. None suited Leo and Ada around Ada’s Ballet. A slow day at home is a fine plan, Maya.',
       );
       await expect(main.getByRole('img')).toHaveCount(0);
@@ -73,7 +73,7 @@ test('an empty catalog gives a real zero with no invented plans or preview', asy
   await (await forecast).finished();
   const main = today.main;
   await expect(main.getByRole('heading')).toHaveText(heading);
-  await expect(main.locator('p')).toHaveText(
+  await expect(main.locator('p').first()).toHaveText(
     'We checked 0 listings within a 20-minute walk. A slow day at home is a fine plan, Noor.',
   );
   expect(await today.accessibilityIssues()).toEqual([]);
@@ -106,12 +106,12 @@ test('a failed daily check retries in place and a failed preview keeps the answe
   });
   const message =
     'We checked 3 listings within a 15-minute walk. None suited Leo and Ada. A slow day at home is a fine plan, Maya.';
-  await expect(main.locator('p')).toHaveText(message);
+  await expect(main.locator('p').first()).toHaveText(message);
   const response = page.waitForResponse('**/api/forecast?days=7');
   await (await preview).fulfill({ status: 503 });
   expect((await response).status()).toBe(503);
   await expect(page.getByRole('heading', { name: heading })).toBeVisible();
-  await expect(main.locator('p')).toHaveText(message);
+  await expect(main.locator('p').first()).toHaveText(message);
   await expect(today.tomorrow).toHaveCount(0);
   await expect(today.alert).toHaveCount(0);
   expect(navigations).toEqual([]);

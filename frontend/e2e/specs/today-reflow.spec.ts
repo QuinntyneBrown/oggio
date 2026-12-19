@@ -35,8 +35,18 @@ for (const size of reflowSizes) {
       for (const [state, words] of states) {
         test(state, async ({ today, page }) => {
           await openToday(page, state);
+          const lead = 'Animal tales storytime';
+          // The reworded note is in the pick's ⋯ menu.
+          if (state === 'rephrased') await today.openMenu(lead);
           const arrived = today.page.getByText(words).filter({ visible: true });
           await expect(arrived.first()).toBeVisible();
+          await expectReadable(arrived.first(), state);
+          // An open menu covers the strip below it, so close it before checking the page.
+          const open = today.main.locator('button[aria-haspopup="menu"][aria-expanded="true"]');
+          if (await open.count()) {
+            await open.click();
+            await expect(today.main.getByRole('menu')).toHaveCount(0);
+          }
           expect(await today.colourScheme()).toBe(theme);
           // A message leaves after a while unless the pointer rests on it.
           if (state === 'info') await arrived.first().hover();
@@ -49,7 +59,7 @@ for (const size of reflowSizes) {
             ...((await links.count()) ? { 'each link': links } : {}),
             'each tab': today.nav.tabs,
           });
-          await expectReadable(arrived.first(), state);
+          if (state !== 'rephrased') await expectReadable(arrived.first(), state);
           expect(await today.accessibilityIssues()).toEqual([]);
         });
       }

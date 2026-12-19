@@ -80,3 +80,9 @@
     outline-offset: -2px;
   }
 }
+// On a narrow pick strip the title keeps the room: the mark and number stay, and the button's name still says the verdict (L2-033).
+@container pick-strip (width < 12rem) {
+  .word {
+    display: none;
+  }
+}
