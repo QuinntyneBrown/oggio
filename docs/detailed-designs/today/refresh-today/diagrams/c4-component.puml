@@ -1,0 +1,38 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Component — Refresh Today
+Container_Boundary(lib, "@oggio/components") {
+  Component(strip, "PickStrip", "Angular", "Slim pick with facts,\nadd button and ⋯ menu")
+  Component(chips, "ChipRow", "Angular", "Single-choice pill chips")
+  Component(carousel, "EventCarousel", "Angular", "Poster row with\nedge chevrons")
+  Component(poster, "PosterCard", "Angular", "2:3 card, heart, ⋯,\noptional rank")
+}
+Container_Boundary(today, "@oggio/today") {
+  Component(page, "Today", "Angular", "Heading, picks, line,\nchips and rows")
+  Component(filters, "TodayFilters", "Angular service", "vibe and when signals")
+  Component(top, "TodayTop", "Angular", "Top 10 row")
+  Component(rows, "TodayCarousels", "Angular", "Collection rows")
+}
+Container_Boundary(api, "Oggio.Api") {
+  Component(topc, "TodayTopController", "ASP.NET Core", "GET /api/today/top")
+  Component(carc, "TodayCarouselsController", "ASP.NET Core", "GET /api/today/carousels")
+  Component(cards, "CarouselCards", "C#", "Builds a CarouselCard\nwith its vibes")
+}
+Container_Boundary(domain, "Oggio.Domain") {
+  Component(vibes, "Vibes", "C#", "Activities, price and\nages to vibes")
+}
+Rel(page, strip, "One per pick")
+Rel(page, chips, "Vibe and When")
+Rel(page, filters, "Reads and sets")
+Rel(top, filters, "Reads vibe")
+Rel(rows, filters, "Reads vibe and when")
+Rel(top, carousel, "ranked = true")
+Rel(rows, carousel, "One per carousel")
+Rel(carousel, poster, "One per event")
+Rel(top, topc, "HTTP GET")
+Rel(rows, carc, "HTTP GET")
+Rel(topc, cards, "Uses")
+Rel(carc, cards, "Uses")
+Rel(cards, vibes, "Of(listing)")
+@enduml

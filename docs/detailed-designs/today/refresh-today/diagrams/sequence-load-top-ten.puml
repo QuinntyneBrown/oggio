@@ -1,0 +1,34 @@
+@startuml
+title UML sequence behaviour — Load the Top 10
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 12
+skinparam maxMessageSize 240
+box "Frontend — Oggio Angular" #E0F2FE
+  participant "TodayTop" as t
+end box
+box "Backend — Oggio.Api" #ECFDF3
+  participant "TodayTopController" as c
+  participant "Schedule" as s
+  participant "CarouselCards" as k
+end box
+database "Listings and scores" as db
+t -> c : GET /api/today/top
+c -> c : GetToday(household)
+c -> s : Options(family, events, travel, now, 7)
+s -> db : read listings
+s --> c : eligible outings per day
+c -> c : drop today's picks, one per listing,\norder by score, start, id
+alt fewer than 3
+  c --> t : { events: [] }
+  t --> t : L2-416 row absent
+else 3 or more
+  c -> k : card(first 10)
+  k -> db : scores and covers
+  k --> c : CarouselCard with vibes
+  c --> t : { events: [...] }
+  t --> t : L2-416 ranks 1 to 10 over posters
+end
+@enduml
