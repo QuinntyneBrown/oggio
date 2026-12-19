@@ -71,7 +71,7 @@ The place is not stored in the browser, so a reload or a new tab opens the list 
 
 An editor should not need to know the fields, the date format or every city of a region to search (`L2-405`). Ask on Events holds `AskInWords` (`ask-in-words.ts`), which turns words such as "events happening in the GTA tomorrow" into a query of the Events language, shows it, and offers **Copy** and **Use query**.
 
-The words are read in the browser by `writeQuery` (`plain-query.ts`), a pure function with no model and no request. It is given the words, today in Toronto, the areas and their cities, and the activities, categories and cities of the loaded events. It reads the words from left to right, longest phrase first, and keeps a term for each thing it recognises:
+The words are read in the browser by `writeQuery` (`plain-query.ts`), a pure function with no model and no request. It is given the words, today in Toronto, the areas and their cities, and the activities, categories, cities and tags of the loaded events. It reads the words from left to right, longest phrase first, and keeps a term for each thing it recognises:
 
 | Words | Term |
 |---|---|
@@ -83,9 +83,25 @@ The words are read in the browser by `writeQuery` (`plain-query.ts`), a pure fun
 | 5 year olds, age 5, adults | `age = 5`, `minAge >= 18` |
 | verified | `verified = true` |
 | An activity or a category that events have | `activity IN (…)`, `category IN (…)` |
+| A tag in use, such as "Family Day Out tag" or "not tagged 18+" | `tag = "Family Day Out"`, `NOT tag IN ("18+")`, as the Tags filter writes them |
 | cheapest first, best rated, soonest first, latest first | `ORDER BY …` from the sort choices |
 
 Words such as "write", "a", "query", "find", "events" and "happening" are passed over. Any other word is listed under the suggestion as not used, so the editor sees what was left out. With no term, nothing is suggested.
+
+A tag is confirmed against the tags in use before a `tag` condition is written (`L2-405` criteria 6 and 7). The tags are those of the loaded events, which carry them in `facts.tags`, so nothing is requested. A tag and the words are compared with their spaces closed up, by the number of letters to add, drop, change or swap. The allowance grows with the tag's length:
+
+| Tag's letters | Beside "tag", "tags" or "tagged" | With no such word |
+|---|---|---|
+| Fewer than 3 | 0 | 0 |
+| 3 to 4 | 1 | 0 |
+| 5 | 1 | 1 |
+| 6 to 9 | 2 | 1 |
+| 10 to 11 | 2 | 2 |
+| 12 or more | 3 | 2 |
+
+One word with no "tag" beside it must be the tag itself or its plural. The query holds the tag as stored, and a different spelling is named under it: "“famly day out” is read as the tag “Family Day Out”."
+
+The word "tag" is settled first, before any other word is read. `writeQuery` looks for the closest tag in the words before it ("Family Day Out tag"), then in the words after it ("tagged as Rainy day"). When neither is close enough, up to 3 of those words are set aside as not used, up to the nearest joining word such as "with" or "the". They make no `category`, `activity` or `city` condition, so a tag that no event has is never swapped for a category that shares a word with it. With no "tag" word, a tag of several words still wins over a shorter name at the same place, and a name of the same length keeps its own field.
 
 A region is never a fixed list in the browser. `AdminCatalogue.List` adds `areas` to `GET /api/admin/events`: each area of the catalogue with its name, the other names in `also` and the places of the area that rows of this list are in, as `NearestCity` names them. "GTA" is another name of Greater Toronto in `catalog.json`. An area with no such city is left out, so a region with no events makes no condition.
 
@@ -104,7 +120,7 @@ A region is never a fixed list in the browser. `AdminCatalogue.List` adds `areas
 | [`L2-115`](../../../specs/L2.md#l2-115-admin-event-list) | `L1-025` | `/events` shall list the original concert, upcoming listings and the selected pick. Each row shall show its title, date, venue, cover state, image count, missing descriptions, publication state and any Home marker at every width from 320 px. Search, query, activities, filters and order shall combine with all four tabs and survive reload. Opening an event shall open its gallery. |
 | [`L2-402`](../../../specs/L2.md#l2-402-return-to-the-events-list-as-it-was-left) | `L1-025` | "< Events" on an event's pages and the browser's Back shall return to the Events list with the same search, filters, tab, tags, order and scroll, with the opened event in view. An event opened another way shall return to the plain list. |
 | [`L2-403`](../../../specs/L2.md#l2-403-scroll-through-every-admin-event) | `L1-025` | Admin Events shall list every match in one virtually scrolled list with no "Show more events" button, the count "{shown} of {all}" above it, at most 60 rows in the page, positions for assistive technology and every row reachable by keyboard. |
-| [`L2-405`](../../../specs/L2.md#l2-405-write-an-events-query-from-plain-words) | `L1-025` | Ask on Events shall turn plain words into a valid Events query in the browser, with relative days as dates and a region as the cities that events are in, and offer Copy and Use query. Words that make no valid query shall suggest nothing. |
+| [`L2-405`](../../../specs/L2.md#l2-405-write-an-events-query-from-plain-words) | `L1-025` | Ask on Events shall turn plain words into a valid Events query in the browser, with relative days as dates, a region as the cities that events are in and a tag in use as a `tag` condition, past a small spelling mistake, and offer Copy and Use query. Words that make no valid query shall suggest nothing. |
 | [`L2-085`](../../../specs/L2.md#l2-085-reflow) | `L1-019` | The event list shall reflow at 320 px without horizontal scrolling. |
 
 ## Diagrams

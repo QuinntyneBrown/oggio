@@ -115,3 +115,52 @@ test('Ask passes the accessibility checks with a suggestion shown', async ({ eve
   await expect(events.copy).toBeVisible();
   await events.checkAccessibility();
 });
+
+// Issue 790: "Family Day Out" is a tag, not the category "Family".
+test.describe('tags', () => {
+  test.beforeEach(({ api }) => {
+    const [first, second, third] = api.data.events;
+    api.tags = {
+      ['event/' + first.id]: ['Family Day Out', '18+'],
+      ['event/' + second.id]: ['Family Day Out'],
+      ['event/' + third.id]: ['Rainy day'],
+    };
+    // A category inside the tag's name must not win.
+    const { facts } = api.data as unknown as { facts: Record<string, { category: string }> };
+    facts[first.id].category = 'Family';
+  });
+
+  test('a tag named in the words is checked with tag, not read as a category (criterion 6)', async ({
+    events,
+  }) => {
+    await events.open();
+    await events.act('Ask');
+    await events.askFor('Events TOronto with Family Day Out Tag');
+    await expect(events.suggestion).toHaveText('city IN ("Toronto") AND tag = "Family Day Out"');
+    await expect(events.ask).not.toContainText('Not used');
+    await events.act('Use query');
+    await expect(events.eventRows).toHaveCount(1);
+  });
+
+  test('a misspelt tag is found and the line under the query says so (criterion 7)', async ({
+    events,
+  }) => {
+    await events.open();
+    await events.act('Ask');
+    await events.askFor('Famly Day Out tag, not tagged 18+');
+    await expect(events.suggestion).toHaveText('tag = "Family Day Out" AND NOT tag IN ("18+")');
+    await expect(events.ask).toContainText('“famly day out” is read as the tag “Family Day Out”.');
+    await events.act('Use query');
+    await expect(events.eventRows).toHaveCount(1);
+  });
+
+  test('a tag that no event has writes no category in its place (criterion 7)', async ({
+    events,
+  }) => {
+    await events.open();
+    await events.act('Ask');
+    await events.askFor('Toronto events with the Family Picnic tag');
+    await expect(events.suggestion).toHaveText('city IN ("Toronto")');
+    await expect(events.ask).toContainText('Not used: family, picnic, tag');
+  });
+});

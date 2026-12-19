@@ -14,6 +14,8 @@ export interface PlainContext {
   cities: string[];
   activities: string[];
   categories: string[];
+  /** The tags in use on the loaded events, as stored (L2-405 criterion 6). */
+  tags?: string[];
 }
 
 /** A query written from plain words, what the words were read as, and the words left out. */
@@ -34,6 +36,47 @@ const filler = new Set(
   ).split(' '),
 );
 const negations = new Set(['not', 'no', 'without', 'except', 'excluding']);
+// Words that say the name beside them is a tag (L2-405 criterion 6).
+const tagWords = new Set(['tag', 'tags', 'tagged', 'labelled', 'labeled']);
+// Filler that can also start a name, so it does not end a run of words that ask for a tag.
+const nameWords = new Set(
+  'kids kid children child family families everyone people activity activities'.split(' '),
+);
+const joins = (word: string | undefined) =>
+  word === undefined || (filler.has(word) && !nameWords.has(word)) || negations.has(word);
+
+/** How many letters to add, drop, change or swap to turn one word into the other. */
+function distance(a: string, b: string) {
+  let before: number[] = [];
+  let row = Array.from({ length: b.length + 1 }, (_, n) => n);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const same = a[i - 1] === b[j - 1];
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (same ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        next[j] = Math.min(next[j], before[j - 2] + 1);
+    }
+    before = row;
+    row = next;
+  }
+  return row[b.length];
+}
+/** The spelling mistakes passed over: more for a longer name, and more beside the word "tag". */
+const slack = (length: number, cue: boolean) =>
+  cue
+    ? length < 3
+      ? 0
+      : length < 6
+        ? 1
+        : length < 12
+          ? 2
+          : 3
+    : length < 5
+      ? 0
+      : length < 10
+        ? 1
+        : 2;
 const weekdays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 const numbers: Record<string, number> = { seven: 7, thirty: 30 };
 
@@ -91,8 +134,8 @@ function money(list: string[], at: number): { amount: number; length: number } |
 
 /**
  * Writes a query of the Events language from plain words (L2-405). It runs in the browser and calls
- * nothing: days count from today, and a region becomes the cities its events are in. Null when no
- * word narrows the search. The caller checks the result with the query validator.
+ * nothing: days count from today, and a region becomes the cities its events are in. A tag in use is found
+ * past a small spelling mistake. Null when no word narrows the search. The caller checks the result with the query validator.
  */
 export function writeQuery(text: string, context: PlainContext): Written | null {
   const list = words(text);
@@ -139,6 +182,81 @@ export function writeQuery(text: string, context: PlainContext): Written | null 
       return n === name.length - 1 && (said === word + 's' || said === word + 'es');
     });
 
+  // Tags in use (criteria 6 and 7). A tag is compared with its spaces closed up, so "dayout" is "day out".
+  const tags = (context.tags ?? [])
+    .map((tag) => ({ tag, words: words(tag), joined: words(tag).join('') }))
+    .filter((tag) => tag.joined);
+  const widest = Math.max(0, ...tags.map((tag) => tag.words.length)) + 1;
+  const wanted: string[] = [];
+  const unwanted: string[] = [];
+  /** The closest tag to `count` words from `at`, when it is close enough. */
+  const tagIn = (at: number, count: number, cue: boolean) => {
+    const said = list.slice(at, at + count);
+    if (said.length < count) return null;
+    const joined = said.join('');
+    let best: { tag: string; off: number } | null = null;
+    for (const { tag, words: own, joined: name } of tags) {
+      // A word that joins or negates is not part of a name, unless the tag starts or ends with it.
+      if (joins(said[0]) && said[0] !== own[0]) continue;
+      if (count > 1 && joins(said[count - 1]) && said[count - 1] !== own[own.length - 1]) continue;
+      const plural = count === 1 && (joined === name + 's' || joined === name + 'es');
+      const off = plural ? 0 : distance(joined, name);
+      // One word with no "tag" beside it has to be the tag itself.
+      const most = cue || count > 1 ? slack(name.length, cue) : 0;
+      if (off <= most && (!best || off < best.off)) best = { tag, off };
+    }
+    return best && { ...best, said: said.join(' ') };
+  };
+  const tagged = (found: { tag: string; said: string }) => {
+    const into = negate ? unwanted : wanted;
+    if (!into.includes(found.tag)) into.push(found.tag);
+    if (words(found.tag).join(' ') !== found.said)
+      read.push(`“${found.said}” is read as the tag “${found.tag}”.`);
+  };
+  // "X tag", "tagged X": the word "tag" settles what the words beside it are, before anything else reads them.
+  const spans = new Map<number, { length: number; found: { tag: string; said: string } }>();
+  const held = new Set<number>();
+  const blocked = new Set<number>();
+  const free = (from: number, to: number) => {
+    for (let n = from; n < to; n++) if (held.has(n) || tagWords.has(list[n])) return false;
+    return from >= 0 && to <= list.length;
+  };
+  const hold = (from: number, length: number, found: { tag: string; said: string }) => {
+    spans.set(from, { length, found });
+    for (let n = from; n < from + length; n++) held.add(n);
+  };
+  const closest = (starts: (count: number) => number) => {
+    let best: { at: number; count: number; tag: string; said: string; off: number } | null = null;
+    for (let count = widest; count >= 1; count--) {
+      const at = starts(count);
+      if (!free(at, at + count)) continue;
+      const found = tagIn(at, count, true);
+      if (found && (!best || found.off < best.off)) best = { at, count, ...found };
+    }
+    return best;
+  };
+  list.forEach((word, cue) => {
+    if (!tagWords.has(word) || held.has(cue)) return;
+    const before = closest((count) => cue - count);
+    if (before) return hold(before.at, cue + 1 - before.at, before);
+    // "tagged as X", "the tag X": one joining word may stand between.
+    const between = list[cue + 1];
+    const skip = between === 'as' || (joins(between) && !negations.has(between)) ? 1 : 0;
+    const after = closest(() => cue + 1 + skip) ?? (skip ? closest(() => cue + 1) : null);
+    if (after) return hold(cue, after.at + after.count - cue, after);
+    // No tag is close enough: the words that asked for one make no other condition (criterion 7).
+    const ahead = word !== 'tag' && word !== 'tags' ? 1 : joins(list[cue - 1]) ? 1 : -1;
+    blocked.add(cue);
+    for (
+      let n = cue + ahead, taken = 0;
+      taken < 3 && free(n, n + 1) && !joins(list[n]);
+      n += ahead
+    ) {
+      blocked.add(n);
+      taken++;
+    }
+  });
+
   let dates: { from: string; to: string; label: string } | null = null;
   const timeTerms: string[] = [];
   const prices: string[] = [];
@@ -158,6 +276,20 @@ export function writeQuery(text: string, context: PlainContext): Written | null 
     const word = list[at];
     const next = list[at + 1];
     const step = (): number => {
+      const span = spans.get(at);
+      if (span) {
+        tagged(span.found);
+        return span.length;
+      }
+      // A tag of several words wins over a shorter name inside it: "Family Day Out" over "Family".
+      const other = names.find((name) => matches(name.words, at))?.words.length ?? 0;
+      for (let count = widest; count > Math.max(1, other); count--) {
+        const found = free(at, at + count) && tagIn(at, count, false);
+        if (found) {
+          tagged(found);
+          return count;
+        }
+      }
       // Days, counted from today in Toronto.
       if (word === 'today') {
         day('Today', context.today);
@@ -305,8 +437,18 @@ export function writeQuery(text: string, context: PlainContext): Written | null 
           name.take();
           return name.words.length;
         }
+      const found = tagIn(at, 1, false);
+      if (found) {
+        tagged(found);
+        return 1;
+      }
       return 0;
     };
+    if (blocked.has(at)) {
+      left.push(word);
+      at++;
+      continue;
+    }
     const taken = step();
     if (taken) {
       negate = false;
@@ -337,8 +479,11 @@ export function writeQuery(text: string, context: PlainContext): Written | null 
   if (verified) terms.push('verified = true');
   if (kinds.activity.length) terms.push('activity IN ' + quote(kinds.activity));
   if (kinds.category.length) terms.push('category IN ' + quote(kinds.category));
+  // As the Tags filter writes them, so Filters reads the query back (L2-394 criterion 7).
+  for (const tag of wanted) terms.push('tag = ' + JSON.stringify(tag));
   for (const field of ['city', 'activity', 'category'] as const)
     if (shunned[field].length) terms.push(`NOT ${field} IN ` + quote(shunned[field]));
+  if (unwanted.length) terms.push('NOT tag IN ' + quote(unwanted));
   if (!terms.length && !order) return null;
   // The order on its own is a search of every event, so it is still a query.
   const sorted = order && eventOrders.some(([by]) => by === order) ? ' ORDER BY ' + order : '';

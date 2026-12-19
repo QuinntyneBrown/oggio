@@ -10,6 +10,8 @@ export class AdminEventsPage extends AdminPage {
   readonly publish = new PublishDialog(this.confirmation);
   readonly hiding = new HideSimilarDialog(this.page);
   readonly rows = this.main.getByRole('tabpanel').getByRole('listitem');
+  /** The event rows alone: a row's tags are list items too. */
+  readonly eventRows = this.rows.and(this.page.locator('[aria-posinset]'));
   readonly columns = this.main.locator('.columns');
   readonly searchBox = this.main.getByRole('searchbox', { name: 'Search events' });
   readonly activities = this.main.getByRole('searchbox', { name: 'Search activities' });
