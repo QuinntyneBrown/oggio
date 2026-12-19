@@ -56,7 +56,8 @@ export class AdminEventsPage extends AdminPage {
   readonly blanks = this.main.locator('.blank');
   readonly blankPicture = this.blanks.first().locator('.thumbnail');
   readonly heads = this.columns.locator('span');
-  readonly more = this.button('Show more events');
+  /** "{shown} of {all}" above the list (L2-403). */
+  readonly shown = this.main.locator('.shown');
   readonly empty = this.heading('No events yet');
   readonly manage = this.page.getByRole('menuitem', { name: 'Manage images' });
   readonly feature = this.page.getByRole('menuitem', { name: /home page/ });
@@ -140,8 +141,48 @@ export class AdminEventsPage extends AdminPage {
   refresh() {
     return this.button('Check again').click();
   }
-  loadMore() {
-    return this.more.click();
+  /** The row at a place in the list, counting from 1 (L2-403). */
+  position(place: number) {
+    return this.rows.and(this.page.locator(`[aria-posinset="${place}"]`));
+  }
+  /** The places of the rows in the page, in order. */
+  positions() {
+    return this.rows.evaluateAll((rows) => rows.map((row) => Number(row.ariaPosInSet)));
+  }
+  /** The height of the whole list, rows and the room kept for the rest. */
+  listHeight() {
+    return this.main.locator('ul.rows').evaluate((list) => list.getBoundingClientRect().height);
+  }
+  scrollToEnd() {
+    return this.page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  }
+  scrollBy(pixels: number) {
+    return this.page.evaluate((by) => scrollBy(0, by), pixels);
+  }
+  /** The link that opens a row's event. */
+  openLink(title: string) {
+    return this.row(title)
+      .getByRole('link', { name: new RegExp('^' + title + '\\b') })
+      .first();
+  }
+  /** Tab to the next row's link, past the row's actions. */
+  /** Each row has three stops at this width: the event, its actions and its tags (L2-405). */
+  async nextRow() {
+    for (let stop = 0; stop < 3; stop++) await this.page.keyboard.press('Tab');
+  }
+  async previousRow() {
+    for (let stop = 0; stop < 3; stop++) await this.page.keyboard.press('Shift+Tab');
+  }
+  openFocused() {
+    return this.page.keyboard.press('Enter');
+  }
+  /** The API calls the page makes from now on. */
+  watchApi() {
+    const calls: string[] = [];
+    this.page.on('request', (request) => {
+      if (new URL(request.url()).pathname.startsWith('/api/')) calls.push(request.url());
+    });
+    return calls;
   }
   scoreLink(title: string) {
     return this.row(title).locator('a.score');

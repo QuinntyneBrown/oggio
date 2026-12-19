@@ -7,10 +7,10 @@ export interface EventsPlace {
   readonly url: string;
   /** The event that was opened. */
   readonly event: string;
-  /** How many rows "Show more events" had shown. */
-  readonly shown: number;
   /** How far the window was scrolled. */
   readonly scroll: number;
+  /** Where the opened event's row stood in the window, when it was in the page (L2-403). */
+  readonly top: number | null;
 }
 
 /**

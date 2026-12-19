@@ -1,11 +1,11 @@
 # Oggio User Journeys
 
-**18 December 2026 · 368 of 402 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **27 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**18 December 2026 · 369 of 403 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **27 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
 | [Family journeys](#family-journeys) and [discovery](#welcome-and-event-discovery) | `L2-001–L2-077`, `L2-109–L2-112`, `L2-390` | 81/81 | 0 | 0 | 1 |
-| [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-356`, `L2-360`, `L2-363–L2-367`, `L2-369`, `L2-402` | 19/19 | 0 | 0 | 0 |
+| [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-356`, `L2-360`, `L2-363–L2-367`, `L2-369`, `L2-402`, `L2-403` | 20/20 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 31/31 | 0 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
 | [Today carousels](#today-carousels) | `L2-135–L2-151`, `L2-368` | 18/18 | 0 | 0 | 0 |
@@ -123,7 +123,7 @@ Live on oggio.ca since 17 December 2026: production answers `vector-events-v2` f
 
 ## Oggio Admin
 
-**19 of 19 implemented (100%).** This includes the separate Admin application and host.
+**20 of 20 implemented (100%).** This includes the separate Admin application and host.
 
 Editors and owners manage events, photos and [carousel drafts](#in-oggio-admin). Only owners manage access. The [admin walkthrough](admin.md), [offline mocks](mocks/README.md#oggio-admin) and [browser checks](test-plans/admin.md#automated-browser-coverage) cover the workflow from sign-in to the public Welcome screen. [Score review](#review-scores-in-oggio-admin) is planned.
 
@@ -140,7 +140,8 @@ Editors and owners manage events, photos and [carousel drafts](#in-oggio-admin).
 
 | Working through events | What you can do | Requirement | Completion |
 |---|---|---|---:|
-| [Come back to the list](../frontend/e2e/specs/admin-events-return.spec.ts) | Open an event, work on it, then press **< Events** or Back to find the list with the same search, filters, rows and scroll, the event in view. A direct link returns to the plain list. | `L2-402` | 100% |
+| [Come back to the list](../frontend/e2e/specs/admin-events-return.spec.ts) | Open an event, work on it, then press **< Events** or Back to find the list with the same search, filters and scroll, the event in view. A direct link returns to the plain list. | `L2-402` | 100% |
+| [Scroll through every event](../frontend/e2e/specs/admin-events-scroll.spec.ts) | Scroll Events to the last match with no "Show more events" button. "412 of 1,240" says how many match. The list starts again from the top when the search, filters or order change, and rows stay reachable with the keyboard. | [L2-403](specs/L2.md#l2-403-scroll-through-every-admin-event) | 100% |
 
 | Sources | What you can do | Requirement | Completion |
 |---|---|---|---:|

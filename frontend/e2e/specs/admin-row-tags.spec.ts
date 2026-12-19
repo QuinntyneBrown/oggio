@@ -92,7 +92,8 @@ test('keeps the place in the list after a save (L2-405)', async ({ api, tagFilte
   const farm = api.data.events[4];
   await tagFilter.open('/events');
   const row = tagFilter.event(farm.title);
-  await row.button.scrollIntoViewIfNeeded();
+  await expect(tagFilter.events.first()).toBeVisible();
+  await tagFilter.scrollToEnd();
   await row.open();
   const before = await tagFilter.scrolled();
   expect(before).toBeGreaterThan(0);

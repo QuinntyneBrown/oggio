@@ -34,122 +34,143 @@
     (retry)="list.source.reload()"
   >
     <og-announcement [message]="found()" />
-    @if (visible().length) {
+    @if (results().length) {
+      <p class="shown">
+        <strong>{{ results().length.toLocaleString('en-CA') }}</strong> of
+        {{ list.rows().length.toLocaleString('en-CA') }}
+      </p>
       <div class="columns" aria-hidden="true">
         <span>Event</span><span>Oggio score</span><span>Images</span><span>Status</span>
       </div>
-      <ul>
-        @for (row of visible(); track row.event.id) {
-          @let event = row.event;
-          <li #item [attr.data-event]="event.id">
-            <a [routerLink]="['/events', event.id, 'images']">
-              <span class="thumbnail">
-                @if (row.cover; as cover) {
-                  <img [src]="cover.src" loading="lazy" alt="" />
-                } @else {
-                  <og-icon name="image-off" />
-                }
-              </span>
-              <span class="description">
-                <span class="inline">
-                  <strong class="trim">{{ event.title }}</strong>
-                  @if (row.live) {
-                    <span class="chip"><og-icon name="home" /> Home</span>
+      <!-- Only the rows near the screen are in the page; spacers keep the height of the rest (L2-403). -->
+      <ul
+        #rows
+        class="rows"
+        (focusin)="virtual.focusIn($event)"
+        (focusout)="virtual.focusOut($event)"
+      >
+        @for (block of virtual.blocks(); track block.key) {
+          @if (block.spacer !== undefined) {
+            <li class="spacer" aria-hidden="true" [style.height.px]="block.spacer"></li>
+          } @else {
+            @let row = block.item;
+            @let event = row.event;
+            <li
+              #item
+              [attr.data-key]="block.key"
+              [attr.aria-posinset]="block.position"
+              [attr.aria-setsize]="results().length"
+            >
+              <a [routerLink]="['/events', event.id, 'images']">
+                <span class="thumbnail">
+                  @if (row.cover; as cover) {
+                    <img [src]="cover.src" loading="lazy" alt="" />
+                  } @else {
+                    <og-icon name="image-off" />
                   }
                 </span>
-                <span class="trim muted small"
-                  >{{ event.day }} {{ event.date }} · {{ event.venue }}
-                  @if (checked()[event.id]; as day) {
-                    · Checked {{ day }}
-                  }
+                <span class="description">
+                  <span class="inline">
+                    <strong class="trim">{{ event.title }}</strong>
+                    @if (row.live) {
+                      <span class="chip"><og-icon name="home" /> Home</span>
+                    }
+                  </span>
+                  <span class="trim muted small"
+                    >{{ event.day }} {{ event.date }} · {{ event.venue }}
+                    @if (checked()[event.id]; as day) {
+                      · Checked {{ day }}
+                    }
+                  </span>
+                  <span class="summary fine-icon">
+                    <og-score-badge size="sm" [score]="row.score.number" />
+                    @if (row.score.proposed !== null) {
+                      <span class="issue">Score review</span>
+                    } @else if (row.score.overridden) {
+                      <span>Overridden</span>
+                    }
+                    <span class="inline"><og-icon name="images" />{{ event.images.length }}</span>
+                    @if (row.issue) {
+                      <span class="issue inline"
+                        ><og-icon name="alert-triangle" />{{ row.issue }}</span
+                      >
+                    }
+                    @if (event.published) {
+                      <span>Published</span>
+                    } @else {
+                      <strong>Draft</strong>
+                    }
+                  </span>
                 </span>
-                <span class="summary fine-icon">
-                  <og-score-badge size="sm" [score]="row.score.number" />
+              </a>
+              <div class="wide">
+                <a class="score" [routerLink]="['/events', event.id, 'score']">
+                  <og-score-badge [score]="row.score.number" />
                   @if (row.score.proposed !== null) {
-                    <span class="issue">Score review</span>
+                    <span class="issue inline fine-icon"
+                      ><og-icon name="alert-triangle" /><span class="sr-only">Score review: </span
+                      >{{ row.score.number ?? 'New' }} → {{ row.score.proposed }}</span
+                    >
                   } @else if (row.score.overridden) {
-                    <span>Overridden</span>
-                  }
-                  <span class="inline"><og-icon name="images" />{{ event.images.length }}</span>
-                  @if (row.issue) {
-                    <span class="issue inline"
-                      ><og-icon name="alert-triangle" />{{ row.issue }}</span
+                    <span class="overridden inline fine-icon"
+                      ><og-icon name="user-check" />Overridden</span
                     >
                   }
-                  @if (event.published) {
-                    <span>Published</span>
-                  } @else {
-                    <strong>Draft</strong>
-                  }
-                </span>
-              </span>
-            </a>
-            <div class="wide">
-              <a class="score" [routerLink]="['/events', event.id, 'score']">
-                <og-score-badge [score]="row.score.number" />
-                @if (row.score.proposed !== null) {
-                  <span class="issue inline fine-icon"
-                    ><og-icon name="alert-triangle" /><span class="sr-only">Score review: </span
-                    >{{ row.score.number ?? 'New' }} → {{ row.score.proposed }}</span
-                  >
-                } @else if (row.score.overridden) {
-                  <span class="overridden inline fine-icon"
-                    ><og-icon name="user-check" />Overridden</span
+                </a>
+              </div>
+              <div class="wide small">
+                <strong>{{ event.images.length }}</strong>
+                {{ event.images.length === 1 ? 'image' : 'images' }}
+                @if (row.issue) {
+                  <span class="inline issue fine-icon"
+                    ><og-icon name="alert-triangle" />{{ row.issue }}</span
                   >
                 }
-              </a>
-            </div>
-            <div class="wide small">
-              <strong>{{ event.images.length }}</strong>
-              {{ event.images.length === 1 ? 'image' : 'images' }}
-              @if (row.issue) {
-                <span class="inline issue fine-icon"
-                  ><og-icon name="alert-triangle" />{{ row.issue }}</span
+              </div>
+              <div class="wide">
+                <span class="state inline" [class.live]="event.published"
+                  ><span class="dot"></span>{{ event.published ? 'Published' : 'Draft' }}</span
                 >
-              }
-            </div>
-            <div class="wide">
-              <span class="state inline" [class.live]="event.published"
-                ><span class="dot"></span>{{ event.published ? 'Published' : 'Draft' }}</span
-              >
-            </div>
-            <og-menu
-              [compact]="true"
-              [items]="row.actions"
-              [label]="'Actions for ' + event.title"
-              (chosen)="choose(row, $event)"
-            />
-            <!-- Tags, added and removed right in the row (L2-405). -->
-            <div class="row-tags">
-              @if (tagging() === event.id) {
-                <div class="tagging" role="group" [attr.aria-label]="'Tags of ' + event.title">
-                  <og-item-tags
-                    kind="event"
-                    [item]="event.id"
-                    [known]="tagsOf()[event.id] ?? none"
-                    (saved)="retag(event.id, $event)"
-                  />
-                  <og-button variant="secondary" size="sm" (activated)="doneTagging(item)"
-                    >Done</og-button
+              </div>
+              <og-menu
+                [compact]="true"
+                [items]="row.actions"
+                [label]="'Actions for ' + event.title"
+                (chosen)="choose(row, $event)"
+              />
+              <!-- Tags, added and removed right in the row (L2-405). -->
+              <div class="row-tags">
+                @if (tagging() === event.id) {
+                  <div class="tagging" role="group" [attr.aria-label]="'Tags of ' + event.title">
+                    <og-item-tags
+                      kind="event"
+                      [item]="event.id"
+                      [known]="tagsOf()[event.id] ?? none"
+                      (saved)="retag(event.id, $event)"
+                    />
+                    <og-button variant="secondary" size="sm" (activated)="doneTagging(item)"
+                      >Done</og-button
+                    >
+                  </div>
+                } @else {
+                  @if (tagsOf()[event.id]; as tags) {
+                    <og-tag-list [tags]="tags" [marked]="search.tagChoice().must" />
+                  }
+                  <button
+                    type="button"
+                    class="text-action retag"
+                    (click)="editTags(event.id, item)"
                   >
-                </div>
-              } @else {
-                @if (tagsOf()[event.id]; as tags) {
-                  <og-tag-list [tags]="tags" [marked]="search.tagChoice().must" />
+                    <og-icon [name]="tagsOf()[event.id] ? 'pencil' : 'plus'" />{{
+                      tagsOf()[event.id] ? 'Edit tags' : 'Add tags'
+                    }}<span class="sr-only"> for {{ event.title }}</span>
+                  </button>
                 }
-                <button type="button" class="text-action retag" (click)="editTags(event.id, item)">
-                  <og-icon [name]="tagsOf()[event.id] ? 'pencil' : 'plus'" />{{
-                    tagsOf()[event.id] ? 'Edit tags' : 'Add tags'
-                  }}<span class="sr-only"> for {{ event.title }}</span>
-                </button>
-              }
-            </div>
-          </li>
+              </div>
+            </li>
+          }
         }
       </ul>
-      @if (visible().length < results().length) {
-        <og-button variant="secondary" (activated)="more()">Show more events</og-button>
-      }
     } @else {
       <div class="empty">
         <span class="symbol"><og-icon name="search" /></span>

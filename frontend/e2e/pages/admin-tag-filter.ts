@@ -78,6 +78,13 @@ export class AdminTagFilterPage extends AdminPage {
   scrolled() {
     return this.page.evaluate(() => scrollY);
   }
+  /** Scroll to the end of the page, so the virtual list renders its last rows (L2-403). */
+  async scrollToEnd() {
+    await this.page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await this.page.waitForFunction(
+      () => innerHeight + scrollY >= document.documentElement.scrollHeight - 1,
+    );
+  }
   /** Keys pressed on whatever has focus. */
   keys(...keys: string[]) {
     return keys.reduce(
