@@ -42,11 +42,11 @@ test('hides Leisure Swim and the drop-ins like it, and brings them back (L2-404)
 }) => {
   const { hiding } = events;
   await events.open();
-  await expect(events.rows).toHaveCount(total);
+  await expect(events.shown).toHaveText(`${total} of ${total}`);
   const before = api.requests.length;
 
   // Criteria 1 and 2: the action is in each row's menu, after Details, and proposes titles of the same kind.
-  await events.openMenu('Charlie Brown Christmas');
+  await events.openMenuOf('Charlie Brown Christmas');
   await expect(events.menuItems).toHaveText([
     'Manage images',
     'Score and override',
@@ -83,17 +83,17 @@ test('hides Leisure Swim and the drop-ins like it, and brings them back (L2-404)
 
   // Criterion 4: the hidden events leave the list and the counts, and Undo puts them back.
   await expect(dialog).toBeHidden();
-  await expect(events.rows).toHaveCount(total - 10);
+  await expect(events.shown).toHaveText(`${total - 10} of ${total}`);
   await expect(events.row('Volleyball')).toHaveCount(2);
   await expect(events.row('Leisure Swim')).toHaveCount(0);
   await expect(events.tab('All')).toHaveAccessibleName('All ' + (total - 10));
   await expect(events.words('Hid 5 titles. Remove the chip to bring them back.')).toBeVisible();
   await events.act('Undo');
-  await expect(events.rows).toHaveCount(total);
+  await expect(events.shown).toHaveText(`${total} of ${total}`);
   await events.hideSimilar('Leisure Swim');
   await hiding.title(dialog, 'Volleyball').uncheck();
   await hiding.choose(dialog, 'Hide 5 titles');
-  await expect(events.rows).toHaveCount(total - 10);
+  await expect(events.shown).toHaveText(`${total - 10} of ${total}`);
 
   // Criterion 5: one ordinary condition, shown as a chip with every title in its name.
   await expect(
@@ -122,15 +122,15 @@ test('hides Leisure Swim and the drop-ins like it, and brings them back (L2-404)
   await events.expectAddress(/\/events\/volleyball-0\/images/);
   await events.back();
   await events.expectAddress(/\/events\?/);
-  await expect(events.rows).toHaveCount(total - 12);
+  await expect(events.shown).toHaveText(`${total - 12} of ${total}`);
   await events.reload();
-  await expect(events.rows).toHaveCount(total - 12);
+  await expect(events.shown).toHaveText(`${total - 12} of ${total}`);
   await expect(events.row('Leisure Swim')).toHaveCount(0);
 
   // Criterion 5: removing the condition brings every event back.
   await events.act('Filters');
   await events.removeChip(/^Remove Not Leisure Swim/);
-  await expect(events.rows).toHaveCount(total);
+  await expect(events.shown).toHaveText(`${total} of ${total}`);
 
   // Criterion 8: nothing was written. Only pages were read.
   expect(api.requests.slice(before).filter((request) => !request.startsWith('GET '))).toEqual([]);
@@ -145,13 +145,13 @@ test('Cancel and Escape change nothing, and the action works by keyboard (L2-404
   await expect(dialog).toBeVisible();
   await events.pressEscape();
   await expect(dialog).toBeHidden();
-  await expect(events.rows).toHaveCount(total);
+  await expect(events.shown).toHaveText(`${total} of ${total}`);
 
   await events.hideSimilar('Charlie Brown Christmas');
   await hiding.titles(dialog).uncheck();
   await expect(hiding.button(dialog, 'Hide titles')).toBeDisabled();
   await expect(hiding.says(dialog, 'Nothing, tick a title to hide it')).toBeVisible();
   await hiding.choose(dialog, 'Cancel');
-  await expect(events.rows).toHaveCount(total);
+  await expect(events.shown).toHaveText(`${total} of ${total}`);
   await expect(events.words(/^Not /)).toHaveCount(0);
 });

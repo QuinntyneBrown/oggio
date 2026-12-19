@@ -148,15 +148,29 @@ export class AdminEventsPage extends AdminPage {
   openMenu(title: string) {
     return this.actions(title).click();
   }
+  /** Scroll down until a row titled `title` is in the page: only rows near the screen are (L2-403). */
+  async reach(title: string) {
+    const row = this.actions(title).first();
+    await this.page.evaluate(() => scrollTo(0, 0));
+    await expect(async () => {
+      if (!(await row.count())) await this.page.evaluate(() => scrollBy(0, innerHeight / 2));
+      expect(await row.count()).toBeGreaterThan(0);
+    }).toPass();
+    return row;
+  }
+  /** Open the menu of a row that may be further down the list. */
+  async openMenuOf(title: string) {
+    await (await this.reach(title)).click();
+  }
   /** Open "Hide similar" from the first row titled `title` (L2-404). */
   async hideSimilar(title: string) {
-    await this.actions(title).first().click();
+    await (await this.reach(title)).click();
     await this.menu.getByRole('menuitem', { name: 'Hide similar' }).click();
     return this.hiding.for(title);
   }
   /** The same, with the keyboard alone. */
   async hideSimilarByKeyboard(title: string) {
-    await this.actions(title).first().focus();
+    await (await this.reach(title)).focus();
     await this.page.keyboard.press('Enter');
     await this.menu.getByRole('menuitem', { name: 'Hide similar' }).focus();
     await this.page.keyboard.press('Enter');
@@ -166,9 +180,6 @@ export class AdminEventsPage extends AdminPage {
   /** Open the event of the first row titled `title`. */
   openEvent(title: string) {
     return this.row(title).first().getByRole('link').first().click();
-  }
-  back() {
-    return this.page.goBack();
   }
   expectAddress(address: RegExp) {
     return expect(this.page).toHaveURL(address);
