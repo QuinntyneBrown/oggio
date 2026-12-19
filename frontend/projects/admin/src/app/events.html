@@ -13,13 +13,15 @@
     }
   </div>
   <div class="heading-actions">
-    <!-- The same events as a list, or one at a time as a card (L2-407). -->
+    <!-- The same events as a list, or one at a time as a card (L2-407). Each radio is named on the
+         input, because its word is not shown in a narrow window. -->
     <div class="views" role="radiogroup" aria-label="View">
       @for (choice of ['list', 'swipe']; track choice) {
         <label>
           <input
             type="radio"
             name="events-view"
+            [attr.aria-label]="$index ? 'Swipe' : 'List'"
             [checked]="view() === choice"
             (change)="show($index ? 'swipe' : 'list')"
           />
