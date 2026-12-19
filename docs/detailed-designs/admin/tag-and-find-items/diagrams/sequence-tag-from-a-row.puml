@@ -24,7 +24,7 @@ alt saved
   c --> p : 200 with the tags as stored
   p --> e : saved(tags)
   e -> l : Put the tags in the event's facts (no new read)
-  e --> u : Tags saved. The row, the Tags filter and a tag query see them at once (L2-405)
+  e --> u : Tags saved. The row, the Tags filter and a tag query see them at once (L2-406)
 else failed
   c --> p : 4xx or 5xx
   p --> u : Tags as stored, "Tags weren’t saved. Try again."

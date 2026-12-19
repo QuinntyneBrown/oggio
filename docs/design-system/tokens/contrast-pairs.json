@@ -218,6 +218,12 @@
       "note": "success alert text"
     },
     {
+      "fg": "--color-success-fg",
+      "bg": "--color-bg-subtle",
+      "min": 4.5,
+      "note": "Query copied. under a query suggestion (L2-405)"
+    },
+    {
       "fg": "--color-success-icon",
       "bg": "--color-success-bg",
       "min": 3,

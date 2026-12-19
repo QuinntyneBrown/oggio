@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-405
+// Traces to: L2-406
 // Description: An editor adds and removes an event's tags from its row in the Events list, without opening the event, and the list keeps its search, tab and place.
 import { expect, test } from '../fixtures/admin-films';
 import { appearances } from '../fixtures/reflow';
@@ -16,7 +16,7 @@ test.beforeEach(({ api }) => {
   api.tags = { ['event/' + first.id]: ['18+'], ['event/' + story.id]: ['Rainy day'] };
 });
 
-test('adds a tag in use and a new tag from a row, and removes one (L2-405)', async ({
+test('adds a tag in use and a new tag from a row, and removes one (L2-406)', async ({
   api,
   tagFilter,
 }) => {
@@ -66,7 +66,7 @@ test('adds a tag in use and a new tag from a row, and removes one (L2-405)', asy
   expect(list.reads).toBe(0);
 });
 
-test('a tag added from a row finds the event straight away (L2-405)', async ({
+test('a tag added from a row finds the event straight away (L2-406)', async ({
   api,
   tagFilter,
 }) => {
@@ -87,7 +87,7 @@ test('a tag added from a row finds the event straight away (L2-405)', async ({
   await expect(tagFilter.events.filter({ hasText: farm.title })).toHaveCount(1);
 });
 
-test('keeps the place in the list after a save (L2-405)', async ({ api, tagFilter }) => {
+test('keeps the place in the list after a save (L2-406)', async ({ api, tagFilter }) => {
   await tagFilter.view({ width: 390, height: 500 }, appearances[0]);
   const farm = api.data.events[4];
   await tagFilter.open('/events');
@@ -107,7 +107,7 @@ test('keeps the place in the list after a save (L2-405)', async ({ api, tagFilte
   await expect.poll(() => tagFilter.address()).toBe('');
 });
 
-test('puts the tags back and says so when a save fails (L2-405)', async ({ api, tagFilter }) => {
+test('puts the tags back and says so when a save fails (L2-406)', async ({ api, tagFilter }) => {
   const story = api.data.events[3];
   await tagFilter.open('/events');
   const row = tagFilter.event(story.title);
@@ -120,7 +120,7 @@ test('puts the tags back and says so when a save fails (L2-405)', async ({ api, 
   expect(api.tags['event/' + story.id]).toEqual(['Rainy day']);
 });
 
-test('tags a row with the keyboard alone (L2-405)', async ({ api, tagFilter }) => {
+test('tags a row with the keyboard alone (L2-406)', async ({ api, tagFilter }) => {
   const farm = api.data.events[4];
   await tagFilter.open('/events');
   const row = tagFilter.event(farm.title);
@@ -141,7 +141,7 @@ for (const [name, size] of [
   ['1280 px', { width: 1280, height: 900 }],
 ] as const)
   for (const appearance of [appearances[0], appearances[2]])
-    test(`a row's Tags field fits at ${name} in the ${appearance.name} theme (L2-405)`, async ({
+    test(`a row's Tags field fits at ${name} in the ${appearance.name} theme (L2-406)`, async ({
       api,
       tagFilter,
     }) => {

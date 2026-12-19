@@ -31,7 +31,7 @@ import { Button, Icon, Skeleton } from '@oggio/components';
             <div class="blank">
               <span class="thumbnail"><og-skeleton shape="rect" height="100%" width="100%" /></span>
               <span><og-skeleton /><og-skeleton /></span>
-              <!-- A row's tags and "Add tags" (L2-405). -->
+              <!-- A row's tags and "Add tags" (L2-406). -->
               <span class="tags"><og-skeleton shape="rect" height="100%" width="6rem" /></span>
             </div>
           } @else {

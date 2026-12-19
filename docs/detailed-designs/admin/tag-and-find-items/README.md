@@ -97,7 +97,7 @@ Admin wraps it in `ItemTags`, which saves each change with `PUT` and puts the st
 
 ### Tag from a row
 
-Each row of the Events list has a line under the event with its first tags (`og-tag-list`) and a button "Add tags" or "Edit tags", named "… for {title}" and kept outside the row's link (L2-405). `Events.tagging` holds the one event whose field is open. Choosing the button opens `ItemTags` in that row with the tags the list already holds, so nothing is read, and puts the focus in its box; "Done" closes it and puts the focus back on the button.
+Each row of the Events list has a line under the event with its first tags (`og-tag-list`) and a button "Add tags" or "Edit tags", named "… for {title}" and kept outside the row's link (L2-406). `Events.tagging` holds the one event whose field is open. Choosing the button opens `ItemTags` in that row with the tags the list already holds, so nothing is read, and puts the focus in its box; "Done" closes it and puts the focus back on the button.
 
 When `ItemTags` emits `saved`, `Events.retag` writes the stored tags into that event's facts in `EventList.source` with `resource.update`. The list is not read again, so the search, tab, filters, query, sort, shown rows and scroll position stay, and the row, the counts of the Tags filter and any `tag` query see the new tags at once. A failed save is handled by `ItemTags` as everywhere else. The blank rows of `og-load-state` carry a line for tags, so the list does not jump when it loads.
 
@@ -143,7 +143,7 @@ There is no "New tag" and no unused count: a tag exists while an item carries it
 | [`L2-398`](../../../specs/L2.md#l2-398-manage-tags) | `L1-040` | One tab shall list every tag with how many events, restaurants and films carry it and who first added it. |
 | [`L2-399`](../../../specs/L2.md#l2-399-rename-merge-and-delete-a-tag-everywhere) | `L1-040` | Staff shall rename, merge and delete a tag on every item at once. |
 | [`L2-400`](../../../specs/L2.md#l2-400-tag-colours-and-what-a-tag-means) | `L1-040` | A tag shall have a colour and a meaning, shown wherever Admin shows it. |
-| [`L2-405`](../../../specs/L2.md#l2-405-tag-events-from-the-events-list) | `L1-040` | Staff shall add and remove an event's tags from its row of the Events list, keeping the list as it was. |
+| [`L2-406`](../../../specs/L2.md#l2-406-tag-events-from-the-events-list) | `L1-040` | Staff shall add and remove an event's tags from its row of the Events list, keeping the list as it was. |
 
 ## Diagrams
 

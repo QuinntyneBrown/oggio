@@ -91,6 +91,7 @@ export class Events {
     this.list.source.hasValue() ? this.list.source.value() : undefined,
   );
   protected readonly activities = computed(() => this.data()?.activities ?? []);
+  protected readonly areas = computed(() => this.data()?.areas ?? []);
   /** The day each event's source last listed it, such as "Dec 15", with the year when it is not this one (L2-390). */
   protected readonly checked = computed(() => {
     const data = this.data();
@@ -119,7 +120,7 @@ export class Events {
 
   protected readonly none: readonly string[] = [];
   private readonly injector = inject(Injector);
-  /** The event whose Tags field is open in its row (L2-405). One at a time. */
+  /** The event whose Tags field is open in its row (L2-406). One at a time. */
   protected readonly tagging = signal<string | null>(null);
   protected editTags(id: string, item: HTMLElement) {
     this.tagging.set(id);
@@ -135,7 +136,7 @@ export class Events {
   }
   /**
    * Keeps the tags as stored in the list itself, so the row, the Tags filter and a query by tag see them at once,
-   * without reading the list again and losing its place (L2-405).
+   * without reading the list again and losing its place (L2-406).
    */
   protected retag(id: string, tags: string[]) {
     this.retagged.update((all) => ({ ...all, [id]: tags }));

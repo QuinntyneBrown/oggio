@@ -99,7 +99,7 @@ export class AdminTagFilterPage extends AdminPage {
   searchFor(words: string) {
     return this.search.fill(words);
   }
-  /** The row of the Events list with this title, and its tag controls (L2-405). */
+  /** The row of the Events list with this title, and its tag controls (L2-406). */
   event(title: string) {
     return new RowTags(this.events.filter({ hasText: title }));
   }
@@ -126,7 +126,7 @@ export class AdminTagFilterPage extends AdminPage {
   }
 }
 
-/** The tags of one row of the Events list, added and removed without opening the event (L2-405). */
+/** The tags of one row of the Events list, added and removed without opening the event (L2-406). */
 export class RowTags {
   readonly button: Locator;
   readonly field: TagField;

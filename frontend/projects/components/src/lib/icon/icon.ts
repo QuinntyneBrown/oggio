@@ -10,6 +10,7 @@ export type IconName =
   | 'images'
   | 'gauge'
   | 'play'
+  | 'copy'
   | 'pause'
   | 'rss'
   | 'bookmark'

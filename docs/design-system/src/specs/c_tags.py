@@ -118,7 +118,7 @@ def tall(markup):
     return adm(f'<div style="padding-bottom: 15rem">{markup}</div>', "28rem")
 
 
-# A row of the Events list with its field open (L2-405).
+# A row of the Events list with its field open (L2-406).
 ROW_OPEN = part("pages/admin-events/row-tags", "adm-rowtags", 4)
 
 
