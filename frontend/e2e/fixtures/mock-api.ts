@@ -26,6 +26,9 @@ export async function mockApi(page: Page, baseURL: string, { complete, empty }: 
     // The share tests answer with the refusals the page explains.
     if (m.location().url.includes('/api/share') && /status of (400|409|410|429|503)/.test(m.text()))
       return;
+    // A failed save says so on the page (L2-137 criterion 6).
+    if (m.location().url.endsWith('/api/household/records') && /status of 503/.test(m.text()))
+      return;
     // So do the tests of signing up for a collection's emails.
     if (
       /\/api\/collections\/[^/]+\/(signups|confirm)/.test(m.location().url) &&

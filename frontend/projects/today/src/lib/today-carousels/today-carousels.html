@@ -100,3 +100,8 @@
 }
 <og-announcement [message]="summary()" />
 <og-announcement [message]="matches()" />
+@if (saves.failed()) {
+  @for (failure of [saves.failed()]; track failure) {
+    <og-toast tone="danger" [duration]="5000">Couldn’t save this event.</og-toast>
+  }
+}

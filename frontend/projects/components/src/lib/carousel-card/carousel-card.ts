@@ -1,5 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  InjectionToken,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import type { CarouselEvent } from '@oggio/api';
 import { eventLink } from '../event-link';
 import { Destination } from '../destination';
@@ -8,6 +16,13 @@ import { Landscape } from '../landscape/landscape';
 import { NOT_INTERESTED, NotInterestedButton } from '../not-interested/not-interested';
 import { ScoreMark } from '../score/score-mark';
 import { scoreVerdict } from '../score/verdict';
+
+/** Saves an event for the household, as Save event does (L2-244 criterion 11). Resolves false on failure. */
+export interface EventSaver {
+  save(eventId: string): Promise<boolean>;
+}
+/** Present only where a household can save events. Without it a card has no heart. */
+export const SAVE_EVENT = new InjectionToken<EventSaver>('SAVE_EVENT');
 
 /**
  * One event of a carousel. The whole card is one link to the event's page. The organiser's listing,
@@ -28,6 +43,10 @@ export class CarouselCard {
   /** The household's date, so an event on another day leads with its weekday. */
   readonly today = input.required<string>();
   protected readonly hideable = !!inject(NOT_INTERESTED, { optional: true });
+  private readonly saver = inject(SAVE_EVENT, { optional: true });
+  protected readonly canSave = !!this.saver;
+  /** Saved only on this page: no API lists saved events (L2-247 criterion 4). */
+  protected readonly saving = signal<'idle' | 'busy' | 'saved'>('idle');
   /** The event's Share page, when it can be shared. */
   readonly share = input<string | null>(null);
   protected readonly url = computed(() =>
@@ -60,9 +79,25 @@ export class CarouselCard {
             } as const)
           : {}),
       }).format(Date.parse(date));
+    const next = new Date(Date.parse(this.today().slice(0, 10)));
+    next.setUTCDate(next.getUTCDate() + 1);
+    const word =
+      date === this.today().slice(0, 10)
+        ? 'Today'
+        : date === next.toISOString().slice(0, 10)
+          ? 'Tomorrow'
+          : new Intl.DateTimeFormat('en-GB', {
+              weekday: 'short',
+              day: 'numeric',
+              month: 'short',
+              timeZone: 'UTC',
+            })
+              .format(Date.parse(date))
+              .replace(',', '');
     return {
       line: other ? `${day('short')} ${clock}` : clock,
       name: other ? `${day('long')} ${clock}` : clock,
+      poster: `${word} · ${clock}`,
     };
   });
   private readonly price = computed(() => {
@@ -73,6 +108,16 @@ export class CarouselCard {
     return '$' + (Number.isInteger(price) ? price : price.toFixed(2));
   });
   protected readonly free = computed(() => this.event().price === 0);
+  /** "{day} · {start}" under the title (L2-137 criterion 1). */
+  protected readonly day = computed(() => this.when().poster);
+  protected readonly cost = computed(() => this.price());
+
+  protected async save() {
+    if (!this.saver || this.saving() !== 'idle') return;
+    this.saving.set('busy');
+    const saved = await this.saver.save(this.event().id);
+    this.saving.set(saved ? 'saved' : 'idle');
+  }
   protected readonly line = computed(() =>
     [
       this.when().line,

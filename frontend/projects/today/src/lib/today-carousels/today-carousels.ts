@@ -22,10 +22,13 @@ import {
   InlineMessage,
   licenceSources,
   ListingSource,
+  SAVE_EVENT,
   Skeleton,
+  Toast,
 } from '@oggio/components';
 import { TodayReturn } from '../today-return';
 import { fitsVibe, narrow, VIBES, WHENS } from './today-filters';
+import { TodaySaves } from './today-saves';
 
 /** Everything else on today: the rows under the picks, loaded after them. */
 @Component({
@@ -41,7 +44,9 @@ import { fitsVibe, narrow, VIBES, WHENS } from './today-filters';
     InlineMessage,
     ListingSource,
     Skeleton,
+    Toast,
   ],
+  providers: [TodaySaves, { provide: SAVE_EVENT, useExisting: TodaySaves }],
   styleUrl: './today-carousels.scss',
   templateUrl: './today-carousels.html',
 })
@@ -98,6 +103,7 @@ export class TodayCarousels {
         }
       : null;
   });
+  protected readonly saves = inject(TodaySaves);
   protected readonly weekAhead = { href: '/ahead', name: 'See all of the week ahead' };
   /** Said once when the chips change what shows (L2-415 criterion 8). */
   protected readonly matches = computed(() => {
