@@ -33,7 +33,7 @@ export class EventSearchTools {
   protected readonly words = computed(() => this.search().words(this.items(), this.activities()));
   /** What Ask reads plain words against: today and the names the events use (L2-405). */
   protected readonly context = computed<PlainContext>(() => {
-    const names = (read: (item: PickedEvent) => string | null | undefined) =>
+    const names = (read: (item: PickedEvent) => string | string[] | null | undefined) =>
       [...new Set(this.items().flatMap((item) => read(item) || []))].sort((a, b) =>
         a.localeCompare(b),
       );
@@ -43,6 +43,7 @@ export class EventSearchTools {
       cities: names((item) => item.facts?.city),
       activities: this.activities(),
       categories: names((item) => item.facts?.category),
+      tags: names((item) => item.facts?.tags),
     };
   });
   protected readonly examples = [

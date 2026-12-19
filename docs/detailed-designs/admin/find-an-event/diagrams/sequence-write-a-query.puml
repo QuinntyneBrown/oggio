@@ -18,10 +18,10 @@ box "Backend — Oggio.Api" #DCFCE7
 end box
 == Loading Events ==
 s -> l : GET /api/admin/events
-l --> s : rows, today, activities, facts,\nareas (name, also, cities with events)
+l --> s : rows, today, activities, facts (with tags),\nareas (name, also, cities with events)
 == L2-405 ==
 u -> a : "events happening in the GTA tomorrow", Write query
-a -> w : words, today, areas, cities, activities, categories
+a -> w : words, today, areas, cities, activities, categories, tags in use
 w --> a : terms, what each word was read as, words not used
 a -> s : validate(query)
 alt valid
