@@ -118,6 +118,10 @@ kbd {
   display: block;
   flex: none;
 }
+// A pill's label may wrap, and here it may break inside a word. "Add" stays whole on one line.
+.bar__new og-button ::ng-deep .btn {
+  white-space: nowrap;
+}
 .bar__problem,
 .failed {
   margin: 0.375rem 0 0;
@@ -171,8 +175,13 @@ kbd {
 }
 .slot {
   position: relative;
+  z-index: 1;
   width: min(23.75rem, 100% - 2.5rem);
   height: 28.75rem;
+}
+// The graphics draw the cards behind when they run, so the page's own stand down (L2-411).
+.stage:not([data-renderer='css']) .behind {
+  visibility: hidden;
 }
 // Each card behind is 5% smaller and sits 12px higher than the one in front.
 .behind {
@@ -202,6 +211,8 @@ kbd {
   display: none;
   align-items: center;
   gap: 0.75rem;
+  // Sized by its words, up to the stage's width less its margins.
+  width: max-content;
   max-width: calc(100% - 1.5rem);
   padding: 0.25rem 0.375rem 0.25rem 1rem;
   border-radius: var(--pill);
@@ -308,10 +319,18 @@ kbd {
   white-space: nowrap;
 }
 .controls .skip {
+  flex: none;
   color: var(--color-danger-fg);
 }
+// The key hints need room the phone does not have.
+.controls kbd {
+  display: none;
+}
+.controls .skip,
 .controls .go {
-  max-width: 55%;
+  padding: 0 1.125rem;
+}
+.controls .go {
   border-color: transparent;
   background: var(--success);
   color: var(--on-action);
@@ -345,6 +364,16 @@ kbd {
   border: var(--admin-line);
 }
 @media (min-width: 36rem) {
+  .controls kbd {
+    display: inline-flex;
+  }
+  .controls .skip,
+  .controls .go {
+    padding: 0 0.75rem 0 1rem;
+  }
+  .controls .go {
+    max-width: 55%;
+  }
   .stage {
     height: 37.5rem;
   }

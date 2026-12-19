@@ -75,6 +75,11 @@ card right, press `>` or choose **Tag** to add those tags and move on. Swipe
 left, press `<` or choose **Skip** to leave the event as it is. `U` undoes the
 last swipe and takes off the tags it added. **List** brings the rows back.
 
+The glow behind the card takes the colour of the first tag you picked, and a
+tagged event leaves in a burst of its tags’ colours. Where the browser cannot
+draw these the card looks plainer and works the same. With reduced motion
+switched on in your system, nothing tilts, flies or bursts.
+
 ### Fixing an image without opening the event
 
 When the server has a [Gemini API key](deployment.md#generated-images), each

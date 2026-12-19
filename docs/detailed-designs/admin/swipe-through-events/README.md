@@ -94,17 +94,21 @@ On the server, `AdminGeneratedImagesController.Asked` gains `Count`. `GeneratedI
 
 ### Graphics
 
-`SwipeView` renders the card, the stamps, the two cards behind and a glow with CSS first. It then calls `createStage(host, { reduced })` from `stage.ts`, which the bundler places in its own chunk with Three.js. `createStage` builds a `WebGPURenderer`, with `forceWebGL` when `navigator.gpu` is missing, and waits for `init()`. It rejects when neither backend starts or 5 seconds pass. On success the stage element's `data-renderer` becomes `webgpu` or `webgl`, the CSS stack and glow are hidden, and the canvas draws them. On failure it stays `css`.
+`SwipeView` renders the card, the stamps, the two cards behind and a glow with CSS first. After its first render it imports `stage.ts`, which the bundler places in its own chunk with Three.js, and calls `createStage(host, { reduced })`. `createStage` first asks `capable()` what the browser can draw with: `webgpu` when `navigator.gpu` gives an adapter that is not a fallback adapter, `webgl` when a WebGL 2 context can be made with `failIfMajorPerformanceCaveat` and its renderer is not a software one (SwiftShader, llvmpipe), and nothing otherwise. With nothing it rejects before Three.js is imported, so that browser never downloads it. Software rendering is refused because it makes the whole page slow and the CSS looks nearly the same. Otherwise it imports Three.js, builds a `WebGPURenderer`, with `forceWebGL` for `webgl`, and waits for `init()`. It rejects when neither backend starts or 5 seconds pass; a stage that finishes starting after those 5 seconds is disposed at once. On success the stage element's `data-renderer` becomes `webgpu` or `webgl`, the CSS stack and the card's own glow stand down, and the canvas draws them. On failure it stays `css`. When the browser takes the context or the device away after the start, or frames stay later than 50 ms for about two seconds, the stage calls `lost`, and `SwipeView` disposes it and goes back to `css`. Either way the stage element then carries `data-stage="ready"`, so a check can wait for the outcome.
 
-The stage draws three things behind the DOM card:
+The canvas is the first child of the stage, behind the DOM card. It draws three things:
 
-- **The stack.** One rounded plane per upcoming card with its picture as a texture, placed by the same `slot` function the CSS stack uses. A picture that cannot be loaded leaves the plane the paper colour.
-- **The glow.** One plane with a radial falloff. Its colour moves from the accent to the colour of the first picked tag as the card goes right, green with no picked tag, and to red as it goes left.
-- **The burst.** 140 instanced particles thrown from the card's edge in the picked tags' colours when a swipe tags.
+- **The stack.** One rounded shape per upcoming card with its picture as a texture, placed by the same `slot` rule the CSS stack uses: 5% smaller and 12 px higher for each place back. A picture that cannot be loaded leaves the shape the paper colour.
+- **The glow.** One plane with a radial falloff. Its colour moves from the brand accent to the colour of the first picked tag as the card goes right, green with no picked tag, and to red as it goes left. The CSS glow follows the same rule, and the stage element names the token in `data-glow` while the card is dragged.
+- **The burst.** 140 instanced particles thrown from the card's edge in the colours of the tags a swipe added. `data-bursts` on the stage element counts them.
 
-Colours are read from the page's CSS tokens with `getComputedStyle`, so the dark theme follows. The canvas is `aria-hidden` and has `pointer-events: none`. The render loop stops and every geometry, material and texture is disposed when `SwipeView` is destroyed. The pixel ratio is at most 2.
+Nothing in the scene writes depth, so each mesh has a fixed draw order: the glow, then the cards from the deepest forward, then the particles.
 
-With `prefers-reduced-motion: reduce`, `SwipeCard` does not tilt or fly, the stage eases nothing and plays no burst, and the change of view is not animated. Otherwise the change between List and Swipe uses `document.startViewTransition` where the browser has it.
+`SwipeView` tells the stage what it needs through the `Stage` interface: `layout` when the stage or the card changes size, `setDrag` from the card's `moved` output, `setPointer` as the pointer crosses the stage, `setStack` when the deck moves and `burst` after a tagging swipe is saved.
+
+Colours are read from the page's CSS tokens (`--color-brand-accent`, `--color-success-fg`, `--color-danger-fg`, `--color-bg-surface`, `--color-bg-subtle`, `--color-border-default` and the `--color-tag-*` pairs) by resolving each on a hidden element, so the dark theme follows. They are read again when the theme changes under an open page. The canvas is `aria-hidden`, has `tabindex="-1"` and `pointer-events: none`. A card's texture is disposed when the card leaves the stack, so a long pass holds three pictures at most. The render loop stops and every geometry, material and texture is disposed when `SwipeView` is destroyed. The pixel ratio is at most 2.
+
+A released card moves with a spring: the CSS `linear()` easing overshoots and settles, back to rest or off the stage. With `prefers-reduced-motion: reduce`, `SwipeCard` does not tilt or fly, the stage eases nothing, the camera does not follow the pointer, no burst plays, and the change of view is not animated. Otherwise the change between List and Swipe uses `document.startViewTransition` where the browser has it.
 
 ### Decisions
 

@@ -67,7 +67,16 @@
     <p class="progress__tally">{{ deck.tagged() }} tagged · {{ deck.skipped() }} skipped</p>
   </div>
 
-  <div class="stage" data-renderer="css">
+  <div
+    #stage
+    class="stage"
+    [attr.data-renderer]="renderer()"
+    [attr.data-stage]="settled() ? 'ready' : null"
+    [attr.data-glow]="glowing()"
+    [attr.data-bursts]="bursts() || null"
+    (pointermove)="point($event)"
+    (pointerleave)="graphics()?.setPointer(0, 0)"
+  >
     @if (deck.done()) {
       <div class="end">
         <span class="symbol"><og-icon name="check" /></span>
@@ -82,7 +91,7 @@
         </div>
       </div>
     } @else {
-      <div class="slot">
+      <div #slot class="slot">
         <!-- The next two, drawn back to front. They are decoration (L2-407 criterion 4). -->
         @for (item of behind().slice().reverse(); track item.id; let last = $last) {
           <div
@@ -104,6 +113,9 @@
               [enter]="enter()"
               [preview]="picture.preview"
               [veiled]="picture.phase === 'generating'"
+              [glow]="renderer() === 'css'"
+              [style.--swipe-go]="'var(' + goToken() + ')'"
+              (moved)="moved($event)"
               (released)="swipe($event)"
             >
               @if (imageSource(); as source) {

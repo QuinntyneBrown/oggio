@@ -128,6 +128,8 @@ test('tags a row with the keyboard alone (L2-406)', async ({ api, tagFilter }) =
   await tagFilter.keys('Enter');
   await expect(row.field.box).toBeFocused();
   await tagFilter.typeKeys('18');
+  // The suggestions are read from the server. Arrow down before they arrive adds "18" as typed.
+  await expect(row.field.option('18+')).toBeVisible();
   await tagFilter.keys('ArrowDown', 'Enter');
   await expect.poll(() => api.tags['event/' + farm.id]).toEqual(['18+']);
   await tagFilter.keys('Tab');
