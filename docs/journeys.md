@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**18 December 2026 · 366 of 415 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **41 partial requirements**. The planned requirements cover [the Today refresh](#today-carousels), [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**18 December 2026 · 366 of 415 requirements implemented (88%).** The [L2 register](specs/L2.md) lists **0 gaps** and **42 partial requirements**. The planned requirements cover [the Today refresh](#today-carousels), [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -8,7 +8,7 @@
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-356`, `L2-360`, `L2-363–L2-367`, `L2-369`, `L2-402`, `L2-403`, `L2-404`, `L2-405`, `L2-407`, `L2-409–L2-411` | 26/26 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 31/31 | 0 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
-| [Today carousels](#today-carousels) | `L2-135–L2-151`, `L2-368`, `L2-412–L2-416` | 16/23 | 6 | 0 | 0 |
+| [Today carousels](#today-carousels) | `L2-135–L2-151`, `L2-368`, `L2-412–L2-416` | 16/23 | 7 | 0 | 0 |
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 17/17 | 0 | 0 | 0 |
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 11/13 | 2 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 10/15 | 5 | 0 | 0 |

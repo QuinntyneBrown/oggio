@@ -141,10 +141,6 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
         var standalone = upcoming.Where(e => !filter && e.Listing == null).ToDictionary(e => e.Card.Id);
         var found = await scores.Read(eligible.Keys, token);
         DateTime Local(DateTimeOffset instant) => TimeZoneInfo.ConvertTime(instant, zone).DateTime;
-        // The team's cover, at card size, from the event's public photo address (L2-137 criterion 3).
-        // Admin addresses are private, so an event with no described photo keeps only a picture Oggio hosts.
-        string? Cover(string key) => catalogue.Described(key).FirstOrDefault(image => Guid.TryParse(image.Id, out _)) is { } cover
-            ? $"/api/events/{EventAddress.Short(key)}/photos/{cover.Id}?w={CardPicture.Width}" : null;
         CarouselCard Card(string key)
         {
             if (standalone.TryGetValue(key, out var entry))
@@ -156,9 +152,8 @@ public sealed class TodayCarouselsController(AdminCarousels carousels, AdminCata
                 { Vibes = string.Equals(card.Cost, "Free", StringComparison.OrdinalIgnoreCase) ? ["free"] : [] };
             }
             var (_, item, minutes, _, _) = eligible[key];
-            return new(key, item.Title, item.Venue, TimeZoneInfo.ConvertTime(item.Start, zone), minutes, mode,
-                item.Price, Cover(key) ?? EventPages.Hosted(item.ImagePath),
-                item.Url, found.GetValueOrDefault(key)?.Number, item.Provider) { Vibes = Oggio.Domain.Vibes.Of(item) };
+            return CarouselCards.Of(key, item, minutes, mode, zone, found.GetValueOrDefault(key)?.Number,
+                CarouselCards.Cover(catalogue, key));
         }
 
         var ranked = candidates.Where(x => sourceIds.Contains(Verification.EventId(x.Event)))
