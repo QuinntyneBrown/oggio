@@ -1266,7 +1266,7 @@
         "menu-seashore",
         "account",
         "original",
-        "paged"
+        "scrolled"
       ],
       "route": "/events",
       "requirements": [
@@ -1285,6 +1285,7 @@
         "L2-120",
         "L2-128",
         "L2-394",
+        "L2-403",
         "L2-405",
         "L2-119"
       ],

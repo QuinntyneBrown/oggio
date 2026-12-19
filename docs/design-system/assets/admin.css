@@ -165,6 +165,8 @@ button.adm-back { padding: 0; border: 0; background: none; cursor: pointer; }
 .adm-filters [aria-current] span { background: var(--color-bg-inverse); color: var(--color-fg-inverse); }
 .adm-filters a:focus-visible { outline-offset: calc(-1 * var(--focus-ring-width)); }
 .adm-list > li { border-bottom: var(--admin-line); }
+/* Room kept for the rows of a virtually scrolled list that are not in the page (L2-402). */
+.adm-list > .adm-spacer { border-bottom: 0; }
 .adm-row, .adm-placeholder { display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) var(--target-comfortable);
   gap: var(--space-3); padding: var(--space-3) var(--space-1); }
 .adm-placeholder { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4); border-bottom: var(--admin-line); }

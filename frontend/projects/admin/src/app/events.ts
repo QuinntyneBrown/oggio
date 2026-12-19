@@ -3,9 +3,9 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   Injector,
-  linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
@@ -32,6 +32,7 @@ import { EventList, eventsFound } from './catalogue';
 import { LoadState } from './load-state';
 import { Feedback } from './feedback';
 import { Publish } from './publish';
+import { VirtualRows } from './virtual-rows';
 import type { eventRow } from './models';
 
 type Row = ReturnType<typeof eventRow>;
@@ -159,13 +160,15 @@ export class Events {
       const opened =
         event instanceof NavigationStart &&
         /^\/events\/([^/?#]+)\/(?:images|score|details)\b/.exec(event.url);
-      if (opened)
+      if (opened) {
+        const event = decodeURIComponent(opened[1]);
         this.returns.leave({
           url: location.path(),
-          event: decodeURIComponent(opened[1]),
-          shown: this.limit(),
+          event,
           scroll: window.scrollY,
+          top: this.virtual.top(event),
         });
+      }
     });
     effect(() => {
       const place = this.restoring;
@@ -174,10 +177,8 @@ export class Events {
         () => {
           this.restoring = null;
           window.scrollTo({ top: place.scroll, behavior: 'instant' });
-          const row = document.querySelector(`[data-event="${CSS.escape(place.event)}"]`);
-          const box = row?.getBoundingClientRect();
-          if (box && (box.top < 0 || box.bottom > window.innerHeight))
-            row!.scrollIntoView({ block: 'center', behavior: 'instant' });
+          // Rows are measured again as they render, so the event may sit elsewhere: bring it into view.
+          this.virtual.reveal(place.event, place.top);
         },
         { injector },
       );
@@ -228,14 +229,9 @@ export class Events {
   protected readonly found = computed(() =>
     this.narrowed() ? eventsFound(this.results().length) : '',
   );
-  protected readonly limit = linkedSignal({
-    source: this.results,
-    computation: () => Math.max(30, this.restoring?.shown ?? 0),
-  });
-  protected readonly visible = computed(() => this.results().slice(0, this.limit()));
-  protected more() {
-    this.limit.update((count) => count + 30);
-  }
+  /** Every match in one list, with only the rows near the screen in the page (L2-403). */
+  private readonly rowList = viewChild<ElementRef<HTMLElement>>('rows');
+  protected readonly virtual = new VirtualRows(this.results, (row) => row.event.id, this.rowList);
   private readonly tools = viewChild.required(EventSearchTools);
   protected clear() {
     this.tools().reset();

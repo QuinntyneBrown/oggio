@@ -5,7 +5,7 @@ import { expect, test } from '../fixtures/admin';
 import type { AdminEventsPage } from '../pages/admin-events';
 import type { AdminServer } from '../fixtures/admin-api';
 
-/** Forty events, so that the one opened is past the first thirty rows. */
+/** Forty events, so that the one opened is far down the list. */
 function many(api: AdminServer) {
   const [first] = api.data.events;
   api.data.events = Array.from({ length: 40 }, (_, i) => ({
@@ -16,22 +16,25 @@ function many(api: AdminServer) {
   }));
 }
 
-/** Search, sort and show every row, then scroll to "Event 12": the 37th row in this order. */
+/** Search and sort, then scroll to "Event 12": the 37th row in this order. */
 async function leave(events: AdminEventsPage) {
   await events.open();
   await events.search('Event');
   await events.act('Query');
   await events.apply('ORDER BY title DESC');
-  await events.loadMore();
-  await expect(events.rows).toHaveCount(40);
+  await expect(events.shown).toHaveText('40 of 40');
+  // A new order starts the list again from the top, so wait for it before scrolling.
+  await expect(events.position(1)).toContainText('Event 9');
+  // Only the rows near the screen are in the page, so go to the end first (L2-403).
+  await events.scrollToEnd();
   return events.scrollTo('Event 12');
 }
 
 async function expectAsLeft(events: AdminEventsPage, scroll: number) {
   await expect(events.searchBox).toHaveValue('Event');
   await expect(events.query.input).toHaveValue('ORDER BY title DESC');
-  await expect(events.rows).toHaveCount(40);
-  await expect(events.rows.first()).toContainText('Event 9');
+  await expect(events.shown).toHaveText('40 of 40');
+  await expect(events.position(37)).toContainText('Event 12');
   await expect(events.row('Event 12')).toBeInViewport();
   await expect.poll(() => events.scrolled()).toBeGreaterThan(scroll - 40);
 }

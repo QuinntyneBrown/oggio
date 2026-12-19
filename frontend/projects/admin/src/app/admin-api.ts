@@ -2,14 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpEventType, HttpResponse } from '@ang
 import { Service, inject, signal } from '@angular/core';
 import { filter, firstValueFrom, tap } from 'rxjs';
 import type { DetailsPage } from './details-model';
-import type {
-  Admin,
-  AdminEvent,
-  Catalogue,
-  GeneratedOption,
-  ScorePage,
-  Session,
-} from './models';
+import type { Admin, AdminEvent, Catalogue, GeneratedOption, ScorePage, Session } from './models';
 
 const root = '/api/admin';
 const headers = { 'X-Oggio-Admin': '1' };

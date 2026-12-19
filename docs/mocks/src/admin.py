@@ -438,18 +438,26 @@ def register(screen, add, icons, icon, wordmark, appearance, dialog, toast_regio
             body = empty("No events match “skating”", "Try a venue or organiser name instead.",
                          button("Clear search and filters", path("events"), "btn btn--link"), "search")
         else:
-            if state == "paged":
-                shown = shown[:5]
-            body = ('<div class="adm-row adm-labels" aria-hidden="true"><span>Event</span><span>Oggio score</span><span>Images</span><span>Status</span></div>'
-                    '<ul class="adm-list">' + "".join(event_row(e, state, live) for e in shown) + "</ul>")
-            if state == "paged":
-                body += button("Show more events", path("events"), "btn btn--block")
+            # One continuous list (L2-403). "scrolled" stands 412 rows down a list of 1,240: only the rows
+            # near the screen are in the page, and spacers keep the height of the rest.
+            scrolled = state == "scrolled"
+            total, all_ = (1240, 1240) if scrolled else (len(shown), len(base))
+            first = 412 if scrolled else 1
+            rows = "".join(event_row(e, state, live).replace('<li class="adm-row">',
+                           f'<li class="adm-row" aria-posinset="{first + n}" aria-setsize="{total}">', 1)
+                           for n, e in enumerate(shown))
+            if scrolled:
+                rows = (f'<li class="adm-spacer" aria-hidden="true" style="height: {(first - 1) * 88}px"></li>' + rows
+                        + f'<li class="adm-spacer" aria-hidden="true" style="height: {(total - first - len(shown) + 1) * 88}px"></li>')
+            body = (f'<p class="adm-listhead"><b>{total:,}</b> of {all_:,}</p>'
+                    '<div class="adm-row adm-labels" aria-hidden="true"><span>Event</span><span>Oggio score</span><span>Images</span><span>Status</span></div>'
+                    '<ul class="adm-list">' + rows + "</ul>")
         return shell("events", head + body, opened=state == "account")
 
-    group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117 L2-120 L2-128 L2-394 L2-405",
+    group("events", "Events", "L2-113 L2-114 L2-115 L2-116 L2-117 L2-120 L2-128 L2-394 L2-403 L2-405",
           {st: events(st) for st in ("default", "loading", "empty", "error", "results", "no-results", "needs", "review", "drafts",
                                      "activities", "activity-search", "filters", "tags", "query", "invalid", "ask", "ask-suggested", "ask-copied", "ask-nothing", "saved",
-                                     "menu-dino", "menu-lanterns", "menu-lego", "menu-seashore", "account", "original", "paged")}, route="/events")
+                                     "menu-dino", "menu-lanterns", "menu-lego", "menu-seashore", "account", "original", "scrolled")}, route="/events")
 
     def preview(event, phone):
         cover = event.images[0]
