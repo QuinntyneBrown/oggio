@@ -10,6 +10,13 @@ public sealed record CollectionCandidate(string Id, string Title, string Venue, 
 {
     /// <summary>The tags staff gave the event (L2-396). A rule can read them. No public answer ever holds them.</summary>
     public string[] Tags { get; init; } = [];
+    /// <summary>Every category of an item that has several, such as a film's genres. A rule reads them in place of <c>Category</c>.</summary>
+    public string[]? Categories { get; init; }
+    /// <summary>
+    /// The fields this item has no fact for (L2-413 criterion 8). A film has no venue or start time and a restaurant no
+    /// day, so a test on one of them matches only a test for null.
+    /// </summary>
+    public string[] Lacks { get; init; } = [];
 }
 
 /// <summary>Why a rule cannot be read, in the words the browser uses, with the column it starts at.</summary>
@@ -96,6 +103,9 @@ public sealed partial class CollectionRule
             .ThenBy(x => Start(x.Item), StringComparer.Ordinal).ThenBy(x => x.Item.Id, StringComparer.Ordinal).Select(x => x.Item);
     }
 
+    /// <summary>Whether the rule chooses this item on <paramref name="today"/>, whatever its order.</summary>
+    public bool Matches(CollectionCandidate item, string today) => matches(item, today);
+
     private static string Start(CollectionCandidate item) => item.Date + item.StartTime;
     private object? SortKey(CollectionCandidate item) => sort == "startTime" ? Start(item)
         : Read(item, sort) is string[] several ? Lower(string.Join(' ', several)) : Lower(Read(item, sort));
@@ -105,7 +115,7 @@ public sealed partial class CollectionRule
     private static object? Lower(object? value) => value is string words ? words.ToLowerInvariant() : value;
 
     // Every number is a double, as it is in the browser.
-    private static object? Read(CollectionCandidate item, string field) => field switch
+    private static object? Read(CollectionCandidate item, string field) => item.Lacks.Contains(field) ? null : field switch
     {
         "text" => new[] { item.Title, item.Venue, item.Organiser },
         "title" => item.Title,
@@ -113,7 +123,7 @@ public sealed partial class CollectionRule
         "organiser" => item.Organiser,
         "city" => item.City,
         "activity" => item.Activity,
-        "category" => item.Category,
+        "category" => item.Categories ?? (object?)item.Category,
         "tag" => item.Tags,
         "date" => item.Date,
         "startTime" => item.StartTime,

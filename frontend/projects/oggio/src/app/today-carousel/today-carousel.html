@@ -21,14 +21,28 @@
       }
       <p class="count">{{ count() }}</p>
       <ul>
-        @for (item of carousel.events; track item.id) {
+        @for (item of items(); track key(item)) {
           <li>
-            <og-carousel-card
-              [event]="item"
-              [today]="carousel.date"
-              [showDates]="!!carousel.unfiltered"
-              [share]="share(item.id)"
-            />
+            @switch (item.kind) {
+              @case ('film') {
+                <og-carousel-film
+                  [film]="item.film"
+                  [today]="carousel.date"
+                  [carousel]="carousel.slug"
+                />
+              }
+              @case ('restaurant') {
+                <og-carousel-place [restaurant]="item.restaurant" />
+              }
+              @default {
+                <og-carousel-card
+                  [event]="item.event"
+                  [today]="carousel.date"
+                  [showDates]="!!carousel.unfiltered"
+                  [share]="share(item.event.id)"
+                />
+              }
+            }
           </li>
         }
       </ul>

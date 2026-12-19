@@ -144,6 +144,19 @@ public sealed class CollectionEvents(EventPages events, Catalog catalog, TimePro
                 .OrderBy(x => x.Start).ThenBy(x => x.Id, StringComparer.Ordinal)];
         }
 
+        /// <summary>The day the rules read as today, such as 2026-06-13: the day in Toronto.</summary>
+        public string Today => Day(now);
+
+        /// <summary>
+        /// Every published event that has not ended and that the rule chooses, in its order, whether or not it has a
+        /// picture: what a carousel from tags or from a query shows (L2-414 criterion 1).
+        /// </summary>
+        public async Task<string[]> Chosen(CollectionRule rule, CancellationToken token)
+        {
+            candidates ??= await Candidates(token);
+            return [.. rule.Choose(candidates, Day(now)).Select(x => x.Id)];
+        }
+
         /// <summary>The events of a carousel's query, worked out as a rule's are (L2-329 criterion 4).</summary>
         public Task<CollectionMatch> Of(string query, CancellationToken token) => Of(new EventChoice("rule", []) { Rule = query }, token);
 

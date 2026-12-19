@@ -1,6 +1,7 @@
 using Oggio.Application;
 using Oggio.Application.Collections;
 using Oggio.Domain;
+using Oggio.Infrastructure;
 
 namespace Oggio.Api;
 
@@ -9,6 +10,38 @@ public sealed record CarouselPreview(string Title, string Note, string Coverage,
     private const string All = "Visibility rules off · All published matches";
     private static readonly TimeZoneInfo Toronto = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
     private static DateTime Local(DateTimeOffset instant) => TimeZoneInfo.ConvertTime(instant, Toronto).DateTime;
+
+    /// <summary>Every card of a carousel from tags or from a query, in the order families see them (L2-412 criterion 8).</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public PreviewItem[]? Items { get; init; }
+
+    private const string SampleHome = "Fictional Toronto household · ages 5 and 8 · 30 min drive · lunch noon–1 PM";
+
+    // A carousel from tags or from a query. With the visibility rules on, the events and films are the sample household's (L2-249).
+    internal static CarouselPreview Sourced(CarouselDraft draft, IReadOnlyList<CarouselEvent> events, CarouselSources.Found? found, DateOnly today, bool filter)
+    {
+        var title = string.IsNullOrWhiteSpace(draft.Title) ? "Untitled carousel" : draft.Title.Trim();
+        var note = draft.Note.Trim();
+        if (found == null)
+            return new(title, note, draft.Kind == "tags" ? "Choose a tag to see the carousel." :
+                draft.Query is { Length: > 0 } ? "Fix the query to see the carousel." : "Enter a query to see the carousel.", []) { Items = [] };
+        var byId = events.ToDictionary(e => e.Card.Id, e => e.Card);
+        found = found with { Events = [.. found.Events.Where(id => byId.TryGetValue(id, out var card) && (!filter || card.Facts is { Reason: null }))] };
+        if (filter) found = CarouselSources.Take(found, draft.Limit!.Value);
+        var counted = CarouselSources.Counted(draft, found, out var one);
+        var verb = draft.Kind == "tags" ? (one ? "carries" : "carry") + (draft.Tags!.Length == 1 ? " this tag." : " these tags.") : one ? "matches." : "match.";
+        var stamp = filter && events.Count > 0 ? " · " + events[0].Card.Facts!.CheckedAt + " local" : "";
+        var cards = found.Events.Select(id => byId[id]).ToArray();
+        var lists = new[]
+        {
+            cards.Select(e => new PreviewItem("event", e.Id, e.Title, $"{e.Day} · {e.Time} · {e.Venue}", e.Photo)).ToArray(),
+            found.Films.Select(f => new PreviewItem("film", AdminTags.FilmId(f.Id), f.Title, CarouselSources.FilmLine(f, today), f.Poster.Length > 0 ? f.Poster : null)).ToArray(),
+            found.Restaurants.Select(r => new PreviewItem("restaurant", ItemTagStore.Id(r.Id), r.Card.Name, CarouselSources.PlaceLine(r.Card), r.Card.Cover?.Src)).ToArray()
+        };
+        int[] next = [0, 0, 0];
+        var items = CarouselTurns.Order(lists[0].Length, lists[1].Length, lists[2].Length).Select(kind => lists[kind][next[kind]++]).ToArray();
+        return new(title, note, (filter ? SampleHome + stamp + ". " : "") + counted + " " + verb, cards) { Items = items };
+    }
 
     /// <summary>The collection each event came from, by event ID. Only Admin sees it (L2-331 criterion 8).</summary>
     public IReadOnlyDictionary<string, string>? From { get; init; }

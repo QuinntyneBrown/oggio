@@ -1,6 +1,6 @@
 # Oggio User Journeys
 
-**18 December 2026 · 376 of 410 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **27 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
+**18 December 2026 · 379 of 413 requirements implemented (92%).** The [L2 register](specs/L2.md) lists **0 gaps** and **27 partial requirements**. The planned requirements cover [admin imports](#admin-event-imports), [collections](#collections) and [CLI collections](#cli-event-images). Completion counts each active requirement once, even when several journeys use it. The Retired column preserves the history of requirements excluded from these totals.
 
 | Area | Requirements | Implemented / active | Partial | Gaps | Retired |
 |---|---|---:|---:|---:|---:|
@@ -8,7 +8,7 @@
 | [Oggio Admin](#oggio-admin) | `L2-113–L2-119`, `L2-353–L2-356`, `L2-360`, `L2-363–L2-367`, `L2-369`, `L2-402`, `L2-403`, `L2-404`, `L2-405`, `L2-407`, `L2-409–L2-411` | 26/26 | 0 | 0 | 0 |
 | [Shared requirements](#shared-requirements) | `L2-078–L2-108` | 31/31 | 0 | 0 | 0 |
 | [Oggio score](#oggio-score) | `L2-120–L2-134` | 15/15 | 0 | 0 | 0 |
-| [Today carousels](#today-carousels) | `L2-135–L2-151`, `L2-368` | 18/18 | 0 | 0 | 0 |
+| [Today carousels](#today-carousels) | `L2-135–L2-151`, `L2-368`, `L2-412–L2-414` | 21/21 | 0 | 0 | 0 |
 | [Family accounts with Google](#family-accounts-with-google) | `L2-152–L2-168` | 17/17 | 0 | 0 | 0 |
 | [My Account and the avatar](#my-account-and-the-avatar) | `L2-169–L2-181` | 11/13 | 2 | 0 | 0 |
 | [Email and notifications](#email-and-notifications) | `L2-182–L2-196` | 10/15 | 5 | 0 | 0 |
@@ -253,7 +253,7 @@ The [requirements](specs/L2.md#l2-120-score-scale-verdicts-and-mark), [mocks](mo
 
 ## Today carousels
 
-**18 of 18 implemented (100%).** Admins can prepare, publish, order and remove carousels, and Today shows all live rows by default, even on days without picks. Each row has its own [See all page](mocks/README.md#today-carousels). Automatic and personal rows fill themselves for each family. The [sitter and weekend rules](#saved-event-sitter-and-weekend-carousels) adjust who attends and which dates qualify.
+**21 of 21 implemented (100%).** Admins can prepare, publish, order and remove carousels, and Today shows all live rows by default, even on days without picks. Each row has its own [See all page](mocks/README.md#today-carousels). Automatic and personal rows fill themselves for each family. The [sitter and weekend rules](#saved-event-sitter-and-weekend-carousels) adjust who attends and which dates qualify.
 
 The original ten journeys total **39.5 estimated days** for code, tests and browser checks.
 
@@ -266,6 +266,7 @@ The original ten journeys total **39.5 estimated days** for code, tests and brow
 | [Scroll a carousel](detailed-designs/today/scroll-an-event-carousel/README.md) | Swipe a row of event cards, or use the back and forward buttons on a larger screen. Each card shows the cover photo the Oggio team chose (or the listing’s own picture), start time, travel time, price or **Free**, and the score when available. A card opens the original listing in a new tab. Nothing moves by itself. | `L2-136`, `L2-137` | 100% | 4 |
 | [See all of a carousel](detailed-designs/today/see-all-of-a-carousel/README.md) | Choose **All 34** or the last card to see every event of one carousel in a grid. Back restores the scroll position and focus to the count link. A carousel that has ended says “Nothing left here today.” | `L2-138` | 100% | 2 |
 | [Get carousels made for your family](detailed-designs/recommendations/fill-personal-carousels/README.md) | See carousels built from your own answers, such as “Because Leo loves swimming”, “For Leo and Ada together” or one for your faith. Oggio fills them when you open Today and stores none of them. The Oggio team never sees your names or which carousels you got. | `L2-142` | 100% | 3 |
+| [Browse events, films and places to eat in one carousel](detailed-designs/recommendations/fill-carousels-from-tags-and-queries/README.md) | Scroll a carousel such as “Date night” that holds an event, then a film, then a restaurant in turn. A film card opens the film’s page and a restaurant card the restaurant’s. The carousel’s own page lists them all. | `L2-414` | 100% | 3 |
 
 ### In Oggio Admin
 
@@ -273,6 +274,7 @@ The original ten journeys total **39.5 estimated days** for code, tests and brow
 |---|---|---|---:|---:|
 | [Review the carousel list](detailed-designs/admin/list-and-order-carousels/README.md) | Open **Carousels** between Events and Home page. Filter drafts, check the kind, fill, size and status, act on each row and spot “Needs 3 events” or events waiting for review. | `L2-143`, `L2-114` | 100% | 2.5 |
 | [Create and edit a carousel](detailed-designs/admin/create-and-edit-a-carousel/README.md) | Save and publish Hand-picked, Automatic or Personal carousels. Set the title, note, size and dates. Preview real listings with their scores, or a sample family. Saved changes to a live carousel reach families on their next visit. Check history, protect unsaved work and recover from a [conflicting edit](mocks/pages/admin-carousel/stale.html). | `L2-144`, `L2-150` | 100% | 6 |
+| [Fill a carousel from tags or a query](detailed-designs/recommendations/fill-carousels-from-tags-and-queries/README.md) | Choose **From tags** and pick one or more tags, or **From a query** and write one, such as select cities, in the evening, with a set of tags. Tick Events, Films and Restaurants, set how many show, and check the preview. [Issue 793](https://github.com/QuinntyneBrown/oggio/issues/793). | `L2-412`, `L2-413` | 100% | 5 |
 | [Choose events for a carousel](detailed-designs/admin/create-and-edit-a-carousel/README.md#description) | Open **Add events**, search upcoming published events and tick up to 30. Reorder them with Move up and Move down, or remove one. | `L2-145` | 100% | 2 |
 | [Publish, pause, reorder and delete](detailed-designs/admin/list-and-order-carousels/README.md#description) | Confirm **Put it live**, pause with **Undo**, move a carousel by its menu or drag handle, or delete it and undo within one minute. Families see each change on their next visit. | `L2-146` | 100% | 3 |
 | [Review AI-suggested carousels](detailed-designs/admin/suggest-carousels-with-ai/README.md) | Find up to five suggestions each morning, or choose **Suggest carousels**. Read why each was proposed, then review and publish it or dismiss it. Only published drafts reach Today. The model reads public event facts and carousel text. | `L2-147`, `L2-149` | 100% | 5 |

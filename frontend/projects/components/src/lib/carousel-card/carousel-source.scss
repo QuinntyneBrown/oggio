@@ -1,0 +1,80 @@
+// A film or a place to eat in a carousel (L2-414). It takes the event card's size and focus ring.
+:host {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: var(--target-min);
+  color: var(--color-fg-default);
+  text-decoration: none;
+  border-radius: var(--radius-lg);
+}
+.card:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+.visual {
+  display: contents;
+}
+.art {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: var(--card-ratio, var(--carousel-ratio));
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+}
+img,
+og-landscape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .art img {
+    transition: scale var(--duration-base) var(--ease-standard);
+  }
+  .card:hover .art img {
+    scale: 1.03;
+  }
+}
+.label {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  font: var(--text-overline);
+}
+.meta,
+.where {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--text-caption);
+  color: var(--color-fg-muted);
+}
+.meta {
+  margin-top: var(--space-2);
+  font-weight: var(--font-weight-medium);
+}
+.where {
+  margin-top: var(--space-0-5);
+}
+.title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  min-height: var(--title-lines, calc(2em * var(--line-height-snug)));
+  margin-top: var(--space-0-5);
+  font: var(--font-weight-semibold) var(--title-size, var(--font-size-compact)) /
+    var(--line-height-snug) var(--font-family-brand);
+}

@@ -1,3 +1,5 @@
+import { compile, QueryError } from './event-query';
+
 export const ruleHints: Record<string, string> = {
   thisMorning: 'Events starting before noon, earliest first.',
   thisAfternoon: 'Events starting from noon to 4:59 pm, earliest first.',
@@ -52,12 +54,29 @@ interface Fields {
   showFrom: string;
   showUntil: string;
   collections: string[];
+  tags?: readonly string[];
+  shows?: readonly string[];
+  query?: string;
+}
+
+/** What a written query can't be read for, with the column it starts at, or null (L2-413 criterion 3). */
+export function queryMistake(query: string): QueryError | null {
+  if (!query.trim()) return null;
+  try {
+    compile(query.trim(), 'collection');
+    return null;
+  } catch (error) {
+    if (error instanceof QueryError) return error;
+    throw error;
+  }
 }
 
 export function validateCarousel(fields: Fields) {
   const { kind, signal, note, showFrom, showUntil, collections } = fields;
   const title = fields.title.trim();
-  const errors: Partial<Record<'title' | 'note' | 'showUntil' | 'collections', string>> = {};
+  const errors: Partial<
+    Record<'title' | 'note' | 'showUntil' | 'collections' | 'tags' | 'query' | 'shows', string>
+  > = {};
   const template = kind === 'personal' ? templates[signal] : undefined;
   const allowed = template ? [...template.title, template.note, template.extra] : [];
   const unknown = (text: string) =>
@@ -79,6 +98,20 @@ export function validateCarousel(fields: Fields) {
   }
   if (kind === 'collections' && !collections.length)
     errors.collections = 'Choose 1 to 5 published or scheduled collections.';
+  if (kind === 'tags') {
+    const count = fields.tags?.length ?? 0;
+    if (count < 1 || count > 10) errors.tags = 'Choose 1 to 10 tags.';
+  }
+  if (kind === 'query') {
+    const query = fields.query ?? '';
+    if (!query.trim()) errors.query = 'Enter a query.';
+    else {
+      const mistake = queryMistake(query);
+      if (mistake) errors.query = mistake.message;
+    }
+  }
+  if ((kind === 'tags' || kind === 'query') && !fields.shows?.length)
+    errors.shows = 'Choose at least one of events, films and restaurants.';
   return errors;
 }
 
@@ -88,6 +121,8 @@ export const kindHints: Record<string, string> = {
   automatic: 'A rule fills it from the catalogue every day.',
   personal: 'A template that Oggio fills for each family from their own answers.',
   collections: 'Fills itself from one or more collections',
+  tags: 'Fills itself with what carries the tags you choose',
+  query: 'Fills itself with what a query finds',
 };
 
 export const topUps = [

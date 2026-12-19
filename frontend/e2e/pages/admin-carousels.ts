@@ -56,6 +56,40 @@ export class AdminCarouselsPage extends AdminPage {
   readonly order = this.main.getByRole('region', { name: /^Order/ });
   readonly orderRows = this.order.getByRole('listitem');
   readonly kinds = this.main.getByRole('radiogroup', { name: 'Kind' }).getByRole('radio');
+  // The Tags, Match and Show of a carousel from tags or from a query (L2-412, L2-413).
+  readonly tagSource = this.main.getByRole('region', { name: /^Tags/ });
+  readonly chosenTags = this.tagSource
+    .getByRole('list', { name: 'Chosen tags' })
+    .getByRole('listitem');
+  readonly addTag = this.main.getByRole('searchbox', { name: 'Add a tag' });
+  readonly offers = this.tagSource.getByRole('button', { name: /^Add / });
+  readonly match = this.main.getByRole('radiogroup', { name: 'Match' });
+  readonly query = this.main.getByRole('textbox', { name: 'Query', exact: true });
+  readonly queryAlert = this.main.locator('og-query-field').getByRole('alert');
+  readonly previewCards = this.preview.getByRole('listitem');
+  offer(tag: string) {
+    // Each offer is named "Add {tag} {n} items".
+    const name = new RegExp('^Add ' + tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' \\d');
+    return this.tagSource.getByRole('button', { name });
+  }
+  addTagNamed(tag: string) {
+    return this.offer(tag).click();
+  }
+  findTag(words: string) {
+    return this.addTag.fill(words);
+  }
+  show(name: string, on: boolean) {
+    return this.showBox(name).setChecked(on);
+  }
+  writeQuery(query: string) {
+    return this.query.fill(query);
+  }
+  removeTag(tag: string) {
+    return this.button('Remove ' + tag).click();
+  }
+  showBox(name: string) {
+    return this.main.getByRole('group', { name: 'Show' }).getByRole('checkbox', { name });
+  }
   useBox(name: string) {
     return this.source.getByRole('checkbox', { name: 'Use ' + name });
   }

@@ -1,0 +1,49 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Fill carousels from tags and queries
+Container_Boundary(adminapp, "Oggio Admin") {
+  Component(editor, "CarouselEditor", "Angular component", "Six kinds; the form for each")
+  Component(tagsource, "TagSource", "Angular component", "Tags, Match, Show and Show up to")
+  Component(querysource, "QuerySource", "Angular component", "Query, Show and Show up to")
+  Component(client, "CarouselsApi", "Angular service", "Typed calls")
+}
+Container_Boundary(web, "Family web app") {
+  Component(carousel, "EventCarousel", "Angular component", "Event, film and place cards in turn")
+  Component(cards, "CarouselFilm, CarouselPlace", "Angular components", "Film and restaurant cards")
+}
+Container_Boundary(api, "Oggio API") {
+  Component(actrl, "AdminCarouselsController", "ASP.NET Core controller", "Save and preview")
+  Component(store, "AdminCarousels", "C#", "Validates and stores definitions")
+  Component(preview, "CarouselPreview", "C#", "Cards and counts for Admin")
+  Component(today, "TodayCarouselsController", "ASP.NET Core controller", "Fills each kind for a household")
+  Component(sources, "CarouselSources", "C#", "Events, films and restaurants a tag set or query chooses")
+  Component(rules, "CollectionEvents", "C#", "Published events and their facts")
+  Component(rule, "CollectionRule", "Oggio.Domain", "The event picker's language")
+  Component(turns, "CarouselTurns", "Oggio.Domain", "One of each in turn")
+  Component(tags, "ItemTagStore", "C#", "Tags on events, restaurants and films")
+  Component(places, "PublicRestaurants", "C#", "Restaurant cards")
+}
+ComponentDb(db, "Oggio database", "SQL")
+Rel(editor, tagsource, "Holds for From tags")
+Rel(editor, querysource, "Holds for From a query")
+Rel(tagsource, client, "Saves, previews")
+Rel(querysource, client, "Saves, previews")
+Rel(client, actrl, "Requests", "HTTPS")
+Rel(actrl, store, "Saves")
+Rel(store, tags, "Checks new tags are in use")
+Rel(actrl, sources, "Reads for the sample household")
+Rel(actrl, preview, "Builds")
+Rel(preview, turns, "Orders")
+Rel(today, store, "Live definitions")
+Rel(today, sources, "Reads for the household")
+Rel(today, turns, "Keeps the first of each kind")
+Rel(sources, rules, "Published events")
+Rel(sources, rule, "Matches events, films and restaurants")
+Rel(sources, tags, "Tags of films and restaurants")
+Rel(sources, places, "Cards")
+Rel(carousel, cards, "Draws")
+Rel(tags, db, "ItemTags")
+Rel(places, db, "Restaurants")
+Rel(store, db, "AdminDocuments: carousels")
+@enduml

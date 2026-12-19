@@ -38,6 +38,7 @@ internal static class AdminServices
         services.AddScoped<Oggio.Application.Collections.CollectionSources>();
         services.AddScoped<CarouselVisibility>();
         services.AddScoped<AdminCarousels>();
+        services.AddScoped<CarouselSources>();
         services.AddScoped<Email.CollectionMail>();
         services.AddScoped<Oggio.Application.Collections.ICollectionMail>(provider => provider.GetRequiredService<Email.CollectionMail>());
         services.AddScoped<Email.CollectionSignups>();

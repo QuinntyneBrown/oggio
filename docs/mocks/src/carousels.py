@@ -5,13 +5,17 @@ design; they follow the Oggio Admin layout and reuse its kit, passed in by admin
 """
 from html import escape
 
+import carousel_sources
 import collection
+import tags as T
 
 KINDS = {
     "hand": ("Hand-picked", "You choose the events and their order. AI can suggest more."),
     "auto": ("Automatic", "A rule fills it from the catalogue every day."),
     "personal": ("Personal", "A template that Oggio fills for each family from their own answers."),
     "collections": ("From collections", "Fills itself from one or more collections"),
+    "tags": ("From tags", "Fills itself with what carries the tags you choose"),
+    "query": ("From a query", "Fills itself with what a query finds"),
 }
 RULES = {
     "This morning": "Events that start before noon, earliest first.",
@@ -47,7 +51,12 @@ CAROUSELS = [
     ("new", "New on Oggio", "Added in the last 24 hours", "auto", False, "Paused", "New on Oggio", (), (), ""),
     ("make", "Make something", "", "hand", False, "Draft", "", ("printmaking",), (), ""),
     ("collections", "Summer days out", "", "collections", False, "Draft", "", ("summer", "free"), (), ""),
+    # L2-412 and L2-413: for "tags" the chosen tags, for "query" the query. Patio nights' one tag is no longer in use.
+    ("datenight", "Date night", "", "tags", False, "Live", "", carousel_sources.CHOSEN["tags"], (), ""),
+    ("patio", "Patio nights", "", "tags", False, "Live", "", carousel_sources.CHOSEN["tags-unused"], (), ""),
+    ("evenings", "Evenings out", "", "query", False, "Draft", "", (), (), ""),
 ]
+IN_USE = {t for t, _ in T.IN_USE}
 SUGGESTED = [
     ("sea", "By the sea", "Sand, shingle and salt air", "hand", True, "Draft", "", ("seashore", "beach", "cinema"), (),
      "Three seafront events fall on the next two weekends."),
@@ -76,7 +85,8 @@ def register(k):
     def state_of(key):
         c = by_key[key]
         named = {"sunshine": "default", "sea": "suggested", "animals": "suggested", "make": "thin", "faith": "faith",
-                 "saved": "saved", "night": "night-out", "weekend": "weekend", "collections": "collections"}
+                 "saved": "saved", "night": "night-out", "weekend": "weekend", "collections": "collections",
+                 "datenight": "tags", "patio": "tags-unused", "evenings": "query"}
         return named.get(key, "automatic" if c[3] == "auto" else "personal")
 
     def filled(c):
@@ -86,12 +96,19 @@ def register(k):
             return f'<b>{n}</b> {"event" if n == 1 else "events"} · Sample household {min(n, 1)} qualify (3 needed)'
         if kind == "collections":
             return f'From {len(chosen)} {"collection" if len(chosen) == 1 else "collections"}'
+        if kind == "tags":
+            more = f" +{len(chosen) - 2}" if len(chosen) > 2 else ""
+            return f'Tags: {escape(", ".join(chosen[:2]))}{more}'
+        if kind == "query":
+            return "Query"
         return f'<b>{"Rule" if kind == "auto" else "Signal"}:</b> {source}'
 
     def issue(c):
         _, _, _, kind, _, status, _, chosen, waiting, _ = c
         if kind == "hand" and len(chosen) < MIN_EVENTS:
             return f'<span class="adm-issue">{i("alert-triangle")}Needs {MIN_EVENTS} events</span>'
+        if kind == "tags" and not IN_USE.intersection(chosen):
+            return f'<span class="adm-issue">{i("alert-triangle")}Needs a tag</span>'
         if waiting:
             return f'<span class="adm-set">{i("sparkles")}{len(waiting)} to review</span>'
         return ""
@@ -211,7 +228,7 @@ def register(k):
         return k.shell("carousels", head + body)
 
     list_states = ("default", "live", "drafts", "suggested", "menu-sunshine", "suggesting", "ai-unavailable", "loading", "empty", "error")
-    k.group("carousels", "Carousels", "L2-114 L2-143 L2-146 L2-147 L2-244 L2-245 L2-246 L2-331", {st: carousels(st) for st in list_states}, route="/carousels")
+    k.group("carousels", "Carousels", "L2-412 L2-413 L2-114 L2-143 L2-146 L2-147 L2-244 L2-245 L2-246 L2-331", {st: carousels(st) for st in list_states}, route="/carousels")
 
     # ---- editor -------------------------------------------------------------------------------
     def field(fid, label, value, *, limit=0, error="", optional=False, typ="text", hint="", ph=""):
@@ -250,7 +267,8 @@ def register(k):
     def editor(state="default"):
         key = {"default": "sunshine", "automatic": "favourites", "personal": "interest", "faith": "faith", "suggested": "sea",
                "thin": "make", "saved": "saved", "night-out": "night", "weekend": "weekend", "unsaved": "sunshine", "stale": "sunshine", "new": "", "invalid": "",
-               "live": "collections", "collections": "collections"}.get(state, "sunshine")
+               "live": "collections", "collections": "collections", "tags": "datenight", "tags-unused": "patio",
+               "tags-invalid": "", "query": "evenings", "query-error": "evenings"}.get(state, "sunshine")
         back = f'<a class="adm-back" href="{path("carousels")}">{i("arrow-left")}Carousels</a>'
         if state == "loading":
             return k.shell("carousels", back + k.summary("Carousel", "Loading…") + '<p class="sr-only" role="status">Loading…</p>'
@@ -264,7 +282,8 @@ def register(k):
                 button("Return to Carousels", path("carousels")), "rows"))
         fresh = not key
         if fresh:
-            c = ("", "" if state == "invalid" else "", "", "hand", False, "Draft", "", (), (), "")
+            c = ("", "Weekend treats" if state == "tags-invalid" else "", "", "tags" if state == "tags-invalid" else "hand",
+                 False, "Draft", "", (), (), "")
         else:
             c = by_key[key]
         _, title, sub, kind, wide, status, source, chosen, waiting, why = c
@@ -277,7 +296,13 @@ def register(k):
         heading = "New carousel" if fresh else title
         where = "Not saved yet" if fresh else f"Position {next((n for n, x in enumerate(CAROUSELS, 1) if x[0] == key), len(CAROUSELS) + 1)} of {len(CAROUSELS) + (1 if ai else 0)} on Today · {KINDS[kind][0]}"
         top = ""
-        if bad:
+        if state == "tags-invalid":
+            top = k.alert('<b>Check 2 things.</b> <a href="#tag-find">Choose 1 to 10 tags.</a> · '
+                          '<a href="#show-events">Choose at least one of events, films and restaurants.</a>')
+        elif state == "tags-unused":
+            top = (f'<p class="adm-banner adm-banner--warn">{i("alert-triangle")}<span>Nothing carries Patio season any more, so Today leaves '
+                   'this carousel out. Add a tag in use.</span></p>')
+        elif bad:
             top = k.alert('<b>Check 2 things.</b> <a href="#title">Give the carousel a title</a> · <a href="#until">“Show until” is before “Show from”</a>')
         elif state == "stale":
             top = (f'<p class="adm-alert" role="alert">{i("alert-circle")}<span><b>Tom Okafor changed this carousel 2 minutes ago.</b> '
@@ -286,7 +311,7 @@ def register(k):
             top = (f'<p class="adm-banner">{i("cpu")}<span><b>Why AI suggests this:</b> {why} Change anything. '
                    'It reaches families only when you publish.</span></p>')
         if fresh:
-            kind_part = radios("kind", "Kind", [KINDS[x] for x in KINDS], KINDS["hand"][0])
+            kind_part = radios("kind", "Kind", [KINDS[x] for x in KINDS], KINDS[kind][0])
             kind_part += '<small class="text-caption">The kind can’t be changed after the first save.</small>'
         else:
             kind_part = (f'<p class="adm-kind">{flag(KINDS[kind][0], "adm-ink")}<span>{KINDS[kind][1]}</span></p>')
@@ -298,6 +323,8 @@ def register(k):
                        "Wide" if wide else "Standard", " adm-roles--row")
         if kind == "collections":
             form += collection.source_form(k)
+        elif kind in ("tags", "query"):
+            form += carousel_sources.source_form(k, kind, state)
         elif kind == "auto":
             form += select("rule", "Rule", RULES, source, RULES[source])
         elif kind == "personal":
@@ -339,7 +366,7 @@ def register(k):
         dates_error = "“Show until” must be on or after “Show from”." if bad else ""
         form += ('<div class="adm-fields2">' + field("from", "Show from", "2026-06-20" if bad else "", typ="date", optional=True)
                  + field("until", "Show until", "2026-06-14" if bad else "", typ="date", optional=True, error=dates_error) + "</div>")
-        dirty = state in ("unsaved", "stale", "invalid") or fresh or ai
+        dirty = state in ("unsaved", "stale", "invalid", "tags-invalid", "query-error") or fresh or ai
         saved = "" if dirty else '<span class="text-caption">All changes saved</span>'
         if state in ("unsaved", "stale"):
             saved = '<span class="text-caption"><b class="adm-unsaved">Unsaved changes</b></span>'
@@ -349,8 +376,10 @@ def register(k):
             actions += button("Save changes", notice("carousel-notice", "saved") if state == "unsaved" else path("carousel", "stale") if state == "stale" else "",
                               "btn btn--primary")
         else:
-            actions += button("Save draft", path("carousel", "invalid") if fresh and not bad else notice("carousel-notice", "saved") if not bad else path("carousel", "invalid"), "btn")
-            actions += button("Publish", path("carousel", "invalid") if fresh else modal("publish-carousel"), "btn btn--primary")
+            retry = state if state in ("tags-invalid", "query-error") else ""
+            actions += button("Save draft", path("carousel", retry) if retry else path("carousel", "invalid") if fresh and not bad else notice("carousel-notice", "saved") if not bad else path("carousel", "invalid"), "btn")
+            actions += button("Publish", path("carousel", retry) if retry else path("carousel", "invalid") if fresh else modal("publish-carousel"),
+                              "btn btn--primary")
         form = f'<form class="adm-form" novalidate>{form}<div class="adm-formactions">{saved}{actions}</div></form>'
 
         # Preview and history
@@ -361,6 +390,8 @@ def register(k):
             if state == "live":
                 sample = ""
                 caption = "Visibility rules off · All published matches"
+        elif kind in ("tags", "query"):
+            preview, caption = carousel_sources.source_preview(k, kind, state, title, card)
         elif kind == "personal":
             sample = flag("Sample family", "adm-muted")
             if source == "Faith":
@@ -400,9 +431,9 @@ def register(k):
                 + (f'<section><h2>History</h2><ol class="adm-history">{history}</ol></section>' if history else "") + "</aside>")
         return k.shell("carousels", back + k.summary(heading, where, "", badges) + f'<div class="adm-editor">{form}{side}</div>')
 
-    edit_states = ("default", "automatic", "personal", "faith", "saved", "night-out", "weekend", "collections", "live", "new", "suggested", "thin", "invalid",
-                   "unsaved", "stale", "loading", "error", "missing")
-    k.group("carousel", "Carousel", "L2-368 L2-114 L2-141 L2-142 L2-144 L2-147 L2-148 L2-150 L2-244 L2-245 L2-246 L2-331", {st: editor(st) for st in edit_states},
+    edit_states = ("default", "automatic", "personal", "faith", "saved", "night-out", "weekend", "collections", "live", "tags", "tags-unused",
+                   "tags-invalid", "query", "query-error", "new", "suggested", "thin", "invalid", "unsaved", "stale", "loading", "error", "missing")
+    k.group("carousel", "Carousel", "L2-412 L2-413 L2-414 L2-368 L2-114 L2-141 L2-142 L2-144 L2-147 L2-148 L2-150 L2-244 L2-245 L2-246 L2-331", {st: editor(st) for st in edit_states},
             route="/carousels/:id", na={"empty": "A carousel with no events is the “new” and “thin” states."})
 
     # ---- Add events ---------------------------------------------------------------------------

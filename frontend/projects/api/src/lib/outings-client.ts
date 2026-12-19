@@ -110,9 +110,13 @@ export class OutingsClient {
     this.followPersonalisation(() => resource.reload());
     return resource;
   }
-  carousel(slug: () => string) {
+  /** One carousel on its own page. Nothing is asked while `slug` gives undefined. */
+  carousel(slug: () => string | undefined) {
     const resource = httpResource<CarouselPage>(
-      () => '/api/today/carousels/' + encodeURIComponent(slug()),
+      () => {
+        const name = slug();
+        return name === undefined ? undefined : '/api/today/carousels/' + encodeURIComponent(name);
+      },
       {
         parse: (response) => {
           const page = response as CarouselPage;

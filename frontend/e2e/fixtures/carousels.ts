@@ -68,3 +68,43 @@ export const freeToday: CarouselPage = {
   events: Array.from({ length: 22 }, (_, i) => event('p' + i, { score: 60 + i })),
   date: '2026-07-11',
 };
+
+/** A "From tags" row that holds events, a film and places to eat (L2-414). */
+export const dateNight: TodayCarousel = {
+  ...row('date-night', 'Date night', 6, [event('e1'), event('e2'), event('e3')]),
+  films: [
+    {
+      id: 101,
+      title: 'Winter Lights',
+      certificate: 'PG',
+      runtime: 112,
+      release: '2026-12-25',
+      poster: '',
+      genres: 'Family, Animation',
+      overview: 'Two sisters light up their street.',
+    },
+  ],
+  restaurants: [
+    {
+      slug: 'luigis-trattoria',
+      name: 'Luigi’s Trattoria',
+      cuisine: 'Italian',
+      summary: 'Handmade pasta and a kids’ menu.',
+      area: 'Little Italy',
+      priceRange: 2,
+      openNow: true,
+    },
+    {
+      slug: 'bangkok-garden',
+      name: 'Bangkok Garden',
+      cuisine: 'Thai',
+      summary: 'Curries and noodles.',
+      area: 'Centretown',
+      priceRange: 0,
+      openNow: false,
+    },
+  ],
+};
+
+/** The same row as its own page. */
+export const dateNightPage: CarouselPage = { ...dateNight, date: '2026-07-11' };

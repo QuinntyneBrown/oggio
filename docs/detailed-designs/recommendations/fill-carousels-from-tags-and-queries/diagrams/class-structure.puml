@@ -1,0 +1,72 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam roundcorner 8
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+title Class structure — Fill carousels from tags and queries
+class CarouselDraft <<record>> {
+  +Kind: string
+  +Tags: string[]?
+  +Match: string?
+  +Query: string?
+  +Shows: string[]?
+  +Limit: int?
+  +Sourced: bool
+  ~SourceRule(): string
+  ~Validate(): void
+}
+class CarouselSources {
+  ~Read(draft, film): Found
+  ~Take(found, limit): Found
+  ~Counted(draft, found): string
+}
+class Found <<record>> {
+  +Events: string[]
+  +Films: Film[]
+  +Restaurants: Place[]
+}
+class CarouselTurns <<static>> {
+  +Share(events, films, restaurants, limit): (int, int, int)
+  +Order(events, films, restaurants): int[]
+}
+class CollectionRule {
+  +Parse(text): CollectionRule
+  +Choose(items, today): CollectionCandidate[]
+  +Matches(item, today): bool
+}
+class CollectionCandidate <<record>> {
+  +Tags: string[]
+  +Categories: string[]?
+  +Lacks: string[]
+}
+class TodayCarousel <<record>> {
+  +Events: CarouselCard[]
+  +Films: CarouselFilm[]?
+  +Restaurants: RestaurantCard[]?
+  +Count: int
+}
+class CarouselPreview <<record>> {
+  +Coverage: string
+  +Events: PickedEvent[]
+  +Items: PreviewItem[]?
+}
+class CarouselRow <<record>> {
+  +Tags: string[]?
+  +Issue: string?
+}
+CarouselSources ..> CarouselDraft
+CarouselSources ..> CollectionRule
+CarouselSources ..> CollectionCandidate : builds for films and restaurants
+CarouselSources --> Found
+CarouselSources ..> CarouselTurns
+TodayCarousel ..> Found : first 10 in turn
+CarouselPreview ..> Found
+CarouselPreview ..> CarouselTurns
+note bottom of CarouselDraft : Tags 1 to 10, Match any or all, Shows events, films, restaurants, Limit 6 to 30
+@enduml

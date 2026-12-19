@@ -80,6 +80,8 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [App shell](components/app-shell.html) | Oggio | — | — | pages/today/default, pages/today/signed-in, pages/household/default |
 | [Auth page](components/auth-page.html) | Oggio | — | — | pages/sign-up/default, pages/sign-up/signing-in, pages/sign-in/cancelled |
 | [Brand mark](components/brand-mark.html) | Oggio | — | — | pages/welcome/default, pages/today/default, pages/today/empty |
+| [Carousel film card](components/carousel-film.html) | Oggio | Film card, No poster | Default, Hover, Focus | pages/today/mixed, pages/today-carousel/mixed, pages/admin-carousel/tags |
+| [Carousel restaurant card](components/carousel-place.html) | Oggio | Restaurant card, No cover | Default, Hover, Focus | pages/today/mixed, pages/today-carousel/mixed, pages/admin-carousel/tags |
 | [Child card](components/child-card.html) | Oggio | — | — | pages/setup-children/default, pages/setup-children/empty, pages/setup-children/limit |
 | [Chip group](components/chip-group.html) | Oggio | Toggle, Tile | Default, Hover, Focus, Selected, Disabled | pages/setup-partner/default, pages/setup-children/default, pages/setup-faith/default |
 | [Choice card](components/choice-card.html) | Oggio | — | — | pages/setup-about/default, pages/setup-driving/default, pages/setup-driving/walk |
@@ -174,6 +176,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 13 December 2026 and updated 
 | [Suggestion card](components/suggestion-card.html) | Oggio Admin | — | — | pages/admin-carousels/suggested, pages/admin-carousels/suggesting, pages/admin-carousel/suggested |
 | [Swipe deck](components/swipe-deck.html) | Oggio Admin | Toggle, Toggle, pressed, Skip, Tag, Undo last swipe | Default, Hover, Focus, Disabled | pages/admin-events/swipe, pages/admin-events/swipe-tags, pages/admin-events/swipe-new-tag |
 | [Tag](components/tag.html) | Oggio Admin | — | — | pages/admin-tags/default, pages/admin-tags/leave-out, pages/admin-tags/manage |
+| [Tag and query source](components/tag-source.html) | Oggio Admin | — | — | pages/admin-carousel/tags, pages/admin-carousel/tags-unused, pages/admin-carousel/tags-invalid |
 | [Tag field](components/tag-field.html) | Oggio Admin | — | — | pages/admin-event-details/default, pages/admin-tags/editing, pages/admin-tags/creating |
 | [Tag filter](components/tag-filter.html) | Oggio Admin | — | — | pages/admin-restaurants/tags, pages/admin-events/tags, pages/admin-events/filters |
 | [View switch](components/view-switch.html) | Oggio Admin | Not chosen, Chosen | Default, Hover, Focus | pages/admin-events/default, pages/admin-events/swipe, pages/admin-events/loading |
@@ -233,6 +236,12 @@ The HTML pages and this README are generated; do not edit them by hand. The mock
 | none | The two dark blocks differed: the system-preference block missed brand, solid-status and shadow overrides. | Identical blocks. |
 
 ## Changelog
+
+**19 December 2026: carousels from tags and queries.** No token changed value and no contrast pair was added (L2-412 to L2-414).
+
+- New [Carousel film card](components/carousel-film.html) and [Carousel restaurant card](components/carousel-place.html), built as `og-carousel-film` and `og-carousel-place`. Both are the event card's box, sizes, focus ring and tokens; their pill is the event card's Free label, now also named `.event-card__kind`.
+- New [Tag and query source](components/tag-source.html): the editor parts of a carousel "From tags" or "From a query". `assets/admin.css` gained `.adm-tagchosen`, `.adm-tagpick`, `.adm-show`, `.adm-querysource` and `.adm-previewcount`.
+- [Event carousel](components/event-carousel.html) can hold an event, a film and a restaurant in turn. [Carousel row](components/carousel-row.html) names the new kinds and the "Needs a tag" flag.
 
 **19 December 2026: query suggestion.** No token changed value (L2-405).
 

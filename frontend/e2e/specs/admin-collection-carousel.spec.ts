@@ -14,11 +14,11 @@ test.beforeEach(({ api }) => {
 
 test('the kind is offered only while Collections is on', async ({ api, shell, carousels }) => {
   await shell.open('/carousels/new');
-  await expect(carousels.kinds).toHaveCount(4);
+  await expect(carousels.kinds).toHaveCount(6);
   await expect(carousels.main).toContainText('Fills itself from one or more collections');
   api.session.collections = false;
   await shell.open('/carousels/new');
-  await expect(carousels.kinds).toHaveCount(3);
+  await expect(carousels.kinds).toHaveCount(5);
 });
 
 test('saves a carousel from collections in their chosen order', async ({

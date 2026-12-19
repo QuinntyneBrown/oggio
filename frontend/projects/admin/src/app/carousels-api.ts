@@ -7,6 +7,8 @@ export const kinds: Record<string, string> = {
   automatic: 'Automatic',
   personal: 'Personal',
   collections: 'From collections',
+  tags: 'From tags',
+  query: 'From a query',
 };
 export const rules: Record<string, string> = {
   thisMorning: 'This morning',
@@ -28,7 +30,7 @@ export const signals: Record<string, string> = {
 };
 
 export interface CarouselDraft {
-  kind: 'editorial' | 'automatic' | 'personal' | 'collections';
+  kind: 'editorial' | 'automatic' | 'personal' | 'collections' | 'tags' | 'query';
   size: 'standard' | 'wide';
   title: string;
   note: string;
@@ -43,8 +45,27 @@ export interface CarouselDraft {
   /** The collections that fill it, in order. Only that kind has these three (L2-331). */
   collections?: string[];
   combine?: 'mix' | 'sequence';
-  /** The most events to show. */
+  /** The most events to show. For tags and a query, events, films and restaurants together. */
   limit?: number;
+  /** The tags that fill a carousel from tags, in the order chosen, and how they match (L2-412). */
+  tags?: string[];
+  match?: TagMatch;
+  /** The query that fills a carousel from a query (L2-413). */
+  query?: string;
+  /** What a carousel from tags or from a query shows. Only those two kinds have it. */
+  shows?: Shown[];
+}
+
+export type TagMatch = 'any' | 'all';
+export type Shown = 'events' | 'films' | 'restaurants';
+
+/** One card of a carousel from tags or from a query, in the order families see them (L2-414). */
+export interface CarouselItem {
+  kind: 'event' | 'film' | 'restaurant';
+  id: string;
+  title: string;
+  line: string;
+  picture: string | null;
 }
 
 export type TopUp = 'off' | 'approve' | 'automatic';
@@ -64,6 +85,8 @@ export interface CarouselRow extends Pick<
   eventCount: number;
   /** How many collections fill it, for that kind only. */
   collections?: number | null;
+  /** The tags that fill it, for that kind only. */
+  tags?: string[];
   issue: string | null;
   toReview: number;
 }
@@ -132,6 +155,8 @@ export interface CarouselPreview {
   events: PickedEvent[];
   /** The collection each event came from, by event ID. */
   from?: Record<string, string> | null;
+  /** Every card of a carousel from tags or from a query, in family order. `events` holds its events. */
+  items?: CarouselItem[];
 }
 
 /** A draft carousel the AI proposed. It reaches families only once an admin saves and publishes it. */
@@ -158,6 +183,12 @@ export interface SuggestionList {
 /** "From 2 collections" */
 export const fromCollections = (count: number) =>
   `From ${count} ${count === 1 ? 'collection' : 'collections'}`;
+
+/** "Tags: Date Night, Live music +2" */
+export function fromTags(tags: readonly string[]) {
+  const more = tags.length > 2 ? ' +' + (tags.length - 2) : '';
+  return 'Tags: ' + tags.slice(0, 2).join(', ') + more;
+}
 
 const root = '/api/admin/carousels';
 const suggestions = root + '/suggestions';

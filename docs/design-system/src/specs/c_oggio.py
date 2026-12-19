@@ -1479,6 +1479,7 @@ CAROUSEL_SHORT = ecarousel("Because Leo loves swimming", cards=[ECARDS[1], ECARD
 ROW_SAVED = block(part("pages/today/default", "carousel", 9), " ds-force")
 ROW_SITTER = block(part("pages/today/default", "carousel", 10), " ds-force")
 ROW_WEEKEND = block(part("pages/today/default", "carousel", 13), " ds-force")
+ROW_MIXED = block(part("pages/today/mixed", "carousel", 0), " ds-force")  # "Date night": an event, a film and a restaurant in turn
 CAROUSEL_CODE = ('<section class="carousel carousel--today" aria-labelledby="c-free">\n  <div class="carousel__head">\n'
                  '    <div><h3 class="carousel__title" id="c-free">Free today</h3><p class="carousel__note">…</p></div>\n'
                  '    <div class="carousel__tools">\n      <a class="carousel__all" href="/today/carousels/free">All 19</a>\n'
@@ -1496,7 +1497,9 @@ event_carousel = {
     "native": "<code>&lt;section&gt;</code> with a heading and a <code>&lt;ul&gt;</code> that scrolls",
     "overview": "<p>Use under today's picks, one carousel per theme, in the order the Oggio team set in Admin. A carousel is for browsing: "
                 'the considered choice stays in the <a href="pick-card.html">pick card</a> above it. The same card fills the See all grid. '
-                "With visibility rules on, show at least three events. With rules off, keep every live heading, including empty rows. Link collection titles to the first published source and keep All separate.</p>",
+                "With visibility rules on, show at least three events. With rules off, keep every live heading, including empty rows. Link collection titles to the first published source and keep All separate. "
+                'A carousel filled “From tags” or “From a query” can hold three kinds in turn: an event, a <a href="carousel-film.html">film</a> and a '
+                '<a href="carousel-place.html">restaurant</a>, each the size of an event card (L2-414).</p>',
     "anatomy": {
         "figure": CAROUSEL,
         "callouts": [(2, 13), (2, 20), (66, 16), (94, 9), (2, 31), (22, 31), (2, 66), (2, 72), (2, 83)],
@@ -1519,6 +1522,8 @@ event_carousel = {
          "caption": "“Just the two of you”, with a note that says why it is here. Left out for a household that booked no sitter."},
         {"title": "Coming up this weekend", "html": ROW_WEEKEND,
          "caption": "A wide automatic row of events on Saturday and Sunday; each card leads with its weekday. Left out on Sundays and when fewer than three qualify."},
+        {"title": "Events, films and restaurants", "html": ROW_MIXED,
+         "caption": "“Date night”, filled from tags: one of each in turn, an event, a film, a restaurant, and a kind that has run out is passed over. All and See all count every card; its page says “12 to browse”."},
         {"title": "Everything fits", "html": CAROUSEL_SHORT, "caption": "With no more events than cards there is no All link and no last card."},
     ],
     "sizes": {"note": "Standard cards are 148px, 172px from 576px. Wide cards are 248px, 280px from 576px. The gap is 12px.",
@@ -1548,7 +1553,8 @@ event_carousel = {
                 "One line for when, travel and price: <code>1:00 PM · 9 min · $6</code>. Free events drop the price and get the label.",
                 "Say “All 23” and “See all 23” with the real number.",
                 "Rows that read the household’s own records say so in the title or note: “Because you saved Meet the lambs”, “Because you booked a sitter last Friday”. They never name a sitter, a price or a date.",
-                "Nothing tells families whether a carousel was hand-picked, automatic or personal."],
+                "A carousel that holds films or restaurants counts them with its events: “All 12”, and “12 to browse” on its page.",
+                "Nothing tells families whether a carousel was hand-picked, automatic, personal, from tags or from a query."],
     "dos": [
         (CAROUSEL_SHORT, "Show a carousel from three events.",
          ecarousel("Because Leo loves swimming", cards=[ECARDS[1]]), "One card is not a carousel; leave it out."),
@@ -1564,9 +1570,11 @@ event_carousel = {
                 (".carousel__nav / __btn", "Scroll buttons."), (".carousel__track", "The scrolling list."),
                 (".carousel__more / __more-icon", "The See all card."),
                 (".event-card", 'The <a href="event-card.html">event card</a>, documented on its own page.'),
+                (".carousel-film / .carousel-place", 'The <a href="carousel-film.html">film</a> and <a href="carousel-place.html">restaurant</a> cards, on their own pages.'),
                 (".event-grid", "The See all grid."), (".back-link", "The way back above a See all page.")],
     "sources": ["pages/today/default", "pages/today/no-saved", "pages/today/no-weekend", "pages/today/carousels-loading", "pages/today-carousel/default",
-                "pages/today-carousel/saved", "pages/today-carousel/two-of-you", "pages/today-carousel/weekend", "pages/admin-carousel/default"],
+                "pages/today-carousel/saved", "pages/today-carousel/two-of-you", "pages/today-carousel/weekend", "pages/today/mixed",
+                "pages/today-carousel/mixed", "pages/admin-carousel/default"],
     "drift": "the design hides the scroll buttons below 768px and so do we; its hover zoom is kept, and its Tailwind sizes became the carousel tokens.",
 }
 

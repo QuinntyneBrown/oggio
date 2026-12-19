@@ -2,6 +2,7 @@ import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import type { FilmRelease } from '@oggio/api';
 import { Icon } from '../icon/icon';
+import { filmRuntime } from './film-format';
 
 @Component({
   selector: 'og-film-summary',
@@ -31,15 +32,7 @@ export class FilmSummary {
       timeZone: 'UTC',
     }).format(Date.parse(this.film().release)),
   );
-  protected readonly duration = computed(() => {
-    const minutes = this.film().runtime;
-    return [
-      Math.floor(minutes / 60) ? Math.floor(minutes / 60) + 'h' : '',
-      minutes % 60 ? (minutes % 60) + 'm' : '',
-    ]
-      .join(' ')
-      .trim();
-  });
+  protected readonly duration = computed(() => filmRuntime(this.film().runtime));
 }
 
 @Component({

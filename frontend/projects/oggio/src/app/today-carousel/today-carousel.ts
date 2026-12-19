@@ -8,7 +8,11 @@ import { OutingsClient, SharingClient } from '@oggio/api';
 import {
   Button,
   CarouselCard,
+  CarouselFilm,
+  CarouselPlace,
+  carouselKey,
   Destination,
+  inTurn,
   Icon,
   licenceSources,
   ListingSource,
@@ -17,10 +21,20 @@ import {
 } from '@oggio/components';
 import type { Pick } from '@oggio/api';
 
-/** Every event of one carousel. */
+/** Every card of one carousel: its events, and any films and places to eat. */
 @Component({
   selector: 'og-today-carousel',
-  imports: [Button, CarouselCard, Destination, Icon, ListingSource, PageHeading, Skeleton],
+  imports: [
+    Button,
+    CarouselCard,
+    CarouselFilm,
+    CarouselPlace,
+    Destination,
+    Icon,
+    ListingSource,
+    PageHeading,
+    Skeleton,
+  ],
   styleUrl: './today-carousel.scss',
   templateUrl: './today-carousel.html',
 })
@@ -43,9 +57,17 @@ export class TodayCarouselPage {
   protected readonly row = computed(() =>
     this.source.hasValue() ? this.source.value() : undefined,
   );
+  /** Every card, one of each kind in turn (L2-414). */
+  protected readonly items = computed(() => {
+    const row = this.row();
+    return row ? inTurn(row.events, row.films, row.restaurants) : [];
+  });
+  protected readonly key = carouselKey;
   protected readonly count = computed(() => {
     const row = this.row();
     if (!row) return '';
+    // A film or a place to eat is not an event (L2-414 criterion 11).
+    if (row.films?.length || row.restaurants?.length) return `${row.count} to browse`;
     const events = row.count === 1 ? 'event' : 'events';
     if (row.unfiltered) return row.count ? `${row.count} ${events}` : 'No events yet.';
     return `${row.count} ${events} ${row.weekend ? 'this weekend' : 'today'}`;

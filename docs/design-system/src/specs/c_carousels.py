@@ -223,7 +223,8 @@ carousel_row = {
                  touch="The link fills the row and the actions button is 48 by 48px."),
     "content": ["Kind labels: Hand-picked, Automatic, Personal. Never “Editorial” on screen.",
                 "Filled by: “5 events”, “Rule: Free”, “Signal: A person’s interest”.",
-                "Flags are short and say what to do or what waits: “Needs 3 events”, “1 to review”, “Starts 21 Jun”.",
+                "From tags fills as “Tags: Date Night, New and exciting”, naming two and then “+{n}”; From a query fills as “Query”. The query shows in the editor only (L2-412, L2-413).",
+                "Flags are short and say what to do or what waits: “Needs 3 events”, “Needs a tag”, “1 to review”, “Starts 21 Jun”.",
                 "Never show how many families see a carousel, or who."],
     "dos": [
         (rows(ROW_DRAFT), "Say why a carousel is not showing.",
