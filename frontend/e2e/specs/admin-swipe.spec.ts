@@ -445,5 +445,9 @@ for (const [name, size] of [
         swipe.tag,
       ])
         expect((await swipe.box(control)).height).toBeGreaterThanOrEqual(44);
+      // "Add" stays on one line, so its button is no taller than the field beside it.
+      const [field, add] = [await swipe.box(swipe.newTag), await swipe.box(swipe.addNewTag)];
+      expect(add.height).toBe(field.height);
+      await expect(swipe.addNewTag).toHaveCSS('white-space', 'nowrap');
       await swipe.checkAccessibility();
     });

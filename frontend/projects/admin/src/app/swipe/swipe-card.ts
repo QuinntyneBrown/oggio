@@ -25,7 +25,7 @@ const REST = 100;
     <article
       [class.held]="held()"
       [style.transform]="transform()"
-      [style.--pull]="pull()"
+      [style.--pull]="glow() ? pull() : 0"
       [class.right]="x() > 0"
       (pointerdown)="down($event)"
       (pointermove)="move($event)"
@@ -84,6 +84,8 @@ export class SwipeCard {
   readonly preview = input<{ src: string; alt: string } | null>(null);
   /** A picture is being made for this card, so the one it shows is veiled (L2-410). */
   readonly veiled = input(false);
+  /** Whether the card draws its own glow. The graphics draw it when they run (L2-411). */
+  readonly glow = input(true);
   /** The words of the right stamp: "+ Date Night", "+ 2 tags" or "Next". */
   readonly stamp = input.required<string>();
   /** Where the card comes from: the stack, or the side it left by when a swipe is undone. */

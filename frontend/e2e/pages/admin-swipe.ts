@@ -111,18 +111,22 @@ export class AdminSwipePage extends AdminTagFilterPage {
   }
   /** Flicks the top card: a short, fast drag let go while it is still moving. */
   flick(by: number) {
-    return this.cardTitle.evaluate(async (title, by) => {
+    return this.cardTitle.evaluate((title, by) => {
       const { x, y, width, height } = title.getBoundingClientRect();
       const [startX, clientY] = [x + width / 2, y + height / 2];
       const send = (type: string, clientX: number) =>
         title.dispatchEvent(
           new PointerEvent(type, { bubbles: true, pointerId: 7, button: 0, clientX, clientY }),
         );
-      const wait = () => new Promise((done) => setTimeout(done, 12));
+      // A few milliseconds between the moves, held here so a busy page cannot stretch them into a slow drag.
+      const wait = () => {
+        const until = performance.now() + 6;
+        while (performance.now() < until);
+      };
       send('pointerdown', startX);
-      await wait();
+      wait();
       send('pointermove', startX + by / 2);
-      await wait();
+      wait();
       send('pointermove', startX + by);
       send('pointerup', startX + by);
     }, by);
